@@ -50,12 +50,21 @@ public sealed class LocalBuild : IBuildPlace
             if (!Files.Inside(room.Program.Work, exe) && !room.Path.Concat(room.Readable).Any(p => Files.Inside(p, exe))) throw new Problem($"The recipe starts {exe}, which isn't part of the build.");
         }
         else exe = Runner.Find(exe, room.Path) ?? throw new Problem($"The build needs {words[0]}, which none of its tools include.");
+        if (OperatingSystem.IsWindows() && Path.GetFileNameWithoutExtension(exe).Equals("cmake", StringComparison.OrdinalIgnoreCase)) words.InsertRange(1, CagedCMake(words));
         line($"> {string.Join(' ', words.Select(w => w.Contains(' ') ? $"\"{w}\"" : w))}");
         return Runner.Run(new(exe, words[1..], source, room.Env)
         {
             Background = true, Cage = new(Cage(room.Program), internet, [room.Program.Work], room.Readable),
         }, line, cancel);
     }
+
+    /// <summary>
+    /// Microsoft's compiler writes a shared debug file through a helper program that it can't reach from inside a cage.
+    /// So CMake is told to put debug details, where a project wants them, into each compiled piece instead.
+    /// </summary>
+    public static string[] CagedCMake(IReadOnlyList<string> words) =>
+        words.Skip(1).Any(w => w is "--build" or "--install" or "--open" or "--workflow" or "--version" or "-E" or "-P") ? [] :
+            ["-DCMAKE_TRY_COMPILE_CONFIGURATION=Release", "-DCMAKE_POLICY_DEFAULT_CMP0141=NEW", "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>"];
 }
 
 /// <summary>Turns a recipe into a checked program in the "new" folder. Knows no program, no tool and no build system.</summary>

@@ -19,7 +19,6 @@ Group("running", Running);
 Group("sandbox", Sandbox);
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
-if (args.Contains("probe")) Group("probe", Probe);
 
 Files.Delete(temp);
 Console.WriteLine($"{count - failures} of {count} checks passed");
@@ -315,27 +314,6 @@ void Windows()
     Console.WriteLine($"     {studio?.Version}");
 }
 
-/// Not a check: shows what one compiler option after another does inside the sandbox.
-void Probe()
-{
-    ReadyTool studio = VisualStudio.Find()!;
-    (BuildRoom room, LocalBuild place) = Caged("four");
-    foreach ((string key, string value) in studio.Env) if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) room.Path.InsertRange(0, value.Split(';')); else room.Env[key] = value;
-    room.Env["PATH"] = string.Join(';', room.Path);
-    Write(Path.Combine(room.Program.Source, "a.cpp"), "#include <vector>\nint main() { return (int)std::vector<int>(3).size(); }\n");
-    foreach (string command in new[]
-    {
-        "cmd /d /c set", "cmd /d /c echo %TEMP% && dir %TEMP%", "cl /nologo /c a.cpp", "cl /nologo /c /EHsc /O2 a.cpp", "cl /nologo /c /EHsc /Z7 a.cpp", "cl /nologo /c /EHsc /Zi a.cpp", "cl /nologo /c /EHsc /Zi /FS a.cpp",
-        "cl /nologo /EHsc a.cpp /link /DEBUG", "cl /nologo /EHsc a.cpp",
-    })
-    {
-        List<string> said = [];
-        int code = place.Run(room, command, false, said.Add, default);
-        Console.WriteLine($"[{code}] " + string.Join("\n     ", said));
-    }
-    place.Forget(room.Program);
-}
-
 /// A tiny C++ project through CMake and Ninja, inside the sandbox: the question is whether compilers put up with it.
 void Compiler()
 {
@@ -365,6 +343,12 @@ void Compiler()
         int build = configure == 0 ? place.Run(room, "cmake --build {build} --verbose", false, said.Add, default) : -1;
         if (build == 0) place.Run(room, windows ? "{build}/hello.exe" : "{build}/hello", false, said.Add, default);
         Equal("CMake, Ninja and the compiler work in the sandbox", said.Contains("built 2"), true);
+        if (windows && build == 0)
+        {
+            room.Values["build"] += "-debug";
+            configure = place.Run(room, "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=RelWithDebInfo", false, said.Add, default);
+            Equal("also with debug details", configure == 0 && place.Run(room, "cmake --build {build}", false, said.Add, default) == 0, true);
+        }
         if (!said.Contains("built 2")) foreach (string line in said.TakeLast(60)) Console.WriteLine("     " + line);
     }
     finally { place.Forget(room.Program); }
