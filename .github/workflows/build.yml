@@ -33,6 +33,6 @@ jobs:
         run: tools/ninja.ps1
       - name: Who may use NUL
         shell: pwsh
-        run: tests/nul.ps1
+        run: tests/who-may-use-null.ps1
       - name: Test
         run: dotnet run --project tests/SourceBK.Tests -c Release
