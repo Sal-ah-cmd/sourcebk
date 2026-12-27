@@ -32,7 +32,7 @@ sealed class AddPage : Page
         List<Control> rows = [];
         if (TakeOver.Found(TakeOver.Folder) is { } version && Library.Find("aseprite")?.Installed == null)
             rows.Add(Ui.Sides(Ui.Column(2, Ui.Text("Aseprite is already on this PC", bold: true), Ui.Quiet($"Aseprite Updater built {Versions.Pretty(version)}. SourceBK can take it over, with your settings.", "Small")), Ui.Button("Move it here", Take, "main")));
-        foreach (Recipe each in RecipeBook.Bundled.All().Where(r => r.For(Library.System) != null && Library.Find(r.Id) == null))
+        foreach (Recipe each in RecipeBook.Bundled.All().Where(r => r.For(Library.System) != null && Library.Find(r.Id) == null && !(rows.Count > 0 && r.Id == "aseprite")).ToList())
         {
             Grid row = Ui.Sides(Ui.Row(12, new Tile(each, 36), Ui.Column(2, Ui.Text(each.Name, bold: true), Ui.Quiet(each.Summary, "Small"))), Ui.Text("›", "Quiet", "Title"));
             Button button = new() { Content = row, Classes = { "row" } };

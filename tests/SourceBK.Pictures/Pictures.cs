@@ -126,9 +126,12 @@ void Picture(string name, double height = 0)
     Wait(0.1);
 }
 
-T Find<T>(string name) where T : Control =>
-    shell.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.IsEffectivelyVisible && (AutomationProperties.GetName(c) == name || c is Button { Content: string text } && text == name)) ??
+T Find<T>(string name) where T : Control
+{
+    Wait(0.2); // A page only has its controls once it was laid out.
+    return shell.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.IsEffectivelyVisible && (AutomationProperties.GetName(c) == name || c is Button { Content: string text } && text == name)) ??
     throw new InvalidOperationException($"There's no \"{name}\" here. There is: {string.Join(" | ", shell.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text))}");
+}
 
 void Click(string name)
 {
