@@ -179,6 +179,13 @@ public sealed class Library
         finally { if (!Settings.KeepBuildFiles) Files.Delete(entry.Folder.Work); }
     }
 
+    /// <summary>Runs a command inside a program's sandbox, with the same tools and folders its steps get.</summary>
+    public int Inside(Entry entry, string command, Action<string> log, CancellationToken cancel)
+    {
+        using FileStream only = OnlyOne();
+        return builder.Inside(entry.Folder, entry.Recipe, entry.Installed?.Version ?? entry.Choices.Latest ?? "0", entry.Choices.Options, command, log, cancel);
+    }
+
     /// <summary>A build only counts as the same if the recipe and the chosen parts are the same too.</summary>
     static bool Same(Entry entry, Built built) =>
         built.Recipe == Builder.Print(entry.Recipe) && entry.Recipe.Options.All(o => built.Options.GetValueOrDefault(o.Key) == entry.Choices.Options.GetValueOrDefault(o.Key, o.Value.Default));

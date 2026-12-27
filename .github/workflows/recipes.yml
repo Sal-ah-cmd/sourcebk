@@ -38,6 +38,14 @@ jobs:
         run: tools/ninja.ps1
       - name: Make SourceBK
         run: dotnet publish src/SourceBK.Cli -c Release -r win-x64 -o cli
+      # The compiled pieces, so that another try after a failed test doesn't start from nothing.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            D:\SourceBK home\tools
+            D:\SourceBK home\programs\${{ matrix.program }}\work
+          key: work-${{ matrix.program }}-${{ github.run_id }}
+          restore-keys: work-${{ matrix.program }}-
       - name: Build it
         shell: pwsh
         run: |
@@ -48,6 +56,22 @@ jobs:
           New-Item -ItemType Directory -Force shown | Out-Null
           Copy-Item "$env:SOURCEBK_HOME/programs/$env:PROGRAM/log.txt" "shown/$env:PROGRAM.txt"
           Get-Content "shown/$env:PROGRAM.txt" -Tail 40
+          if ($code -ne 0) {
+            $work = "$env:SOURCEBK_HOME/programs/$env:PROGRAM/work"
+            Invoke-WebRequest https://download.sysinternals.com/files/ProcessMonitor.zip -OutFile pm.zip
+            Expand-Archive pm.zip pm
+            Start-Process pm/Procmon64.exe '/AcceptEula','/Quiet','/Minimized','/BackingFile',"$pwd\log.pml"
+            Start-Sleep 5
+            cli/sourcebk.exe inside $env:PROGRAM "{build}/bin/$env:PROGRAM.exe --version"
+            cli/sourcebk.exe inside $env:PROGRAM "{build}/bin/$env:PROGRAM.exe --batch {sample}/picture.png --save-as {sample}/caged.aseprite"
+            Start-Process pm/Procmon64.exe '/AcceptEula','/Terminate' -Wait
+            Start-Process pm/Procmon64.exe '/AcceptEula','/Quiet','/OpenLog',"$pwd\log.pml",'/SaveAs',"$pwd\log.csv",'/SaveApplyFilter' -Wait
+            "Outside the sandbox:"
+            $free = Start-Process "$work/build/bin/$env:PROGRAM.exe" '--batch', "`"$work/sample/picture.png`"", '--save-as', "`"$work/sample/free.aseprite`"" -PassThru -Wait
+            $free.ExitCode
+            Get-ChildItem $work/sample | Format-Table Name, Length
+            Import-Csv log.csv | Where-Object { $_.'Process Name' -eq "$env:PROGRAM.exe" } | Export-Csv shown/events.csv
+          }
           cli/sourcebk.exe list
           Get-ChildItem "$env:SOURCEBK_HOME/programs/$env:PROGRAM/app" -ErrorAction SilentlyContinue | Format-Table Name, Length
           exit $code

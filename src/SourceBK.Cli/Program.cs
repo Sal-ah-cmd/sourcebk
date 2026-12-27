@@ -11,6 +11,7 @@ const string Help = """
     sourcebk remove <program>                  Uninstalls it
     sourcebk recipes                           Shows the programs SourceBK has a recipe for
     sourcebk check                             What the background check does: builds what's new
+    sourcebk inside <program> "<command>"      Runs a command in a program's sandbox, for working on a recipe
     sourcebk takeover                          Moves Aseprite over from Aseprite Updater
 
     For making releases of SourceBK itself:
@@ -80,6 +81,12 @@ try
         case "check":
             foreach (News news in Checker.Run(library, Console.WriteLine, stop.Token)) Console.WriteLine($"{news.Title}. {news.Text}");
             return 0;
+        case "inside":
+        {
+            int code = library.Inside(Get(Need(1)), Need(2), Console.WriteLine, stop.Token);
+            Console.WriteLine($"It ended with code {code} (0x{code:X8})");
+            return code;
+        }
         case "takeover":
         {
             Entry entry = TakeOver.Take(library, Load("Aseprite"), TakeOver.Folder, p => Console.WriteLine(p.Text));

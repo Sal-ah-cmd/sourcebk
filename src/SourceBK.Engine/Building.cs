@@ -138,6 +138,15 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         return built;
     }
 
+    /// <summary>Runs one command the way a step of the last build ran. For finding out why a step fails.</summary>
+    public int Inside(ProgramFolder program, Recipe recipe, string release, IReadOnlyDictionary<string, bool> picked, string command, Action<string> log, CancellationToken cancel)
+    {
+        BuildEntry entry = recipe.For(system) ?? throw new Problem($"{recipe.Name}'s recipe can't be built on this computer yet.");
+        using IDisposable inside = place.Enter(program);
+        Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => picked.GetValueOrDefault(o.Key, o.Value.Default));
+        return place.Run(Furnish(program, recipe, entry, tools.Prepare(entry.Tools, _ => { }, cancel), release, options, "full"), command, false, log, cancel);
+    }
+
     /// <summary>A recipe's fingerprint: tells whether its steps are the ones the user has seen.</summary>
     public static string Print(Recipe recipe) =>
         Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Json.Text(recipe))))[..16];
@@ -287,7 +296,9 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Empty(program.Out);
         Files.Copy(program.Fresh, program.Out); // The sandbox can't see "new", so it tries out a copy.
         Samples.Picture(Path.Combine(program.Sample, "picture.png"));
-        bool good = place.Run(room, check.Run, false, log, cancel) == 0;
+        int code = place.Run(room, check.Run, false, log, cancel);
+        if (code != 0) log($"It ended with code {code} (0x{code:X8})");
+        bool good = code == 0;
         if (good && check.Makes != null) good = new FileInfo(Path.Combine(program.Sample, check.Makes)) is { Exists: true, Length: > 0 };
         Empty(program.Out);
         if (good) return;
