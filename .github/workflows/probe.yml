@@ -1,0 +1,45 @@
+name: Probe
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Watch
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://download.sysinternals.com/files/ProcessMonitor.zip -OutFile pm.zip
+          Expand-Archive pm.zip pm
+          dotnet build tests/SourceBK.Tests -c Release -v q
+          Start-Process pm/Procmon64.exe '/AcceptEula','/Quiet','/Minimized','/BackingFile',"$pwd\log.pml"
+          Start-Sleep 5
+          dotnet run --no-build --project tests/SourceBK.Tests -c Release -- speed
+          Start-Process pm/Procmon64.exe '/AcceptEula','/Terminate' -Wait
+          Start-Process pm/Procmon64.exe '/AcceptEula','/Quiet','/OpenLog',"$pwd\log.pml",'/SaveAs',"$pwd\log.csv",'/SaveApplyFilter' -Wait
+          (Get-Item log.csv).Length
+      - name: Read
+        shell: python
+        run: |
+          import csv, collections
+          rows = csv.DictReader(open('log.csv', encoding='utf-8-sig', errors='replace'))
+          want = ('cl.exe', 'vctip.exe')
+          by = collections.OrderedDict()
+          for r in rows:
+              if r['Process Name'].lower() in want: by.setdefault((r['Process Name'], r['PID']), []).append(r)
+          def t(r):
+              h, m, s = r['Time of Day'].split(' ')[0].split(':'); return (int(h) * 60 + int(m)) * 60 + float(s)
+          for (name, pid), rs in by.items():
+              print(f'== {name} {pid}: {len(rs)} events, {(t(rs[-1]) - t(rs[0])) * 1000:.0f} ms')
+          for (name, pid), rs in list(by.items())[-4:]:
+              print(f'---- {name} {pid}')
+              for a, b in zip(rs, rs[1:]):
+                  if t(b) - t(a) > 0.012: print(f'  {(t(b) - t(a)) * 1000:6.0f} ms after {a["Operation"]} {a["Path"][:110]} {a["Result"]}  ->  {b["Operation"]} {b["Path"][:110]} {b["Result"]}')
+              bad = collections.Counter((r['Operation'], r['Path'][:120], r['Result']) for r in rs if 'DENIED' in r['Result'])
+              for (k, n) in bad.most_common(25): print('  denied', n, k)
+              print('  most', collections.Counter(r['Operation'] for r in rs).most_common(8))
