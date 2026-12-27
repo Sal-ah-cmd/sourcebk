@@ -56,6 +56,8 @@ sealed unsafe partial class WindowsProcess : IRunning
             {
                 sid = Container(cage.Name);
                 capabilities.AppContainer = sid;
+                // Windows points TEMP inside a cage to this folder and leaves making it to others. Compilers fail without it.
+                if (launch.Env.TryGetValue("LOCALAPPDATA", out string? local)) Directory.CreateDirectory(Path.Combine(local, "Packages", cage.Name, "AC", "Temp"));
                 if (cage.Internet)
                 {
                     Must(ConvertStringSidToSidW("S-1-15-3-1", out nint client), "allow the internet"); // internetClient: outgoing only.
