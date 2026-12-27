@@ -51,7 +51,7 @@ Steps can use `{source}`, `{build}`, `{out}`, `{files}`, `{sample}`, `{temp}`, `
 | `src/SourceBK.Engine` | Everything except the window. New kinds of sources, build places and destinations plug in here |
 | `src/SourceBK.App` | The window, and the check in the background |
 | `src/SourceBK.Cli` | The `sourcebk` command |
-| `tools` | Builds our own Ninja, with two small changes that Windows' sandbox needs |
+| `tools` | Builds our own Ninja, with two small changes that Windows' sandbox needs, and a stand-in for Git, which can't start in there |
 | `installer` | The installer, and a script that tries it out |
 | `tests` | Checks for the engine, and a program that clicks through the window and takes pictures |
 

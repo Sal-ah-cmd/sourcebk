@@ -460,7 +460,7 @@ void Compiler()
 {
     if (Environment.GetEnvironmentVariable("SOURCEBK_NO_COMPILER") != null) return;
     Toolbox tools = new(new Home(Path.Combine(temp, "cage home")), Library.ThisSystem);
-    List<ReadyTool> ready = tools.Prepare(new Dictionary<string, string> { [windows ? "msvc" : "clang"] = "any", ["cmake"] = "any", ["ninja"] = "any" }, _ => { }, default);
+    List<ReadyTool> ready = tools.Prepare(new Dictionary<string, string> { [windows ? "msvc" : "clang"] = "any", ["cmake"] = "any", ["ninja"] = "any", [windows ? "git-answers" : "ninja"] = "any" }, _ => { }, default);
     (BuildRoom room, LocalBuild place) = Caged("three");
     List<string> path = [];
     foreach (ReadyTool tool in ready)
@@ -487,6 +487,12 @@ void Compiler()
         Equal("CMake, Ninja and the compiler work in the sandbox", said.Contains("built 2"), true);
         if (windows && build == 0)
         {
+            room.Env["SOURCEBK_TAG"] = "v1.2.3";
+            room.Env["SOURCEBK_COMMIT"] = "0123456789012345678901234567890123456789";
+            said.Clear();
+            foreach (string question in new[] { "describe --tags --always --dirty", "rev-parse --short HEAD", "log" }) place.Run(room, "git " + question, false, said.Add, default);
+            Equal("a project can ask git for its version", string.Join(' ', said.Where(l => l[0] != '>')), "v1.2.3 0123456 fatal: SourceBK can't answer \"git log\" while building");
+            said.Add("built 2");
             room.Values["build"] += "-debug";
             configure = place.Run(room, "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=RelWithDebInfo", false, said.Add, default);
             Equal("also with debug details", configure == 0 && place.Run(room, "cmake --build {build}", false, said.Add, default) == 0, true);

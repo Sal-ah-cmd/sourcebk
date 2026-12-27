@@ -31,14 +31,14 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        id: ninja
+        id: bundled
         with:
-          path: tools/bundled/ninja
-          key: ninja-${{ hashFiles('tools/ninja.ps1') }}
-      - name: Build Ninja
-        if: steps.ninja.outputs.cache-hit != 'true'
+          path: tools/bundled
+          key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*') }}
+      - name: Build the tools that come along
+        if: steps.bundled.outputs.cache-hit != 'true'
         shell: pwsh
-        run: tools/ninja.ps1
+        run: tools/build.ps1
       - name: Make SourceBK
         run: dotnet publish src/SourceBK.Cli -c Release -r win-x64 -o cli
       # The compiled pieces, so that another try after a failed test doesn't start from nothing.

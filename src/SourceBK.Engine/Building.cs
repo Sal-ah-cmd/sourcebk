@@ -101,17 +101,18 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Room(program);
         using IDisposable inside = place.Enter(program);
 
-        List<ReadyTool> ready = tools.Prepare(entry.Tools, say, cancel);
+        List<ReadyTool> ready = Prepare(entry, say, cancel);
         foreach (ReadyTool tool in ready) log($"Using {tool.Key} {tool.Version}{(tool.Root != null && tool.Key != "msvc" ? "" : " from this PC")}");
         string commit = SourceOf(recipe).Fetch(recipe.Source, release, program.Source, say, log, cancel);
         log($"Source is commit {commit}");
+        Files.Write(CommitFile(program), commit);
 
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => picked.GetValueOrDefault(o.Key, o.Value.Default));
         BuildRoom room = Furnish(program, recipe, entry, ready, release, options, processor);
         GetFiles(program, entry, room, say, log, cancel);
 
         // Files that only a build may write start empty. Compiled leftovers stay, as long as they were made the same way.
-        string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), .. ready.Select(t => $"{t.Key} {t.Version}"), place.Seen(program, program.Build)]);
+        string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), .. ready.Where(t => t.Key != "git-answers").Select(t => $"{t.Key} {t.Version}"), place.Seen(program, program.Build)]);
         string stampFile = Path.Combine(program.Work, "stamp.txt");
         bool reuse = File.Exists(stampFile) && File.ReadAllText(stampFile) == stamp && Directory.Exists(program.Build);
         for (int attempt = reuse ? 1 : 2; ; attempt++)
@@ -137,12 +138,18 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Built built = new()
         {
             Name = recipe.Name, Version = release, Commit = commit, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = entry.Start, Date = began,
-            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh),
+            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh),
         };
         Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.
         log($"Finished in {built.Seconds} seconds");
         return built;
     }
+
+    static string CommitFile(ProgramFolder program) => Path.Combine(program.Work, "commit.txt");
+
+    /// <summary>A recipe's tools, and on Windows the stand-in for git that every caged build gets.</summary>
+    List<ReadyTool> Prepare(BuildEntry entry, Action<Progress> say, CancellationToken cancel) =>
+        tools.Prepare(OperatingSystem.IsWindows() ? new Dictionary<string, string>(entry.Tools) { ["git-answers"] = "any" } : entry.Tools, say, cancel);
 
     /// <summary>Runs one command the way a step of the last build ran. For finding out why a step fails.</summary>
     public int Inside(ProgramFolder program, Recipe recipe, string release, IReadOnlyDictionary<string, bool> picked, string command, Action<string> log, CancellationToken cancel)
@@ -150,7 +157,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         BuildEntry entry = recipe.For(system) ?? throw new Problem($"{recipe.Name}'s recipe can't be built on this computer yet.");
         using IDisposable inside = place.Enter(program), trying = place.Try(program);
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => picked.GetValueOrDefault(o.Key, o.Value.Default));
-        return place.Run(Furnish(program, recipe, entry, tools.Prepare(entry.Tools, _ => { }, cancel), release, options, "full"), command, false, log, cancel);
+        return place.Run(Furnish(program, recipe, entry, Prepare(entry, _ => { }, cancel), release, options, "full"), command, false, log, cancel);
     }
 
     /// <summary>A recipe's fingerprint: tells whether its steps are the ones the user has seen.</summary>
@@ -183,6 +190,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             ["temp"] = Slash(program.Temp), ["version"] = Versions.Pretty(release), ["jobs"] = Jobs(Environment.ProcessorCount, processor).ToString(),
         };
         Dictionary<string, string> env = Surroundings.Clean();
+        env["SOURCEBK_TAG"] = release; // For the stand-in for git.
+        if (File.Exists(CommitFile(program))) env["SOURCEBK_COMMIT"] = File.ReadAllText(CommitFile(program));
         List<string> path = [], readable = [];
         foreach (ReadyTool tool in ready)
         {

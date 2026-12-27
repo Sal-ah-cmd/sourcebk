@@ -125,5 +125,21 @@
     "find": [
       "clang"
     ]
+  },
+  "git-answers": {
+    "name": "the stand-in for Git",
+    "versions": [
+      {
+        "version": "1",
+        "get": {
+          "windows-x64": {
+            "from": "bundled:git",
+            "megabytes": 0,
+            "bin": ".",
+            "exe": "git.exe"
+          }
+        }
+      }
+    ]
   }
 }

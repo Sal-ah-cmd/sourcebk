@@ -1,4 +1,6 @@
-# Builds Ninja from its official source with two changes, both needed inside Windows' sandbox:
+# Builds the tools that come with SourceBK.
+#
+# Ninja, from its official source with two changes, both needed inside Windows' sandbox:
 # - A sandboxed program may only open channels (named pipes) whose name starts with LOCAL\.
 # - It may not open the NUL device. SourceBK hands it one as its input, so Ninja passes that on instead.
 $ErrorActionPreference = 'Stop'
@@ -20,3 +22,9 @@ $to = Join-Path $PSScriptRoot 'bundled/ninja'
 New-Item -ItemType Directory -Force $to | Out-Null
 Copy-Item "$work/build/Release/ninja.exe", "$work/COPYING" $to
 & "$to/ninja.exe" --version
+
+# The stand-in for git, see tools/git/git.c.
+cmake -S "$PSScriptRoot/git" -B "$env:RUNNER_TEMP/git" -A x64
+cmake --build "$env:RUNNER_TEMP/git" --config Release
+New-Item -ItemType Directory -Force "$PSScriptRoot/bundled/git" | Out-Null
+Copy-Item "$env:RUNNER_TEMP/git/Release/git.exe" "$PSScriptRoot/bundled/git"
