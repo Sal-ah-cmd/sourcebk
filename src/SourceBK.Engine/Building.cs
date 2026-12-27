@@ -10,8 +10,11 @@ public interface IBuildPlace
     /// <summary>Runs one step inside the limits of this place and returns its exit code.</summary>
     int Run(BuildRoom room, string command, bool internet, Action<string> line, CancellationToken cancel);
 
-    /// <summary>Gets a program's folders ready before anything is put into them.</summary>
-    void Prepare(ProgramFolder program);
+    /// <summary>Gets a program's folders ready before anything is put into them. Dispose the result once the build is over.</summary>
+    IDisposable Enter(ProgramFolder program);
+
+    /// <summary>The path that a file of this program has from inside this place.</summary>
+    string Seen(ProgramFolder program, string path);
 
     void Forget(ProgramFolder program);
 }
@@ -26,12 +29,19 @@ public sealed class LocalBuild : IBuildPlace
 
     static string Cage(ProgramFolder program) => $"SourceBK.{program.Id}";
 
-    public void Prepare(ProgramFolder program)
+    Drive? drive;
+
+    public IDisposable Enter(ProgramFolder program)
     {
         Directory.CreateDirectory(program.Work);
+        if (!OperatingSystem.IsWindows()) return new Drive("", "");
         // First of all, while the folder is empty: everything that lands in it later inherits this.
-        if (OperatingSystem.IsWindows()) WindowsProcess.Allow(Cage(program), program.Work, true);
+        WindowsProcess.Allow(Cage(program), program.Work, true);
+        return drive = Drive.Map(program.Work, Path.GetDirectoryName(program.Root)!);
     }
+
+    public string Seen(ProgramFolder program, string path) =>
+        drive is { Letter.Length: > 0 } d && Files.Inside(program.Work, path) ? Path.Combine(d.Letter + "\\", Path.GetRelativePath(program.Work, path) is var rest && rest == "." ? "" : rest) : path;
 
     public void Forget(ProgramFolder program)
     {
@@ -42,12 +52,12 @@ public sealed class LocalBuild : IBuildPlace
     {
         List<string> words = Runner.Fill(command, room.Values, room.Lists);
         if (words.Count == 0) throw new Problem("The recipe has an empty step.");
-        string source = room.Program.Source, exe = words[0];
+        string source = Seen(room.Program, room.Program.Source), exe = words[0];
         if (exe.Contains('/') || exe.Contains('\\'))
         {
             exe = Path.GetFullPath(Path.Combine(source, exe));
             if (!File.Exists(exe)) exe = Runner.Find(Path.GetFileName(exe), [Path.GetDirectoryName(exe)!]) ?? throw new BuildProblem($"The build needs {words[0]}, which isn't there.");
-            if (!Files.Inside(room.Program.Work, exe) && !room.Path.Concat(room.Readable).Any(p => Files.Inside(p, exe))) throw new Problem($"The recipe starts {exe}, which isn't part of the build.");
+            if (!Files.Inside(Seen(room.Program, room.Program.Work), exe) && !room.Path.Concat(room.Readable).Any(p => Files.Inside(p, exe))) throw new Problem($"The recipe starts {exe}, which isn't part of the build.");
         }
         else exe = Runner.Find(exe, room.Path) ?? throw new Problem($"The build needs {words[0]}, which none of its tools include.");
         if (OperatingSystem.IsWindows() && Path.GetFileNameWithoutExtension(exe).Equals("cmake", StringComparison.OrdinalIgnoreCase)) words.InsertRange(1, CagedCMake(words));
@@ -82,7 +92,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         string name = $"{recipe.Name} {Versions.Pretty(release)}";
         log($"SourceBK building {name} for {system}, {began:yyyy-MM-dd HH:mm}");
         Room(program);
-        place.Prepare(program);
+        using IDisposable inside = place.Enter(program);
 
         List<ReadyTool> ready = tools.Prepare(entry.Tools, say, cancel);
         foreach (ReadyTool tool in ready) log($"Using {tool.Key} {tool.Version}{(tool.Root != null ? "" : " from this PC")}");
@@ -94,7 +104,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         GetFiles(program, entry, room, say, log, cancel);
 
         // Files that only a build may write start empty. Compiled leftovers stay, as long as they were made the same way.
-        string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), .. ready.Select(t => $"{t.Key} {t.Version}")]);
+        string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), .. ready.Select(t => $"{t.Key} {t.Version}"), place.Seen(program, program.Build)]);
         string stampFile = Path.Combine(program.Work, "stamp.txt");
         bool reuse = File.Exists(stampFile) && File.ReadAllText(stampFile) == stamp && Directory.Exists(program.Build);
         for (int attempt = reuse ? 1 : 2; ; attempt++)
@@ -150,7 +160,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         string data = Path.Combine(program.Temp, "data");
         foreach (string folder in new[] { program.Build, program.Out, program.Downloads, program.Sample, program.Temp, data }) Directory.CreateDirectory(folder);
         // CMake and others read a backslash as the start of a special character. Windows takes forward slashes just as well.
-        static string Slash(string path) => path.Replace('\\', '/');
+        string Slash(string path) => place.Seen(program, path).Replace('\\', '/');
         Dictionary<string, string> values = new()
         {
             ["source"] = Slash(program.Source), ["build"] = Slash(program.Build), ["out"] = Slash(program.Out), ["files"] = Slash(program.Downloads), ["sample"] = Slash(program.Sample),
@@ -178,8 +188,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         }
         path.AddRange(Surroundings.SystemPath.Split(Path.PathSeparator));
         env["PATH"] = string.Join(Path.PathSeparator, path.Distinct(Files.Names));
-        foreach (string key in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE" }) env[key] = program.Temp;
-        foreach (string key in new[] { "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME" }) env[key] = data;
+        foreach (string key in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE" }) env[key] = place.Seen(program, program.Temp);
+        foreach (string key in new[] { "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME" }) env[key] = place.Seen(program, data);
         foreach ((string key, string file) in recipe.Read)
         {
             string at = Path.Combine(program.Source, file);
@@ -248,7 +258,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         return null;
     }
 
-    static void Collect(ProgramFolder program, BuildEntry entry, BuildRoom room, Dictionary<string, bool> options)
+    void Collect(ProgramFolder program, BuildEntry entry, BuildRoom room, Dictionary<string, bool> options)
     {
         // Whatever the steps put into {out} belongs to the program. "keep" adds things from elsewhere.
         if (Directory.EnumerateFileSystemEntries(program.Out).Any()) Files.Copy(program.Out, program.Fresh);
@@ -257,8 +267,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         {
             string[] parts = line.Split('?', 2);
             if (parts.Length == 2 && !options.GetValueOrDefault(parts[1])) continue;
-            string from = Path.GetFullPath(Path.Combine(program.Source, Runner.Fill(parts[0], room.Values)));
-            if (!Files.Inside(program.Work, from)) throw new Problem("The recipe tries to take files from outside its own folder.");
+            string from = Path.GetFullPath(Path.Combine(place.Seen(program, program.Source), Runner.Fill(parts[0], room.Values)));
+            if (!Files.Inside(place.Seen(program, program.Work), from)) throw new Problem("The recipe tries to take files from outside its own folder.");
             string to = Path.Combine(program.Fresh, Path.GetFileName(from));
             if (File.Exists(from)) File.Copy(from, to, true);
             else if (Directory.Exists(from)) Files.Copy(from, to);

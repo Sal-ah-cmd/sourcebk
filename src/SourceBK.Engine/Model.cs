@@ -163,6 +163,7 @@ public sealed record Settings
 [JsonSerializable(typeof(Built))]
 [JsonSerializable(typeof(Settings))]
 [JsonSerializable(typeof(Theme))]
+[JsonSerializable(typeof(Release))]
 [JsonSerializable(typeof(Dictionary<string, Tool>))]
 [JsonSerializable(typeof(SortedDictionary<string, string>))]
 [JsonSerializable(typeof(List<string>))]

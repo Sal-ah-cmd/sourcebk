@@ -10,6 +10,12 @@ const string Help = """
     sourcebk open <program>                    Opens it
     sourcebk remove <program>                  Uninstalls it
     sourcebk recipes                           Shows the programs SourceBK has a recipe for
+    sourcebk check                             What the background check does: builds what's new
+    sourcebk takeover                          Moves Aseprite over from Aseprite Updater
+
+    For making releases of SourceBK itself:
+    sourcebk key <file>                        Makes a signing key
+    sourcebk sign <installer> <version> <key>  Signs an installer
     """;
 
 using CancellationTokenSource stop = new();
@@ -71,6 +77,36 @@ try
         case "recipes":
             foreach (Recipe recipe in RecipeBook.Bundled.All()) Console.WriteLine($"{recipe.Name,-20} {recipe.Source}{(recipe.For(library.System) == null ? "  (not on this computer yet)" : "")}");
             return 0;
+        case "check":
+            foreach (News news in Checker.Run(library, Console.WriteLine, stop.Token)) Console.WriteLine($"{news.Title}. {news.Text}");
+            return 0;
+        case "takeover":
+        {
+            Entry entry = TakeOver.Take(library, Load("Aseprite"), TakeOver.Folder, p => Console.WriteLine(p.Text));
+            Console.WriteLine($"{entry.Recipe.Name} {Versions.Pretty(entry.Installed!.Version)} is in the library.");
+            return 0;
+        }
+        case "key":
+        {
+            string file = Need(1);
+            if (File.Exists(file)) throw new Problem($"{file} is already there.");
+            string password = Secret("Password for the key: ");
+            if (password.Length < 12) throw new Problem("Use at least 12 characters.");
+            if (Secret("Once more: ") != password) throw new Problem("Those weren't the same.");
+            (string secret, string open) = SelfUpdate.NewKey(password);
+            File.WriteAllText(file, secret);
+            Console.WriteLine($"The key is in {file}. Keep it and its password off GitHub.\nThis half belongs in SelfUpdate.cs:\n{open}");
+            return 0;
+        }
+        case "sign":
+        {
+            string installer = Need(1), folder = Path.GetDirectoryName(Path.GetFullPath(installer))!;
+            (byte[] manifest, byte[] signature) = SelfUpdate.Sign(installer, Need(2), File.ReadAllText(Need(3)), Secret("Password for the key: "));
+            File.WriteAllBytes(Path.Combine(folder, "sourcebk.json"), manifest);
+            File.WriteAllBytes(Path.Combine(folder, "sourcebk.json.sig"), signature);
+            Console.WriteLine("Upload the installer, sourcebk.json and sourcebk.json.sig together.");
+            return 0;
+        }
         default:
             Console.WriteLine(Help);
             return args.Length == 0 ? 0 : 1;
@@ -81,6 +117,17 @@ catch (Problem ex) { Console.WriteLine($"Error: {ex.Message}"); return 1; }
 
 string Need(int at) => args.ElementAtOrDefault(at) ?? throw new Problem("Something is missing. Run sourcebk without anything to see how it works.");
 Entry Get(string id) => library.Find(id.ToLowerInvariant()) ?? throw new Problem($"There's no {id} in the library.");
+
+static string Secret(string question)
+{
+    Console.Write(question);
+    System.Text.StringBuilder typed = new();
+    while (Console.ReadKey(true) is var key && key.Key != ConsoleKey.Enter)
+        if (key.Key == ConsoleKey.Backspace) typed.Length = Math.Max(0, typed.Length - 1);
+        else if (!char.IsControl(key.KeyChar)) typed.Append(key.KeyChar);
+    Console.WriteLine();
+    return typed.ToString();
+}
 
 static Recipe Load(string from) => File.Exists(from) ? Recipe.Parse(File.ReadAllText(from))
     : RecipeBook.Bundled.For(from) ?? throw new Problem("There's no recipe for that yet.");

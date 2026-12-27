@@ -22,6 +22,21 @@ public static class Downloads
         return client;
     }
 
+    /// <summary>A small file, straight into memory.</summary>
+    public static byte[] Small(string url, CancellationToken cancel)
+    {
+        try
+        {
+            using HttpResponseMessage answer = Client.Send(new(HttpMethod.Get, url), HttpCompletionOption.ResponseHeadersRead, cancel);
+            answer.EnsureSuccessStatusCode();
+            using Stream stream = answer.Content.ReadAsStream(cancel);
+            byte[] room = new byte[64 << 10];
+            int got = stream.ReadAtLeast(room, room.Length, false);
+            return got < room.Length ? room[..got] : throw new Problem($"{url} is larger than it should be.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { throw Explain(ex, url, cancel); }
+    }
+
     /// <summary>Downloads to a file in several parts at once. Returns the fingerprint.</summary>
     public static string Get(string url, string file, Action<long, long>? progress, CancellationToken cancel)
     {

@@ -15,6 +15,9 @@ Group("recipes", Recipes);
 Group("themes", Themes);
 Group("files", FileWork);
 Group("library", LibraryWork);
+Group("taking over", TakingOver);
+Group("checking", Checking);
+Group("signing", Signing);
 Group("running", Running);
 Group("sandbox", Sandbox);
 if (windows) Group("windows", Windows);
@@ -216,6 +219,87 @@ void LibraryWork()
     Equal("settings are kept", library.Settings.CheckHours, 24);
 }
 
+void TakingOver()
+{
+    string old = Path.Combine(temp, "updater"), app = Path.Combine(old, "Aseprite"), exe = windows ? "aseprite.exe" : "aseprite", art = Path.Combine(temp, "my art");
+    Equal("nothing there", TakeOver.Found(old), null);
+    Write(Path.Combine(app, exe), "program");
+    Write(Path.Combine(app, "data", "gui.xml"), "x");
+    Write(Path.Combine(app, "export.png"), "mine");
+    Write(Path.Combine(art, "cat.png"), "cat");
+    Link(Path.Combine(app, "sprites"), art);
+    Write(Path.Combine(app, ".files"), exe + "\n" + Path.Combine("data", "gui.xml") + "\n");
+    Write(Path.Combine(app, ".version"), "v1.3.18.7");
+    Write(Path.Combine(old, "settings.ini"), "check=24\nchannel=beta\nhold=v1.3.18.7\ncpu=light\ntheme=dark\nauto=0\n");
+    Library library = new(new Home(Path.Combine(temp, "new home")));
+    Recipe recipe = Recipe.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "recipes", "aseprite.json")));
+    Entry entry = TakeOver.Take(library, recipe, old, _ => { });
+    Equal("taken over", entry.Installed?.Version, "v1.3.18.7");
+    Equal("with its choices", (entry.Choices.Betas, entry.Choices.Auto, entry.Choices.Version), (true, false, "v1.3.18.7"));
+    Equal("and settings", (library.Settings.CheckHours, library.Settings.Processor, library.Settings.Theme), (24, "light", "dark"));
+    Equal("nothing to build", library.Build(entry, "v1.3.18.7", false, _ => { }, null, default), Outcome.UpToDate);
+    Equal("the user's file is known as theirs", entry.Installed!.Files.ContainsKey("export.png") || !File.Exists(Path.Combine(entry.Folder.App, "export.png")), false);
+    Equal("the linked folder came along", File.Exists(Path.Combine(entry.Folder.App, "sprites", "cat.png")), true);
+    Equal("the old one is untouched", File.Exists(Path.Combine(app, exe)) && File.Exists(Path.Combine(app, ".version")), true);
+    library.Remove(entry);
+    Equal("removing leaves what's behind the link", File.Exists(Path.Combine(art, "cat.png")), true);
+}
+
+void Checking()
+{
+    // A project and a build place that only pretend, so this shows what the background check decides.
+    Pretend source = new() { Tags = ["v1.0"] };
+    Library library = new(new Home(Path.Combine(temp, "check home")), null, source, source);
+    string start = windows ? "test.exe" : "test";
+    Entry entry = library.Add(Recipe.Parse($$"""{"recipe":1,"name":"Test","source":"https://example.com/a/b","builds":{"any":{"steps":["make {out}/{{start}}"],"start":"{{start}}" } } }"""));
+    List<News> Check() => Checker.Run(library, _ => { }, default);
+    string? Have() => library.Find("test")!.Installed?.Version;
+    library.Settings = new() { WaitForFullScreen = false };
+    List<News> news = Check();
+    Equal("builds what's new", (Have(), news.Count), ("v1.0", 1));
+    Equal("then leaves it alone", (Check().Count, source.Built), (0, 1));
+    source.Tags.Insert(0, "v1.1");
+    Equal("a new version waits three days", (Check().Count, Have()), (0, "v1.0"));
+    library.Change(entry, c => c with { Seen = c.Seen.ToDictionary(s => s.Key, s => s.Value.AddDays(-4)) });
+    Check();
+    Equal("and then goes in", Have(), "v1.1");
+    source.Tags.Insert(0, "v1.2");
+    source.Broken = true;
+    library.Change(entry, c => c with { WaitDays = 0 });
+    news = Check();
+    Equal("a failed build changes nothing", (Have(), news.Count, news[0].Text.Contains("1.1")), ("v1.1", 1, true));
+    int before = source.Built;
+    Equal("and isn't tried over and over", (Check().Count, source.Built), (0, before));
+    source.Broken = false;
+    source.Tags.Insert(0, "v1.3");
+    library.Change(entry, c => c with { Auto = false });
+    news = Check();
+    Equal("only tells when asked to", (Have(), news.Count, Check().Count), ("v1.1", 1, 0));
+    library.Change(entry, c => c with { Auto = true, Version = "v1.1" });
+    Equal("a picked version stays", (Check().Count, Have()), (0, "v1.1"));
+}
+
+void Signing()
+{
+    string installer = Path.Combine(temp, "SourceBK-Setup.exe"), other;
+    Write(installer, "setup");
+    (string key, string open) = SelfUpdate.NewKey("a long password");
+    (_, other) = SelfUpdate.NewKey("a long password");
+    (byte[] manifest, byte[] signature) = SelfUpdate.Sign(installer, "0.2.0", key, "a long password");
+    Equal("the key is locked", key.Contains("ENCRYPTED"), true);
+    Equal("finds a newer version", SelfUpdate.Newer(manifest, signature, open, "0.1.0")?.Sha256, Files.Hash(installer));
+    Equal("ignores the same one", SelfUpdate.Newer(manifest, signature, open, "0.2.0"), null);
+    Equal("never goes backwards", SelfUpdate.Newer(manifest, signature, open, "0.10.0"), null);
+    Refused("another key", () => SelfUpdate.Newer(manifest, signature, other, "0.1.0"));
+    byte[] changed = [.. manifest];
+    changed[^20] ^= 1;
+    Refused("a changed release", () => SelfUpdate.Newer(changed, signature, open, "0.1.0"));
+    Refused("a wrong password", () => SelfUpdate.Sign(installer, "0.2.0", key, "a wrong password"));
+    (manifest, signature) = SelfUpdate.Sign(installer, "nonsense", key, "a long password");
+    Refused("an unreadable version", () => SelfUpdate.Newer(manifest, signature, open, "0.1.0"));
+    Equal("off until there's a key", SelfUpdate.On, SelfUpdate.Key.Length > 0);
+}
+
 Launch Plain(string command, TimeSpan patience) =>
     new(windows ? Path.Combine(Environment.SystemDirectory, "cmd.exe") : "/bin/sh", windows ? ["/d", "/c", .. command.Split(' ')] : ["-c", command], temp, Surroundings.Clean()) { Patience = patience };
 
@@ -245,17 +329,17 @@ void Running()
 {
     ProgramFolder program = new Home(Path.Combine(temp, "cage home")).Program(name);
     LocalBuild place = new();
-    place.Prepare(program);
+    place.Enter(program);
     foreach (string folder in new[] { program.Source, program.Build, program.Temp }) Directory.CreateDirectory(folder);
     Dictionary<string, string> env = Surroundings.Clean();
-    foreach (string key in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA" }) env[key] = program.Temp;
+    foreach (string key in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA" }) env[key] = place.Seen(program, program.Temp);
     return (new(program, new() { ["report"] = "ok%{http_code}" }, [], env, [.. Surroundings.SystemPath.Split(Path.PathSeparator)], []), place);
 }
 
 void Sandbox()
 {
+    (BuildRoom other, _) = Caged("two"); // First: whoever comes last gets the drive.
     (BuildRoom room, LocalBuild place) = Caged("one");
-    (BuildRoom other, _) = Caged("two");
     string secret = Path.Combine(temp, "secret.txt"), theirs = Path.Combine(other.Program.Source, "theirs.txt"), own = Path.Combine(room.Program.Source, "own.txt");
     Write(secret, "my password");
     Write(theirs, "another program");
@@ -286,6 +370,12 @@ void Sandbox()
         Equal("has no internet", Try(Fetch()).Text.Contains("ok200"), false);
         if (windows) Equal("can't reach this PC's own network services", Try("curl.exe -sS -m 5 http://127.0.0.1:445").Code != 0, true);
         if (windows) Equal("can't add itself to startup", Try(@"reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v Evil /d evil.exe /f").Code != 0 || Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")?.GetValue("Evil") == null, true);
+        if (windows)
+        {
+            string build = place.Seen(room.Program, room.Program.Build);
+            (code, text) = Try($"cmd /d /c \"cd /D {build} && cd\"");
+            Equal($"can change into its own folders (said: {text})", code == 0 && text.Trim() == build && build.Length == 8, true);
+        }
         string link = Path.Combine(room.Program.Source, "way out");
         Link(link, temp);
         Equal("a link doesn't lead out", Try(Read(Path.Combine(link, "secret.txt"))).Text.Contains("my password"), false);
@@ -312,6 +402,11 @@ void Windows()
     ReadyTool? studio = VisualStudio.Find();
     Equal("finds Visual Studio", studio != null && studio.Env.ContainsKey("INCLUDE"), true);
     Console.WriteLine($"     {studio?.Version}");
+    Schedule.Set(Path.Combine(temp, "a & b", "SourceBK.exe"), 6);
+    Equal("Windows takes the schedule", Schedule.Exists(), true);
+    Schedule.Remove();
+    Equal("and forgets it again", Schedule.Exists(), false);
+    Notice.Show("SourceBK", "A test", TimeSpan.FromSeconds(2)); // Only that it doesn't crash: nobody is there to look.
 }
 
 /// A tiny C++ project through CMake and Ninja, inside the sandbox: the question is whether compilers put up with it.
@@ -332,7 +427,7 @@ void Compiler()
     room.Env["PATH"] = string.Join(Path.PathSeparator, room.Path);
     room.Env["CC"] = windows ? "cl" : "clang";
     room.Env["CXX"] = windows ? "cl" : "clang++";
-    room.Values["build"] = room.Program.Build.Replace('\\', '/');
+    room.Values["build"] = place.Seen(room.Program, room.Program.Build).Replace('\\', '/');
     Write(Path.Combine(room.Program.Source, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.20)\nproject(hello CXX)\nadd_executable(hello a.cpp b.cpp)\n");
     Write(Path.Combine(room.Program.Source, "a.cpp"), "#include <iostream>\nint two();\nint main() { std::cout << \"built \" << two() << std::endl; }\n");
     Write(Path.Combine(room.Program.Source, "b.cpp"), "int two() { return 2; }\n");
@@ -352,4 +447,32 @@ void Compiler()
         if (!said.Contains("built 2")) foreach (string line in said.TakeLast(60)) Console.WriteLine("     " + line);
     }
     finally { place.Forget(room.Program); }
+}
+
+/// <summary>A project whose builds only write one file.</summary>
+sealed class Pretend : ISource, IBuildPlace
+{
+    public List<string> Tags { get; set; } = [];
+    public bool Broken { get; set; }
+    public int Built { get; private set; }
+
+    public bool Handles(string link) => true;
+    public List<string> Releases(string link, CancellationToken cancel) => Tags;
+    public string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        Directory.CreateDirectory(folder);
+        return "0000";
+    }
+
+    public string Name => "pretend";
+    public IDisposable Enter(ProgramFolder program) => Directory.CreateDirectory(program.Work) is { } ? new Drive("", "") : null!;
+    public string Seen(ProgramFolder program, string path) => path;
+    public void Forget(ProgramFolder program) { }
+    public int Run(BuildRoom room, string command, bool internet, Action<string> line, CancellationToken cancel)
+    {
+        Built++;
+        if (Broken) return 1;
+        File.WriteAllText(Runner.Fill(command, room.Values, room.Lists)[1], "program");
+        return 0;
+    }
 }

@@ -84,7 +84,7 @@ public static class Files
     {
         Directory.CreateDirectory(to);
         foreach (string file in Directory.GetFiles(from)) File.Copy(file, Path.Combine(to, Path.GetFileName(file)), true);
-        foreach (string dir in Directory.GetDirectories(from)) Copy(dir, Path.Combine(to, Path.GetFileName(dir)));
+        foreach (string dir in Directory.GetDirectories(from)) if (!IsLink(dir)) Copy(dir, Path.Combine(to, Path.GetFileName(dir)));
     }
 
     public static string Hash(string file)
@@ -108,7 +108,8 @@ public static class Files
     /// <summary>True if "path" lies inside "folder". Used wherever a name comes from a recipe or an archive.</summary>
     public static bool Inside(string folder, string path)
     {
-        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)) + Path.DirectorySeparatorChar;
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        if (!Path.EndsInDirectorySeparator(root)) root += Path.DirectorySeparatorChar; // A whole drive ends in one already.
         return (Path.GetFullPath(path) + Path.DirectorySeparatorChar).StartsWith(root,
             OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
     }

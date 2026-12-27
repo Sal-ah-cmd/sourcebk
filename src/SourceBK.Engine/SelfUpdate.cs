@@ -1,0 +1,77 @@
+using System.Security.Cryptography;
+using System.Text;
+
+namespace SourceBK;
+
+/// <summary>What the newest SourceBK is. Signed, so that only the owner of the key can offer one.</summary>
+public sealed record Release
+{
+    public int Format { get; set; } = 1;
+    public string Version { get; set; } = "";
+    public string Installer { get; set; } = "";
+    public string Sha256 { get; set; } = "";
+}
+
+/// <summary>
+/// Keeps SourceBK itself current. The installer is only started if the signature fits the key that's built into this copy.
+/// A stolen GitHub account isn't enough to reach anyone's PC, because the key isn't kept there.
+/// </summary>
+public static class SelfUpdate
+{
+    /// <summary>The public half of the signing key, and where releases are. Empty: this copy doesn't update itself.</summary>
+    public const string Key = "", From = "";
+
+    public static bool On => Key.Length > 0 && From.Length > 0;
+    public static string Version => typeof(SelfUpdate).Assembly.GetName().Version!.ToString(3);
+
+    /// <summary>The newer release, or null. Throws if the signature is wrong.</summary>
+    public static Release? Newer(byte[] manifest, byte[] signature, string key, string have)
+    {
+        using ECDsa check = ECDsa.Create();
+        check.ImportSubjectPublicKeyInfo(Convert.FromBase64String(key), out _);
+        if (!check.VerifyData(manifest, signature, HashAlgorithmName.SHA256)) throw new Problem("An update for SourceBK isn't signed the way it should be, so it was ignored.");
+        Release release = Json.Read(Encoding.UTF8.GetString(manifest), Json.Default.Release);
+        if (!System.Version.TryParse(release.Version, out Version? offered) || Path.GetFileName(release.Installer) != release.Installer) throw new Problem("The update for SourceBK can't be read.");
+        return offered > System.Version.Parse(have) ? release : null; // Never backwards: an old release may have a known hole.
+    }
+
+    public static Release? Look(CancellationToken cancel)
+    {
+        if (!On) return null;
+        byte[] manifest = Downloads.Small(From + "sourcebk.json", cancel), signature = Downloads.Small(From + "sourcebk.json.sig", cancel);
+        return Newer(manifest, signature, Key, Version);
+    }
+
+    /// <summary>Downloads and starts the installer. It closes this copy, replaces it and opens the new one.</summary>
+    public static void Install(Release release, Home home, Action<Progress> say, CancellationToken cancel)
+    {
+        string file = Path.Combine(home.Root, "update", release.Installer);
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        string got = Downloads.Get(From + release.Installer, file, (done, all) => say(new("Getting the new SourceBK", "", (int)(done * 100 / Math.Max(1, all)))), cancel);
+        if (got != release.Sha256)
+        {
+            File.Delete(file);
+            throw new Problem("The download of the new SourceBK isn't the file it should be, so it wasn't used.");
+        }
+        using System.Diagnostics.Process? _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file, "/SILENT /NORESTART /CLOSEAPPLICATIONS") { UseShellExecute = false });
+    }
+
+    // ---- For whoever makes the releases ----
+
+    /// <summary>A new key: the private half locked with a password, and the public half to build into the app.</summary>
+    public static (string Private, string Public) NewKey(string password)
+    {
+        using ECDsa key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        return (key.ExportEncryptedPkcs8PrivateKeyPem(password, new PbeParameters(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256, 600_000)),
+            Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()));
+    }
+
+    public static (byte[] Manifest, byte[] Signature) Sign(string installer, string version, string key, string password)
+    {
+        byte[] manifest = Encoding.UTF8.GetBytes(Json.Text(new Release { Version = version, Installer = Path.GetFileName(installer), Sha256 = Files.Hash(installer) }));
+        using ECDsa sign = ECDsa.Create();
+        try { sign.ImportFromEncryptedPem(key, password); }
+        catch (Exception ex) when (ex is CryptographicException or ArgumentException) { throw new Problem("The key or its password is wrong."); }
+        return (manifest, sign.SignData(manifest, HashAlgorithmName.SHA256));
+    }
+}

@@ -21,13 +21,13 @@ public sealed class Library
     readonly IBuildPlace place;
     readonly IReadOnlyList<IDestination> destinations;
 
-    public Library(Home home, string? system = null, IBuildPlace? place = null)
+    public Library(Home home, string? system = null, IBuildPlace? place = null, ISource? source = null)
     {
         Home = home;
         System = system ?? ThisSystem;
         Tools = new(home, ThisSystem);
         this.place = place ?? new LocalBuild();
-        builder = new(Tools, [new GitSource(Tools)], this.place, System);
+        builder = new(Tools, [source ?? new GitSource(Tools)], this.place, System);
         destinations = [new ProgramDestination(home)];
     }
 
