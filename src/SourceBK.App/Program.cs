@@ -14,8 +14,8 @@ static class Program
     {
         try
         {
-            if (args.Contains("--check")) return Background.Run();
-            if (args.Contains("--goodbye")) return Background.Goodbye();
+            if (args.Contains("--check")) return InBackground.Run();
+            if (args.Contains("--goodbye")) return InBackground.Goodbye();
             using Mutex only = new(true, "SourceBK.Window", out bool first);
             if (!first && OperatingSystem.IsWindows())
             {
@@ -26,7 +26,7 @@ static class Program
         }
         catch (Exception ex)
         {
-            Background.Log($"SourceBK stopped: {ex}");
+            InBackground.Log($"SourceBK stopped: {ex}");
             return 1;
         }
     }

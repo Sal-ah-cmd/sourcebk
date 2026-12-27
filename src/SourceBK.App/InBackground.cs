@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace SourceBK;
 
 /// <summary>What SourceBK does without its window.</summary>
-static class Background
+static class InBackground
 {
     static Home? home;
     static Home Here => home ??= new();

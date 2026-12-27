@@ -66,7 +66,7 @@ sealed class ThemePage : Page
 
     public override Control Foot() => Ui.Sides(
         Ui.Flow(Ui.Button("Save to a file", Export), Ui.Button("Load from a file", Import)),
-        Ui.Row(8, Ui.Button("Cancel", () => { Shell.Theme(); Shell.Back(); }), Ui.Button("Save and use", Save, "main")));
+        Ui.Row(8, Ui.Button("Cancel", () => { Shell.Paint(); Shell.Back(); }), Ui.Button("Save and use", Save, "main")));
 
     static List<(string, string)> Fonts()
     {
@@ -122,7 +122,7 @@ sealed class ThemePage : Page
         theme = theme with { Name = name };
         Files.Write(Path.Combine(Library.Home.Themes, FileName(name)), Json.Text(theme));
         Library.Settings = Library.Settings with { Theme = name };
-        Shell.Theme();
+        Shell.Paint();
         Shell.Back();
     }
 

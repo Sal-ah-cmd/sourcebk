@@ -108,7 +108,7 @@ sealed class AddPage : Page
         string release = Versions.Latest(releases, false) ?? releases[0];
         Entry? entry = null;
         if (!await Shell.Try(() => entry = Library.Add(chosen))) return;
-        Background.Sync(Library);
+        InBackground.Sync(Library);
         Shell.Work.Start(entry!, release);
         Shell.Home();
         if (Library.Programs().Count > 1) Shell.Open(new ProgramPage(entry!.Id));

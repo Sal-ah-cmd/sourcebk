@@ -35,7 +35,7 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
     async void Add()
     {
         if (!await Shell.Try(() => Library.Add(recipe))) return;
-        Background.Sync(Library);
+        InBackground.Sync(Library);
         Shell.Home();
         if (Library.Programs().Count > 1) Shell.Open(new ProgramPage(recipe.Id));
     }

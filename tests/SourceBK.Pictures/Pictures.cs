@@ -78,7 +78,7 @@ Click("Settings");
 Wait(1);
 Picture("settings", 2300);
 library.Settings = library.Settings with { Theme = "dark" };
-shell.Theme();
+shell.Paint();
 shell.Home();
 Click("Aseprite");
 Picture("dark");

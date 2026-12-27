@@ -30,7 +30,7 @@ sealed class SettingsPage(string? id = null) : Page
     void Change(Func<Settings, Settings> change)
     {
         Library.Settings = change(Library.Settings);
-        Background.Sync(Library);
+        InBackground.Sync(Library);
     }
 
     public override Control Body()
@@ -52,7 +52,7 @@ sealed class SettingsPage(string? id = null) : Page
             Ui.Heading("Look"),
             Ui.Rows(
             [
-                Ui.Setting("Theme", null, Ui.Dropdown([("Like Windows", "system"), ("Light", "light"), ("Dark", "dark"), .. Look.Own(Library.Home).Select(t => (t.Name, t.Name))], now.Theme, name => { Change(s => s with { Theme = name }); Shell.Theme(); })),
+                Ui.Setting("Theme", null, Ui.Dropdown([("Like Windows", "system"), ("Light", "light"), ("Dark", "dark"), .. Look.Own(Library.Home).Select(t => (t.Name, t.Name))], now.Theme, name => { Change(s => s with { Theme = name }); Shell.Paint(); })),
                 Ui.Setting("Your own theme", "Colors, corners, spacing, text size and font.", Ui.Button("Customize", () => Shell.Open(new ThemePage()))),
             ]),
             Ui.Heading("Building"),
@@ -99,7 +99,7 @@ sealed class SettingsPage(string? id = null) : Page
         if (Shell.Work.Busy) { Shell.Say("Something is being built. Try again when it's done."); return; }
         if (!await Shell.Try(() => left = Library.Remove(entry))) return;
         Shell.Work.Clear();
-        Background.Sync(Library);
+        InBackground.Sync(Library);
         Shell.Home();
         if (left != null) Shell.Say($"{entry.Recipe.Name} was removed. Files you had saved in its folder are still in {left}");
     }

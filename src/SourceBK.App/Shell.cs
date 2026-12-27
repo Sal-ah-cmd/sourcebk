@@ -61,9 +61,9 @@ sealed class Shell : Window
         if (Application.Current?.PlatformSettings is { } platform)
         {
             Dark = platform.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark;
-            platform.ColorValuesChanged += (_, values) => { Dark = values.ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark; Theme(); };
+            platform.ColorValuesChanged += (_, values) => { Dark = values.ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark; Paint(); };
         }
-        Theme();
+        Paint();
         Closing += (_, e) =>
         {
             if (!Work.Busy || Still) return;
@@ -79,7 +79,7 @@ sealed class Shell : Window
         if (!Still) timer.Start();
     }
 
-    public void Theme() => Look.Apply(Application.Current!, Look.Named(Library.Settings.Theme, Library.Home, Dark));
+    public void Paint() => Look.Apply(Application.Current!, Look.Named(Library.Settings.Theme, Library.Home, Dark));
 
     /// <summary>The window was closed during a build, and now that build is over.</summary>
     async void Leave()
@@ -114,7 +114,7 @@ sealed class Shell : Window
             notice.IsVisible = true;
             notice.Children.Add(Ui.Card(Ui.Sides(Ui.Text($"SourceBK {release.Version} is out."), Ui.Button("Install it", async () => { if (await Try(() => SelfUpdate.Install(release, Library.Home, _ => { }, default))) Close(); })), "Panel"));
         }
-        catch (Problem ex) { Background.Log(ex.Message); }
+        catch (Problem ex) { InBackground.Log(ex.Message); }
     }
 
     /// <summary>The page to begin with: adding a program, the one program there is, or the list of them.</summary>
