@@ -423,15 +423,12 @@ void Speed()
     room.Env["PATH"] = string.Join(';', room.Path);
     Write(Path.Combine(room.Program.Source, "a.c"), "int main() { return 3; }\n");
     Write(Path.Combine(room.Program.Source, "b.cpp"), "#include <windows.h>\n#include <vector>\nint main() { return (int)std::vector<int>(3).size(); }\n");
-    string source = place.Seen(room.Program, room.Program.Source);
-    foreach (string where in new[] { "free", "caged", "free", "caged" })
-        foreach (string command in new[] { "cl /nologo /c a.c", "cl /nologo /c /EHsc /O2 b.cpp" })
-        {
-            Launch compile = new(Runner.Find("cl", room.Path)!, Runner.Words(command)[1..], source, room.Env) { Cage = where == "free" ? null : new("SourceBK.fast", false, [], []) };
-            Stopwatch clock = Stopwatch.StartNew();
-            for (int i = 0; i < 6; i++) Runner.Run(compile);
-            Console.WriteLine($"     {where}, {command}: {clock.ElapsedMilliseconds / 6} ms");
-        }
+    File.Copy(Path.Combine(Directory.GetCurrentDirectory(), "tests", "probe.cpp"), Path.Combine(room.Program.Source, "probe.cpp"));
+    Directory.CreateDirectory(Path.Combine(room.Program.Temp, "data"));
+    room.Env["APPDATA"] = room.Env["LOCALAPPDATA"] = place.Seen(room.Program, Path.Combine(room.Program.Temp, "data"));
+    place.Run(room, "cl /nologo /EHsc /std:c++17 probe.cpp", false, Console.WriteLine, default);
+    Console.WriteLine($"== caged: {place.Run(room, "B:/source/probe.exe", false, Console.WriteLine, default)}");
+    Console.WriteLine($"== free: {Runner.Run(new(@"B:\source\probe.exe", [], @"B:\source", room.Env), Console.WriteLine)}");
     place.Forget(room.Program);
 }
 
