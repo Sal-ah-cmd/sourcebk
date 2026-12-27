@@ -12,6 +12,7 @@ function Picture($name) {
 }
 # Presses buttons the way a screen reader does, by their name.
 function Named($window, $name) {
+    if ($window.MainWindowHandle -eq 0) { return $null } # Not there yet.
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle)
     $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name))
 }
