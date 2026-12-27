@@ -5,7 +5,7 @@ namespace SourceBK;
 /// <summary>One program: how it's doing, and the few things to do with it.</summary>
 sealed class ProgramPage(string id) : Page
 {
-    readonly PixelBar bar = new();
+    PixelBar bar = new();
     TextBlock detail = new();
     Job? drawn;
     string? found;      // A newer version that isn't installed yet.
@@ -52,7 +52,7 @@ sealed class ProgramPage(string id) : Page
         List<Control> buttons = [];
         Control? note = null;
         bool busy = Shell.Work.Busy;
-        bar.Percent = 0;
+        bar = new();
 
         Button Main(string text, Action click, bool on = true)
         {
