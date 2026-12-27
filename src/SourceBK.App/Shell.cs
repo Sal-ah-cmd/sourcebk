@@ -23,6 +23,9 @@ abstract class Page
     /// <summary>Called several times a second while the page is showing.</summary>
     public virtual void Tick() { }
 
+    /// <summary>A build started or ended.</summary>
+    public virtual void Changed() => Redraw();
+
     protected void Redraw() => Shell.Redraw(this);
 }
 
@@ -54,7 +57,7 @@ sealed class Shell : Window
         using (Stream icon = typeof(Shell).Assembly.GetManifestResourceStream("app.ico")!) Icon = new(icon);
         Work.Changed += () =>
         {
-            Redraw(null);
+            if (pages.TryPeek(out Page? page)) page.Changed();
             if (leaving && !Work.Busy) Leave();
         };
         timer.Tick += (_, _) => Beat();
@@ -76,6 +79,13 @@ sealed class Shell : Window
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
+        // Whatever still goes wrong is said and written down. It doesn't take the window with it, or a build that's running.
+        if (!Still) Dispatcher.UIThread.UnhandledException += (_, args) =>
+        {
+            args.Handled = true;
+            InBackground.Log(args.Exception.ToString());
+            Say($"Something unexpected went wrong: {args.Exception.Message}");
+        };
         if (!Still) timer.Start();
     }
 
@@ -183,11 +193,11 @@ sealed class Shell : Window
     }
 
     /// <summary>A message at the top of the page, until the next page or message.</summary>
-    public void Say(string? text)
+    public void Say(string? text, bool good = false)
     {
         notice.Children.Clear();
         notice.IsVisible = text != null;
-        if (text != null) notice.Children.Add(Ui.Card(Ui.Text(text, "Problem"), "Panel"));
+        if (text != null) notice.Children.Add(Ui.Card(Ui.Text(text, good ? "Text" : "Problem"), "Panel"));
     }
 
     /// <summary>Does something that may take a moment or go wrong, and says so if it does.</summary>

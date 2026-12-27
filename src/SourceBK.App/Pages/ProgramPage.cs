@@ -11,6 +11,7 @@ sealed class ProgramPage(string id) : Page
     string? remark;
     bool checking;
     DateTime tried;
+    string drawnAs = "";
 
     public override string Title => Library.Find(id)?.Recipe.Name ?? "";
 
@@ -19,6 +20,8 @@ sealed class ProgramPage(string id) : Page
         if (Shell.Still || Library.Find(id) is not { } entry || Shell.Work.Busy) return;
         if (entry.Choices.Checked is not { } last || DateTimeOffset.UtcNow - last > TimeSpan.FromMinutes(10)) Check(false);
     }
+
+    string State(Entry entry) => $"{entry.Installed?.Version} {entry.Installed?.Date} {entry.Waiting?.Version} {entry.Choices.Latest} {Library.Busy && !Shell.Work.Busy}";
 
     static string? Newer(Entry entry) => entry.Choices.Version == null && entry.Choices.Latest is { } latest && (entry.Waiting ?? entry.Installed)?.Version is { } have && Versions.Compare(have, latest) < 0 ? latest : null;
 
@@ -42,6 +45,7 @@ sealed class ProgramPage(string id) : Page
         string? found = Newer(entry);
         Job? job = drawn = Shell.Work.For(entry);
         string have = entry.Installed is { } built ? Versions.Pretty(built.Version) : "";
+        drawnAs = State(entry);
         string title, about;
         List<Control> buttons = [];
         Control? note = null;
@@ -100,6 +104,7 @@ sealed class ProgramPage(string id) : Page
         Button versions = Ui.Button("Versions", () => Shell.Open(new VersionsPage(id)));
         buttons.Add(versions);
         detail = Ui.Quiet(about);
+        if (Library.Busy && !busy) detail = Ui.Quiet("SourceBK is busy in the background. This page shows the result once it's done.");
         if (remark != null) note = Ui.Note(Ui.Text(remark));
         if (job is { Running: true }) Tick();
         bar.IsVisible = job is not { Running: false } || note == null;
@@ -166,10 +171,12 @@ sealed class ProgramPage(string id) : Page
             if (detail.Text != text) detail.Text = text;
             return;
         }
-        // A finished build may be waiting for the program to close.
-        if (DateTime.Now - tried < TimeSpan.FromSeconds(4)) return;
+        if (DateTime.Now - tried < TimeSpan.FromSeconds(4) || Library.Find(id) is not { } entry) return;
         tried = DateTime.Now;
-        if (Library.Find(id) is { Waiting: not null } waiting && !Shell.Work.Busy) _ = Task.Run(() => { try { return Library.Swap(waiting); } catch (Problem) { return Outcome.Waiting; } })
+        // The background check may have done something meanwhile.
+        if (State(entry) != drawnAs) Redraw();
+        // A finished build may be waiting for the program to close.
+        if (entry is { Waiting: not null } waiting && !Shell.Work.Busy) _ = Task.Run(() => { try { return Library.Swap(waiting); } catch (Problem) { return Outcome.Waiting; } })
             .ContinueWith(t => { if (t.Status == TaskStatus.RanToCompletion && t.Result == Outcome.Installed) { Shell.Work.Clear(); Redraw(); } }, TaskScheduler.FromCurrentSynchronizationContext());
     }
 }

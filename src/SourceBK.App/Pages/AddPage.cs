@@ -47,7 +47,11 @@ sealed class AddPage : Page
     async void Take()
     {
         Recipe aseprite = RecipeBook.Bundled.For("Aseprite")!;
-        if (await Shell.Try(() => TakeOver.Take(Library, aseprite, TakeOver.Folder, _ => { }))) Shell.Home();
+        if (!await Shell.Try(() => TakeOver.Take(Library, aseprite, TakeOver.Folder, _ => { }))) return;
+        InBackground.Sync(Library);
+        Shell.Paint();
+        Shell.Home();
+        Shell.Say("Aseprite is here now, with your settings. SourceBK keeps it updated from now on. Aseprite Updater isn't needed anymore: you can uninstall it in Windows' settings, under Installed apps. That only removes its own copy.", true);
     }
 
     async void Typed(string text, bool now = false)
@@ -67,6 +71,8 @@ sealed class AddPage : Page
         catch (Problem ex) { trouble = ex.Message; }
         if (!stop.IsCancellationRequested) Draw();
     }
+
+    public override void Changed() => Draw();
 
     void Draw()
     {

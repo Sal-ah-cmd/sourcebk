@@ -67,6 +67,10 @@ public static class TakeOver
             // From here on SourceBK does the updating. Two programs doing it would get in each other's way.
             using RegistryKey? key = Registry.CurrentUser.OpenSubKey(Autostart, true);
             key?.DeleteValue(Value, false);
+            // Double-clicking a sprite would otherwise still open the old copy.
+            foreach (string extension in recipe.Opens)
+                using (RegistryKey? type = Registry.CurrentUser.OpenSubKey(@"Software\Classes\" + extension, true))
+                    if (type?.GetValue("") as string == "AsepriteUpdater.Sprite") type!.SetValue("", $"SourceBK.{entry.Id}");
         }
         return library.Find(entry.Id)!;
     }

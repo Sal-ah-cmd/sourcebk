@@ -163,7 +163,7 @@ public sealed class Library
                 }
             }
             Change(entry, c => c with { Failed = null });
-            return Swap(entry, Write);
+            return PutIn(entry, Write);
         }
         catch (BuildProblem ex)
         {
@@ -183,10 +183,15 @@ public sealed class Library
     static bool Same(Entry entry, Built built) =>
         built.Recipe == Builder.Print(entry.Recipe) && entry.Recipe.Options.All(o => built.Options.GetValueOrDefault(o.Key) == entry.Choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
 
+    string Lock => Path.Combine(Home.Root, "busy");
+
+    /// <summary>True while any SourceBK is building or moving something. The file goes away by itself, even after a crash.</summary>
+    public bool Busy => File.Exists(Lock);
+
     /// <summary>The window and the background check can both want to build. Only one may.</summary>
     FileStream OnlyOne()
     {
-        try { return new(Path.Combine(Home.Root, "busy"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
+        try { return new(Lock, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem("SourceBK is already building something."); }
     }
 
@@ -212,7 +217,15 @@ public sealed class Library
     }
 
     /// <summary>Puts a finished build in place. Does nothing while the program is open, so no work is ever interrupted.</summary>
-    public Outcome Swap(Entry entry, Action<string>? log = null)
+    public Outcome Swap(Entry entry)
+    {
+        FileStream only;
+        try { only = OnlyOne(); }
+        catch (Problem) { return Outcome.Waiting; }
+        using (only) return PutIn(entry, null);
+    }
+
+    Outcome PutIn(Entry entry, Action<string>? log)
     {
         ProgramFolder f = entry.Folder;
         Recover(f);
