@@ -16,6 +16,13 @@ public sealed class Home
         Directory.CreateDirectory(Root);
     }
 
+    /// <summary>A folder that came with SourceBK. The command is installed one level below the window and shares them.</summary>
+    public static string Shipped(string name)
+    {
+        string here = Path.Combine(AppContext.BaseDirectory, name), above = Path.Combine(AppContext.BaseDirectory, "..", name);
+        return Directory.Exists(here) || !Directory.Exists(above) ? here : Path.GetFullPath(above);
+    }
+
     public ProgramFolder Program(string id) => new(Path.Combine(Programs, id));
 }
 

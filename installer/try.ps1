@@ -16,6 +16,9 @@ $app = "$env:LOCALAPPDATA\Programs\SourceBK"; $home2 = "$env:LOCALAPPDATA\Source
 $setup = Start-Process publish/SourceBK-Setup.exe '/CURRENTUSER' -PassThru
 Start-Sleep 6
 Picture 'installer'
+[System.Windows.Forms.SendKeys]::SendWait('{DOWN}')
+Start-Sleep 1
+Picture 'installer everything'
 Get-Process | Where-Object { $_.Path -like '*SourceBK-Setup*' } | Stop-Process -Force
 Start-Sleep 2
 
@@ -31,7 +34,7 @@ Check 'and it is on the path' ((Get-ItemProperty HKCU:\Environment).Path -like "
 
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $window = Start-Process "$app\SourceBK.exe" -PassThru
-while (-not $window.MainWindowHandle -and $clock.Elapsed.TotalSeconds -lt 30) { Start-Sleep -Milliseconds 20; $window.Refresh() }
+while ($window.MainWindowHandle -eq 0 -and $clock.Elapsed.TotalSeconds -lt 30) { Start-Sleep -Milliseconds 20; $window.Refresh() }
 "Window after {0:0.0} s" -f $clock.Elapsed.TotalSeconds
 Start-Sleep 5
 $window.Refresh()

@@ -3,7 +3,7 @@ namespace SourceBK;
 /// <summary>The recipes that come with SourceBK, found by the link they build.</summary>
 public sealed class RecipeBook(string folder)
 {
-    public static RecipeBook Bundled => new(Path.Combine(AppContext.BaseDirectory, "recipes"));
+    public static RecipeBook Bundled => new(Home.Shipped("recipes"));
 
     public IEnumerable<Recipe> All()
     {

@@ -176,7 +176,7 @@ public sealed class Toolbox(Home home, string system)
             if (get.From.StartsWith("bundled:", StringComparison.Ordinal))
             {
                 // Comes with SourceBK. Copied, because a sandboxed build can read the tools folder but not the app's own.
-                string own = Path.Combine(AppContext.BaseDirectory, "bundled", get.From["bundled:".Length..]);
+                string own = Path.Combine(Home.Shipped("bundled"), get.From["bundled:".Length..]);
                 if (!Directory.Exists(own)) throw new Problem($"{tool.Name} is missing from SourceBK. Install SourceBK again.");
                 Files.Copy(own, temp);
             }
