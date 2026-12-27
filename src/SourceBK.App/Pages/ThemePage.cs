@@ -12,7 +12,7 @@ sealed class ThemePage : Page
     static readonly (string Key, string Name)[] Colors =
         [("background", "Background"), ("panels", "Panels"), ("text", "Text"), ("quiet", "Quiet text"), ("main", "Main color"), ("lines", "Lines"), ("good", "Good"), ("problem", "Problem")];
 
-    Theme theme = new();
+    Theme theme = Look.Now;
     string picked = "main";
     bool moving;
 
