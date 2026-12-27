@@ -107,7 +107,7 @@ sealed class AddPage : Page
         if (recipe is not { } chosen || releases == null) return;
         string release = Versions.Latest(releases, false) ?? releases[0];
         Entry? entry = null;
-        if (!await Shell.Try(() => entry = Library.Add(chosen))) return;
+        if (!await Shell.Try(() => entry = Library.Look(Library.Add(chosen)).Entry)) return; // Looking marks what's out already, so later releases get their waiting time.
         InBackground.Sync(Library);
         Shell.Work.Start(entry!, release);
         Shell.Home();

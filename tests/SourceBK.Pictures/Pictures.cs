@@ -52,7 +52,8 @@ Check("built and installed", library.Find("furnace")?.Installed?.Version == "v0.
 made.Tags.Insert(0, "v0.6.9");
 library.Look(library.Find("furnace")!);
 shell.Home();
-Click("Check for updates");
+Picture("newer version");
+Click("Update now");
 Wait(2);
 Check("updated", library.Find("furnace")?.Installed?.Version == "v0.6.9");
 made.Tags.Insert(0, "v0.7");
