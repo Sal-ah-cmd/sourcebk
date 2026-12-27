@@ -159,6 +159,7 @@ public sealed class Toolbox(Home home, string system)
             Files.Copy(from, temp);
             File.Delete(Path.Combine(temp, reporter));
             Seal(temp, folder);
+            foreach (string older in Directory.GetDirectories(home.Tools, "msvc-*")) if (older != folder) Files.Delete(older); // From before Visual Studio was updated.
         }
         Dictionary<string, string> env = new(studio.Env, StringComparer.OrdinalIgnoreCase);
         env["PATH"] = string.Join(';', env["PATH"].Split(';').Where(d => !d.TrimEnd('\\').Equals(from, StringComparison.OrdinalIgnoreCase)));
