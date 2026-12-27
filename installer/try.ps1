@@ -1,7 +1,7 @@
 # Installs SourceBK, uses it and removes it again. Fails if any of that leaves the wrong things behind.
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force shown | Out-Null
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
 $problems = 0
 function Check($what, $good) { if ($good) { "ok   $what" } else { "FAIL $what"; $script:problems++ } }
 function Picture($name) {
@@ -9,6 +9,21 @@ function Picture($name) {
     $picture = [System.Drawing.Bitmap]::new($size.Width, $size.Height)
     [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($size.Location, [System.Drawing.Point]::Empty, $size.Size)
     $picture.Save("$pwd/shown/$name.png")
+}
+# Presses buttons the way a screen reader does, by their name.
+function Named($window, $name) {
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle)
+    $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name))
+}
+function WaitFor($window, $name, $seconds) {
+    $end = (Get-Date).AddSeconds($seconds)
+    while ((Get-Date) -lt $end) { $window.Refresh(); if ($found = Named $window $name) { return $found }; Start-Sleep -Milliseconds 300 }
+}
+function Press($window, $name, $seconds = 10) {
+    $button = WaitFor $window $name $seconds
+    if (-not $button) { Check "there's a ""$name"" to press" $false; return }
+    while (-not $button.Current.IsEnabled -and $seconds-- -gt 0) { Start-Sleep 1; $button = Named $window $name }
+    $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 $app = "$env:LOCALAPPDATA\Programs\SourceBK"; $home2 = "$env:LOCALAPPDATA\SourceBK"; $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
 
@@ -46,16 +61,25 @@ Check 'only one window at a time' (-not $window.HasExited)
 [void]$window.CloseMainWindow()
 Check 'the window closes' ($window.WaitForExit(10000))
 
-# A small program, built through the command, then seen in the window
-& "$app\command\sourcebk.exe" add Pixelorama
-& "$app\command\sourcebk.exe" build pixelorama
+# A small program, picked, built and opened in the window
+$window = Start-Process "$app\SourceBK.exe" -PassThru
+Press $window 'Pixelorama'
+Press $window 'Build it' 30
+for ($i = 1; $i -le 12; $i++) { Start-Sleep 5; if ($i -in 1, 4, 7, 10) { Picture "building $i" } }
+Check 'the window says when it is done' ($null -ne (WaitFor $window 'Open Pixelorama' 240))
+Picture 'built'
+Press $window 'Open Pixelorama'
+Start-Sleep 12
+Picture 'opened'
+Check 'Pixelorama opens' ($null -ne (Get-Process Pixelorama -ErrorAction SilentlyContinue))
+Get-Process Pixelorama -ErrorAction SilentlyContinue | Stop-Process -Force
+[void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
+& "$app\command\sourcebk.exe" list
 Check 'Pixelorama is installed' (Test-Path "$home2\programs\pixelorama\app\Pixelorama.exe")
 Check 'Pixelorama is in the Start menu' (Test-Path "$menu\SourceBK\Pixelorama.lnk")
 Check '.pxo opens with it' ((Get-ItemProperty 'HKCU:\Software\Classes\.pxo' -ErrorAction SilentlyContinue).'(default)' -eq 'SourceBK.pixelorama')
-$window = Start-Process "$app\SourceBK.exe" -PassThru
-Start-Sleep 8
-Picture 'program'
-[void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
+$task = Get-ScheduledTask -TaskName 'SourceBK updates' -ErrorAction SilentlyContinue
+Check 'Windows knows when to check' ($task.Actions[0].Execute -eq "$app\SourceBK.exe" -and $task.Actions[0].Arguments -eq '--check')
 $check = Start-Process "$app\SourceBK.exe" '--check' -PassThru -Wait
 Check 'the background check runs' ($check.ExitCode -eq 0)
 Get-Content "$home2\sourcebk.log"
