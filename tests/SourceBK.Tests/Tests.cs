@@ -411,7 +411,7 @@ void Glimpses(BuildRoom room, LocalBuild place)
         place.Run(room, command, false, said.Add, default);
         return string.Join('\n', said.Skip(1)); // The first line repeats the command.
     }
-    string find = $"powershell -NoProfile -Command [Environment]::GetFolderPath('Desktop')";
+    string find = "powershell -NoProfile -Command [Environment]::GetFolderPath([Environment+SpecialFolder]::Desktop)";
     try
     {
         Equal("has an empty desktop of its own", Directory.Exists(Path.Combine(room.Program.Temp, "Desktop")), true);
