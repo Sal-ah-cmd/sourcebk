@@ -96,7 +96,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         using IDisposable inside = place.Enter(program);
 
         List<ReadyTool> ready = tools.Prepare(entry.Tools, say, cancel);
-        foreach (ReadyTool tool in ready) log($"Using {tool.Key} {tool.Version}{(tool.Root != null ? "" : " from this PC")}");
+        foreach (ReadyTool tool in ready) log($"Using {tool.Key} {tool.Version}{(tool.Root != null && tool.Key != "msvc" ? "" : " from this PC")}");
         string commit = SourceOf(recipe).Fetch(recipe.Source, release, program.Source, say, log, cancel);
         log($"Source is commit {commit}");
 

@@ -415,9 +415,11 @@ void Windows()
 /// Not a check: how much time the sandbox costs.
 void Speed()
 {
-    ReadyTool studio = VisualStudio.Find()!;
+    ReadyTool studio = new Toolbox(new Home(Path.Combine(temp, "cage home")), Library.ThisSystem).Prepare(new Dictionary<string, string> { ["msvc"] = "any" }, p => Console.WriteLine("     " + p.Text), default)[0];
     (BuildRoom room, LocalBuild place) = Caged("fast");
     foreach ((string key, string value) in studio.Env) if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) room.Path.InsertRange(0, value.Split(';')); else room.Env[key] = value;
+    room.Path.Insert(0, studio.Folder);
+    Console.WriteLine($"     The copy is {Library.Size(studio.Root!) >> 20} MB");
     room.Env["PATH"] = string.Join(';', room.Path);
     Write(Path.Combine(room.Program.Source, "a.c"), "int main() { return 3; }\n");
     Write(Path.Combine(room.Program.Source, "b.cpp"), "#include <windows.h>\n#include <vector>\nint main() { return (int)std::vector<int>(3).size(); }\n");

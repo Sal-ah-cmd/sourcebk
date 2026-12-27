@@ -105,7 +105,7 @@ public sealed class Toolbox(Home home, string system)
             Tool tool = Named(key);
             if (tool.Special == "visual-studio")
             {
-                ready.Add(VisualStudio.Find() ?? throw new MissingTool(tool, $"{tool.Name} aren't installed. They're a download of {tool.Size}."));
+                ready.Add(Quick(VisualStudio.Find() ?? throw new MissingTool(tool, $"{tool.Name} aren't installed. They're a download of {tool.Size}."), say));
                 continue;
             }
             if (OnPath(tool) is { } found) { ready.Add(new(key, "installed", Path.GetDirectoryName(found)!) { Exe = found }); continue; }
@@ -116,26 +116,62 @@ public sealed class Toolbox(Home home, string system)
         return ready;
     }
 
+    /// <summary>True if this copy is complete and nothing in it changed since it was made. Never build with one that did.</summary>
+    static bool Untouched(string folder, string name, Action<Progress> say)
+    {
+        string prints = Path.Combine(folder, Prints);
+        if (!File.Exists(prints)) return false;
+        say(new($"Checking {name}"));
+        if (Json.Read(File.ReadAllText(prints), Json.Default.SortedDictionaryStringString).SequenceEqual(Files.Fingerprints(folder, Prints))) return true;
+        say(new($"{name} was changed since it was put here. Getting a clean copy"));
+        return false;
+    }
+
+    void Seal(string temp, string folder)
+    {
+        Files.Write(Path.Combine(temp, Prints), Json.Text(Files.Fingerprints(temp)));
+        Files.Delete(folder);
+        Files.Retry(() => Directory.Move(temp, folder));
+    }
+
+    string Empty(string folder)
+    {
+        Directory.CreateDirectory(home.Tools);
+        if (OperatingSystem.IsWindows()) WindowsProcess.AllowAll(home.Tools); // Sandboxed builds may read the tools, not change them.
+        Files.Delete(folder + ".tmp");
+        return folder + ".tmp";
+    }
+
+    /// <summary>
+    /// With every file it compiles, Microsoft's compiler starts a second program that reports to Microsoft how it's used.
+    /// Inside the sandbox that program can't get anywhere, but the compiler still waits for it, half a second or more each
+    /// time. So builds use a copy of the compiler that doesn't have it.
+    /// </summary>
+    ReadyTool Quick(ReadyTool studio, Action<Progress> say)
+    {
+        const string name = "the compiler", reporter = "vctip.exe";
+        string from = Path.Combine(studio.Env["VCToolsInstallDir"], "bin", "Hostx64", "x64"), folder = Folder("msvc", studio.Env["VCToolsVersion"]);
+        if (!File.Exists(Path.Combine(from, "cl.exe"))) return studio;
+        if (!Untouched(folder, name, say))
+        {
+            say(new($"Preparing {name}"));
+            string temp = Empty(folder);
+            Files.Copy(from, temp);
+            File.Delete(Path.Combine(temp, reporter));
+            Seal(temp, folder);
+        }
+        Dictionary<string, string> env = new(studio.Env, StringComparer.OrdinalIgnoreCase);
+        env["PATH"] = string.Join(';', env["PATH"].Split(';').Where(d => !d.TrimEnd('\\').Equals(from, StringComparison.OrdinalIgnoreCase)));
+        return studio with { Folder = folder, Root = folder, Env = env };
+    }
+
     ReadyTool Unpacked(string key, Tool tool, string version, Portable get, Action<Progress> say, CancellationToken cancel)
     {
-        string folder = Folder(key, version), prints = Path.Combine(folder, Prints), title = $"Getting {tool.Name} {version}";
-        if (File.Exists(prints))
-        {
-            say(new($"Checking {tool.Name}"));
-            SortedDictionary<string, string> was = Json.Read(File.ReadAllText(prints), Json.Default.SortedDictionaryStringString);
-            if (!was.SequenceEqual(Files.Fingerprints(folder, Prints))) // Never build with a tool that changed since it was unpacked.
-            {
-                say(new($"{tool.Name} was changed since it was downloaded. Getting a clean copy"));
-                Files.Delete(folder);
-            }
-        }
-        if (!File.Exists(prints))
+        string folder = Folder(key, version), title = $"Getting {tool.Name} {version}";
+        if (!Untouched(folder, tool.Name, say))
         {
             say(new(title));
-            Directory.CreateDirectory(home.Tools);
-            if (OperatingSystem.IsWindows()) WindowsProcess.AllowAll(home.Tools); // Sandboxed builds may read the tools, not change them.
-            string temp = folder + ".tmp", archive = folder + ".download";
-            Files.Delete(temp);
+            string temp = Empty(folder), archive = folder + ".download";
             Progress Far(long done, long all) => new(title, $"{done >> 20} of {Math.Max(1, all >> 20)} MB", (int)(done * 100 / Math.Max(1, all)));
             if (get.From.StartsWith("bundled:", StringComparison.Ordinal))
             {
@@ -161,9 +197,7 @@ public sealed class Toolbox(Home home, string system)
                 finally { File.Delete(archive); }
             }
             if (!OperatingSystem.IsWindows() && get.Exe != null) File.SetUnixFileMode(Path.Combine(temp, get.Bin, get.Exe), (UnixFileMode)0b111_101_101);
-            Files.Write(Path.Combine(temp, Prints), Json.Text(Files.Fingerprints(temp)));
-            Files.Delete(folder);
-            Files.Retry(() => Directory.Move(temp, folder));
+            Seal(temp, folder);
         }
         string bin = Path.GetFullPath(Path.Combine(folder, get.Bin));
         return new(key, version, bin)
