@@ -19,11 +19,11 @@ sealed class ListPage : Page
                 : (entry.Installed == null ? have : $"{have}, up to date", "Quiet");
             Button open = Ui.Button("Open", async () => await Shell.Try(() => Library.Open(entry)));
             open.IsVisible = entry.Installed != null;
-            Button row = new() { Content = Ui.Sides(Ui.Row(12, new Tile(entry.Recipe, 40), Ui.Column(2, Ui.Text(entry.Recipe.Name, bold: true), Ui.Text(text, color, "Small"))), open), Classes = { "row" } };
+            Button row = new() { Content = Ui.Sides(Ui.Beside(new Tile(entry.Recipe, 40), Ui.Column(2, Ui.Text(entry.Recipe.Name, bold: true), Ui.Text(text, color, "Small"))), open), Classes = { "row" } };
             AutomationProperties.SetName(row, entry.Recipe.Name);
             row.Click += (_, _) => Shell.Open(new ProgramPage(entry.Id));
             rows.Add(row);
         }
-        return Ui.Column(16, Ui.Sides(Ui.Title("Your programs"), Ui.Row(8, Ui.Button("Settings", () => Shell.Open(new SettingsPage())), Ui.Button("Add a program", () => Shell.Open(new AddPage()), "main"))), Ui.Rows(rows));
+        return Ui.Column(16, Ui.Ends(Ui.Title("Your programs"), Ui.Row(8, Ui.Button("Settings", () => Shell.Open(new SettingsPage())), Ui.Button("Add a program", () => Shell.Open(new AddPage()), "main"))), Ui.Rows(rows));
     }
 }

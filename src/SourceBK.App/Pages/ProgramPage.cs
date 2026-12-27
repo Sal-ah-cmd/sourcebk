@@ -103,7 +103,7 @@ sealed class ProgramPage(string id) : Page
         if (remark != null) note = Ui.Note(Ui.Text(remark));
         if (job is { Running: true }) Tick();
         bar.IsVisible = job is not { Running: false } || note == null;
-        return Ui.Column(16, Ui.Row(16, new Tile(entry.Recipe, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Sides(Ui.Flow([.. buttons]), Ui.Button("Settings", () => Shell.Open(new SettingsPage(id)))));
+        return Ui.Column(16, Ui.Beside(new Tile(entry.Recipe, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button("Settings", () => Shell.Open(new SettingsPage(id)))));
     }
 
     string Wait(Entry entry, string found)
@@ -121,10 +121,10 @@ sealed class ProgramPage(string id) : Page
         bool on = entry.Choices.Auto ?? Library.Settings.Auto;
         int hours = Library.Settings.CheckHours;
         string every = hours switch { 1 => "every hour", 24 => "once a day", 168 => "once a week", _ => $"every {hours} hours" };
-        return Ui.Sides(
-            Ui.Row(12, Ui.Switch("Update automatically", on, value => { Library.Change(entry, c => c with { Auto = value }); Redraw(); }),
+        return Ui.Ends(
+            Ui.Beside(Ui.Switch("Update automatically", on, value => { Library.Change(entry, c => c with { Auto = value }); Redraw(); }),
                 Ui.Column(2, Ui.Text("Update automatically", bold: true), Ui.Quiet(on ? $"Checks {every}. Nothing runs in between." : $"Checks {every} and tells you.", "Small"))),
-            Ui.Row(24, Ui.Button("What's new", () => Shell.Show(entry.Recipe.Source + "/releases"), "link"), Ui.Button("View the log", Log, "link"), Ui.Button("Add a program", () => Shell.Open(new AddPage()), "link")));
+            Ui.Row(16, Ui.Button("What's new", () => Shell.Show(entry.Recipe.Source + "/releases"), "link"), Ui.Button("View the log", Log, "link"), Ui.Button("Add a program", () => Shell.Open(new AddPage()), "link")));
     }
 
     async void Start(Entry entry)

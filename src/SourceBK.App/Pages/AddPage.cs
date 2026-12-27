@@ -34,7 +34,7 @@ sealed class AddPage : Page
             rows.Add(Ui.Sides(Ui.Column(2, Ui.Text("Aseprite is already on this PC", bold: true), Ui.Quiet($"Aseprite Updater built {Versions.Pretty(version)}. SourceBK can take it over, with your settings.", "Small")), Ui.Button("Move it here", Take, "main")));
         foreach (Recipe each in RecipeBook.Bundled.All().Where(r => r.For(Library.System) != null && Library.Find(r.Id) == null && !(rows.Count > 0 && r.Id == "aseprite")).ToList())
         {
-            Grid row = Ui.Sides(Ui.Row(12, new Tile(each, 36), Ui.Column(2, Ui.Text(each.Name, bold: true), Ui.Quiet(each.Summary, "Small"))), Ui.Text("›", "Quiet", "Title"));
+            Grid row = Ui.Sides(Ui.Beside(new Tile(each, 36), Ui.Column(2, Ui.Text(each.Name, bold: true), Ui.Quiet(each.Summary, "Small"))), Ui.Text("›", "Quiet", "Title"));
             Button button = new() { Content = row, Classes = { "row" } };
             Avalonia.Automation.AutomationProperties.SetName(button, each.Name);
             button.Click += (_, _) => Typed(each.Source, true);
@@ -97,7 +97,7 @@ sealed class AddPage : Page
         Button go = Ui.Button("Build it", Build, "main");
         go.IsEnabled = newest != null && !there && !Shell.Work.Busy;
         return Ui.Column(16,
-            Ui.Card(Ui.Column(16, Ui.Row(12, new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary))), Ui.Fields([.. fields]))),
+            Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary))), Ui.Fields([.. fields]))),
             Ui.Quiet(there ? $"{found.Name} is in your library already." : Shell.Work.Busy ? "Another program is being built. This one can start after it." : "You get your own copy, built from the official source. It updates by itself."),
             Ui.Sides(Ui.Flow(Ui.Button("See the steps", () => Shell.Open(new StepsPage(found)))), go));
     }

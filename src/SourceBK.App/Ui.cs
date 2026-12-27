@@ -49,6 +49,19 @@ static class Ui
         return grid;
     }
 
+    /// <summary>A picture or switch, and text next to it that wraps when it gets tight.</summary>
+    public static Grid Beside(Control small, Control text)
+    {
+        Grid grid = new() { ColumnDefinitions = new("Auto,*"), [!Grid.ColumnSpacingProperty] = Look.Of("Gap12"), VerticalAlignment = VerticalAlignment.Center };
+        text.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetColumn(text, 1);
+        grid.Children.Add(small);
+        grid.Children.Add(text);
+        return grid;
+    }
+
+    public static Ends Ends(Control left, Control right) => new() { Children = { left, right } };
+
     /// <summary>A name on the left, what it's about on the right.</summary>
     public static Grid Fields(params (string Name, Control Value)[] fields)
     {
@@ -57,7 +70,7 @@ static class Ui
         {
             grid.RowDefinitions.Add(new(GridLength.Auto));
             TextBlock name = Quiet(fields[i].Name);
-            name.VerticalAlignment = VerticalAlignment.Top;
+            name.VerticalAlignment = fields[i].Value is TextBlock or Panel ? VerticalAlignment.Top : VerticalAlignment.Center;
             Grid.SetRow(name, i);
             Grid.SetRow(fields[i].Value, i);
             Grid.SetColumn(fields[i].Value, 1);
@@ -116,7 +129,9 @@ static class Ui
     {
         if (control is not ToggleButton) AutomationProperties.SetName(control, name);
         control.VerticalAlignment = VerticalAlignment.Center;
-        return Sides(Column(2, Text(name), about == null ? null : Quiet(about, "Small")), control);
+        StackPanel text = Column(2, Text(name), about == null ? null : Quiet(about, "Small"));
+        text.VerticalAlignment = VerticalAlignment.Center;
+        return Sides(text, control);
     }
 
     public static Control Choice<T>(IReadOnlyList<(string Name, T Value)> options, T now, Action<T> pick)
@@ -152,5 +167,32 @@ static class Ui
         DateTime there = time.LocalDateTime, now = DateTime.Now;
         System.Globalization.CultureInfo us = System.Globalization.CultureInfo.InvariantCulture;
         return there.Date == now.Date ? "today at " + there.ToString("h:mm tt", us) : there.Date == now.Date.AddDays(-1) ? "yesterday" : "on " + there.ToString(there.Year == now.Year ? "MMMM d" : "MMMM d, yyyy", us);
+    }
+}
+
+/// <summary>Two things at opposite ends of a line. If there isn't room for both, the second goes below the first.</summary>
+sealed class Ends : Panel
+{
+    const double Gap = 16;
+    bool below;
+
+    protected override Size MeasureOverride(Size room)
+    {
+        Children[0].Measure(Size.Infinity);
+        Children[1].Measure(Size.Infinity);
+        Size first = Children[0].DesiredSize, second = Children[1].DesiredSize;
+        below = first.Width + Gap + second.Width > room.Width;
+        if (!below) return new(double.IsInfinity(room.Width) ? first.Width + Gap + second.Width : room.Width, Math.Max(first.Height, second.Height));
+        Children[0].Measure(room.WithHeight(double.PositiveInfinity));
+        Children[1].Measure(room.WithHeight(double.PositiveInfinity));
+        return new(room.Width, Children[0].DesiredSize.Height + 10 + Children[1].DesiredSize.Height);
+    }
+
+    protected override Size ArrangeOverride(Size size)
+    {
+        Size first = Children[0].DesiredSize, second = Children[1].DesiredSize;
+        Children[0].Arrange(new(0, below ? 0 : (size.Height - first.Height) / 2, Math.Min(size.Width, first.Width), first.Height));
+        Children[1].Arrange(below ? new(0, first.Height + 10, Math.Min(size.Width, second.Width), second.Height) : new(size.Width - second.Width, (size.Height - second.Height) / 2, second.Width, second.Height));
+        return size;
     }
 }

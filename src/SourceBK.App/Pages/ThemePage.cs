@@ -63,8 +63,8 @@ sealed class ThemePage : Page
             Ui.Column(8, Ui.Quiet("How it looks"), new PixelBar { Percent = 60 }, Ui.Flow(Ui.Button("Main button", () => { }, "main"), Ui.Button("Other button", () => { }), Ui.Text("Good", "Good", bold: true), Ui.Text("Problem", "Problem", bold: true))));
     }
 
-    public override Control Foot() => Ui.Sides(
-        Ui.Flow(Ui.Button("Save to a file", Export), Ui.Button("Load from a file", Import)),
+    public override Control Foot() => Ui.Ends(
+        Ui.Row(8, Ui.Button("Save to a file", Export), Ui.Button("Load from a file", Import)),
         Ui.Row(8, Ui.Button("Cancel", () => { Shell.Paint(); Shell.Back(); }), Ui.Button("Save and use", Save, "main")));
 
     static List<(string, string)> Fonts()
@@ -89,7 +89,7 @@ sealed class ThemePage : Page
         Color now = Avalonia.Media.Color.Parse(theme.Colors[picked]);
         HsvColor hsv = now.ToHsv();
         double hue = hsv.H, saturation = hsv.S * 100, value = hsv.V * 100;
-        TextBox code = new() { Text = theme.Colors[picked], MaxLength = 7, Width = 100 };
+        TextBox code = new() { Text = theme.Colors[picked], MaxLength = 7, Width = 100, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
         AutomationProperties.SetName(code, "Color code");
         string key = picked;
         void Mixed()

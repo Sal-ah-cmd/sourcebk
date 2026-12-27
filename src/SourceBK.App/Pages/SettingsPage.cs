@@ -112,7 +112,7 @@ sealed class SettingsPage(string? id = null) : Page
             (long all, long leftovers) = space.GetValueOrDefault(entry.Id);
             Button clear = Ui.Button("Clear build files", async () => { if (await Shell.Try(() => Files.Delete(entry.Folder.Work))) Measure(); });
             clear.IsEnabled = !busy && leftovers > 0;
-            yield return Ui.Setting(entry.Recipe.Name, toolBytes == null ? "Measuring..." : $"{Ui.Size(all)}, of which {Ui.Size(leftovers)} are build files", clear);
+            yield return Ui.Setting(entry.Recipe.Name, toolBytes == null ? "Measuring..." : Ui.Size(all) + (leftovers > 0 ? $", including {Ui.Size(leftovers)} of build files" : ""), clear);
         }
         Button tools = Ui.Button("Remove", async () => { if (await Shell.Try(() => Files.Delete(Library.Home.Tools))) Measure(); });
         tools.IsEnabled = !busy && toolBytes > 0;
