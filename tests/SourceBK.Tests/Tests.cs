@@ -416,6 +416,7 @@ void Windows()
     Notice.Show("SourceBK", "A test", TimeSpan.FromSeconds(2)); // Only that it doesn't crash: nobody is there to look.
 }
 
+#pragma warning disable CA1416
 void Probe()
 {
     ReadyTool studio = new Toolbox(new Home(Path.Combine(temp, "cage home")), Library.ThisSystem).Prepare(new Dictionary<string, string> { ["msvc"] = "any" }, _ => { }, default)[0];
