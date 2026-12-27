@@ -167,7 +167,7 @@ sealed class ProgramPage(string id) : Page
         {
             Progress now = job.Latest;
             bar.Percent = now.Percent;
-            string text = now.Detail.Length > 0 ? $"{now.Text}, {now.Detail}" : now.Text;
+            string text = now.Detail.Length == 0 ? now.Text : now.Text.StartsWith("Building ", StringComparison.Ordinal) ? now.Detail : $"{now.Text}, {now.Detail}"; // The title says what's being built.
             if (detail.Text != text) detail.Text = text;
             return;
         }

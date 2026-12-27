@@ -81,7 +81,7 @@ public sealed class LocalBuild : IBuildPlace
 /// <summary>Turns a recipe into a checked program in the "new" folder. Knows no program, no tool and no build system.</summary>
 public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> sources, IBuildPlace place, string system)
 {
-    [GeneratedRegex(@"^\[\s*(\d+)/(\d+)\]|^\[\s*(\d+)%\]")] private static partial Regex Count();
+    [GeneratedRegex(@"^\[\s*(\d+)/(\d+)\]|^\[\s*(\d+)%\s*\]")] private static partial Regex Count();
     [GeneratedRegex(@"^[\w.-]{1,80}$")] private static partial Regex Plain();
 
     public ISource SourceOf(Recipe recipe) => sources.FirstOrDefault(s => s.Handles(recipe.Source)) ?? throw new Problem("SourceBK can't read this kind of link yet.");

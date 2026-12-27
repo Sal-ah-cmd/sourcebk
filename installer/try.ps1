@@ -84,6 +84,30 @@ $check = Start-Process "$app\SourceBK.exe" '--check' -PassThru -Wait
 Check 'the background check runs' ($check.ExitCode -eq 0)
 Get-Content "$home2\sourcebk.log"
 
+# An Aseprite from Aseprite Updater, made up of just enough to look real
+$old = "$env:LOCALAPPDATA\AsepriteUpdater"
+New-Item -ItemType Directory -Force "$old\Aseprite\data" | Out-Null
+Copy-Item "$env:SystemRoot\System32\hostname.exe" "$old\Aseprite\aseprite.exe"
+Set-Content "$old\Aseprite\data\gui.xml" 'x'
+Set-Content "$old\Aseprite\.files" "aseprite.exe`r`ndata\gui.xml"
+Set-Content "$old\Aseprite\.version" 'v1.3.18.7' -NoNewline
+Set-Content "$old\settings.ini" "cpu=light"
+New-Item -Force 'HKCU:\Software\Classes\.aseprite' -Value 'AsepriteUpdater.Sprite' | Out-Null
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' AsepriteUpdater 'x'
+$window = Start-Process "$app\SourceBK.exe" -PassThru
+Press $window 'Add a program'
+Start-Sleep 1
+Picture 'take over'
+Press $window 'Move it here'
+Check 'it says so' ($null -ne (WaitFor $window 'Aseprite' 20))
+Start-Sleep 2
+Picture 'taken over'
+Check 'Aseprite came along' (Test-Path "$home2\programs\aseprite\app\data\gui.xml")
+Check 'sprites open with the new one' ((Get-ItemProperty 'HKCU:\Software\Classes\.aseprite').'(default)' -eq 'SourceBK.aseprite')
+Check 'the old one no longer starts with Windows' (-not (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').AsepriteUpdater)
+Check 'its files are untouched' (Test-Path "$old\Aseprite\aseprite.exe")
+[void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
+
 # Uninstalling keeps the programs unless asked otherwise
 Start-Process "$app\unins000.exe" '/VERYSILENT' -Wait
 Start-Sleep 3
