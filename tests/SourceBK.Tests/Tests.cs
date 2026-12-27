@@ -406,7 +406,8 @@ void Windows()
     Console.WriteLine($"     {studio?.Version}");
     Equal("reads what a program needs", Imports.Of(File.ReadAllBytes(target)).Contains("KERNEL32.dll", StringComparer.OrdinalIgnoreCase) || Imports.Of(File.ReadAllBytes(target)).Any(n => n.StartsWith("api-ms-", StringComparison.OrdinalIgnoreCase)), true);
     Equal("nothing missing from a part of Windows", string.Join(' ', Imports.Missing(target, Environment.SystemDirectory)), "");
-    Equal("notices a missing library", Imports.Missing(target, temp).Count > 0, true);
+    File.Copy(target, Path.Combine(temp, "alone.exe"));
+    Equal("notices a missing library", Imports.Missing(Path.Combine(temp, "alone.exe"), temp).Count > 0, true);
     Schedule.Set(Path.Combine(temp, "a & b", "SourceBK.exe"), 6);
     Equal("Windows takes the schedule", Schedule.Exists(), true);
     Schedule.Remove();

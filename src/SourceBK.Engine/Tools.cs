@@ -100,6 +100,8 @@ public sealed class Toolbox(Home home, string system)
     public List<ReadyTool> Prepare(IReadOnlyDictionary<string, string> tools, Action<Progress> say, CancellationToken cancel)
     {
         List<ReadyTool> ready = [];
+        Directory.CreateDirectory(home.Tools);
+        if (OperatingSystem.IsWindows()) WindowsProcess.AllowAll(home.Tools); // Sandboxed builds may read the tools, not change them. Each time, because a restored backup loses it.
         foreach ((string key, string wanted) in tools)
         {
             Tool tool = Named(key);
@@ -136,8 +138,6 @@ public sealed class Toolbox(Home home, string system)
 
     string Empty(string folder)
     {
-        Directory.CreateDirectory(home.Tools);
-        if (OperatingSystem.IsWindows()) WindowsProcess.AllowAll(home.Tools); // Sandboxed builds may read the tools, not change them.
         Files.Delete(folder + ".tmp");
         return folder + ".tmp";
     }

@@ -24,8 +24,8 @@ jobs:
         run: |
           dotnet build src/SourceBK.Cli -c Release -o cli -v q
           cli/sourcebk.exe add recipes/aseprite.json
-          cli/sourcebk.exe inside aseprite "cmake -S . -B {build} -U OPENSSL* -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=ON" | Select-Object -Last 5
-          cli/sourcebk.exe inside aseprite "cmake --build {build} --target aseprite --parallel {jobs}" | Select-Object -Last 12
+          cli/sourcebk.exe inside aseprite "cmake -S . -B {build} -U OPENSSL* -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=ON"
+          cli/sourcebk.exe inside aseprite "cmake --build {build} --target aseprite --parallel {jobs}" | Select-Object -Last 40
           cli/sourcebk.exe inside aseprite "{build}/bin/aseprite.exe --version"
           cli/sourcebk.exe inside aseprite "{build}/bin/aseprite.exe --batch {sample}/picture.png --save-as {sample}/caged.aseprite"
           Get-ChildItem "$env:SOURCEBK_HOME\programs\aseprite\work\sample"
