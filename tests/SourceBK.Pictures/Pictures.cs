@@ -106,6 +106,7 @@ return problems == 0 ? 0 : 1;
 void Wait(double seconds)
 {
     DateTime end = DateTime.Now.AddSeconds(seconds);
+    using Timer stuck = new(_ => { Console.WriteLine("FAIL: the window hangs"); Environment.Exit(3); }, null, TimeSpan.FromSeconds(seconds + 20), Timeout.InfiniteTimeSpan);
     while (DateTime.Now < end)
     {
         Dispatcher.UIThread.RunJobs();

@@ -14,7 +14,6 @@ sealed class ThemePage : Page
 
     Theme theme = Look.Now;
     string picked = "main";
-    bool moving;
 
     public override string Title => "Your own theme";
 
@@ -95,14 +94,12 @@ sealed class ThemePage : Page
         string key = picked;
         void Mixed()
         {
-            if (moving) return;
             Color mixed = new HsvColor(1, hue, saturation / 100, value / 100).ToRgb();
-            moving = true;
-            code.Text = $"#{mixed.R:X2}{mixed.G:X2}{mixed.B:X2}";
-            moving = false;
-            Color(key, code.Text, false);
+            Color(key, $"#{mixed.R:X2}{mixed.G:X2}{mixed.B:X2}", false);
+            code.Text = theme.Colors[key];
         }
-        code.TextChanged += (_, _) => { if (!moving && Rgb.TryParse(code.Text, out _)) Color(key, code.Text!, true); };
+        // This is raised a moment later, also for text that was just put there. So only react to something new.
+        code.TextChanged += (_, _) => { if (Rgb.TryParse(code.Text, out Rgb typed) && typed != Rgb.Parse(theme.Colors[key])) Color(key, code.Text!, true); };
         return Ui.Fields(("Hue", Slide(0, 359, hue, 1, v => { hue = v; Mixed(); })), ("Strength", Slide(0, 100, saturation, 1, v => { saturation = v; Mixed(); })), ("Brightness", Slide(0, 100, value, 1, v => { value = v; Mixed(); })), ("Code", code));
     }
 
