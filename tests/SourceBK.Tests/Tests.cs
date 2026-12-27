@@ -19,6 +19,7 @@ Group("running", Running);
 Group("sandbox", Sandbox);
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
+if (args.Contains("probe")) Group("probe", Probe);
 
 Files.Delete(temp);
 Console.WriteLine($"{count - failures} of {count} checks passed");
@@ -312,6 +313,27 @@ void Windows()
     ReadyTool? studio = VisualStudio.Find();
     Equal("finds Visual Studio", studio != null && studio.Env.ContainsKey("INCLUDE"), true);
     Console.WriteLine($"     {studio?.Version}");
+}
+
+/// Not a check: shows what one compiler option after another does inside the sandbox.
+void Probe()
+{
+    ReadyTool studio = VisualStudio.Find()!;
+    (BuildRoom room, LocalBuild place) = Caged("four");
+    foreach ((string key, string value) in studio.Env) if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) room.Path.InsertRange(0, value.Split(';')); else room.Env[key] = value;
+    room.Env["PATH"] = string.Join(';', room.Path);
+    Write(Path.Combine(room.Program.Source, "a.cpp"), "#include <vector>\nint main() { return (int)std::vector<int>(3).size(); }\n");
+    foreach (string command in new[]
+    {
+        "cmd /d /c set", "cmd /d /c echo %TEMP% && dir %TEMP%", "cl /nologo /c a.cpp", "cl /nologo /c /EHsc /O2 a.cpp", "cl /nologo /c /EHsc /Z7 a.cpp", "cl /nologo /c /EHsc /Zi a.cpp", "cl /nologo /c /EHsc /Zi /FS a.cpp",
+        "cl /nologo /EHsc a.cpp /link /DEBUG", "cl /nologo /EHsc a.cpp",
+    })
+    {
+        List<string> said = [];
+        int code = place.Run(room, command, false, said.Add, default);
+        Console.WriteLine($"[{code}] " + string.Join("\n     ", said));
+    }
+    place.Forget(room.Program);
 }
 
 /// A tiny C++ project through CMake and Ninja, inside the sandbox: the question is whether compilers put up with it.
