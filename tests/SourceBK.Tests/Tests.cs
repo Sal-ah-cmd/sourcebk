@@ -471,6 +471,7 @@ void Compiler()
             configure = place.Run(room, "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=RelWithDebInfo", false, said.Add, default);
             Equal("also with debug details", configure == 0 && place.Run(room, "cmake --build {build}", false, said.Add, default) == 0, true);
         }
+        if (windows) Equal("the compiler doesn't start its reporter", File.Exists(Path.Combine(ready[0].Root ?? "", "cl.exe")) && !File.Exists(Path.Combine(ready[0].Root ?? "", "vctip.exe")), true);
         if (!said.Contains("built 2")) foreach (string line in said.TakeLast(60)) Console.WriteLine("     " + line);
     }
     finally { place.Forget(room.Program); }
