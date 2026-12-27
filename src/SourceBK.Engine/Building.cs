@@ -70,11 +70,12 @@ public sealed class LocalBuild : IBuildPlace
 
     /// <summary>
     /// Microsoft's compiler writes a shared debug file through a helper program that it can't reach from inside a cage.
-    /// So CMake is told to put debug details, where a project wants them, into each compiled piece instead.
+    /// So CMake is told to put debug details, where a project wants them, into each compiled piece instead. The last one
+    /// is a helper of CMake's own, for resource files, that it can't find from in there and doesn't need for a clean build.
     /// </summary>
     public static string[] CagedCMake(IReadOnlyList<string> words) =>
         words.Skip(1).Any(w => w is "--build" or "--install" or "--open" or "--workflow" or "--version" or "-E" or "-P") ? [] :
-            ["-DCMAKE_TRY_COMPILE_CONFIGURATION=Release", "-DCMAKE_POLICY_DEFAULT_CMP0141=NEW", "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>"];
+            ["-DCMAKE_TRY_COMPILE_CONFIGURATION=Release", "-DCMAKE_POLICY_DEFAULT_CMP0141=NEW", "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>", "-DCMAKE_NINJA_CMCLDEPS_RC=0"];
 }
 
 /// <summary>Turns a recipe into a checked program in the "new" folder. Knows no program, no tool and no build system.</summary>

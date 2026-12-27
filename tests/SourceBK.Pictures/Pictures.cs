@@ -40,6 +40,7 @@ Wait(1);
 made.Hold = new(false);
 Click("Build it");
 Wait(1);
+shell.Beat();
 Picture("building");
 Check("one build at a time", shell.Work.Busy);
 made.Hold.Set();

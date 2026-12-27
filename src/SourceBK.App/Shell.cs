@@ -47,7 +47,7 @@ sealed class Shell : Window
         Work = new(library);
         Title = "SourceBK";
         Width = 760;
-        Height = 600;
+        Height = 480;
         MinWidth = 520;
         MinHeight = 400;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -57,7 +57,7 @@ sealed class Shell : Window
             Redraw(null);
             if (leaving && !Work.Busy) Leave();
         };
-        timer.Tick += (_, _) => { if (pages.TryPeek(out Page? page)) page.Tick(); };
+        timer.Tick += (_, _) => Beat();
         if (Application.Current?.PlatformSettings is { } platform)
         {
             Dark = platform.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark;
@@ -80,6 +80,11 @@ sealed class Shell : Window
     }
 
     public void Paint() => Look.Apply(Application.Current!, Look.Named(Library.Settings.Theme, Library.Home, Dark));
+
+    public void Beat()
+    {
+        if (pages.TryPeek(out Page? page)) page.Tick();
+    }
 
     /// <summary>The window was closed during a build, and now that build is over.</summary>
     async void Leave()

@@ -130,7 +130,7 @@ sealed class ProgramPage(string id) : Page
         return Ui.Sides(
             Ui.Row(12, Ui.Switch("Update automatically", on, value => { Library.Change(entry, c => c with { Auto = value }); Redraw(); }),
                 Ui.Column(2, Ui.Text("Update automatically", bold: true), Ui.Quiet(on ? $"Checks {every}. Nothing runs in between." : $"Checks {every} and tells you.", "Small"))),
-            Ui.Column(4, Ui.Button("What's new", () => Shell.Show(entry.Recipe.Source + "/releases"), "link"), Ui.Button("View the log", Log, "link"), Ui.Button("Add another program", () => Shell.Open(new AddPage()), "link")));
+            Ui.Row(24, Ui.Button("What's new", () => Shell.Show(entry.Recipe.Source + "/releases"), "link"), Ui.Button("View the log", Log, "link"), Ui.Button("Add a program", () => Shell.Open(new AddPage()), "link")));
     }
 
     async void Start(Entry entry)

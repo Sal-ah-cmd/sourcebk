@@ -22,6 +22,7 @@ Group("running", Running);
 Group("sandbox", Sandbox);
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
+if (args.Contains("speed")) Group("speed", Speed);
 
 Files.Delete(temp);
 Console.WriteLine($"{count - failures} of {count} checks passed");
@@ -411,6 +412,30 @@ void Windows()
     Notice.Show("SourceBK", "A test", TimeSpan.FromSeconds(2)); // Only that it doesn't crash: nobody is there to look.
 }
 
+/// Not a check: how much time the sandbox costs.
+void Speed()
+{
+    ReadyTool studio = VisualStudio.Find()!;
+    (BuildRoom room, LocalBuild place) = Caged("fast");
+    foreach ((string key, string value) in studio.Env) if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) room.Path.InsertRange(0, value.Split(';')); else room.Env[key] = value;
+    room.Env["PATH"] = string.Join(';', room.Path);
+    Write(Path.Combine(room.Program.Source, "a.c"), "int main() { return 3; }\n");
+    Write(Path.Combine(room.Program.Source, "b.cpp"), "#include <windows.h>\n#include <vector>\nint main() { return (int)std::vector<int>(3).size(); }\n");
+    string cl = Runner.Find("cl", room.Path)!;
+    foreach (string command in new[] { "cmd /d /c echo", "cl /nologo /c a.c", "cl /nologo /c /EHsc /O2 b.cpp", "cl /nologo /c a.c /showIncludes" })
+        foreach (string where in new[] { "caged", "free", "caged, background off" })
+        {
+            List<string> words = Runner.Words(command);
+            string exe = Runner.Find(words[0], room.Path)!;
+            string source = place.Seen(room.Program, room.Program.Source);
+            Launch launch = new(exe, words[1..], source, room.Env) { Background = where != "caged, background off", Cage = where == "free" ? null : new("SourceBK.fast", false, [], []) };
+            Stopwatch clock = Stopwatch.StartNew();
+            for (int i = 0; i < 10; i++) Runner.Run(launch);
+            Console.WriteLine($"     {command}, {where}: {clock.ElapsedMilliseconds / 10} ms");
+        }
+    place.Forget(room.Program);
+}
+
 /// A tiny C++ project through CMake and Ninja, inside the sandbox: the question is whether compilers put up with it.
 void Compiler()
 {
@@ -430,7 +455,8 @@ void Compiler()
     room.Env["CC"] = windows ? "cl" : "clang";
     room.Env["CXX"] = windows ? "cl" : "clang++";
     room.Values["build"] = place.Seen(room.Program, room.Program.Build).Replace('\\', '/');
-    Write(Path.Combine(room.Program.Source, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.20)\nproject(hello CXX)\nadd_executable(hello a.cpp b.cpp)\n");
+    Write(Path.Combine(room.Program.Source, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.20)\nproject(hello CXX)\nif(WIN32)\n  enable_language(RC)\n  set(extra hello.rc)\nendif()\nadd_executable(hello a.cpp b.cpp ${extra})\n");
+    Write(Path.Combine(room.Program.Source, "hello.rc"), "1 VERSIONINFO\nFILEVERSION 1,0,0,0\nBEGIN\nEND\n");
     Write(Path.Combine(room.Program.Source, "a.cpp"), "#include <iostream>\nint two();\nint main() { std::cout << \"built \" << two() << std::endl; }\n");
     Write(Path.Combine(room.Program.Source, "b.cpp"), "int two() { return 2; }\n");
     List<string> said = [];
