@@ -1,0 +1,104 @@
+using SourceBK;
+
+const string Help = """
+    sourcebk add <link, name or recipe file>   Adds a program to the library
+    sourcebk build <program> [version]         Builds and installs it
+    sourcebk update [program]                  Looks for new versions and builds them
+    sourcebk list                              Shows the library
+    sourcebk versions <program>                Shows every version that can be built
+    sourcebk back <program>                    Goes back to the version before
+    sourcebk open <program>                    Opens it
+    sourcebk remove <program>                  Uninstalls it
+    sourcebk recipes                           Shows the programs SourceBK has a recipe for
+    """;
+
+using CancellationTokenSource stop = new();
+Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
+Library library = new(new Home());
+try
+{
+    switch (args.ElementAtOrDefault(0))
+    {
+        case "add":
+        {
+            Entry entry = library.Add(Load(Need(1)));
+            Console.WriteLine($"Added {entry.Recipe.Name}. Build it with: sourcebk build {entry.Id}");
+            return 0;
+        }
+        case "build":
+        {
+            Entry entry = Get(Need(1));
+            (entry, List<string> releases) = library.Look(entry, stop.Token);
+            string? wanted = args.ElementAtOrDefault(2);
+            string release = wanted == null ? Versions.Latest(releases, entry.Choices.Betas) ?? releases[0]
+                : releases.FirstOrDefault(r => r == wanted || Versions.Pretty(r) == wanted) ?? throw new Problem($"There's no version {wanted}.");
+            return Build(library.Change(entry, c => c with { Version = wanted == null ? null : release }), release);
+        }
+        case "update":
+        {
+            int worst = 0;
+            foreach (Entry each in args.Length > 1 ? [Get(args[1])] : library.Programs())
+            {
+                (Entry entry, List<string> releases) = library.Look(each, stop.Token);
+                if (library.Due(entry, releases, args.Length > 1) is { } release) worst = Math.Max(worst, Build(entry, release));
+                else Console.WriteLine($"{entry.Recipe.Name} {(entry.Installed is { } have ? Versions.Pretty(have.Version) + " is up to date" : "isn't installed")}");
+            }
+            return worst;
+        }
+        case "list":
+            foreach (Entry entry in library.Programs())
+                Console.WriteLine($"{entry.Id,-24} {(entry.Installed is { } have ? Versions.Pretty(have.Version) : "not built"),-14} {library.Space(entry) >> 20,6} MB{(entry.Waiting == null ? "" : "  update ready")}");
+            return 0;
+        case "versions":
+            foreach (string release in library.Look(Get(Need(1)), stop.Token).Releases) Console.WriteLine(Versions.Pretty(release));
+            return 0;
+        case "back":
+        {
+            Entry entry = Get(Need(1));
+            string before = entry.Previous?.Version ?? throw new Problem($"There's no earlier {entry.Recipe.Name} to go back to.");
+            return Build(library.Change(entry, c => c with { Version = before }), before);
+        }
+        case "open":
+            Library.Open(Get(Need(1)));
+            return 0;
+        case "remove":
+        {
+            Entry entry = Get(Need(1));
+            string? left = library.Remove(entry);
+            Console.WriteLine($"Removed {entry.Recipe.Name}." + (left == null ? "" : $" Files you had saved in its folder are still in {left}"));
+            return 0;
+        }
+        case "recipes":
+            foreach (Recipe recipe in RecipeBook.Bundled.All()) Console.WriteLine($"{recipe.Name,-20} {recipe.Source}{(recipe.For(library.System) == null ? "  (not on this computer yet)" : "")}");
+            return 0;
+        default:
+            Console.WriteLine(Help);
+            return args.Length == 0 ? 0 : 1;
+    }
+}
+catch (OperationCanceledException) { Console.WriteLine("Stopped."); return 1; }
+catch (Problem ex) { Console.WriteLine($"Error: {ex.Message}"); return 1; }
+
+string Need(int at) => args.ElementAtOrDefault(at) ?? throw new Problem("Something is missing. Run sourcebk without anything to see how it works.");
+Entry Get(string id) => library.Find(id.ToLowerInvariant()) ?? throw new Problem($"There's no {id} in the library.");
+
+static Recipe Load(string from) => File.Exists(from) ? Recipe.Parse(File.ReadAllText(from))
+    : RecipeBook.Bundled.For(from) ?? throw new Problem("There's no recipe for that yet.");
+
+int Build(Entry entry, string release)
+{
+    string last = "";
+    bool all = Environment.GetEnvironmentVariable("SOURCEBK_VERBOSE") != null;
+    Outcome outcome = library.Build(entry, release, false, p =>
+    {
+        if (p.Text != last && !all) Console.WriteLine(p.Text);
+        last = p.Text;
+    }, all ? Console.WriteLine : null, stop.Token);
+    Console.WriteLine(outcome switch
+    {
+        Outcome.Waiting => $"{entry.Recipe.Name} {Versions.Pretty(release)} is ready. It goes in once {entry.Recipe.Name} is closed.",
+        Outcome.Installed => $"{entry.Recipe.Name} {Versions.Pretty(release)} is installed.",
+        _ => $"{entry.Recipe.Name} {Versions.Pretty(release)} is up to date.",
+    });
+    return 0;
+}

@@ -1,0 +1,189 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace SourceBK;
+
+/// <summary>What a locked-in program may reach. Everything not listed is off limits.</summary>
+public sealed record Cage(string Name, bool Internet, IReadOnlyList<string> Write, IReadOnlyList<string> Read);
+
+/// <summary>One program to start. It's never handed to a shell, so nothing in it can turn into a second command.</summary>
+public sealed record Launch(string Exe, IReadOnlyList<string> Args, string Folder, IReadOnlyDictionary<string, string> Env)
+{
+    public Cage? Cage { get; init; }
+    public bool Background { get; init; }
+
+    /// <summary>How long it may stay silent before it counts as stuck. A stuck step would hold up everything after it.</summary>
+    public TimeSpan Patience { get; init; } = TimeSpan.FromMinutes(30);
+}
+
+public static partial class Runner
+{
+    /// <summary>Runs a program hidden, passes on what it prints line by line, and returns its exit code. -1: it got stuck.</summary>
+    public static int Run(Launch launch, Action<string>? line = null, CancellationToken cancel = default)
+    {
+        cancel.ThrowIfCancellationRequested();
+        object gate = new();
+        int quiet = 0;
+        void Heard(string text)
+        {
+            Interlocked.Exchange(ref quiet, 0);
+            if (line == null) return;
+            lock (gate) line(Clean(text));
+        }
+
+        // Counts waits instead of looking at the clock, so time the PC spends asleep isn't held against it.
+        TimeSpan step = TimeSpan.FromMilliseconds(Math.Min(10_000, launch.Patience.TotalMilliseconds / 4));
+        int limit = (int)(launch.Patience / step);
+        using IRunning running = OperatingSystem.IsWindows() ? WindowsProcess.Start(launch, Heard) : LinuxProcess.Start(launch, Heard);
+        using CancellationTokenRegistration stop = cancel.Register(running.Kill);
+        while (!running.Wait(step))
+        {
+            if (Interlocked.Increment(ref quiet) < limit) continue;
+            running.Kill();
+            running.Wait(TimeSpan.FromSeconds(10));
+            Heard($"Stopped {Path.GetFileName(launch.Exe)}: nothing heard from it for {launch.Patience.TotalMinutes:0} minutes.");
+            return -1;
+        }
+        cancel.ThrowIfCancellationRequested();
+        return running.ExitCode;
+    }
+
+    // Colors and cursor moves that tools print for a terminal.
+    [GeneratedRegex(@"\x1B\[[0-9;?]*[A-Za-z]|\x1B\][^\x07]*\x07|[\x00-\x08\x0B-\x1F]")] private static partial Regex Codes();
+    static string Clean(string text) => Codes().Replace(text, "");
+
+    /// <summary>Splits a command into words. Quotes keep words together; a backslash is just a backslash.</summary>
+    public static List<string> Words(string command)
+    {
+        List<string> words = [];
+        StringBuilder word = new();
+        char quote = '\0';
+        bool open = false;
+        foreach (char c in command)
+        {
+            if (quote != 0)
+            {
+                if (c == quote) quote = '\0';
+                else word.Append(c);
+            }
+            else if (c is '"' or '\'') { quote = c; open = true; }
+            else if (char.IsWhiteSpace(c))
+            {
+                if (word.Length > 0 || open) words.Add(word.ToString());
+                word.Clear();
+                open = false;
+            }
+            else word.Append(c);
+        }
+        if (quote != 0) throw new Problem($"A quote isn't closed in: {command}");
+        if (word.Length > 0 || open) words.Add(word.ToString());
+        return words;
+    }
+
+    [GeneratedRegex(@"\{([a-z][a-z0-9_-]*)\}")] private static partial Regex Placeholder();
+
+    /// <summary>
+    /// Splits first and fills in afterwards, so a value with spaces stays one word. A word that is only a placeholder may
+    /// become several words, or none: that's how a part's extra options get in.
+    /// </summary>
+    public static List<string> Fill(string command, IReadOnlyDictionary<string, string> values, IReadOnlySet<string> lists)
+    {
+        List<string> words = [];
+        foreach (string word in Words(command))
+        {
+            if (word.Length > 2 && word[0] == '{' && word[^1] == '}' && lists.Contains(word[1..^1])) words.AddRange(Words(values[word[1..^1]]));
+            else words.Add(Fill(word, values));
+        }
+        return words;
+    }
+
+    public static string Fill(string text, IReadOnlyDictionary<string, string> values) =>
+        Placeholder().Replace(text, m => values.TryGetValue(m.Groups[1].Value, out string? value) ? value
+            : throw new Problem($"The recipe uses {m.Value}, which nothing defines."));
+
+    /// <summary>Finds a program by name in the given folders only.</summary>
+    public static string? Find(string name, IEnumerable<string> folders)
+    {
+        string[] endings = !OperatingSystem.IsWindows() || Path.HasExtension(name) && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? [""] : [".exe", ".cmd", ".bat"];
+        foreach (string folder in folders)
+            foreach (string ending in endings)
+                if (File.Exists(Path.Combine(folder, name + ending))) return Path.Combine(folder, name + ending);
+        return null;
+    }
+}
+
+interface IRunning : IDisposable
+{
+    bool Wait(TimeSpan time);
+    void Kill();
+    int ExitCode { get; }
+}
+
+/// <summary>Linux: bubblewrap builds the cage from namespaces.</summary>
+sealed class LinuxProcess : IRunning
+{
+    readonly Process process;
+
+    LinuxProcess(Process process) => this.process = process;
+
+    public static LinuxProcess Start(Launch launch, Action<string> heard)
+    {
+        ProcessStartInfo info = new()
+        {
+            FileName = launch.Exe, WorkingDirectory = launch.Folder, UseShellExecute = false,
+            RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
+        };
+        if (launch.Cage is { } cage)
+        {
+            info.FileName = "/usr/bin/bwrap";
+            foreach (string part in Bars(cage)) info.ArgumentList.Add(part);
+            foreach (string part in new[] { "--chdir", launch.Folder, "--", launch.Exe }) info.ArgumentList.Add(part);
+        }
+        foreach (string arg in launch.Args) info.ArgumentList.Add(arg);
+        info.Environment.Clear();
+        foreach ((string key, string value) in launch.Env) info.Environment[key] = value;
+        Process process = new() { StartInfo = info };
+        process.OutputDataReceived += (_, e) => { if (e.Data != null) heard(e.Data); };
+        process.ErrorDataReceived += (_, e) => { if (e.Data != null) heard(e.Data); };
+        try { process.Start(); }
+        catch (Win32Exception ex) { throw new Problem($"Couldn't start {launch.Exe}: {ex.Message}"); }
+        process.StandardInput.Close();
+        process.BeginOutputReadLine();
+        process.BeginErrorReadLine();
+        return new(process);
+    }
+
+    static IEnumerable<string> Bars(Cage cage)
+    {
+        foreach (string part in new[] { "--die-with-parent", "--new-session", "--unshare-all" }) yield return part;
+        if (cage.Internet) yield return "--share-net";
+        foreach (string dir in new[] { "/usr", "/etc", "/opt" })
+            if (Directory.Exists(dir)) foreach (string part in new[] { "--ro-bind", dir, dir }) yield return part;
+        foreach (string dir in new[] { "bin", "sbin", "lib", "lib64" })
+            if (Directory.Exists("/" + dir)) foreach (string part in new[] { "--symlink", "usr/" + dir, "/" + dir }) yield return part;
+        foreach (string part in new[] { "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp" }) yield return part;
+        // DNS often sits behind a link into /run.
+        if (cage.Internet && File.Exists("/run/systemd/resolve/stub-resolv.conf")) foreach (string part in new[] { "--ro-bind", "/run/systemd/resolve", "/run/systemd/resolve" }) yield return part;
+        foreach (string dir in cage.Read) foreach (string part in new[] { "--ro-bind", dir, dir }) yield return part;
+        foreach (string dir in cage.Write) foreach (string part in new[] { "--bind", dir, dir }) yield return part;
+    }
+
+    public bool Wait(TimeSpan time)
+    {
+        if (!process.WaitForExit(time)) return false;
+        process.WaitForExit(); // Also drains the output that is still on its way.
+        return true;
+    }
+
+    public void Kill()
+    {
+        try { process.Kill(true); }
+        catch (InvalidOperationException) { } // Already gone.
+        catch (Win32Exception) { }
+    }
+
+    public int ExitCode => process.ExitCode;
+    public void Dispose() => process.Dispose();
+}

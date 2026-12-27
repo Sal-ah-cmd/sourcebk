@@ -1,0 +1,186 @@
+using System.Formats.Tar;
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+
+namespace SourceBK;
+
+/// <summary>Gets files from the internet. Nothing is used unless its fingerprint is the expected one.</summary>
+public static class Downloads
+{
+    static readonly HttpClient Client = Create();
+
+    static HttpClient Create()
+    {
+        HttpClient client = new(new SocketsHttpHandler
+        {
+            AutomaticDecompression = DecompressionMethods.None, ConnectTimeout = TimeSpan.FromSeconds(30), MaxConnectionsPerServer = 8,
+            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+        }) { Timeout = TimeSpan.FromSeconds(100) };
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("SourceBK", "0.1"));
+        return client;
+    }
+
+    /// <summary>Downloads to a file in several parts at once. Returns the fingerprint.</summary>
+    public static string Get(string url, string file, Action<long, long>? progress, CancellationToken cancel)
+    {
+        try
+        {
+            (Uri real, long size) = Probe(url, cancel);
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            using (FileStream create = File.Create(file)) create.SetLength(size);
+            const int parts = 6;
+            long done = 0;
+            Parallel.For(0, parts, new ParallelOptions { MaxDegreeOfParallelism = parts, CancellationToken = cancel }, i =>
+                Part(real, file, size * i / parts, size * (i + 1) / parts, n => progress?.Invoke(Interlocked.Add(ref done, n), size), cancel));
+            return Files.Hash(file);
+        }
+        catch (AggregateException ex) when (ex.InnerException is { } inner) { throw Explain(inner, url, cancel); }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { throw Explain(ex, url, cancel); }
+    }
+
+    static Exception Explain(Exception ex, string url, CancellationToken cancel) =>
+        cancel.IsCancellationRequested ? new OperationCanceledException(cancel) : ex as Problem ?? new Problem($"Couldn't download from {new Uri(url).Host}: {ex.Message}");
+
+    /// <summary>Follows redirects, and asks how big the file is.</summary>
+    internal static (Uri Real, long Size) Probe(string url, CancellationToken cancel)
+    {
+        using HttpRequestMessage ask = new(HttpMethod.Get, url) { Headers = { Range = new(0, 0) } };
+        using HttpResponseMessage answer = Client.Send(ask, HttpCompletionOption.ResponseHeadersRead, cancel);
+        answer.EnsureSuccessStatusCode();
+        if (answer.RequestMessage!.RequestUri!.Scheme != "https") throw new Problem($"{new Uri(url).Host} sent the download somewhere without https.");
+        if (answer.StatusCode != HttpStatusCode.PartialContent || answer.Content.Headers.ContentRange?.Length is not { } size)
+            throw new Problem($"{new Uri(url).Host} doesn't say how big the file is.");
+        return (answer.RequestMessage.RequestUri, size);
+    }
+
+    static void Part(Uri url, string file, long from, long to, Action<int> got, CancellationToken cancel)
+    {
+        byte[] buffer = new byte[1 << 17];
+        using FileStream output = new(file, FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
+        output.Position = from;
+        for (int attempt = 1; from < to; attempt++)
+        {
+            try
+            {
+                using Stream input = Open(url, from, to, cancel);
+                int n;
+                while (from < to && (n = Read(input, buffer.AsMemory(0, (int)Math.Min(buffer.Length, to - from)), cancel)) > 0)
+                {
+                    output.Write(buffer, 0, n);
+                    from += n;
+                    got(n);
+                }
+                if (from < to) throw new IOException("the connection closed early.");
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException && attempt < 4 && !cancel.IsCancellationRequested) { Thread.Sleep(1000 * attempt); }
+        }
+    }
+
+    /// <summary>A read that gives up on a connection that has gone quiet for a minute.</summary>
+    static int Read(Stream input, Memory<byte> buffer, CancellationToken cancel)
+    {
+        using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(TimeSpan.FromMinutes(1));
+        try { return input.ReadAsync(buffer, limit.Token).AsTask().GetAwaiter().GetResult(); }
+        catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { throw new IOException("the connection went quiet."); }
+    }
+
+    internal static Stream Open(Uri url, long from, long to, CancellationToken cancel)
+    {
+        HttpRequestMessage ask = new(HttpMethod.Get, url) { Headers = { Range = new(from, to - 1) } };
+        HttpResponseMessage answer = Client.Send(ask, HttpCompletionOption.ResponseHeadersRead, cancel);
+        answer.EnsureSuccessStatusCode();
+        if (answer.StatusCode != HttpStatusCode.PartialContent) throw new Problem("The server sent the whole file instead of a part.");
+        return answer.Content.ReadAsStream(cancel);
+    }
+
+    /// <summary>
+    /// Takes single files out of a zip that stays on the server. Godot's templates are 1.35 GB; a Windows build needs 36 MB of them.
+    /// </summary>
+    public static void GetParts(string url, IReadOnlyDictionary<string, string> parts, string folder, Action<long, long>? progress, CancellationToken cancel)
+    {
+        try
+        {
+            (Uri real, long size) = Probe(url, cancel);
+            using RemoteFile remote = new(real, size, cancel);
+            using ZipArchive zip = new(remote, ZipArchiveMode.Read);
+            long all = parts.Keys.Sum(name => zip.GetEntry(name)?.CompressedLength ?? 0), before = remote.Fetched;
+            remote.Progress = fetched => progress?.Invoke(Math.Min(fetched - before, all), Math.Max(all, 1));
+            foreach ((string name, string print) in parts)
+            {
+                ZipArchiveEntry entry = zip.GetEntry(name) ?? throw new Problem($"{name} isn't in the download anymore.");
+                string target = Path.Combine(folder, name);
+                if (!Files.Inside(folder, target)) throw new Problem("The download tries to write outside its folder.");
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                entry.ExtractToFile(target, true);
+                if (Files.Hash(target) != print) throw new Problem($"{name} isn't the file it should be, so it wasn't used.");
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException) { throw Explain(ex, url, cancel); }
+    }
+
+    public static void Unpack(string archive, string name, string folder)
+    {
+        Files.Delete(folder);
+        Directory.CreateDirectory(folder);
+        try
+        {
+            // Both refuse entries that would land outside the folder.
+            if (name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase))
+            {
+                using GZipStream stream = new(File.OpenRead(archive), CompressionMode.Decompress);
+                TarFile.ExtractToDirectory(stream, folder, true);
+            }
+            else ZipFile.ExtractToDirectory(archive, folder, true);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException) { throw new Problem($"Couldn't unpack {name}: {ex.Message}"); }
+    }
+
+    /// <summary>A file on a server that can be read from any position, like one on disk. Reads ahead in blocks of 1 MB.</summary>
+    sealed class RemoteFile(Uri url, long size, CancellationToken cancel) : Stream
+    {
+        const int Block = 1 << 20;
+        byte[] block = [];
+        long at, start = -1;
+        public long Fetched { get; private set; }
+        public Action<long>? Progress { get; set; }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (at >= size) return 0;
+            if (start < 0 || at < start || at >= start + block.Length)
+            {
+                start = at;
+                block = new byte[(int)Math.Min(Block, size - at)];
+                for (int attempt = 1; ; attempt++)
+                {
+                    try
+                    {
+                        using Stream input = Open(url, start, start + block.Length, cancel);
+                        input.ReadExactly(block);
+                        break;
+                    }
+                    catch (Exception ex) when (ex is HttpRequestException or IOException && attempt < 4 && !cancel.IsCancellationRequested) { Thread.Sleep(1000 * attempt); }
+                }
+                Fetched += block.Length;
+                Progress?.Invoke(Fetched);
+            }
+            int n = (int)Math.Min(count, start + block.Length - at);
+            Array.Copy(block, at - start, buffer, offset, n);
+            at += n;
+            return n;
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => at = origin switch { SeekOrigin.Begin => offset, SeekOrigin.Current => at + offset, _ => size + offset };
+        public override long Position { get => at; set => at = value; }
+        public override long Length => size;
+        public override bool CanRead => true;
+        public override bool CanSeek => true;
+        public override bool CanWrite => false;
+        public override void Flush() { }
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+}

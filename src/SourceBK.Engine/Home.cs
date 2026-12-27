@@ -1,0 +1,50 @@
+namespace SourceBK;
+
+/// <summary>The one folder everything lives in.</summary>
+public sealed class Home
+{
+    public string Root { get; }
+    public string Programs => Path.Combine(Root, "programs");
+    public string Tools => Path.Combine(Root, "tools");
+    public string Themes => Path.Combine(Root, "themes");
+    public string Settings => Path.Combine(Root, "settings.json");
+
+    public Home(string? root = null)
+    {
+        Root = Path.GetFullPath(root ?? Environment.GetEnvironmentVariable("SOURCEBK_HOME") ??
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SourceBK"));
+        Directory.CreateDirectory(Root);
+    }
+
+    public ProgramFolder Program(string id) => new(Path.Combine(Programs, id));
+}
+
+/// <summary>Everything about one program. Deleting this folder removes it completely.</summary>
+public sealed record ProgramFolder(string Root)
+{
+    public string Id => Path.GetFileName(Root);
+    public string Recipe => Path.Combine(Root, "recipe.json");    // How to build it.
+    public string Choices => Path.Combine(Root, "choices.json");  // What the user picked.
+    public string Log => Path.Combine(Root, "log.txt");
+    public string App => Path.Combine(Root, "app");               // The version in use.
+    public string Previous => Path.Combine(Root, "previous");
+    public string Fresh => Path.Combine(Root, "new");             // Built and checked, waiting for the program to close.
+    public string Work => Path.Combine(Root, "work");             // All a build may write to.
+    public string Source => Path.Combine(Work, "source");
+    public string Build => Path.Combine(Work, "build");
+    public string Out => Path.Combine(Work, "out");
+    public string Downloads => Path.Combine(Work, "files");
+    public string Sample => Path.Combine(Work, "sample");
+    public string Temp => Path.Combine(Work, "temp");
+
+    /// <summary>Lives inside the build it describes, so the two always move together.</summary>
+    public const string Record = ".sourcebk.json";
+
+    public static Built? BuiltIn(string folder)
+    {
+        string file = Path.Combine(folder, Record);
+        if (!File.Exists(file)) return null;
+        try { return Json.Read(File.ReadAllText(file), Json.Default.Built); }
+        catch (Problem) { return null; } // Half-written: treat the build as unfinished.
+    }
+}

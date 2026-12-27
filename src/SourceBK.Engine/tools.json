@@ -1,0 +1,130 @@
+{
+  "git": {
+    "name": "Git",
+    "versions": [
+      {
+        "version": "2.56.1",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-64-bit.zip",
+            "sha256": "e9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28",
+            "megabytes": 50,
+            "bin": "cmd",
+            "exe": "git.exe"
+          }
+        }
+      }
+    ],
+    "find": [
+      "git"
+    ]
+  },
+  "cmake": {
+    "name": "CMake",
+    "versions": [
+      {
+        "version": "4.5.2",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/Kitware/CMake/releases/download/v4.5.2/cmake-4.5.2-windows-x86_64.zip",
+            "sha256": "146cb18047db605762c0ac1297fc52236d6d03ac0b866a40bbd680534d96d01d",
+            "megabytes": 54,
+            "bin": "cmake-4.5.2-windows-x86_64/bin",
+            "exe": "cmake.exe"
+          },
+          "linux-x64": {
+            "from": "https://github.com/Kitware/CMake/releases/download/v4.5.2/cmake-4.5.2-linux-x86_64.tar.gz",
+            "sha256": "0a00a79ae6bf9f829d9b88a9b1a770db7a5d6fc188cc18cdec698916ec9c257a",
+            "megabytes": 64,
+            "bin": "cmake-4.5.2-linux-x86_64/bin",
+            "exe": "cmake"
+          }
+        }
+      }
+    ]
+  },
+  "ninja": {
+    "name": "Ninja",
+    "versions": [
+      {
+        "version": "1.13.2",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip",
+            "sha256": "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65",
+            "megabytes": 1,
+            "bin": ".",
+            "exe": "ninja.exe"
+          },
+          "linux-x64": {
+            "from": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-linux.zip",
+            "sha256": "5749cbc4e668273514150a80e387a957f933c6ed3f5f11e03fb30955e2bbead6",
+            "megabytes": 1,
+            "bin": ".",
+            "exe": "ninja"
+          }
+        }
+      }
+    ]
+  },
+  "godot": {
+    "name": "Godot",
+    "versions": [
+      {
+        "version": "4.8",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip",
+            "sha256": "a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001",
+            "megabytes": 67,
+            "bin": ".",
+            "exe": "Godot_v4.8-stable_win64_console.exe"
+          },
+          "linux-x64": {
+            "from": "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip",
+            "sha256": "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893",
+            "megabytes": 64,
+            "bin": ".",
+            "exe": "Godot_v4.8-stable_linux.x86_64"
+          }
+        }
+      }
+    ]
+  },
+  "godot-templates": {
+    "name": "Godot's export templates",
+    "versions": [
+      {
+        "version": "4.8",
+        "get": {
+          "any": {
+            "from": "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz",
+            "megabytes": 36,
+            "bin": "templates",
+            "parts": {
+              "templates/version.txt": "e176cfdca00931c30c1f60a3958fd0003733c662b59e8d60e551c20c71373d4f",
+              "templates/windows_release_x86_64.exe": "582330ed96d4981bc408e6db5cf2c46033c5e46c43254f229a6ab1ee1711f9eb",
+              "templates/windows_release_x86_64_console.exe": "807045fc41f3a28a2340e142399b9985c39de764fee3f07dcd682da0596e9abe"
+            },
+            "links": {
+              "{data}/{godot-folder}/export_templates/4.8.stable": "templates"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "msvc": {
+    "name": "Visual Studio's C++ tools",
+    "special": "visual-studio",
+    "winget": "Microsoft.VisualStudio.2022.BuildTools",
+    "override": "--wait --passive --norestart --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows11SDK.26100",
+    "size": "several GB"
+  },
+  "clang": {
+    "name": "Clang",
+    "find": [
+      "clang"
+    ]
+  }
+}

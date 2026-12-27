@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <RootNamespace>SourceBK</RootNamespace>
+    <!-- Every Windows-only call sits behind OperatingSystem.IsWindows(). -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="tools.json" LogicalName="tools.json" />
+    <InternalsVisibleTo Include="SourceBK.Tests" />
+  </ItemGroup>
+</Project>

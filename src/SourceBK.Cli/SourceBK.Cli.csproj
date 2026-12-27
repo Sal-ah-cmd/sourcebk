@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>sourcebk</AssemblyName>
+    <RootNamespace>SourceBK</RootNamespace>
+    <PublishAot Condition="'$(SOURCEBK_OFFLINE)' == ''">true</PublishAot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SourceBK.Engine\SourceBK.Engine.csproj" />
+    <Content Include="..\..\recipes\*.json" LinkBase="recipes" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

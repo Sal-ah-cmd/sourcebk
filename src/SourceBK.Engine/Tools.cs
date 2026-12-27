@@ -1,0 +1,180 @@
+using System.Text.Json;
+
+namespace SourceBK;
+
+/// <summary>A build tool, as described in tools.json.</summary>
+public sealed record Tool
+{
+    public string Name { get; set; } = "";
+    public List<ToolVersion> Versions { get; set; } = [];
+    public List<string> Find { get; set; } = [];
+    public string? Special { get; set; }
+    public string? Winget { get; set; }
+    public string? Override { get; set; }
+    public string? Size { get; set; }
+}
+
+public sealed record ToolVersion
+{
+    public string Version { get; set; } = "";
+    public Dictionary<string, Portable> Get { get; set; } = [];
+}
+
+/// <summary>A copy that needs no installing: it's unpacked into the shared tools folder, once for all programs.</summary>
+public sealed record Portable
+{
+    public string From { get; set; } = "";
+    public string? Sha256 { get; set; }
+    public Dictionary<string, string>? Parts { get; set; }
+    public int Megabytes { get; set; }
+    public string Bin { get; set; } = ".";
+    public string? Exe { get; set; }
+    public Dictionary<string, string>? Links { get; set; }
+}
+
+/// <summary>A tool that's ready to use.</summary>
+public sealed record ReadyTool(string Key, string Version, string Folder)
+{
+    public string? Exe { get; init; }
+
+    /// <summary>Our own copy in the shared folder, all of it. Null for something installed on the PC.</summary>
+    public string? Root { get; init; }
+    public Dictionary<string, string> Env { get; set; } = [];
+    public Dictionary<string, string> Links { get; set; } = [];
+}
+
+public sealed class Toolbox(Home home, string system)
+{
+    const string Prints = ".fingerprints.json";
+
+    public static readonly Dictionary<string, Tool> Catalog = Load();
+
+    static Dictionary<string, Tool> Load()
+    {
+        using StreamReader reader = new(typeof(Toolbox).Assembly.GetManifestResourceStream("tools.json")!);
+        return Json.Read(reader.ReadToEnd(), Json.Default.DictionaryStringTool);
+    }
+
+    static Tool Named(string key) => Catalog.GetValueOrDefault(key) ?? throw new Problem($"This recipe needs \"{key}\", which this SourceBK doesn't know.");
+
+    static (ToolVersion Version, Portable Get)? Pick(Tool tool, string wanted, string system)
+    {
+        foreach (ToolVersion version in tool.Versions.OrderByDescending(v => v.Version, Comparer<string>.Create(Versions.Compare)))
+            if (Fits(version.Version, wanted) && (version.Get.GetValueOrDefault(system) ?? version.Get.GetValueOrDefault("any")) is { } get) return (version, get);
+        return null;
+    }
+
+    /// <summary>"3.20+" is that or newer, "4.8" is 4.8 and 4.8.x, "any" is anything.</summary>
+    public static bool Fits(string version, string wanted) =>
+        wanted is "" or "any" || (wanted.EndsWith('+') ? Versions.Compare(version, wanted.TrimEnd('+')) >= 0
+            : version == wanted || version.StartsWith(wanted + ".", StringComparison.Ordinal));
+
+    string Folder(string key, string version) => Path.Combine(home.Tools, $"{key}-{version}");
+
+    /// <summary>What still has to be downloaded or installed for these tools, in words.</summary>
+    public List<(string Name, string Size, bool Installer)> Needed(IReadOnlyDictionary<string, string> tools)
+    {
+        List<(string, string, bool)> needed = [];
+        foreach ((string key, string wanted) in tools)
+        {
+            Tool tool = Named(key);
+            if (tool.Special == "visual-studio") { if (VisualStudio.Find() == null) needed.Add((tool.Name, tool.Size ?? "", true)); }
+            else if (OnPath(tool) == null && Pick(tool, wanted, system) is { } pick && !File.Exists(Path.Combine(Folder(key, pick.Version.Version), Prints)))
+                needed.Add((tool.Name, $"{pick.Get.Megabytes} MB", false));
+        }
+        return needed;
+    }
+
+    static string? OnPath(Tool tool)
+    {
+        if (tool.Find.Count == 0) return null;
+        List<string> folders = [.. (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Where(d => d.Length > 0 && !Foreign(d))];
+        if (OperatingSystem.IsWindows()) folders.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Git", "cmd"));
+        return tool.Find.Select(name => Runner.Find(name, folders)).FirstOrDefault(f => f != null);
+    }
+
+    // Anaconda, MSYS and friends bring their own versions of everything, which breaks builds in confusing ways.
+    static bool Foreign(string dir) => new[] { "conda", "miniforge", "mingw", "msys", "cygwin", "strawberry" }.Any(n => dir.Contains(n, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Gets every tool ready. Downloads what's missing and checks that nothing was tampered with since.</summary>
+    public List<ReadyTool> Prepare(IReadOnlyDictionary<string, string> tools, Action<Progress> say, CancellationToken cancel)
+    {
+        List<ReadyTool> ready = [];
+        foreach ((string key, string wanted) in tools)
+        {
+            Tool tool = Named(key);
+            if (tool.Special == "visual-studio")
+            {
+                ready.Add(VisualStudio.Find() ?? throw new MissingTool(tool, $"{tool.Name} aren't installed. They're a download of {tool.Size}."));
+                continue;
+            }
+            if (OnPath(tool) is { } found) { ready.Add(new(key, "installed", Path.GetDirectoryName(found)!) { Exe = found }); continue; }
+            if (Pick(tool, wanted, system) is not { } pick)
+                throw new Problem(tool.Find.Count > 0 ? $"{tool.Name} isn't installed." : $"There's no {tool.Name} {wanted} for this computer.");
+            ready.Add(Unpacked(key, tool, pick.Version.Version, pick.Get, say, cancel));
+        }
+        return ready;
+    }
+
+    ReadyTool Unpacked(string key, Tool tool, string version, Portable get, Action<Progress> say, CancellationToken cancel)
+    {
+        string folder = Folder(key, version), prints = Path.Combine(folder, Prints), title = $"Getting {tool.Name} {version}";
+        if (File.Exists(prints))
+        {
+            say(new($"Checking {tool.Name}"));
+            SortedDictionary<string, string> was = Json.Read(File.ReadAllText(prints), Json.Default.SortedDictionaryStringString);
+            if (!was.SequenceEqual(Files.Fingerprints(folder, Prints))) // Never build with a tool that changed since it was unpacked.
+            {
+                say(new($"{tool.Name} was changed since it was downloaded. Getting a clean copy"));
+                Files.Delete(folder);
+            }
+        }
+        if (!File.Exists(prints))
+        {
+            say(new(title));
+            Directory.CreateDirectory(home.Tools);
+            if (OperatingSystem.IsWindows()) WindowsProcess.AllowAll(home.Tools); // Sandboxed builds may read the tools, not change them.
+            string temp = folder + ".tmp", archive = folder + ".download";
+            Files.Delete(temp);
+            Progress Far(long done, long all) => new(title, $"{done >> 20} of {Math.Max(1, all >> 20)} MB", (int)(done * 100 / Math.Max(1, all)));
+            if (get.Parts != null)
+            {
+                Directory.CreateDirectory(temp);
+                Downloads.GetParts(get.From, get.Parts, temp, (done, all) => say(Far(done, all)), cancel);
+            }
+            else
+            {
+                try
+                {
+                    if (Downloads.Get(get.From, archive, (done, all) => say(Far(done, all)), cancel) != get.Sha256)
+                        throw new Problem($"The download of {tool.Name} isn't the file it should be, so it wasn't used.");
+                    say(new($"Unpacking {tool.Name}"));
+                    Downloads.Unpack(archive, new Uri(get.From).AbsolutePath, temp);
+                }
+                finally { File.Delete(archive); }
+            }
+            if (!OperatingSystem.IsWindows() && get.Exe != null) File.SetUnixFileMode(Path.Combine(temp, get.Bin, get.Exe), (UnixFileMode)0b111_101_101);
+            Files.Write(Path.Combine(temp, Prints), Json.Text(Files.Fingerprints(temp)));
+            Files.Delete(folder);
+            Files.Retry(() => Directory.Move(temp, folder));
+        }
+        string bin = Path.GetFullPath(Path.Combine(folder, get.Bin));
+        return new(key, version, bin)
+        {
+            Exe = get.Exe == null ? null : Path.Combine(bin, get.Exe), Root = Path.GetFullPath(folder),
+            Links = get.Links?.ToDictionary(l => l.Key, l => Path.GetFullPath(Path.Combine(folder, l.Value))) ?? [],
+        };
+    }
+
+    /// <summary>Shared tools and their sizes, for the storage page.</summary>
+    public IEnumerable<(string Name, string Folder, long Bytes)> Installed()
+    {
+        if (!Directory.Exists(home.Tools)) yield break;
+        foreach (string folder in Directory.GetDirectories(home.Tools))
+            if (File.Exists(Path.Combine(folder, Prints)))
+                yield return (Path.GetFileName(folder), folder, new DirectoryInfo(folder).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length));
+    }
+}
+
+/// <summary>How far something is. Percent is -1 when that can't be known.</summary>
+public readonly record struct Progress(string Text, string Detail = "", int Percent = -1);

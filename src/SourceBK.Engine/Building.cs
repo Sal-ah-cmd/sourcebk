@@ -1,0 +1,345 @@
+using System.Text.RegularExpressions;
+
+namespace SourceBK;
+
+/// <summary>Where a build runs. This PC for now; containers and GitHub plug in here.</summary>
+public interface IBuildPlace
+{
+    string Name { get; }
+
+    /// <summary>Runs one step inside the limits of this place and returns its exit code.</summary>
+    int Run(BuildRoom room, string command, bool internet, Action<string> line, CancellationToken cancel);
+
+    /// <summary>Gets a program's folders ready before anything is put into them.</summary>
+    void Prepare(ProgramFolder program);
+
+    void Forget(ProgramFolder program);
+}
+
+/// <summary>Everything a step needs to know, whichever place it runs in.</summary>
+public sealed record BuildRoom(ProgramFolder Program, Dictionary<string, string> Values, HashSet<string> Lists, Dictionary<string, string> Env, List<string> Path, List<string> Readable);
+
+/// <summary>Builds on this computer, locked into the program's own work folder.</summary>
+public sealed class LocalBuild : IBuildPlace
+{
+    public string Name => OperatingSystem.IsWindows() ? "AppContainer" : "bubblewrap";
+
+    static string Cage(ProgramFolder program) => $"SourceBK.{program.Id}";
+
+    public void Prepare(ProgramFolder program)
+    {
+        Directory.CreateDirectory(program.Work);
+        // First of all, while the folder is empty: everything that lands in it later inherits this.
+        if (OperatingSystem.IsWindows()) WindowsProcess.Allow(Cage(program), program.Work, true);
+    }
+
+    public void Forget(ProgramFolder program)
+    {
+        if (OperatingSystem.IsWindows()) WindowsProcess.Forget(Cage(program));
+    }
+
+    public int Run(BuildRoom room, string command, bool internet, Action<string> line, CancellationToken cancel)
+    {
+        List<string> words = Runner.Fill(command, room.Values, room.Lists);
+        if (words.Count == 0) throw new Problem("The recipe has an empty step.");
+        string source = room.Program.Source, exe = words[0];
+        if (exe.Contains('/') || exe.Contains('\\'))
+        {
+            exe = Path.GetFullPath(Path.Combine(source, exe));
+            if (!File.Exists(exe)) exe = Runner.Find(Path.GetFileName(exe), [Path.GetDirectoryName(exe)!]) ?? throw new BuildProblem($"The build needs {words[0]}, which isn't there.");
+            if (!Files.Inside(room.Program.Work, exe) && !room.Path.Concat(room.Readable).Any(p => Files.Inside(p, exe))) throw new Problem($"The recipe starts {exe}, which isn't part of the build.");
+        }
+        else exe = Runner.Find(exe, room.Path) ?? throw new Problem($"The build needs {words[0]}, which none of its tools include.");
+        line($"> {string.Join(' ', words.Select(w => w.Contains(' ') ? $"\"{w}\"" : w))}");
+        return Runner.Run(new(exe, words[1..], source, room.Env)
+        {
+            Background = true, Cage = new(Cage(room.Program), internet, [room.Program.Work], room.Readable),
+        }, line, cancel);
+    }
+}
+
+/// <summary>Turns a recipe into a checked program in the "new" folder. Knows no program, no tool and no build system.</summary>
+public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> sources, IBuildPlace place, string system)
+{
+    [GeneratedRegex(@"^\[\s*(\d+)/(\d+)\]|^\[\s*(\d+)%\]")] private static partial Regex Count();
+    [GeneratedRegex(@"^[\w.-]{1,80}$")] private static partial Regex Plain();
+
+    public ISource SourceOf(Recipe recipe) => sources.FirstOrDefault(s => s.Handles(recipe.Source)) ?? throw new Problem("SourceBK can't read this kind of link yet.");
+
+    public Built Build(ProgramFolder program, Recipe recipe, string release, IReadOnlyDictionary<string, bool> picked, string processor, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        DateTimeOffset began = DateTimeOffset.Now;
+        BuildEntry entry = recipe.For(system) ?? throw new Problem($"{recipe.Name}'s recipe can't be built on this computer yet.");
+        string name = $"{recipe.Name} {Versions.Pretty(release)}";
+        log($"SourceBK building {name} for {system}, {began:yyyy-MM-dd HH:mm}");
+        Room(program);
+        place.Prepare(program);
+
+        List<ReadyTool> ready = tools.Prepare(entry.Tools, say, cancel);
+        foreach (ReadyTool tool in ready) log($"Using {tool.Key} {tool.Version}{(tool.Root != null ? "" : " from this PC")}");
+        string commit = SourceOf(recipe).Fetch(recipe.Source, release, program.Source, say, log, cancel);
+        log($"Source is commit {commit}");
+
+        Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => picked.GetValueOrDefault(o.Key, o.Value.Default));
+        BuildRoom room = Furnish(program, recipe, entry, ready, release, options, processor);
+        GetFiles(program, entry, room, say, log, cancel);
+
+        // Files that only a build may write start empty. Compiled leftovers stay, as long as they were made the same way.
+        string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), .. ready.Select(t => $"{t.Key} {t.Version}")]);
+        string stampFile = Path.Combine(program.Work, "stamp.txt");
+        bool reuse = File.Exists(stampFile) && File.ReadAllText(stampFile) == stamp && Directory.Exists(program.Build);
+        for (int attempt = reuse ? 1 : 2; ; attempt++)
+        {
+            if (attempt == 2)
+            {
+                Empty(program.Build);
+                Files.Write(stampFile, stamp);
+            }
+            Empty(program.Out);
+            string? stopped = Steps(entry, room, name, say, log, cancel);
+            if (stopped == null) break;
+            if (attempt == 2) throw new BuildProblem($"{name} didn't build. It stopped at: {Short(stopped)}");
+            log("Building on top of the last version failed. Starting clean.");
+        }
+
+        say(new($"Collecting {name}"));
+        Files.Delete(program.Fresh);
+        Collect(program, entry, room, options);
+        Test(program, recipe, entry, room, name, say, log, cancel);
+        Scan(program.Fresh, name, say, log, cancel);
+
+        Built built = new()
+        {
+            Name = recipe.Name, Version = release, Commit = commit, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = entry.Start, Date = began,
+            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh),
+        };
+        Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.
+        log($"Finished in {built.Seconds} seconds");
+        return built;
+    }
+
+    /// <summary>A recipe's fingerprint: tells whether its steps are the ones the user has seen.</summary>
+    public static string Print(Recipe recipe) =>
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Json.Text(recipe))))[..16];
+
+    static void Room(ProgramFolder program)
+    {
+        const long need = 2L << 30;
+        string full = Path.GetFullPath(program.Root);
+        if (!Directory.Exists(program.Build) && new DriveInfo(OperatingSystem.IsWindows() ? Path.GetPathRoot(full)! : full).AvailableFreeSpace < need)
+            throw new Problem("Building needs at least 2 GB of free space on this drive.");
+    }
+
+    static void Empty(string folder)
+    {
+        Files.Delete(folder);
+        Directory.CreateDirectory(folder);
+    }
+
+    BuildRoom Furnish(ProgramFolder program, Recipe recipe, BuildEntry entry, List<ReadyTool> ready, string release, Dictionary<string, bool> options, string processor)
+    {
+        string data = Path.Combine(program.Temp, "data");
+        foreach (string folder in new[] { program.Build, program.Out, program.Downloads, program.Sample, program.Temp, data }) Directory.CreateDirectory(folder);
+        // CMake and others read a backslash as the start of a special character. Windows takes forward slashes just as well.
+        static string Slash(string path) => path.Replace('\\', '/');
+        Dictionary<string, string> values = new()
+        {
+            ["source"] = Slash(program.Source), ["build"] = Slash(program.Build), ["out"] = Slash(program.Out), ["files"] = Slash(program.Downloads), ["sample"] = Slash(program.Sample),
+            ["temp"] = Slash(program.Temp), ["version"] = Versions.Pretty(release), ["jobs"] = Jobs(Environment.ProcessorCount, processor).ToString(),
+        };
+        Dictionary<string, string> env = Surroundings.Clean();
+        List<string> path = [], readable = [];
+        foreach (ReadyTool tool in ready)
+        {
+            if (tool.Exe != null) values.TryAdd(tool.Key, Slash(tool.Exe));
+            foreach ((string key, string value) in tool.Env)
+                if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) path.AddRange(value.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries));
+                else env[key] = value;
+            if (tool.Folder.Length > 0) path.Insert(0, tool.Folder);
+            if (tool.Root != null) readable.Add(tool.Root);
+            foreach ((string link, string target) in tool.Links)
+            {
+                // Some tools insist on finding things in the user's profile. Inside the sandbox that's a folder of its own.
+                string at = Path.GetFullPath(link.Replace("{data}", data).Replace("{godot-folder}", OperatingSystem.IsWindows() ? "Godot" : "godot"));
+                if (!Files.Inside(program.Temp, at)) throw new Problem("A tool asks for a link outside the build folder.");
+                if (Directory.Exists(at)) { if (Files.IsLink(at)) Directory.Delete(at); else Files.Delete(at); }
+                Directory.CreateDirectory(Path.GetDirectoryName(at)!);
+                Links.Create(at, target);
+            }
+        }
+        path.AddRange(Surroundings.SystemPath.Split(Path.PathSeparator));
+        env["PATH"] = string.Join(Path.PathSeparator, path.Distinct(Files.Names));
+        foreach (string key in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE" }) env[key] = program.Temp;
+        foreach (string key in new[] { "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME" }) env[key] = data;
+        foreach ((string key, string file) in recipe.Read)
+        {
+            string at = Path.Combine(program.Source, file);
+            string value = File.Exists(at) ? File.ReadAllText(at).Trim() : "";
+            if (!Plain().IsMatch(value)) throw new BuildProblem($"{file} doesn't hold what the recipe expects.");
+            values[key] = value;
+        }
+        HashSet<string> lists = [];
+        foreach ((string key, Option option) in recipe.Options)
+        {
+            values[key] = options[key] ? option.On : option.Off;
+            lists.Add(key);
+        }
+        foreach ((string key, string value) in entry.Set) env[key] = Runner.Fill(value, values);
+        return new(program, values, lists, env, [.. path.Distinct(Files.Names)], readable);
+    }
+
+    void GetFiles(ProgramFolder program, BuildEntry entry, BuildRoom room, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        foreach ((string key, Download file) in entry.Files)
+        {
+            string version = room.Values.GetValueOrDefault(key, "any"), folder = Path.Combine(program.Downloads, key), mark = Path.Combine(program.Downloads, key + ".txt");
+            string print = file.Sha256.GetValueOrDefault(version) ?? file.Sha256.GetValueOrDefault("any") ??
+                throw new BuildProblem($"This version needs {key} {version}, and the recipe doesn't know its fingerprint yet.");
+            if (Directory.Exists(folder) && File.Exists(mark) && File.ReadAllText(mark) == print) continue;
+            string url = Runner.Fill(file.From, room.Values), archive = folder + ".download", title = $"Downloading {key} {(version == "any" ? "" : version)}".TrimEnd();
+            say(new(title));
+            try
+            {
+                string got = Downloads.Get(url, archive, (done, all) => say(new(title, $"{done >> 20} of {Math.Max(1, all >> 20)} MB", (int)(done * 100 / all))), cancel);
+                if (got != print) throw new BuildProblem($"The download of {key} isn't the file it should be, so nothing was built.");
+                log($"{key} {version} has the expected fingerprint {print[..16]}");
+                Downloads.Unpack(archive, new Uri(url).AbsolutePath, folder);
+                Files.Write(mark, print);
+            }
+            finally { File.Delete(archive); }
+        }
+        foreach (Step step in entry.Get)
+        {
+            say(new("Downloading parts"));
+            if (place.Run(room, step.Run, true, log, cancel) != 0) throw new Problem($"Downloading the project's parts failed at: {Short(step.Run)}");
+        }
+    }
+
+    string? Steps(BuildEntry entry, BuildRoom room, string name, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        for (int i = 0; i < entry.Steps.Count; i++)
+        {
+            string title = $"Building {name}", part = entry.Steps.Count == 1 ? "" : $"Step {i + 1} of {entry.Steps.Count}";
+            int last = -1;
+            say(new(title, part));
+            int code = place.Run(room, entry.Steps[i].Run, false, line =>
+            {
+                log(line);
+                Match m = Count().Match(line);
+                if (!m.Success) return;
+                bool percent = m.Groups[3].Success;
+                int step = percent ? int.Parse(m.Groups[3].Value) : int.Parse(m.Groups[1].Value), all = percent ? 100 : Math.Max(1, int.Parse(m.Groups[2].Value));
+                int now = (int)(100L * step / all);
+                if (now == last && step % 10 != 0) return;
+                last = now;
+                say(new(title, percent ? part : $"{step:N0} of {all:N0} pieces", now));
+            }, cancel);
+            if (code != 0) return entry.Steps[i].Run;
+        }
+        return null;
+    }
+
+    static void Collect(ProgramFolder program, BuildEntry entry, BuildRoom room, Dictionary<string, bool> options)
+    {
+        // Whatever the steps put into {out} belongs to the program. "keep" adds things from elsewhere.
+        if (Directory.EnumerateFileSystemEntries(program.Out).Any()) Files.Copy(program.Out, program.Fresh);
+        Directory.CreateDirectory(program.Fresh);
+        foreach (string line in entry.Keep)
+        {
+            string[] parts = line.Split('?', 2);
+            if (parts.Length == 2 && !options.GetValueOrDefault(parts[1])) continue;
+            string from = Path.GetFullPath(Path.Combine(program.Source, Runner.Fill(parts[0], room.Values)));
+            if (!Files.Inside(program.Work, from)) throw new Problem("The recipe tries to take files from outside its own folder.");
+            string to = Path.Combine(program.Fresh, Path.GetFileName(from));
+            if (File.Exists(from)) File.Copy(from, to, true);
+            else if (Directory.Exists(from)) Files.Copy(from, to);
+            else throw new BuildProblem($"The build finished without making {Path.GetFileName(from)}.");
+        }
+        if (entry.Start != null && !File.Exists(Path.Combine(program.Fresh, entry.Start))) throw new BuildProblem($"The build finished without making {entry.Start}.");
+    }
+
+    /// <summary>Has the new version do a small job before it replaces the one that works. In the sandbox, like the build.</summary>
+    void Test(ProgramFolder program, Recipe recipe, BuildEntry entry, BuildRoom room, string name, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        if (entry.Check is not { } check) return;
+        say(new($"Testing {name}"));
+        Empty(program.Sample);
+        Empty(program.Out);
+        Files.Copy(program.Fresh, program.Out); // The sandbox can't see "new", so it tries out a copy.
+        Samples.Picture(Path.Combine(program.Sample, "picture.png"));
+        bool good = place.Run(room, check.Run, false, log, cancel) == 0;
+        if (good && check.Makes != null) good = new FileInfo(Path.Combine(program.Sample, check.Makes)) is { Exists: true, Length: > 0 };
+        Empty(program.Out);
+        if (good) return;
+        Files.Delete(program.Fresh);
+        throw new BuildProblem($"{name} was built but failed its test, so it wasn't installed.");
+    }
+
+    static void Scan(string folder, string name, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        string defender = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Windows Defender", "MpCmdRun.exe");
+        if (!File.Exists(defender)) { log("Windows Defender isn't here, so the program wasn't scanned."); return; }
+        say(new($"Scanning {name}"));
+        List<string> said = [];
+        int code = Runner.Run(new(defender, ["-Scan", "-ScanType", "3", "-File", folder, "-DisableRemediation"], Path.GetTempPath(), Surroundings.Clean()), said.Add, cancel);
+        if (code == 0) { log("Windows Defender found nothing."); return; }
+        foreach (string line in said) log(line);
+        // 2 also means that the scan couldn't run, for example because another antivirus is in charge.
+        if (!said.Any(l => l.Contains("Threat", StringComparison.OrdinalIgnoreCase) && !l.Contains("no threats", StringComparison.OrdinalIgnoreCase))) { log("The scan couldn't run."); return; }
+        Files.Delete(folder);
+        throw new BuildProblem($"Windows Defender objects to {name}, so it wasn't installed. The log names the file.");
+    }
+
+    public static int Jobs(int processors, string use) => Math.Max(1, use switch { "light" => processors / 4, "full" => processors, _ => processors / 2 });
+
+    static string Short(string command) => command.Length <= 90 ? command : command[..87] + "...";
+}
+
+static class Links
+{
+    /// <summary>A folder that points to another. On Windows a junction, which needs no administrator rights.</summary>
+    public static void Create(string at, string target)
+    {
+        if (!OperatingSystem.IsWindows()) { Directory.CreateSymbolicLink(at, target); return; }
+        // Fixed command, own paths only.
+        int code = Runner.Run(new(Path.Combine(Environment.SystemDirectory, "cmd.exe"), ["/d", "/c", "mklink", "/J", at, target], Path.GetTempPath(), Surroundings.Clean()));
+        if (code != 0) throw new Problem("Windows couldn't prepare a tool for the sandbox.");
+    }
+}
+
+/// <summary>Small files for trying a new build out.</summary>
+static class Samples
+{
+    public static void Picture(string file)
+    {
+        // An 8 by 8 picture in one color. Written by hand, so no imaging library is needed.
+        byte[] rows = [.. Enumerable.Range(0, 8).SelectMany(_ => new byte[] { 0 }.Concat(Enumerable.Repeat(new byte[] { 0xEF, 0x63, 0x51 }, 8).SelectMany(p => p)))];
+        using MemoryStream packed = new();
+        using (System.IO.Compression.ZLibStream zip = new(packed, System.IO.Compression.CompressionLevel.Optimal, true)) zip.Write(rows);
+        using FileStream png = File.Create(file);
+        png.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+        Chunk("IHDR", [0, 0, 0, 8, 0, 0, 0, 8, 8, 2, 0, 0, 0]);
+        Chunk("IDAT", packed.ToArray());
+        Chunk("IEND", []);
+
+        void Chunk(string type, byte[] data)
+        {
+            byte[] body = [.. System.Text.Encoding.ASCII.GetBytes(type), .. data];
+            png.Write(Big((uint)data.Length));
+            png.Write(body);
+            png.Write(Big(Crc(body)));
+        }
+        static byte[] Big(uint n) => [(byte)(n >> 24), (byte)(n >> 16), (byte)(n >> 8), (byte)n];
+        static uint Crc(byte[] data)
+        {
+            uint crc = 0xFFFFFFFF;
+            foreach (byte b in data)
+            {
+                crc ^= b;
+                for (int k = 0; k < 8; k++) crc = (crc & 1) != 0 ? 0xEDB88320 ^ crc >> 1 : crc >> 1;
+            }
+            return ~crc;
+        }
+    }
+}

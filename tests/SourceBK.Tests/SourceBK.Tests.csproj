@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SourceBK.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SourceBK.Engine\SourceBK.Engine.csproj" />
+    <Content Include="..\..\recipes\*.json" LinkBase="recipes" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

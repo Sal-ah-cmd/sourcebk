@@ -1,0 +1,110 @@
+{
+  "recipe": 1,
+  "name": "Aseprite",
+  "summary": "Pixel art and animation",
+  "kind": "app",
+  "source": "https://github.com/aseprite/aseprite",
+  "versions": "1.3.14+",
+  "license": "Aseprite EULA. Build it for your own use, but don't pass copies on.",
+  "category": "Graphics and design",
+  "tags": [
+    "Pixel art"
+  ],
+  "opens": [
+    ".aseprite",
+    ".ase"
+  ],
+  "read": {
+    "skia": "laf/misc/skia-tag.txt"
+  },
+  "options": {
+    "psd": {
+      "label": "Photoshop files (experimental)",
+      "default": false,
+      "on": "-DENABLE_PSD=ON"
+    }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "msvc": "17+",
+        "cmake": "any",
+        "ninja": "any"
+      },
+      "files": {
+        "skia": {
+          "from": "https://github.com/aseprite/skia/releases/download/{skia}/Skia-Windows-Release-x64.zip",
+          "sha256": {
+            "m124-08a5439a6b": "5a371a4b2819bb4eb96e36cd75fa623585e1d5477e253a970302b6f2471b6934"
+          }
+        }
+      },
+      "set": {
+        "CC": "cl",
+        "CXX": "cl"
+      },
+      "steps": [
+        [
+          "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DENABLE_CCACHE=OFF",
+          "-DLAF_BACKEND=skia -DSKIA_DIR={files}/skia",
+          "-DSKIA_LIBRARY_DIR={files}/skia/out/Release-x64",
+          "-DSKIA_LIBRARY={files}/skia/out/Release-x64/skia.lib",
+          "{psd}"
+        ],
+        "cmake --build {build} --target aseprite --parallel {jobs}"
+      ],
+      "keep": [
+        "{build}/bin/aseprite.exe",
+        "{build}/bin/data",
+        "{build}/bin/icudtl.dat"
+      ],
+      "start": "aseprite.exe",
+      "check": {
+        "run": "{out}/aseprite.exe --batch {sample}/picture.png --save-as {sample}/test.aseprite",
+        "makes": "test.aseprite"
+      }
+    },
+    "linux-x64": {
+      "on": "linux",
+      "tools": {
+        "clang": "any",
+        "cmake": "any",
+        "ninja": "any"
+      },
+      "files": {
+        "skia": {
+          "from": "https://github.com/aseprite/skia/releases/download/{skia}/Skia-Linux-Release-x64.zip",
+          "sha256": {
+            "m124-08a5439a6b": "a327e89b244f24cecaa34eb37544bae00d447b96c583d26ed29d6a3ad2e8a8b8"
+          }
+        }
+      },
+      "set": {
+        "CC": "clang",
+        "CXX": "clang++"
+      },
+      "steps": [
+        [
+          "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DENABLE_CCACHE=OFF",
+          "-DCMAKE_CXX_FLAGS=-stdlib=libstdc++ -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libstdc++",
+          "-DLAF_BACKEND=skia -DSKIA_DIR={files}/skia",
+          "-DSKIA_LIBRARY_DIR={files}/skia/out/Release-x64",
+          "-DSKIA_LIBRARY={files}/skia/out/Release-x64/libskia.a",
+          "{psd}"
+        ],
+        "cmake --build {build} --target aseprite --parallel {jobs}"
+      ],
+      "keep": [
+        "{build}/bin/aseprite",
+        "{build}/bin/data",
+        "{build}/bin/icudtl.dat"
+      ],
+      "start": "aseprite",
+      "check": {
+        "run": "{out}/aseprite --batch {sample}/picture.png --save-as {sample}/test.aseprite",
+        "makes": "test.aseprite"
+      }
+    }
+  }
+}

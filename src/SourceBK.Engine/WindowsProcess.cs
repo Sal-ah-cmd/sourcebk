@@ -1,0 +1,258 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using Microsoft.Win32.SafeHandles;
+
+namespace SourceBK;
+
+/// <summary>
+/// Windows: starts programs directly, so that the cage and the leash are in place before their first instruction runs.
+/// The cage is an AppContainer: no internet, and no file outside Windows, Program Files and the folders it was given.
+/// The leash is a job: when SourceBK ends, however it ends, Windows ends everything it had started.
+/// </summary>
+sealed unsafe partial class WindowsProcess : IRunning
+{
+    const uint NoWindow = 0x08000000, UnicodeEnvironment = 0x400, ExtendedInfo = 0x80000, BelowNormal = 0x4000;
+    const nuint HandleList = 0x20002, SecurityCapabilities = 0x20009, JobList = 0x2000D;
+
+    readonly SafeProcessHandle process;
+    readonly nint job;
+    readonly Thread[] readers;
+
+    WindowsProcess(nint process, nint job, Thread[] readers)
+    {
+        this.process = new(process, true);
+        this.job = job;
+        this.readers = readers;
+    }
+
+    public static WindowsProcess Start(Launch launch, Action<string> heard)
+    {
+        (string exe, string command) = CommandLine(launch);
+        nint job = Job(launch.Cage != null), sid = 0, attributes = 0;
+        List<nint> free = [];
+        nint outRead = 0, outWrite = 0, errRead = 0, errWrite = 0, nul = 0;
+        try
+        {
+            SecurityAttributes inherit = new() { Length = (uint)sizeof(SecurityAttributes), Inherit = 1 };
+            Must(CreatePipe(out outRead, out outWrite, inherit, 0) && CreatePipe(out errRead, out errWrite, inherit, 0), "prepare output");
+            Must(SetHandleInformation(outRead, 1, 0) && SetHandleInformation(errRead, 1, 0), "prepare output");
+            nul = CreateFileW("NUL", 0x80000000, 3, inherit, 3, 0, 0);
+
+            nuint size = 0;
+            InitializeProcThreadAttributeList(0, 3, 0, ref size);
+            attributes = Marshal.AllocHGlobal((nint)size);
+            Must(InitializeProcThreadAttributeList(attributes, 3, 0, ref size), "prepare the start");
+
+            nint* handles = stackalloc nint[] { outWrite, errWrite, nul };
+            Must(UpdateProcThreadAttribute(attributes, 0, HandleList, handles, (nuint)(3 * sizeof(nint)), 0, 0), "prepare the start");
+            Must(UpdateProcThreadAttribute(attributes, 0, JobList, &job, (nuint)sizeof(nint), 0, 0), "prepare the leash");
+
+            Capabilities capabilities = default;
+            SidAndAttributes* internet = stackalloc SidAndAttributes[1];
+            if (launch.Cage is { } cage)
+            {
+                sid = Container(cage.Name);
+                capabilities.AppContainer = sid;
+                if (cage.Internet)
+                {
+                    Must(ConvertStringSidToSidW("S-1-15-3-1", out nint client), "allow the internet"); // internetClient: outgoing only.
+                    free.Add(client);
+                    internet[0] = new() { Sid = client, Attributes = 4 };
+                    capabilities.List = internet;
+                    capabilities.Count = 1;
+                }
+                Must(UpdateProcThreadAttribute(attributes, 0, SecurityCapabilities, &capabilities, (nuint)sizeof(Capabilities), 0, 0), "prepare the sandbox");
+            }
+
+            StartupInfo info = new() { Size = (uint)sizeof(StartupInfo), Flags = 0x100, Input = nul, Output = outWrite, Error = errWrite, Attributes = attributes };
+            uint flags = NoWindow | UnicodeEnvironment | ExtendedInfo | (launch.Background ? BelowNormal : 0);
+            char[] line = [.. command, '\0'], environment = Block(launch.Env);
+            ProcessInformation started;
+            bool ok;
+            fixed (char* c = line, e = environment) ok = CreateProcessW(exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started);
+            if (!ok) throw new Problem($"Couldn't start {exe}: {new Win32Exception(Marshal.GetLastPInvokeError()).Message}");
+            CloseHandle(started.Thread);
+
+            Thread[] readers = [Reader(outRead, heard), Reader(errRead, heard)];
+            outRead = errRead = 0; // The readers own these now.
+            WindowsProcess running = new(started.Process, job, readers);
+            job = 0;
+            return running;
+        }
+        finally
+        {
+            foreach (nint handle in new[] { outWrite, errWrite, outRead, errRead, nul, job }) if (handle is not 0 and not -1) CloseHandle(handle);
+            if (attributes != 0) { DeleteProcThreadAttributeList(attributes); Marshal.FreeHGlobal(attributes); }
+            foreach (nint pointer in free) LocalFree(pointer);
+            if (sid != 0) FreeSid(sid);
+        }
+    }
+
+    static Thread Reader(nint pipe, Action<string> heard)
+    {
+        Thread thread = new(() =>
+        {
+            using StreamReader reader = new(new FileStream(new SafeFileHandle(pipe, true), FileAccess.Read, 4096), Encoding.UTF8);
+            try { while (reader.ReadLine() is { } text) heard(text); }
+            catch (IOException) { } // The program ended mid-line.
+        }) { IsBackground = true, Name = "Output" };
+        thread.Start();
+        return thread;
+    }
+
+    public bool Wait(TimeSpan time)
+    {
+        if (WaitForSingleObject(process, (uint)time.TotalMilliseconds) != 0) return false;
+        // A helper that lives on would keep the pipes open forever. Give the rest of the output a moment, then end them all.
+        foreach (Thread reader in readers)
+            if (!reader.Join(2000)) { TerminateJobObject(job, 1); reader.Join(2000); }
+        return true;
+    }
+
+    public void Kill() => TerminateJobObject(job, 1);
+    public int ExitCode => GetExitCodeProcess(process, out uint code) ? unchecked((int)code) : -1;
+
+    public void Dispose()
+    {
+        process.Dispose();
+        CloseHandle(job); // Ends whatever is still running in it.
+    }
+
+    // ---- The cage ----
+
+    /// <summary>One identity per program, so that one program's build can't touch another program's folder.</summary>
+    static nint Container(string name)
+    {
+        int result = CreateAppContainerProfile(name, "SourceBK build", "Building software from source", 0, 0, out nint sid);
+        if (result == unchecked((int)0x800700B7)) result = DeriveAppContainerSidFromAppContainerName(name, out sid); // It exists already.
+        if (result != 0) throw new Problem($"Windows couldn't create a sandbox (0x{result:X8}).");
+        return sid;
+    }
+
+    public static void Forget(string name) => DeleteAppContainerProfile(name);
+
+    /// <summary>Lets one cage into a folder. Set while the folder is still empty, so that all files in it inherit it.</summary>
+    public static void Allow(string name, string folder, bool write)
+    {
+        nint sid = Container(name);
+        try { Allow(new SecurityIdentifier(sid), folder, write); }
+        finally { FreeSid(sid); }
+    }
+
+    /// <summary>Lets every cage read a folder: the shared tools, which hold nothing private.</summary>
+    public static void AllowAll(string folder) => Allow(new SecurityIdentifier("S-1-15-2-1"), folder, false);
+
+    static void Allow(SecurityIdentifier who, string folder, bool write)
+    {
+        DirectoryInfo info = new(folder);
+        DirectorySecurity security = info.GetAccessControl(AccessControlSections.Access);
+        FileSystemRights rights = write ? FileSystemRights.Modify | FileSystemRights.DeleteSubdirectoriesAndFiles : FileSystemRights.ReadAndExecute;
+        foreach (FileSystemAccessRule rule in security.GetAccessRules(true, true, typeof(SecurityIdentifier)))
+            if (rule.IdentityReference == who && (rule.FileSystemRights & rights) == rights && rule.InheritanceFlags == (InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit)) return;
+        security.AddAccessRule(new(who, rights, InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+        info.SetAccessControl(security);
+    }
+
+    // ---- The leash ----
+
+    static nint Job(bool caged)
+    {
+        nint job = CreateJobObjectW(0, 0);
+        Limits limits = new() { Flags = 0x2000 }; // Everything in it ends when the last handle closes.
+        Must(job != 0 && SetInformationJobObject(job, 9, &limits, sizeof(Limits)), "prepare the leash");
+        // No clipboard, no windows of other programs, no logging off or changing the display.
+        uint screen = 0x1 | 0x2 | 0x4 | 0x8 | 0x10 | 0x20 | 0x40 | 0x80;
+        if (caged) Must(SetInformationJobObject(job, 4, &screen, sizeof(uint)), "prepare the leash");
+        return job;
+    }
+
+    // ---- Starting ----
+
+    static (string Exe, string Command) CommandLine(Launch launch)
+    {
+        StringBuilder line = new(Quote(launch.Exe));
+        foreach (string arg in launch.Args) line.Append(' ').Append(Quote(arg));
+        if (!launch.Exe.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) && !launch.Exe.EndsWith(".bat", StringComparison.OrdinalIgnoreCase)) return (launch.Exe, line.ToString());
+        // Batch files need cmd.exe, which gives some characters a meaning of their own. None of them belong in a build step.
+        if (launch.Args.Any(a => a.AsSpan().IndexOfAny("\"%&|<>^!\r\n") >= 0)) throw new Problem($"A step passes special characters to {Path.GetFileName(launch.Exe)}.");
+        return (Path.Combine(Environment.SystemDirectory, "cmd.exe"), $"cmd.exe /d /s /c \"{line}\"");
+    }
+
+    /// <summary>Quotes a word the way Windows programs take it apart again.</summary>
+    internal static string Quote(string word)
+    {
+        if (word.Length > 0 && word.AsSpan().IndexOfAny(" \t\n\v\"") < 0) return word;
+        StringBuilder text = new("\"");
+        int slashes = 0;
+        foreach (char c in word)
+        {
+            if (c == '\\') { slashes++; continue; }
+            text.Append('\\', c == '"' ? slashes * 2 + 1 : slashes).Append(c);
+            slashes = 0;
+        }
+        return text.Append('\\', slashes * 2).Append('"').ToString();
+    }
+
+    static char[] Block(IReadOnlyDictionary<string, string> env)
+    {
+        StringBuilder block = new();
+        foreach ((string key, string value) in env.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)) block.Append(key).Append('=').Append(value).Append('\0');
+        return [.. block.Append('\0').ToString(), '\0'];
+    }
+
+    static void Must(bool ok, string what)
+    {
+        if (!ok) throw new Problem($"Windows couldn't {what}: {new Win32Exception(Marshal.GetLastPInvokeError()).Message}");
+    }
+
+    [StructLayout(LayoutKind.Sequential)] struct SecurityAttributes { public uint Length; public nint Descriptor; public int Inherit; }
+    [StructLayout(LayoutKind.Sequential)] struct ProcessInformation { public nint Process, Thread; public uint ProcessId, ThreadId; }
+    [StructLayout(LayoutKind.Sequential)] struct SidAndAttributes { public nint Sid; public uint Attributes; }
+    [StructLayout(LayoutKind.Sequential)] struct Capabilities { public nint AppContainer; public SidAndAttributes* List; public uint Count, Reserved; }
+    [StructLayout(LayoutKind.Sequential)]
+    struct StartupInfo
+    {
+        public uint Size; public nint Reserved, Desktop, Title;
+        public uint X, Y, Width, Height, Columns, Rows, Fill, Flags;
+        public ushort Show, Reserved2Size; public nint Reserved2, Input, Output, Error, Attributes;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct Limits
+    {
+        public long ProcessTime, JobTime; public uint Flags; public nuint Smallest, Largest; public uint Active; public nuint Affinity; public uint Priority, Scheduling;
+        public ulong Reads, Writes, Others, ReadBytes, WriteBytes, OtherBytes; public nuint ProcessMemory, JobMemory, PeakProcess, PeakJob;
+    }
+
+    [LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CreateProcessW(string exe, char* line, nint process, nint thread, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint flags, char* env, string folder, StartupInfo* info, ProcessInformation* started);
+    [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CreatePipe(out nint read, out nint write, in SecurityAttributes attributes, uint size);
+    [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetHandleInformation(nint handle, uint mask, uint flags);
+    [LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
+    private static partial nint CreateFileW(string name, uint access, uint share, in SecurityAttributes attributes, uint creation, uint flags, nint template);
+    [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool InitializeProcThreadAttributeList(nint list, uint count, uint flags, ref nuint size);
+    [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool UpdateProcThreadAttribute(nint list, uint flags, nuint attribute, void* value, nuint size, nint previous, nint returned);
+    [LibraryImport("kernel32.dll")] private static partial void DeleteProcThreadAttributeList(nint list);
+    [LibraryImport("kernel32.dll", SetLastError = true)] private static partial uint WaitForSingleObject(SafeProcessHandle handle, uint time);
+    [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetExitCodeProcess(SafeProcessHandle handle, out uint code);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool CloseHandle(nint handle);
+    [LibraryImport("kernel32.dll")] private static partial nint LocalFree(nint pointer);
+    [LibraryImport("kernel32.dll", SetLastError = true)] private static partial nint CreateJobObjectW(nint attributes, nint name);
+    [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetInformationJobObject(nint job, int kind, void* info, int size);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool TerminateJobObject(nint job, uint code);
+    [LibraryImport("userenv.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int CreateAppContainerProfile(string name, string display, string description, nint capabilities, uint count, out nint sid);
+    [LibraryImport("userenv.dll", StringMarshalling = StringMarshalling.Utf16)] private static partial int DeriveAppContainerSidFromAppContainerName(string name, out nint sid);
+    [LibraryImport("userenv.dll", StringMarshalling = StringMarshalling.Utf16)] private static partial int DeleteAppContainerProfile(string name);
+    [LibraryImport("advapi32.dll")] private static partial nint FreeSid(nint sid);
+    [LibraryImport("advapi32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool ConvertStringSidToSidW(string text, out nint sid);
+}

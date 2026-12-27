@@ -1,0 +1,349 @@
+using System.Diagnostics;
+using SourceBK;
+
+// A small runner of our own: no packages to trust, and it runs anywhere .NET does.
+int count = 0, failures = 0;
+string temp = Path.Combine(Path.GetTempPath(), "sourcebk tests"); // With a space, like many user names.
+Files.Delete(temp);
+Directory.CreateDirectory(temp);
+bool windows = OperatingSystem.IsWindows();
+string only = args.ElementAtOrDefault(0) ?? "";
+
+Group("words", Words);
+Group("versions", VersionChecks);
+Group("recipes", Recipes);
+Group("themes", Themes);
+Group("files", FileWork);
+Group("library", LibraryWork);
+Group("running", Running);
+Group("sandbox", Sandbox);
+if (windows) Group("windows", Windows);
+Group("compiler", Compiler);
+
+Files.Delete(temp);
+Console.WriteLine($"{count - failures} of {count} checks passed");
+return failures == 0 ? 0 : 1;
+
+void Group(string name, Action checks)
+{
+    if (only.Length > 0 && only != name) return;
+    Stopwatch clock = Stopwatch.StartNew();
+    int before = failures;
+    try { checks(); }
+    catch (Exception ex) { count++; failures++; Console.WriteLine($"FAIL {name}: {ex}"); }
+    Console.WriteLine($"{(failures == before ? "ok  " : "FAIL")} {name} ({clock.Elapsed.TotalSeconds:0.0} s)");
+}
+
+void Equal<T>(string what, T got, T want)
+{
+    count++;
+    if (EqualityComparer<T>.Default.Equals(got, want)) return;
+    failures++;
+    Console.WriteLine($"FAIL {what}: got {got}, wanted {want}");
+}
+
+void Refused(string what, Action action)
+{
+    count++;
+    try { action(); }
+    catch (Problem) { return; }
+    failures++;
+    Console.WriteLine($"FAIL {what}: wasn't refused");
+}
+
+string Join(IEnumerable<string> words) => string.Join('|', words);
+
+void Words()
+{
+    Equal("plain", Join(Runner.Words("cmake -S . -B x")), "cmake|-S|.|-B|x");
+    Equal("quotes", Join(Runner.Words("a 'b c' \"d 'e'\" f\"g h\"")), "a|b c|d 'e'|fg h");
+    Equal("empty word", Join(Runner.Words("a '' b")), "a||b");
+    Equal("a backslash is just that", Join(Runner.Words(@"C:\a\b c")), @"C:\a\b|c");
+    Refused("open quote", () => Runner.Words("a 'b"));
+    Dictionary<string, string> values = new() { ["build"] = "C:/My Files/b", ["psd"] = "-DA=1 -DB=2", ["none"] = "" };
+    HashSet<string> lists = ["psd", "none"];
+    Equal("a value with spaces stays one word", Join(Runner.Fill("x -B {build}/y", values, lists)), "x|-B|C:/My Files/b/y");
+    Equal("options become words, or vanish", Join(Runner.Fill("x {psd} {none} y", values, lists)), "x|-DA=1|-DB=2|y");
+    Refused("unknown placeholder", () => Runner.Fill("x {nope}", values, lists));
+    // Whatever a value holds, it can't become a second command, because nothing is given to a shell.
+    values["build"] = "a && del b; rm c";
+    Equal("no shell", Join(Runner.Fill("x {build}", values, lists)), "x|a && del b; rm c");
+}
+
+void VersionChecks()
+{
+    string[] tags = ["v1.3.9", "v1.3.18.7", "v1.3.19-beta1", "v1.3.18-rc2", "v1.3.18", "junk", "nightly", "v1.3.13"];
+    List<string> found = Versions.Buildable(tags, "1.3.13+");
+    Equal("buildable, newest first", Join(found), "v1.3.19-beta1|v1.3.18.7|v1.3.18|v1.3.18-rc2|v1.3.13");
+    Equal("latest", Versions.Latest(found, false), "v1.3.18.7");
+    Equal("latest with betas", Versions.Latest(found, true), "v1.3.19-beta1");
+    Equal("one version only", Join(Versions.Buildable(tags, "1.3.9")), "v1.3.9");
+    foreach ((string tag, string pretty) in new[] { ("4.8-stable", "4.8"), ("v2026.3-RC2", "2026.3-rc2"), ("release-1.2_beta3", "1.2-beta3"), ("0.69.0", "0.69.0"), ("v0.6pre10", "0.6-pre10"), ("n7.1", "n7.1") })
+        Equal(tag, Versions.Pretty(tag), pretty);
+    Equal("beta < rc", Versions.Compare("1.4-beta9", "1.4-rc1") < 0, true);
+    Equal("9 < 18", Versions.Compare("1.3.9", "1.3.18") < 0, true);
+    Equal("1.4 = 1.4.0", Versions.Compare("v1.4", "1.4.0"), 0);
+    DateTimeOffset now = DateTimeOffset.UtcNow;
+    Dictionary<string, DateTimeOffset> seen = new() { ["2.0"] = now.AddDays(-1), ["1.9"] = now.AddDays(-4), ["1.8"] = DateTimeOffset.UnixEpoch };
+    Equal("waits 3 days", Versions.Ripe(["2.0", "1.9", "1.8"], false, seen, 3, now), "1.9");
+    Equal("no wait", Versions.Ripe(["2.0", "1.9"], false, seen, 0, now), "2.0");
+    Equal("tools: 3.20+", Toolbox.Fits("4.5.2", "3.20+"), true);
+    Equal("tools: 4.8 takes 4.8.1", Toolbox.Fits("4.8.1", "4.8"), true);
+    Equal("tools: 4.8 isn't 4.80", Toolbox.Fits("4.80", "4.8"), false);
+}
+
+void Recipes()
+{
+    foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "recipes"), "*.json"))
+    {
+        Recipe recipe = Recipe.Parse(File.ReadAllText(file));
+        Equal($"{recipe.Name} survives saving", Builder.Print(Recipe.Parse(Json.Text(recipe))), Builder.Print(recipe));
+        Equal($"{recipe.Name}'s file name", Path.GetFileNameWithoutExtension(file), recipe.Id);
+        foreach (string tool in recipe.Builds.Values.SelectMany(b => b.Tools.Keys)) Equal($"{recipe.Name} needs a known tool: {tool}", Toolbox.Catalog.ContainsKey(tool), true);
+    }
+    string Text(string more = "", string source = "https://example.com/a/b", string step = "make", string keep = "x") =>
+        $$"""{"recipe":1,"name":"Test","source":"{{source}}",{{more}}"builds":{"any":{"steps":["{{step}}"],"keep":["{{keep}}"] } } }""";
+    Equal("smallest recipe", Recipe.Parse(Text()).Id, "test");
+    Refused("not https", () => Recipe.Parse(Text(source: "http://example.com/a")));
+    Refused("a local path", () => Recipe.Parse(Text(source: "/etc")));
+    Refused("an option for git", () => Recipe.Parse(Text(source: "--upload-pack=x")));
+    Refused("keeping files from outside", () => Recipe.Parse(Text(keep: "../../secret")));
+    Refused("reading files from outside", () => Recipe.Parse(Text("\"read\":{\"a\":\"/etc/passwd\"},")));
+    Refused("a newer format", () => Recipe.Parse(Text().Replace("\"recipe\":1", "\"recipe\":2")));
+    Refused("no name", () => Recipe.Parse(Text().Replace("Test", "///")));
+    Refused("broken file", () => Recipe.Parse("{"));
+    RecipeBook book = RecipeBook.Bundled;
+    foreach (string link in new[] { "https://github.com/aseprite/aseprite", "github.com/Aseprite/aseprite/", "https://www.github.com/aseprite/aseprite.git", "https://github.com/aseprite/aseprite/releases/tag/v1.3.18", "Aseprite" })
+        Equal(link, book.For(link)?.Name, "Aseprite");
+    Equal("no recipe", book.For("https://github.com/someone/else"), null);
+}
+
+void Themes()
+{
+    foreach (Theme preset in new[] { Theme.Light, Theme.Dark })
+    {
+        Theme done = preset.Complete(out List<string> moved);
+        Equal($"{preset.Name} needs no fixes", moved.Count, 0);
+        Equal($"{preset.Name} button text", Rgb.Parse(done.OnMain).Contrast(Rgb.Parse(done.Colors["main"])) >= 4.5, true);
+    }
+    Theme arcade = Json.Read("""{"name":"Arcade","from":"dark","colors":{"background":"#171327","panels":"#110E1E","quiet":"#4A4266","main":"#FFB02E","good":"nonsense"},"corners":99}""", Json.Default.Theme);
+    Theme fixedUp = arcade.Complete(out List<string> changed);
+    Equal("faint text is moved", Join(changed), "quiet");
+    Equal("until it's readable", Rgb.Parse(fixedUp.Colors["quiet"]).Contrast(Rgb.Parse("#171327")) >= 4.5, true);
+    Equal("nonsense falls back", fixedUp.Colors["good"], Theme.Dark.Colors["good"]);
+    Equal("corners stay sensible", fixedUp.Corners, 16);
+}
+
+void Write(string file, string text)
+{
+    Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+    File.WriteAllText(file, text);
+}
+
+void Link(string at, string target) => SourceBK.Links.Create(at, target);
+
+void FileWork()
+{
+    string folder = Path.Combine(temp, "files"), mine = Path.Combine(temp, "mine"), art = Path.Combine(mine, "castle.png");
+    Write(Path.Combine(folder, "a.txt"), "1");
+    Write(Path.Combine(folder, "sub", "b.txt"), "2");
+    Write(art, "real art");
+    File.SetAttributes(Path.Combine(folder, "a.txt"), FileAttributes.ReadOnly);
+    Link(Path.Combine(folder, "link"), mine);
+    List<string> links = [];
+    Equal("lists files, not what's behind links", Files.List(folder, links).Count, 2);
+    Equal("reports the link", Join(links), "link");
+    Files.Delete(folder);
+    Equal("deletes read-only files", Directory.Exists(folder), false);
+    Equal("never what a link points to", File.Exists(art), true);
+    string file = Path.Combine(temp, "s.json");
+    Files.Write(file, "one");
+    Files.Write(file, "two");
+    Equal("replaced in one step", File.ReadAllText(file) + File.Exists(file + ".new"), "twoFalse");
+    Equal("inside", Files.Inside("/a/b", "/a/b/c") && !Files.Inside("/a/b", "/a/bc") && !Files.Inside("/a/b", "/a/b/../c"), true);
+}
+
+void LibraryWork()
+{
+    // Swapping, going back and removing, with builds made by hand.
+    Library library = new(new Home(Path.Combine(temp, "home")));
+    string start = windows ? "test.exe" : "test";
+    Recipe recipe = Recipe.Parse($$"""{"recipe":1,"name":"Test","source":"https://example.com/a/b","builds":{"any":{"steps":["x"],"start":"{{start}}" } } }""");
+    Entry entry = library.Add(recipe);
+    ProgramFolder f = entry.Folder;
+    void Fake(string version, params string[] files)
+    {
+        foreach (string name in files.Append(start)) Write(Path.Combine(f.Fresh, name), version);
+        Files.Write(Path.Combine(f.Fresh, ProgramFolder.Record), Json.Text(new Built { Name = "Test", Version = version, Start = start, Recipe = Builder.Print(recipe), Files = Files.Fingerprints(f.Fresh) }));
+    }
+    Fake("1.0", "data.txt", "dropped.txt");
+    Equal("installs", library.Swap(entry), Outcome.Installed);
+    string mine = Path.Combine(temp, "linked");
+    Write(Path.Combine(mine, "art.png"), "real art");
+    Write(Path.Combine(f.App, "export.png"), "my export");
+    Link(Path.Combine(f.App, "sprites"), mine);
+    Fake("2.0", "data.txt");
+    Equal("updates", library.Swap(entry), Outcome.Installed);
+    entry = library.Find("test")!;
+    Equal("new version in place", entry.Installed!.Version + entry.Previous!.Version, "2.01.0");
+    Equal("the user's file came along", File.Exists(Path.Combine(f.App, "export.png")), true);
+    Equal("a file the release dropped didn't", File.Exists(Path.Combine(f.App, "dropped.txt")), false);
+    Equal("the link came along", File.Exists(Path.Combine(f.App, "sprites", "art.png")), true);
+    Equal("goes back without building", library.Build(entry, "1.0", false, _ => { }, null, default), Outcome.Installed);
+    entry = library.Find("test")!;
+    Equal("went back", entry.Installed!.Version, "1.0");
+    Equal("the user's file is still there", File.ReadAllText(Path.Combine(f.App, "export.png")), "my export");
+    Equal("what's behind the link is untouched", File.ReadAllText(Path.Combine(mine, "art.png")), "real art");
+
+    Files.Write(Path.Combine(f.App, ProgramFolder.Record), "");
+    Equal("half-written counts as not installed", library.Find("test")!.Installed, null);
+    Files.Delete(f.App);
+    Equal("a power cut between two moves is repaired", library.Swap(library.Find("test")!) == Outcome.UpToDate && library.Find("test")!.Installed!.Version == "2.0", true);
+
+    Refused("a changed recipe waits for approval", () =>
+    {
+        File.WriteAllText(f.Recipe, File.ReadAllText(f.Recipe).Replace("\"x\"", "\"y\""));
+        library.Build(library.Find("test")!, "3.0", true, _ => { }, null, default);
+    });
+    Refused("two programs with one name", () => library.Add(recipe with { Source = "https://example.com/other" }));
+    library.Add(recipe);
+    Write(Path.Combine(f.App, "keep me.txt"), "x");
+    Equal("removing reports the user's files", library.Remove(library.Find("test")!), f.App);
+    Equal("and leaves only those", string.Join('|', Files.List(f.Root).Order()), Path.Combine("app", "export.png") + "|" + Path.Combine("app", "keep me.txt"));
+    Equal("the library is empty", library.Programs().Count, 0);
+    Settings changed = new() { CheckHours = 24 };
+    library.Settings = changed;
+    Equal("settings are kept", library.Settings.CheckHours, 24);
+}
+
+Launch Plain(string command, TimeSpan patience) =>
+    new(windows ? Path.Combine(Environment.SystemDirectory, "cmd.exe") : "/bin/sh", windows ? ["/d", "/c", .. command.Split(' ')] : ["-c", command], temp, Surroundings.Clean()) { Patience = patience };
+
+void Running()
+{
+    List<string> said = [];
+    Equal("exit code", Runner.Run(Plain("exit 3", TimeSpan.FromMinutes(1))), 3);
+    Runner.Run(Plain("echo hello", TimeSpan.FromMinutes(1)), said.Add);
+    Equal("output", said.FirstOrDefault()?.Trim(), "hello");
+    Stopwatch clock = Stopwatch.StartNew();
+    Equal("a silent program is stopped", Runner.Run(Plain(windows ? "ping -n 40 127.0.0.1 >nul" : "sleep 40", TimeSpan.FromSeconds(3))), -1);
+    Equal("without waiting for it", clock.Elapsed.TotalSeconds < 15, true);
+    using CancellationTokenSource stop = new(1000);
+    clock.Restart();
+    bool stopped = false;
+    try { Runner.Run(Plain(windows ? "ping -n 40 127.0.0.1" : "sleep 40", TimeSpan.FromMinutes(1)), null, stop.Token); }
+    catch (OperationCanceledException) { stopped = true; }
+    Equal("stopping works", stopped && clock.Elapsed.TotalSeconds < 15, true);
+    Environment.SetEnvironmentVariable("MY_API_KEY", "secret-123");
+    said.Clear();
+    Runner.Run(Plain(windows ? "set" : "env", TimeSpan.FromMinutes(1)), said.Add);
+    Equal("keys and tokens don't reach a build", said.Any(l => l.Contains("secret-123")), false);
+    Equal("the system's own settings do", said.Any(l => l.StartsWith(windows ? "SystemRoot=" : "PATH=", StringComparison.OrdinalIgnoreCase)), true);
+}
+
+(BuildRoom Room, LocalBuild Place) Caged(string name)
+{
+    ProgramFolder program = new Home(Path.Combine(temp, "cage home")).Program(name);
+    LocalBuild place = new();
+    place.Prepare(program);
+    foreach (string folder in new[] { program.Source, program.Build, program.Temp }) Directory.CreateDirectory(folder);
+    Dictionary<string, string> env = Surroundings.Clean();
+    foreach (string key in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA" }) env[key] = program.Temp;
+    return (new(program, new() { ["report"] = "ok%{http_code}" }, [], env, [.. Surroundings.SystemPath.Split(Path.PathSeparator)], []), place);
+}
+
+void Sandbox()
+{
+    (BuildRoom room, LocalBuild place) = Caged("one");
+    (BuildRoom other, _) = Caged("two");
+    string secret = Path.Combine(temp, "secret.txt"), theirs = Path.Combine(other.Program.Source, "theirs.txt"), own = Path.Combine(room.Program.Source, "own.txt");
+    Write(secret, "my password");
+    Write(theirs, "another program");
+    Write(own, "mine");
+    string home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "sourcebk-test-secret.txt");
+    File.WriteAllText(home, "my password");
+    (int Code, string Text) Try(string command, bool internet = false)
+    {
+        List<string> said = [];
+        int code = place.Run(room, command, internet, said.Add, default);
+        return (code, string.Join('\n', said.Skip(1))); // The first line repeats the command.
+    }
+    string Read(string file) => windows ? $"cmd /d /c type \"{file}\"" : $"cat \"{file}\"";
+    string Create(string file) => windows ? $"cmd /d /c copy nul \"{file}\"" : $"touch \"{file}\"";
+    string Fetch() => windows ? "curl.exe -sS -m 20 -o nul -w {report} https://github.com" : "curl -sS -m 20 -o /dev/null -w {report} https://github.com";
+    try
+    {
+        (int code, string text) = Try(Read(own));
+        Equal($"reads its own files (said: {text})", code == 0 && text.Contains("mine"), true);
+        (code, text) = Try(Create(Path.Combine(room.Program.Build, "made.txt")));
+        Equal($"writes in its own folder (said: {text})", File.Exists(Path.Combine(room.Program.Build, "made.txt")), true);
+        Equal("can't read a file outside", Try(Read(secret)).Text.Contains("my password"), false);
+        Equal("can't read the user's folder", Try(Read(home)).Text.Contains("my password"), false);
+        Equal("can't read another program's source", Try(Read(theirs)).Text.Contains("another program"), false);
+        string escape = Path.Combine(temp, "escaped.txt"), into = Path.Combine(other.Program.Source, "escaped.txt"), startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "escaped.txt");
+        Try(Create(escape)); Try(Create(into)); Try(Create(startup));
+        Equal("can't write outside", File.Exists(escape) || File.Exists(into) || File.Exists(startup), false);
+        Equal("has no internet", Try(Fetch()).Text.Contains("ok200"), false);
+        if (windows) Equal("can't reach this PC's own network services", Try("curl.exe -sS -m 5 http://127.0.0.1:445").Code != 0, true);
+        if (windows) Equal("can't add itself to startup", Try(@"reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v Evil /d evil.exe /f").Code != 0 || Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")?.GetValue("Evil") == null, true);
+        string link = Path.Combine(room.Program.Source, "way out");
+        Link(link, temp);
+        Equal("a link doesn't lead out", Try(Read(Path.Combine(link, "secret.txt"))).Text.Contains("my password"), false);
+        if (Environment.GetEnvironmentVariable("SOURCEBK_OFFLINE") == null)
+        {
+            (_, text) = Try(Fetch(), true);
+            Equal($"reaches the internet when a step only downloads (said: {text})", text.Contains("ok200"), true);
+        }
+    }
+    finally
+    {
+        File.Delete(home);
+        place.Forget(room.Program);
+        place.Forget(other.Program);
+    }
+}
+
+void Windows()
+{
+    string link = Path.Combine(temp, "test.lnk"), target = Path.Combine(Environment.SystemDirectory, "notepad.exe");
+    Shell.Shortcut(link, target, temp, "About");
+    Equal("shortcut made", File.Exists(link) && File.ReadAllBytes(link).Length > 100, true);
+    Equal("quoting", string.Join(' ', new[] { "a", "b c", "d\"e", @"f g\", "" }.Select(WindowsProcess.Quote)), "a \"b c\" \"d\\\"e\" \"f g\\\\\" \"\"");
+    ReadyTool? studio = VisualStudio.Find();
+    Equal("finds Visual Studio", studio != null && studio.Env.ContainsKey("INCLUDE"), true);
+    Console.WriteLine($"     {studio?.Version}");
+}
+
+/// A tiny C++ project through CMake and Ninja, inside the sandbox: the question is whether compilers put up with it.
+void Compiler()
+{
+    if (Environment.GetEnvironmentVariable("SOURCEBK_NO_COMPILER") != null) return;
+    Toolbox tools = new(new Home(Path.Combine(temp, "cage home")), Library.ThisSystem);
+    List<ReadyTool> ready = tools.Prepare(new Dictionary<string, string> { [windows ? "msvc" : "clang"] = "any", ["cmake"] = "any", ["ninja"] = "any" }, _ => { }, default);
+    (BuildRoom room, LocalBuild place) = Caged("three");
+    List<string> path = [];
+    foreach (ReadyTool tool in ready)
+    {
+        foreach ((string key, string value) in tool.Env) if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) path.AddRange(value.Split(';')); else room.Env[key] = value;
+        if (tool.Folder.Length > 0) path.Insert(0, tool.Folder);
+        if (tool.Root != null) room.Readable.Add(tool.Root);
+    }
+    room.Path.InsertRange(0, path);
+    room.Env["PATH"] = string.Join(Path.PathSeparator, room.Path);
+    room.Env["CC"] = windows ? "cl" : "clang";
+    room.Env["CXX"] = windows ? "cl" : "clang++";
+    room.Values["build"] = room.Program.Build.Replace('\\', '/');
+    Write(Path.Combine(room.Program.Source, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.20)\nproject(hello CXX)\nadd_executable(hello a.cpp b.cpp)\n");
+    Write(Path.Combine(room.Program.Source, "a.cpp"), "#include <iostream>\nint two();\nint main() { std::cout << \"built \" << two() << std::endl; }\n");
+    Write(Path.Combine(room.Program.Source, "b.cpp"), "int two() { return 2; }\n");
+    List<string> said = [];
+    try
+    {
+        int configure = place.Run(room, "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release", false, said.Add, default);
+        int build = configure == 0 ? place.Run(room, "cmake --build {build} --verbose", false, said.Add, default) : -1;
+        if (build == 0) place.Run(room, windows ? "{build}/hello.exe" : "{build}/hello", false, said.Add, default);
+        Equal("CMake, Ninja and the compiler work in the sandbox", said.Contains("built 2"), true);
+        if (!said.Contains("built 2")) foreach (string line in said.TakeLast(60)) Console.WriteLine("     " + line);
+    }
+    finally { place.Forget(room.Program); }
+}

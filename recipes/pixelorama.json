@@ -1,0 +1,36 @@
+{
+  "recipe": 1,
+  "name": "Pixelorama",
+  "summary": "Pixel art and animation",
+  "kind": "app",
+  "source": "https://github.com/Orama-Interactive/Pixelorama",
+  "versions": "1.2.4+",
+  "license": "MIT",
+  "category": "Graphics and design",
+  "tags": [
+    "Pixel art"
+  ],
+  "opens": [
+    ".pxo"
+  ],
+  "builds": {
+    "windows-x64": {
+      "on": [
+        "windows",
+        "linux"
+      ],
+      "tools": {
+        "godot": "4.8",
+        "godot-templates": "4.8"
+      },
+      "steps": [
+        "{godot} --headless --import",
+        "{godot} --headless --export-release 'Windows Desktop 64-bit' {out}/Pixelorama.exe"
+      ],
+      "keep": [
+        "pixelorama_data"
+      ],
+      "start": "Pixelorama.exe"
+    }
+  }
+}

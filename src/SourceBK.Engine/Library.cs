@@ -1,0 +1,330 @@
+using System.Diagnostics;
+
+namespace SourceBK;
+
+public enum Outcome { UpToDate, Installed, Waiting }
+
+/// <summary>One program in the library, as it is on disk right now.</summary>
+public sealed record Entry(ProgramFolder Folder, Recipe Recipe, Choices Choices, Built? Installed, Built? Previous, Built? Waiting)
+{
+    public string Id => Folder.Id;
+    public string? Exe => Installed?.Start == null ? null : Path.Combine(Folder.App, Installed.Start);
+}
+
+/// <summary>Adds, updates, swaps and removes programs. Everything it knows is in the files, so nothing can get out of step.</summary>
+public sealed class Library
+{
+    public Home Home { get; }
+    public Toolbox Tools { get; }
+    public string System { get; }
+    readonly Builder builder;
+    readonly IBuildPlace place;
+    readonly IReadOnlyList<IDestination> destinations;
+
+    public Library(Home home, string? system = null, IBuildPlace? place = null)
+    {
+        Home = home;
+        System = system ?? ThisSystem;
+        Tools = new(home, ThisSystem);
+        this.place = place ?? new LocalBuild();
+        builder = new(Tools, [new GitSource(Tools)], this.place, System);
+        destinations = [new ProgramDestination(home)];
+    }
+
+    public static string ThisSystem => (OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux") +
+        (global::System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == global::System.Runtime.InteropServices.Architecture.Arm64 ? "-arm64" : "-x64");
+
+    // ---- Settings ----
+
+    public Settings Settings
+    {
+        get
+        {
+            if (!File.Exists(Home.Settings)) return new();
+            try { return Json.Read(File.ReadAllText(Home.Settings), Json.Default.Settings); }
+            catch (Problem) { return new(); }
+        }
+        set => Files.Write(Home.Settings, Json.Text(value));
+    }
+
+    // ---- What's there ----
+
+    public List<Entry> Programs()
+    {
+        List<Entry> all = [];
+        if (Directory.Exists(Home.Programs))
+            foreach (string folder in Directory.GetDirectories(Home.Programs))
+                if (Find(Path.GetFileName(folder)) is { } entry) all.Add(entry);
+        all.Sort((a, b) => string.Compare(a.Recipe.Name, b.Recipe.Name, StringComparison.OrdinalIgnoreCase));
+        return all;
+    }
+
+    public Entry? Find(string id)
+    {
+        ProgramFolder folder = Home.Program(id);
+        if (!File.Exists(folder.Recipe)) return null;
+        try
+        {
+            Recipe recipe = Recipe.Parse(File.ReadAllText(folder.Recipe));
+            Choices choices = File.Exists(folder.Choices) ? Json.Read(File.ReadAllText(folder.Choices), Json.Default.Choices) : new();
+            return new(folder, recipe, choices, ProgramFolder.BuiltIn(folder.App), ProgramFolder.BuiltIn(folder.Previous), ProgramFolder.BuiltIn(folder.Fresh));
+        }
+        catch (Problem) { return null; }
+    }
+
+    Entry Now(Entry entry) => Find(entry.Id) ?? throw new Problem($"{entry.Recipe.Name} isn't in the library anymore.");
+
+    /// <summary>Adding a program, or approving a changed recipe. Either way the user has seen these steps.</summary>
+    public Entry Add(Recipe recipe)
+    {
+        ProgramFolder folder = Home.Program(recipe.Id);
+        if (Find(recipe.Id) is { } there && there.Recipe.Source != recipe.Source)
+            throw new Problem($"There's already a {there.Recipe.Name} from another source in the library.");
+        Files.Write(folder.Recipe, Json.Text(recipe));
+        Entry entry = Find(recipe.Id)!;
+        return Change(entry, c => c with { Approved = Builder.Print(recipe), Failed = null });
+    }
+
+    public Entry Change(Entry entry, Func<Choices, Choices> change)
+    {
+        Files.Write(entry.Folder.Choices, Json.Text(change(Now(entry).Choices)));
+        return Now(entry);
+    }
+
+    // ---- Versions ----
+
+    /// <summary>Every release this recipe can build, newest first. Also notes when each one was first seen.</summary>
+    public (Entry Entry, List<string> Releases) Look(Entry entry, CancellationToken cancel = default)
+    {
+        List<string> releases = Versions.Buildable(builder.SourceOf(entry.Recipe).Releases(entry.Recipe.Source, cancel), entry.Recipe.Versions);
+        if (releases.Count == 0) throw new Problem($"{entry.Recipe.Name} has no releases this recipe can build.");
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        entry = Change(entry, c =>
+        {
+            // On the first look everything already there counts as old. From then on, each new release starts its own wait.
+            Dictionary<string, DateTimeOffset> seen = new(c.Seen);
+            foreach (string release in releases) seen.TryAdd(release, c.Checked == null ? DateTimeOffset.UnixEpoch : now);
+            foreach (string gone in seen.Keys.Except(releases).ToList()) seen.Remove(gone);
+            return c with { Checked = now, Latest = Versions.Latest(releases, c.Betas) ?? releases[0], Seen = seen };
+        });
+        return (entry, releases);
+    }
+
+    /// <summary>What an automatic check should build, or null. Follows the user's choice, the waiting period and earlier failures.</summary>
+    public string? Due(Entry entry, List<string> releases, bool byHand)
+    {
+        if (entry.Choices.Version != null) return null; // Picked on purpose, so it stays.
+        string? next = byHand ? Versions.Latest(releases, entry.Choices.Betas)
+            : Versions.Ripe(releases, entry.Choices.Betas, entry.Choices.Seen, entry.Choices.WaitDays ?? Settings.WaitDays, DateTimeOffset.UtcNow);
+        if (next == null || !byHand && entry.Choices.Failed == next) return null;
+        string? have = entry.Waiting?.Version ?? entry.Installed?.Version;
+        return have != null && Versions.IsRelease(have) && Versions.Compare(have, next) >= 0 ? null : next;
+    }
+
+    // ---- Building ----
+
+    /// <summary>Builds one release and installs it, or leaves it waiting while the program is open.</summary>
+    public Outcome Build(Entry entry, string release, bool background, Action<Progress> say, Action<string>? also, CancellationToken cancel)
+    {
+        using FileStream only = OnlyOne();
+        entry = Now(entry);
+        if (entry.Choices.Approved != Builder.Print(entry.Recipe)) throw new Problem($"{entry.Recipe.Name}'s recipe has changed. Look at its steps before building it.");
+        if (entry.Installed?.Version == release && Same(entry, entry.Installed)) return Outcome.UpToDate;
+        using StreamWriter log = StartLog(entry.Folder);
+        object gate = new();
+        void Write(string line)
+        {
+            lock (gate) log.WriteLine($"{DateTime.Now:HH:mm:ss} {line}");
+            also?.Invoke(line);
+        }
+        try
+        {
+            if (entry.Waiting?.Version != release || !Same(entry, entry.Waiting))
+            {
+                if (entry.Previous?.Version == release && Same(entry, entry.Previous))
+                {
+                    // The version from before is still here, so there's nothing to build.
+                    Write($"{Versions.Pretty(release)} is still here");
+                    Keep.DropOwn(entry.Folder.Previous, entry.Previous); // Copies. The current ones are in the app folder.
+                    Files.Delete(entry.Folder.Fresh);
+                    Files.Retry(() => Directory.Move(entry.Folder.Previous, entry.Folder.Fresh));
+                }
+                else
+                {
+                    Power.StayAwake(true);
+                    try { builder.Build(entry.Folder, entry.Recipe, release, entry.Choices.Options, background ? Settings.Processor : "full", say, Write, cancel); }
+                    finally { Power.StayAwake(false); }
+                }
+            }
+            Change(entry, c => c with { Failed = null });
+            return Swap(entry, Write);
+        }
+        catch (BuildProblem ex)
+        {
+            Write(ex.Message);
+            Change(entry, c => c with { Failed = release }); // Only tried again by hand, not every few hours.
+            throw;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Write(ex is Problem ? ex.Message : ex.ToString());
+            throw;
+        }
+        finally { if (!Settings.KeepBuildFiles) Files.Delete(entry.Folder.Work); }
+    }
+
+    /// <summary>A build only counts as the same if the recipe and the chosen parts are the same too.</summary>
+    static bool Same(Entry entry, Built built) =>
+        built.Recipe == Builder.Print(entry.Recipe) && entry.Recipe.Options.All(o => built.Options.GetValueOrDefault(o.Key) == entry.Choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
+
+    /// <summary>The window and the background check can both want to build. Only one may.</summary>
+    FileStream OnlyOne()
+    {
+        try { return new(Path.Combine(Home.Root, "busy"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem("SourceBK is already building something."); }
+    }
+
+    static StreamWriter StartLog(ProgramFolder folder)
+    {
+        if (File.Exists(folder.Log)) File.Move(folder.Log, folder.Log + ".old", true);
+        return new(new FileStream(folder.Log, FileMode.Create, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
+    }
+
+    // ---- Swapping ----
+
+    public static bool Running(Entry entry)
+    {
+        if (entry.Exe == null) return false;
+        string folder = entry.Folder.App;
+        foreach (Process process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(entry.Exe)))
+            using (process)
+            {
+                try { if (process.MainModule?.FileName is { } file && Files.Inside(folder, file)) return true; }
+                catch (Exception ex) when (ex is global::System.ComponentModel.Win32Exception or InvalidOperationException) { } // Ended meanwhile, or not ours to look at.
+            }
+        return false;
+    }
+
+    /// <summary>Puts a finished build in place. Does nothing while the program is open, so no work is ever interrupted.</summary>
+    public Outcome Swap(Entry entry, Action<string>? log = null)
+    {
+        ProgramFolder f = entry.Folder;
+        Recover(f);
+        entry = Now(entry);
+        if (entry.Waiting == null) return Outcome.UpToDate;
+        if (Running(entry)) return Outcome.Waiting;
+        try
+        {
+            if (entry.Installed != null) Keep.CopyOwn(f.App, entry.Installed, f.Fresh, entry.Waiting);
+            Files.Delete(f.Previous);
+            if (Directory.Exists(f.App)) Directory.Move(f.App, f.Previous);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { return Outcome.Waiting; } // Something in it is still open.
+        try { Files.Retry(() => Directory.Move(f.Fresh, f.App)); }
+        catch
+        {
+            Recover(f);
+            throw;
+        }
+        Keep.MoveLinks(f.Previous, f.App);
+        entry = Now(entry);
+        foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
+        log?.Invoke($"Installed {Versions.Pretty(entry.Installed!.Version)}");
+        return Outcome.Installed;
+    }
+
+    /// <summary>If the PC lost power between the two moves above, brings the old version back.</summary>
+    static void Recover(ProgramFolder f)
+    {
+        if (!Directory.Exists(f.App) && Directory.Exists(f.Previous)) Files.Retry(() => Directory.Move(f.Previous, f.App));
+    }
+
+    /// <summary>Starts a program the way Explorer would, in the user's documents folder.</summary>
+    public static void Open(Entry entry)
+    {
+        if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem($"{entry.Recipe.Name} isn't installed.");
+        ProcessStartInfo info = new(entry.Exe) { UseShellExecute = true, WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) };
+        try { using Process? _ = Process.Start(info); }
+        catch (global::System.ComponentModel.Win32Exception ex) { throw new Problem($"{entry.Recipe.Name} couldn't be opened: {ex.Message}"); }
+    }
+
+    /// <summary>Removes a program. Returns the folder with the user's own files if there were any in it, otherwise null.</summary>
+    public string? Remove(Entry entry)
+    {
+        using FileStream only = OnlyOne();
+        entry = Now(entry);
+        if (Running(entry)) throw new Problem($"Close {entry.Recipe.Name} first.");
+        foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Remove(entry);
+        ProgramFolder f = entry.Folder;
+        bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed);
+        foreach (string folder in new[] { f.Fresh, f.Previous, f.Work }) Files.Delete(folder);
+        place.Forget(f);
+        foreach (string file in new[] { f.Recipe, f.Choices, f.Log, f.Log + ".old" }) File.Delete(file);
+        if (!empty) return f.App;
+        Files.Delete(f.Root);
+        return null;
+    }
+
+    public long Space(Entry entry) => Size(entry.Folder.Root);
+    public static long Size(string folder) => !Directory.Exists(folder) ? 0 : Files.List(folder).Sum(f => new FileInfo(Path.Combine(folder, f)).Length);
+}
+
+/// <summary>
+/// Tells files that came with a build from files that are the user's, such as an export saved next to the program.
+/// The user's are kept through updates and uninstalling.
+/// </summary>
+static class Keep
+{
+    static HashSet<string> Ours(Built built) => new(built.Files.Keys.Select(k => k.Replace('/', Path.DirectorySeparatorChar)), Files.Names) { ProgramFolder.Record };
+
+    public static void CopyOwn(string from, Built old, string to, Built fresh)
+    {
+        HashSet<string> before = Ours(old), after = Ours(fresh);
+        foreach (string file in Files.List(from))
+        {
+            if (before.Contains(file) || after.Contains(file)) continue;
+            string target = Path.Combine(to, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(Path.Combine(from, file), target, true);
+        }
+    }
+
+    public static void DropOwn(string folder, Built built)
+    {
+        HashSet<string> ours = Ours(built);
+        foreach (string file in Files.List(folder)) if (!ours.Contains(file)) File.Delete(Path.Combine(folder, file));
+    }
+
+    /// <summary>Hands linked folders to the build that takes over. Only the links move, not what they point to.</summary>
+    public static void MoveLinks(string from, string to)
+    {
+        if (!Directory.Exists(from)) return;
+        List<string> links = [];
+        Files.List(from, links);
+        foreach (string link in links)
+        {
+            string target = Path.Combine(to, link);
+            if (Directory.Exists(target) || File.Exists(target)) continue; // Comes with the new build.
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            try { Directory.Move(Path.Combine(from, link), target); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // Stays with the previous version.
+        }
+    }
+
+    /// <summary>Deletes what came with the build. True if that left the folder empty.</summary>
+    public static bool RemoveOurs(string folder, Built built)
+    {
+        if (!Directory.Exists(folder)) return true;
+        HashSet<string> ours = Ours(built);
+        foreach (string file in Files.List(folder)) if (ours.Contains(file)) File.Delete(Path.Combine(folder, file));
+        return Prune(folder);
+
+        static bool Prune(string dir)
+        {
+            bool empty = Directory.GetFiles(dir).Length == 0;
+            foreach (string sub in Directory.GetDirectories(dir)) empty &= !Files.IsLink(sub) && Prune(sub);
+            if (empty) Directory.Delete(dir);
+            return empty;
+        }
+    }
+}

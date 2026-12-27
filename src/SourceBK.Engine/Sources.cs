@@ -1,0 +1,105 @@
+namespace SourceBK;
+
+/// <summary>Where source code comes from. The engine asks only these two questions.</summary>
+public interface ISource
+{
+    bool Handles(string link);
+
+    /// <summary>Which releases are there?</summary>
+    List<string> Releases(string link, CancellationToken cancel);
+
+    /// <summary>Puts one release into a folder and returns exactly which one it is.</summary>
+    string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel);
+}
+
+public sealed class GitSource(Toolbox tools) : ISource
+{
+    static readonly Dictionary<string, string> Wanted = new() { ["git"] = "2+" };
+    string? git;
+
+    public bool Handles(string link) => link.StartsWith("https://", StringComparison.Ordinal);
+
+    string Git(Action<Progress> say, CancellationToken cancel) => git ??= tools.Prepare(Wanted, say, cancel)[0].Exe!;
+
+    // Nothing from the project runs here: no hooks, no local or ext transports, no filters.
+    static readonly string[] Safe =
+        ["-c", "core.longpaths=true", "-c", "core.hooksPath=/dev/null", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "-c", "core.fsmonitor=false", "-c", "advice.detachedHead=false"];
+
+    int Run(string folder, Action<string>? line, TimeSpan patience, CancellationToken cancel, params string[] args)
+    {
+        Dictionary<string, string> env = Surroundings.Everything();
+        env["GIT_TERMINAL_PROMPT"] = "0"; // Never stop to ask for a login behind a hidden window.
+        env["GCM_INTERACTIVE"] = "never";
+        env["GIT_HTTP_LOW_SPEED_LIMIT"] = "100"; // Give up on a connection that has gone quiet for a minute.
+        env["GIT_HTTP_LOW_SPEED_TIME"] = "60";
+        env["GIT_LFS_SKIP_SMUDGE"] = "1";
+        return Runner.Run(new(git!, [.. Safe, .. args], folder, env) { Background = true, Patience = patience }, line, cancel);
+    }
+
+    public List<string> Releases(string link, CancellationToken cancel)
+    {
+        Git(_ => { }, cancel);
+        List<string> tags = [], other = [];
+        int code = Run(Path.GetTempPath(), line =>
+        {
+            int at = line.IndexOf("\trefs/tags/", StringComparison.Ordinal);
+            if (at > 0) tags.Add(line[(at + 11)..]);
+            else other.Add(line);
+        }, TimeSpan.FromMinutes(1), cancel, "ls-remote", "--tags", "--refs", "--", link);
+        if (code != 0) throw new Problem($"Couldn't reach {new Uri(link).Host} to look for versions.");
+        return tags;
+    }
+
+    public string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        Git(say, cancel);
+        string title = $"Downloading the source of {Versions.Pretty(release)}";
+        say(new(title));
+        TimeSpan patience = TimeSpan.FromMinutes(30);
+        string tag = $"refs/tags/{release}";
+        // Fetching into what's already there touches only the files that changed, which is what keeps updates quick.
+        if (!Directory.Exists(Path.Combine(folder, ".git"))) Start();
+        else foreach (string stale in Directory.GetFiles(Path.Combine(folder, ".git"), "*.lock", SearchOption.AllDirectories)) File.Delete(stale);
+        if (!Get())
+        {
+            log("Updating the source failed. Downloading it again.");
+            Start();
+            if (!Get()) throw new Problem($"Couldn't download the source from {new Uri(link).Host}.");
+        }
+        string commit = "";
+        Run(folder, line => commit = line.Trim(), patience, cancel, "rev-parse", "HEAD");
+        return commit;
+
+        void Start()
+        {
+            // The folder itself stays: the sandbox's permission hangs on it.
+            Directory.CreateDirectory(folder);
+            foreach (string dir in Directory.GetDirectories(folder)) if (Files.IsLink(dir)) Directory.Delete(dir, false); else Files.Delete(dir);
+            foreach (string file in Directory.GetFiles(folder)) File.Delete(file);
+            if (Run(folder, log, patience, cancel, "init", "--quiet", ".") != 0) throw new Problem("Git couldn't start here. The log has the details.");
+        }
+
+        bool Get() =>
+            Run(folder, log, patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{tag}:{tag}") == 0 &&
+            Run(folder, log, patience, cancel, "checkout", "--force", "--detach", tag) == 0 && Parts();
+
+        // Many projects are made of dozens of smaller repositories. Git gets those one after another, so ask for several at once.
+        bool Parts()
+        {
+            if (!File.Exists(Path.Combine(folder, ".gitmodules"))) return true;
+            string[] update = ["submodule", "update", "--init", "--recursive", "--force", "--depth", "1"];
+            if (Run(folder, log, patience, cancel, "submodule", "sync", "--recursive", "--quiet") != 0 || Run(folder, log, patience, cancel, "submodule", "init", "--quiet") != 0) return false;
+            List<string> parts = [];
+            Run(folder, line => { int space = line.IndexOf(' '); if (space > 0) parts.Add(line[(space + 1)..].Trim()); }, patience, cancel, "config", "--file", ".gitmodules", "--get-regexp", @"\.path$");
+            int done = 0;
+            say(new(title, $"0 of {parts.Count} parts", 0));
+            Parallel.ForEach(parts, new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = cancel }, part =>
+            {
+                if (Run(folder, log, patience, cancel, [.. update, "--", part]) != 0) log($"Will retry {part}");
+                int now = Interlocked.Increment(ref done);
+                say(new(title, $"{now} of {parts.Count} parts", now * 100 / parts.Count));
+            });
+            return Run(folder, log, patience, cancel, update) == 0; // Has nothing left to do unless one of those failed.
+        }
+    }
+}
