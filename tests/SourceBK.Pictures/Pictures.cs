@@ -117,7 +117,7 @@ void Picture(string name, double height = 0)
     if (height > 0) shell.Height = height;
     Wait(0.7);
     AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
-    shell.CaptureRenderedFrame()?.Save(Path.Combine(folder, name + ".png"));
+    shell.CaptureRenderedFrame()?.Save(Path.Combine(folder, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
     // Text that doesn't fit is the easiest thing to miss.
     foreach (TextBlock text in shell.GetVisualDescendants().OfType<TextBlock>())
         if (text.IsEffectivelyVisible && text.Text is { Length: > 0 } && text.TranslatePoint(new(text.Bounds.Width, 0), shell) is { } right && (right.X > shell.Bounds.Width + 1 || text.Bounds.Width < 4))
