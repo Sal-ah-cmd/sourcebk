@@ -117,7 +117,7 @@ sealed class Shell : Window
             if (await Task.Run(() => SelfUpdate.Look(default)) is not { } release) return;
             notice.Children.Clear();
             notice.IsVisible = true;
-            notice.Children.Add(Ui.Card(Ui.Sides(Ui.Text($"SourceBK {release.Version} is out."), Ui.Button("Install it", async () => { if (await Try(() => SelfUpdate.Install(release, Library.Home, _ => { }, default))) Close(); })), "Panel"));
+            notice.Children.Add(Ui.Card(Ui.Sides(Ui.Text($"SourceBK {release.Version} is out."), Ui.Button("Install it", async () => { if (await Try(() => SelfUpdate.Install(release, Library.Home, true, _ => { }, default))) Close(); })), "Panel"));
         }
         catch (Problem ex) { InBackground.Log(ex.Message); }
     }

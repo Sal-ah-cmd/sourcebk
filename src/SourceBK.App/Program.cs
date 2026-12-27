@@ -15,7 +15,7 @@ static class Program
         try
         {
             if (args.Contains("--check")) return InBackground.Run();
-            if (args.Contains("--goodbye")) return InBackground.Goodbye();
+            if (args.Contains("--goodbye")) return InBackground.Goodbye(args.Contains("--everything"));
             using Mutex only = new(true, "SourceBK.Window", out bool first);
             if (!first && OperatingSystem.IsWindows())
             {

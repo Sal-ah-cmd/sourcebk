@@ -43,7 +43,7 @@ public static class SelfUpdate
     }
 
     /// <summary>Downloads and starts the installer. It closes this copy, replaces it and opens the new one.</summary>
-    public static void Install(Release release, Home home, Action<Progress> say, CancellationToken cancel)
+    public static void Install(Release release, Home home, bool openAgain, Action<Progress> say, CancellationToken cancel)
     {
         string file = Path.Combine(home.Root, "update", release.Installer);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
@@ -53,7 +53,7 @@ public static class SelfUpdate
             File.Delete(file);
             throw new Problem("The download of the new SourceBK isn't the file it should be, so it wasn't used.");
         }
-        using System.Diagnostics.Process? _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file, "/SILENT /NORESTART /CLOSEAPPLICATIONS") { UseShellExecute = false });
+        using System.Diagnostics.Process? _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file, $"/SILENT /NORESTART /CLOSEAPPLICATIONS /OPENAGAIN={(openAgain ? 1 : 0)}") { UseShellExecute = false });
     }
 
     // ---- For whoever makes the releases ----

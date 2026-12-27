@@ -45,7 +45,7 @@ static class InBackground
             if (SelfUpdate.On && library.Settings.Auto && SelfUpdate.Look(default) is { } release && !Mutex.TryOpenExisting("SourceBK.Window", out _))
             {
                 Log($"Installing SourceBK {release.Version}");
-                SelfUpdate.Install(release, Here, _ => { }, default);
+                SelfUpdate.Install(release, Here, false, _ => { }, default);
                 return 0; // The installer closes and replaces this program. The programs get their turn next time.
             }
         }
@@ -58,12 +58,21 @@ static class InBackground
         return 0;
     }
 
-    /// <summary>What the uninstaller calls: takes everything out of Windows that the installer didn't put there.</summary>
-    public static int Goodbye()
+    /// <summary>What the uninstaller calls. The programs stay and go on working, unless the user wants them gone too.</summary>
+    public static int Goodbye(bool everything)
     {
-        Library library = new(Here);
         Schedule.Remove();
-        foreach (Entry entry in library.Programs()) library.Unplace(entry);
+        if (!everything) return 0;
+        Library library = new(Here);
+        foreach (Entry entry in library.Programs())
+            try { library.Remove(entry); }
+            catch (Problem ex) { Log($"{entry.Recipe.Name} stays: {ex.Message}"); } // Still open, for example.
+        if (library.Programs().Count > 0) return 1;
+        foreach (string folder in new[] { Here.Tools, Here.Themes, Path.Combine(Here.Root, "update") }) Files.Delete(folder);
+        foreach (string file in new[] { Here.Settings, Path.Combine(Here.Root, "sourcebk.log") }) File.Delete(file);
+        // Only goes if nothing of the user's is left in it.
+        if (Directory.Exists(Here.Programs) && !Directory.EnumerateFileSystemEntries(Here.Programs).Any()) Directory.Delete(Here.Programs);
+        if (!Directory.EnumerateFileSystemEntries(Here.Root).Any()) Directory.Delete(Here.Root);
         return 0;
     }
 }

@@ -271,12 +271,6 @@ public sealed class Library
         return null;
     }
 
-    /// <summary>Takes a program out of Windows' menus but leaves it where it is. For when SourceBK itself is uninstalled.</summary>
-    public void Unplace(Entry entry)
-    {
-        foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Remove(entry);
-    }
-
     /// <summary>Adds or removes shortcuts after a setting changed.</summary>
     public void Shortcuts()
     {
