@@ -421,18 +421,23 @@ void Speed()
     room.Env["PATH"] = string.Join(';', room.Path);
     Write(Path.Combine(room.Program.Source, "a.c"), "int main() { return 3; }\n");
     Write(Path.Combine(room.Program.Source, "b.cpp"), "#include <windows.h>\n#include <vector>\nint main() { return (int)std::vector<int>(3).size(); }\n");
-    string cl = Runner.Find("cl", room.Path)!;
-    foreach (string command in new[] { "cmd /d /c echo", "cl /nologo /c a.c", "cl /nologo /c /EHsc /O2 b.cpp", "cl /nologo /c a.c /showIncludes" })
-        foreach (string where in new[] { "caged", "free", "caged, background off" })
+    string headers = room.Env["INCLUDE"].Split(';').First(d => d.EndsWith(@"\um", StringComparison.OrdinalIgnoreCase));
+    File.Copy(Path.Combine(Directory.GetCurrentDirectory(), "tests", "speed.ps1"), Path.Combine(room.Program.Source, "speed.ps1"));
+    string source = place.Seen(room.Program, room.Program.Source);
+    foreach (string where in new[] { "free", "caged", "free", "caged" })
+    {
+        Launch launch = new(Runner.Find("powershell", room.Path)!, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", source + @"\speed.ps1", headers, source], source, room.Env) { Cage = where == "free" ? null : new("SourceBK.fast", false, [], []) };
+        Console.WriteLine($"     == {where}");
+        Runner.Run(launch, line => Console.WriteLine("     " + line));
+        foreach (string command in new[] { "cl /nologo /c a.c", "cl /nologo /c /EHsc /O2 b.cpp", "cl /nologo /E b.cpp", "cl /nologo /Zs b.cpp" })
         {
             List<string> words = Runner.Words(command);
-            string exe = Runner.Find(words[0], room.Path)!;
-            string source = place.Seen(room.Program, room.Program.Source);
-            Launch launch = new(exe, words[1..], source, room.Env) { Background = where != "caged, background off", Cage = where == "free" ? null : new("SourceBK.fast", false, [], []) };
+            Launch compile = new(Runner.Find("cl", room.Path)!, words[1..], source, room.Env) { Cage = launch.Cage };
             Stopwatch clock = Stopwatch.StartNew();
-            for (int i = 0; i < 10; i++) Runner.Run(launch);
-            Console.WriteLine($"     {command}, {where}: {clock.ElapsedMilliseconds / 10} ms");
+            for (int i = 0; i < 6; i++) Runner.Run(compile);
+            Console.WriteLine($"     {command}: {clock.ElapsedMilliseconds / 6} ms");
         }
+    }
     place.Forget(room.Program);
 }
 
