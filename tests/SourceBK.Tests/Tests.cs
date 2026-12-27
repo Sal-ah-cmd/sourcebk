@@ -22,6 +22,7 @@ Group("running", Running);
 Group("sandbox", Sandbox);
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
+if (args.Contains("probe")) Group("probe", Probe);
 
 Files.Delete(temp);
 Console.WriteLine($"{count - failures} of {count} checks passed");
@@ -413,6 +414,30 @@ void Windows()
     Schedule.Remove();
     Equal("and forgets it again", Schedule.Exists(), false);
     Notice.Show("SourceBK", "A test", TimeSpan.FromSeconds(2)); // Only that it doesn't crash: nobody is there to look.
+}
+
+void Probe()
+{
+    ReadyTool studio = new Toolbox(new Home(Path.Combine(temp, "cage home")), Library.ThisSystem).Prepare(new Dictionary<string, string> { ["msvc"] = "any" }, _ => { }, default)[0];
+    (BuildRoom room, LocalBuild place) = Caged("fast");
+    foreach ((string key, string value) in studio.Env) if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) room.Path.InsertRange(0, value.Split(';')); else room.Env[key] = value;
+    room.Path.Insert(0, studio.Folder);
+    File.Copy(Path.Combine(Directory.GetCurrentDirectory(), "tests", "probe.cpp"), Path.Combine(room.Program.Source, "probe.cpp"));
+    place.Run(room, "cl /nologo /EHsc probe.cpp", false, Console.WriteLine, default);
+    using Microsoft.Win32.RegistryKey key2 = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", true)!;
+    void Ask(string what) { Console.WriteLine($"== {what}: {key2.GetValue("Desktop", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames)}"); place.Run(room, "B:/source/probe.exe", false, Console.WriteLine, default); }
+    Ask("no folder");
+    Directory.CreateDirectory(Path.Combine(room.Program.Temp, "Desktop"));
+    Ask("folder in the made-up profile");
+    string moved = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "OneDrive", "Desktop");
+    Directory.CreateDirectory(moved);
+    key2.SetValue("Desktop", moved, Microsoft.Win32.RegistryValueKind.ExpandString);
+    Ask("moved to OneDrive");
+    key2.SetValue("Desktop", @"%USERPROFILE%\OneDrive\Desktop", Microsoft.Win32.RegistryValueKind.ExpandString);
+    Ask("moved, relative, not there");
+    Directory.CreateDirectory(Path.Combine(room.Program.Temp, "OneDrive", "Desktop"));
+    Ask("moved, relative, there");
+    place.Forget(room.Program);
 }
 
 /// A tiny C++ project through CMake and Ninja, inside the sandbox: the question is whether compilers put up with it.
