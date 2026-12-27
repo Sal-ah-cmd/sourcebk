@@ -13,6 +13,9 @@ public interface IBuildPlace
     /// <summary>Gets a program's folders ready before anything is put into them. Dispose the result once the build is over.</summary>
     IDisposable Enter(ProgramFolder program);
 
+    /// <summary>Lets a finished program see what programs need to start, and a build doesn't. Until the result is disposed.</summary>
+    IDisposable Try(ProgramFolder program);
+
     /// <summary>The path that a file of this program has from inside this place.</summary>
     string Seen(ProgramFolder program, string path);
 
@@ -37,8 +40,11 @@ public sealed class LocalBuild : IBuildPlace
         if (!OperatingSystem.IsWindows()) return new Drive("", "");
         // First of all, while the folder is empty: everything that lands in it later inherits this.
         WindowsProcess.Allow(Cage(program), program.Work, true);
+        Profile.Furnish(program.Temp);
         return drive = Drive.Map(program.Work, Path.GetDirectoryName(program.Root)!);
     }
+
+    public IDisposable Try(ProgramFolder program) => Profile.Glimpse(Cage(program));
 
     public string Seen(ProgramFolder program, string path) =>
         drive is { Letter.Length: > 0 } d && Files.Inside(program.Work, path) ? Path.Combine(d.Letter + "\\", Path.GetRelativePath(program.Work, path) is var rest && rest == "." ? "" : rest) : path;
@@ -142,7 +148,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     public int Inside(ProgramFolder program, Recipe recipe, string release, IReadOnlyDictionary<string, bool> picked, string command, Action<string> log, CancellationToken cancel)
     {
         BuildEntry entry = recipe.For(system) ?? throw new Problem($"{recipe.Name}'s recipe can't be built on this computer yet.");
-        using IDisposable inside = place.Enter(program);
+        using IDisposable inside = place.Enter(program), trying = place.Try(program);
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => picked.GetValueOrDefault(o.Key, o.Value.Default));
         return place.Run(Furnish(program, recipe, entry, tools.Prepare(entry.Tools, _ => { }, cancel), release, options, "full"), command, false, log, cancel);
     }
@@ -298,7 +304,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Empty(program.Out);
         Files.Copy(program.Fresh, program.Out); // The sandbox can't see "new", so it tries out a copy.
         Samples.Picture(Path.Combine(program.Sample, "picture.png"));
-        int code = place.Run(room, check.Run, false, log, cancel);
+        int code;
+        using (place.Try(program)) code = place.Run(room, check.Run, false, log, cancel);
         if (code != 0) log($"It ended with code {code} (0x{code:X8})");
         bool good = code == 0;
         if (good && check.Makes != null) good = new FileInfo(Path.Combine(program.Sample, check.Makes)) is { Exists: true, Length: > 0 };

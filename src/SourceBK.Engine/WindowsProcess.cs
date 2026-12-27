@@ -134,14 +134,19 @@ sealed unsafe partial class WindowsProcess : IRunning
         return sid;
     }
 
+    public static SecurityIdentifier Identity(string name)
+    {
+        nint sid = Container(name);
+        try { return new(sid); }
+        finally { FreeSid(sid); }
+    }
+
     public static void Forget(string name) => DeleteAppContainerProfile(name);
 
     /// <summary>Lets one cage into a folder. Set while the folder is still empty, so that all files in it inherit it.</summary>
     public static void Allow(string name, string folder, bool write)
     {
-        nint sid = Container(name);
-        try { Allow(new SecurityIdentifier(sid), folder, write); }
-        finally { FreeSid(sid); }
+        Allow(Identity(name), folder, write);
     }
 
     /// <summary>Lets every cage read a folder: the shared tools, which hold nothing private.</summary>

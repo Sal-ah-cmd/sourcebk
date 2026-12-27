@@ -178,6 +178,7 @@ sealed class Made : ISource, IBuildPlace
 
     public string Name => "pretend";
     public IDisposable Enter(ProgramFolder program) { Directory.CreateDirectory(program.Work); return new MemoryStream(); }
+    public IDisposable Try(ProgramFolder program) => new MemoryStream();
     public string Seen(ProgramFolder program, string path) => path;
     public void Forget(ProgramFolder program) { }
     public int Run(BuildRoom room, string command, bool internet, Action<string> line, CancellationToken cancel)

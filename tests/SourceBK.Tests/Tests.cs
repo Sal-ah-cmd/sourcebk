@@ -22,7 +22,6 @@ Group("running", Running);
 Group("sandbox", Sandbox);
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
-if (args.Contains("probe")) Group("probe", Probe);
 
 Files.Delete(temp);
 Console.WriteLine($"{count - failures} of {count} checks passed");
@@ -379,6 +378,7 @@ void Sandbox()
             (code, text) = Try($"cmd /d /c \"cd /D {build} && cd\"");
             Equal($"can change into its own folders (said: {text})", code == 0 && text.Trim() == build && build.Length == 8, true);
         }
+        if (windows) Glimpses(room, place);
         string link = Path.Combine(room.Program.Source, "way out");
         Link(link, temp);
         Equal("a link doesn't lead out", Try(Read(Path.Combine(link, "secret.txt"))).Text.Contains("my password"), false);
@@ -395,6 +395,45 @@ void Sandbox()
         place.Forget(other.Program);
     }
 }
+
+#pragma warning disable CA1416 // Only called on Windows.
+/// The desktop is somewhere else on this PC, as with OneDrive. A caged program may see that it's there and nothing more.
+void Glimpses(BuildRoom room, LocalBuild place)
+{
+    using Microsoft.Win32.RegistryKey key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", true)!;
+    object was = key.GetValue("Desktop", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames)!;
+    string moved = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "OneDrive test", "Desktop");
+    Write(Path.Combine(moved, "private.txt"), "private words");
+    string Rules() => new DirectoryInfo(moved).GetAccessControl().GetSecurityDescriptorSddlForm(System.Security.AccessControl.AccessControlSections.Access);
+    string Ask(string command)
+    {
+        List<string> said = [];
+        place.Run(room, command, false, said.Add, default);
+        return string.Join('\n', said.Skip(1)); // The first line repeats the command.
+    }
+    string find = $"powershell -NoProfile -Command [Environment]::GetFolderPath('Desktop')";
+    try
+    {
+        Equal("has an empty desktop of its own", Directory.Exists(Path.Combine(room.Program.Temp, "Desktop")), true);
+        key.SetValue("Desktop", moved, Microsoft.Win32.RegistryValueKind.ExpandString);
+        string before = Rules();
+        Equal("doesn't find a moved desktop", Ask(find).Contains("OneDrive test"), false);
+        using (place.Try(room.Program))
+        {
+            string found = Ask(find);
+            Equal($"finds it while a program is tried out (said: {found})", found.Contains("OneDrive test"), true);
+            Equal("can't look into it", Ask($"cmd /d /c dir \"{moved}\"").Contains("private.txt"), false);
+            Equal("can't read what's in it", Ask($"cmd /d /c type \"{Path.Combine(moved, "private.txt")}\"").Contains("private words"), false);
+        }
+        Equal("the folder's permissions are as before", Rules(), before);
+    }
+    finally
+    {
+        key.SetValue("Desktop", was, Microsoft.Win32.RegistryValueKind.ExpandString);
+        Files.Delete(Path.GetDirectoryName(moved)!);
+    }
+}
+#pragma warning restore CA1416
 
 void Windows()
 {
@@ -414,31 +453,6 @@ void Windows()
     Schedule.Remove();
     Equal("and forgets it again", Schedule.Exists(), false);
     Notice.Show("SourceBK", "A test", TimeSpan.FromSeconds(2)); // Only that it doesn't crash: nobody is there to look.
-}
-
-#pragma warning disable CA1416
-void Probe()
-{
-    ReadyTool studio = new Toolbox(new Home(Path.Combine(temp, "cage home")), Library.ThisSystem).Prepare(new Dictionary<string, string> { ["msvc"] = "any" }, _ => { }, default)[0];
-    (BuildRoom room, LocalBuild place) = Caged("fast");
-    foreach ((string key, string value) in studio.Env) if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) room.Path.InsertRange(0, value.Split(';')); else room.Env[key] = value;
-    room.Path.Insert(0, studio.Folder);
-    File.Copy(Path.Combine(Directory.GetCurrentDirectory(), "tests", "probe.cpp"), Path.Combine(room.Program.Source, "probe.cpp"));
-    place.Run(room, "cl /nologo /EHsc probe.cpp", false, Console.WriteLine, default);
-    using Microsoft.Win32.RegistryKey key2 = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", true)!;
-    void Ask(string what) { Console.WriteLine($"== {what}: {key2.GetValue("Desktop", null, Microsoft.Win32.RegistryValueOptions.DoNotExpandEnvironmentNames)}"); place.Run(room, "B:/source/probe.exe", false, Console.WriteLine, default); }
-    Ask("no folder");
-    Directory.CreateDirectory(Path.Combine(room.Program.Temp, "Desktop"));
-    Ask("folder in the made-up profile");
-    string moved = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "OneDrive", "Desktop");
-    Directory.CreateDirectory(moved);
-    key2.SetValue("Desktop", moved, Microsoft.Win32.RegistryValueKind.ExpandString);
-    Ask("moved to OneDrive");
-    key2.SetValue("Desktop", @"%USERPROFILE%\OneDrive\Desktop", Microsoft.Win32.RegistryValueKind.ExpandString);
-    Ask("moved, relative, not there");
-    Directory.CreateDirectory(Path.Combine(room.Program.Temp, "OneDrive", "Desktop"));
-    Ask("moved, relative, there");
-    place.Forget(room.Program);
 }
 
 /// A tiny C++ project through CMake and Ninja, inside the sandbox: the question is whether compilers put up with it.
@@ -500,6 +514,7 @@ sealed class Pretend : ISource, IBuildPlace
 
     public string Name => "pretend";
     public IDisposable Enter(ProgramFolder program) => Directory.CreateDirectory(program.Work) is { } ? new Drive("", "") : null!;
+    public IDisposable Try(ProgramFolder program) => new Drive("", "");
     public string Seen(ProgramFolder program, string path) => path;
     public void Forget(ProgramFolder program) { }
     public int Run(BuildRoom room, string command, bool internet, Action<string> line, CancellationToken cancel)
