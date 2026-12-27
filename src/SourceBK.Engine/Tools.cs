@@ -137,7 +137,14 @@ public sealed class Toolbox(Home home, string system)
             string temp = folder + ".tmp", archive = folder + ".download";
             Files.Delete(temp);
             Progress Far(long done, long all) => new(title, $"{done >> 20} of {Math.Max(1, all >> 20)} MB", (int)(done * 100 / Math.Max(1, all)));
-            if (get.Parts != null)
+            if (get.From.StartsWith("bundled:", StringComparison.Ordinal))
+            {
+                // Comes with SourceBK. Copied, because a sandboxed build can read the tools folder but not the app's own.
+                string own = Path.Combine(AppContext.BaseDirectory, "bundled", get.From["bundled:".Length..]);
+                if (!Directory.Exists(own)) throw new Problem($"{tool.Name} is missing from SourceBK. Install SourceBK again.");
+                Files.Copy(own, temp);
+            }
+            else if (get.Parts != null)
             {
                 Directory.CreateDirectory(temp);
                 Downloads.GetParts(get.From, get.Parts, temp, (done, all) => say(Far(done, all)), cancel);

@@ -8,5 +8,6 @@
   <ItemGroup>
     <ProjectReference Include="..\SourceBK.Engine\SourceBK.Engine.csproj" />
     <Content Include="..\..\recipes\*.json" LinkBase="recipes" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\tools\bundled\**" LinkBase="bundled" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

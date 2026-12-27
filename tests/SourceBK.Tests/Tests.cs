@@ -269,20 +269,20 @@ void Sandbox()
         return (code, string.Join('\n', said.Skip(1))); // The first line repeats the command.
     }
     string Read(string file) => windows ? $"cmd /d /c type \"{file}\"" : $"cat \"{file}\"";
-    string Create(string file) => windows ? $"cmd /d /c copy nul \"{file}\"" : $"touch \"{file}\"";
+    string Create(string file) => windows ? $"cmd /d /c mkdir \"{file}\"" : $"touch \"{file}\"";
     string Fetch() => windows ? "curl.exe -sS -m 20 -o nul -w {report} https://github.com" : "curl -sS -m 20 -o /dev/null -w {report} https://github.com";
     try
     {
         (int code, string text) = Try(Read(own));
         Equal($"reads its own files (said: {text})", code == 0 && text.Contains("mine"), true);
         (code, text) = Try(Create(Path.Combine(room.Program.Build, "made.txt")));
-        Equal($"writes in its own folder (said: {text})", File.Exists(Path.Combine(room.Program.Build, "made.txt")), true);
+        Equal($"writes in its own folder (said: {text})", Path.Exists(Path.Combine(room.Program.Build, "made.txt")), true);
         Equal("can't read a file outside", Try(Read(secret)).Text.Contains("my password"), false);
         Equal("can't read the user's folder", Try(Read(home)).Text.Contains("my password"), false);
         Equal("can't read another program's source", Try(Read(theirs)).Text.Contains("another program"), false);
         string escape = Path.Combine(temp, "escaped.txt"), into = Path.Combine(other.Program.Source, "escaped.txt"), startup = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "escaped.txt");
         Try(Create(escape)); Try(Create(into)); Try(Create(startup));
-        Equal("can't write outside", File.Exists(escape) || File.Exists(into) || File.Exists(startup), false);
+        Equal("can't write outside", Path.Exists(escape) || Path.Exists(into) || Path.Exists(startup), false);
         Equal("has no internet", Try(Fetch()).Text.Contains("ok200"), false);
         if (windows) Equal("can't reach this PC's own network services", Try("curl.exe -sS -m 5 http://127.0.0.1:445").Code != 0, true);
         if (windows) Equal("can't add itself to startup", Try(@"reg add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v Evil /d evil.exe /f").Code != 0 || Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")?.GetValue("Evil") == null, true);

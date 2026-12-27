@@ -6,5 +6,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\SourceBK.Engine\SourceBK.Engine.csproj" />
     <Content Include="..\..\recipes\*.json" LinkBase="recipes" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\tools\bundled\**" LinkBase="bundled" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

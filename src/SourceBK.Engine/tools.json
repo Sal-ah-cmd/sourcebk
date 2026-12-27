@@ -50,9 +50,8 @@
         "version": "1.13.2",
         "get": {
           "windows-x64": {
-            "from": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip",
-            "sha256": "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65",
-            "megabytes": 1,
+            "from": "bundled:ninja",
+            "megabytes": 0,
             "bin": ".",
             "exe": "ninja.exe"
           },
