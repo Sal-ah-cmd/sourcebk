@@ -97,6 +97,8 @@ void VersionChecks()
 
 void Recipes()
 {
+    Equal("reads a list of tags", string.Join(' ', GitSource.Tags("003c0123456789012345678901234567890123456789 refs/tags/v1.0\n0000"u8) ?? ["?"]), "v1.0");
+    Equal("notices when it's cut off", GitSource.Tags("003d01234567"u8), null);
     foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "recipes"), "*.json"))
     {
         Recipe recipe = Recipe.Parse(File.ReadAllText(file));
@@ -127,7 +129,7 @@ void Themes()
     {
         Theme done = preset.Complete(out List<string> moved);
         Equal($"{preset.Name} needs no fixes", moved.Count, 0);
-        Equal($"{preset.Name} button text", Rgb.Parse(done.OnMain).Contrast(Rgb.Parse(done.Colors["main"])) >= 4.5, true);
+        Equal($"{preset.Name} button text", Theme.OnMain(Rgb.Parse(done.Colors["main"])).Contrast(Rgb.Parse(done.Colors["main"])) >= 4.5, true);
     }
     Theme arcade = Json.Read("""{"name":"Arcade","from":"dark","colors":{"background":"#171327","panels":"#110E1E","quiet":"#4A4266","main":"#FFB02E","good":"nonsense"},"corners":99}""", Json.Default.Theme);
     Theme fixedUp = arcade.Complete(out List<string> changed);
@@ -396,7 +398,7 @@ void Sandbox()
 void Windows()
 {
     string link = Path.Combine(temp, "test.lnk"), target = Path.Combine(Environment.SystemDirectory, "notepad.exe");
-    Shell.Shortcut(link, target, temp, "About");
+    WindowsShell.Shortcut(link, target, temp, "About");
     Equal("shortcut made", File.Exists(link) && File.ReadAllBytes(link).Length > 100, true);
     Equal("quoting", string.Join(' ', new[] { "a", "b c", "d\"e", @"f g\", "" }.Select(WindowsProcess.Quote)), "a \"b c\" \"d\\\"e\" \"f g\\\\\" \"\"");
     ReadyTool? studio = VisualStudio.Find();

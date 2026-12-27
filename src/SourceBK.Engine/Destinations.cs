@@ -22,13 +22,34 @@ public sealed class ProgramDestination(Home home) : IDestination
 
     static string Type(Entry entry) => $"SourceBK.{entry.Id}";
     static string Shortcut(Entry entry) => Path.Combine(Menu, Safe(entry.Recipe.Name) + ".lnk");
+    /// <summary>Remembers the desktop shortcut it made, so it never replaces or removes one of the user's.</summary>
+    static string Mark(Entry entry) => Path.Combine(entry.Folder.Root, "desktop.txt");
+
+    static void OnDesktop(Entry entry, bool wanted)
+    {
+        string mark = Mark(entry), desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        if (!wanted)
+        {
+            if (!File.Exists(mark)) return;
+            File.Delete(Path.Combine(desktop, Path.GetFileName(File.ReadAllText(mark))));
+            File.Delete(mark);
+            return;
+        }
+        if (File.Exists(mark)) return; // Made before. If it's gone, the user deleted it on purpose.
+        string name = Safe(entry.Recipe.Name) + ".lnk";
+        if (File.Exists(Path.Combine(desktop, name))) name = $"{Safe(entry.Recipe.Name)} (SourceBK).lnk";
+        WindowsShell.Shortcut(Path.Combine(desktop, name), entry.Exe!, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $"{entry.Recipe.Name}, built by SourceBK");
+        Files.Write(mark, name);
+    }
+
     static string Safe(string name) => string.Concat(name.Split(Path.GetInvalidFileNameChars()));
 
     public void Place(Entry entry, Settings settings)
     {
         if (entry.Exe == null) return;
         Directory.CreateDirectory(Menu);
-        Shell.Shortcut(Shortcut(entry), entry.Exe, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $"{entry.Recipe.Name}, built by SourceBK");
+        WindowsShell.Shortcut(Shortcut(entry), entry.Exe, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $"{entry.Recipe.Name}, built by SourceBK");
+        OnDesktop(entry, settings.DesktopShortcuts);
         bool changed = false;
         if (entry.Recipe.Opens.Count > 0)
         {
@@ -48,7 +69,7 @@ public sealed class ProgramDestination(Home home) : IDestination
                     using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Classes + extension)) key.SetValue("", Type(entry));
             }
         }
-        if (changed) Shell.Refresh();
+        if (changed) WindowsShell.Refresh();
         _ = home;
     }
 
@@ -61,6 +82,7 @@ public sealed class ProgramDestination(Home home) : IDestination
     public void Remove(Entry entry)
     {
         File.Delete(Shortcut(entry));
+        OnDesktop(entry, false);
         if (Directory.Exists(Menu) && !Directory.EnumerateFileSystemEntries(Menu).Any()) Directory.Delete(Menu);
         foreach (string extension in entry.Recipe.Opens)
         {
@@ -69,11 +91,11 @@ public sealed class ProgramDestination(Home home) : IDestination
             using (RegistryKey? key = Registry.CurrentUser.OpenSubKey(Classes + extension + @"\OpenWithProgids", true)) key?.DeleteValue(Type(entry), false);
         }
         Registry.CurrentUser.DeleteSubKeyTree(Classes + Type(entry), false);
-        Shell.Refresh();
+        WindowsShell.Refresh();
     }
 }
 
-static partial class Shell
+static partial class WindowsShell
 {
     public static unsafe void Shortcut(string file, string target, string folder, string about)
     {

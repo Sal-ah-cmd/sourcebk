@@ -173,6 +173,18 @@ public sealed class Toolbox(Home home, string system)
         };
     }
 
+    /// <summary>Has Windows' own package manager install a tool that can't be a portable copy. It shows its progress and asks for permission.</summary>
+    public static void Install(Tool tool)
+    {
+        string winget = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe");
+        if (tool.Winget == null || !File.Exists(winget)) throw new Problem($"SourceBK can't install {tool.Name} by itself on this PC. Get \"Build Tools for Visual Studio 2022\" from visualstudio.microsoft.com, and pick \"Desktop development with C++\".");
+        List<string> args = ["install", "--exact", "--id", tool.Winget, "--source", "winget", "--accept-source-agreements", "--accept-package-agreements"];
+        if (tool.Override != null) args.AddRange(["--override", tool.Override]);
+        using global::System.Diagnostics.Process process = global::System.Diagnostics.Process.Start(new global::System.Diagnostics.ProcessStartInfo(winget, args) { UseShellExecute = false })!;
+        process.WaitForExit();
+        if (tool.Special == "visual-studio" && VisualStudio.Find() == null) throw new Problem($"{tool.Name} aren't installed yet. If Windows asks for a restart, do that first and try again.");
+    }
+
     /// <summary>Shared tools and their sizes, for the storage page.</summary>
     public IEnumerable<(string Name, string Folder, long Bytes)> Installed()
     {

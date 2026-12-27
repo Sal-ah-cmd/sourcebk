@@ -1,0 +1,42 @@
+using Avalonia.Controls;
+using Avalonia.Media;
+
+namespace SourceBK;
+
+/// <summary>Everything a recipe downloads and runs, before it does so. Also where a changed or foreign recipe is approved.</summary>
+sealed class StepsPage(Recipe recipe, bool ask = false) : Page
+{
+    public override string Title => $"How {recipe.Name} is built";
+
+    static SelectableTextBlock Code(string text) => new()
+    {
+        Text = text, TextWrapping = TextWrapping.Wrap, FontFamily = new("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"),
+        [!TextBlock.FontSizeProperty] = Look.Of("Small"), [!TextBlock.ForegroundProperty] = Look.Of("Text"),
+    };
+
+    public override Control Body()
+    {
+        BuildEntry build = recipe.For(Library.System)!;
+        List<(string, Control)> gets = [("Source", Code(recipe.Source))];
+        foreach ((string key, Download file) in build.Files) gets.Add((key, Ui.Column(2, Code(file.From), Ui.Quiet($"Only used if its fingerprint is one of {file.Sha256.Count} known ones", "Small"))));
+        foreach ((string key, string version) in build.Tools)
+            gets.Add((Toolbox.Catalog.GetValueOrDefault(key)?.Name ?? key, Ui.Text(version == "any" ? "Any version" : $"Version {version.Replace("+", " or newer")}")));
+        return Ui.Column(16,
+            ask ? Ui.Note(Ui.Heading("Do you trust this recipe?"), Ui.Text("It didn't come with SourceBK. While building it's locked in, but the finished program runs like any other, with access to your files. Check that the source is the project you mean."),
+                Ui.Flow(Ui.Button($"Add {recipe.Name}", Add, "main"), Ui.Button("Cancel", Shell.Back))) : null,
+            Ui.Heading("What it downloads"), Ui.Card(Ui.Fields([.. gets])),
+            Ui.Heading("What it runs"),
+            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Run), Ui.Quiet("Only downloads. With internet.", "Small"))), .. build.Steps.Select(s => Code(s.Run)),
+                build.Check == null ? null : Ui.Column(2, Code(build.Check.Run), Ui.Quiet("Tries the finished program out", "Small"))])),
+            Ui.Heading("What these steps can reach"),
+            Ui.Card(Ui.Column(8, Ui.Text("Only this program's own build folder. Not your files, your passwords or other programs."), Ui.Text(build.Get.Count > 0 ? "No internet, apart from the step that downloads parts." : "No internet."))));
+    }
+
+    async void Add()
+    {
+        if (!await Shell.Try(() => Library.Add(recipe))) return;
+        Background.Sync(Library);
+        Shell.Home();
+        if (Library.Programs().Count > 1) Shell.Open(new ProgramPage(recipe.Id));
+    }
+}

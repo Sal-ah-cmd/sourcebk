@@ -14,7 +14,9 @@ public sealed record Theme
     public int? TextSize { get; set; }
     public string? Font { get; set; }
     public string? Progress { get; set; }
-    public string? Picture { get; set; }
+
+    /// <summary>Use Windows' own accent color as the main one.</summary>
+    public bool Accent { get; set; }
 
     public static readonly string[] Keys = ["background", "panels", "text", "quiet", "main", "lines", "good", "problem"];
 
@@ -54,7 +56,11 @@ public sealed record Theme
     }
 
     /// <summary>Dark or white text, whichever reads better on the main color.</summary>
-    public string OnMain => Rgb.Parse(Colors["main"]) is var main && main.Contrast(new(255, 255, 255)) >= 4.5 ? "#FFFFFF" : "#1B1C2B";
+    public static Rgb OnMain(Rgb main)
+    {
+        Rgb white = new(255, 255, 255), dark = new(27, 28, 43);
+        return main.Contrast(white) >= Math.Min(4.5, main.Contrast(dark)) ? white : dark;
+    }
 }
 
 public readonly record struct Rgb(byte R, byte G, byte B)

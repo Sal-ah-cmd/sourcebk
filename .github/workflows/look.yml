@@ -1,0 +1,54 @@
+name: Look
+
+# Compiles the window, clicks through it without a screen, and puts pictures of every page on the "look" branch.
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "tests/SourceBK.Pictures/**", "recipes/**", ".github/workflows/look.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: look
+  cancel-in-progress: true
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # Only our own code runs here.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-look-${{ hashFiles('**/*.csproj') }}
+      - name: Compile
+        run: dotnet build tests/SourceBK.Pictures -c Release 2>&1 | tee build.txt | grep -E "error|warn|Elapsed" | sort -u | head -60; exit ${PIPESTATUS[0]}
+      - name: Fonts
+        run: sudo apt-get install -y -qq fonts-open-sans > /dev/null
+      - name: Click through
+        run: dotnet run --no-build --project tests/SourceBK.Pictures -c Release -- pictures
+      - name: Keep the pictures
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p pictures
+          cp src/SourceBK.App/packages.lock.json pictures/app.lock.json || true
+          cp tests/SourceBK.Pictures/packages.lock.json pictures/pictures.lock.json || true
+          cd pictures
+          git init --quiet -b look
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit --quiet -m "Pictures of $GITHUB_SHA"
+          git push --force --quiet "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" look

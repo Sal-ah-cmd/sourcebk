@@ -93,11 +93,17 @@ public sealed class Library
 
     // ---- Versions ----
 
+    /// <summary>The releases of something that isn't in the library yet, newest first.</summary>
+    public List<string> Releases(Recipe recipe, CancellationToken cancel = default)
+    {
+        List<string> releases = Versions.Buildable(builder.SourceOf(recipe).Releases(recipe.Source, cancel), recipe.Versions);
+        return releases.Count > 0 ? releases : throw new Problem($"{recipe.Name} has no releases this recipe can build.");
+    }
+
     /// <summary>Every release this recipe can build, newest first. Also notes when each one was first seen.</summary>
     public (Entry Entry, List<string> Releases) Look(Entry entry, CancellationToken cancel = default)
     {
-        List<string> releases = Versions.Buildable(builder.SourceOf(entry.Recipe).Releases(entry.Recipe.Source, cancel), entry.Recipe.Versions);
-        if (releases.Count == 0) throw new Problem($"{entry.Recipe.Name} has no releases this recipe can build.");
+        List<string> releases = Releases(entry.Recipe, cancel);
         DateTimeOffset now = DateTimeOffset.UtcNow;
         entry = Change(entry, c =>
         {
@@ -124,12 +130,12 @@ public sealed class Library
     // ---- Building ----
 
     /// <summary>Builds one release and installs it, or leaves it waiting while the program is open.</summary>
-    public Outcome Build(Entry entry, string release, bool background, Action<Progress> say, Action<string>? also, CancellationToken cancel)
+    public Outcome Build(Entry entry, string release, bool background, Action<Progress> say, Action<string>? also, CancellationToken cancel, bool again = false)
     {
         using FileStream only = OnlyOne();
         entry = Now(entry);
         if (entry.Choices.Approved != Builder.Print(entry.Recipe)) throw new Problem($"{entry.Recipe.Name}'s recipe has changed. Look at its steps before building it.");
-        if (entry.Installed?.Version == release && Same(entry, entry.Installed)) return Outcome.UpToDate;
+        if (!again && entry.Installed?.Version == release && Same(entry, entry.Installed)) return Outcome.UpToDate;
         using StreamWriter log = StartLog(entry.Folder);
         object gate = new();
         void Write(string line)
@@ -139,9 +145,9 @@ public sealed class Library
         }
         try
         {
-            if (entry.Waiting?.Version != release || !Same(entry, entry.Waiting))
+            if (again || entry.Waiting?.Version != release || !Same(entry, entry.Waiting))
             {
-                if (entry.Previous?.Version == release && Same(entry, entry.Previous))
+                if (!again && entry.Previous?.Version == release && Same(entry, entry.Previous))
                 {
                     // The version from before is still here, so there's nothing to build.
                     Write($"{Versions.Pretty(release)} is still here");
@@ -263,6 +269,19 @@ public sealed class Library
         if (!empty) return f.App;
         Files.Delete(f.Root);
         return null;
+    }
+
+    /// <summary>Takes a program out of Windows' menus but leaves it where it is. For when SourceBK itself is uninstalled.</summary>
+    public void Unplace(Entry entry)
+    {
+        foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Remove(entry);
+    }
+
+    /// <summary>Adds or removes shortcuts after a setting changed.</summary>
+    public void Shortcuts()
+    {
+        foreach (Entry entry in Programs().Where(e => e.Installed != null))
+            foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
     }
 
     public long Space(Entry entry) => Size(entry.Folder.Root);

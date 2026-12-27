@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace SourceBK;
 
 /// <summary>Where source code comes from. The engine asks only these two questions.</summary>
@@ -38,7 +40,8 @@ public sealed class GitSource(Toolbox tools) : ISource
 
     public List<string> Releases(string link, CancellationToken cancel)
     {
-        Git(_ => { }, cancel);
+        if (Ask(link, cancel) is { } answer) return answer;
+        Git(_ => { }, cancel); // Behind a sign-in or an unusual server. Git knows more ways in.
         List<string> tags = [], other = [];
         int code = Run(Path.GetTempPath(), line =>
         {
@@ -48,6 +51,34 @@ public sealed class GitSource(Toolbox tools) : ISource
         }, TimeSpan.FromMinutes(1), cancel, "ls-remote", "--tags", "--refs", "--", link);
         if (code != 0) throw new Problem($"Couldn't reach {new Uri(link).Host} to look for versions.");
         return tags;
+    }
+
+    /// <summary>
+    /// Asks the server for its tags the way git would, but without starting git. So checking for updates takes one small
+    /// request, and someone new can see a program's versions before anything has been downloaded. Null if that didn't work.
+    /// </summary>
+    static List<string>? Ask(string link, CancellationToken cancel)
+    {
+        byte[] question = "0014command=ls-refs\n0001001aref-prefix refs/tags/\n0000"u8.ToArray();
+        byte[]? answer = Downloads.Ask(link.TrimEnd('/') + "/git-upload-pack", question, "application/x-git-upload-pack-request", "application/x-git-upload-pack-result", new() { ["Git-Protocol"] = "version=2" }, cancel);
+        return answer == null ? null : Tags(answer);
+    }
+
+    /// <summary>Each line starts with its own length in four hex digits: "003dHASH refs/tags/v1.0".</summary>
+    public static List<string>? Tags(ReadOnlySpan<byte> answer)
+    {
+        List<string> tags = [];
+        while (answer.Length >= 4)
+        {
+            if (!int.TryParse(answer[..4], System.Globalization.NumberStyles.HexNumber, null, out int length)) return null;
+            if (length == 0) return tags; // The end.
+            if (length < 4 || length > answer.Length) return null;
+            string line = Encoding.UTF8.GetString(answer[4..length]).TrimEnd('\n');
+            int at = line.IndexOf(" refs/tags/", StringComparison.Ordinal);
+            if (at > 0) tags.Add(line[(at + 11)..].Split(' ')[0]);
+            answer = answer[length..];
+        }
+        return null; // Cut off.
     }
 
     public string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel)

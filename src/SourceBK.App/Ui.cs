@@ -1,0 +1,156 @@
+using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace SourceBK;
+
+/// <summary>The few building blocks every page is made of.</summary>
+static class Ui
+{
+    public static TextBlock Text(string text, string color = "Text", string size = "Normal", bool bold = false) => new()
+    {
+        Text = text, TextWrapping = TextWrapping.Wrap, FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal, VerticalAlignment = VerticalAlignment.Center,
+        [!TextBlock.ForegroundProperty] = Look.Of(color), [!TextBlock.FontSizeProperty] = Look.Of(size),
+    };
+
+    public static TextBlock Quiet(string text, string size = "Normal") => Text(text, "Quiet", size);
+    public static TextBlock Title(string text) => Text(text, size: "Title", bold: true);
+    public static TextBlock Heading(string text) => Text(text, size: "Large", bold: true);
+
+    public static StackPanel Column(int gap, params Control?[] children) => Stack(Orientation.Vertical, gap, children);
+    public static StackPanel Row(int gap, params Control?[] children) => Stack(Orientation.Horizontal, gap, children);
+
+    static StackPanel Stack(Orientation way, int gap, Control?[] children)
+    {
+        StackPanel panel = new() { Orientation = way, [!StackPanel.SpacingProperty] = Look.Of($"Gap{gap}") };
+        foreach (Control? child in children) if (child != null) panel.Children.Add(child);
+        return panel;
+    }
+
+    /// <summary>Buttons and the like that move to the next line when the window is narrow.</summary>
+    public static WrapPanel Flow(params Control?[] children)
+    {
+        WrapPanel panel = new() { [!WrapPanel.ItemSpacingProperty] = Look.Of("Gap8"), [!WrapPanel.LineSpacingProperty] = Look.Of("Gap8") };
+        foreach (Control? child in children) if (child != null) panel.Children.Add(child);
+        return panel;
+    }
+
+    /// <summary>One thing that takes the room there is, and one at the right edge.</summary>
+    public static Grid Sides(Control wide, Control? right)
+    {
+        Grid grid = new() { ColumnDefinitions = new("*,Auto"), [!Grid.ColumnSpacingProperty] = Look.Of("Gap16") };
+        grid.Children.Add(wide);
+        if (right == null) return grid;
+        Grid.SetColumn(right, 1);
+        grid.Children.Add(right);
+        return grid;
+    }
+
+    /// <summary>A name on the left, what it's about on the right.</summary>
+    public static Grid Fields(params (string Name, Control Value)[] fields)
+    {
+        Grid grid = new() { ColumnDefinitions = new("120,*"), [!Grid.RowSpacingProperty] = Look.Of("Gap8") };
+        for (int i = 0; i < fields.Length; i++)
+        {
+            grid.RowDefinitions.Add(new(GridLength.Auto));
+            TextBlock name = Quiet(fields[i].Name);
+            name.VerticalAlignment = VerticalAlignment.Top;
+            Grid.SetRow(name, i);
+            Grid.SetRow(fields[i].Value, i);
+            Grid.SetColumn(fields[i].Value, 1);
+            grid.Children.Add(name);
+            grid.Children.Add(fields[i].Value);
+        }
+        return grid;
+    }
+
+    public static Button Button(string text, Action click, string kind = "")
+    {
+        Button button = new() { Content = text };
+        if (kind.Length > 0) button.Classes.Add(kind);
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    public static Border Card(Control inside, string color = "Back", bool pad = true)
+    {
+        Border card = new()
+        {
+            Child = inside, BorderThickness = new(1), ClipToBounds = true,
+            [!Border.BackgroundProperty] = Look.Of(color), [!Border.BorderBrushProperty] = Look.Of("Line"), [!Border.CornerRadiusProperty] = Look.Of("CornerCard"),
+        };
+        if (pad) card[!Border.PaddingProperty] = Look.Of("CardPad");
+        return card;
+    }
+
+    /// <summary>A quiet box for an explanation or a problem.</summary>
+    public static Border Note(params Control?[] inside) => Card(Column(8, inside), "Panel");
+
+    public static Border Rule() => new() { Height = 1, [!Border.BackgroundProperty] = Look.Of("Line") };
+
+    /// <summary>Rows with a thin line in between, in a card.</summary>
+    public static Border Rows(IEnumerable<Control> rows)
+    {
+        StackPanel panel = new();
+        foreach (Control row in rows)
+        {
+            if (panel.Children.Count > 0) panel.Children.Add(Rule());
+            panel.Children.Add(row is Button ? row : new Border { Child = row, [!Border.PaddingProperty] = Look.Of("CardPad") });
+        }
+        return Card(panel, pad: false);
+    }
+
+    public static ToggleButton Switch(string name, bool on, Action<bool> changed)
+    {
+        ToggleButton button = new() { IsChecked = on, Classes = { "switch" } };
+        AutomationProperties.SetName(button, name);
+        button.IsCheckedChanged += (_, _) => changed(button.IsChecked == true);
+        return button;
+    }
+
+    /// <summary>A setting: what it does, and the control that changes it.</summary>
+    public static Grid Setting(string name, string? about, Control control)
+    {
+        if (control is not ToggleButton) AutomationProperties.SetName(control, name);
+        control.VerticalAlignment = VerticalAlignment.Center;
+        return Sides(Column(2, Text(name), about == null ? null : Quiet(about, "Small")), control);
+    }
+
+    public static Control Choice<T>(IReadOnlyList<(string Name, T Value)> options, T now, Action<T> pick)
+    {
+        StackPanel panel = new() { Orientation = Orientation.Horizontal };
+        string group = Guid.NewGuid().ToString();
+        foreach ((string name, T value) in options)
+        {
+            RadioButton part = new() { Content = name, GroupName = group, IsChecked = Equals(value, now), Classes = { "part" } };
+            part.IsCheckedChanged += (_, _) => { if (part.IsChecked == true) pick(value); };
+            panel.Children.Add(part);
+        }
+        return new Border
+        {
+            Child = panel, BorderThickness = new(1), Padding = new(1), HorizontalAlignment = HorizontalAlignment.Left,
+            [!Border.BackgroundProperty] = Look.Of("Raise"), [!Border.BorderBrushProperty] = Look.Of("Edge"), [!Border.CornerRadiusProperty] = Look.Of("Corner"),
+        };
+    }
+
+    public static ComboBox Dropdown<T>(IReadOnlyList<(string Name, T Value)> options, T now, Action<T> pick)
+    {
+        ComboBox box = new() { ItemsSource = options.Select(o => o.Name).ToList(), MinWidth = 150 };
+        for (int i = 0; i < options.Count; i++) if (Equals(options[i].Value, now)) box.SelectedIndex = i;
+        box.SelectionChanged += (_, _) => { if (box.SelectedIndex >= 0) pick(options[box.SelectedIndex].Value); };
+        return box;
+    }
+
+    public static string Size(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.0} GB" : bytes >= 1L << 20 ? $"{bytes >> 20} MB" : bytes > 0 ? "less than 1 MB" : "nothing";
+
+    /// <summary>"today at 9:14 PM", "on December 20", in the user's own time.</summary>
+    public static string When(DateTimeOffset time)
+    {
+        DateTime there = time.LocalDateTime, now = DateTime.Now;
+        System.Globalization.CultureInfo us = System.Globalization.CultureInfo.InvariantCulture;
+        return there.Date == now.Date ? "today at " + there.ToString("h:mm tt", us) : there.Date == now.Date.AddDays(-1) ? "yesterday" : "on " + there.ToString(there.Year == now.Year ? "MMMM d" : "MMMM d, yyyy", us);
+    }
+}

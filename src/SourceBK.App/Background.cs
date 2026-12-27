@@ -1,0 +1,69 @@
+using System.Diagnostics;
+
+namespace SourceBK;
+
+/// <summary>What SourceBK does without its window.</summary>
+static class Background
+{
+    static Home? home;
+    static Home Here => home ??= new();
+
+    /// <summary>One short log for everything that isn't about a single program. Keeps the newest half once it gets long.</summary>
+    public static void Log(string text)
+    {
+        try
+        {
+            string file = Path.Combine(Here.Root, "sourcebk.log");
+            if (File.Exists(file) && new FileInfo(file).Length > 256 << 10) File.WriteAllLines(file, File.ReadAllLines(file)[^1000..]);
+            File.AppendAllText(file, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {text}{Environment.NewLine}");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>Has Windows run the check while there's something to check, and stops it when there isn't.</summary>
+    public static void Sync(Library library)
+    {
+        if (!OperatingSystem.IsWindows() || Shell.Still) return;
+        bool wanted = library.Programs().Count > 0;
+        int hours = library.Settings.CheckHours;
+        Task.Run(() =>
+        {
+            try { if (wanted) Schedule.Set(Environment.ProcessPath!, hours); else Schedule.Remove(); }
+            catch (Problem ex) { Log(ex.Message); }
+        });
+    }
+
+    public static int Run()
+    {
+        using Mutex only = new(true, "SourceBK.Check", out bool first);
+        if (!first) return 0;
+        Library library = new(Here);
+        Log("Checking");
+        List<News> news = [];
+        try
+        {
+            if (SelfUpdate.On && library.Settings.Auto && SelfUpdate.Look(default) is { } release && !Mutex.TryOpenExisting("SourceBK.Window", out _))
+            {
+                Log($"Installing SourceBK {release.Version}");
+                SelfUpdate.Install(release, Here, _ => { }, default);
+                return 0; // The installer closes and replaces this program. The programs get their turn next time.
+            }
+        }
+        catch (Problem ex) { Log(ex.Message); }
+        try { news = Checker.Run(library, Log, default); }
+        catch (Exception ex) { Log(ex.ToString()); }
+        if (news.Count == 0 || !library.Settings.Notify) return 0;
+        News said = news.Count == 1 ? news[0] : new($"{news.Count} programs have news", string.Join(". ", news.Select(n => n.Title)));
+        if (Notice.Show(said.Title, said.Text, TimeSpan.FromSeconds(20))) using (Process.Start(Environment.ProcessPath!)) { }
+        return 0;
+    }
+
+    /// <summary>What the uninstaller calls: takes everything out of Windows that the installer didn't put there.</summary>
+    public static int Goodbye()
+    {
+        Library library = new(Here);
+        Schedule.Remove();
+        foreach (Entry entry in library.Programs()) library.Unplace(entry);
+        return 0;
+    }
+}

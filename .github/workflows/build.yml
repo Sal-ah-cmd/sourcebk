@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
+    paths: ["src/SourceBK.Engine/**", "src/SourceBK.Cli/**", "tests/SourceBK.Tests/**", "tools/**", ".github/workflows/build.yml"]
   workflow_dispatch:
 
 permissions:

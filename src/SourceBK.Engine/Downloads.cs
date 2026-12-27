@@ -37,6 +37,30 @@ public static class Downloads
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { throw Explain(ex, url, cancel); }
     }
 
+    /// <summary>Sends a question and returns the answer, or null if this server doesn't answer it like that.</summary>
+    public static byte[]? Ask(string url, byte[] question, string type, string wanted, Dictionary<string, string> headers, CancellationToken cancel)
+    {
+        const int most = 16 << 20;
+        try
+        {
+            using HttpRequestMessage message = new(HttpMethod.Post, url) { Content = new ByteArrayContent(question) { Headers = { ContentType = new(type) } } };
+            foreach ((string name, string value) in headers) message.Headers.Add(name, value);
+            using HttpResponseMessage answer = Client.Send(message, HttpCompletionOption.ResponseHeadersRead, cancel);
+            if (!answer.IsSuccessStatusCode || answer.Content.Headers.ContentType?.MediaType != wanted) return null;
+            using Stream stream = answer.Content.ReadAsStream(cancel);
+            using MemoryStream all = new();
+            byte[] room = new byte[64 << 10];
+            while (stream.Read(room) is > 0 and int got)
+            {
+                all.Write(room, 0, got);
+                if (all.Length > most) return null;
+            }
+            return all.ToArray();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException) { return null; }
+        catch (TaskCanceledException) { cancel.ThrowIfCancellationRequested(); return null; }
+    }
+
     /// <summary>Downloads to a file in several parts at once. Returns the fingerprint.</summary>
     public static string Get(string url, string file, Action<long, long>? progress, CancellationToken cancel)
     {
