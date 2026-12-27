@@ -31,5 +31,8 @@ jobs:
         if: steps.ninja.outputs.cache-hit != 'true'
         shell: pwsh
         run: tools/ninja.ps1
+      - name: Who may use NUL
+        shell: pwsh
+        run: tests/nul.ps1
       - name: Test
         run: dotnet run --project tests/SourceBK.Tests -c Release
