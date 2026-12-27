@@ -50,6 +50,7 @@
           "-DLAF_BACKEND=skia -DSKIA_DIR={files}/skia",
           "-DSKIA_LIBRARY_DIR={files}/skia/out/Release-x64",
           "-DSKIA_LIBRARY={files}/skia/out/Release-x64/skia.lib",
+          "-DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=ON",
           "{psd}"
         ],
         "cmake --build {build} --target aseprite --parallel {jobs}"

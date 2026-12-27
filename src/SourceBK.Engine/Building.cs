@@ -285,6 +285,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             else throw new BuildProblem($"The build finished without making {Path.GetFileName(from)}.");
         }
         if (entry.Start != null && !File.Exists(Path.Combine(program.Fresh, entry.Start))) throw new BuildProblem($"The build finished without making {entry.Start}.");
+        if (entry.Start != null && OperatingSystem.IsWindows() && Imports.Missing(Path.Combine(program.Fresh, entry.Start), Environment.SystemDirectory) is { Count: > 0 } missing)
+            throw new BuildProblem($"The build used something that's installed on this PC but not part of the program, so it wouldn't start: {string.Join(", ", missing)}. The recipe has to leave that out or bring it along.");
     }
 
     /// <summary>Has the new version do a small job before it replaces the one that works. In the sandbox, like the build.</summary>

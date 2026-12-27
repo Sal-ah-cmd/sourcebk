@@ -5,10 +5,27 @@ permissions:
 jobs:
   probe:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      SOURCEBK_HOME: D:\SourceBK home
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
-      - run: dotnet run --project tests/SourceBK.Tests -c Release -- speed
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            D:\SourceBK home\tools
+            D:\SourceBK home\programs\aseprite\work
+          key: work-aseprite-none
+          restore-keys: work-aseprite-
+      - shell: pwsh
+        run: |
+          dotnet build src/SourceBK.Cli -c Release -o cli -v q
+          cli/sourcebk.exe add recipes/aseprite.json
+          cli/sourcebk.exe inside aseprite "cmake -S . -B {build} -U OPENSSL* -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=ON" | Select-Object -Last 5
+          cli/sourcebk.exe inside aseprite "cmake --build {build} --target aseprite --parallel {jobs}" | Select-Object -Last 12
+          cli/sourcebk.exe inside aseprite "{build}/bin/aseprite.exe --version"
+          cli/sourcebk.exe inside aseprite "{build}/bin/aseprite.exe --batch {sample}/picture.png --save-as {sample}/caged.aseprite"
+          Get-ChildItem "$env:SOURCEBK_HOME\programs\aseprite\work\sample"

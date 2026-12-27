@@ -22,7 +22,6 @@ Group("running", Running);
 Group("sandbox", Sandbox);
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
-if (args.Contains("speed")) Group("speed", Speed);
 
 Files.Delete(temp);
 Console.WriteLine($"{count - failures} of {count} checks passed");
@@ -405,31 +404,14 @@ void Windows()
     ReadyTool? studio = VisualStudio.Find();
     Equal("finds Visual Studio", studio != null && studio.Env.ContainsKey("INCLUDE"), true);
     Console.WriteLine($"     {studio?.Version}");
+    Equal("reads what a program needs", Imports.Of(File.ReadAllBytes(target)).Contains("KERNEL32.dll", StringComparer.OrdinalIgnoreCase) || Imports.Of(File.ReadAllBytes(target)).Any(n => n.StartsWith("api-ms-", StringComparison.OrdinalIgnoreCase)), true);
+    Equal("nothing missing from a part of Windows", string.Join(' ', Imports.Missing(target, Environment.SystemDirectory)), "");
+    Equal("notices a missing library", Imports.Missing(target, temp).Count > 0, true);
     Schedule.Set(Path.Combine(temp, "a & b", "SourceBK.exe"), 6);
     Equal("Windows takes the schedule", Schedule.Exists(), true);
     Schedule.Remove();
     Equal("and forgets it again", Schedule.Exists(), false);
     Notice.Show("SourceBK", "A test", TimeSpan.FromSeconds(2)); // Only that it doesn't crash: nobody is there to look.
-}
-
-/// Not a check: how much time the sandbox costs.
-void Speed()
-{
-    ReadyTool studio = new Toolbox(new Home(Path.Combine(temp, "cage home")), Library.ThisSystem).Prepare(new Dictionary<string, string> { ["msvc"] = "any" }, p => Console.WriteLine("     " + p.Text), default)[0];
-    (BuildRoom room, LocalBuild place) = Caged("fast");
-    foreach ((string key, string value) in studio.Env) if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) room.Path.InsertRange(0, value.Split(';')); else room.Env[key] = value;
-    room.Path.Insert(0, studio.Folder);
-    Console.WriteLine($"     The copy is {Library.Size(studio.Root!) >> 20} MB");
-    room.Env["PATH"] = string.Join(';', room.Path);
-    Write(Path.Combine(room.Program.Source, "a.c"), "int main() { return 3; }\n");
-    Write(Path.Combine(room.Program.Source, "b.cpp"), "#include <windows.h>\n#include <vector>\nint main() { return (int)std::vector<int>(3).size(); }\n");
-    File.Copy(Path.Combine(Directory.GetCurrentDirectory(), "tests", "probe.cpp"), Path.Combine(room.Program.Source, "probe.cpp"));
-    Directory.CreateDirectory(Path.Combine(room.Program.Temp, "data"));
-    room.Env["APPDATA"] = room.Env["LOCALAPPDATA"] = place.Seen(room.Program, Path.Combine(room.Program.Temp, "data"));
-    place.Run(room, "cl /nologo /EHsc /std:c++17 probe.cpp", false, Console.WriteLine, default);
-    Console.WriteLine($"== caged: {place.Run(room, "B:/source/probe.exe", false, Console.WriteLine, default)}");
-    Console.WriteLine($"== free: {Runner.Run(new(@"B:\source\probe.exe", [], @"B:\source", room.Env), Console.WriteLine)}");
-    place.Forget(room.Program);
 }
 
 /// A tiny C++ project through CMake and Ninja, inside the sandbox: the question is whether compilers put up with it.
