@@ -8,7 +8,6 @@ sealed class ProgramPage(string id) : Page
     PixelBar bar = new();
     TextBlock detail = new();
     Job? drawn;
-    string? found;      // A newer version that isn't installed yet.
     string? remark;
     bool checking;
     DateTime tried;
@@ -19,15 +18,9 @@ sealed class ProgramPage(string id) : Page
     {
         if (Shell.Still || Library.Find(id) is not { } entry || Shell.Work.Busy) return;
         if (entry.Choices.Checked is not { } last || DateTimeOffset.UtcNow - last > TimeSpan.FromMinutes(10)) Check(false);
-        else Known(entry);
     }
 
-    void Known(Entry entry)
-    {
-        if (entry.Choices.Version != null || entry.Choices.Latest is not { } latest) { found = null; return; }
-        string? have = entry.Waiting?.Version ?? entry.Installed?.Version;
-        found = have != null && Versions.Compare(have, latest) < 0 ? latest : null;
-    }
+    static string? Newer(Entry entry) => entry.Choices.Version == null && entry.Choices.Latest is { } latest && (entry.Waiting ?? entry.Installed)?.Version is { } have && Versions.Compare(have, latest) < 0 ? latest : null;
 
     async void Check(bool byHand)
     {
@@ -35,17 +28,18 @@ sealed class ProgramPage(string id) : Page
         checking = true;
         remark = null;
         Redraw();
-        try { Known((await Task.Run(() => Library.Look(entry))).Entry); }
+        try { entry = (await Task.Run(() => Library.Look(entry))).Entry; }
         catch (Problem ex) { remark = ex.Message; }
         checking = false;
         Redraw();
-        if (byHand && found is { } release && remark == null) Shell.Work.Start(Library.Find(id)!, release);
+        if (byHand && remark == null && Newer(entry) is { } release) Shell.Work.Start(entry, release);
     }
 
     public override Control Body()
     {
         if (Library.Find(id) is not { } entry) return Ui.Text("This program isn't in the library anymore.");
         string name = entry.Recipe.Name;
+        string? found = Newer(entry);
         Job? job = drawn = Shell.Work.For(entry);
         string have = entry.Installed is { } built ? Versions.Pretty(built.Version) : "";
         string title, about;
@@ -97,7 +91,7 @@ sealed class ProgramPage(string id) : Page
             bool stays = entry.Choices.Version != null;
             title = found != null ? $"{name} {Versions.Pretty(found)} is out" : stays ? $"{name} stays on {have}" : $"{name} {have} is up to date";
             string when = entry.Choices.Checked is { } last ? $"Checked {Ui.When(last)}. " : "";
-            about = checking ? "Looking for a new version..." : found != null ? $"You have {have}. {Wait(entry)}" : stays ? "You picked this version. Go to Versions to follow the newest again." : $"{when}Built {Ui.When(entry.Installed.Date)}.";
+            about = checking ? "Looking for a new version..." : found != null ? $"You have {have}. {Wait(entry, found)}" : stays ? "You picked this version. Go to Versions to follow the newest again." : $"{when}Built {Ui.When(entry.Installed.Date)}.";
             Main($"Open {name}", Launch);
             if (found != null) buttons.Add(Ui.Button("Update now", () => Shell.Work.Start(entry, found)));
             else if (!stays) buttons.Add(Ui.Button("Check for updates", () => Check(true)));
@@ -112,11 +106,11 @@ sealed class ProgramPage(string id) : Page
         return Ui.Column(16, Ui.Row(16, new Tile(entry.Recipe, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Sides(Ui.Flow([.. buttons]), Ui.Button("Settings", () => Shell.Open(new SettingsPage(id)))));
     }
 
-    string Wait(Entry entry)
+    string Wait(Entry entry, string found)
     {
         if (!(entry.Choices.Auto ?? Library.Settings.Auto)) return "Updating is up to you.";
         int days = entry.Choices.WaitDays ?? Library.Settings.WaitDays;
-        if (found == null || !entry.Choices.Seen.TryGetValue(found, out DateTimeOffset seen)) return "";
+        if (!entry.Choices.Seen.TryGetValue(found, out DateTimeOffset seen)) return "";
         double left = (seen.AddDays(days) - DateTimeOffset.UtcNow).TotalDays;
         return left <= 0 ? "It goes in at the next check." : $"It goes in by itself in {(left < 1 ? "less than a day" : Math.Ceiling(left) == 1 ? "a day" : $"{Math.Ceiling(left):0} days")}, unless there's a problem with it.";
     }
