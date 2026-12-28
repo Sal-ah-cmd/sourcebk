@@ -70,6 +70,15 @@ try
         case "open":
             library.Open(Get(Need(1)));
             return 0;
+        case "icon":
+        {
+            Entry entry = Get(Need(1));
+            string from = Need(2);
+            entry = from == "original" ? library.Wear(entry, c => c with { Icon = null }) : library.Wear(entry, File.Exists(from) ? File.ReadAllBytes(from) : throw new Problem(Lang.Source.No(from)));
+            Changed now = Own.Of(entry.Folder.App);
+            Console.WriteLine(from == "original" ? Lang.Command.OriginalIcon(entry.Recipe.Name) : now.Why != null ? Lang.Own.OnlyOutside(Lang.Own.Why(now.Why)) : Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices) ? Lang.Command.OwnIcon(entry.Recipe.Name) : Lang.Own.Later);
+            return 0;
+        }
         case "remove":
         {
             Entry entry = Get(Need(1));

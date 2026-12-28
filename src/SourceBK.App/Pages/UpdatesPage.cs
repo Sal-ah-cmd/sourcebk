@@ -48,7 +48,7 @@ sealed class UpdatesPage : Page
     }
 
     Control Line(Entry entry, string name, string about, string color, params Control?[] buttons) =>
-        Ui.Ends(Ui.Beside(new Tile(entry.Recipe, 40), Ui.Column(2, Ui.Text(name, bold: true), Ui.Text(about, color, "Small"))), Ui.Row(8, buttons));
+        Ui.Ends(Ui.Beside(Images.For(entry, 40), Ui.Column(2, Ui.Text(name, bold: true), Ui.Text(about, color, "Small"))), Ui.Row(8, buttons));
 
     Control Row(Shelved one)
     {
@@ -57,7 +57,7 @@ sealed class UpdatesPage : Page
         string? found = Library.Newer(entry);
         string name = one.Status == Status.NewerOut && !Versions.IsCode(found!) ? Lang.Updates.From(Ui.Named(entry, found!), Ui.Called(entry.Installed!.Version, false)) : entry.Recipe.Name;
         (string text, string color) = one.Status == Status.NewerOut ? (Versions.IsCode(found!) ? $"{Lang.Program.NewerCode(entry.Recipe.Name)}. {Say.Wait(Library, entry, found!)}" : Say.Wait(Library, entry, found!), "Quiet") : Say.State(one, job);
-        Button page = Ui.Button(one.Status is Status.NeedsYou or Status.DidntBuild ? Lang.Shelf.Fix : Lang.Updates.Look, () => Shell.Open(new ProgramPage(entry.Id)));
+        Button page = Ui.Button(one.Status is Status.NeedsYou or Status.DidntBuild ? Lang.Shelf.Fix : Lang.Updates.Look, () => Shell.Open(Shell.PageOf(entry.Id)));
         return one.Status == Status.NewerOut
             ? Line(entry, name, text, color, Say.News(entry) is { } news ? Ui.Button(Lang.Program.WhatsNew, () => Shell.Show(news)) : null, Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry)))
             : Line(entry, name, text, color, page);
@@ -68,6 +68,6 @@ sealed class UpdatesPage : Page
         Entry entry = one.Entry;
         string have = Ui.Called(entry.Installed!.Version);
         string about = entry.Choices.Latest is { } latest && Versions.Newer(entry.Installed.Version, latest) && !Versions.IsCode(latest) ? Lang.Updates.StaysBehind(have, Versions.Pretty(latest)) : Lang.Updates.Stays(have);
-        return Line(entry, entry.Recipe.Name, about, "Quiet", Ui.Button(Lang.Program.Versions, () => Shell.Open(new VersionsPage(entry.Id))));
+        return Line(entry, entry.Recipe.Name, about, "Quiet", Ui.Button(Lang.Program.Versions, () => Shell.Open(Shell.PageOf(entry.Id, Part.Versions))));
     }
 }

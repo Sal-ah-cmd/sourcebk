@@ -47,6 +47,7 @@ sealed class VersionsPage(string id) : Page
         }))) : null;
         List<Control> choices = [];
         if (tagged) choices.Add(Ui.Setting(Lang.Picking.Betas, Lang.Picking.BetasAbout, Ui.Switch(Lang.Picking.Betas, betas, on => { betas = on; Redraw(); })));
+        if (Host != null && tagged && Rows.Betas(Library, entry, Lang.Tabs.Betas, Lang.Tabs.BetasAbout) is { } follow) choices.Add(follow);
         if (git && Library.TakesCode(entry.Recipe) && (tagged || code)) choices.Add(Ui.Setting(Lang.Picking.Code, Lang.Picking.CodeAbout, Ui.Switch(Lang.Picking.Code, code, on => Follow(entry, on))));
         string? why = Address.Folder(source) ? Lang.Picking.OneFolder : !git ? Lang.Picking.OneFile : !tagged ? Lang.Picking.NoReleases : null;
         return Ui.Column(16, stays, why == null ? null : Ui.Quiet(why), choices.Count > 0 ? Ui.Rows(choices) : null, Ui.Rows(rows),
@@ -67,7 +68,7 @@ sealed class VersionsPage(string id) : Page
     {
         bool newest = release == Versions.Latest(releases!, entry.Choices.Betas);
         entry = Library.Change(entry, c => c with { Version = newest ? null : release });
-        Shell.Back();
+        Done();
         Shell.Work.Start(entry, release);
     }
 }

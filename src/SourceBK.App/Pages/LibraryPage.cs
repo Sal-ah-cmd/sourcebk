@@ -125,7 +125,7 @@ sealed class LibraryPage : Page
         Entry entry = one.Entry;
         Control about = compact ? Ui.Sides(Ui.Text(entry.Recipe.Name, bold: true), Ui.Text(text, color, "Small")) : Ui.Column(2, Ui.Text(entry.Recipe.Name, bold: true), Ui.Text(text, color, "Small"));
         Button first = First(one);
-        return Whole(entry, Ui.Sides(Ui.Beside(new Tile(entry.Recipe, tile), about), Ui.Row(8, first, More(one))), first, compact ? "tight" : "row");
+        return Whole(entry, Ui.Sides(Ui.Beside(Images.For(entry, tile), about), Ui.Row(8, first, More(one))), first, compact ? "tight" : "row");
     }
 
     Button Card(Shelved one)
@@ -134,7 +134,8 @@ sealed class LibraryPage : Page
         TextBlock name = Ui.Text(one.Entry.Recipe.Name, bold: true), state = Ui.Text(text, color, "Small");
         name.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
         name.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
-        Tile tile = new(one.Entry.Recipe, 56) { HorizontalAlignment = HorizontalAlignment.Left };
+        Control tile = Images.For(one.Entry, 56);
+        tile.HorizontalAlignment = HorizontalAlignment.Left;
         Button more = More(one);
         more.VerticalAlignment = VerticalAlignment.Top;
         DockPanel inside = new() { LastChildFill = true };
@@ -154,7 +155,7 @@ sealed class LibraryPage : Page
     {
         Button whole = new() { Content = inside, Classes = { kind } };
         AutomationProperties.SetName(whole, entry.Recipe.Name);
-        whole.Click += (_, e) => { if (e.Source == whole) Shell.Open(new ProgramPage(entry.Id)); };
+        whole.Click += (_, e) => { if (e.Source == whole) Shell.Open(Shell.PageOf(entry.Id)); };
         whole.AddHandler(InputElement.KeyDownEvent, (_, e) =>
         {
             if (e.Key != Key.Enter || e.Source != whole) return;
@@ -171,28 +172,13 @@ sealed class LibraryPage : Page
         return one.Status switch
         {
             Status.Building or Status.InLine => Ui.Button(Lang.Program.Stop, () => { if (Shell.Work.For(entry.Id) is { } job) Shell.Work.Drop(job); }),
-            Status.NeedsYou or Status.DidntBuild => Ui.Button(Lang.Shelf.Fix, () => Shell.Open(new ProgramPage(entry.Id))),
+            Status.NeedsYou or Status.DidntBuild => Ui.Button(Lang.Shelf.Fix, () => Shell.Open(Shell.PageOf(entry.Id))),
             Status.NotBuilt => Ui.Button(Lang.Common.BuildIt, () => Shell.Work.Start(entry)),
-            _ => Ui.Button(Lang.Programs.Open, () => Open(entry)),
+            _ => Ui.Button(Lang.Programs.Open, () => Rows.Open(Shell, entry)),
         };
     }
 
-    async void Open(Entry entry) => await Shell.Try(() => { if (entry.Waiting != null) Library.Swap(entry); Library.Open(Library.Find(entry.Id)!); });
-
-    Button More(Shelved one)
-    {
-        Entry entry = one.Entry;
-        List<(string, Action)?> items = [];
-        if (entry.Installed != null && one.Status is not (Status.UpToDate or Status.NewerOut or Status.Pinned or Status.Ready)) items.Add((Lang.Programs.Open, () => Open(entry)));
-        if (one.Status == Status.NewerOut) items.Add((Lang.Program.UpdateNow, () => Shell.Work.Start(entry)));
-        items.Add((Lang.Program.Versions, () => Shell.Open(new VersionsPage(entry.Id))));
-        items.Add((Lang.Common.Settings, () => Shell.Open(new SettingsPage(entry.Id))));
-        if (Say.News(entry) is { } news) items.Add((Lang.Program.WhatsNew, () => Shell.Show(news)));
-        if (entry.Installed != null) items.Add((Lang.Common.OpenFolder, () => Shell.Show(entry.Folder.App)));
-        items.Add(null);
-        items.Add((Lang.Common.Uninstall, () => Shell.Open(new SettingsPage(entry.Id, true))));
-        return Ui.Menu(Lang.Shelf.More(entry.Recipe.Name), items);
-    }
+    Button More(Shelved one) => Rows.Menu(Shell, one, part => Shell.Open(Shell.PageOf(one.Entry.Id, part)), () => Shell.Open(Shell.PageOf(one.Entry.Id, Part.Files, true)));
 
     /// <summary>Going through every folder takes a moment, so it's only done when someone sorts by size.</summary>
     async void Measure()

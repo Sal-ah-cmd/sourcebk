@@ -18,6 +18,7 @@ public static class Checker
             try
             {
                 if (program.Waiting != null && library.Swap(program) == Outcome.Installed) news.Add(new(Lang.News.Installed($"{name} {Versions.Pretty(program.Waiting.Version)}"), Lang.News.WaitedForYou, program.Id));
+                library.Dress(program); // Its icon was changed while it was open.
                 string? known = program.Choices.Latest;
                 (Entry entry, List<string> releases) = library.Look(program, cancel);
                 if (library.Due(entry, releases, false) is not { } release) { log($"{name}: nothing new"); continue; }

@@ -6,6 +6,21 @@ namespace SourceBK;
 /// <summary>A picture as plain pixels: blue, green, red and opacity, one byte each, from the top left.</summary>
 public sealed record Picture(int Width, int Height, byte[] Pixels)
 {
+    /// <summary>Turned and mirrored the way a photo's own note about it says: 1 is as it is, 3 upside down, 6 and 8 on its sides.</summary>
+    public Picture Turned(int how)
+    {
+        if (how is < 2 or > 8) return this;
+        (int wide, int high) = how >= 5 ? (Height, Width) : (Width, Height);
+        byte[] result = new byte[Pixels.Length];
+        for (int y = 0; y < high; y++)
+            for (int x = 0; x < wide; x++)
+            {
+                (int fx, int fy) = how switch { 2 => (Width - 1 - x, y), 3 => (Width - 1 - x, Height - 1 - y), 4 => (x, Height - 1 - y), 5 => (y, x), 6 => (y, Height - 1 - x), 7 => (Width - 1 - y, Height - 1 - x), _ => (Width - 1 - y, x) };
+                Pixels.AsSpan((fy * Width + fx) * 4, 4).CopyTo(result.AsSpan((y * wide + x) * 4));
+            }
+        return new(wide, high, result);
+    }
+
     /// <summary>The picture in a square of this size. What's left over at the sides is see-through.</summary>
     public Picture Fit(int size)
     {

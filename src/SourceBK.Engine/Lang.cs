@@ -165,6 +165,7 @@ public static class Lang
             Group = "Group by", NoGroups = "Not grouped", ByCategory = "By category", ByKind = "By kind", ByStatus = "By status", Sort = "Sort by", ByName = "Sorted by name", ByOpened = "Last opened first", BySize = "Largest first",
             View = "Show as", List = "List", Compact = "Compact list", Grid = "Grid", NoMatch = "No program fits that.", ShowAll = "Show all", Fix = "Fix it";
         public static string More(string name) => $"More for {name}";
+        public const string ChangeIcon = "Change the icon";
 
         /// <summary>One of a kind, and several of them.</summary>
         static readonly Dictionary<string, (string One, string Many)> Known = new(StringComparer.OrdinalIgnoreCase)
@@ -243,6 +244,43 @@ public static class Lang
         public static string AutoOff(int hours) => $"Checks {Every(hours)} and tells you.";
     }
 
+    /// <summary>The tabs of a program's page.</summary>
+    public static class Tabs
+    {
+        static readonly string[] Names = ["Overview", "Versions", "Build", "Customize", "Launch", "Files", "Log"];
+        public static string Name(int tab) => Names[tab];
+
+        // Overview
+        public static string Sub(string version, string system, string when) => $"{version} · {system} · built here {when}";
+        public static string System(string system) => system switch
+        {
+            "windows-x64" => "Windows 64-bit", "windows-arm64" => "Windows on ARM", "linux-x64" => "Linux 64-bit", "linux-arm64" => "Linux on ARM", "macos-arm64" => "macOS", "macos-x64" => "macOS on Intel", _ => system,
+        };
+        public const string Updates = "Updates", Before = "The one before", Space = "Space", Source = "Source", License = "License", NoLicense = "The project doesn't say", GoBack = "Go back",
+            RightAway = "Right away", AfterDay = "After 1 day", AfterThree = "After 3 days", AfterWeek = "After a week", ByHand = "Only when you say so", WhenChanged = "When something in it has changed", KeptHere = "A copy is kept on this PC.";
+        public static string LikeOthers(string how) => $"{how}, like the others";
+        public static string AfterDays(int days) => days switch { 0 => RightAway, 1 => AfterDay, 3 => AfterThree, 7 => AfterWeek, _ => $"After {days} days" };
+        public static string Sizes(string all, string program, string build) => $"{all}. The program with the version before takes {program}, its source and build files {build}.";
+        public const string How = "How this version was built", LockedIn = "Locked in", Offline = "Internet off", PartlyOnline = "Internet off, apart from downloads", Scanned = "Defender scan", NotScanned = "Not scanned", Tried = "Tried out";
+        public static string With(string tools, string took, string? commit) => $"With {tools}, in {took}.{(commit == null ? "" : $" Commit {commit}.")}";
+        public const string Betas = "Update to betas, too", BetasAbout = "Early versions, which may still have problems.";
+
+        // Launch
+        public const string Options = "Start options", OptionsAbout = "What the program is started with, such as --fullscreen. Its own help says what it knows.", StartIn = "Start in", ChooseFolder = "Choose a folder", Documents = "Use your documents",
+            Shortcuts = "Shortcuts", Menu = "Start menu", MenuAbout = "Always there, in the folder SourceBK.", Always = "Always", Desktop = "Desktop", DesktopAbout = "A shortcut on your desktop.",
+            Types = "File types", TypesNone = "This program doesn't say which files it opens.", Opens = "Opens with this program.", OpensOther = "Another program opens these. To change that, right-click such a file and pick \"Open with\".", OpensNot = "SourceBK leaves these alone.";
+
+        // Files
+        public const string Folder = "Its folder", Clear = "Source and build files", ClearAbout = "Without them, the next update takes longer.", Check = "Check its files", CheckAbout = "Compares every file with what was built.", CheckNow = "Check", Checking = "Checking...";
+        public static string Whole(int count, int own) => $"All {count:N0} files are as they were built.{(own == 0 ? "" : own == 1 ? " One more is yours or the program's own." : $" {own:N0} more are yours or the program's own.")}";
+        public static string Damaged(int changed, int missing, string names) => $"{(changed == 0 ? "" : changed == 1 ? "1 file was changed. " : $"{changed:N0} files were changed. ")}{(missing == 0 ? "" : missing == 1 ? "1 file is missing. " : $"{missing:N0} files are missing. ")}{names}";
+        public const string Repair = "Building it again puts them back.";
+
+        // Log
+        public const string Last = "The last build", Second = "The one before", Third = "Before that", WholeFile = "Open the whole file", Empty = "Nothing has been built yet.";
+        public static string Cut(int lines) => $"The last {lines} lines";
+    }
+
     public static class Steps
     {
         public static string Title(string name) => $"How {name} is built";
@@ -302,7 +340,7 @@ public static class Lang
         public const string About = "About", SelfOn = "Keeps itself current. Updates have to be signed.", SelfOff = "This copy doesn't update itself yet.";
 
         // One program
-        public const string NextBuild = "Takes effect with the next build.", Betas = "Betas", BetasAbout = "Also follow early versions, which may still have problems.", How = "How it's built", HowAbout = "Everything that gets downloaded and run.",
+        public const string More = "More", MoreAbout = "Its icon, how it starts, its files and its log.", NextBuild = "Takes effect with the next build.", Betas = "Betas", BetasAbout = "Also follow early versions, which may still have problems.", How = "How it's built", HowAbout = "Everything that gets downloaded and run.",
             Again = "Build again", AgainAbout = "For example after changing something above.", BuildAgain = "Build it again", UninstallAbout = "Your own files are kept, also those saved in its folder.", Keep = "Keep it",
             StillBuilding = "Something is being built. Try again when it's done.";
         public static string Uninstall(string name) => $"Uninstall {name}";
@@ -371,7 +409,12 @@ public static class Lang
     /// <summary>What the user makes of a program.</summary>
     public static class Own
     {
-        public const string NotAnIcon = "This isn't an icon file that SourceBK can read.";
+        public const string NotAnIcon = "This isn't an icon file that SourceBK can read.", NotAPicture = "SourceBK can't read this picture. PNG, JPG, WEBP, BMP and ICO files work.", TooLarge = "This picture is too large. An icon doesn't need more than 256 by 256 pixels.",
+            Icon = "Icon", Yours = "Yours", Original = "Original", Drop = "Drop a picture here", DropAbout = "PNG, JPG, WEBP, BMP or ICO. It shows in the library, on the shortcuts and in the program.", Pick = "Choose a picture", PickTitle = "Pick a picture for the icon", Pictures = "Pictures",
+            UseOriginal = "Use the original", UseYours = "Use yours again", Inside = "Also in the program itself", InsideAbout = "Then Windows also shows it on the program file, and most programs show it on the taskbar. If a program doesn't open anymore, turn this off.",
+            Kept = "It's kept apart from the program and put back in after every update, and when you go back a version. If the program is pinned to the taskbar, pin it again to see the new icon there.",
+            Later = "It goes into the program itself as soon as that's closed and nothing is being built.", NotBuilt = "It goes in once the program is built.";
+        public static string OnlyOutside(string why) => $"The program itself keeps its original icon. {why} Yours is in the library and on the shortcuts.";
         public static string Why(string why) => why switch
         {
             "signed" => "Its makers signed the program file, and a change would break that.",
@@ -548,6 +591,8 @@ public static class Lang
             sourcebk agree <program>                   Says yes to what SourceBK asked about a version, and builds it
             sourcebk back <program>                    Goes back to the version before
             sourcebk open <program>                    Opens it
+            sourcebk icon <program> <file.ico>         Gives it your own icon. With "original" instead of a file, it gets
+                                                       its first one back.
             sourcebk remove <program>                  Uninstalls it
             sourcebk recipes                           Shows the programs SourceBK has a recipe for
             sourcebk check                             What the background check does: builds what's new
@@ -581,6 +626,9 @@ public static class Lang
         public static string MovedTo(string id) => $"It points to {id} now. That can be a quick correction by its makers, or a sign that someone took over the project.";
         public static string Scripts(string step) => $"These parts of it bring scripts of their own, which SourceBK didn't run: {step}";
         public static string Agree(string id) => $"To go ahead anyway: sourcebk agree {id}";
+
+        public static string OwnIcon(string name) => $"{name} has your icon now.";
+        public static string OriginalIcon(string name) => $"{name} has its original icon again.";
 
         // A release
         public const string NoInstaller = "There's no SourceBK-Setup.exe in your downloads. Download it first, or say where it is.", WhereKey = "Where is your key file? You can drag it into this window: ", TryAgain = "The key or its password is wrong. Try again.";

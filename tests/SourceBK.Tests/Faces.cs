@@ -24,6 +24,9 @@ static class Faces
         Picture dots = new(2, 2, [1, 1, 1, 255, 2, 2, 2, 255, 3, 3, 3, 255, 4, 4, 4, 255]);
         equal("pixel art stays blocky when it gets larger", string.Join(' ', Enumerable.Range(0, 6).Select(x => dots.Fit(6).Pixels[(4 * 6 + x) * 4])), "3 3 3 4 4 4");
         equal("a photo doesn't", Plain(100, 100, 0xFF336699).Fit(256) is var large && (At(large, 0, 0), At(large, 200, 131)) == ("FF336699", "FF336699"), true);
+        // A phone writes down how it was held, and the picture itself lies on its side.
+        Picture side = new(2, 1, [1, 1, 1, 255, 2, 2, 2, 255]);
+        equal("a photo is turned the way it was taken", string.Join(' ', new[] { 1, 3, 6, 8 }.Select(o => side.Turned(o)).Select(p => $"{p.Width}x{p.Height}:{p.Pixels[0]}{p.Pixels[4]}")), "2x1:12 2x1:21 1x2:12 1x2:21");
         equal("one that fits already isn't touched", ReferenceEquals(dots.Fit(2), dots), true);
 
         byte[] icon = Icons.From(red);
@@ -175,7 +178,7 @@ static class Faces
         equal("it stays with an update", (entry.Installed!.Version, Has(mine), Check()), ("2.0", true, "0 changed, 0 missing, 1 own, 2 same"));
         equal("what SourceBK keeps aside isn't taken for the user's", Directory.GetFiles(f.App, "*", SearchOption.AllDirectories).Count(p => p.EndsWith("box.exe", StringComparison.Ordinal)), 2);
         entry = library.Wear(entry, other);
-        equal("another one takes its place", (Has(other), Directory.GetFiles(f.Own).Length), (true, 1));
+        equal("another one takes its place", (Has(other), Directory.GetFiles(f.Own).Length), (true, 2));
         library.Build(entry, "1.0", false, _ => { }, null, default);
         entry = library.Find(entry.Id)!;
         equal("the version before gets the new one when it comes back", (entry.Installed!.Version, Has(other), Check()), ("1.0", true, "0 changed, 0 missing, 1 own, 2 same"));

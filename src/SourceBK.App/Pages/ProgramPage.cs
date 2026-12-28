@@ -2,7 +2,7 @@ using Avalonia.Controls;
 
 namespace SourceBK;
 
-/// <summary>One program: how it's doing, and the few things to do with it.</summary>
+/// <summary>One program: how it's doing, and the few things to do with it. All there is in the light version, and otherwise its first tab.</summary>
 sealed class ProgramPage(string id) : Page
 {
     PixelBar bar = new();
@@ -12,11 +12,13 @@ sealed class ProgramPage(string id) : Page
     bool checking;
     DateTime tried;
     string drawnAs = "";
+    (long All, long Program, long Build)? space;
 
     public override string Title => Library.Find(id)?.Recipe.Name ?? "";
 
     public override void Opened()
     {
+        if (Host != null) Measure();
         if (Shell.Still || Library.Find(id) is not { } entry || Shell.Work.Busy) return;
         if (Address.Local(entry.Recipe.Source) || entry.Choices.Checked is not { } last || DateTimeOffset.UtcNow - last > TimeSpan.FromMinutes(10)) Check(false);
     }
@@ -24,6 +26,13 @@ sealed class ProgramPage(string id) : Page
     string State(Entry entry) => $"{entry.Installed?.Version} {entry.Installed?.Date} {entry.Waiting?.Version} {entry.Choices.Latest} {entry.Question?.Release} {Library.Busy && !Shell.Work.Busy}";
 
     public override void Refresh() => Check(true);
+
+    async void Measure()
+    {
+        if (Library.Find(id, true) is not { } entry) return;
+        space = await Task.Run(() => (Library.Space(entry), Library.Size(entry.Folder.App) + Library.Size(entry.Folder.Previous), Library.Size(entry.Folder.Work)));
+        Redraw();
+    }
 
     async void Check(bool byHand)
     {
@@ -50,30 +59,34 @@ sealed class ProgramPage(string id) : Page
         string title, about;
         List<Control> buttons = [];
         Control? note = null;
-        bool busy = Shell.Work.Busy, asks = false;
+        bool busy = Shell.Work.Busy, asks = false, tab = Host != null; // As a tab, the name, the picture and "Open" are above it.
         bool git = !Address.Local(source) && !Address.Archive(source);
         bar = new();
 
         Button Main(string text, Action click, bool on = true)
         {
-            Button button = Ui.Button(text, click, buttons.Count == 0 ? "main" : "");
+            Button button = Ui.Button(text, click, buttons.Count == 0 && !(tab && entry.Installed != null) ? "main" : "");
             button.IsEnabled = on;
             buttons.Add(button);
             return button;
+        }
+        void Start()
+        {
+            if (!tab) Main(Lang.Common.Open(name), Launch);
         }
 
         if (job is { Running: true })
         {
             title = entry.Installed == null ? Lang.Program.Building(job.Name) : Lang.Program.Updating(job.Name);
             about = "";
-            if (entry.Installed != null) Main(Lang.Common.Open(name), Launch);
+            if (entry.Installed != null) Start();
             buttons.Add(Ui.Button(Lang.Program.Stop, () => job.Stop.Cancel()));
         }
         else if (job is { InLine: true })
         {
             title = Lang.Program.InLine(job.Name);
             about = Lang.Program.InLineAbout;
-            if (entry.Installed != null) Main(Lang.Common.Open(name), Launch);
+            if (entry.Installed != null) Start();
             buttons.Add(Ui.Button(Lang.Builds.TakeOut, () => Shell.Work.Drop(job)));
         }
         else if (entry.Question is { } asked && job is not { Problem: null } && job?.Missing == null)
@@ -84,7 +97,7 @@ sealed class ProgramPage(string id) : Page
             title = asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
             about = have.Length > 0 ? Lang.Program.StillHave(have) : Lang.Program.NothingInstalled;
             if (asked.Steps != null) Main(Lang.Program.SeeDifferent, () => Shell.Open(new StepsPage(asked.Steps, false, entry)));
-            if (have.Length > 0) Main(Lang.Common.Open(name), Launch);
+            if (have.Length > 0) Start();
             if (asked.Moved != null)
             {
                 note = Ui.Note(Ui.Text(Lang.Program.MovedAbout));
@@ -107,7 +120,7 @@ sealed class ProgramPage(string id) : Page
             note = Ui.Note(Ui.Text(problem), own ? Ui.Quiet(Lang.Program.OwnSteps) : null);
             if (job.Missing != null) Main(Lang.Common.InstallIt, () => Install(job));
             Main(Lang.Program.TryAgain, () => Shell.Work.Start(entry, job.Release));
-            if (have.Length > 0) Main(Lang.Common.Open(name), Launch);
+            if (have.Length > 0) Start();
             Main(Lang.Program.ViewLog, Log);
             if (own) Main(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(entry.Recipe)));
         }
@@ -116,7 +129,7 @@ sealed class ProgramPage(string id) : Page
             title = Versions.IsCode(entry.Waiting.Version) ? Lang.Program.NewerReady(name) : Lang.Program.Ready(Ui.Named(entry, entry.Waiting.Version));
             about = Lang.Program.OnceClosed(name);
             bar.Percent = 100;
-            Main(Lang.Common.Open(name), Launch);
+            Start();
         }
         else if (entry.Installed == null)
         {
@@ -131,24 +144,80 @@ sealed class ProgramPage(string id) : Page
             title = found == null ? stays ? Lang.Program.Stays(name, have) : code ? Lang.Program.UpToDate(name) : Lang.Program.UpToDate($"{name} {have}")
                 : !Versions.IsCode(found) ? Lang.Program.IsOut(Ui.Named(entry, found)) : Address.Folder(source) ? Lang.Program.FolderChanged(name) : !git ? Lang.Program.NewerFile(name) : Lang.Program.NewerCode(name);
             about = checking ? Lang.Program.LookingForNew : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
-            Main(Lang.Common.Open(name), Launch);
+            Start();
             if (found != null) buttons.Add(Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry, found)));
             else if (!stays) buttons.Add(Ui.Button(Address.Folder(source) ? Lang.Program.LookForChanges : Lang.Program.CheckForUpdates, () => Check(true)));
-            foreach (Control button in buttons.Skip(1)) button.IsEnabled = !checking;
+            foreach (Control button in buttons.Skip(tab ? 0 : 1)) button.IsEnabled = !checking;
         }
-        Button versions = Ui.Button(Lang.Program.Versions, () => Shell.Open(new VersionsPage(id)));
-        buttons.Add(versions);
+        if (!tab) buttons.Add(Ui.Button(Lang.Program.Versions, () => Shell.Open(new VersionsPage(id))));
         detail = Ui.Quiet(about);
         if (Library.Busy && !busy) detail = Ui.Quiet(Lang.Program.BusyElsewhere);
         if (remark != null) note = Ui.Note(Ui.Text(remark));
         if (job is { Running: true }) Tick();
         bar.IsVisible = !asks && (job is not { Running: false } || note == null);
-        return Ui.Column(16, Ui.Beside(new Tile(entry.Recipe, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage(id)))));
+        if (tab) return Ui.Column(16, Ui.Column(4, Ui.Heading(title), detail), job is { Running: true } || entry.Waiting != null ? bar : null, note, buttons.Count > 0 ? Ui.Flow([.. buttons]) : null, Ui.Rule(), Ui.Fields(Facts(entry)), entry.Installed == null ? null : How(entry, entry.Installed));
+        return Ui.Column(16, Ui.Beside(Images.For(entry, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage(id)))));
+    }
+
+    /// <summary>What there is to know about a program, and to decide.</summary>
+    (string, Control)[] Facts(Entry entry)
+    {
+        string source = entry.Recipe.Source;
+        List<(string, Control)> facts = [(Lang.Tabs.Updates, Updates(entry))];
+        if (entry.Previous is { } before) facts.Add((Lang.Tabs.Before, Ui.Row(12, Ui.Text(Ui.Called(before.Version)), Ui.Button(Lang.Tabs.GoBack, () =>
+        {
+            entry = Library.Change(entry, c => c with { Version = Versions.Same(before.Version, c.Latest ?? "") ? null : before.Version });
+            Shell.Work.Start(entry, before.Version);
+        }))));
+        facts.Add((Lang.Tabs.Space, space is { } s ? Ui.Text(Lang.Tabs.Sizes(Ui.Size(s.All), Ui.Size(s.Program), Ui.Size(s.Build))) : Ui.Quiet(Lang.Preferences.Measuring)));
+        string shown = Address.Show(source).Replace("https://", "");
+        facts.Add((Lang.Tabs.Source, Ui.Column(2, Ui.Button(shown, () => Shell.Show(Address.Local(source) ? Address.Folder(source) ? Address.Place(source) : Path.GetDirectoryName(Address.Place(source))! : source), "link"), Directory.Exists(entry.Folder.Source) ? Ui.Quiet(Lang.Tabs.KeptHere, "Small") : null)));
+        facts.Add((Lang.Tabs.License, entry.Recipe.License.Length > 0 ? Ui.Text(entry.Recipe.License) : Ui.Quiet(Lang.Tabs.NoLicense)));
+        return [.. facts];
+    }
+
+    /// <summary>When newer versions go in. The first choice is what the settings say for all programs.</summary>
+    Control Updates(Entry entry)
+    {
+        if (entry.Choices.Version != null) return Ui.Row(12, Ui.Text(Lang.Tabs.ByHand), Ui.Button(Lang.Picking.Follow, () => { Library.Change(entry, c => c with { Version = null }); Redraw(); }));
+        List<(string, (bool?, int?))> options;
+        if (Address.Local(entry.Recipe.Source)) options = [(Lang.Tabs.ByHand, (null, null)), (Lang.Tabs.WhenChanged, (true, null))];
+        else
+        {
+            Settings all = Library.Settings;
+            options = [(Lang.Tabs.LikeOthers(all.Auto ? Lang.Tabs.AfterDays(all.WaitDays) : Lang.Tabs.ByHand), (null, null)), .. new[] { 0, 1, 3, 7 }.Select(d => (Lang.Tabs.AfterDays(d), ((bool?)true, (int?)d))), (Lang.Tabs.ByHand, (false, null))];
+        }
+        (bool?, int?) now = (entry.Choices.Auto, entry.Choices.WaitDays);
+        if (now is (false, _)) now = (false, null);
+        else if (now is (true, null) && !Address.Local(entry.Recipe.Source)) now = Library.Settings.Auto ? (null, null) : (true, Library.Settings.WaitDays); // The switch in the light version only says yes or no.
+        ComboBox box = Ui.Small(Lang.Tabs.Updates, options, now, value => { Library.Change(entry, c => c with { Auto = value.Item1, WaitDays = value.Item2 }); Redraw(); });
+        box.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+        return box;
+    }
+
+    /// <summary>Only what's known to have happened. Older builds didn't write all of it down.</summary>
+    Border How(Entry entry, Built built)
+    {
+        BuildEntry? build = entry.Recipe.For(Library.System);
+        List<Control?> done = [];
+        void Done(string text, bool good = true) => done.Add(Ui.Row(4, Ui.Text(good ? "✓" : "–", good ? "Good" : "Quiet", bold: true), Ui.Quiet(text)));
+        if (built.Sandbox is "AppContainer" or "bubblewrap")
+        {
+            Done(Lang.Tabs.LockedIn);
+            Done(build?.Get.Count > 0 ? Lang.Tabs.PartlyOnline : Lang.Tabs.Offline);
+        }
+        if (built.Scanned is { } scanned) Done(scanned ? Lang.Tabs.Scanned : Lang.Tabs.NotScanned, scanned);
+        if (built.Tried == true) Done(Lang.Tabs.Tried);
+        string tools = string.Join(", ", built.Tools.Select(t => $"{Toolbox.Catalog.GetValueOrDefault(t.Key)?.Name ?? t.Key} {t.Value}"));
+        string? commit = built.Commit.Length >= 40 && built.Commit.All(char.IsAsciiHexDigit) ? built.Commit[..7] : null;
+        WrapPanel line = Ui.Flow([.. done]);
+        line.ItemSpacing = 16;
+        return Ui.Note(Ui.Text(Lang.Tabs.How, bold: true), done.Count > 0 ? line : null, tools.Length > 0 ? Ui.Quiet(Lang.Tabs.With(tools, Ui.Long(TimeSpan.FromSeconds(built.Seconds)), commit), "Small") : null);
     }
 
     public override Control? Foot()
     {
-        if (Library.Find(id) is not { } entry) return null;
+        if (Host != null || Library.Find(id) is not { } entry) return null;
         bool on = Library.Auto(entry);
         int hours = Library.Settings.CheckHours;
         return Ui.Ends(
@@ -195,7 +264,8 @@ sealed class ProgramPage(string id) : Page
         tried = DateTime.Now;
         // The background check may have done something meanwhile.
         if (State(entry) != drawnAs) Redraw();
-        // A finished build may be waiting for the program to close.
+        // Its icon, or a finished build, may be waiting for the program to close.
+        if (!Shell.Work.Busy && !Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices)) _ = Task.Run(() => Library.Dress(entry));
         if (entry is { Waiting: not null } waiting && !Shell.Work.Busy) _ = Task.Run(() => { try { return Library.Swap(waiting); } catch (Problem) { return Outcome.Waiting; } })
             .ContinueWith(t => { if (t.Status == TaskStatus.RanToCompletion && t.Result == Outcome.Installed) { Shell.Work.Clear(id); Redraw(); } }, TaskScheduler.FromCurrentSynchronizationContext());
     }

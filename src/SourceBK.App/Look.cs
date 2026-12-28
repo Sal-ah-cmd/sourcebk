@@ -129,6 +129,12 @@ static class Look
             (Button.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch), (Button.ForegroundProperty, Of("Quiet")), (Button.PaddingProperty, new Thickness(12, 8)));
         Add(x => x.OfType<Button>().Class("tab").Class("here"), (Button.BackgroundProperty, Of("Soft")), (Button.ForegroundProperty, Of("Text")), (Button.FontWeightProperty, FontWeight.SemiBold));
         Add(x => Face(x.OfType<Button>().Class("tab").Class("here").Class(":pointerover")), (ContentPresenter.BackgroundProperty, Of("Soft")));
+        // The tabs of a program's page: only words, and a line below the one that's open.
+        Add(x => x.OfType<Button>().Class("sub"), (Button.BackgroundProperty, Brushes.Transparent), (Button.BorderThicknessProperty, new Thickness(0, 0, 0, 3)), (Button.BorderBrushProperty, Brushes.Transparent), (Button.CornerRadiusProperty, new CornerRadius(0)),
+            (Button.ForegroundProperty, Of("Quiet")), (Button.PaddingProperty, new Thickness(12, 7, 12, 6)));
+        Add(x => Face(x.OfType<Button>().Class("sub").Class(":pointerover")), (ContentPresenter.BorderBrushProperty, Brushes.Transparent));
+        Add(x => x.OfType<Button>().Class("sub").Class("here"), (Button.BorderBrushProperty, Of("Main")), (Button.ForegroundProperty, Of("Text")), (Button.FontWeightProperty, FontWeight.SemiBold));
+        Add(x => Face(x.OfType<Button>().Class("sub").Class("here").Class(":pointerover")), (ContentPresenter.BorderBrushProperty, Of("Main")));
         Add(x => x.OfType<Button>().Class("chip"), (Button.CornerRadiusProperty, new CornerRadius(20)), (Button.PaddingProperty, new Thickness(14, 5)), (Button.ForegroundProperty, Of("Quiet")));
         Add(x => x.OfType<Button>().Class("chip").Class("here"), (Button.BackgroundProperty, Of("Text")), (Button.BorderBrushProperty, Of("Text")), (Button.ForegroundProperty, Of("Back")));
         Add(x => Face(x.OfType<Button>().Class("chip").Class("here").Class(":pointerover")), (ContentPresenter.BackgroundProperty, Of("Text")));

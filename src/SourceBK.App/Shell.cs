@@ -33,7 +33,22 @@ abstract class Page
     /// <summary>Has the window to itself, without the sidebar.</summary>
     public virtual bool Alone => false;
 
-    protected void Redraw() => Shell.Redraw(this);
+    /// <summary>A file, folder or link was dropped on the window. True if this page has a use for it.</summary>
+    public virtual bool Drop(string what) => false;
+
+    /// <summary>The page that this one is a part of: a program's, for each of its tabs.</summary>
+    public Page? Host { get; set; }
+
+    /// <summary>What the place in a long page is remembered for. A tab has its own.</summary>
+    public virtual object Place => this;
+
+    /// <summary>Nothing more to do here. Goes to where the result shows.</summary>
+    protected void Done()
+    {
+        if (Host is TabsPage tabs) tabs.Go(Part.Overview); else Shell.Back();
+    }
+
+    protected void Redraw() => Shell.Redraw(Host ?? this);
 }
 
 /// <summary>
@@ -106,7 +121,7 @@ sealed class Shell : Window
         // A zip, a folder or a link can be dropped anywhere.
         DragDrop.SetAllowDrop(this, true);
         DragDrop.AddDragOverHandler(this, (_, e) => e.DragEffects = Dropped(e.DataTransfer) != null ? DragDropEffects.Copy : DragDropEffects.None);
-        DragDrop.AddDropHandler(this, (_, e) => { if (Dropped(e.DataTransfer) is { } from) Open(new AddPage(from)); });
+        DragDrop.AddDropHandler(this, (_, e) => { if (Dropped(e.DataTransfer) is { } from && !(pages.TryPeek(out Page? page) && page.Drop(from))) Open(new AddPage(from)); });
         Closing += (_, e) =>
         {
             if (!Work.Busy || Still) return;
@@ -246,8 +261,11 @@ sealed class Shell : Window
     public void Program(string id)
     {
         Home();
-        if (pages.Peek() is not ProgramPage) Open(new ProgramPage(id));
+        if (pages.Peek() is not ProgramPage) Open(PageOf(id));
     }
+
+    /// <summary>A program's page: all of its tabs, or in the light version just how it's doing.</summary>
+    public Page PageOf(string id, Part part = Part.Overview, bool remove = false) => Full ? new TabsPage(id, part, remove) : new ProgramPage(id);
 
     void Count()
     {
@@ -286,6 +304,7 @@ sealed class Shell : Window
         if (back && pages.Count > 1) Back();
         else if (pages.Any(p => p.Alone)) return;
         else if (e.Key == Key.F5) page.Refresh();
+        else if (e.Key == Key.Tab && page is TabsPage tabbed && e.KeyModifiers is KeyModifiers.Control or (KeyModifiers.Control | KeyModifiers.Shift)) tabbed.Step(control ? 1 : -1);
         else if (control && e.Key == Key.N) { if (page is not AddPage) Open(new AddPage()); }
         else if (control && Full && e.Key is >= Key.D1 and <= Key.D6) Go((Tab)(e.Key - Key.D1));
         else if (control && Full && e.Key == Key.F)
@@ -301,7 +320,7 @@ sealed class Shell : Window
     public void Redraw(Page? asked)
     {
         if (!pages.TryPeek(out Page? page) || asked != null && asked != page) return;
-        Vector offset = scroll?.Tag == page ? scroll.Offset : default;
+        Vector offset = scroll?.Tag == page.Place ? scroll.Offset : default;
         DockPanel all = new();
         if (pages.Count > 1)
         {
@@ -317,7 +336,7 @@ sealed class Shell : Window
             all.Children.Add(foot);
         }
         foreach (StackPanel said in new[] { news, notice }) (said.Parent as Panel)?.Children.Remove(said);
-        ScrollViewer view = scroll = new() { Tag = page, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = new Border { Child = Ui.Column(16, news, notice, page.Body()), [!Border.PaddingProperty] = Look.Of("Page") } };
+        ScrollViewer view = scroll = new() { Tag = page.Place, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = new Border { Child = Ui.Column(16, news, notice, page.Body()), [!Border.PaddingProperty] = Look.Of("Page") } };
         all.Children.Add(view);
         room.Child = all;
         Count();

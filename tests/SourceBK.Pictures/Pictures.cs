@@ -166,9 +166,7 @@ library.Remove(library.Find("storm")!);
 // Dropped on the window
 shell.Work.Clear();
 shell.Home();
-Avalonia.Input.DataTransfer dropped = new();
-dropped.Add(Avalonia.Input.DataTransferItem.CreateFile(shell.StorageProvider.TryGetFolderFromPathAsync(new Uri(game)).GetAwaiter().GetResult()));
-foreach (var type in new[] { Avalonia.Input.Raw.RawDragEventType.DragEnter, Avalonia.Input.Raw.RawDragEventType.DragOver, Avalonia.Input.Raw.RawDragEventType.Drop }) shell.DragDrop(new(300, 200), type, dropped, Avalonia.Input.DragDropEffects.Copy);
+DropFile(game);
 Wait(1.5);
 Check("a folder dropped on the window", Find<TextBox>("Link to the source code").Text == game && Find<Button>("Try it").IsEffectivelyEnabled);
 shell.Work.Clear();
@@ -297,7 +295,7 @@ Choose("Group by", "By category");
 Button more = Find<Button>("More for Tiled");
 MenuFlyout menu = (MenuFlyout)more.Flyout!;
 string offers = string.Join(", ", menu.Items.OfType<MenuItem>().Select(i => i.Header));
-Check($"a program's menu: {offers}", offers == "Update now, Versions, Settings, What's new, Open the folder, Uninstall");
+Check($"a program's menu: {offers}", offers == "Update now, Versions, Change the icon, What's new, Open the folder, Uninstall");
 menu.ShowAt(more);
 Picture("library, a menu");
 menu.Items.OfType<MenuItem>().Last().RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
@@ -329,7 +327,7 @@ shell.Beat();
 Picture("building page");
 Click("Take it out");
 Check("and out again", shell.Work.Next.Count == 0 && Said("Building") == "selected, 1");
-shell.Open(new ProgramPage("tiled"));
+shell.Open(shell.PageOf("tiled"));
 Click("Update now");
 Picture("in line");
 made.Hold.Set();
@@ -337,6 +335,99 @@ Done();
 Check("both were built, one after the other", library.Find("tile-painter")?.Installed?.Version == "v0.3" && library.Find("tiled")?.Installed?.Version == "v1.12" && shell.Work.Past.Count == 2);
 Keys(Avalonia.Input.PhysicalKey.Digit4, true);
 Picture("builds that are done");
+
+// Everything about one program
+Keys(Avalonia.Input.PhysicalKey.Digit1, true);
+Click("Tiled");
+Wait(0.5);
+Picture("program", 820);
+Check("when and how it was built", Has("How this version was built") && Has("The one before") && Has("Open Tiled"));
+Choose("Updates", "After a week");
+Check("updates have their own answer", library.Find("tiled")!.Choices is { Auto: true, WaitDays: 7 });
+Choose("Updates", "Only when you say so");
+Check("or none by themselves", library.Find("tiled")!.Choices is { Auto: false, WaitDays: null });
+Choose("Updates", "After 3 days, like the others");
+Check("or like the others", library.Find("tiled")!.Choices is { Auto: null, WaitDays: null });
+Click("Versions");
+Wait(0.5);
+Picture("program, versions");
+Click("Build");
+Picture("program, build", 900);
+Click("Customize");
+Picture("program, customize");
+Check("without an icon of the user's there's only the original", Has("Original") && !Has("Yours"));
+string art = Path.Combine(temp, "art");
+Directory.CreateDirectory(art);
+using (SkiaSharp.SKSurface drawn = SkiaSharp.SKSurface.Create(new SkiaSharp.SKImageInfo(700, 500)))
+{
+    drawn.Canvas.Clear(SkiaSharp.SKColors.Transparent);
+    using SkiaSharp.SKPaint paint = new() { Color = new(0x2E, 0x63, 0x90), IsAntialias = true };
+    drawn.Canvas.DrawCircle(350, 250, 240, paint);
+    paint.Color = new(0xFF, 0xB0, 0x2E);
+    drawn.Canvas.DrawRect(270, 170, 160, 160, paint);
+    foreach ((SkiaSharp.SKEncodedImageFormat kind, string name) in new[] { (SkiaSharp.SKEncodedImageFormat.Png, "mine.png"), (SkiaSharp.SKEncodedImageFormat.Jpeg, "mine.jpg"), (SkiaSharp.SKEncodedImageFormat.Webp, "mine.webp") })
+        using (SkiaSharp.SKData data = drawn.Snapshot().Encode(kind, 90)) File.WriteAllBytes(Path.Combine(art, name), data.ToArray());
+}
+DropFile(Path.Combine(art, "mine.png"));
+Wait(1);
+Picture("program, own icon");
+Entry worn = library.Find("tiled")!;
+Check("a dropped picture becomes the icon", Own.Icon(worn) != null && Has("Yours") && Has("Use the original") && !Has("What do you want to build?"));
+Check("with its colors, and see-through around it", Middle(Own.Icon(worn)!) == "FFB02E 0");
+foreach (string kind in new[] { "mine.jpg", "mine.webp" })
+{
+    string before = Own.Icon(library.Find("tiled")!)!;
+    DropFile(Path.Combine(art, kind));
+    Wait(1);
+    Check($"{kind} works, too", Own.Icon(library.Find("tiled")!) is { } next && next != before && Math.Abs(Convert.ToInt32(Middle(next)[..2], 16) - 0xFF) < 12);
+}
+File.WriteAllText(Path.Combine(art, "text.png"), "not a picture");
+DropFile(Path.Combine(art, "text.png"));
+Wait(0.5);
+Picture("program, not a picture");
+Check("something that isn't a picture is refused with a reason", Has(Lang.Own.NotAPicture) && Own.Icon(library.Find("tiled")!) != null);
+DropFile(Path.Combine(art, "mine.png"));
+Wait(1);
+Click("Use the original");
+Wait(0.5);
+Check("the original is one press away", Own.Icon(library.Find("tiled")!) == null && Has("Use yours again"));
+Click("Use yours again");
+Wait(0.5);
+Check("and so is the own one", Own.Icon(library.Find("tiled")!) != null);
+Click("Launch");
+Picture("program, launch");
+Find<TextBox>("Start options").Text = "--fullscreen \"my map.tmx\"";
+Wait(1.2);
+Check("start options are saved", library.Find("tiled")!.Choices.Arguments == "--fullscreen \"my map.tmx\"");
+Find<Avalonia.Controls.Primitives.ToggleButton>("Desktop").IsChecked = true;
+Wait(0.5);
+Check("so is a shortcut on the desktop", library.Find("tiled")!.Choices.Desktop == true);
+Click("Files");
+Wait(0.5);
+Click("Check");
+Wait(0.5);
+Picture("program, files");
+Check("its files are whole", Has("All 1 files are as they were built.") || Has("All 1 file", true));
+File.AppendAllText(library.Find("tiled")!.Exe!, "x");
+Click("Check");
+Wait(0.5);
+Picture("program, damaged files");
+Check("a changed one is found", Has("1 file was changed. furnace") && Has(Lang.Tabs.Repair));
+Click("Log");
+Picture("program, log");
+Check("the log can be read here", shell.GetVisualDescendants().OfType<SelectableTextBlock>().Any(t => t.Text?.Contains("Finished in") == true));
+Keys(Avalonia.Input.PhysicalKey.Tab, true);
+Check("Ctrl+Tab goes to the next tab", Has("How this version was built"));
+Click("‹  Back");
+Picture("library, own icon", 900);
+Check("the library shows it, too", shell.GetVisualDescendants().OfType<Image>().Any());
+shell.Open(shell.PageOf("furnace"));
+Click("Versions");
+Click("Go back");
+Wait(0.5);
+Done();
+Check("picking a version leads back to the overview", Has("How this version was built"));
+
 Keys(Avalonia.Input.PhysicalKey.Digit1, true);
 Keys(Avalonia.Input.PhysicalKey.F5, false);
 for (int i = 0; i < 20 && !Has("Checked 9 programs", true); i++) Wait(0.2);
@@ -505,6 +596,22 @@ Entry Put(string name, string kind, string[] category, string[] tags, string? ha
         Write(Path.Combine(entry.Folder.App, ProgramFolder.Record), Json.Text(new Built { Name = name, Version = have, System = library.System, Recipe = Builder.Print(entry.Recipe), Start = "furnace", Date = DateTimeOffset.UtcNow }));
     }
     return library.Change(entry, c => (choices ?? (x => x))(c with { Latest = latest, Checked = DateTimeOffset.UtcNow.AddHours(-1) }));
+}
+
+/// Drops a file or a folder on the window, the way Explorer does it.
+void DropFile(string path)
+{
+    Avalonia.Input.DataTransfer dropped = new();
+    dropped.Add(Avalonia.Input.DataTransferItem.CreateFile(Directory.Exists(path) ? shell.StorageProvider.TryGetFolderFromPathAsync(new Uri(path)).GetAwaiter().GetResult() : (Avalonia.Platform.Storage.IStorageItem?)shell.StorageProvider.TryGetFileFromPathAsync(new Uri(path)).GetAwaiter().GetResult()));
+    foreach (var type in new[] { Avalonia.Input.Raw.RawDragEventType.DragEnter, Avalonia.Input.Raw.RawDragEventType.DragOver, Avalonia.Input.Raw.RawDragEventType.Drop }) shell.DragDrop(new(300, 200), type, dropped, Avalonia.Input.DragDropEffects.Copy);
+}
+
+/// The color in the middle of an icon, and how solid its corner is.
+string Middle(string icon)
+{
+    using SkiaSharp.SKBitmap picture = SkiaSharp.SKBitmap.Decode(Icons.Largest(File.ReadAllBytes(icon)));
+    SkiaSharp.SKColor middle = picture.GetPixel(picture.Width / 2, picture.Height / 2);
+    return $"{middle.Red:X2}{middle.Green:X2}{middle.Blue:X2} {picture.GetPixel(0, 0).Alpha}";
 }
 
 /// The programs on the page, whatever they look like.

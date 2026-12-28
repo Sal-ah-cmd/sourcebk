@@ -2,12 +2,12 @@ using Avalonia.Controls;
 
 namespace SourceBK;
 
-/// <summary>The settings for everything, and above them those of one program. With a sidebar, each has a page of its own.</summary>
-sealed class SettingsPage(string? id = null, bool remove = false) : Page
+/// <summary>The settings for everything. In the light version, those of the program are above them.</summary>
+sealed class SettingsPage(string? id = null) : Page
 {
     long? toolBytes;
     readonly Dictionary<string, (long All, long Leftovers)> space = [];
-    bool sure = remove;
+    bool sure;
 
     public override string Title => Lang.Common.Settings;
 
@@ -41,7 +41,6 @@ sealed class SettingsPage(string? id = null, bool remove = false) : Page
         List<Control?> parts = [];
         if (id != null && entry == null) return Ui.Text(Lang.Common.NotHere);
         if (entry != null) parts.AddRange(Ui.Heading(entry.Recipe.Name), Ui.Rows(About(entry)));
-        if (entry != null && Shell.Full) return Ui.Column(12, [.. parts]);
         if (Shell.Full) parts.Add(Ui.Title(Lang.Common.Settings));
         parts.AddRange(
             Ui.Heading(Lang.Preferences.Updates),
@@ -90,30 +89,12 @@ sealed class SettingsPage(string? id = null, bool remove = false) : Page
 
     IEnumerable<Control> About(Entry entry)
     {
-        string name = entry.Recipe.Name;
-        foreach ((string key, Option option) in entry.Recipe.Options)
-            yield return Ui.Setting(option.Label, Lang.Preferences.NextBuild, Ui.Switch(option.Label, entry.Choices.Options.GetValueOrDefault(key, option.Default), on => Library.Change(entry, c => c with { Options = new(c.Options) { [key] = on } })));
-        if (!Address.Local(entry.Recipe.Source) && !Address.Archive(entry.Recipe.Source)) yield return Ui.Setting(Lang.Preferences.Betas, Lang.Preferences.BetasAbout, Ui.Switch(Lang.Preferences.Betas, entry.Choices.Betas, on => Library.Change(entry, c => c with { Betas = on, Checked = null })));
+        foreach (Control option in Rows.Options(Library, entry)) yield return option;
+        if (Rows.Betas(Library, entry, Lang.Preferences.Betas, Lang.Preferences.BetasAbout) is { } betas) yield return betas;
         yield return Ui.Setting(Lang.Preferences.How, Lang.Preferences.HowAbout, Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(entry.Recipe))));
-        if (entry.Installed != null)
-        {
-            Button again = Ui.Button(Lang.Preferences.BuildAgain, () => { Shell.Back(); Shell.Work.Start(entry, entry.Installed.Version, true); });
-            yield return Ui.Setting(Lang.Preferences.Again, Lang.Preferences.AgainAbout, again);
-        }
-        if (!sure) yield return Ui.Setting(Lang.Preferences.Uninstall(name), Lang.Preferences.UninstallAbout, Ui.Button(Lang.Common.Uninstall, () => { sure = true; Redraw(); }));
-        else
-            yield return Ui.Sides(Ui.Text(Lang.Preferences.Sure(name), bold: true), Ui.Row(8, Ui.Button(Lang.Preferences.Keep, () => { sure = false; Redraw(); }), Ui.Button(Lang.Common.Uninstall, () => Remove(entry), "main")));
-    }
-
-    async void Remove(Entry entry)
-    {
-        string? left = null;
-        if (Shell.Work.Busy) { Shell.Say(Lang.Preferences.StillBuilding); return; }
-        if (!await Shell.Try(() => left = Library.Remove(entry))) return;
-        Shell.Work.Clear(entry.Id);
-        InBackground.Sync(Library);
-        Shell.Home();
-        if (left != null) Shell.Say(Lang.Preferences.Removed(entry.Recipe.Name, left));
+        yield return Ui.Setting(Lang.Preferences.More, Lang.Preferences.MoreAbout, Ui.Button(Lang.Programs.Open, () => Shell.Open(new TabsPage(entry.Id, Part.Customize))));
+        if (Rows.Again(entry, () => { Shell.Back(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } again) yield return again;
+        yield return Rows.Uninstall(Shell, entry, sure, on => { sure = on; Redraw(); });
     }
 
     IEnumerable<Control> Space()

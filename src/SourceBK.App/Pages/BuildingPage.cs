@@ -21,7 +21,7 @@ sealed class BuildingPage : Page
             bar = new();
             detail = Ui.Quiet("");
             Tick();
-            parts.Add(Ui.Card(Ui.Column(12, Ui.Sides(Ui.Beside(new Tile(job.Entry.Recipe, 48), Ui.Column(2, Ui.Heading(job.Name), detail)), Ui.Button(Lang.Program.Stop, () => job.Stop.Cancel())), bar)));
+            parts.Add(Ui.Card(Ui.Column(12, Ui.Sides(Ui.Beside(Images.For(job.Entry, 48), Ui.Column(2, Ui.Heading(job.Name), detail)), Ui.Button(Lang.Program.Stop, () => job.Stop.Cancel())), bar)));
         }
         else parts.Add(elsewhere ? Ui.Note(Ui.Text(Lang.Program.BusyElsewhere)) : Ui.Note(Ui.Text(Lang.Builds.None), Ui.Quiet(Lang.Builds.NoneAbout)));
         if (work.Next.Count > 0)
@@ -32,12 +32,12 @@ sealed class BuildingPage : Page
     }
 
     static Control Line(Job job, string about, string color, Button button) =>
-        Ui.Sides(Ui.Beside(new Tile(job.Entry.Recipe, 36), Ui.Column(2, Ui.Text(job.Name, bold: true), Ui.Text(about, color, "Small"))), button);
+        Ui.Sides(Ui.Beside(Images.For(job.Entry, 36), Ui.Column(2, Ui.Text(job.Name, bold: true), Ui.Text(about, color, "Small"))), button);
 
     Control Ended(Job job)
     {
         string id = job.Entry.Id;
-        if (job.Problem is { } problem) return Line(job, problem, "Problem", Ui.Button(Lang.Shelf.Fix, () => Shell.Open(new ProgramPage(id))));
+        if (job.Problem is { } problem) return Line(job, problem, "Problem", Ui.Button(Lang.Shelf.Fix, () => Shell.Open(Shell.PageOf(id))));
         string about = job.Result == Outcome.Waiting ? Lang.Program.OnceClosed(job.Entry.Recipe.Name) : Lang.Builds.Installed(Ui.When(job.Ended), Ui.Long(job.Ended - job.Began));
         return Line(job, about, "Quiet", Ui.Button(Lang.Programs.Open, async () => await Shell.Try(() => { if (Library.Find(id) is { } entry) Library.Open(entry); })));
     }

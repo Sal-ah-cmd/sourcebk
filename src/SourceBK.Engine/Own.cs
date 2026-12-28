@@ -22,13 +22,14 @@ public static class Own
     public static bool Aside(string file) => file.StartsWith(Originals + Path.DirectorySeparatorChar, StringComparison.Ordinal);
 
     static string Name(string icon) => $"icon-{icon}.ico";
+    public static string PathOf(Entry entry, string icon) => Path.Combine(entry.Folder.Own, Name(icon));
 
     /// <summary>The user's icon for this program, if it's used now.</summary>
     public static string? Icon(Entry entry) => entry.Choices.Icon is { } icon && Path.Combine(entry.Folder.Own, Name(icon)) is var file && File.Exists(file) ? file : null;
 
     /// <summary>An icon the user had given it before and doesn't use now.</summary>
     public static string? Spare(Entry entry) =>
-        entry.Choices.Icon != null || !Directory.Exists(entry.Folder.Own) ? null : Directory.GetFiles(entry.Folder.Own, Name("*")).Select(f => Path.GetFileNameWithoutExtension(f)[5..]).FirstOrDefault();
+        entry.Choices.Icon != null || !Directory.Exists(entry.Folder.Own) ? null : Directory.GetFiles(entry.Folder.Own, Name("*")).OrderByDescending(File.GetLastWriteTimeUtc).Select(f => Path.GetFileNameWithoutExtension(f)[5..]).FirstOrDefault();
 
     /// <summary>Keeps an icon. Its name is its fingerprint, because Windows remembers pictures by their file's name.</summary>
     public static string Add(ProgramFolder folder, byte[] icon)
@@ -37,14 +38,15 @@ public static class Own
         string name = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(icon))[..12], file = Path.Combine(folder.Own, Name(name));
         Directory.CreateDirectory(folder.Own);
         if (!File.Exists(file)) { File.WriteAllBytes(file + ".new", icon); File.Move(file + ".new", file, true); }
+        else File.SetLastWriteTimeUtc(file, DateTime.UtcNow);
         return name;
     }
 
-    /// <summary>Only the one that's used now is kept. Two would be a choice nobody asked for.</summary>
-    public static void Tidy(ProgramFolder folder, string icon)
+    /// <summary>The last few are kept. A shortcut that the user pinned somewhere still points to an older one, and would lose its picture.</summary>
+    public static void Tidy(ProgramFolder folder)
     {
-        foreach (string file in Directory.GetFiles(folder.Own, Name("*")))
-            if (Path.GetFileName(file) != Name(icon)) try { File.Delete(file); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        foreach (string file in Directory.GetFiles(folder.Own, Name("*")).OrderByDescending(File.GetLastWriteTimeUtc).Skip(5))
+            try { File.Delete(file); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     public static Changed Of(string app)

@@ -1,0 +1,242 @@
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+
+namespace SourceBK;
+
+/// <summary>How a program is built: the parts to include, and every step.</summary>
+sealed class BuildPart(string id) : Page
+{
+    public override Control Body()
+    {
+        if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
+        List<Control> rows = [.. Rows.Options(Library, entry)];
+        if (Rows.Again(entry, () => { Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } again) rows.Add(again);
+        StepsPage steps = new(entry.Recipe) { Shell = Shell, Host = this };
+        return Ui.Column(16, rows.Count > 0 ? Ui.Rows(rows) : null, steps.Body());
+    }
+}
+
+/// <summary>What the user makes of a program: its icon.</summary>
+sealed class CustomizePart(string id) : Page
+{
+    bool working;
+
+    public override Control Body()
+    {
+        if (Library.Find(id) is not { } entry) return Ui.Text(Lang.Common.NotHere);
+        bool own = Own.Icon(entry) != null;
+        static StackPanel Shown(Control picture, string name, bool used)
+        {
+            picture.HorizontalAlignment = HorizontalAlignment.Center;
+            picture.Opacity = used ? 1 : 0.45;
+            TextBlock text = Ui.Text(name, used ? "Text" : "Quiet", "Small", used);
+            text.HorizontalAlignment = HorizontalAlignment.Center;
+            return Ui.Column(8, picture, text);
+        }
+        Control? yours = Images.Yours(entry, 72);
+        Button pick = Ui.Button(Lang.Own.Pick, Pick), back = own ? Ui.Button(Lang.Own.UseOriginal, () => Wear(e => Library.Wear(e, c => c with { Icon = null }))) : Ui.Button(Lang.Own.UseYours, () => Wear(e => Library.Wear(e, c => c with { Icon = Own.Spare(e) })));
+        pick.IsEnabled = back.IsEnabled = !working;
+        Border drop = Ui.Card(Ui.Column(8, Ui.Text(Lang.Own.Drop, bold: true), Ui.Quiet(Lang.Own.DropAbout), Ui.Flow(pick, own || yours != null ? back : null)), "Panel");
+        Grid icons = Ui.Beside(Ui.Row(16, yours == null ? null : Shown(yours, Lang.Own.Yours, own), Shown(Images.Original(entry, 72), Lang.Own.Original, !own)), drop);
+        Changed worn = Own.Of(entry.Folder.App);
+        // The program file is changed right away, unless it's in use. It's said if that isn't done yet, or can't be.
+        string? note = !own ? null : entry.Installed == null ? Lang.Own.NotBuilt : !Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices) ? Lang.Own.Later : worn.Why != null && entry.Choices.IconInside != false ? Lang.Own.OnlyOutside(Lang.Own.Why(worn.Why)) : null;
+        return Ui.Column(16, Ui.Heading(Lang.Own.Icon), icons, note == null ? null : Ui.Note(Ui.Text(note)),
+            !own ? null : Ui.Rows([Ui.Setting(Lang.Own.Inside, Lang.Own.InsideAbout, Ui.Switch(Lang.Own.Inside, entry.Choices.IconInside != false, on => Wear(e => Library.Wear(e, c => c with { IconInside = on ? null : false }))))]),
+            Ui.Quiet(Lang.Own.Kept));
+    }
+
+    async void Wear(Func<Entry, Entry> change)
+    {
+        if (working || Library.Find(id) is not { } entry) return;
+        working = true;
+        Redraw();
+        await Shell.Try(() => change(entry));
+        working = false;
+        Redraw();
+    }
+
+    async void Pick()
+    {
+        IReadOnlyList<IStorageFile> files = await Shell.StorageProvider.OpenFilePickerAsync(new() { Title = Lang.Own.PickTitle, FileTypeFilter = [new(Lang.Own.Pictures) { Patterns = [.. Images.Kinds.Select(k => $"*{k}")] }] });
+        if (files.Count > 0 && files[0].TryGetLocalPath() is { } file) Drop(file);
+    }
+
+    /// <summary>A picture that was dropped or picked. Anything else is left to the window, which may know what to do with it.</summary>
+    public override bool Drop(string file)
+    {
+        if (!Images.Fits(file)) return false;
+        Wear(entry => Library.Wear(entry, Images.Icon(file)));
+        return true;
+    }
+}
+
+/// <summary>How a program is started, from where, and what opens with it.</summary>
+sealed class LaunchPart : Page
+{
+    readonly string id;
+    readonly TextBox options = new() { MinWidth = 240 };
+    readonly DispatcherTimer later = new() { Interval = TimeSpan.FromMilliseconds(700) };
+    bool filling;
+
+    public LaunchPart(string id)
+    {
+        this.id = id;
+        AutomationProperties.SetName(options, Lang.Tabs.Options);
+        // Saved a moment after the last letter, so that every shortcut isn't written again for each of them.
+        options.TextChanged += (_, _) => { if (filling) return; later.Stop(); later.Start(); };
+        later.Tick += (_, _) => { later.Stop(); Change(c => c with { Arguments = options.Text?.Trim() is { Length: > 0 and < 1000 } text && !text.Any(char.IsControl) ? text : null }); };
+    }
+
+    async void Change(Func<Choices, Choices> change, bool redraw = false)
+    {
+        if (Library.Find(id) is not { } entry) return;
+        await Shell.Try(() => Library.Launch(entry, change));
+        if (redraw) Redraw();
+    }
+
+    public override void Opened()
+    {
+        filling = true;
+        options.Text = Library.Find(id, true)?.Choices.Arguments ?? "";
+        filling = false;
+    }
+
+    /// <summary>Nothing on here changes by itself, and someone may be typing.</summary>
+    public override void Changed() { }
+
+    public override Control Body()
+    {
+        if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
+        (options.Parent as Panel)?.Children.Remove(options);
+        Choices now = entry.Choices;
+        Grid text = Ui.Setting(Lang.Tabs.Options, Lang.Tabs.OptionsAbout, options);
+        Grid folder = Ui.Setting(Lang.Tabs.StartIn, Library.StartIn(entry), Ui.Row(8, now.StartIn == null ? null : Ui.Button(Lang.Tabs.Documents, () => Change(c => c with { StartIn = null }, true)), Ui.Button(Lang.Tabs.ChooseFolder, Pick)));
+        List<Control> types = [.. entry.Recipe.Opens.Select(type =>
+        {
+            bool on = !now.NotOpens.Contains(type);
+            string about = !on ? Lang.Tabs.OpensNot : !OperatingSystem.IsWindows() || entry.Installed == null || ProgramDestination.Opens(entry, type) ? Lang.Tabs.Opens : Lang.Tabs.OpensOther;
+            return (Control)Ui.Setting(type, about, Ui.Switch(type, on, value => Change(c => c with { NotOpens = value ? [.. c.NotOpens.Where(t => t != type)] : [.. c.NotOpens, type] }, true)));
+        })];
+        return Ui.Column(16, Ui.Rows([text, folder]),
+            Ui.Heading(Lang.Tabs.Shortcuts), Ui.Rows([
+                Ui.Setting(Lang.Tabs.Menu, Lang.Tabs.MenuAbout, Ui.Quiet(Lang.Tabs.Always)),
+                Ui.Setting(Lang.Tabs.Desktop, Lang.Tabs.DesktopAbout, Ui.Switch(Lang.Tabs.Desktop, now.Desktop ?? Library.Settings.DesktopShortcuts, on => Change(c => c with { Desktop = on })))]),
+            Ui.Heading(Lang.Tabs.Types), types.Count > 0 ? Ui.Rows(types) : Ui.Quiet(Lang.Tabs.TypesNone));
+    }
+
+    async void Pick()
+    {
+        IReadOnlyList<IStorageFolder> folders = await Shell.StorageProvider.OpenFolderPickerAsync(new() { Title = Lang.Tabs.StartIn });
+        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } chosen) Change(c => c with { StartIn = chosen }, true);
+    }
+}
+
+/// <summary>Where a program's files are, whether they're whole, and getting rid of them.</summary>
+sealed class FilesPart(string id, bool remove) : Page
+{
+    long? build;
+    bool sure = remove, checking;
+    string? result;
+    bool damaged;
+
+    public override void Opened() => Measure();
+
+    async void Measure()
+    {
+        if (Library.Find(id, true) is not { } entry) return;
+        build = await Task.Run(() => Library.Size(entry.Folder.Work));
+        Redraw();
+    }
+
+    async void Check()
+    {
+        if (checking || Library.Find(id) is not { } entry) return;
+        checking = true;
+        result = null;
+        Redraw();
+        await Shell.Try(() =>
+        {
+            (List<string> changed, List<string> missing, int own, int same) = Library.Inspect(entry);
+            damaged = changed.Count + missing.Count > 0;
+            List<string> names = [.. changed, .. missing];
+            result = damaged ? Lang.Tabs.Damaged(changed.Count, missing.Count, string.Join(", ", names.Take(5)) + (names.Count > 5 ? ", ..." : "")) : Lang.Tabs.Whole(same, own);
+        });
+        checking = false;
+        Redraw();
+    }
+
+    public override Control Body()
+    {
+        if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
+        List<Control> rows = [Ui.Setting(Lang.Tabs.Folder, entry.Folder.App, Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(entry.Installed == null ? entry.Folder.Root : entry.Folder.App)))];
+        Button clear = Ui.Button(Lang.Preferences.ClearFiles, async () => { if (await Shell.Try(() => Files.Delete(entry.Folder.Work))) Measure(); });
+        clear.IsEnabled = !Shell.Work.Busy && build > 0;
+        rows.Add(Ui.Setting(Lang.Tabs.Clear, build == null ? Lang.Preferences.Measuring : $"{Ui.Size(build.Value)}. {Lang.Tabs.ClearAbout}", clear));
+        if (entry.Installed != null)
+        {
+            Button check = Ui.Button(Lang.Tabs.CheckNow, Check);
+            check.IsEnabled = !checking;
+            rows.Add(Ui.Setting(Lang.Tabs.Check, checking ? Lang.Tabs.Checking : Lang.Tabs.CheckAbout, check));
+        }
+        return Ui.Column(16, Ui.Rows(rows),
+            result == null ? null : Ui.Note(Ui.Text(result, damaged ? "Problem" : "Good"), !damaged ? null : Ui.Text(Lang.Tabs.Repair), !damaged ? null : Ui.Flow(Ui.Button(Lang.Preferences.BuildAgain, () => { result = null; Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }))),
+            Ui.Rows([Rows.Uninstall(Shell, entry, sure, on => { sure = on; Redraw(); })]));
+    }
+}
+
+/// <summary>What the last builds said. While one is running, it's read along.</summary>
+sealed class LogPart(string id) : Page
+{
+    const int Lines = 400;
+    SelectableTextBlock text = new();
+    string end = "";
+    long length = -1;
+    DateTime looked;
+
+    string? File(string which) => Library.Find(id, true)?.Folder.Log + which is var file && System.IO.File.Exists(file) ? file : null;
+
+    /// <summary>The last lines of a file that a build may still be writing. A log can be many megabytes long.</summary>
+    static string Tail(string file)
+    {
+        try
+        {
+            using FileStream stream = new(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            stream.Position = Math.Max(0, stream.Length - (128 << 10));
+            using StreamReader reader = new(stream);
+            string[] lines = reader.ReadToEnd().TrimEnd().Split('\n');
+            return string.Join('\n', lines.TakeLast(Lines).Select(l => l.TrimEnd('\r')));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return ex.Message; }
+    }
+
+    public override Control Body()
+    {
+        if (File(end) == null) end = "";
+        if (File(end) is not { } shown) return Ui.Note(Ui.Text(Lang.Tabs.Empty));
+        length = new FileInfo(shown).Length;
+        text = new()
+        {
+            Text = Tail(shown), TextWrapping = TextWrapping.Wrap, FontFamily = new("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace"),
+            [!TextBlock.FontSizeProperty] = Look.Of("Small"), [!TextBlock.ForegroundProperty] = Look.Of("Text"),
+        };
+        List<(string, string)> which = [.. new[] { (Lang.Tabs.Last, ""), (Lang.Tabs.Second, ".old"), (Lang.Tabs.Third, ".older") }.Where(w => File(w.Item2) != null)];
+        return Ui.Column(16, Ui.Ends(which.Count > 1 ? Ui.Choice(which, end, picked => { end = picked; Redraw(); }) : Ui.Quiet(Lang.Tabs.Cut(Lines), "Small"), Ui.Button(Lang.Tabs.WholeFile, () => Shell.Show(shown))),
+            Ui.Card(text, "Panel"));
+    }
+
+    public override void Tick()
+    {
+        if (DateTime.Now - looked < TimeSpan.FromSeconds(1) || File(end) is not { } file) return;
+        looked = DateTime.Now;
+        long now = new FileInfo(file).Length;
+        if (now == length) return;
+        length = now;
+        text.Text = Tail(file);
+    }
+}

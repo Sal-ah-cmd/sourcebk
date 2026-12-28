@@ -425,7 +425,7 @@ public sealed class Library
     {
         string name = Own.Add(entry.Folder, icon);
         entry = Wear(entry, c => c with { Icon = name });
-        Own.Tidy(entry.Folder, name);
+        Own.Tidy(entry.Folder);
         return entry;
     }
 
@@ -434,6 +434,7 @@ public sealed class Library
     {
         entry = Launch(entry, change);
         Dress(entry);
+        foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Refresh();
         return Now(entry);
     }
 
@@ -453,7 +454,6 @@ public sealed class Library
             if (Running(entry)) return false;
             try { Own.Dress(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { return false; }
-            foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Refresh();
             Interlocked.Increment(ref changes);
             return true;
         }
