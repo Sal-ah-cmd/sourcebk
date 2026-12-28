@@ -10,6 +10,9 @@ public static partial class Finder
     [GeneratedRegex(@"(^|/)(CMakeFiles|node_modules|\.git|_deps|vcpkg_installed|obj|tests?|\.sconf_temp|win-unpacked/resources)(/|$)", RegexOptions.IgnoreCase)] private static partial Regex Elsewhere();
     [GeneratedRegex(@"\.(obj|o|ninja|ilk|exp|lib|a|pdb|iobj|ipdb|recipe|tlog|log|pch|gch|d|dblite)$|^(CMakeCache\.txt|cmake_install\.cmake|Makefile|CMakeFiles|CTestTestfile\.cmake|compile_commands\.json|\.ninja_\w+)$", RegexOptions.IgnoreCase)] private static partial Regex Leftover();
 
+    [GeneratedRegex(@"(^|[-_.])(unit)?tests?\.exe$", RegexOptions.IgnoreCase)] private static partial Regex Test();
+    static bool IsTest(string name) => Test().IsMatch(name);
+
     public static bool IsLeftover(string name) => Leftover().IsMatch(name);
 
     static string Letters(string name) => new([.. name.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
@@ -60,6 +63,10 @@ public static partial class Finder
         return pe > 0 && pe + 94 <= got && start[pe + 92] == 2;
     }
 
+    /// <summary>True if a program has files of its own around it, not just other programs and leftovers.</summary>
+    public static bool Furnished(string folder, string file) =>
+        file.Contains('/') && Around(folder, file, false).Any(f => Directory.Exists(f) || !f.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && !f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>
     /// What belongs to a program that was found outside "out". A folder with nothing but finished files in it is taken whole;
     /// from one that is also the build's workbench, only the program and its libraries.
@@ -69,6 +76,6 @@ public static partial class Finder
         string dir = Path.GetDirectoryName(Path.Combine(folder, file))!;
         bool workbench = top || Directory.EnumerateFileSystemEntries(dir).Select(Path.GetFileName).Any(n => n is "CMakeFiles" or "CMakeCache.txt" or "Makefile" or "cmake_install.cmake" || n!.EndsWith(".obj", StringComparison.OrdinalIgnoreCase) || n.EndsWith(".o", StringComparison.Ordinal));
         return workbench ? [Path.Combine(folder, file), .. Directory.GetFiles(dir).Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))]
-            : [.. Directory.GetFileSystemEntries(dir).Where(f => !IsLeftover(Path.GetFileName(f)))];
+            : [.. Directory.GetFileSystemEntries(dir).Where(f => !IsLeftover(Path.GetFileName(f)) && !IsTest(Path.GetFileName(f)))];
     }
 }

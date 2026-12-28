@@ -80,9 +80,15 @@ public static partial class Msys2
         List<string> said = [];
         int Run(params string[] args) => Runner.Run(new(Path.Combine(root, "usr", "bin", "pacman.exe"), args, root, env) { Background = true }, said.Add, cancel);
         if (Run("-Fy", "--noprogressbar") != 0) return [];
-        said.Clear();
-        foreach (string file in files) Run("-Fq", "/" + file);
-        return [.. said.Select(l => l.Trim().Split('/')[^1]).Where(Wanted).Distinct()]; // "clang64/mingw-w64-clang-x86_64-curl"
+        List<string> owners = [];
+        foreach (string file in files)
+        {
+            said.Clear();
+            Run("-Fq", "/" + file); // "clang64/mingw-w64-clang-x86_64-curl"
+            // Some libraries come in several variants, which exclude each other. The normal one has the shortest name.
+            if (said.Select(l => l.Trim().Split('/')[^1]).Where(Wanted).MinBy(o => o.Length) is { } owner) owners.Add(owner);
+        }
+        return [.. owners.Distinct()];
     }
 
     /// <summary>What's in there, as "name-version". Read from the folder that MSYS2 keeps its records in.</summary>

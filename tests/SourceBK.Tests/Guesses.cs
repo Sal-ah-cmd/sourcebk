@@ -257,7 +257,8 @@ static class Guesses
         equal("the one called like the project", Finder.Best(folder, files, ["Paint Box", "paint-box"], true), "bin/paint-box.exe");
         equal("if none is, the one with a window", Finder.Best(folder, files, ["other"], true), "bin/paint-box.exe");
         equal("no program at all", Finder.Best(folder, ["bin/data.txt"], ["x"], true), null);
-        equal("its folder comes along, without the leftovers", string.Join('|', Finder.Around(folder, "bin/paint-box.exe", false).Select(Path.GetFileName).Order(StringComparer.Ordinal)), "data.txt|gen.exe|paint-box-tests.exe|paint-box.exe");
+        equal("its folder comes along, without the leftovers", string.Join('|', Finder.Around(folder, "bin/paint-box.exe", false).Select(Path.GetFileName).Order(StringComparer.Ordinal)), "data.txt|gen.exe|paint-box.exe");
+        equal("it has files of its own", Finder.Furnished(folder, "bin/paint-box.exe"), true);
         File.WriteAllText(Path.Combine(folder, "bin", "main.obj"), "");
         File.WriteAllText(Path.Combine(folder, "bin", "a.dll"), "");
         equal("from a workbench, only the program and its libraries", string.Join('|', Finder.Around(folder, "bin/paint-box.exe", false).Select(Path.GetFileName)), "paint-box.exe|a.dll");

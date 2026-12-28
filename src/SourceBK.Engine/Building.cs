@@ -326,6 +326,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         // Whatever the steps put into {out} belongs to the program. "keep" adds things from elsewhere.
         if (Directory.EnumerateFileSystemEntries(program.Out).Any()) Files.Copy(program.Out, program.Fresh);
         Directory.CreateDirectory(program.Fresh);
+        string? start = entry.Start ?? (recipe.Type != null ? Look(program, recipe, came, log) : null);
         foreach (string line in entry.Keep)
         {
             (string what, string name, string? part, bool optional) = Keep.Parse(line);
@@ -340,7 +341,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             else if (optional) log($"There's no {what}. Going on without it.");
             else throw new BuildProblem($"The build finished without making {Path.GetFileName(from)}.");
         }
-        string start = entry.Start ?? Look(program, recipe, came, log);
+        start ??= Look(program, recipe, came, log);
         string exe = Path.Combine(program.Fresh, start);
         if (!File.Exists(exe)) throw new BuildProblem($"The build finished without making {start}.");
         if (!system.StartsWith("windows", StringComparison.Ordinal) || !OperatingSystem.IsWindows()) return start;
@@ -355,7 +356,15 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     {
         string[] names = [recipe.Name, new Uri(recipe.Source).AbsolutePath.TrimEnd('/').Split('/')[^1]];
         bool windows = system.StartsWith("windows", StringComparison.Ordinal);
-        if (Finder.Best(program.Fresh, Files.List(program.Fresh), names, windows) is { } there) { log($"The program is {there}"); return there; }
+        if (Finder.Best(program.Fresh, Files.List(program.Fresh), names, windows) is { } there)
+        {
+            // An install step can sort everything into "bin" and "share", as Linux wants it. On Windows most programs look for
+            // their files next to them, so if the build has it that way, that's the one to take.
+            bool sorted = windows && there.StartsWith("bin/", StringComparison.OrdinalIgnoreCase) && Directory.Exists(Path.Combine(program.Fresh, "share"));
+            if (!sorted || Finder.Best(program.Build, Files.List(program.Build), names, windows) is not { } other || !Finder.Furnished(program.Build, other)) { log($"The program is {there}"); return there; }
+            log("The installed copy is sorted the way Linux does it. Taking the one from the build folder.");
+            Empty(program.Fresh);
+        }
         HashSet<string> old = new(came, Files.Names);
         foreach (string folder in new[] { program.Build, program.Source })
         {
