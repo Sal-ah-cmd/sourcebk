@@ -66,4 +66,5 @@ $results = foreach ($link in $Links) {
     $line
 }
 foreach ($one in $results) { $one | ConvertTo-Json | Out-File "shown/result-$(($one.Link.TrimEnd('/') -split '/')[-1]).json" }
+Get-ChildItem "$env:SOURCEBK_HOME/tools" -Directory | ForEach-Object { "{0}: {1:0} MB" -f $_.Name, ((Get-ChildItem $_ -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) } | Write-Host
 $results | Format-Table State, Minutes, MB, Start, Window, Link -AutoSize | Out-String -Width 220 | Write-Host
