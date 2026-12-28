@@ -94,6 +94,7 @@ Start-Process "$app\SourceBK.exe" '--check'
 Check 'it updates itself in the background' (Reaches '0.0.2' 90)
 Start-Sleep 8
 Check 'without opening a window' (-not (Get-Process SourceBK -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0))
+Check 'and it is still the light version' (Test-Path "$app\light")
 Check 'what is the user''s stays' ((Get-Content $theme) -eq 'mine')
 
 Old

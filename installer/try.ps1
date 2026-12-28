@@ -39,14 +39,21 @@ Picture 'without the list of recipes'
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=light', '/LOG=light.txt' -Wait
 Check 'light installs' (Test-Path "$app\recipes\pixelorama.json")
 Check 'light has no command' (-not (Test-Path "$app\command"))
+Check 'light goes without the library' (Test-Path "$app\light")
+$window = Start-Process "$app\SourceBK.exe" -PassThru
+Check 'light starts with adding a program' ($null -ne (WaitFor $window 'Link to the source code' 30))
+Check 'and has no sidebar' (-not (Named $window 'Plugins'))
+Picture 'light'
+Close-Window $window
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER' -Wait
-Check 'an update keeps it light' (-not (Test-Path "$app\command"))
+Check 'an update keeps it light' (-not (Test-Path "$app\command") -and (Test-Path "$app\light"))
 Check 'in the Start menu' (Test-Path "$menu\SourceBK.lnk")
 "Installed size: {0:0.0} MB" -f ((Get-ChildItem $app -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
 # As SourceBK 0.3.0 left it, which called this type something else
 Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6E2B7F0C-3C8B-4C0E-9B8C-53A1D7F2B6A4}_is1' 'Inno Setup: Setup Type' 'everything'
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER' -Wait
 Check 'full has the command and the recipes' ((Test-Path "$app\command\sourcebk.exe") -and (Test-Path "$app\recipes\pixelorama.json"))
+Check 'and the library' (-not (Test-Path "$app\light"))
 Check 'and it is on the path' ((Get-ItemProperty HKCU:\Environment).Path -like "*$app\command*")
 & "$app\command\sourcebk.exe" recipes
 
@@ -66,11 +73,23 @@ Check 'the window closes' ($window.WaitForExit(10000))
 
 # A small program, picked, built and opened in the window
 $window = Start-Process "$app\SourceBK.exe" -PassThru
-Press $window 'Pixelorama'
-Press $window 'Build it' 30
+Check 'the first start asks where things should go' ($null -ne (WaitFor $window 'Set up SourceBK' 30))
+Switch-On $window 'Pixelorama'
+Start-Sleep 1
+Picture 'first start'
+Press $window 'Build Pixelorama'
 for ($i = 1; $i -le 12; $i++) { Start-Sleep 5; if ($i -in 1, 4, 7, 10) { Picture "building $i" } }
-Check 'the window says when it is done' ($null -ne (WaitFor $window 'Open Pixelorama' 240))
+Check 'the window says when it is done' ($null -ne (WaitFor $window 'Done since you opened SourceBK' 240))
 Picture 'built'
+Press $window 'Library'
+Start-Sleep 1
+Picture 'library'
+Press $window 'More for Pixelorama'
+Start-Sleep 1
+Picture 'library, a menu'
+[System.Windows.Forms.SendKeys]::SendWait('{ESC}')
+Start-Sleep 1
+Press $window 'Pixelorama'
 Press $window 'Open Pixelorama'
 Start-Sleep 12
 Picture 'opened'
@@ -79,8 +98,7 @@ Get-Process Pixelorama -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # A link that has no recipe
 Press $window 'Add a program'
-$box = WaitFor $window 'Link to the source code' 10
-$box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('https://github.com/JannisX11/blockbench')
+Fill $window 'Link to the source code' 'https://github.com/JannisX11/blockbench'
 Check 'it finds out how to build a link without a recipe' ($null -ne (WaitFor $window 'Try it' 60))
 Picture 'without a recipe'
 Press $window 'Try it' 30
@@ -105,8 +123,7 @@ function Prints { (Get-ChildItem $mine -Recurse -File | Sort-Object FullName | F
 Hello 'one'
 $before = Prints
 Press $window 'Add a program'
-$box = WaitFor $window 'Link to the source code' 10
-$box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue("$mine\CMakeLists.txt")
+Fill $window 'Link to the source code' "$mine\CMakeLists.txt"
 Check 'it knows what is in a folder' ($null -ne (WaitFor $window 'Try it' 60))
 Picture 'a folder'
 Press $window 'Try it' 30
@@ -122,6 +139,9 @@ Start-Sleep 2
 Check 'it is built again after a change' ($null -ne (WaitFor $window 'Look for changes' 200))
 Press $window 'Open Hello there'
 Start-Sleep 3
+Press $window 'Library'
+Start-Sleep 1
+Picture 'library with three programs'
 Check 'with the change in it' ((Get-Content $said -ErrorAction SilentlyContinue) -eq 'two')
 $log = Get-Content "$home2\programs\hello-there\log.txt"
 Check 'only what changed was compiled' (($log -match 'Building C object.*main\.c').Count -eq 1 -and ($log -match 'Building C object.*other\.c').Count -eq 0)
@@ -195,4 +215,42 @@ Check 'and nothing else' ((Get-ChildItem $home2 -Recurse -File).Count -eq 1)
 Get-ChildItem $home2 -Recurse -File | ForEach-Object FullName | Select-Object -First 10
 Check 'out of the Start menu' (-not (Test-Path "$menu\SourceBK"))
 Check '.pxo is free again' (-not (Get-ItemProperty 'HKCU:\Software\Classes\.pxo' -ErrorAction SilentlyContinue).'(default)')
+
+# The library in a folder that the user picks, outside of their own ones
+Remove-Item -Recurse $home2
+Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=full' -Wait
+$place = 'C:\Own place'
+New-Item -ItemType Directory -Force $place | Out-Null
+$window = Start-Process "$app\SourceBK.exe" -PassThru
+Fill $window 'Where should programs and build files go?' 'C:\Windows\SourceBK'
+Check 'not into the Windows folder' ($null -ne (WaitFor $window 'Windows or another program uses that folder. Pick one of your own.' 5))
+Fill $window 'Where should programs and build files go?' $place
+Start-Sleep 1
+Picture 'first start, another folder'
+Press $window 'Start with an empty library'
+Check 'the library is there' ($null -ne (WaitFor $window 'Your library is empty' 10) -and (Test-Path "$place\settings.json"))
+Close-Window $window
+$who = (Get-Acl $place).Access
+Check 'only this user, Windows and administrators get in' ($who.Count -eq 3 -and -not ($who | Where-Object { $_.IdentityReference -like '*Users*' -or $_.IdentityReference -like 'Everyone' }))
+Hello 'elsewhere'
+& $sourcebk add $mine
+& $sourcebk build hello-there
+Check 'a program is built there' (Test-Path "$place\programs\hello-there\app\HelloThere.exe")
+& "$place\programs\hello-there\app\HelloThere.exe" | Out-Null
+Start-Sleep 2
+Check 'and runs' ((Get-Content $said) -eq 'elsewhere')
+& $sourcebk inside hello-there "cmake -E cat `"$($mine.Replace('\', '/'))/main.c`""
+Check 'and is locked in like anywhere else' ($LASTEXITCODE -ne 0)
+Rename-Item $place 'Gone'
+& $sourcebk list
+Check 'without its folder, it says so' ($LASTEXITCODE -eq 1)
+$window = Start-Process "$app\SourceBK.exe" -PassThru
+Check 'and the window does, too' ($null -ne (WaitFor $window 'Your library isn''t there' 30))
+Picture 'the library is gone'
+Rename-Item 'C:\Gone' 'Own place'
+Press $window 'Try again'
+Check 'once it is back, everything is' ($null -ne (WaitFor $window 'Hello there' 10))
+Close-Window $window
+Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
+Check 'nothing is left of it' (-not (Test-Path $place) -and -not (Test-Path $home2))
 if ($problems) { "$problems problems"; exit 1 }

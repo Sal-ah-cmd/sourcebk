@@ -25,4 +25,22 @@ function Press($window, $name, $seconds = 10) {
     while (-not $button.Current.IsEnabled -and $seconds-- -gt 0) { Start-Sleep 1; $button = Named $window $name }
     $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
+# Turns a switch on or off.
+function Switch-On($window, $name) {
+    [void](WaitFor $window $name 10)
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle)
+    $both = [System.Windows.Automation.AndCondition]::new([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name), [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::IsTogglePatternAvailableProperty, $true))
+    $switch = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $both)
+    if (-not $switch) { Check "there's a switch ""$name""" $false; return }
+    $switch.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle()
+}
+function Fill($window, $name, $text) {
+    $box = WaitFor $window $name 10
+    if (-not $box) { Check "there's a box ""$name""" $false; return }
+    # The heading above a box can have the same name.
+    $all = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle).FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name))
+    $box = $all | Where-Object { $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit } | Select-Object -First 1
+    $box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text)
+}
+function Close-Window($window) { [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000) }
 $app = "$env:LOCALAPPDATA\Programs\SourceBK"; $home2 = "$env:LOCALAPPDATA\SourceBK"; $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"

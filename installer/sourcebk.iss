@@ -71,7 +71,11 @@ Source: "..\publish\command\sourcebk.exe"; DestDir: "{app}\command"; Flags: igno
 Source: "..\publish\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs; Components: app
 #endif
 
+; Tells SourceBK to open without the library. An update keeps it, and choosing another type takes it away again.
+Source: "light"; DestDir: "{app}"; Check: IsLight
+
 [InstallDelete]
+Type: files; Name: "{app}\light"
 ; What an older version had and this one doesn't. Nothing of the user's is ever kept in here.
 Type: filesandordirs; Name: "{app}\recipes"
 Type: filesandordirs; Name: "{app}\types"
@@ -150,6 +154,11 @@ begin
   for I := 0 to 2 do Kinds[I].OnClick := @KindClick;
   Ticked := WizardForm.ComponentsList.OnClickCheck;
   WizardForm.ComponentsList.OnClickCheck := @PartClick;
+end;
+
+function IsLight: Boolean;
+begin
+  Result := WizardSetupType(False) = 'light';
 end;
 
 // The window passes /OPENAGAIN=1 when it updates itself.
