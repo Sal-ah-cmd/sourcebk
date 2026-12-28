@@ -1,0 +1,476 @@
+namespace SourceBK;
+
+/// <summary>
+/// Everything SourceBK says to people: in the window, in notifications, in the command and when something goes wrong. It's
+/// all in here, so that one thing has one name everywhere, and so that it can be translated one day. Texts that belong to a
+/// recipe or a project type are in those files. What goes into a log stays where it's written, in English, because a log is
+/// for whoever helps.
+/// </summary>
+public static class Lang
+{
+    static string All(IEnumerable<string> things) => string.Join(", ", things);
+
+    // ---- The window ----
+
+    public static class Common
+    {
+        public const string Back = "‹  Back", Cancel = "Cancel", InstallIt = "Install it", BuildIt = "Build it", TryIt = "Try it", SeeSteps = "See the steps", Settings = "Settings",
+            Uninstall = "Uninstall", Remove = "Remove", OpenFolder = "Open the folder", SaveToFile = "Save to a file", LoadFromFile = "Load from a file", Everything = "Everything";
+
+        public static string Open(string name) => $"Open {name}";
+        public static string NewSourceBK(string version) => $"SourceBK {version} is out.";
+        public static string Unexpected(string why) => $"Something unexpected went wrong: {why}";
+        public static string NotHere => "This program isn't in the library anymore.";
+
+        /// <summary>Code without a release, at the start of a sentence or in one.</summary>
+        public static string CodeOf(string date, bool start) => $"{(start ? "Code" : "the code")} of {date}";
+
+        public static string Today(string time) => $"today at {time}";
+        public const string Yesterday = "yesterday";
+        public static string On(string date) => $"on {date}";
+
+        public const string Working = "Working";
+        public static string Percent(double percent) => $"{percent:0} percent";
+        public const string LessThanMegabyte = "less than 1 MB", Nothing = "nothing";
+        public static string BuiltBy(string name) => $"{name}, built by SourceBK";
+        public static string FileType(string name) => $"{name} file";
+    }
+
+    public static class Add
+    {
+        public const string Title = "Add a program", Box = "Link to the source code", Question = "What do you want to build?",
+            Paste = "Paste a link to its source code, or drop a zip or a project's folder here.", Folder = "Choose a folder", File = "Choose a file";
+
+        // Before anything is typed
+        public const string OldHere = "Aseprite is already on this PC", MoveIt = "Move it here", AllThere = "Every program with a recipe is in your library already.",
+            NoList = "The list of tested recipes isn't installed, so SourceBK works out the steps for every link by itself. To get the list, run the installer again.", Pick = "Or pick one that has a recipe:";
+        public static string OldAbout(string version) => $"Aseprite Updater built {version}. SourceBK can take it over, with your settings.";
+        public const string Moved = "Aseprite is here now, with your settings. SourceBK keeps it updated from now on. Aseprite Updater isn't needed anymore: you can uninstall it in Windows' settings, under Installed apps. That only removes its own copy.";
+
+        // What was found
+        public const string Recipe = "Recipe", Version = "Version", Source = "Source", BuildsOn = "Builds on", AlsoGets = "Also gets", Needs = "Needs", License = "License",
+            HasRecipe = "Comes with SourceBK", Looking = "Looking...", NoReleases = ". This project has no releases.",
+            Offline = "This PC, in a sandbox without internet", PartlyOnline = "This PC, in a sandbox. Only the part that downloads has internet.";
+        public static string NoRecipe(string type) => $"None, but the project uses {type}";
+        public static string Once(string tools) => $"{tools}. Only the first time.";
+        public static string WindowsAsks(string tool, string size) => $"{tool}, {size}. Windows will ask before installing.";
+        public static string Newest(string version) => $"{version}, the newest";
+        public static string ThisFolder(string when) => $"This folder. Something in it last changed {when}.";
+        public static string ThisFile(string date) => $"This file, from {date}";
+        public static string NewestCode(string date) => $"The newest code, from {date}";
+        public const string NotTried = "Not tried yet",
+            NotTriedAbout = "There's no recipe for this, so SourceBK worked the steps out by itself. They can fail, and then nothing on your PC has changed. If it works, the program runs like any other, with access to your files. Only build projects you trust.";
+
+        // What to expect
+        public static string There(string name) => $"{name} is in your library already.";
+        public const string Busy = "Another program is being built. This one can start after it.",
+            AfterFolder = "SourceBK builds a copy. The folder is only read, never changed. After you've changed something in it, SourceBK can build it again.",
+            AfterFile = "SourceBK keeps its own copy of the file. To update, put a newer one in its place.",
+            AfterLink = "You get your own copy. SourceBK looks now and then whether there's a newer file behind this link.",
+            AfterCode = "You get your own copy, built from the official source. It updates to newer code by itself, once a week at most.",
+            AfterRelease = "You get your own copy, built from the official source. It updates by itself.";
+        public const string UseReleases = "Use its releases", UseCode = "Use its newest code";
+
+        // What can't be built, or not yet
+        public static string Going(string what) => $"There's no recipe for this. {what}...";
+        public const string Cant = "SourceBK can't build this by itself", CantAbout = "A recipe file can tell it how. Look at its steps first, because they run on your PC.";
+        public const string NoLink = "That isn't a link to a project", NoLinkAbout = "Copy the address of the page that has the source code, for example on GitHub, GitLab or Codeberg. Links to a zip or tar.gz work too.";
+        public const string Unknown = "There's no recipe for this yet", LookAtIt = "Look at it", GetsFile = "It downloads the file for that.";
+        public static string UnknownAbout(string? first) => $"SourceBK can look at the project and try to work out the steps by itself. {first}";
+        public static string GetsGit(string size) => $"It gets Git for that first ({size}).";
+
+        // Windows' own dialogs
+        public const string PickFolder = "Pick the project's folder", PickFile = "Pick a zip, a project file or a recipe", Kinds = "Zips, project files and recipes",
+            NotAFile = "This isn't a normal file or folder on this PC.", TooLarge = "This file is too large for a recipe.";
+    }
+
+    public static class Programs
+    {
+        public const string Title = "Your programs", Open = "Open", NotBuilt = "Not built yet";
+        public static string Building(string version) => $"Building {version}";
+        public static string DidntBuild(string version) => $"{version} didn't build";
+        public static string GoesIn(string version) => $"{version} goes in when you close it";
+        public static string Stays(string version) => $"{version}, stays on this version";
+        public static string Newer(string have) => $"{have}, there's newer";
+        public static string IsOut(string have, string version) => $"{have}, {version} is out";
+        public static string UpToDate(string have) => $"{have}, up to date";
+        public static string NeedsYou(string version) => $"{version} waits for your answer";
+    }
+
+    public static class Program
+    {
+        // Being built
+        public static string Building(string name) => $"Building {name}";
+        public static string Updating(string name) => $"Updating {name}";
+        public const string Stop = "Stop";
+
+        // Didn't build
+        public static string NeedsMore(string name) => $"{name} needs one more thing";
+        public static string DidntBuild(string name) => $"{name} didn't build";
+        public static string StillHave(string version) => $"You still have {version}.";
+        public const string NothingInstalled = "Nothing was installed.", TryAgain = "Try again", ViewLog = "View the log", NoLog = "There's no log yet.",
+            OwnSteps = "There's no recipe for this program. SourceBK worked the steps out by itself, and they can be wrong. The log has the details.";
+
+        // Waits for an answer
+        public static string Moved(string name) => $"{name} was changed after it came out";
+        public static string OtherWay(string name) => $"{name} is built in another way";
+        public static string OtherScripts(string name) => $"{name} brings other scripts";
+        public const string MovedAbout = "There's something else behind this version now than when SourceBK first saw it. That can be a quick correction by its makers. It can also mean that someone took over the project. Look at what's new there before you go on.",
+            OtherWayAbout = "It would run something you haven't seen yet, or download from another place. SourceBK hasn't run any of it.",
+            ScriptsAbout = "If you allow them, they run locked in like the rest, but with internet. Attacks like to hide in scripts like these, so only allow parts you know.",
+            SeeDifferent = "See what's different", BuildAnyway = "Build it anyway", Allow = "Allow them and try again";
+        public static string Scripts(string parts) => $"These parts of it bring scripts of their own, and SourceBK didn't run them: {parts}. If it needs them, that's why it didn't build.";
+        public static string NewScripts(string parts) => $"You allowed the scripts of its parts, but this version has others: {parts}.";
+
+        // Waiting for the program to close
+        public static string NewerReady(string name) => $"The newer {name} is ready";
+        public static string Ready(string name) => $"{name} is ready";
+        public static string OnceClosed(string name) => $"It goes in as soon as you close {name}.";
+
+        // Not built yet
+        public static string NotBuilt(string name) => $"{name} isn't built yet";
+        public static string SourceFrom(string date) => $"The source is from {date}.";
+        public static string NewestIs(string version) => $"The newest version is {version}.";
+        public const string LookingForVersions = "Looking for versions...";
+
+        // There
+        public static string Stays(string name, string version) => $"{name} stays on {version}";
+        public static string UpToDate(string name) => $"{name} is up to date";
+        public static string IsOut(string name) => $"{name} is out";
+        public static string FolderChanged(string name) => $"{name}'s folder has changed";
+        public static string NewerFile(string name) => $"There's a newer file for {name}";
+        public static string NewerCode(string name) => $"There's newer code for {name}";
+        public const string LookingForNew = "Looking for a new version...", Picked = "You picked this version. Go to Versions to follow the newest again.";
+        public static string YouHave(string version, string more) => $"You have {version}. {more}";
+        public static string Built(string? looked, string when, string? code) => $"{(looked == null ? "" : $"Checked {looked}. ")}Built {when}{(code == null ? "" : $", from {code}")}.";
+        public const string UpdateNow = "Update now", LookForChanges = "Look for changes", CheckForUpdates = "Check for updates", Versions = "Versions",
+            BusyElsewhere = "SourceBK is busy in the background. This page shows the result once it's done.";
+
+        // When an update goes in
+        public const string UpToYou = "Updating is up to you.", CodeWeekly = "Newer code goes in by itself, once a week at most.", NextCheck = "It goes in at the next check.", FailedBefore = "It didn't build the last time, so SourceBK doesn't try it again by itself.";
+        public static string GoesInAfter(double days) => $"It goes in by itself in {(days < 1 ? "less than a day" : Math.Ceiling(days) == 1 ? "a day" : $"{Math.Ceiling(days):0} days")}, unless there's a problem with it.";
+
+        // Below
+        public const string Auto = "Update automatically", OnlyByHand = "Only when you say so.", WhatsNew = "What's new";
+        public static string Every(int hours) => hours switch { 1 => "every hour", 24 => "once a day", 168 => "once a week", _ => $"every {hours} hours" };
+        public static string AutoOn(int hours) => $"Checks {Every(hours)}. Nothing runs in between.";
+        public static string AutoOff(int hours) => $"Checks {Every(hours)} and tells you.";
+    }
+
+    public static class Steps
+    {
+        public static string Title(string name) => $"How {name} is built";
+        public const string MayFail = "If this one fails, the build goes on.", Otherwise = "Only if the one before it failed.";
+        public const string Source = "Source", Published = "Only used if it has the fingerprint its makers publish", AnyVersion = "Any version";
+        public static string Known(int count) => $"Only used if its fingerprint is one of {count} known ones";
+        public static string Version(string wanted) => $"Version {wanted.Replace("+", " or newer")}";
+        public static string WorkedOut(string type) => $"This project uses {type}. SourceBK worked these steps out from its files, and does so again for each new version.";
+        public const string CorrectThem = "If they're wrong, save them as a recipe, change that and add it instead.";
+        public const string Trust = "Do you trust this recipe?",
+            TrustAbout = "It didn't come with SourceBK. While building it's locked in, but the finished program runs like any other, with access to your files. Check that the source is the project you mean.";
+        public static string Add(string name) => $"Add {name}";
+        public const string Uses = "What it uses", Downloads = "What it downloads", Runs = "What it runs", Online = "Downloads parts. With internet.", TriesOut = "Tries the finished program out";
+        public const string PartsScripts = "Scripts that its parts bring along. They don't run unless you allow them.", PartsAllowed = "Scripts that its parts bring along. You allowed them. With internet.";
+        public const string Different = "What's different", New = "New", Gone = "Not anymore", NotNow = "Not now", DifferentAbout = "Look at what's new. If it runs or downloads something you wouldn't expect from this project, leave it.",
+            DifferentElsewhere = "The commands are the same, but SourceBK sets something else for them. All the steps are below.";
+        public const string Reach = "What these steps can reach", ReachCopy = "Only a copy of this folder. Not the folder itself, your other files, your passwords or other programs.",
+            ReachOwn = "Only this program's own build folder. Not your files, your passwords or other programs.", PartlyOnline = "No internet, apart from the steps that download parts.", Offline = "No internet.";
+        public const string Save = "Save as a recipe file", SaveTitle = "Save the recipe", Recipes = "Recipes";
+    }
+
+    public static class Picking
+    {
+        public static string Title(string? name) => $"Versions of {name}";
+        public const string Installed = "Installed", Before = "The one before. Still here, so it goes back in seconds.", Waiting = "Built. Goes in when you close the program.", Beta = "Beta", Newest = "The newest",
+            GoBack = "Go back", Build = "Build", Follow = "Follow the newest";
+        public static string Commit(string about, string id) => $"{(about.Length > 0 ? about.TrimEnd('.') + ". " : "")}Commit {id}.";
+        public static string Stays(string name, string version) => $"{name} stays on {version}, because you picked it.";
+        public const string Betas = "Show betas", BetasAbout = "Early versions, which may still have problems.", Code = "Newest code instead of releases", CodeAbout = "What the makers are working on right now. It can be broken.";
+        public const string OneFolder = "SourceBK builds the folder as it is right now.", OneFile = "There's one version, the file as it is right now.", NoReleases = "This project has no releases, so SourceBK follows its newest code.";
+        public static string ShowAll(int count) => $"Show all {count}";
+    }
+
+    public static class Preferences
+    {
+        public const string Updates = "Updates", AutoAbout = "For every program that doesn't say otherwise.",
+            Look = "Look for new versions", LookAbout = "Windows starts the check. Nothing runs in between.", EveryHour = "Every hour", EverySixHours = "Every 6 hours", Daily = "Once a day", Weekly = "Once a week",
+            Wait = "Wait before installing", WaitAbout = "Time for others to notice a broken or tampered version. Updating by hand never waits.", NoWait = "Don't wait", OneDay = "1 day", ThreeDays = "3 days", OneWeek = "A week",
+            Notify = "Notifications", NotifyAbout = "When something was installed, or couldn't be.", Games = "Not during games", GamesAbout = "Waits while something runs in full screen.";
+
+        public const string Appearance = "Look", Theme = "Theme", LikeWindows = "Like Windows", Light = "Light", Dark = "Dark", OwnTheme = "Your own theme", OwnThemeAbout = "Colors, corners, spacing, text size and font.", Customize = "Customize";
+
+        public const string Building = "Building", Processor = "Processor", ProcessorAbout = "For updates in the background. Building by hand uses all of it.", UseLight = "Light", UseBalanced = "Balanced", UseFull = "Full",
+            KeepFiles = "Keep build files", KeepFilesAbout = "Updates are quicker, because only what changed is compiled again. Takes more space.", Desktop = "Shortcuts on the desktop", DesktopAbout = "The Start menu always gets one.";
+
+        public const string Space = "Space", Measuring = "Measuring...", ClearFiles = "Clear build files", Tools = "Build tools";
+        public static string Size(string all, string? leftovers) => leftovers == null ? all : $"{all}, including {leftovers} of build files";
+        public static string ToolsSize(string all) => $"{all}, shared by all programs. Downloaded again when needed.";
+
+        public const string Safety = "Safety", WhileBuilding = "While building", WhileBuildingAbout = "Each program is locked into its own folder, without internet. It can't reach your files, your passwords or other programs.",
+            Downloads = "What it downloads", DownloadsAbout = "Tools and extra files are only used if their fingerprint is the expected one. Tools are checked again before every build. Scripts that a project's parts bring along don't run unless you allow them.",
+            Changes = "What changed", ChangesAbout = "If a new version would be built in another way, or a version was changed after it came out, SourceBK asks you first.",
+            BeforeInstall = "Before it installs", BeforeInstallAbout = "The new version has to pass a small test and a Windows Defender scan. The version before stays, so you can go back.",
+            NotProtected = "What isn't protected", NotProtectedAbout = "Once installed, a program runs like any other, with access to your files. If a project itself turns bad, no sandbox changes that. Only build projects you trust.";
+
+        public const string About = "About", SelfOn = "Keeps itself current. Updates have to be signed.", SelfOff = "This copy doesn't update itself yet.";
+
+        // One program
+        public const string NextBuild = "Takes effect with the next build.", Betas = "Betas", BetasAbout = "Also follow early versions, which may still have problems.", How = "How it's built", HowAbout = "Everything that gets downloaded and run.",
+            Again = "Build again", AgainAbout = "For example after changing something above.", BuildAgain = "Build it again", UninstallAbout = "Your own files are kept, also those saved in its folder.", Keep = "Keep it",
+            StillBuilding = "Something is being built. Try again when it's done.";
+        public static string Uninstall(string name) => $"Uninstall {name}";
+        public static string Sure(string name) => $"Remove {name} from this PC?";
+        public static string Removed(string name, string? left) => $"{name} was removed.{(left == null ? "" : $" Files you had saved in its folder are still in {left}")}";
+    }
+
+    public static class Themes
+    {
+        public const string Title = "Your own theme", Unnamed = "My theme", Name = "Name", NameFirst = "Give your theme a name first.", Start = "Start from", StartAbout = "Replaces the colors below.",
+            Background = "Background", Panels = "Panels", Text = "Text", Quiet = "Quiet text", Main = "Main color", Lines = "Lines", Good = "Good", Problem = "Problem",
+            Colors = "Colors", Accent = "Use Windows' accent as the main color", Shape = "Shape and text", Corners = "Corners", TextSize = "Text size", Spacing = "Spacing", Compact = "Compact", Normal = "Normal", Roomy = "Roomy",
+            Progress = "Progress bar", Pixels = "Pixels", Smooth = "Smooth", Font = "Font", FontAbout = "Any font that's installed on this PC.", WindowsOwn = "Windows' own",
+            Preview = "How it looks", MainButton = "Main button", OtherButton = "Other button", Save = "Save and use", SaveTitle = "Save theme", PickTitle = "Pick a theme", Files = "Themes",
+            Code = "Code", CodeName = "Color code", Hue = "Hue", Strength = "Strength", Brightness = "Brightness";
+        public static string Moved(IEnumerable<string> colors, bool lighter) => $"{string.Join(" and ", colors)} would be hard to read on this background, so it's shown a little {(lighter ? "lighter" : "darker")}.";
+        public static string NoColor(string text) => $"\"{text}\" isn't a color.";
+    }
+
+    // ---- Notifications ----
+
+    public static class News
+    {
+        public static string Installed(string name) => $"{name} is installed";
+        public static string Ready(string name) => $"{name} is ready";
+        public static string DidntBuild(string name) => $"{name} didn't build";
+        public static string IsOut(string name) => $"{name} is out";
+        public static string CouldntUpdate(string name) => $"{name} couldn't be updated";
+        public static string Several(int count) => $"{count} programs have news";
+        public static string NeedsYou(string name) => $"{name} waits for your answer";
+        public const string Moved = "This version was changed after it came out. Open SourceBK to decide.", OtherSteps = "It would be built in another way than before. Open SourceBK to see what's different.";
+        public static string OnceClosed(string name) => $"It goes in once you close {name}.";
+        public static string StillHave(string version) => $"You still have {version}. The log says why.";
+        public const string FromSource = "Built from its source on this PC.", WaitedForYou = "It was waiting for you to close the old one.", OnceOldClosed = "It goes in once you close the old one.",
+            OpenToBuild = "Open SourceBK to build it.", OpenToSee = "Open SourceBK to see why.", LogSays = "The log says why.";
+    }
+
+    // ---- The library ----
+
+    public static class Library
+    {
+        public static string Gone(string name) => $"{name} isn't in the library anymore.";
+        public static string Taken(string name) => $"There's already a {name} from another source in the library.";
+        public static string NoReleases(string name) => $"{name} has no releases this recipe can build.";
+        public static string RecipeChanged(string name) => $"{name}'s recipe has changed. Look at its steps before building it.";
+        public const string ThisProject = "This project", MyCopy = "my copy", Busy = "SourceBK is already building something.";
+        public static string NotInstalled(string name) => $"{name} isn't installed.";
+        public static string CouldntOpen(string name, string why) => $"{name} couldn't be opened: {why}";
+        public static string CloseFirst(string name) => $"Close {name} first.";
+        public const string NothingToMove = "There's no Aseprite from Aseprite Updater here.", Copying = "Copying Aseprite";
+        public static string Schedule(string why) => $"Windows didn't accept the schedule: {why}";
+    }
+
+    // ---- Where source comes from ----
+
+    public static class Source
+    {
+        public const string OtherPc = "This is on another computer. Copy it to this PC first.",
+            Unreadable = "SourceBK can open zip and tar.gz files, but not this kind. Unpack it and pick the folder instead.", UnreadableLink = "SourceBK can open zip and tar.gz files, but not this kind. Many projects offer both.",
+            WholeDrive = "That's a whole drive or everything of yours. Pick the folder of one project.", OwnFolder = "That's SourceBK's own folder.", EmptyFolder = "There are no files in this folder.",
+            TooMany = "There are more than 300,000 files in this folder. Pick the folder of one project.", FetchFirst = "The source has to be fetched first.", LeadsToPage = "This link leads to a page, not to a file. Copy the address of the download itself.",
+            UnknownLink = "SourceBK can't read this kind of link yet.";
+        public static string SaysNothing(string name) => $"{name} doesn't say how a project is built. Pick the project's folder, or a zip of it.";
+        public static string No(string path) => $"There's no {path}.";
+        public static string Gone(string place) => $"{place} isn't there anymore.";
+        public static string CouldntRead(string why) => $"SourceBK couldn't read this folder. {why}";
+        public static string CouldntCopy(string place, string why) => $"SourceBK couldn't copy {place}. {why}";
+
+        // Git
+        public const string NoCode = "There's no code in this project yet.", GitList = "Git couldn't list the project's files.", GitStart = "Git couldn't start here. The log has the details.";
+        public static string NoVersions(string host) => $"{host} didn't show any versions. Check that the link is right, that the project is public, and that you're online.";
+        public static string CouldntLook(string host, IEnumerable<string> said) => $"Couldn't look at the project on {host}{(said.Any() ? $": {string.Join(' ', said)}" : ".")}";
+        public static string CouldntDownload(string host) => $"Couldn't download the source from {host}.";
+        public static string BadName(string file) => $"This project has a file whose name Windows doesn't allow, so it can't be built here: {file}";
+
+        // Zips
+        public const string LeadsOut = "This archive tries to put files outside its folder, so it wasn't used.", NoRoom = "There isn't enough room on this drive for what's in this archive.",
+            Password = "This zip has a password. Unpack it and pick the folder instead.", EmptyArchive = "There's nothing in this archive.";
+        public static string CouldntUnpack(string why) => $"This archive can't be unpacked. {why}";
+
+        // While it happens
+        public const string Looking = "Looking at the project", LookingFolder = "Looking at the folder", CopyingFolder = "Copying the folder", CopyingFile = "Copying the file", Unpacking = "Unpacking", Downloading = "Downloading the source", DownloadingCode = "Downloading the newest code";
+        public static string DownloadingOf(string version) => $"Downloading the source of {version}";
+        public static string Parts(int done, int all) => $"{done} of {all} parts";
+    }
+
+    public static class Download
+    {
+        public static string TooLarge(string url) => $"{url} is larger than it should be.";
+        public static string Couldnt(string host, string why) => $"Couldn't download from {host}: {why}";
+        public static string NotSafe(string host) => $"{host} sent the download somewhere without https.";
+        public static string NoSize(string host) => $"{host} doesn't say how big the file is.";
+        public const string ClosedEarly = "the connection closed early.", WentQuiet = "the connection went quiet.", WholeFile = "The server sent the whole file instead of a part.", LeadsOut = "The download tries to write outside its folder.",
+            Over8 = "This file is larger than 8 GB. That's too much for source code.";
+        public static string NotInThere(string name) => $"{name} isn't in the download anymore.";
+        public static string WrongFile(string name) => $"{name} isn't the file it should be, so it wasn't used.";
+        public static string WrongDownload(string name) => $"The download of {name} isn't the file it should be, so it wasn't used.";
+        public static string CouldntUnpack(string name, string why) => $"Couldn't unpack {name}: {why}";
+        public static string Far(long done, long? all) => all == null ? $"{done >> 20} MB" : $"{done >> 20} of {Math.Max(1, all.Value >> 20)} MB";
+        public static string CouldntClear(string folder) => $"Couldn't clear {folder}. Close anything using it and try again.";
+        public static string Outside(string file) => $"{file} would end up outside its folder.";
+    }
+
+    // ---- Recipes, and working out how to build something ----
+
+    public static class Recipe
+    {
+        public const string Newer = "This recipe was made for a newer SourceBK.", NoName = "This recipe has no usable name.", NoSource = "This recipe's source isn't an https link.", NoSteps = "This recipe has no build steps.",
+            NotSafe = "This recipe downloads something without https.", EmptyFile = "The file is empty.", EmptyStep = "The recipe has an empty step.", StepOutside = "The recipe has a step that runs outside the program's own folder.",
+            TakesOutside = "The recipe tries to take files from outside its own folder.", PutsOutside = "The recipe tries to put files outside its own folder.";
+        public static string BadKey(string key) => $"\"{key}\" can't be used as a name in a recipe.";
+        public static string BadType(string extension) => $"\"{extension}\" isn't a file type.";
+        public static string NoStepsFor(string system) => $"This recipe has no build steps for {system}.";
+        public static string PathOutside(string path) => $"\"{path}\" points outside the program's own folder.";
+        public static string Mistake(long line) => $"This file isn't readable: line {line} has a mistake.";
+        public static string BadVersion(string version) => $"\"{version}\" isn't a version.";
+        public static string NotHere(string name) => $"{name}'s recipe can't be built on this computer yet.";
+        public static string Starts(string exe) => $"The recipe starts {exe}, which isn't part of the build.";
+        public static string OpenQuote(string command) => $"A quote isn't closed in: {command}";
+        public static string Undefined(string name) => $"The recipe uses {name}, which nothing defines.";
+        public static string OwnLicense => "Its own. See its license file.";
+        public const string PublicDomain = "Public domain";
+        public static string Unrecognized(string name, IEnumerable<string> looked) => $"SourceBK doesn't recognize how {name} is built. It looked for {All(looked)}.";
+    }
+
+    // ---- Building ----
+
+    public static class Build
+    {
+        // While it happens
+        public const string GettingReady = "Getting ready", DownloadingParts = "Downloading parts", FindingLibraries = "Looking for missing libraries";
+        public static string Building(string name) => $"Building {name}";
+        public static string WorkingOut(string name) => $"Working out how to build {name}";
+        public static string Collecting(string name) => $"Collecting {name}";
+        public static string Testing(string name) => $"Testing {name}";
+        public static string Scanning(string name) => $"Scanning {name}";
+        public static string Downloading(string name) => $"Downloading {name}";
+        public static string Step(int step, int all) => $"Step {step} of {all}";
+        public static string Pieces(int done, int all) => $"{done:N0} of {all:N0} pieces";
+
+        // What can go wrong
+        public static string NeedsFolder(string folder) => $"The build needs the folder {folder}, which isn't there.";
+        public static string NeedsFile(string file) => $"The build needs {file}, which isn't there.";
+        public static string NeedsTool(string tool) => $"The build needs {tool}, which none of its tools include.";
+        public static string Failed(string name, string step, string reason, string lacking) => $"{name} didn't build. It stopped at: {step}{(reason.Length > 0 ? $"\nIt says: {reason}" : "")}{(lacking.Length > 0 ? $"\n{lacking}" : "")}";
+        public static string Lacking(string part, bool folder) => $"Parts of the project are missing, such as {part}. {(folder ? "In the folder, \"git submodule update --init --recursive\" gets them." : "Zips often leave them out. A link to the project itself gets them.")}";
+        public const string NoSpace = "Building needs at least 2 GB of free space on this drive.", LinkOutside = "A tool asks for a link outside the build folder.", NoResult = "The steps ran without an error, but there's no finished program in the result.",
+            NoLink = "Windows couldn't prepare a tool for the sandbox.";
+        public static string BadValue(string file) => $"{file} doesn't hold what the recipe expects.";
+        public static string NoFingerprint(string name, string version) => $"This version needs {name} {version}, and the recipe doesn't know its fingerprint yet.";
+        public static string WrongDownload(string name) => $"The download of {name} isn't the file it should be, so nothing was built.";
+        public static string PartsFailed(string step) => $"Downloading the project's parts failed at: {step}";
+        public static string NotMade(string file) => $"The build finished without making {file}.";
+        public static string NotIncluded(IEnumerable<string> missing) => $"The build used something that's installed on this PC but not part of the program, so it wouldn't start: {All(missing)}. The recipe has to leave that out or bring it along.";
+        public static string FailedTest(string name) => $"{name} was built but failed its test, so it wasn't installed.";
+        public static string Defender(string name) => $"Windows Defender objects to {name}, so it wasn't installed. The log names the file.";
+
+        // What it doesn't do without asking
+        public static string Moved(string version) => $"{version} was changed after it came out, so it wasn't built.";
+        public static string OtherSteps(string version) => $"{version} would be built in another way than what you've seen, so it wasn't.";
+        public static string OtherScripts(string version) => $"In {version}, other scripts of its parts want to run than the ones you allowed.";
+
+        // Starting programs, and the sandbox
+        public static string CouldntStart(string exe, string why) => $"Couldn't start {exe}: {why}";
+        public static string NoSandbox(int code) => $"Windows couldn't create a sandbox (0x{code:X8}).";
+        public static string Characters(string exe) => $"A step passes special characters to {exe}.";
+        public static string Windows(string what, string why) => $"Windows couldn't {what}: {why}";
+        public const string PrepareOutput = "prepare output", PrepareStart = "prepare the start", PrepareLeash = "prepare the leash", AllowInternet = "allow the internet", PrepareSandbox = "prepare the sandbox";
+    }
+
+    public static class Tools
+    {
+        public const string Compiler = "the compiler";
+        public static string Unknown(string key) => $"This recipe needs \"{key}\", which this SourceBK doesn't know.";
+        public static string Several(string name, string? size) => $"{name} aren't installed. They're a download of {size}.";
+        public static string NotInstalled(string name) => $"{name} isn't installed.";
+        public static string None(string name) => $"There's no {name} for this computer.";
+        public static string Checking(string name) => $"Checking {name}";
+        public static string Preparing(string name) => $"Preparing {name}";
+        public static string Getting(string name) => $"Getting {name}";
+        public static string Unpacking(string name) => $"Unpacking {name}";
+        public static string Changed(string name) => $"{name} was changed since it was put here. Getting a clean copy";
+        public static string Libraries(string name) => $"Getting libraries from {name}";
+        public static string Unexpected(string file) => $"{file} isn't the program SourceBK expected.";
+        public static string Missing(string name) => $"{name} is missing from SourceBK. Install SourceBK again.";
+        public static string CouldntUnpack(string name) => $"{name} couldn't be unpacked.";
+        public static string ByHand(string name) => $"SourceBK can't install {name} by itself on this PC. Get \"Build Tools for Visual Studio 2022\" from visualstudio.microsoft.com, and pick \"Desktop development with C++\".";
+        public static string NotYet(string name) => $"{name} aren't installed yet. If Windows asks for a restart, do that first and try again.";
+        public const string NoMsys2 = "MSYS2 couldn't be set up.";
+        public static string NoPackages(string why) => $"MSYS2 couldn't get what this program needs: {why}.";
+    }
+
+    // ---- SourceBK itself ----
+
+    public static class Self
+    {
+        public const string NotSigned = "An update for SourceBK isn't signed the way it should be, so it was ignored.", Unreadable = "The update for SourceBK can't be read.", Getting = "Getting the new SourceBK",
+            WrongDownload = "The download of the new SourceBK isn't the file it should be, so it wasn't used.", WrongKey = "The key or its password is wrong.";
+    }
+
+    // ---- The command ----
+
+    public static class Command
+    {
+        public const string Help = """
+            sourcebk add <source> [code]               Adds a program to the library. With "code", its newest code
+                                                       instead of its releases.
+            sourcebk steps <source>                    Shows how a program would be built
+                                                       A source is a link to a project, a link to a zip or tar.gz, a zip,
+                                                       tar.gz or folder on this PC, a name, or a recipe file.
+            sourcebk build <program> [version]         Builds and installs it. The version "code" follows the newest code
+                                                       instead of releases.
+            sourcebk update [program]                  Looks for new versions and builds them
+            sourcebk list                              Shows the library
+            sourcebk versions <program>                Shows every version that can be built
+            sourcebk agree <program>                   Says yes to what SourceBK asked about a version, and builds it
+            sourcebk back <program>                    Goes back to the version before
+            sourcebk open <program>                    Opens it
+            sourcebk remove <program>                  Uninstalls it
+            sourcebk recipes                           Shows the programs SourceBK has a recipe for
+            sourcebk check                             What the background check does: builds what's new
+            sourcebk inside <program> "<command>"      Runs a command in a program's sandbox, for working on a recipe
+            sourcebk takeover                          Moves Aseprite over from Aseprite Updater
+
+            For making releases of SourceBK itself:
+            sourcebk key <file>                        Makes a signing key
+            sourcebk sign <installer> <version> <key>  Signs an installer
+            """;
+
+        public const string Missing = "Something is missing. Run sourcebk without anything to see how it works.", NoRecipe = "There's no recipe with that name, and it isn't a link to a project.", Stopped = "Stopped.",
+            NotBuilt = "not built", NotInstalled = "isn't installed", UpdateReady = "update ready", NotHere = "(not on this computer yet)";
+        public static string Error(string why) => $"Error: {why}";
+        public static string OnlyReleases(string name) => $"{name}'s recipe is only for certain releases.";
+        public static string WorkedOut(string? type, string source) => $"There's no recipe for this. SourceBK worked the steps out by itself and took it for {type}. That may be wrong. To see them: sourcebk steps {(source.Contains(' ') ? $"\"{source}\"" : source)}";
+        public static string Added(string name, string id) => $"Added {name}. Build it with: sourcebk build {id}";
+        public static string NoVersion(string version) => $"There's no version {version}.";
+        public static string NoEarlier(string name) => $"There's no earlier {name} to go back to.";
+        public static string NoProgram(string id) => $"There's no {id} in the library.";
+        public static string UpToDate(string version) => $"{version} is up to date";
+        public static string Installed(string name) => $"{name} is installed.";
+        public static string Current(string name) => $"{name} is up to date.";
+        public static string Ready(string name, string program) => $"{name} is ready. It goes in once {program} is closed.";
+        public static string Removed(string name, string? left) => $"Removed {name}.{(left == null ? "" : $" Files you had saved in its folder are still in {left}")}";
+        public static string TakenOver(string name) => $"{name} is in the library.";
+        public static string Ended(int code) => $"It ended with code {code} (0x{code:X8})";
+
+        // What it asks about
+        public const string Nothing = "There's nothing to agree to.", New = "New:", Gone = "Not anymore:";
+        public static string MovedTo(string id) => $"It points to {id} now. That can be a quick correction by its makers, or a sign that someone took over the project.";
+        public static string Scripts(string step) => $"These parts of it bring scripts of their own, which SourceBK didn't run: {step}";
+        public static string Agree(string id) => $"To go ahead anyway: sourcebk agree {id}";
+
+        // The signing key
+        public const string Password = "Password for the key: ", Again = "Once more: ", Short = "Use at least 12 characters.", Different = "Those weren't the same.", Upload = "Upload the installer, sourcebk.json and sourcebk.json.sig together.";
+        public static string FileThere(string file) => $"{file} is already there.";
+        public static string KeyMade(string file, string open) => $"The key is in {file}. Keep it and its password off GitHub.\nThis half belongs in SelfUpdate.cs:\n{open}";
+    }
+}

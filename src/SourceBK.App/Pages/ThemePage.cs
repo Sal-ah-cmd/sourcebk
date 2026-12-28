@@ -10,18 +10,18 @@ namespace SourceBK;
 sealed class ThemePage : Page
 {
     static readonly (string Key, string Name)[] Colors =
-        [("background", "Background"), ("panels", "Panels"), ("text", "Text"), ("quiet", "Quiet text"), ("main", "Main color"), ("lines", "Lines"), ("good", "Good"), ("problem", "Problem")];
+        [("background", Lang.Themes.Background), ("panels", Lang.Themes.Panels), ("text", Lang.Themes.Text), ("quiet", Lang.Themes.Quiet), ("main", Lang.Themes.Main), ("lines", Lang.Themes.Lines), ("good", Lang.Themes.Good), ("problem", Lang.Themes.Problem)];
 
     Theme theme = Look.Now;
     string picked = "main";
 
-    public override string Title => "Your own theme";
+    public override string Title => Lang.Themes.Title;
 
     public override void Opened()
     {
         Theme now = Look.Now;
         bool own = Look.Own(Library.Home).Any(t => t.Name == now.Name);
-        theme = now with { Name = own ? now.Name : "My theme", Colors = new(now.Colors) };
+        theme = now with { Name = own ? now.Name : Lang.Themes.Unnamed, Colors = new(now.Colors) };
         Redraw();
     }
 
@@ -44,28 +44,28 @@ sealed class ThemePage : Page
         name.TextChanged += (_, _) => theme = theme with { Name = name.Text ?? "" };
         WrapPanel colors = new() { ItemWidth = 168 };
         foreach ((string key, string label) in Colors) colors.Children.Add(Swatch(key, label));
-        Grid start = Ui.Setting("Start from", "Replaces the colors below.", Ui.Row(8, Ui.Button("Light", () => Set(Theme.Light with { Name = theme.Name })), Ui.Button("Dark", () => Set(Theme.Dark with { Name = theme.Name }))));
-        string? moved = Look.Moved.Count == 0 ? null : $"{string.Join(" and ", Look.Moved.Select(k => Colors.First(c => c.Key == k).Name))} would be hard to read on this background, so it's shown a little {(Rgb.Parse(theme.Colors["background"]).Contrast(new(0, 0, 0)) < 5 ? "lighter" : "darker")}.";
+        Grid start = Ui.Setting(Lang.Themes.Start, Lang.Themes.StartAbout, Ui.Row(8, Ui.Button(Lang.Preferences.Light, () => Set(Theme.Light with { Name = theme.Name })), Ui.Button(Lang.Preferences.Dark, () => Set(Theme.Dark with { Name = theme.Name }))));
+        string? moved = Look.Moved.Count == 0 ? null : Lang.Themes.Moved(Look.Moved.Select(k => Colors.First(c => c.Key == k).Name), Rgb.Parse(theme.Colors["background"]).Contrast(new(0, 0, 0)) < 5);
         return Ui.Column(16,
-            Ui.Rows([Ui.Setting("Name", null, name), start]),
-            Ui.Heading("Colors"),
+            Ui.Rows([Ui.Setting(Lang.Themes.Name, null, name), start]),
+            Ui.Heading(Lang.Themes.Colors),
             Ui.Card(Ui.Column(12, colors, Mixer(), moved == null ? null : Ui.Quiet(moved, "Small"))),
-            Ui.Rows([Ui.Setting("Use Windows' accent as the main color", null, Ui.Switch("Use Windows' accent as the main color", theme.Accent, on => Set(theme with { Accent = on })))]),
-            Ui.Heading("Shape and text"),
+            Ui.Rows([Ui.Setting(Lang.Themes.Accent, null, Ui.Switch(Lang.Themes.Accent, theme.Accent, on => Set(theme with { Accent = on })))]),
+            Ui.Heading(Lang.Themes.Shape),
             Ui.Rows(
             [
-                Ui.Setting("Corners", null, Slide(0, 16, theme.Corners ?? 5, 1, value => Set(theme with { Corners = (int)value }, false))),
-                Ui.Setting("Text size", null, Slide(90, 140, theme.TextSize ?? 100, 5, value => Set(theme with { TextSize = (int)value }, false))),
-                Ui.Setting("Spacing", null, Ui.Choice([("Compact", "compact"), ("Normal", "normal"), ("Roomy", "roomy")], theme.Spacing ?? "normal", value => Set(theme with { Spacing = value }, false))),
-                Ui.Setting("Progress bar", null, Ui.Choice([("Pixels", "pixels"), ("Smooth", "smooth")], theme.Progress ?? "pixels", value => Set(theme with { Progress = value }))),
-                Ui.Setting("Font", "Any font that's installed on this PC.", Ui.Dropdown([("Windows' own", ""), .. Fonts()], theme.Font ?? "", value => Set(theme with { Font = value }, false))),
+                Ui.Setting(Lang.Themes.Corners, null, Slide(0, 16, theme.Corners ?? 5, 1, value => Set(theme with { Corners = (int)value }, false))),
+                Ui.Setting(Lang.Themes.TextSize, null, Slide(90, 140, theme.TextSize ?? 100, 5, value => Set(theme with { TextSize = (int)value }, false))),
+                Ui.Setting(Lang.Themes.Spacing, null, Ui.Choice([(Lang.Themes.Compact, "compact"), (Lang.Themes.Normal, "normal"), (Lang.Themes.Roomy, "roomy")], theme.Spacing ?? "normal", value => Set(theme with { Spacing = value }, false))),
+                Ui.Setting(Lang.Themes.Progress, null, Ui.Choice([(Lang.Themes.Pixels, "pixels"), (Lang.Themes.Smooth, "smooth")], theme.Progress ?? "pixels", value => Set(theme with { Progress = value }))),
+                Ui.Setting(Lang.Themes.Font, Lang.Themes.FontAbout, Ui.Dropdown([(Lang.Themes.WindowsOwn, ""), .. Fonts()], theme.Font ?? "", value => Set(theme with { Font = value }, false))),
             ]),
-            Ui.Column(8, Ui.Quiet("How it looks"), new PixelBar { Percent = 60 }, Ui.Flow(Ui.Button("Main button", () => { }, "main"), Ui.Button("Other button", () => { }), Ui.Text("Good", "Good", bold: true), Ui.Text("Problem", "Problem", bold: true))));
+            Ui.Column(8, Ui.Quiet(Lang.Themes.Preview), new PixelBar { Percent = 60 }, Ui.Flow(Ui.Button(Lang.Themes.MainButton, () => { }, "main"), Ui.Button(Lang.Themes.OtherButton, () => { }), Ui.Text(Lang.Themes.Good, "Good", bold: true), Ui.Text(Lang.Themes.Problem, "Problem", bold: true))));
     }
 
     public override Control Foot() => Ui.Ends(
-        Ui.Row(8, Ui.Button("Save to a file", Export), Ui.Button("Load from a file", Import)),
-        Ui.Row(8, Ui.Button("Cancel", () => { Shell.Paint(); Shell.Back(); }), Ui.Button("Save and use", Save, "main")));
+        Ui.Row(8, Ui.Button(Lang.Common.SaveToFile, Export), Ui.Button(Lang.Common.LoadFromFile, Import)),
+        Ui.Row(8, Ui.Button(Lang.Common.Cancel, () => { Shell.Paint(); Shell.Back(); }), Ui.Button(Lang.Themes.Save, Save, "main")));
 
     static List<(string, string)> Fonts()
     {
@@ -90,7 +90,7 @@ sealed class ThemePage : Page
         HsvColor hsv = now.ToHsv();
         double hue = hsv.H, saturation = hsv.S * 100, value = hsv.V * 100;
         TextBox code = new() { Text = theme.Colors[picked], MaxLength = 7, Width = 100, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left };
-        AutomationProperties.SetName(code, "Color code");
+        AutomationProperties.SetName(code, Lang.Themes.CodeName);
         string key = picked;
         void Mixed()
         {
@@ -100,7 +100,7 @@ sealed class ThemePage : Page
         }
         // This is raised a moment later, also for text that was just put there. So only react to something new.
         code.TextChanged += (_, _) => { if (Rgb.TryParse(code.Text, out Rgb typed) && typed != Rgb.Parse(theme.Colors[key])) Color(key, code.Text!, true); };
-        return Ui.Fields(("Hue", Slide(0, 359, hue, 1, v => { hue = v; Mixed(); })), ("Strength", Slide(0, 100, saturation, 1, v => { saturation = v; Mixed(); })), ("Brightness", Slide(0, 100, value, 1, v => { value = v; Mixed(); })), ("Code", code));
+        return Ui.Fields((Lang.Themes.Hue, Slide(0, 359, hue, 1, v => { hue = v; Mixed(); })), (Lang.Themes.Strength, Slide(0, 100, saturation, 1, v => { saturation = v; Mixed(); })), (Lang.Themes.Brightness, Slide(0, 100, value, 1, v => { value = v; Mixed(); })), (Lang.Themes.Code, code));
     }
 
     static Slider Slide(double from, double to, double now, double step, Action<double> changed)
@@ -115,7 +115,7 @@ sealed class ThemePage : Page
     void Save()
     {
         string name = theme.Name.Trim();
-        if (name.Length == 0 || name is "system" or "light" or "dark") { Shell.Say("Give your theme a name first."); return; }
+        if (name.Length == 0 || name is "system" or "light" or "dark") { Shell.Say(Lang.Themes.NameFirst); return; }
         theme = theme with { Name = name };
         Files.Write(Path.Combine(Library.Home.Themes, FileName(name)), Json.Text(theme));
         Library.Settings = Library.Settings with { Theme = name };
@@ -125,7 +125,7 @@ sealed class ThemePage : Page
 
     async void Export()
     {
-        IStorageFile? file = await Shell.StorageProvider.SaveFilePickerAsync(new() { Title = "Save theme", SuggestedFileName = FileName(theme.Name), DefaultExtension = "json" });
+        IStorageFile? file = await Shell.StorageProvider.SaveFilePickerAsync(new() { Title = Lang.Themes.SaveTitle, SuggestedFileName = FileName(theme.Name), DefaultExtension = "json" });
         if (file == null) return;
         await using Stream stream = await file.OpenWriteAsync();
         stream.SetLength(0);
@@ -134,7 +134,7 @@ sealed class ThemePage : Page
 
     async void Import()
     {
-        IReadOnlyList<IStorageFile> files = await Shell.StorageProvider.OpenFilePickerAsync(new() { Title = "Pick a theme", FileTypeFilter = [new("Themes") { Patterns = ["*.json"] }] });
+        IReadOnlyList<IStorageFile> files = await Shell.StorageProvider.OpenFilePickerAsync(new() { Title = Lang.Themes.PickTitle, FileTypeFilter = [new(Lang.Themes.Files) { Patterns = ["*.json"] }] });
         if (files.Count == 0) return;
         try
         {
@@ -143,7 +143,7 @@ sealed class ThemePage : Page
             char[] room = new char[64 << 10];
             int length = await reader.ReadBlockAsync(room);
             Theme other = Json.Read(new string(room, 0, length), Json.Default.Theme);
-            Set(other.Complete(out _) with { Name = other.Name.Length is > 0 and <= 40 ? other.Name : "My theme" });
+            Set(other.Complete(out _) with { Name = other.Name.Length is > 0 and <= 40 ? other.Name : Lang.Themes.Unnamed });
         }
         catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { Shell.Say(ex.Message); }
     }

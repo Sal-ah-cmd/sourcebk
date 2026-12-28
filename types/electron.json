@@ -24,6 +24,14 @@
       "in": "package-lock.json", "find": "\"node_modules/electron-builder\":\\s*\\{\\s*\"version\":\\s*\"(?:26\\.(?:1[2-9]|[2-9]\\d)|2[7-9]|[3-9]\\d)\\.", "take": "file",
       "as": "-c.win.signExecutable=false", "or": "-c.win.signAndEditExecutable=false"
     },
+    "own": {
+      "in": "package.json", "find": "\"(preinstall|install|postinstall|prepare)\"\\s*:\\s*\"(?![\\^~*\\d])", "take": "all", "join": " && try: npm run ", "as": "try: npm run <it>", "or": ""
+    },
+    "scripts": {
+      "in": "package-lock.json",
+      "find": "\"(?:[^\"]*/)?node_modules/(?!(?:electron|esbuild|fsevents|core-js|core-js-pure)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
+      "take": "pairs", "or": ""
+    },
     "prepare": {
       "in": "package.json",
       "find": [
@@ -43,12 +51,17 @@
           "sums": "https://github.com/electron/electron/releases/download/v<electron>/SHASUMS256.txt"
         }
       },
-      "set": { "ELECTRON_SKIP_BINARY_DOWNLOAD": "1", "CSC_IDENTITY_AUTO_DISCOVERY": "false" },
-      "get": ["npm ci --no-audit --no-fund"],
+      "set": {
+        "ELECTRON_SKIP_BINARY_DOWNLOAD": "1", "CSC_IDENTITY_AUTO_DISCOVERY": "false",
+        "npm_config_runtime": "electron", "npm_config_target": "<electron>", "npm_config_disturl": "https://electronjs.org/headers"
+      },
+      "get": ["npm ci --no-audit --no-fund --ignore-scripts"],
+      "scripts": "npm rebuild <scripts>",
       "steps": [
+        "<own>",
         "<prepare>",
-        "try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false <sign>",
-        "or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.win.signAndEditExecutable=false"
+        "try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} <sign>",
+        "or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false"
       ]
     }
   }

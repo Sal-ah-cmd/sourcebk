@@ -17,7 +17,7 @@ public static class Checker
             string name = program.Recipe.Name;
             try
             {
-                if (program.Waiting != null && library.Swap(program) == Outcome.Installed) news.Add(new($"{name} {Versions.Pretty(program.Waiting.Version)} is installed", "It was waiting for you to close the old one.", program.Id));
+                if (program.Waiting != null && library.Swap(program) == Outcome.Installed) news.Add(new(Lang.News.Installed($"{name} {Versions.Pretty(program.Waiting.Version)}"), Lang.News.WaitedForYou, program.Id));
                 string? known = program.Choices.Latest;
                 (Entry entry, List<string> releases) = library.Look(program, cancel);
                 if (library.Due(entry, releases, false) is not { } release) { log($"{name}: nothing new"); continue; }
@@ -25,19 +25,24 @@ public static class Checker
                 if (!library.Auto(entry))
                 {
                     log($"{name}: {version} is out");
-                    if (release != known && !Versions.IsCode(release)) news.Add(new($"{name} {version} is out", "Open SourceBK to build it.", entry.Id)); // Said once, not every few hours.
+                    if (release != known && !Versions.IsCode(release)) news.Add(new(Lang.News.IsOut($"{name} {version}"), Lang.News.OpenToBuild, entry.Id)); // Said once, not every few hours.
                     continue;
                 }
                 if (Power.OnBattery) { log($"{name}: {version} is out, but this PC runs on battery"); continue; }
                 log($"{name}: building {version}");
                 Outcome outcome = library.Build(entry, release, true, _ => { }, null, cancel);
-                news.Add(outcome == Outcome.Waiting ? new($"{name} {version} is ready", $"It goes in once you close {name}.", entry.Id) : new($"{name} {version} is installed", "Built from its source on this PC.", entry.Id));
+                news.Add(outcome == Outcome.Waiting ? new(Lang.News.Ready($"{name} {version}"), Lang.News.OnceClosed(name), entry.Id) : new(Lang.News.Installed($"{name} {version}"), Lang.News.FromSource, entry.Id));
                 log($"{name}: {version} {(outcome == Outcome.Waiting ? "waits for the program to close" : "installed")}");
+            }
+            catch (Unanswered ex)
+            {
+                log($"{name}: {ex.Message}");
+                news.Add(new(Lang.News.NeedsYou($"{name} {Versions.Pretty(ex.Question.Release)}"), ex.Question.Moved != null ? Lang.News.Moved : Lang.News.OtherSteps, program.Id));
             }
             catch (BuildProblem ex)
             {
                 log($"{name}: {ex.Message}");
-                news.Add(new($"{name} couldn't be updated", program.Installed is { } have ? $"You still have {Versions.Pretty(have.Version)}. The log says why." : "The log says why.", program.Id));
+                news.Add(new(Lang.News.CouldntUpdate(name), program.Installed is { } have ? Lang.News.StillHave(Versions.Pretty(have.Version)) : Lang.News.LogSays, program.Id));
             }
             catch (Problem ex) { log($"{name}: {ex.Message}"); } // Offline, busy and the like. Next time will do.
         }

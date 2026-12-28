@@ -78,7 +78,7 @@ sealed class PixelBar : Control
     sealed class Peer(PixelBar bar) : ControlAutomationPeer(bar)
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ProgressBar;
-        protected override string GetNameCore() => bar.Percent < 0 ? "Working" : $"{bar.Percent:0} percent";
+        protected override string GetNameCore() => bar.Percent < 0 ? Lang.Common.Working : Lang.Common.Percent(bar.Percent);
     }
 }
 

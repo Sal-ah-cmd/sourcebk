@@ -10,7 +10,7 @@ sealed class VersionsPage(string id) : Page
     string? trouble;
     bool all, betas;
 
-    public override string Title => $"Versions of {Library.Find(id)?.Recipe.Name}";
+    public override string Title => Lang.Picking.Title(Library.Find(id)?.Recipe.Name);
 
     public override async void Opened()
     {
@@ -23,9 +23,9 @@ sealed class VersionsPage(string id) : Page
 
     public override Control Body()
     {
-        if (Library.Find(id) is not { } entry) return Ui.Text("This program isn't in the library anymore.");
+        if (Library.Find(id) is not { } entry) return Ui.Text(Lang.Common.NotHere);
         if (trouble != null) return Ui.Note(Ui.Text(trouble));
-        if (releases == null) return Ui.Quiet("Looking for versions...");
+        if (releases == null) return Ui.Quiet(Lang.Program.LookingForVersions);
         // Of a zip or a folder there's only what it is now, and the version before if that's still on this PC.
         List<string> shown = [.. releases.Where(r => betas || !Versions.IsBeta(r) || r == entry.Installed?.Version)];
         foreach (string mine in new[] { entry.Installed?.Version, entry.Previous?.Version }.OfType<string>().Where(Versions.IsCode)) if (!shown.Contains(mine)) shown.Add(mine);
@@ -35,23 +35,23 @@ sealed class VersionsPage(string id) : Page
         foreach (string release in all ? shown : shown.Take(Few))
         {
             bool here = entry.Installed?.Version == release, before = entry.Previous?.Version == release;
-            string about = here ? "Installed" : before ? "The one before. Still here, so it goes back in seconds." : entry.Waiting?.Version == release ? "Built. Goes in when you close the program." : Versions.IsBeta(release) ? "Beta" : release == shown[0] ? "The newest" : "";
-            if (git && Versions.IsCode(release)) about = $"{(about.Length > 0 ? about.TrimEnd('.') + ". " : "")}Commit {Versions.Id(release)[..7]}.";
-            Button? pick = here ? null : Ui.Button(before ? "Go back" : "Build", () => Pick(entry, release));
+            string about = here ? Lang.Picking.Installed : before ? Lang.Picking.Before : entry.Waiting?.Version == release ? Lang.Picking.Waiting : Versions.IsBeta(release) ? Lang.Picking.Beta : release == shown[0] ? Lang.Picking.Newest : "";
+            if (git && Versions.IsCode(release)) about = Lang.Picking.Commit(about, Versions.Id(release)[..7]);
+            Button? pick = here ? null : Ui.Button(before ? Lang.Picking.GoBack : Lang.Picking.Build, () => Pick(entry, release));
             if (pick != null) pick.IsEnabled = !Shell.Work.Busy;
             rows.Add(Ui.Sides(Ui.Row(16, new Border { MinWidth = 90, Child = Ui.Text(Versions.Pretty(release), bold: true) }, Ui.Quiet(about, "Small")), pick));
         }
-        Control? stays = entry.Choices.Version is { } picked ? Ui.Note(Ui.Sides(Ui.Text($"{entry.Recipe.Name} stays on {Versions.Pretty(picked)}, because you picked it."), Ui.Button("Follow the newest", () =>
+        Control? stays = entry.Choices.Version is { } picked ? Ui.Note(Ui.Sides(Ui.Text(Lang.Picking.Stays(entry.Recipe.Name, Versions.Pretty(picked))), Ui.Button(Lang.Picking.Follow, () =>
         {
             Library.Change(entry, c => c with { Version = null });
             Redraw();
         }))) : null;
         List<Control> choices = [];
-        if (tagged) choices.Add(Ui.Setting("Show betas", "Early versions, which may still have problems.", Ui.Switch("Show betas", betas, on => { betas = on; Redraw(); })));
-        if (git && Library.TakesCode(entry.Recipe) && (tagged || code)) choices.Add(Ui.Setting("Newest code instead of releases", "What the makers are working on right now. It can be broken.", Ui.Switch("Newest code instead of releases", code, on => Follow(entry, on))));
-        string? why = Address.Folder(source) ? "SourceBK builds the folder as it is right now." : !git ? "There's one version, the file as it is right now." : !tagged ? "This project has no releases, so SourceBK follows its newest code." : null;
+        if (tagged) choices.Add(Ui.Setting(Lang.Picking.Betas, Lang.Picking.BetasAbout, Ui.Switch(Lang.Picking.Betas, betas, on => { betas = on; Redraw(); })));
+        if (git && Library.TakesCode(entry.Recipe) && (tagged || code)) choices.Add(Ui.Setting(Lang.Picking.Code, Lang.Picking.CodeAbout, Ui.Switch(Lang.Picking.Code, code, on => Follow(entry, on))));
+        string? why = Address.Folder(source) ? Lang.Picking.OneFolder : !git ? Lang.Picking.OneFile : !tagged ? Lang.Picking.NoReleases : null;
         return Ui.Column(16, stays, why == null ? null : Ui.Quiet(why), choices.Count > 0 ? Ui.Rows(choices) : null, Ui.Rows(rows),
-            !all && shown.Count > Few ? Ui.Button($"Show all {shown.Count}", () => { all = true; Redraw(); }) : null);
+            !all && shown.Count > Few ? Ui.Button(Lang.Picking.ShowAll(shown.Count), () => { all = true; Redraw(); }) : null);
     }
 
     async void Follow(Entry entry, bool code)

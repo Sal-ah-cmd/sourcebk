@@ -6,7 +6,7 @@ static class Guesses
     public static Project Made(Dictionary<string, string> files, string link = "https://example.com/someone/paint-box", string release = "v1.2") =>
         new(link, release, [.. files.Keys], f => files.GetValueOrDefault(f));
 
-    static BuildEntry Work(Dictionary<string, string> files, string link = "https://example.com/someone/paint-box") => TypeBook.Bundled.Work(Made(files, link), "windows-x64").Builds["windows-x64"];
+    public static BuildEntry Work(Dictionary<string, string> files, string link = "https://example.com/someone/paint-box") => TypeBook.Bundled.Work(Made(files, link), "windows-x64").Builds["windows-x64"];
 
     public static void Yamls(Action<string, object?, object?> equal)
     {

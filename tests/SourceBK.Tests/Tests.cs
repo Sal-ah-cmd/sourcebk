@@ -34,6 +34,13 @@ Group("files", FileWork);
 Group("library", LibraryWork);
 Group("taking over", TakingOver);
 Group("checking", Checking);
+Group("asking", () =>
+{
+    Asking.Steps(Equal, Path.Combine(temp, "asking steps"));
+    Asking.Moved(Equal, Path.Combine(temp, "asking moved"));
+    Asking.Scripts(Equal, Path.Combine(temp, "asking scripts"));
+});
+Group("texts", () => Asking.Texts(Equal));
 Group("signing", Signing);
 Group("running", Running);
 Group("sandbox", Sandbox);
@@ -147,7 +154,7 @@ void WorkedOut()
 {
     Pretend project = new() { Tags = ["v1.0"], Project = new() { ["project.godot"] = "config/name=\"Paint: Box\"\nconfig/features=PackedStringArray(\"4.7\")\n", ["extra/a.txt"] = "a" } };
     Home home = new(Path.Combine(temp, "worked out"));
-    Exported.Tools(home);
+    Exported.Tools(home, "godot", "godot-templates");
     Library library = new(home, "windows-x64", new Exported(project), project);
     (Recipe recipe, List<string> all) = library.WorkOut("https://example.com/someone/paint-box", _ => { }, default);
     string release = all[0];
@@ -555,13 +562,17 @@ sealed class Pretend : ISource, IBuildPlace
     public Dictionary<string, string> Project { get; set; } = [];
     public bool Broken { get; set; }
     public int Built { get; private set; }
+    public List<string> Ran { get; } = [];     // Every command, "internet: " in front of those that had it.
+    public string? Needs { get; set; }         // Without this command before it, the last step fails.
 
     public bool Handles(string link) => true;
-    public List<string> Releases(string link, CancellationToken cancel) => Tags;
+    public Dictionary<string, string> Ids { get; } = [];
+    public Dictionary<string, string> Releases(string link, CancellationToken cancel) => Tags.ToDictionary(t => t, t => Ids.GetValueOrDefault(t, "1111"));
     public string Newest(string link, IEnumerable<string> known, CancellationToken cancel) => Code ?? throw new Problem("There's no code.");
     public bool KeepsOld => true;
-    public string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    public string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
+        if (id != null && Ids.GetValueOrDefault(release, "1111") is var now && now != id) throw new Unanswered(new() { Release = release, Moved = now }, "moved");
         Fetched = release;
         Directory.CreateDirectory(folder);
         foreach ((string file, string text) in Project) Files.Write(Path.Combine(folder, file), text);
@@ -571,7 +582,7 @@ sealed class Pretend : ISource, IBuildPlace
     public IReadOnlyList<string> Tracked(string folder) => [.. Project.Keys];
     public IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
     {
-        Fetch(link, release, folder, folder, say, _ => { }, cancel);
+        Fetch(link, release, null, folder, folder, say, _ => { }, cancel);
         return Tracked(folder);
     }
 
@@ -583,8 +594,19 @@ sealed class Pretend : ISource, IBuildPlace
     public int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel)
     {
         Built++;
+        List<string> words = Runner.Fill(step.Command, room.Values, room.Lists);
+        Ran.Add((internet ? "internet: " : "") + string.Join(' ', words));
         if (Broken) return 1;
-        File.WriteAllText(Runner.Fill(step.Command, room.Values, room.Lists)[1], "program");
+        if (words[0] is "npm" or "node")
+        {
+            if (words[0] == "npm") return 0;
+            if (Needs != null && !Ran.Any(r => r.Contains(Needs))) return 1;
+            string app = Path.Combine(room.Program.Build, "app", "win-unpacked"); // As electron-builder would do it.
+            Files.Write(Path.Combine(app, "box.exe"), "MZ");
+            Files.Write(Path.Combine(app, "resources.pak"), "x");
+            return 0;
+        }
+        File.WriteAllText(words[1], "program");
         return 0;
     }
 }
@@ -593,9 +615,9 @@ sealed class Pretend : ISource, IBuildPlace
 sealed class Exported(Pretend pretend) : IBuildPlace
 {
     /// <summary>Makes it look as if Godot had been downloaded already.</summary>
-    public static void Tools(Home home)
+    public static void Tools(Home home, params string[] tools)
     {
-        foreach (string tool in new[] { "godot", "godot-templates" })
+        foreach (string tool in tools)
             foreach (ToolVersion version in Toolbox.Catalog[tool].Versions)
             {
                 Files.Write(Path.Combine(home.Tools, $"{tool}-{version.Version}", "x"), "x");
@@ -612,6 +634,7 @@ sealed class Exported(Pretend pretend) : IBuildPlace
     {
         if (pretend.Broken) return 1;
         List<string> words = Runner.Fill(step.Command, room.Values, room.Lists);
+        pretend.Ran.Add(string.Join(' ', words));
         if (words.Contains("--export-release")) File.WriteAllText(words[^1], "program");
         return 0;
     }

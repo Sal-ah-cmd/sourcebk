@@ -6,7 +6,7 @@ namespace SourceBK;
 sealed class Job(Entry entry, string release)
 {
     readonly Lock gate = new();
-    Progress latest = new("Getting ready");
+    Progress latest = new(Lang.Build.GettingReady);
 
     public Entry Entry => entry;
     public string Release => release;
@@ -52,7 +52,7 @@ sealed class Work(Library library)
         catch (OperationCanceledException) { Now = null; }
         catch (MissingTool ex) { job.Missing = ex; job.Problem = ex.Message; }
         catch (Problem ex) { job.Problem = ex.Message; }
-        catch (Exception ex) { job.Problem = $"Something unexpected went wrong: {ex.Message}"; }
+        catch (Exception ex) { job.Problem = Lang.Common.Unexpected(ex.Message); }
         job.Running = false;
         Dispatcher.UIThread.VerifyAccess();
         Changed?.Invoke();

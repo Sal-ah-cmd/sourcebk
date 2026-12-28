@@ -47,7 +47,7 @@ public sealed class Project(string link, string release, IReadOnlyList<string> f
     [
         ("GNU AFFERO GENERAL PUBLIC LICENSE", "AGPL"), ("GNU LESSER GENERAL PUBLIC LICENSE", "LGPL"), ("GNU GENERAL PUBLIC LICENSE", "GPL"), ("Mozilla Public License", "MPL 2.0"),
         ("Apache License", "Apache 2.0"), ("Permission is hereby granted, free of charge", "MIT"), ("Permission to use, copy, modify, and", "ISC"), ("Redistribution and use in source and binary forms", "BSD"),
-        ("free and unencumbered software", "Public domain"),
+        ("free and unencumbered software", Lang.Recipe.PublicDomain),
     ];
 
     /// <summary>What the license file says it is, in short. Empty if it's not one of the usual ones.</summary>
@@ -61,7 +61,7 @@ public sealed class Project(string link, string release, IReadOnlyList<string> f
             // The one that's named first: licenses mention each other further down.
             (string Name, int At) first = Licenses.Select(l => (l.Name, text.IndexOf(l.Says, StringComparison.OrdinalIgnoreCase))).Where(l => l.Item2 >= 0).OrderBy(l => l.Item2).FirstOrDefault();
             if (first.Name != null) return first.Name.EndsWith("GPL", StringComparison.Ordinal) && Regex.Match(text, @"Version (\d(?:\.\d)?)") is { Success: true } v ? $"{first.Name} {v.Groups[1].Value}" : first.Name;
-            return "Its own. See its license file.";
+            return Lang.Recipe.OwnLicense;
         }
     }
 }
@@ -71,7 +71,7 @@ public sealed record Reading
 {
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> In { get; set; } = [];
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> Find { get; set; } = [];
-    public string Take { get; set; } = "text"; // Or "all", "file", "folder".
+    public string Take { get; set; } = "text"; // Or "all", "pairs" (all, as "name@version"), "file", "folder".
     public string? Prefer { get; set; }        // Which file to take if several fit: one that has this in it,
     public string? Avoid { get; set; }         // and not this.
     public string Join { get; set; } = " ";    // Goes between the values for "all".
@@ -123,18 +123,23 @@ public sealed partial record ProjectType
             Files = model.Files.ToDictionary(f => f.Key, f => new Download { From = Fill(f.Value.From, values), Sha256 = f.Value.Sha256, Sums = f.Value.Sums == null ? null : Fill(f.Value.Sums, values) }),
             Set = model.Set.ToDictionary(s => s.Key, s => Fill(s.Value, values)),
             Write = model.Write?.ToDictionary(w => Here(Fill(w.Key, values)).Replace(": ./", ": "), w => Fill(w.Value, values)).Where(w => w.Key.StartsWith("instead: ", StringComparison.Ordinal) || !project.Has(w.Key)).ToDictionary() is { Count: > 0 } write ? write : null,
-            Get = Steps(model.Get, values), Steps = Steps(model.Steps, values),
+            Get = Steps(model.Get, values), Steps = Steps(model.Steps, values), Scripts = model.Scripts == null || Fill(model.Scripts.Run, values) is var run && Blank().Matches(model.Scripts.Run).Any(b => values.GetValueOrDefault(b.Groups[1].Value, "").Length == 0) ? null : new(run),
             Keep = [.. model.Keep.Select(k => Fill(k, values)).Where(k => k.Length > 0).Concat(Packing.Beside(project, hints, model.Pack == null ? "" : Fill(model.Pack, values))).Distinct()],
             Start = model.Start == null ? null : Fill(model.Start, values), Pack = null,
         };
         string summary = values.GetValueOrDefault("summary", "");
         Recipe recipe = new()
         {
-            Name = values.GetValueOrDefault("name", project.Name), Type = Name, Source = project.Link, License = project.License,
+            Name = values.GetValueOrDefault("name", project.Name), Type = Name, Found = Found(model, values), Source = project.Link, License = project.License,
             Summary = summary.Length is > 0 and <= 90 ? summary : Address.Local(project.Link) ? Address.Show(project.Link) : new Uri(project.Link) is var uri ? $"{uri.Host}/{uri.AbsolutePath.Trim('/')}" : "", Builds = new() { [system] = build },
         };
         return Recipe.Parse(Json.Text(recipe), true); // Through the same checks as any other recipe.
     }
+
+    /// <summary>What was read from the project and ends up in a command or an address.</summary>
+    static Dictionary<string, string> Found(BuildEntry model, Dictionary<string, string> values) =>
+        model.Get.Concat(model.Steps).Select(s => s.Run).Concat(model.Files.Values.SelectMany(f => new[] { f.From, f.Sums ?? "" })).Concat(model.Set.Values)
+            .SelectMany(t => Blank().Matches(t)).Select(m => m.Groups[1].Value).Distinct().Where(k => values.GetValueOrDefault(k, "").Length > 0).Order(StringComparer.Ordinal).ToDictionary(k => k, k => values[k]);
 
     /// <summary>A step that's nothing but a blank can turn into several, or into none.</summary>
     static List<Step> Steps(List<Step> steps, Dictionary<string, string> values) =>
@@ -173,6 +178,7 @@ public sealed partial record ProjectType
             "file" => file,
             "folder" => Path.GetDirectoryName(file)!.Replace('\\', '/') is { Length: > 0 } folder ? folder : ".",
             "all" => string.Join(reading.Join, hits.SelectMany(h => find!.Matches(h.Text)).Select(Group).Distinct()),
+            "pairs" => string.Join(reading.Join, hits.SelectMany(h => find!.Matches(h.Text)).Select(m => $"{m.Groups[1].Value}@{m.Groups[2].Value}").Distinct()),
             _ => find == null ? hits[0].Text : Group(find.Match(hits[0].Text)),
         }).Trim();
         // MSYS2 calls its own folder that. Here it's a tool like any other.
@@ -201,6 +207,6 @@ public sealed class TypeBook(string folder)
         foreach (ProjectType type in All())
             try { if (type.Work(project, system) is { } recipe) return recipe; }
             catch (Problem ex) { why ??= ex; }
-        throw why ?? new Problem($"SourceBK doesn't recognize how {project.Name} is built. It looked for {string.Join(", ", All().Select(t => t.Summary).Distinct())}.");
+        throw why ?? new Problem(Lang.Recipe.Unrecognized(project.Name, All().Select(t => t.Summary).Distinct()));
     }
 }

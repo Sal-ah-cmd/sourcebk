@@ -5,7 +5,7 @@ namespace SourceBK;
 public enum Outcome { UpToDate, Installed, Waiting }
 
 /// <summary>One program in the library, as it is on disk right now.</summary>
-public sealed record Entry(ProgramFolder Folder, Recipe Recipe, Choices Choices, Built? Installed, Built? Previous, Built? Waiting)
+public sealed record Entry(ProgramFolder Folder, Recipe Recipe, Choices Choices, Built? Installed, Built? Previous, Built? Waiting, Question? Question = null)
 {
     public string Id => Folder.Id;
     public string? Exe => Installed?.Start == null ? null : Path.Combine(Folder.App, Installed.Start);
@@ -67,22 +67,35 @@ public sealed class Library
         {
             Recipe recipe = Recipe.Parse(File.ReadAllText(folder.Recipe), true);
             Choices choices = File.Exists(folder.Choices) ? Json.Read(File.ReadAllText(folder.Choices), Json.Default.Choices) : new();
-            return new(folder, recipe, choices, ProgramFolder.BuiltIn(folder.App), ProgramFolder.BuiltIn(folder.Previous), ProgramFolder.BuiltIn(folder.Fresh));
+            Question? question = File.Exists(folder.Question) ? Json.Read(File.ReadAllText(folder.Question), Json.Default.Question) : null;
+            return new(folder, recipe, choices, ProgramFolder.BuiltIn(folder.App), ProgramFolder.BuiltIn(folder.Previous), ProgramFolder.BuiltIn(folder.Fresh), question);
         }
         catch (Problem) { return null; }
     }
 
-    Entry Now(Entry entry) => Find(entry.Id) ?? throw new Problem($"{entry.Recipe.Name} isn't in the library anymore.");
+    Entry Now(Entry entry) => Find(entry.Id) ?? throw new Problem(Lang.Library.Gone(entry.Recipe.Name));
 
     /// <summary>Adding a program, or approving a changed recipe. Either way the user has seen these steps.</summary>
     public Entry Add(Recipe recipe)
     {
         ProgramFolder folder = Home.Program(recipe.Id);
         if (Find(recipe.Id) is { } there && there.Recipe.Source != recipe.Source)
-            throw new Problem($"There's already a {there.Recipe.Name} from another source in the library.");
+            throw new Problem(Lang.Library.Taken(there.Recipe.Name));
         Files.Write(folder.Recipe, Json.Text(recipe));
         Entry entry = Find(recipe.Id)!;
-        return Change(entry, c => c with { Approved = Builder.Print(recipe), Failed = null });
+        string shape = recipe.Shape(System);
+        return Change(entry, c => c with { Approved = Builder.Print(recipe), Shapes = c.Shapes.Contains(shape) ? c.Shapes : [.. c.Shapes, shape], Failed = null });
+    }
+
+    /// <summary>The user has seen what's different about a version and wants it. It can be built now.</summary>
+    public Entry Agree(Entry entry)
+    {
+        entry = Now(entry);
+        if (entry.Question is not { } asked) return entry;
+        if (asked.Steps != null) entry = Add(asked.Steps);
+        entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Ids = asked.Moved == null ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Failed = null });
+        File.Delete(entry.Folder.Question);
+        return Now(entry);
     }
 
     public Entry Change(Entry entry, Func<Choices, Choices> change)
@@ -97,17 +110,20 @@ public sealed class Library
     /// What can be built, newest first: the releases, or without any, the code as it is now. The newest code also goes
     /// before the releases if the user follows that.
     /// </summary>
-    public List<string> Releases(Recipe recipe, CancellationToken cancel = default, Choices? choices = null, IEnumerable<string?>? had = null)
+    public List<string> Releases(Recipe recipe, CancellationToken cancel = default, Choices? choices = null, IEnumerable<string?>? had = null) => Ask(recipe, cancel, choices, had).Releases;
+
+    (List<string> Releases, Dictionary<string, string> Ids) Ask(Recipe recipe, CancellationToken cancel, Choices? choices, IEnumerable<string?>? had)
     {
         ISource source = builder.SourceOf(recipe);
-        List<string> releases = Versions.Buildable(source.Releases(recipe.Source, cancel), recipe.Versions);
-        if (releases.Count > 0 && choices?.Code != true) return releases;
-        if (!TakesCode(recipe)) throw new Problem($"{recipe.Name} has no releases this recipe can build.");
+        Dictionary<string, string> ids = source.Releases(recipe.Source, cancel);
+        List<string> releases = Versions.Buildable(ids.Keys, recipe.Versions);
+        if (releases.Count > 0 && choices?.Code != true) return (releases, ids);
+        if (!TakesCode(recipe)) throw new Problem(Lang.Library.NoReleases(recipe.Name));
         Dictionary<string, DateTimeOffset> seen = choices?.Seen ?? [];
         List<string> old = [.. (had ?? []).OfType<string>().Concat(seen.Keys.OrderByDescending(k => seen[k])).Where(Versions.IsCode).Distinct()];
         string newest = source.Newest(recipe.Source, old, cancel);
         if (source.KeepsOld) releases.InsertRange(0, old.Where(o => !Versions.Same(o, newest)).OrderByDescending(Versions.When));
-        return [newest, .. releases];
+        return ([newest, .. releases], ids);
     }
 
     /// <summary>A recipe that names the versions it's for can't be used for just any code.</summary>
@@ -125,7 +141,7 @@ public sealed class Library
     /// <summary>Every release this recipe can build, newest first. Also notes when each one was first seen.</summary>
     public (Entry Entry, List<string> Releases) Look(Entry entry, CancellationToken cancel = default)
     {
-        List<string> releases = Releases(entry.Recipe, cancel, entry.Choices, [entry.Waiting?.Version, entry.Installed?.Version, entry.Previous?.Version]);
+        (List<string> releases, Dictionary<string, string> ids) = Ask(entry.Recipe, cancel, entry.Choices, [entry.Waiting?.Version, entry.Installed?.Version, entry.Previous?.Version]);
         DateTimeOffset now = DateTimeOffset.UtcNow;
         entry = Change(entry, c =>
         {
@@ -134,7 +150,10 @@ public sealed class Library
             foreach (string release in releases) seen.TryAdd(release, c.Checked == null ? DateTimeOffset.UnixEpoch : now);
             List<string> worth = Versions.Worth(seen, WaitDays(entry), now);
             foreach (string gone in seen.Keys.Where(k => !releases.Contains(k) || Versions.IsCode(k) && k != releases[0] && !worth.Contains(k)).ToList()) seen.Remove(gone);
-            return c with { Checked = now, Latest = Versions.Latest(releases, c.Betas) ?? releases[0], Seen = seen };
+            // Only ever added to. A release that's taken back and comes again as something else isn't a new one.
+            Dictionary<string, string> first = new(c.Ids);
+            foreach (string release in releases) if (ids.TryGetValue(release, out string? id) && id.Length > 0) first.TryAdd(release, id);
+            return c with { Checked = now, Latest = Versions.Latest(releases, c.Betas) ?? releases[0], Seen = seen, Ids = first };
         });
         return (entry, releases);
     }
@@ -158,8 +177,9 @@ public sealed class Library
     {
         using FileStream only = OnlyOne();
         entry = Now(entry);
-        if (entry.Choices.Approved != Builder.Print(entry.Recipe)) throw new Problem($"{entry.Recipe.Name}'s recipe has changed. Look at its steps before building it.");
+        if (entry.Choices.Approved != Builder.Print(entry.Recipe)) throw new Problem(Lang.Library.RecipeChanged(entry.Recipe.Name));
         if (!again && entry.Installed?.Version == release && Same(entry, entry.Installed)) return Outcome.UpToDate;
+        File.Delete(entry.Folder.Question); // If it still matters, it comes up again.
         using StreamWriter log = StartLog(entry.Folder);
         object gate = new();
         void Write(string line)
@@ -185,16 +205,25 @@ public sealed class Library
                 {
                     if (gone) release = builder.SourceOf(entry.Recipe).Newest(entry.Recipe.Source, [release], cancel);
                     Power.StayAwake(true);
-                    try { builder.Build(entry.Folder, entry.Recipe, release, entry.Choices.Options, background ? Settings.Processor : "full", say, Write, cancel, entry.Recipe.Type == null ? null : files => { (entry, Recipe recipe) = Fresh(entry, release, files); return recipe; }); }
+                    try { builder.Build(entry.Folder, entry.Recipe, release, entry.Choices, background ? Settings.Processor : "full", say, Write, cancel, entry.Recipe.Type == null ? null : files => { (entry, Recipe recipe) = Fresh(entry, release, files); return recipe; }); }
                     finally { Power.StayAwake(false); }
                 }
             }
             Change(entry, c => c with { Failed = null });
             return PutIn(entry, Write);
         }
+        catch (Unanswered ex)
+        {
+            Write(ex.Message);
+            Files.Write(entry.Folder.Question, Json.Text(ex.Question));
+            Change(entry, c => c with { Failed = release }); // Asked once. Not every few hours.
+            throw;
+        }
         catch (BuildProblem ex)
         {
             Write(ex.Message);
+            // Its parts wanted to run something, and that was left out. If they need it, this is why.
+            if (entry.Recipe.For(System)?.Scripts is { } scripts && scripts.Run != entry.Choices.Scripts) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Scripts = scripts.Run }));
             Change(entry, c => c with { Failed = release }); // Only tried again by hand, not every few hours.
             throw;
         }
@@ -207,12 +236,16 @@ public sealed class Library
     }
 
     /// <summary>
-    /// Steps that SourceBK worked out by itself are worked out again from each version's own files. They need no new approval:
-    /// they only ever come from the project types, and run in the same sandbox.
+    /// Steps that SourceBK worked out by itself are worked out again from each version's own files. If the project makes them
+    /// different from all that the user has seen, for example with another script or a download from somewhere else, the user
+    /// is asked first.
     /// </summary>
     (Entry Entry, Recipe Recipe) Fresh(Entry entry, string release, IReadOnlyList<string> files)
     {
         Recipe recipe = TypeBook.Bundled.Work(Project.In(entry.Folder.Source, entry.Recipe.Source, release, files), System) with { Name = entry.Recipe.Name, Summary = entry.Recipe.Summary, Category = entry.Recipe.Category, Tags = entry.Recipe.Tags, Opens = entry.Recipe.Opens };
+        if (!entry.Choices.Shapes.Contains(recipe.Shape(System))) throw new Unanswered(new() { Release = release, Steps = recipe }, Lang.Build.OtherSteps(Versions.Pretty(release)));
+        string? scripts = recipe.For(System)?.Scripts?.Run;
+        if (scripts != null && entry.Choices.Scripts != null && scripts != entry.Choices.Scripts) throw new Unanswered(new() { Release = release, Scripts = scripts }, Lang.Build.OtherScripts(Versions.Pretty(release)));
         return (Add(recipe), recipe);
     }
 
@@ -222,7 +255,7 @@ public sealed class Library
     /// </summary>
     public (Recipe Recipe, List<string> Releases) WorkOut(string link, Action<Progress> say, CancellationToken cancel, bool code = false)
     {
-        Recipe ask = new() { Name = "This project", Source = link };
+        Recipe ask = new() { Name = Lang.Library.ThisProject, Source = link };
         List<string> releases = Releases(ask, cancel, new() { Code = code });
         string release = Versions.Latest(releases, false) ?? releases[0];
         string folder = Path.Combine(Home.Root, "look");
@@ -243,7 +276,7 @@ public sealed class Library
     string Free(string name, string link)
     {
         string[] parts = Address.Local(link) ? [] : new Uri(link).AbsolutePath.Trim('/').Split('/');
-        string whose = parts.Length > 1 && !Address.Archive(link) ? parts[^2] : "my copy";
+        string whose = parts.Length > 1 && !Address.Archive(link) ? parts[^2] : Lang.Library.MyCopy;
         for (int i = 0; ; i++)
         {
             string tried = i == 0 ? name : i == 1 ? $"{name} ({whose})" : $"{name} ({whose} {i})";
@@ -255,7 +288,7 @@ public sealed class Library
     public int Inside(Entry entry, string command, Action<string> log, CancellationToken cancel)
     {
         using FileStream only = OnlyOne();
-        return builder.Inside(entry.Folder, entry.Recipe, entry.Installed?.Version ?? entry.Choices.Latest ?? "0", entry.Choices.Options, command, log, cancel);
+        return builder.Inside(entry.Folder, entry.Recipe, entry.Installed?.Version ?? entry.Choices.Latest ?? "0", entry.Choices, command, log, cancel);
     }
 
     /// <summary>A build only counts as the same if the recipe and the chosen parts are the same too.</summary>
@@ -271,7 +304,7 @@ public sealed class Library
     FileStream OnlyOne()
     {
         try { return new(Lock, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem("SourceBK is already building something."); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem(Lang.Library.Busy); }
     }
 
     static StreamWriter StartLog(ProgramFolder folder)
@@ -340,10 +373,10 @@ public sealed class Library
     /// <summary>Starts a program the way Explorer would, in the user's documents folder.</summary>
     public static void Open(Entry entry)
     {
-        if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem($"{entry.Recipe.Name} isn't installed.");
+        if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name));
         ProcessStartInfo info = new(entry.Exe) { UseShellExecute = true, WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) };
         try { using Process? _ = Process.Start(info); }
-        catch (global::System.ComponentModel.Win32Exception ex) { throw new Problem($"{entry.Recipe.Name} couldn't be opened: {ex.Message}"); }
+        catch (global::System.ComponentModel.Win32Exception ex) { throw new Problem(Lang.Library.CouldntOpen(entry.Recipe.Name, ex.Message)); }
     }
 
     /// <summary>Removes a program. Returns the folder with the user's own files if there were any in it, otherwise null.</summary>
@@ -351,13 +384,13 @@ public sealed class Library
     {
         using FileStream only = OnlyOne();
         entry = Now(entry);
-        if (Running(entry)) throw new Problem($"Close {entry.Recipe.Name} first.");
+        if (Running(entry)) throw new Problem(Lang.Library.CloseFirst(entry.Recipe.Name));
         foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Remove(entry);
         ProgramFolder f = entry.Folder;
         bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed);
         foreach (string folder in new[] { f.Fresh, f.Previous, f.Work, f.Given }) Files.Delete(folder);
         place.Forget(f);
-        foreach (string file in new[] { f.Recipe, f.Choices, f.Log, f.Log + ".old" }) File.Delete(file);
+        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Log, f.Log + ".old" }) File.Delete(file);
         if (!empty) return f.App;
         Files.Delete(f.Root);
         return null;

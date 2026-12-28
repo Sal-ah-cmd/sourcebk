@@ -7,8 +7,8 @@ public interface ISource
 {
     bool Handles(string link);
 
-    /// <summary>Which releases are there? None, for a zip or a folder.</summary>
-    List<string> Releases(string link, CancellationToken cancel);
+    /// <summary>Which releases are there, and what does each one point to? None, for a zip or a folder.</summary>
+    Dictionary<string, string> Releases(string link, CancellationToken cancel);
 
     /// <summary>The code as it is right now, named by Versions.Code. "known" is what it was before.</summary>
     string Newest(string link, IEnumerable<string> known, CancellationToken cancel);
@@ -18,9 +18,10 @@ public interface ISource
 
     /// <summary>
     /// Puts one release into a folder and returns exactly which one it is. "keep" is a folder outside the program's sandbox,
-    /// for what can't be had a second time.
+    /// for what can't be had a second time. "id" is what the release has to point to, or null if that isn't known. Throws
+    /// Unanswered if it points to something else, before anything of it is used.
     /// </summary>
-    string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel);
+    string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel);
 
     /// <summary>The files that came with a fetched release, without anything a build added since.</summary>
     IReadOnlyList<string> Tracked(string folder);
@@ -58,11 +59,11 @@ public sealed class GitSource(Toolbox tools) : ISource
         return Runner.Run(new(git!, [.. Safe, .. args], folder, env) { Background = true, Patience = patience }, line, cancel);
     }
 
-    public List<string> Releases(string link, CancellationToken cancel)
+    public Dictionary<string, string> Releases(string link, CancellationToken cancel)
     {
         // Behind a sign-in or an unusual server, git itself knows more ways in.
         List<string> names = Names(Ask(link, ["command=ls-refs\n", "", "ref-prefix refs/tags/\n"], cancel)) ?? List(link, cancel, "--tags", "--refs");
-        return [.. names.Select(n => n.Split(' ')).Where(n => n.Length > 1 && n[1].StartsWith("refs/tags/", StringComparison.Ordinal)).Select(n => n[1][10..])];
+        return names.Select(n => n.Split(' ')).Where(n => n.Length > 1 && n[1].StartsWith("refs/tags/", StringComparison.Ordinal)).GroupBy(n => n[1][10..]).ToDictionary(n => n.Key, n => n.First()[0]);
     }
 
     public bool KeepsOld => true;
@@ -70,7 +71,7 @@ public sealed class GitSource(Toolbox tools) : ISource
     public string Newest(string link, IEnumerable<string> known, CancellationToken cancel)
     {
         List<string> names = Names(Ask(link, ["command=ls-refs\n", "", "ref-prefix HEAD\n"], cancel)) ?? List(link, cancel);
-        string commit = names.Select(n => n.Split(' ')).FirstOrDefault(n => n.Length > 1 && n[1] == "HEAD")?[0] ?? throw new Problem("There's no code in this project yet.");
+        string commit = names.Select(n => n.Split(' ')).FirstOrDefault(n => n.Length > 1 && n[1] == "HEAD")?[0] ?? throw new Problem(Lang.Source.NoCode);
         return known.FirstOrDefault(k => Versions.Id(k) == commit) ?? Versions.Code(Born(Ask(link, ["command=fetch\n", "", "no-progress\n", "deepen 1\n", "filter tree:0\n", $"want {commit}\n", "done\n"], cancel)) ?? DateTimeOffset.UtcNow, commit);
     }
 
@@ -80,7 +81,7 @@ public sealed class GitSource(Toolbox tools) : ISource
         Git(_ => { }, cancel);
         List<string> names = [];
         if (Run(Path.GetTempPath(), line => names.Add(line.Replace('\t', ' ')), TimeSpan.FromMinutes(1), cancel, ["ls-remote", .. which, "--", link]) == 0) return names;
-        throw new Problem($"{new Uri(link).Host} didn't show any versions. Check that the link is right, that the project is public, and that you're online.");
+        throw new Problem(Lang.Source.NoVersions(new Uri(link).Host));
     }
 
     /// <summary>
@@ -143,7 +144,7 @@ public sealed class GitSource(Toolbox tools) : ISource
     {
         Git(_ => { }, default);
         List<string> files = [];
-        if (Run(folder, files.Add, TimeSpan.FromMinutes(5), default, "-c", "core.quotePath=false", "ls-files") != 0) throw new Problem("Git couldn't list the project's files.");
+        if (Run(folder, files.Add, TimeSpan.FromMinutes(5), default, "-c", "core.quotePath=false", "ls-files") != 0) throw new Problem(Lang.Source.GitList);
         // Git names a project inside the project only by its folder. Nothing in there is what's being built, so everything counts.
         return [.. files.SelectMany(f => Path.Combine(folder, f) is var at && Directory.Exists(at) && !Files.IsLink(at) ? Files.List(at).Where(i => !i.StartsWith(".git", StringComparison.Ordinal)).Select(i => $"{f}/{i.Replace('\\', '/')}") : [f])];
     }
@@ -151,14 +152,14 @@ public sealed class GitSource(Toolbox tools) : ISource
     public IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
     {
         Git(say, cancel);
-        say(new("Looking at the project"));
+        say(new(Lang.Source.Looking));
         List<string> files = [], said = [];
         Dictionary<string, string> ids = [];
         void Do(Action<string>? line, params string[] args)
         {
             said.Clear();
             if (Run(folder, line ?? (text => { if (text.Trim().Length > 0) said.Add(text.Trim()); }), TimeSpan.FromMinutes(2), cancel, args) != 0)
-                throw new Problem($"Couldn't look at the project on {new Uri(link).Host}{(said.Count > 0 ? $": {string.Join(" ", said.Take(3))}" : ".")}");
+                throw new Problem(Lang.Source.CouldntLook(new Uri(link).Host, said.Take(3)));
         }
         // Git can get the list of files without what's in them, and then only those that are asked for.
         (string there, string tag) = Names(release);
@@ -181,10 +182,10 @@ public sealed class GitSource(Toolbox tools) : ISource
         return files;
     }
 
-    public string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    public string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         Git(say, cancel);
-        string title = Versions.IsCode(release) ? "Downloading the newest code" : $"Downloading the source of {Versions.Pretty(release)}";
+        string title = Versions.IsCode(release) ? Lang.Source.DownloadingCode : Lang.Source.DownloadingOf(Versions.Pretty(release));
         say(new(title));
         TimeSpan patience = TimeSpan.FromMinutes(30);
         (string there, string tag) = Names(release);
@@ -202,7 +203,7 @@ public sealed class GitSource(Toolbox tools) : ISource
         {
             log("Updating the source failed. Downloading it again.");
             Start();
-            if (!Take()) throw new Problem(unusable != null ? $"This project has a file whose name Windows doesn't allow, so it can't be built here: {unusable}" : $"Couldn't download the source from {new Uri(link).Host}.");
+            if (!Take()) throw new Problem(unusable != null ? Lang.Source.BadName(unusable) : Lang.Source.CouldntDownload(new Uri(link).Host));
         }
         string commit = "";
         Run(folder, line => commit = line.Trim(), patience, cancel, "rev-parse", "HEAD");
@@ -214,12 +215,23 @@ public sealed class GitSource(Toolbox tools) : ISource
             Directory.CreateDirectory(folder);
             foreach (string dir in Directory.GetDirectories(folder)) if (Files.IsLink(dir)) Directory.Delete(dir, false); else Files.Delete(dir);
             foreach (string file in Directory.GetFiles(folder)) File.Delete(file);
-            if (Run(folder, log, patience, cancel, "init", "--quiet", ".") != 0) throw new Problem("Git couldn't start here. The log has the details.");
+            if (Run(folder, log, patience, cancel, "init", "--quiet", ".") != 0) throw new Problem(Lang.Source.GitStart);
         }
 
         bool Take() =>
-            Run(folder, log, patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{there}:{tag}") == 0 &&
+            Run(folder, log, patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{there}:{tag}") == 0 && Same() &&
             Run(folder, Watch, patience, cancel, [.. Links, "checkout", "--force", "--detach", tag]) == 0 && Rest();
+
+        // A release is a name for one exact piece of code. Whoever gets into a project can make it mean another one.
+        bool Same()
+        {
+            if (id == null || Versions.IsCode(release)) return true;
+            string now = "";
+            if (Run(folder, line => now = line.Trim(), patience, cancel, "rev-parse", "--verify", tag) != 0 || now.Length == 0) return false;
+            if (now == id) return true;
+            log($"{release} was {id} and is {now} now");
+            throw new Unanswered(new() { Release = release, Moved = now }, Lang.Build.Moved(Versions.Pretty(release)));
+        }
 
         // Many projects are made of dozens of smaller repositories. Git gets those one after another, so ask for several at once.
         bool Rest()
@@ -230,12 +242,12 @@ public sealed class GitSource(Toolbox tools) : ISource
             List<string> parts = [];
             Run(folder, line => { int space = line.IndexOf(' '); if (space > 0) parts.Add(line[(space + 1)..].Trim()); }, patience, cancel, "config", "--file", ".gitmodules", "--get-regexp", @"\.path$");
             int done = 0;
-            say(new(title, $"0 of {parts.Count} parts", 0));
+            say(new(title, Lang.Source.Parts(0, parts.Count), 0));
             Parallel.ForEach(parts, new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = cancel }, part =>
             {
                 if (Run(folder, log, patience, cancel, [.. update, "--", part]) != 0) log($"Will retry {part}");
                 int now = Interlocked.Increment(ref done);
-                say(new(title, $"{now} of {parts.Count} parts", now * 100 / parts.Count));
+                say(new(title, Lang.Source.Parts(now, parts.Count), now * 100 / parts.Count));
             });
             return Run(folder, log, patience, cancel, update) == 0; // Has nothing left to do unless one of those failed.
         }

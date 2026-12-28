@@ -37,18 +37,18 @@ sealed unsafe partial class WindowsProcess : IRunning
         try
         {
             SecurityAttributes inherit = new() { Length = (uint)sizeof(SecurityAttributes), Inherit = 1 };
-            Must(CreatePipe(out outRead, out outWrite, inherit, 0) && CreatePipe(out errRead, out errWrite, inherit, 0), "prepare output");
-            Must(SetHandleInformation(outRead, 1, 0) && SetHandleInformation(errRead, 1, 0), "prepare output");
+            Must(CreatePipe(out outRead, out outWrite, inherit, 0) && CreatePipe(out errRead, out errWrite, inherit, 0), Lang.Build.PrepareOutput);
+            Must(SetHandleInformation(outRead, 1, 0) && SetHandleInformation(errRead, 1, 0), Lang.Build.PrepareOutput);
             nul = CreateFileW("NUL", 0x80000000, 3, inherit, 3, 0, 0);
 
             nuint size = 0;
             InitializeProcThreadAttributeList(0, 3, 0, ref size);
             attributes = Marshal.AllocHGlobal((nint)size);
-            Must(InitializeProcThreadAttributeList(attributes, 3, 0, ref size), "prepare the start");
+            Must(InitializeProcThreadAttributeList(attributes, 3, 0, ref size), Lang.Build.PrepareStart);
 
             nint* handles = stackalloc nint[] { outWrite, errWrite, nul };
-            Must(UpdateProcThreadAttribute(attributes, 0, HandleList, handles, (nuint)(3 * sizeof(nint)), 0, 0), "prepare the start");
-            Must(UpdateProcThreadAttribute(attributes, 0, JobList, &job, (nuint)sizeof(nint), 0, 0), "prepare the leash");
+            Must(UpdateProcThreadAttribute(attributes, 0, HandleList, handles, (nuint)(3 * sizeof(nint)), 0, 0), Lang.Build.PrepareStart);
+            Must(UpdateProcThreadAttribute(attributes, 0, JobList, &job, (nuint)sizeof(nint), 0, 0), Lang.Build.PrepareLeash);
 
             Capabilities capabilities = default;
             SidAndAttributes* internet = stackalloc SidAndAttributes[1];
@@ -60,13 +60,13 @@ sealed unsafe partial class WindowsProcess : IRunning
                 if (launch.Env.TryGetValue("LOCALAPPDATA", out string? local)) Directory.CreateDirectory(Path.Combine(local, "Packages", cage.Name, "AC", "Temp"));
                 if (cage.Internet)
                 {
-                    Must(ConvertStringSidToSidW("S-1-15-3-1", out nint client), "allow the internet"); // internetClient: outgoing only.
+                    Must(ConvertStringSidToSidW("S-1-15-3-1", out nint client), Lang.Build.AllowInternet); // internetClient: outgoing only.
                     free.Add(client);
                     internet[0] = new() { Sid = client, Attributes = 4 };
                     capabilities.List = internet;
                     capabilities.Count = 1;
                 }
-                Must(UpdateProcThreadAttribute(attributes, 0, SecurityCapabilities, &capabilities, (nuint)sizeof(Capabilities), 0, 0), "prepare the sandbox");
+                Must(UpdateProcThreadAttribute(attributes, 0, SecurityCapabilities, &capabilities, (nuint)sizeof(Capabilities), 0, 0), Lang.Build.PrepareSandbox);
             }
 
             StartupInfo info = new() { Size = (uint)sizeof(StartupInfo), Flags = 0x100, Input = nul, Output = outWrite, Error = errWrite, Attributes = attributes };
@@ -75,7 +75,7 @@ sealed unsafe partial class WindowsProcess : IRunning
             ProcessInformation started;
             bool ok;
             fixed (char* c = line, e = environment) ok = CreateProcessW(exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started);
-            if (!ok) throw new Problem($"Couldn't start {exe}: {new Win32Exception(Marshal.GetLastPInvokeError()).Message}");
+            if (!ok) throw new Problem(Lang.Build.CouldntStart(exe, new Win32Exception(Marshal.GetLastPInvokeError()).Message));
             CloseHandle(started.Thread);
 
             Thread[] readers = [Reader(outRead, heard), Reader(errRead, heard)];
@@ -130,7 +130,7 @@ sealed unsafe partial class WindowsProcess : IRunning
     {
         int result = CreateAppContainerProfile(name, "SourceBK build", "Building software from source", 0, 0, out nint sid);
         if (result == unchecked((int)0x800700B7)) result = DeriveAppContainerSidFromAppContainerName(name, out sid); // It exists already.
-        if (result != 0) throw new Problem($"Windows couldn't create a sandbox (0x{result:X8}).");
+        if (result != 0) throw new Problem(Lang.Build.NoSandbox(result));
         return sid;
     }
 
@@ -169,10 +169,10 @@ sealed unsafe partial class WindowsProcess : IRunning
     {
         nint job = CreateJobObjectW(0, 0);
         Limits limits = new() { Flags = 0x2000 }; // Everything in it ends when the last handle closes.
-        Must(job != 0 && SetInformationJobObject(job, 9, &limits, sizeof(Limits)), "prepare the leash");
+        Must(job != 0 && SetInformationJobObject(job, 9, &limits, sizeof(Limits)), Lang.Build.PrepareLeash);
         // No clipboard, no windows of other programs, no logging off or changing the display.
         uint screen = 0x1 | 0x2 | 0x4 | 0x8 | 0x10 | 0x20 | 0x40 | 0x80;
-        if (caged) Must(SetInformationJobObject(job, 4, &screen, sizeof(uint)), "prepare the leash");
+        if (caged) Must(SetInformationJobObject(job, 4, &screen, sizeof(uint)), Lang.Build.PrepareLeash);
         return job;
     }
 
@@ -184,7 +184,7 @@ sealed unsafe partial class WindowsProcess : IRunning
         foreach (string arg in launch.Args) line.Append(' ').Append(Quote(arg));
         if (!launch.Exe.EndsWith(".cmd", StringComparison.OrdinalIgnoreCase) && !launch.Exe.EndsWith(".bat", StringComparison.OrdinalIgnoreCase)) return (launch.Exe, line.ToString());
         // Batch files need cmd.exe, which gives some characters a meaning of their own. None of them belong in a build step.
-        if (launch.Args.Any(a => a.AsSpan().IndexOfAny("\"%&|<>^!\r\n") >= 0)) throw new Problem($"A step passes special characters to {Path.GetFileName(launch.Exe)}.");
+        if (launch.Args.Any(a => a.AsSpan().IndexOfAny("\"%&|<>^!\r\n") >= 0)) throw new Problem(Lang.Build.Characters(Path.GetFileName(launch.Exe)));
         return (Path.Combine(Environment.SystemDirectory, "cmd.exe"), $"cmd.exe /d /s /c \"{line}\"");
     }
 
@@ -212,7 +212,7 @@ sealed unsafe partial class WindowsProcess : IRunning
 
     static void Must(bool ok, string what)
     {
-        if (!ok) throw new Problem($"Windows couldn't {what}: {new Win32Exception(Marshal.GetLastPInvokeError()).Message}");
+        if (!ok) throw new Problem(Lang.Build.Windows(what, new Win32Exception(Marshal.GetLastPInvokeError()).Message));
     }
 
     [StructLayout(LayoutKind.Sequential)] struct SecurityAttributes { public uint Length; public nint Descriptor; public int Inherit; }

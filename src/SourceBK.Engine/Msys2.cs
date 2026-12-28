@@ -44,7 +44,7 @@ public static partial class Msys2
             line(text);
         }, cancel);
         // The first start makes the list of keys that MSYS2 signs its packages with.
-        if (!Directory.Exists(Path.Combine(root, "etc", "pacman.d", "gnupg")) && Run("bash.exe", "--login", "-c", "true") != 0) throw new Problem("MSYS2 couldn't be set up.");
+        if (!Directory.Exists(Path.Combine(root, "etc", "pacman.d", "gnupg")) && Run("bash.exe", "--login", "-c", "true") != 0) throw new Problem(Lang.Tools.NoMsys2);
         // Everything moves to the same day's versions, apart from MSYS2's own parts, which would have to be restarted for that.
         bool Get() => Run("pacman.exe", ["-Syu", "--noconfirm", "--needed", "--noprogressbar", "--ignore", "msys2-runtime,pacman,pacman-mirrors,bash,filesystem,mintty,msys2-keyring", .. packages]) == 0;
         if (!Get())
@@ -56,7 +56,7 @@ public static partial class Msys2
             string first = wrong.FirstOrDefault() ?? "";
             wrong.Clear();
             if (gone.Count == 0 || !gone.All(g => g.EndsWith("-git", StringComparison.Ordinal)) || !Get())
-                throw new Problem($"MSYS2 couldn't get what this program needs: {(wrong.FirstOrDefault() ?? first) switch { "" => string.Join(", ", packages.Select(Short)), var why => why }}.");
+                throw new Problem(Lang.Tools.NoPackages((wrong.FirstOrDefault() ?? first) switch { "" => string.Join(", ", packages.Select(Short)), var why => why }));
         }
         foreach (string old in Directory.GetFiles(Path.Combine(root, "var", "cache", "pacman", "pkg"))) File.Delete(old); // The downloads. Their contents are unpacked now.
     }

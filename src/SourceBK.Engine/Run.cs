@@ -77,7 +77,7 @@ public static partial class Runner
             }
             else word.Append(c);
         }
-        if (quote != 0) throw new Problem($"A quote isn't closed in: {command}");
+        if (quote != 0) throw new Problem(Lang.Recipe.OpenQuote(command));
         if (word.Length > 0 || open) words.Add(word.ToString());
         return words;
     }
@@ -101,7 +101,7 @@ public static partial class Runner
 
     public static string Fill(string text, IReadOnlyDictionary<string, string> values) =>
         Placeholder().Replace(text, m => values.TryGetValue(m.Groups[1].Value, out string? value) ? value
-            : throw new Problem($"The recipe uses {m.Value}, which nothing defines."));
+            : throw new Problem(Lang.Recipe.Undefined(m.Value)));
 
     /// <summary>Finds a program by name in the given folders only.</summary>
     public static string? Find(string name, IEnumerable<string> folders)
@@ -148,7 +148,7 @@ sealed class LinuxProcess : IRunning
         process.OutputDataReceived += (_, e) => { if (e.Data != null) heard(e.Data); };
         process.ErrorDataReceived += (_, e) => { if (e.Data != null) heard(e.Data); };
         try { process.Start(); }
-        catch (Win32Exception ex) { throw new Problem($"Couldn't start {launch.Exe}: {ex.Message}"); }
+        catch (Win32Exception ex) { throw new Problem(Lang.Build.CouldntStart(launch.Exe, ex.Message)); }
         process.StandardInput.Close();
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();

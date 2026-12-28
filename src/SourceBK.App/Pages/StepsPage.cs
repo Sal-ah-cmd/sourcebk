@@ -3,10 +3,13 @@ using Avalonia.Media;
 
 namespace SourceBK;
 
-/// <summary>Everything a recipe downloads and runs, before it does so. Also where a changed or foreign recipe is approved.</summary>
-sealed class StepsPage(Recipe recipe, bool ask = false) : Page
+/// <summary>
+/// Everything a recipe downloads and runs, before it does so. Also where a foreign recipe is approved ("ask"), or a version of
+/// a program that's built in another way than before ("asked").
+/// </summary>
+sealed class StepsPage(Recipe recipe, bool ask = false, Entry? asked = null) : Page
 {
-    public override string Title => $"How {recipe.Name} is built";
+    public override string Title => Lang.Steps.Title(recipe.Name);
 
     static SelectableTextBlock Code(string text) => new()
     {
@@ -14,33 +17,54 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
         [!TextBlock.FontSizeProperty] = Look.Of("Small"), [!TextBlock.ForegroundProperty] = Look.Of("Text"),
     };
 
-    static string May(Step step) => step.MayFail ? " If this one fails, the build goes on." : step.Otherwise ? " Only if the one before it failed." : "";
+    static string May(Step step) => step.MayFail ? Lang.Steps.MayFail : step.Otherwise ? Lang.Steps.Otherwise : "";
 
     public override Control Body()
     {
         BuildEntry build = recipe.For(Library.System)!;
         bool own = Address.Local(recipe.Source); // A recipe is for passing on, and nobody else has this folder.
-        List<(string, Control)> gets = [("Source", Code(Address.Show(recipe.Source)))];
-        foreach ((string key, Download file) in build.Files) gets.Add((key, Ui.Column(2, Code(file.From), Ui.Quiet(file.Sums != null ? "Only used if it has the fingerprint its makers publish" : $"Only used if its fingerprint is one of {file.Sha256.Count} known ones", "Small"))));
+        List<(string, Control)> gets = [(Lang.Steps.Source, Code(Address.Show(recipe.Source)))];
+        foreach ((string key, Download file) in build.Files) gets.Add((key, Ui.Column(2, Code(file.From), Ui.Quiet(file.Sums != null ? Lang.Steps.Published : Lang.Steps.Known(file.Sha256.Count), "Small"))));
         foreach ((string key, string version) in build.Tools)
-            gets.Add((Toolbox.Catalog.GetValueOrDefault(key)?.Name ?? key, Ui.Text(version == "any" ? "Any version" : $"Version {version.Replace("+", " or newer")}")));
+            gets.Add((Toolbox.Catalog.GetValueOrDefault(key)?.Name ?? key, Ui.Text(version == "any" ? Lang.Steps.AnyVersion : Lang.Steps.Version(version))));
         return Ui.Column(16,
-            recipe.Type != null ? Ui.Quiet($"This project uses {recipe.Type}. SourceBK worked these steps out from its files, and does so again for each new version.{(own ? "" : " If they're wrong, save them as a recipe, change that and add it instead.")}") : null,
-            ask ? Ui.Note(Ui.Heading("Do you trust this recipe?"), Ui.Text("It didn't come with SourceBK. While building it's locked in, but the finished program runs like any other, with access to your files. Check that the source is the project you mean."),
-                Ui.Flow(Ui.Button($"Add {recipe.Name}", Add, "main"), Ui.Button("Cancel", Shell.Back))) : null,
-            Ui.Heading(own ? "What it uses" : "What it downloads"), Ui.Card(Ui.Fields([.. gets])),
-            Ui.Heading("What it runs"),
-            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet("Downloads parts. With internet." + May(s), "Small"))), .. build.Steps.Select(s => s.MayFail || s.Otherwise ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s).Trim(), "Small")) : (Control)Code(s.Command)),
-                build.Check == null ? null : Ui.Column(2, Code(build.Check.Run), Ui.Quiet("Tries the finished program out", "Small"))])),
-            Ui.Heading("What these steps can reach"),
-            Ui.Card(Ui.Column(8, Ui.Text(Address.Folder(recipe.Source) ? "Only a copy of this folder. Not the folder itself, your other files, your passwords or other programs." : "Only this program's own build folder. Not your files, your passwords or other programs."), Ui.Text(build.Get.Count > 0 ? "No internet, apart from the steps that download parts." : "No internet."))),
-            own ? null : Ui.Flow(Ui.Button("Save as a recipe file", Save)));
+            asked == null ? null : Different(asked),
+            recipe.Type != null && asked == null ? Ui.Quiet(own ? Lang.Steps.WorkedOut(recipe.Type) : $"{Lang.Steps.WorkedOut(recipe.Type)} {Lang.Steps.CorrectThem}") : null,
+            ask ? Ui.Note(Ui.Heading(Lang.Steps.Trust), Ui.Text(Lang.Steps.TrustAbout),
+                Ui.Flow(Ui.Button(Lang.Steps.Add(recipe.Name), Add, "main"), Ui.Button(Lang.Common.Cancel, Shell.Back))) : null,
+            Ui.Heading(own ? Lang.Steps.Uses : Lang.Steps.Downloads), Ui.Card(Ui.Fields([.. gets])),
+            Ui.Heading(Lang.Steps.Runs),
+            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet($"{Lang.Steps.Online} {May(s)}".TrimEnd(), "Small"))), build.Scripts is not { } parts ? null : Ui.Column(2, Code(parts.Command), Ui.Quiet(Library.Find(recipe.Id)?.Choices.Scripts == parts.Run ? Lang.Steps.PartsAllowed : Lang.Steps.PartsScripts, "Small")), .. build.Steps.Select(s => s.MayFail || s.Otherwise ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s), "Small")) : (Control)Code(s.Command)),
+                build.Check == null ? null : Ui.Column(2, Code(build.Check.Run), Ui.Quiet(Lang.Steps.TriesOut, "Small"))])),
+            Ui.Heading(Lang.Steps.Reach),
+            Ui.Card(Ui.Column(8, Ui.Text(Address.Folder(recipe.Source) ? Lang.Steps.ReachCopy : Lang.Steps.ReachOwn), Ui.Text(build.Get.Count > 0 ? Lang.Steps.PartlyOnline : Lang.Steps.Offline))),
+            own ? null : Ui.Flow(Ui.Button(Lang.Steps.Save, Save)));
+    }
+
+    /// <summary>Only what's new and what's gone. Everything else is further down.</summary>
+    Border Different(Entry entry)
+    {
+        (List<string> fresh, List<string> gone) = entry.Recipe.Changes(recipe, Library.System);
+        static StackPanel? Lines(string title, List<string> lines) => lines.Count == 0 ? null : Ui.Column(4, [Ui.Quiet(title, "Small"), .. lines.Select(l => Code(new Step(l).Command))]);
+        Button go = Ui.Button(Lang.Common.BuildIt, Agree, "main");
+        go.IsEnabled = !Shell.Work.Busy;
+        return Ui.Note(Ui.Heading(Lang.Steps.Different), Lines(Lang.Steps.New, fresh), Lines(Lang.Steps.Gone, gone), Ui.Text(fresh.Count + gone.Count == 0 ? Lang.Steps.DifferentElsewhere : Lang.Steps.DifferentAbout),
+            Ui.Flow(go, Ui.Button(Lang.Steps.NotNow, Shell.Back)));
+    }
+
+    async void Agree()
+    {
+        Entry entry = asked!;
+        string release = entry.Question!.Release;
+        if (!await Shell.Try(() => entry = Library.Agree(entry))) return;
+        Shell.Back();
+        Shell.Work.Start(entry, release);
     }
 
     /// <summary>A recipe that can be edited, kept and passed on. It's nobody's guess anymore, so it doesn't change by itself.</summary>
     async void Save()
     {
-        if (await Shell.StorageProvider.SaveFilePickerAsync(new() { Title = "Save the recipe", SuggestedFileName = recipe.Id, DefaultExtension = "json", FileTypeChoices = [new("Recipes") { Patterns = ["*.json"] }] }) is not { } file) return;
+        if (await Shell.StorageProvider.SaveFilePickerAsync(new() { Title = Lang.Steps.SaveTitle, SuggestedFileName = recipe.Id, DefaultExtension = "json", FileTypeChoices = [new(Lang.Steps.Recipes) { Patterns = ["*.json"] }] }) is not { } file) return;
         await Shell.Try(() =>
         {
             using Stream stream = file.OpenWriteAsync().GetAwaiter().GetResult();

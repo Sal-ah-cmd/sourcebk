@@ -116,7 +116,7 @@ public static partial class Versions
         {
             bool newer = range.EndsWith('+');
             string from = range.TrimEnd('+');
-            if (!IsRelease(from)) throw new Problem($"\"{range}\" isn't a version.");
+            if (!IsRelease(from)) throw new Problem(Lang.Recipe.BadVersion(range));
             found.RemoveAll(t => newer ? Compare(t, from) < 0 : Compare(t, from) != 0);
         }
         found.Sort((a, b) => Compare(b, a));

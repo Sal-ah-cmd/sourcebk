@@ -159,11 +159,11 @@ static class Ui
         return box;
     }
 
-    public static string Size(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.0} GB" : bytes >= 1L << 20 ? $"{bytes >> 20} MB" : bytes > 0 ? "less than 1 MB" : "nothing";
+    public static string Size(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.0} GB" : bytes >= 1L << 20 ? $"{bytes >> 20} MB" : bytes > 0 ? Lang.Common.LessThanMegabyte : Lang.Common.Nothing;
 
     /// <summary>"today at 9:14 PM", "on December 20", in the user's own time.</summary>
     /// <summary>A version as it's called in a sentence, or at the start of one.</summary>
-    public static string Called(string version, bool start = true) => !Versions.IsCode(version) ? Versions.Pretty(version) : $"{(start ? "Code" : "the code")} of {Versions.Pretty(version)}";
+    public static string Called(string version, bool start = true) => !Versions.IsCode(version) ? Versions.Pretty(version) : Lang.Common.CodeOf(Versions.Pretty(version), start);
 
     public static string Named(Entry entry, string version) => $"{entry.Recipe.Name} {Versions.Pretty(version)}";
 
@@ -171,7 +171,7 @@ static class Ui
     {
         DateTime there = time.LocalDateTime, now = DateTime.Now;
         System.Globalization.CultureInfo us = System.Globalization.CultureInfo.InvariantCulture;
-        return there.Date == now.Date ? "today at " + there.ToString("h:mm tt", us) : there.Date == now.Date.AddDays(-1) ? "yesterday" : "on " + there.ToString(there.Year == now.Year ? "MMMM d" : "MMMM d, yyyy", us);
+        return there.Date == now.Date ? Lang.Common.Today(there.ToString("h:mm tt", us)) : there.Date == now.Date.AddDays(-1) ? Lang.Common.Yesterday : Lang.Common.On(there.ToString(there.Year == now.Year ? "MMMM d" : "MMMM d, yyyy", us));
     }
 }
 

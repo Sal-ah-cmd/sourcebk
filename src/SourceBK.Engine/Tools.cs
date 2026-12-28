@@ -60,7 +60,7 @@ public sealed class Toolbox(Home home, string system)
         return Json.Read(reader.ReadToEnd(), Json.Default.DictionaryStringTool);
     }
 
-    static Tool Named(string key) => Catalog.GetValueOrDefault(key) ?? throw new Problem($"This recipe needs \"{key}\", which this SourceBK doesn't know.");
+    static Tool Named(string key) => Catalog.GetValueOrDefault(key) ?? throw new Problem(Lang.Tools.Unknown(key));
 
     static (ToolVersion Version, Portable Get)? Pick(Tool tool, string wanted, string system)
     {
@@ -116,13 +116,13 @@ public sealed class Toolbox(Home home, string system)
             Tool tool = Named(key);
             if (tool.Special == "visual-studio")
             {
-                ready.Add(Quick(VisualStudio.Find() ?? throw new MissingTool(tool, $"{tool.Name} aren't installed. They're a download of {tool.Size}."), say));
+                ready.Add(Quick(VisualStudio.Find() ?? throw new MissingTool(tool, Lang.Tools.Several(tool.Name, tool.Size)), say));
                 continue;
             }
             if (tool.Special == "msys2") { ready.Add(Packages(tool, wanted, say, cancel)); continue; }
             if (OnPath(tool) is { } found) { ready.Add(new(key, "installed", Path.GetDirectoryName(found)!) { Exe = found }); continue; }
             if (Pick(tool, wanted, system) is not { } pick)
-                throw new Problem(tool.Find.Count > 0 ? $"{tool.Name} isn't installed." : $"There's no {tool.Name} {wanted} for this computer.");
+                throw new Problem(tool.Find.Count > 0 ? Lang.Tools.NotInstalled(tool.Name) : Lang.Tools.None($"{tool.Name} {wanted}"));
             ready.Add(Unpacked(key, tool, pick.Version.Version, pick.Get, say, cancel));
         }
         return ready;
@@ -133,9 +133,9 @@ public sealed class Toolbox(Home home, string system)
     {
         string prints = Path.Combine(folder, Prints);
         if (!File.Exists(prints)) return false;
-        say(new($"Checking {name}"));
+        say(new(Lang.Tools.Checking(name)));
         if (new SortedDictionary<string, string>(Json.Read(File.ReadAllText(prints), Json.Default.SortedDictionaryStringString), StringComparer.Ordinal).SequenceEqual(Files.Fingerprints(folder, Prints))) return true;
-        say(new($"{name} was changed since it was put here. Getting a clean copy"));
+        say(new(Lang.Tools.Changed(name)));
         return false;
     }
 
@@ -159,12 +159,12 @@ public sealed class Toolbox(Home home, string system)
     /// </summary>
     ReadyTool Quick(ReadyTool studio, Action<Progress> say)
     {
-        const string name = "the compiler", reporter = "vctip.exe";
+        const string name = Lang.Tools.Compiler, reporter = "vctip.exe";
         string from = Path.Combine(studio.Env["VCToolsInstallDir"], "bin", "Hostx64", "x64"), folder = Folder("msvc", studio.Env["VCToolsVersion"]);
         if (!File.Exists(Path.Combine(from, "cl.exe"))) return studio;
         if (!Untouched(folder, name, say))
         {
-            say(new($"Preparing {name}"));
+            say(new(Lang.Tools.Preparing(name)));
             string temp = Empty(folder);
             Files.Copy(from, temp);
             File.Delete(Path.Combine(temp, reporter));
@@ -184,7 +184,7 @@ public sealed class Toolbox(Home home, string system)
     {
         byte[] all = File.ReadAllBytes(file), old = [.. global::System.Text.Encoding.ASCII.GetBytes(find), 0], fresh = new byte[old.Length];
         int at = all.AsSpan().IndexOf(old);
-        if (put.Length > find.Length || at < 0 || all.AsSpan(at + 1).IndexOf(old) >= 0) throw new Problem($"{Path.GetFileName(file)} isn't the program SourceBK expected.");
+        if (put.Length > find.Length || at < 0 || all.AsSpan(at + 1).IndexOf(old) >= 0) throw new Problem(Lang.Tools.Unexpected(Path.GetFileName(file)));
         global::System.Text.Encoding.ASCII.GetBytes(put, fresh);
         fresh.CopyTo(all, at);
         File.WriteAllBytes(file, all);
@@ -192,17 +192,17 @@ public sealed class Toolbox(Home home, string system)
 
     ReadyTool Unpacked(string key, Tool tool, string version, Portable get, Action<Progress> say, CancellationToken cancel)
     {
-        string folder = Folder(key, version), title = $"Getting {tool.Name} {version}";
+        string folder = Folder(key, version), title = Lang.Tools.Getting($"{tool.Name} {version}");
         if (!Untouched(folder, tool.Name, say))
         {
             say(new(title));
             string temp = Empty(folder), archive = folder + ".download";
-            Progress Far(long done, long all) => new(title, $"{done >> 20} of {Math.Max(1, all >> 20)} MB", (int)(done * 100 / Math.Max(1, all)));
+            Progress Far(long done, long all) => new(title, Lang.Download.Far(done, all), (int)(done * 100 / Math.Max(1, all)));
             if (get.From.StartsWith("bundled:", StringComparison.Ordinal))
             {
                 // Comes with SourceBK. Copied, because a sandboxed build can read the tools folder but not the app's own.
                 string own = Path.Combine(Home.Shipped("bundled"), get.From["bundled:".Length..]);
-                if (!Directory.Exists(own)) throw new Problem($"{tool.Name} is missing from SourceBK. Install SourceBK again.");
+                if (!Directory.Exists(own)) throw new Problem(Lang.Tools.Missing(tool.Name));
                 Files.Copy(own, temp);
             }
             else if (get.Parts != null)
@@ -215,8 +215,8 @@ public sealed class Toolbox(Home home, string system)
                 try
                 {
                     if (Downloads.Get(get.From, archive, (done, all) => say(Far(done, all)), cancel) != get.Sha256)
-                        throw new Problem($"The download of {tool.Name} isn't the file it should be, so it wasn't used.");
-                    say(new($"Unpacking {tool.Name}"));
+                        throw new Problem(Lang.Download.WrongDownload(tool.Name));
+                    say(new(Lang.Tools.Unpacking(tool.Name)));
                     Downloads.Unpack(archive, new Uri(get.From).AbsolutePath, temp);
                 }
                 finally { File.Delete(archive); }
@@ -257,7 +257,7 @@ public sealed class Toolbox(Home home, string system)
         string root = Path.Combine(Folder("msys2", tool.Versions[0].Version), "msys64");
         List<string> lost = [.. named.Where(f => !File.Exists(Path.Combine(root, f)))];
         if (lost.Count is 0 or > 200) return false;
-        say(new("Looking for missing libraries"));
+        say(new(Lang.Build.FindingLibraries));
         string prints = Path.Combine(Folder("msys2", tool.Versions[0].Version), Prints);
         string[] had = [.. File.ReadAllLines(Path.Combine(Folder("msys2", tool.Versions[0].Version), Asked))];
         List<string> owners = Msys2.Owners(root, lost, cancel);
@@ -275,19 +275,19 @@ public sealed class Toolbox(Home home, string system)
     ReadyTool Packages(Tool tool, string wanted, Action<Progress> say, CancellationToken cancel)
     {
         ToolVersion version = tool.Versions[0];
-        if (!version.Get.TryGetValue(system, out Portable? get)) throw new Problem($"There's no {tool.Name} for this computer.");
-        string folder = Folder("msys2", version.Version), root = Path.Combine(folder, "msys64"), title = $"Getting {tool.Name}";
+        if (!version.Get.TryGetValue(system, out Portable? get)) throw new Problem(Lang.Tools.None(tool.Name));
+        string folder = Folder("msys2", version.Version), root = Path.Combine(folder, "msys64"), title = Lang.Tools.Getting(tool.Name);
         if (!Untouched(folder, tool.Name, say))
         {
             say(new(title));
             string temp = Empty(folder), archive = folder + ".exe";
             try
             {
-                if (Downloads.Get(get.From, archive, (done, all) => say(new(title, $"{done >> 20} of {Math.Max(1, all >> 20)} MB", (int)(done * 100 / Math.Max(1, all)))), cancel) != get.Sha256)
-                    throw new Problem($"The download of {tool.Name} isn't the file it should be, so it wasn't used.");
-                say(new($"Unpacking {tool.Name}"));
+                if (Downloads.Get(get.From, archive, (done, all) => say(new(title, Lang.Download.Far(done, all), (int)(done * 100 / Math.Max(1, all)))), cancel) != get.Sha256)
+                    throw new Problem(Lang.Download.WrongDownload(tool.Name));
+                say(new(Lang.Tools.Unpacking(tool.Name)));
                 Directory.CreateDirectory(temp);
-                if (Runner.Run(new(archive, ["-y", $"-o{temp}"], temp, Surroundings.Clean()), null, cancel) != 0) throw new Problem($"{tool.Name} couldn't be unpacked.");
+                if (Runner.Run(new(archive, ["-y", $"-o{temp}"], temp, Surroundings.Clean()), null, cancel) != 0) throw new Problem(Lang.Tools.CouldntUnpack(tool.Name));
             }
             finally { File.Delete(archive); }
             Seal(temp, folder);
@@ -295,7 +295,7 @@ public sealed class Toolbox(Home home, string system)
         List<string> packages = Msys2.Complete(wanted), lacking = Lacking(tool, wanted);
         if (lacking.Count > 0)
         {
-            string libraries = $"Getting libraries from {tool.Name}";
+            string libraries = Lang.Tools.Libraries(tool.Name);
             say(new(libraries, string.Join(", ", lacking.Select(Msys2.Short))));
             string asked = Path.Combine(folder, Asked);
             List<string> before = File.Exists(asked) ? [.. File.ReadAllLines(asked)] : [];
@@ -317,12 +317,12 @@ public sealed class Toolbox(Home home, string system)
     public static void Install(Tool tool)
     {
         string winget = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe");
-        if (tool.Winget == null || !File.Exists(winget)) throw new Problem($"SourceBK can't install {tool.Name} by itself on this PC. Get \"Build Tools for Visual Studio 2022\" from visualstudio.microsoft.com, and pick \"Desktop development with C++\".");
+        if (tool.Winget == null || !File.Exists(winget)) throw new Problem(Lang.Tools.ByHand(tool.Name));
         List<string> args = ["install", "--exact", "--id", tool.Winget, "--source", "winget", "--accept-source-agreements", "--accept-package-agreements"];
         if (tool.Override != null) args.AddRange(["--override", tool.Override]);
         using global::System.Diagnostics.Process process = global::System.Diagnostics.Process.Start(new global::System.Diagnostics.ProcessStartInfo(winget, args) { UseShellExecute = false })!;
         process.WaitForExit();
-        if (tool.Special == "visual-studio" && VisualStudio.Find() == null) throw new Problem($"{tool.Name} aren't installed yet. If Windows asks for a restart, do that first and try again.");
+        if (tool.Special == "visual-studio" && VisualStudio.Find() == null) throw new Problem(Lang.Tools.NotYet(tool.Name));
     }
 
     /// <summary>Shared tools and their sizes, for the storage page.</summary>

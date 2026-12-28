@@ -71,7 +71,7 @@ public static class Files
         try { Retry(() => { if (!link) Remove(folder); else if (OperatingSystem.IsWindows()) Directory.Delete(folder, false); else File.Delete(folder); }); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            throw new Problem($"Couldn't clear {folder}. Close anything using it and try again.");
+            throw new Problem(Lang.Download.CouldntClear(folder));
         }
 
         static void Remove(string dir)
@@ -104,7 +104,7 @@ public static class Files
         {
             cancel.ThrowIfCancellationRequested();
             string source = Path.Combine(from, file), target = Path.Combine(to, file);
-            if (!Inside(to, target)) throw new Problem($"{file} would end up outside its folder.");
+            if (!Inside(to, target)) throw new Problem(Lang.Download.Outside(file));
             if (Equal(source, target)) continue;
             if (Directory.Exists(target)) Delete(target); // Was a folder before.
             Clear(Path.GetDirectoryName(target)!);

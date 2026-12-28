@@ -33,6 +33,7 @@ public sealed record ProgramFolder(string Root)
     public string Id => Path.GetFileName(Root);
     public string Recipe => Path.Combine(Root, "recipe.json");    // How to build it.
     public string Choices => Path.Combine(Root, "choices.json");  // What the user picked.
+    public string Question => Path.Combine(Root, "question.json"); // Something that waits for the user's answer.
     public string Log => Path.Combine(Root, "log.txt");
     public string App => Path.Combine(Root, "app");               // The version in use.
     public string Previous => Path.Combine(Root, "previous");

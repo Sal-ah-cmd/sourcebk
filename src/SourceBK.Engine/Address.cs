@@ -37,17 +37,17 @@ public static partial class Address
     public static string For(string path)
     {
         path = Path.GetFullPath(path);
-        if (path.StartsWith(@"\\", StringComparison.Ordinal)) throw new Problem("This is on another computer. Copy it to this PC first.");
+        if (path.StartsWith(@"\\", StringComparison.Ordinal)) throw new Problem(Lang.Source.OtherPc);
         if (File.Exists(path))
         {
             string name = Path.GetFileName(path);
             if (Packed().IsMatch(name)) return new Uri(path).AbsoluteUri;
-            if (Unreadable().IsMatch(name)) throw new Problem("SourceBK can open zip and tar.gz files, but not this kind. Unpack it and pick the folder instead.");
-            if (!Project.Names.Any(p => p.IsMatch(name))) throw new Problem($"{name} doesn't say how a project is built. Pick the project's folder, or a zip of it.");
+            if (Unreadable().IsMatch(name)) throw new Problem(Lang.Source.Unreadable);
+            if (!Project.Names.Any(p => p.IsMatch(name))) throw new Problem(Lang.Source.SaysNothing(name));
             path = Path.GetDirectoryName(path)!;
         }
-        else if (!Directory.Exists(path)) throw new Problem($"There's no {path}.");
-        if (Path.GetPathRoot(path) == path || Files.Inside(path, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))) throw new Problem("That's a whole drive or everything of yours. Pick the folder of one project.");
+        else if (!Directory.Exists(path)) throw new Problem(Lang.Source.No(path));
+        if (Path.GetPathRoot(path) == path || Files.Inside(path, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile))) throw new Problem(Lang.Source.WholeDrive);
         return new Uri(path).AbsoluteUri.TrimEnd('/') + "/";
     }
 
@@ -58,7 +58,7 @@ public static partial class Address
         if (text.StartsWith("file://", StringComparison.OrdinalIgnoreCase) && Uri.TryCreate(text, UriKind.Absolute, out Uri? file)) text = file.LocalPath;
         if (text.StartsWith(@"\\", StringComparison.Ordinal) || text.StartsWith("//", StringComparison.Ordinal)) return null; // Only asking for it would already sign in there.
         if (Path.IsPathFullyQualified(text)) return For(text);
-        if (!Archive(text) && Unreadable().IsMatch(Bare(text)) && text.Contains('/')) throw new Problem("SourceBK can open zip and tar.gz files, but not this kind. Many projects offer both.");
+        if (!Archive(text) && Unreadable().IsMatch(Bare(text)) && text.Contains('/')) throw new Problem(Lang.Source.UnreadableLink);
         return RecipeBook.Link(text);
     }
 

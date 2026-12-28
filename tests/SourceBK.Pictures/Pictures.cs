@@ -122,6 +122,45 @@ Picture("newer code");
 Click("Update now");
 Done();
 Check("newest code is built", library.Find("storm")?.Installed?.Version == made.Code);
+
+// What SourceBK doesn't do without asking: other steps than before, a release that was changed, and scripts that parts bring
+made.Extra = "option(STORM_WERROR \"Stop at warnings\" ON)";
+made.Code = Versions.Code(new(2026, 12, 28, 18, 30, 0, TimeSpan.Zero), "9123456789012345678901234567890123456789");
+library.Look(library.Find("storm")!);
+shell.Home();
+Click("Update now");
+Done();
+Picture("another way");
+Check("nothing was built in another way", library.Find("storm")?.Installed?.Version != made.Code);
+Click("See what's different");
+Picture("what's different");
+Click("Build it");
+Done();
+Check("built once it was agreed to", library.Find("storm")?.Installed?.Version == made.Code);
+library.Look(library.Change(library.Find("storm")!, c => c with { Code = null }));
+made.Ids["v0.6.8.3"] = "2222";
+shell.Home();
+Click("Update now");
+Done();
+Picture("changed after it came out");
+library.Add(RecipeBook.Bundled.For("Pixelorama")!);
+shell.Home();
+Picture("list with a question");
+library.Remove(library.Find("pixelorama")!);
+shell.Work.Clear();
+shell.Home();
+Click("Build it anyway");
+Done();
+Check("built anyway", library.Find("storm")?.Installed?.Version == "v0.6.8.3");
+Files.Write(library.Find("storm")!.Folder.Question, Json.Text(new Question { Release = "v0.6.8.3", Scripts = "npm rebuild better-sqlite3@12.4.1 @tiny/sound-box@2.1.0" }));
+shell.Work.Clear();
+shell.Home();
+Picture("scripts of its parts");
+Click("Allow them and try again");
+Done();
+Check("allowed", library.Find("storm")!.Choices.Scripts!.EndsWith("2.1.0"));
+made.Extra = "";
+made.Ids.Clear();
 library.Remove(library.Find("storm")!);
 
 // Dropped on the window
@@ -274,20 +313,24 @@ sealed class Made : ISource, IBuildPlace
 {
     public List<string> Tags { get; } = ["v0.6.8.3", "v0.6.8.2", "v0.6.8.1", "v0.6.8", "v0.6.7"];
     public bool Broken { get; set; }
+    public string Extra { get; set; } = ""; // One more line in a project's CMakeLists.txt.
     public string Code { get; set; } = Versions.Code(new(2026, 12, 20, 9, 30, 0, TimeSpan.Zero), "8c5903ddf96717a94d1b4f227d1b968ad4f3fcb1");
     public ManualResetEventSlim Hold { get; set; } = new(true);
 
     public bool Handles(string link) => true;
-    public List<string> Releases(string link, CancellationToken cancel) => Address.Local(link) || Address.Archive(link) || link.Contains("untagged") ? [] : link.Contains("aseprite") ? ["v1.3.18.7", "v1.3.18.6", "v1.3.18-beta3", "v1.3.17"] : [.. Tags];
+    public Dictionary<string, string> Ids { get; } = [];
+    public Dictionary<string, string> Releases(string link, CancellationToken cancel) =>
+        (Address.Local(link) || Address.Archive(link) || link.Contains("untagged") ? [] : link.Contains("aseprite") ? ["v1.3.18.7", "v1.3.18.6", "v1.3.18-beta3", "v1.3.17"] : (List<string>)[.. Tags]).ToDictionary(t => t, t => Ids.GetValueOrDefault(t, "1111"));
     public string Newest(string link, IEnumerable<string> known, CancellationToken cancel) => Code;
-    public string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    public string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         foreach (string dir in new[] { "papers", "demos", "instruments", "wavetables" })
         {
             Directory.CreateDirectory(Path.Combine(folder, dir));
             File.WriteAllText(Path.Combine(folder, dir, "a.txt"), "x");
         }
-        if (link.Contains("storm", StringComparison.OrdinalIgnoreCase)) File.WriteAllText(Path.Combine(folder, "CMakeLists.txt"), "project(storm)");
+        if (link.Contains("storm", StringComparison.OrdinalIgnoreCase)) File.WriteAllText(Path.Combine(folder, "CMakeLists.txt"), $"project(storm)\n{Extra}");
+        if (id != null && Ids.GetValueOrDefault(release, "1111") is var now && now != id) throw new Unanswered(new() { Release = release, Moved = now }, "Changed.");
         return "0000";
     }
 

@@ -73,7 +73,7 @@ public readonly record struct Rgb(byte R, byte G, byte B)
         return true;
     }
 
-    public static Rgb Parse(string text) => TryParse(text, out Rgb color) ? color : throw new Problem($"\"{text}\" isn't a color.");
+    public static Rgb Parse(string text) => TryParse(text, out Rgb color) ? color : throw new Problem(Lang.Themes.NoColor(text));
     public override string ToString() => $"#{R:X2}{G:X2}{B:X2}";
 
     double Light()

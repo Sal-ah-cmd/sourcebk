@@ -32,7 +32,7 @@ public static class Downloads
             using Stream stream = answer.Content.ReadAsStream(cancel);
             byte[] room = new byte[64 << 10];
             int got = stream.ReadAtLeast(room, room.Length, false);
-            return got < room.Length ? room[..got] : throw new Problem($"{url} is larger than it should be.");
+            return got < room.Length ? room[..got] : throw new Problem(Lang.Download.TooLarge(url));
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { throw Explain(ex, url, cancel); }
     }
@@ -80,7 +80,7 @@ public static class Downloads
     }
 
     static Exception Explain(Exception ex, string url, CancellationToken cancel) =>
-        cancel.IsCancellationRequested ? new OperationCanceledException(cancel) : ex as Problem ?? new Problem($"Couldn't download from {new Uri(url).Host}: {ex.Message}");
+        cancel.IsCancellationRequested ? new OperationCanceledException(cancel) : ex as Problem ?? new Problem(Lang.Download.Couldnt(new Uri(url).Host, ex.Message));
 
     /// <summary>Follows redirects, and asks how big the file is.</summary>
     internal static (Uri Real, long Size) Probe(string url, CancellationToken cancel)
@@ -88,9 +88,9 @@ public static class Downloads
         using HttpRequestMessage ask = new(HttpMethod.Get, url) { Headers = { Range = new(0, 0) } };
         using HttpResponseMessage answer = Client.Send(ask, HttpCompletionOption.ResponseHeadersRead, cancel);
         answer.EnsureSuccessStatusCode();
-        if (answer.RequestMessage!.RequestUri!.Scheme != "https") throw new Problem($"{new Uri(url).Host} sent the download somewhere without https.");
+        if (answer.RequestMessage!.RequestUri!.Scheme != "https") throw new Problem(Lang.Download.NotSafe(new Uri(url).Host));
         if (answer.StatusCode != HttpStatusCode.PartialContent || answer.Content.Headers.ContentRange?.Length is not { } size)
-            throw new Problem($"{new Uri(url).Host} doesn't say how big the file is.");
+            throw new Problem(Lang.Download.NoSize(new Uri(url).Host));
         return (answer.RequestMessage.RequestUri, size);
     }
 
@@ -111,7 +111,7 @@ public static class Downloads
                     from += n;
                     got(n);
                 }
-                if (from < to) throw new IOException("the connection closed early.");
+                if (from < to) throw new IOException(Lang.Download.ClosedEarly);
             }
             catch (Exception ex) when (ex is HttpRequestException or IOException && attempt < 4 && !cancel.IsCancellationRequested) { Thread.Sleep(1000 * attempt); }
         }
@@ -123,7 +123,7 @@ public static class Downloads
         using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromMinutes(1));
         try { return input.ReadAsync(buffer, limit.Token).AsTask().GetAwaiter().GetResult(); }
-        catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { throw new IOException("the connection went quiet."); }
+        catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { throw new IOException(Lang.Download.WentQuiet); }
     }
 
     internal static Stream Open(Uri url, long from, long to, CancellationToken cancel)
@@ -131,7 +131,7 @@ public static class Downloads
         HttpRequestMessage ask = new(HttpMethod.Get, url) { Headers = { Range = new(from, to - 1) } };
         HttpResponseMessage answer = Client.Send(ask, HttpCompletionOption.ResponseHeadersRead, cancel);
         answer.EnsureSuccessStatusCode();
-        if (answer.StatusCode != HttpStatusCode.PartialContent) throw new Problem("The server sent the whole file instead of a part.");
+        if (answer.StatusCode != HttpStatusCode.PartialContent) throw new Problem(Lang.Download.WholeFile);
         return answer.Content.ReadAsStream(cancel);
     }
 
@@ -149,12 +149,12 @@ public static class Downloads
             remote.Progress = fetched => progress?.Invoke(Math.Min(fetched - before, all), Math.Max(all, 1));
             foreach ((string name, string print) in parts)
             {
-                ZipArchiveEntry entry = zip.GetEntry(name) ?? throw new Problem($"{name} isn't in the download anymore.");
+                ZipArchiveEntry entry = zip.GetEntry(name) ?? throw new Problem(Lang.Download.NotInThere(name));
                 string target = Path.Combine(folder, name);
-                if (!Files.Inside(folder, target)) throw new Problem("The download tries to write outside its folder.");
+                if (!Files.Inside(folder, target)) throw new Problem(Lang.Download.LeadsOut);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 entry.ExtractToFile(target, true);
-                if (Files.Hash(target) != print) throw new Problem($"{name} isn't the file it should be, so it wasn't used.");
+                if (Files.Hash(target) != print) throw new Problem(Lang.Download.WrongFile(name));
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException) { throw Explain(ex, url, cancel); }
@@ -188,19 +188,19 @@ public static class Downloads
             {
                 using HttpResponseMessage answer = Client.Send(new(HttpMethod.Get, url), HttpCompletionOption.ResponseHeadersRead, cancel);
                 answer.EnsureSuccessStatusCode();
-                if (answer.RequestMessage!.RequestUri!.Scheme != "https") throw new Problem($"{new Uri(url).Host} sent the download somewhere without https.");
+                if (answer.RequestMessage!.RequestUri!.Scheme != "https") throw new Problem(Lang.Download.NotSafe(new Uri(url).Host));
                 long? size = answer.Content.Headers.ContentLength;
-                if (size > most) throw new Problem("This file is larger than 8 GB. That's too much for source code.");
+                if (size > most) throw new Problem(Lang.Download.Over8);
                 using Stream input = answer.Content.ReadAsStream(cancel);
                 using FileStream output = File.Create(file);
                 byte[] room = new byte[1 << 17];
                 while (Read(input, room, cancel) is > 0 and int got)
                 {
                     output.Write(room, 0, got);
-                    if (output.Length > most) throw new Problem("This file is larger than 8 GB. That's too much for source code.");
+                    if (output.Length > most) throw new Problem(Lang.Download.Over8);
                     progress(output.Length, size);
                 }
-                if (size != null && output.Length != size) throw new IOException("the connection closed early.");
+                if (size != null && output.Length != size) throw new IOException(Lang.Download.ClosedEarly);
                 return;
             }
             catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException)
@@ -225,7 +225,7 @@ public static class Downloads
             }
             else ZipFile.ExtractToDirectory(archive, folder, true);
         }
-        catch (Exception ex) when (ex is InvalidDataException or IOException) { throw new Problem($"Couldn't unpack {name}: {ex.Message}"); }
+        catch (Exception ex) when (ex is InvalidDataException or IOException) { throw new Problem(Lang.Download.CouldntUnpack(name, ex.Message)); }
     }
 
     /// <summary>A file on a server that can be read from any position, like one on disk. Reads ahead in blocks of 1 MB.</summary>

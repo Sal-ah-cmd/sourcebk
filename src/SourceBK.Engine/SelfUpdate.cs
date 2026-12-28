@@ -29,9 +29,9 @@ public static class SelfUpdate
     {
         using ECDsa check = ECDsa.Create();
         check.ImportSubjectPublicKeyInfo(Convert.FromBase64String(key), out _);
-        if (!check.VerifyData(manifest, signature, HashAlgorithmName.SHA256)) throw new Problem("An update for SourceBK isn't signed the way it should be, so it was ignored.");
+        if (!check.VerifyData(manifest, signature, HashAlgorithmName.SHA256)) throw new Problem(Lang.Self.NotSigned);
         Release release = Json.Read(Encoding.UTF8.GetString(manifest), Json.Default.Release);
-        if (!System.Version.TryParse(release.Version, out Version? offered) || Path.GetFileName(release.Installer) != release.Installer) throw new Problem("The update for SourceBK can't be read.");
+        if (!System.Version.TryParse(release.Version, out Version? offered) || Path.GetFileName(release.Installer) != release.Installer) throw new Problem(Lang.Self.Unreadable);
         return offered > System.Version.Parse(have) ? release : null; // Never backwards: an old release may have a known hole.
     }
 
@@ -47,11 +47,11 @@ public static class SelfUpdate
     {
         string file = Path.Combine(home.Root, "update", release.Installer);
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        string got = Downloads.Get(From + release.Installer, file, (done, all) => say(new("Getting the new SourceBK", "", (int)(done * 100 / Math.Max(1, all)))), cancel);
+        string got = Downloads.Get(From + release.Installer, file, (done, all) => say(new(Lang.Self.Getting, "", (int)(done * 100 / Math.Max(1, all)))), cancel);
         if (got != release.Sha256)
         {
             File.Delete(file);
-            throw new Problem("The download of the new SourceBK isn't the file it should be, so it wasn't used.");
+            throw new Problem(Lang.Self.WrongDownload);
         }
         using System.Diagnostics.Process? _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file, $"/SILENT /NORESTART /CLOSEAPPLICATIONS /OPENAGAIN={(openAgain ? 1 : 0)}") { UseShellExecute = false });
     }
@@ -71,7 +71,7 @@ public static class SelfUpdate
         byte[] manifest = Encoding.UTF8.GetBytes(Json.Text(new Release { Version = version, Installer = Path.GetFileName(installer), Sha256 = Files.Hash(installer) }));
         using ECDsa sign = ECDsa.Create();
         try { sign.ImportFromEncryptedPem(key, password); }
-        catch (Exception ex) when (ex is CryptographicException or ArgumentException) { throw new Problem("The key or its password is wrong."); }
+        catch (Exception ex) when (ex is CryptographicException or ArgumentException) { throw new Problem(Lang.Self.WrongKey); }
         return (manifest, sign.SignData(manifest, HashAlgorithmName.SHA256));
     }
 }

@@ -18,7 +18,7 @@ public static class Schedule
         try
         {
             if (Runner.Run(new(Tasks, ["/Create", "/F", "/TN", Name, "/XML", file], Path.GetTempPath(), Surroundings.Clean()), said.Add) != 0)
-                throw new Problem($"Windows didn't accept the schedule: {string.Join(' ', said)}");
+                throw new Problem(Lang.Library.Schedule(string.Join(' ', said)));
         }
         finally { File.Delete(file); }
     }

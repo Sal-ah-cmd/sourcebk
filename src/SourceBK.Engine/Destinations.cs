@@ -38,7 +38,7 @@ public sealed class ProgramDestination(Home home) : IDestination
         if (File.Exists(mark)) return; // Made before. If it's gone, the user deleted it on purpose.
         string name = Safe(entry.Recipe.Name) + ".lnk";
         if (File.Exists(Path.Combine(desktop, name))) name = $"{Safe(entry.Recipe.Name)} (SourceBK).lnk";
-        WindowsShell.Shortcut(Path.Combine(desktop, name), entry.Exe!, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $"{entry.Recipe.Name}, built by SourceBK");
+        WindowsShell.Shortcut(Path.Combine(desktop, name), entry.Exe!, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Lang.Common.BuiltBy(entry.Recipe.Name));
         Files.Write(mark, name);
     }
 
@@ -48,7 +48,7 @@ public sealed class ProgramDestination(Home home) : IDestination
     {
         if (entry.Exe == null) return;
         Directory.CreateDirectory(Menu);
-        WindowsShell.Shortcut(Shortcut(entry), entry.Exe, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $"{entry.Recipe.Name}, built by SourceBK");
+        WindowsShell.Shortcut(Shortcut(entry), entry.Exe, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Lang.Common.BuiltBy(entry.Recipe.Name));
         OnDesktop(entry, settings.DesktopShortcuts);
         bool changed = false;
         if (entry.Recipe.Opens.Count > 0)
@@ -59,7 +59,7 @@ public sealed class ProgramDestination(Home home) : IDestination
                 changed = key.GetValue("") as string != command;
                 key.SetValue("", command);
             }
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Classes + Type(entry))) key.SetValue("", $"{entry.Recipe.Name} file");
+            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Classes + Type(entry))) key.SetValue("", Lang.Common.FileType(entry.Recipe.Name));
             using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Classes + Type(entry) + @"\DefaultIcon")) key.SetValue("", $"\"{entry.Exe}\",0");
             foreach (string extension in entry.Recipe.Opens)
             {

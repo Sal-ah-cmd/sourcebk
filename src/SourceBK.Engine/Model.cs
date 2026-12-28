@@ -21,6 +21,9 @@ public sealed partial record Recipe
 
     /// <summary>Set if SourceBK worked these steps out by itself, to the kind of project it took it for. It does so again for each version.</summary>
     public string? Type { get; set; }
+
+    /// <summary>What of the project itself is in these steps: names of files, of its own scripts and the like. Everything else in them is SourceBK's.</summary>
+    public Dictionary<string, string>? Found { get; set; }
     public string? Versions { get; set; }
     public string License { get; set; } = "";
     [JsonConverter(typeof(OneOrMany))] public List<string> Category { get; set; } = [];
@@ -44,26 +47,51 @@ public sealed partial record Recipe
     public static Recipe Parse(string text, bool own = false)
     {
         Recipe recipe = Json.Read(text, Json.Default.Recipe);
-        if (recipe.Version > Format) throw new Problem("This recipe was made for a newer SourceBK.");
-        if (recipe.Id.Length is 0 or > 60 || recipe.Name.Length > 80 || recipe.Name.Any(char.IsControl)) throw new Problem("This recipe has no usable name.");
-        if (!Link().IsMatch(recipe.Source) && !(own && Address.Local(recipe.Source) && Uri.IsWellFormedUriString(recipe.Source, UriKind.Absolute))) throw new Problem("This recipe's source isn't an https link.");
-        if (recipe.Builds.Count == 0) throw new Problem("This recipe has no build steps.");
+        if (recipe.Version > Format) throw new Problem(Lang.Recipe.Newer);
+        if (recipe.Id.Length is 0 or > 60 || recipe.Name.Length > 80 || recipe.Name.Any(char.IsControl)) throw new Problem(Lang.Recipe.NoName);
+        if (!Link().IsMatch(recipe.Source) && !(own && Address.Local(recipe.Source) && Uri.IsWellFormedUriString(recipe.Source, UriKind.Absolute))) throw new Problem(Lang.Recipe.NoSource);
+        if (recipe.Builds.Count == 0) throw new Problem(Lang.Recipe.NoSteps);
         foreach (string key in recipe.Read.Keys.Concat(recipe.Options.Keys))
-            if (!Key().IsMatch(key) || Reserved.Contains(key)) throw new Problem($"\"{key}\" can't be used as a name in a recipe.");
+            if (!Key().IsMatch(key) || Reserved.Contains(key)) throw new Problem(Lang.Recipe.BadKey(key));
         foreach (string extension in recipe.Opens)
-            if (!Regex.IsMatch(extension, @"^\.[A-Za-z0-9_-]{1,20}$")) throw new Problem($"\"{extension}\" isn't a file type.");
+            if (!Regex.IsMatch(extension, @"^\.[A-Za-z0-9_-]{1,20}$")) throw new Problem(Lang.Recipe.BadType(extension));
         foreach ((string system, BuildEntry build) in recipe.Builds)
         {
-            if (build.Steps.Count == 0) throw new Problem($"This recipe has no build steps for {system}.");
-            foreach (string path in recipe.Read.Values.Concat(build.Keep.Select(SourceBK.Keep.Parse).SelectMany(k => new[] { k.From, k.To })).Concat(build.Write?.Keys.Select(k => k.Replace("instead: ", "")) ?? []).Concat(build.Get.Concat(build.Steps).Select(s => s.Folder)))
-                if (Path.IsPathRooted(path) || path.Split('/', '\\').Contains("..")) throw new Problem($"\"{path}\" points outside the program's own folder.");
+            if (build.Steps.Count == 0) throw new Problem(Lang.Recipe.NoStepsFor(system));
+            foreach (string path in recipe.Read.Values.Concat(build.Keep.Select(SourceBK.Keep.Parse).SelectMany(k => new[] { k.From, k.To })).Concat(build.Write?.Keys.Select(k => k.Replace("instead: ", "")) ?? []).Concat(build.Get.Concat(build.Steps).Append(build.Scripts ?? "").Select(s => s.Folder)))
+                if (Path.IsPathRooted(path) || path.Split('/', '\\').Contains("..")) throw new Problem(Lang.Recipe.PathOutside(path));
             foreach (Download file in build.Files.Values)
-                if (!file.From.StartsWith("https://", StringComparison.Ordinal) || file.Sums?.StartsWith("https://", StringComparison.Ordinal) == false) throw new Problem("This recipe downloads something without https.");
+                if (!file.From.StartsWith("https://", StringComparison.Ordinal) || file.Sums?.StartsWith("https://", StringComparison.Ordinal) == false) throw new Problem(Lang.Recipe.NotSafe);
         }
         return recipe;
     }
 
-    static readonly HashSet<string> Reserved = ["out", "build", "files", "sample", "source", "jobs", "version", "temp"];
+    static readonly HashSet<string> Reserved = ["out", "build", "files", "sample", "source", "jobs", "version", "temp", "strict"];
+
+    [GeneratedRegex(@"\d+(\.\d+)*")] private static partial Regex Numbers();
+    static string Blur(string text) => Numbers().Replace(text, "#");
+
+    /// <summary>
+    /// A fingerprint of what a project makes SourceBK do. Two versions with the same one are built alike: a number may be
+    /// another, such as the version of a tool, but no other file, script or address.
+    /// </summary>
+    public string Shape(string system)
+    {
+        IEnumerable<string> parts = Found?.OrderBy(f => f.Key, StringComparer.Ordinal).Select(f => $"{f.Key}={f.Value}") ?? (For(system) is { } build ? Commands(build).Concat(Places(build)) : []);
+        return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join('\n', parts.Select(Blur).Prepend(Type ?? "")))))[..16];
+    }
+
+    static IEnumerable<string> Commands(BuildEntry build) => build.Get.Concat(build.Steps).Select(s => s.Run);
+    static IEnumerable<string> Places(BuildEntry build) => build.Files.Values.Select(f => f.From);
+
+    /// <summary>What a newer recipe does that this one didn't, and the other way around. Numbers don't count here either.</summary>
+    public (List<string> New, List<string> Gone) Changes(Recipe newer, string system)
+    {
+        static List<string> Only(IEnumerable<string> these, IEnumerable<string> those) => those.Select(Blur).ToHashSet() is var known ? [.. these.Where(t => !known.Contains(Blur(t)))] : [];
+        if (For(system) is not { } before || newer.For(system) is not { } after) return ([], []);
+        List<string> was = [.. Places(before), .. Commands(before)], now = [.. Places(after), .. Commands(after)];
+        return (Only(now, was), Only(was, now));
+    }
 
     /// <summary>The build for this computer: made for its system, and makeable on it.</summary>
     public BuildEntry? For(string system)
@@ -81,6 +109,7 @@ public sealed record BuildEntry
     public Dictionary<string, string> Set { get; set; } = [];   // Environment variables for the steps.
     public Dictionary<string, string>? Write { get; set; }      // Small files the project should have but doesn't. "instead: name" also takes the place of one it has.
     public List<Step> Get { get; set; } = [];                    // Only downloads. Internet on.
+    public Step? Scripts { get; set; }                           // Runs the scripts that the parts themselves bring. Internet on. Only once the user has agreed to exactly this.
     public List<Step> Steps { get; set; } = [];                  // Builds. Internet off.
     public List<string> Keep { get; set; } = [];
     public string? Start { get; set; }                           // Without it, the program is looked for after building.
@@ -140,9 +169,25 @@ public sealed record Choices
     public Dictionary<string, bool> Options { get; set; } = [];
     public string? Failed { get; set; }          // A release that didn't build isn't tried again by itself.
     public string? Approved { get; set; }        // Fingerprint of the recipe the user has seen.
+    public List<string> Shapes { get; set; } = []; // Of steps that SourceBK worked out: every way of building it the user has seen.
+    public string? Scripts { get; set; }         // The step with its parts' own scripts that the user has agreed to.
     public DateTimeOffset? Checked { get; set; }
     public string? Latest { get; set; }
     public Dictionary<string, DateTimeOffset> Seen { get; set; } = []; // When each new release was first noticed.
+    public Dictionary<string, string> Ids { get; set; } = [];          // What each release pointed to back then. It has to stay that way.
+}
+
+/// <summary>Something SourceBK doesn't do without asking. It stays with the program until the user has answered.</summary>
+public sealed record Question
+{
+    public int Format { get; set; } = 1;
+    public string Release { get; set; } = "";
+    public string? Moved { get; set; }     // The release was changed after it came out. This is what it points to now.
+    public Recipe? Steps { get; set; }     // It's built in a way the user hasn't seen.
+    public string? Scripts { get; set; }   // Its parts bring scripts of their own that weren't run, or not in this version.
+
+    /// <summary>Those parts by name, "sound-box@2.1.1".</summary>
+    [JsonIgnore] public string Parts => Scripts == null ? "" : string.Join(", ", Scripts.Split(' ').Where(w => w.LastIndexOf('@') > 0)) is { Length: > 0 } names ? names : Scripts;
 }
 
 /// <summary>Exactly what was built, and from what.</summary>
@@ -182,6 +227,7 @@ public sealed record Settings
 [JsonSerializable(typeof(Recipe))]
 [JsonSerializable(typeof(ProjectType))]
 [JsonSerializable(typeof(Choices))]
+[JsonSerializable(typeof(Question))]
 [JsonSerializable(typeof(Built))]
 [JsonSerializable(typeof(Settings))]
 [JsonSerializable(typeof(Theme))]
@@ -196,8 +242,8 @@ public sealed partial class Json : JsonSerializerContext
 
     public static T Read<T>(string text, JsonTypeInfo<T> type)
     {
-        try { return JsonSerializer.Deserialize(text, type) ?? throw new Problem("The file is empty."); }
-        catch (JsonException ex) { throw new Problem($"This file isn't readable: line {ex.LineNumber + 1} has a mistake."); }
+        try { return JsonSerializer.Deserialize(text, type) ?? throw new Problem(Lang.Recipe.EmptyFile); }
+        catch (JsonException ex) { throw new Problem(Lang.Recipe.Mistake((ex.LineNumber ?? 0) + 1)); }
     }
 
     public static string Text<T>(T value) => JsonSerializer.Serialize(value, (JsonTypeInfo<T>)Plain.GetTypeInfo(typeof(T))!);

@@ -96,7 +96,7 @@ sealed class Shell : Window
         {
             args.Handled = true;
             InBackground.Log(args.Exception.ToString());
-            Say($"Something unexpected went wrong: {args.Exception.Message}");
+            Say(Lang.Common.Unexpected(args.Exception.Message));
         };
         if (!Still) timer.Start();
     }
@@ -114,7 +114,7 @@ sealed class Shell : Window
         if (Work.Now is { } job && Library.Settings.Notify)
         {
             string name = Ui.Named(job.Entry, job.Release);
-            (string title, string text) = job.Problem != null ? ($"{name} didn't build", "Open SourceBK to see why.") : job.Result == Outcome.Waiting ? ($"{name} is ready", "It goes in once you close the old one.") : ($"{name} is installed", "Built from its source on this PC.");
+            (string title, string text) = job.Problem != null ? (Lang.News.DidntBuild(name), Lang.News.OpenToSee) : job.Result == Outcome.Waiting ? (Lang.News.Ready(name), Lang.News.OnceOldClosed) : (Lang.News.Installed(name), Lang.News.FromSource);
             if (await Task.Run(() => Notice.Show(title, text, TimeSpan.FromSeconds(20)))) Return();
         }
         if (leaving && !Work.Busy) Close();
@@ -139,7 +139,7 @@ sealed class Shell : Window
             if (await Task.Run(() => SelfUpdate.Look(default)) is not { } release) return;
             notice.Children.Clear();
             notice.IsVisible = true;
-            notice.Children.Add(Ui.Card(Ui.Sides(Ui.Text($"SourceBK {release.Version} is out."), Ui.Button("Install it", async () => { if (await Try(() => SelfUpdate.Install(release, Library.Home, true, _ => { }, default))) Close(); })), "Panel"));
+            notice.Children.Add(Ui.Card(Ui.Sides(Ui.Text(Lang.Common.NewSourceBK(release.Version)), Ui.Button(Lang.Common.InstallIt, async () => { if (await Try(() => SelfUpdate.Install(release, Library.Home, true, _ => { }, default))) Close(); })), "Panel"));
         }
         catch (Problem ex) { InBackground.Log(ex.Message); }
     }
@@ -186,7 +186,7 @@ sealed class Shell : Window
         DockPanel all = new();
         if (pages.Count > 1)
         {
-            Button back = Ui.Button("‹  Back", Back, "link");
+            Button back = Ui.Button(Lang.Common.Back, Back, "link");
             Border top = new() { Child = Ui.Row(16, back, Ui.Heading(page.Title)), BorderThickness = new(0, 0, 0, 1), [!Border.BackgroundProperty] = Look.Of("Panel"), [!Border.BorderBrushProperty] = Look.Of("Line"), [!Border.PaddingProperty] = Look.Of("Foot") };
             DockPanel.SetDock(top, Dock.Top);
             all.Children.Add(top);

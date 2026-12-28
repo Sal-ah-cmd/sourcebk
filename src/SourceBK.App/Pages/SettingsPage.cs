@@ -8,7 +8,7 @@ sealed class SettingsPage(string? id = null) : Page
     readonly Dictionary<string, (long All, long Leftovers)> space = [];
     bool sure;
 
-    public override string Title => "Settings";
+    public override string Title => Lang.Common.Settings;
 
     public override void Opened() => Measure();
 
@@ -40,37 +40,38 @@ sealed class SettingsPage(string? id = null) : Page
         List<Control?> parts = [];
         if (entry != null) parts.AddRange(Ui.Heading(entry.Recipe.Name), Ui.Rows(About(entry)));
         parts.AddRange(
-            Ui.Heading("Updates"),
+            Ui.Heading(Lang.Preferences.Updates),
             Ui.Rows(
             [
-                Ui.Setting("Update automatically", "For every program that doesn't say otherwise.", Ui.Switch("Update automatically", now.Auto, on => Change(s => s with { Auto = on }))),
-                Ui.Setting("Look for new versions", "Windows starts the check. Nothing runs in between.", Ui.Dropdown([("Every hour", 1), ("Every 6 hours", 6), ("Once a day", 24), ("Once a week", 168)], now.CheckHours, hours => Change(s => s with { CheckHours = hours }))),
-                Ui.Setting("Wait before installing", "Time for others to notice a broken or tampered version. Updating by hand never waits.", Ui.Dropdown([("Don't wait", 0), ("1 day", 1), ("3 days", 3), ("A week", 7)], now.WaitDays, days => Change(s => s with { WaitDays = days }))),
-                Ui.Setting("Notifications", "When something was installed, or couldn't be.", Ui.Switch("Notifications", now.Notify, on => Change(s => s with { Notify = on }))),
-                Ui.Setting("Not during games", "Waits while something runs in full screen.", Ui.Switch("Not during games", now.WaitForFullScreen, on => Change(s => s with { WaitForFullScreen = on }))),
+                Ui.Setting(Lang.Program.Auto, Lang.Preferences.AutoAbout, Ui.Switch(Lang.Program.Auto, now.Auto, on => Change(s => s with { Auto = on }))),
+                Ui.Setting(Lang.Preferences.Look, Lang.Preferences.LookAbout, Ui.Dropdown([(Lang.Preferences.EveryHour, 1), (Lang.Preferences.EverySixHours, 6), (Lang.Preferences.Daily, 24), (Lang.Preferences.Weekly, 168)], now.CheckHours, hours => Change(s => s with { CheckHours = hours }))),
+                Ui.Setting(Lang.Preferences.Wait, Lang.Preferences.WaitAbout, Ui.Dropdown([(Lang.Preferences.NoWait, 0), (Lang.Preferences.OneDay, 1), (Lang.Preferences.ThreeDays, 3), (Lang.Preferences.OneWeek, 7)], now.WaitDays, days => Change(s => s with { WaitDays = days }))),
+                Ui.Setting(Lang.Preferences.Notify, Lang.Preferences.NotifyAbout, Ui.Switch(Lang.Preferences.Notify, now.Notify, on => Change(s => s with { Notify = on }))),
+                Ui.Setting(Lang.Preferences.Games, Lang.Preferences.GamesAbout, Ui.Switch(Lang.Preferences.Games, now.WaitForFullScreen, on => Change(s => s with { WaitForFullScreen = on }))),
             ]),
-            Ui.Heading("Look"),
+            Ui.Heading(Lang.Preferences.Appearance),
             Ui.Rows(
             [
-                Ui.Setting("Theme", null, Ui.Dropdown([("Like Windows", "system"), ("Light", "light"), ("Dark", "dark"), .. Look.Own(Library.Home).Select(t => (t.Name, t.Name))], now.Theme, name => { Change(s => s with { Theme = name }); Shell.Paint(); })),
-                Ui.Setting("Your own theme", "Colors, corners, spacing, text size and font.", Ui.Button("Customize", () => Shell.Open(new ThemePage()))),
+                Ui.Setting(Lang.Preferences.Theme, null, Ui.Dropdown([(Lang.Preferences.LikeWindows, "system"), (Lang.Preferences.Light, "light"), (Lang.Preferences.Dark, "dark"), .. Look.Own(Library.Home).Select(t => (t.Name, t.Name))], now.Theme, name => { Change(s => s with { Theme = name }); Shell.Paint(); })),
+                Ui.Setting(Lang.Preferences.OwnTheme, Lang.Preferences.OwnThemeAbout, Ui.Button(Lang.Preferences.Customize, () => Shell.Open(new ThemePage()))),
             ]),
-            Ui.Heading("Building"),
+            Ui.Heading(Lang.Preferences.Building),
             Ui.Rows(
             [
-                Ui.Setting("Processor", "For updates in the background. Building by hand uses all of it.", Ui.Dropdown([("Light", "light"), ("Balanced", "balanced"), ("Full", "full")], now.Processor, use => Change(s => s with { Processor = use }))),
-                Ui.Setting("Keep build files", "Updates are quicker, because only what changed is compiled again. Takes more space.", Ui.Switch("Keep build files", now.KeepBuildFiles, on => Change(s => s with { KeepBuildFiles = on }))),
-                Ui.Setting("Shortcuts on the desktop", "The Start menu always gets one.", Ui.Switch("Shortcuts on the desktop", now.DesktopShortcuts, on => { Change(s => s with { DesktopShortcuts = on }); Library.Shortcuts(); })),
+                Ui.Setting(Lang.Preferences.Processor, Lang.Preferences.ProcessorAbout, Ui.Dropdown([(Lang.Preferences.UseLight, "light"), (Lang.Preferences.UseBalanced, "balanced"), (Lang.Preferences.UseFull, "full")], now.Processor, use => Change(s => s with { Processor = use }))),
+                Ui.Setting(Lang.Preferences.KeepFiles, Lang.Preferences.KeepFilesAbout, Ui.Switch(Lang.Preferences.KeepFiles, now.KeepBuildFiles, on => Change(s => s with { KeepBuildFiles = on }))),
+                Ui.Setting(Lang.Preferences.Desktop, Lang.Preferences.DesktopAbout, Ui.Switch(Lang.Preferences.Desktop, now.DesktopShortcuts, on => { Change(s => s with { DesktopShortcuts = on }); Library.Shortcuts(); })),
             ]),
-            Ui.Heading("Space"), Ui.Rows(Space()),
-            Ui.Heading("Safety"),
+            Ui.Heading(Lang.Preferences.Space), Ui.Rows(Space()),
+            Ui.Heading(Lang.Preferences.Safety),
             Ui.Card(Ui.Column(12,
-                Ui.Column(2, Ui.Text("While building", bold: true), Ui.Quiet("Each program is locked into its own folder, without internet. It can't reach your files, your passwords or other programs.")),
-                Ui.Column(2, Ui.Text("What it downloads", bold: true), Ui.Quiet("Tools and extra files are only used if their fingerprint is the expected one. Tools are checked again before every build.")),
-                Ui.Column(2, Ui.Text("Before it installs", bold: true), Ui.Quiet("The new version has to pass a small test and a Windows Defender scan. The version before stays, so you can go back.")),
-                Ui.Column(2, Ui.Text("What isn't protected", bold: true), Ui.Quiet("Once installed, a program runs like any other, with access to your files. If a project itself turns bad, no sandbox changes that. Only build projects you trust.")))),
-            Ui.Heading("About"),
-            Ui.Card(Ui.Column(4, Ui.Text($"SourceBK {SelfUpdate.Version}"), Ui.Quiet(SelfUpdate.On ? "Keeps itself current. Updates have to be signed." : "This copy doesn't update itself yet.", "Small"))));
+                Ui.Column(2, Ui.Text(Lang.Preferences.WhileBuilding, bold: true), Ui.Quiet(Lang.Preferences.WhileBuildingAbout)),
+                Ui.Column(2, Ui.Text(Lang.Preferences.Downloads, bold: true), Ui.Quiet(Lang.Preferences.DownloadsAbout)),
+                Ui.Column(2, Ui.Text(Lang.Preferences.Changes, bold: true), Ui.Quiet(Lang.Preferences.ChangesAbout)),
+                Ui.Column(2, Ui.Text(Lang.Preferences.BeforeInstall, bold: true), Ui.Quiet(Lang.Preferences.BeforeInstallAbout)),
+                Ui.Column(2, Ui.Text(Lang.Preferences.NotProtected, bold: true), Ui.Quiet(Lang.Preferences.NotProtectedAbout)))),
+            Ui.Heading(Lang.Preferences.About),
+            Ui.Card(Ui.Column(4, Ui.Text($"SourceBK {SelfUpdate.Version}"), Ui.Quiet(SelfUpdate.On ? Lang.Preferences.SelfOn : Lang.Preferences.SelfOff, "Small"))));
         return Ui.Column(12, [.. parts]);
     }
 
@@ -79,29 +80,29 @@ sealed class SettingsPage(string? id = null) : Page
         string name = entry.Recipe.Name;
         bool busy = Shell.Work.Busy;
         foreach ((string key, Option option) in entry.Recipe.Options)
-            yield return Ui.Setting(option.Label, "Takes effect with the next build.", Ui.Switch(option.Label, entry.Choices.Options.GetValueOrDefault(key, option.Default), on => Library.Change(entry, c => c with { Options = new(c.Options) { [key] = on } })));
-        if (!Address.Local(entry.Recipe.Source) && !Address.Archive(entry.Recipe.Source)) yield return Ui.Setting("Betas", "Also follow early versions, which may still have problems.", Ui.Switch("Betas", entry.Choices.Betas, on => Library.Change(entry, c => c with { Betas = on, Checked = null })));
-        yield return Ui.Setting("How it's built", "Everything that gets downloaded and run.", Ui.Button("See the steps", () => Shell.Open(new StepsPage(entry.Recipe))));
+            yield return Ui.Setting(option.Label, Lang.Preferences.NextBuild, Ui.Switch(option.Label, entry.Choices.Options.GetValueOrDefault(key, option.Default), on => Library.Change(entry, c => c with { Options = new(c.Options) { [key] = on } })));
+        if (!Address.Local(entry.Recipe.Source) && !Address.Archive(entry.Recipe.Source)) yield return Ui.Setting(Lang.Preferences.Betas, Lang.Preferences.BetasAbout, Ui.Switch(Lang.Preferences.Betas, entry.Choices.Betas, on => Library.Change(entry, c => c with { Betas = on, Checked = null })));
+        yield return Ui.Setting(Lang.Preferences.How, Lang.Preferences.HowAbout, Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(entry.Recipe))));
         if (entry.Installed != null)
         {
-            Button again = Ui.Button("Build it again", () => { Shell.Back(); Shell.Work.Start(entry, entry.Installed.Version, true); });
+            Button again = Ui.Button(Lang.Preferences.BuildAgain, () => { Shell.Back(); Shell.Work.Start(entry, entry.Installed.Version, true); });
             again.IsEnabled = !busy;
-            yield return Ui.Setting("Build again", "For example after changing something above.", again);
+            yield return Ui.Setting(Lang.Preferences.Again, Lang.Preferences.AgainAbout, again);
         }
-        if (!sure) yield return Ui.Setting($"Uninstall {name}", "Your own files are kept, also those saved in its folder.", Ui.Button("Uninstall", () => { sure = true; Redraw(); }));
+        if (!sure) yield return Ui.Setting(Lang.Preferences.Uninstall(name), Lang.Preferences.UninstallAbout, Ui.Button(Lang.Common.Uninstall, () => { sure = true; Redraw(); }));
         else
-            yield return Ui.Sides(Ui.Text($"Remove {name} from this PC?", bold: true), Ui.Row(8, Ui.Button("Keep it", () => { sure = false; Redraw(); }), Ui.Button("Uninstall", () => Remove(entry), "main")));
+            yield return Ui.Sides(Ui.Text(Lang.Preferences.Sure(name), bold: true), Ui.Row(8, Ui.Button(Lang.Preferences.Keep, () => { sure = false; Redraw(); }), Ui.Button(Lang.Common.Uninstall, () => Remove(entry), "main")));
     }
 
     async void Remove(Entry entry)
     {
         string? left = null;
-        if (Shell.Work.Busy) { Shell.Say("Something is being built. Try again when it's done."); return; }
+        if (Shell.Work.Busy) { Shell.Say(Lang.Preferences.StillBuilding); return; }
         if (!await Shell.Try(() => left = Library.Remove(entry))) return;
         Shell.Work.Clear();
         InBackground.Sync(Library);
         Shell.Home();
-        if (left != null) Shell.Say($"{entry.Recipe.Name} was removed. Files you had saved in its folder are still in {left}");
+        if (left != null) Shell.Say(Lang.Preferences.Removed(entry.Recipe.Name, left));
     }
 
     IEnumerable<Control> Space()
@@ -110,13 +111,13 @@ sealed class SettingsPage(string? id = null) : Page
         foreach (Entry entry in Library.Programs())
         {
             (long all, long leftovers) = space.GetValueOrDefault(entry.Id);
-            Button clear = Ui.Button("Clear build files", async () => { if (await Shell.Try(() => Files.Delete(entry.Folder.Work))) Measure(); });
+            Button clear = Ui.Button(Lang.Preferences.ClearFiles, async () => { if (await Shell.Try(() => Files.Delete(entry.Folder.Work))) Measure(); });
             clear.IsEnabled = !busy && leftovers > 0;
-            yield return Ui.Setting(entry.Recipe.Name, toolBytes == null ? "Measuring..." : Ui.Size(all) + (leftovers > 0 ? $", including {Ui.Size(leftovers)} of build files" : ""), clear);
+            yield return Ui.Setting(entry.Recipe.Name, toolBytes == null ? Lang.Preferences.Measuring : Lang.Preferences.Size(Ui.Size(all), leftovers > 0 ? Ui.Size(leftovers) : null), clear);
         }
-        Button tools = Ui.Button("Remove", async () => { if (await Shell.Try(() => Files.Delete(Library.Home.Tools))) Measure(); });
+        Button tools = Ui.Button(Lang.Common.Remove, async () => { if (await Shell.Try(() => Files.Delete(Library.Home.Tools))) Measure(); });
         tools.IsEnabled = !busy && toolBytes > 0;
-        yield return Ui.Setting("Build tools", toolBytes == null ? "Measuring..." : $"{Ui.Size(toolBytes.Value)}, shared by all programs. Downloaded again when needed.", tools);
-        yield return Ui.Setting("Everything", Library.Home.Root, Ui.Button("Open the folder", () => Shell.Show(Library.Home.Root)));
+        yield return Ui.Setting(Lang.Preferences.Tools, toolBytes == null ? Lang.Preferences.Measuring : Lang.Preferences.ToolsSize(Ui.Size(toolBytes.Value)), tools);
+        yield return Ui.Setting(Lang.Common.Everything, Library.Home.Root, Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(Library.Home.Root)));
     }
 }

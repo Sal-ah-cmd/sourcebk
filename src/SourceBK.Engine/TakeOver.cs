@@ -24,9 +24,9 @@ public static class TakeOver
 
     public static Entry Take(Library library, Recipe recipe, string folder, Action<Progress> say)
     {
-        string version = Found(folder) ?? throw new Problem("There's no Aseprite from Aseprite Updater here.");
+        string version = Found(folder) ?? throw new Problem(Lang.Library.NothingToMove);
         Dictionary<string, string> theirs = Read(Path.Combine(folder, "settings.ini"));
-        say(new("Copying Aseprite"));
+        say(new(Lang.Library.Copying));
         Entry entry = library.Add(recipe);
         if (entry.Installed != null) return entry;
         entry = library.Change(entry, c => c with

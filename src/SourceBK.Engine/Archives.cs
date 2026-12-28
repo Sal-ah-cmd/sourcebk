@@ -11,11 +11,11 @@ public abstract class LooseSource : ISource
     readonly Dictionary<string, List<string>> came = [];
 
     public abstract bool Handles(string link);
-    public List<string> Releases(string link, CancellationToken cancel) => [];
+    public Dictionary<string, string> Releases(string link, CancellationToken cancel) => [];
     public abstract string Newest(string link, IEnumerable<string> known, CancellationToken cancel);
-    public abstract string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel);
+    public abstract string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel);
     public abstract IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel);
-    public IReadOnlyList<string> Tracked(string folder) => came.GetValueOrDefault(folder) ?? throw new Problem("The source has to be fetched first.");
+    public IReadOnlyList<string> Tracked(string folder) => came.GetValueOrDefault(folder) ?? throw new Problem(Lang.Source.FetchFirst);
 
     /// <summary>Brings the source folder in line with "from", touching only what's different, and remembers which files came with it.</summary>
     protected void Put(string from, List<string> files, string folder, string keep, CancellationToken cancel)
@@ -31,7 +31,7 @@ public abstract class LooseSource : ISource
     {
         string print = Files.Hash(archive), fresh = Path.Combine(keep, "unpacked");
         log($"{Path.GetFileName(archive)} has the SHA-256 fingerprint {print}");
-        say(new("Unpacking"));
+        say(new(Lang.Source.Unpacking));
         try
         {
             List<string> files = Archives.Unpack(archive, fresh, cancel, out string top);
@@ -49,7 +49,7 @@ public sealed class DownloadSource(Home home) : LooseSource
 
     public override string Newest(string link, IEnumerable<string> known, CancellationToken cancel)
     {
-        (DateTimeOffset? changed, string print) = Downloads.About(link, cancel) ?? throw new Problem("This link leads to a page, not to a file. Copy the address of the download itself.");
+        (DateTimeOffset? changed, string print) = Downloads.About(link, cancel) ?? throw new Problem(Lang.Source.LeadsToPage);
         return known.FirstOrDefault(k => Versions.Id(k) == print) ?? Versions.Code(changed ?? DateTimeOffset.UtcNow, print);
     }
 
@@ -60,14 +60,14 @@ public sealed class DownloadSource(Home home) : LooseSource
         if (File.Exists(file) && File.Exists(note) && File.ReadAllText(note) == from) return file;
         Files.Delete(home.Downloaded);
         Directory.CreateDirectory(home.Downloaded);
-        Downloads.Whole(link, file, (done, size) => say(size is > 0 and var all ? new("Downloading the source", $"{done >> 20} of {all >> 20} MB", (int)(done * 100 / all)) : new("Downloading the source", $"{done >> 20} MB")), cancel);
+        Downloads.Whole(link, file, (done, size) => say(new(Lang.Source.Downloading, Lang.Download.Far(done, size is > 0 ? size : null), size is > 0 and var all ? (int)(done * 100 / all) : -1)), cancel);
         Files.Write(note, from);
         return file;
     }
 
     public override IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel) => Archives.Look(Get(link, release, say, cancel), folder, cancel);
 
-    public override string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    public override string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         string print = Unpacked(Get(link, release, say, cancel), folder, keep, say, log, cancel);
         Files.Delete(home.Downloaded); // It has done its job.
@@ -90,7 +90,7 @@ public sealed class LocalSource(Home home) : LooseSource
         {
             FileInfo file = new(place);
             return file.Exists ? Versions.Code(file.LastWriteTimeUtc, Print($"{file.LastWriteTimeUtc.Ticks} {file.Length}"))
-                : known.FirstOrDefault() ?? throw new Problem($"{place} isn't there anymore.");
+                : known.FirstOrDefault() ?? throw new Problem(Lang.Source.Gone(place));
         }
         List<FileInfo> files = What(place, cancel);
         // The time and size of every file. Reading them all would take long, and this is asked often.
@@ -106,12 +106,12 @@ public sealed class LocalSource(Home home) : LooseSource
     List<FileInfo> What(string place, CancellationToken cancel)
     {
         DirectoryInfo top = new(place);
-        if (!top.Exists) throw new Problem($"{place} isn't there anymore.");
-        if (Files.Inside(place, home.Root) || Files.Inside(home.Root, place)) throw new Problem("That's SourceBK's own folder.");
+        if (!top.Exists) throw new Problem(Lang.Source.Gone(place));
+        if (Files.Inside(place, home.Root) || Files.Inside(home.Root, place)) throw new Problem(Lang.Source.OwnFolder);
         List<FileInfo> files = [];
         try { Collect(top, true); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem($"SourceBK couldn't read this folder. {ex.Message}"); }
-        return files.Count > 0 ? files : throw new Problem("There are no files in this folder.");
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem(Lang.Source.CouldntRead(ex.Message)); }
+        return files.Count > 0 ? files : throw new Problem(Lang.Source.EmptyFolder);
 
         void Collect(DirectoryInfo dir, bool first)
         {
@@ -119,7 +119,7 @@ public sealed class LocalSource(Home home) : LooseSource
             List<FileInfo> here = [.. dir.EnumerateFiles().Where(f => !Link(f) && f.Name != ".git" && !f.Name.StartsWith(".sconsign", StringComparison.Ordinal))];
             if (!first && here.Any(f => f.Name == "CMakeCache.txt")) return; // A folder CMake built in.
             files.AddRange(here);
-            if (files.Count > 300_000) throw new Problem("There are more than 300,000 files in this folder. Pick the folder of one project.");
+            if (files.Count > 300_000) throw new Problem(Lang.Source.TooMany);
             bool dotnet = here.Any(f => f.Extension is ".csproj" or ".fsproj" or ".vbproj");
             foreach (DirectoryInfo sub in dir.EnumerateDirectories())
                 if (!Link(sub) && !Leftovers.Contains(sub.Name) && !(dotnet && sub.Name.ToLowerInvariant() is "bin" or "obj")) Collect(sub, false);
@@ -133,15 +133,15 @@ public sealed class LocalSource(Home home) : LooseSource
     {
         string place = Address.Place(link);
         if (!Address.Folder(link)) return Archives.Look(place, folder, cancel);
-        say(new("Looking at the folder"));
+        say(new(Lang.Source.LookingFolder));
         List<string> files = [.. What(place, cancel).Select(f => Path.GetRelativePath(place, f.FullName).Replace('\\', '/'))];
         List<System.Text.RegularExpressions.Regex> fits = [.. wanted.Select(Project.Pattern)];
         try { Files.Match(place, [.. files.Where(f => fits.Any(p => p.IsMatch(f))).OrderBy(f => f.Count(c => c == '/')).Take(400)], folder, [], cancel); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem($"SourceBK couldn't read this folder. {ex.Message}"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem(Lang.Source.CouldntRead(ex.Message)); }
         return files;
     }
 
-    public override string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    public override string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         string place = Address.Place(link);
         Directory.CreateDirectory(keep);
@@ -149,22 +149,22 @@ public sealed class LocalSource(Home home) : LooseSource
         {
             if (Address.Folder(link))
             {
-                say(new("Copying the folder"));
+                say(new(Lang.Source.CopyingFolder));
                 Put(place, What(place, cancel).ConvertAll(f => Path.GetRelativePath(place, f.FullName)), folder, keep, cancel);
                 return "folder:" + Versions.Id(release);
             }
             string own = Path.Combine(keep, Archives.Name(link));
             if (File.Exists(place))
             {
-                say(new("Copying the file"));
+                say(new(Lang.Source.CopyingFile));
                 using (FileStream input = new(place, FileMode.Open, FileAccess.Read, FileShare.ReadWrite), output = File.Create(own + ".new")) input.CopyTo(output);
                 File.Move(own + ".new", own, true);
             }
             else if (File.Exists(own)) log($"{place} isn't there anymore. Using the copy.");
-            else throw new Problem($"{place} isn't there anymore.");
+            else throw new Problem(Lang.Source.Gone(place));
             return Unpacked(own, folder, keep, say, log, cancel);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem($"SourceBK couldn't copy {place}. {ex.Message}"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem(Lang.Source.CouldntCopy(place, ex.Message)); }
     }
 }
 
@@ -200,8 +200,8 @@ public static class Archives
         {
             string[] parts = name.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries).Where(p => p != ".").ToArray();
             string at = Path.Combine([folder, .. parts]);
-            if (name.StartsWith('/') || parts.Contains("..") || !Files.Inside(folder, at)) throw new Problem("This archive tries to put files outside its folder, so it wasn't used.");
-            if (OperatingSystem.IsWindows() && parts.FirstOrDefault(Forbidden) is { } bad) throw new Problem($"This project has a file whose name Windows doesn't allow, so it can't be built here: {bad}");
+            if (name.StartsWith('/') || parts.Contains("..") || !Files.Inside(folder, at)) throw new Problem(Lang.Source.LeadsOut);
+            if (OperatingSystem.IsWindows() && parts.FirstOrDefault(Forbidden) is { } bad) throw new Problem(Lang.Source.BadName(bad));
             return at;
         }
         void Fill(Stream input, string at, bool runs)
@@ -211,7 +211,7 @@ public static class Archives
                 while (input.Read(room) is > 0 and int got)
                 {
                     cancel.ThrowIfCancellationRequested();
-                    if ((left -= got) < 0) throw new Problem("There isn't enough room on this drive for what's in this archive.");
+                    if ((left -= got) < 0) throw new Problem(Lang.Source.NoRoom);
                     output.Write(room, 0, got);
                 }
             if (runs && !OperatingSystem.IsWindows()) File.SetUnixFileMode(at, File.GetUnixFileMode(at) | UnixFileMode.UserExecute);
@@ -225,7 +225,7 @@ public static class Archives
                 foreach (ZipArchiveEntry entry in zip.Entries)
                 {
                     if (entry.FullName.StartsWith("__MACOSX/", StringComparison.Ordinal)) continue; // What a Mac adds for itself.
-                    if (entry.IsEncrypted) throw new Problem("This zip has a password. Unpack it and pick the folder instead.");
+                    if (entry.IsEncrypted) throw new Problem(Lang.Source.Password);
                     string at = Spot(entry.FullName);
                     if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\')) { Directory.CreateDirectory(at); continue; }
                     using Stream input = entry.Open();
@@ -247,12 +247,12 @@ public static class Archives
                 }
             }
         }
-        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { throw new Problem($"This archive can't be unpacked. {ex.Message}"); }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { throw new Problem(Lang.Source.CouldntUnpack(ex.Message)); }
 
         top = folder;
         while (Directory.GetFileSystemEntries(top) is [var only] && Directory.Exists(only)) top = only;
         List<string> files = Files.List(top);
-        return files.Count > 0 ? files : throw new Problem("There's nothing in this archive.");
+        return files.Count > 0 ? files : throw new Problem(Lang.Source.EmptyArchive);
     }
 
     static readonly char[] Never = ['<', '>', ':', '"', '|', '?', '*'];

@@ -53,7 +53,7 @@ static class InBackground
         try { news = Checker.Run(library, Log, default); }
         catch (Exception ex) { Log(ex.ToString()); }
         if (news.Count == 0 || !library.Settings.Notify) return 0;
-        News said = news.Count == 1 ? news[0] : new($"{news.Count} programs have news", string.Join(". ", news.Select(n => n.Title)));
+        News said = news.Count == 1 ? news[0] : new(Lang.News.Several(news.Count), string.Join(". ", news.Select(n => n.Title)));
         if (Notice.Show(said.Title, said.Text, TimeSpan.FromSeconds(20))) using (Process.Start(Environment.ProcessPath!)) { }
         return 0;
     }
