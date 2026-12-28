@@ -171,7 +171,9 @@ public sealed class Library
         {
             if (again || entry.Waiting?.Version != release || !Same(entry, entry.Waiting))
             {
-                if (!again && entry.Previous?.Version == release && Same(entry, entry.Previous))
+                bool gone = Versions.IsCode(release) && !builder.SourceOf(entry.Recipe).KeepsOld; // Of a zip or a folder there's only what it is now.
+                // Steps that were worked out differ from version to version, and that's how it should be.
+                if (!again && entry.Previous?.Version == release && (entry.Recipe.Type != null || gone || Same(entry, entry.Previous)))
                 {
                     // The version from before is still here, so there's nothing to build.
                     Write($"{Versions.Pretty(release)} is still here");
@@ -181,6 +183,7 @@ public sealed class Library
                 }
                 else
                 {
+                    if (gone) release = builder.SourceOf(entry.Recipe).Newest(entry.Recipe.Source, [release], cancel);
                     Power.StayAwake(true);
                     try { builder.Build(entry.Folder, entry.Recipe, release, entry.Choices.Options, background ? Settings.Processor : "full", say, Write, cancel, entry.Recipe.Type == null ? null : files => { (entry, Recipe recipe) = Fresh(entry, release, files); return recipe; }); }
                     finally { Power.StayAwake(false); }

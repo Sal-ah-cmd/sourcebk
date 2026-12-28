@@ -80,7 +80,7 @@ sealed class SettingsPage(string? id = null) : Page
         bool busy = Shell.Work.Busy;
         foreach ((string key, Option option) in entry.Recipe.Options)
             yield return Ui.Setting(option.Label, "Takes effect with the next build.", Ui.Switch(option.Label, entry.Choices.Options.GetValueOrDefault(key, option.Default), on => Library.Change(entry, c => c with { Options = new(c.Options) { [key] = on } })));
-        yield return Ui.Setting("Betas", "Also follow early versions, which may still have problems.", Ui.Switch("Betas", entry.Choices.Betas, on => Library.Change(entry, c => c with { Betas = on, Checked = null })));
+        if (!Address.Local(entry.Recipe.Source) && !Address.Archive(entry.Recipe.Source)) yield return Ui.Setting("Betas", "Also follow early versions, which may still have problems.", Ui.Switch("Betas", entry.Choices.Betas, on => Library.Change(entry, c => c with { Betas = on, Checked = null })));
         yield return Ui.Setting("How it's built", "Everything that gets downloaded and run.", Ui.Button("See the steps", () => Shell.Open(new StepsPage(entry.Recipe))));
         if (entry.Installed != null)
         {

@@ -242,6 +242,10 @@ static class Loose
         equal("notices a change", releases.Count == 1 && releases[0] != release && library.Due(entry, releases, true) == releases[0], true);
         equal("and builds that at once if it may", library.Due(entry, releases, false), releases[0]);
         equal("is built again", library.Build(entry, releases[0], false, _ => { }, null, default), Outcome.Installed);
+        entry = library.Find(entry.Id)!;
+        equal("the version before is still here", library.Build(entry, release, false, _ => { }, null, default), Outcome.Installed);
+        equal("and it's that one, although the folder has moved on", $"{library.Find(entry.Id)!.Installed!.Version == release} {library.Find(entry.Id)!.Previous!.Version == releases[0]}", "True True");
+        equal("the older one can't be built again, only what's there now", library.Build(library.Find(entry.Id)!, release, false, _ => { }, null, default, true) == Outcome.Installed && library.Find(entry.Id)!.Installed!.Version == releases[0], true);
         equal("what was deleted is gone from the copy too", Have(entry.Folder.Source), "b.gd|bin/keep.txt|export_presets.cfg|project.godot|tool/Program.cs|tool/tool.csproj");
 
         string zip = Path.Combine(temp, "Storm-2.zip");

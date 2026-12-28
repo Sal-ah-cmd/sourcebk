@@ -19,12 +19,13 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
     public override Control Body()
     {
         BuildEntry build = recipe.For(Library.System)!;
-        List<(string, Control)> gets = [("Source", Code(recipe.Source))];
+        bool own = Address.Local(recipe.Source); // A recipe is for passing on, and nobody else has this folder.
+        List<(string, Control)> gets = [("Source", Code(Address.Show(recipe.Source)))];
         foreach ((string key, Download file) in build.Files) gets.Add((key, Ui.Column(2, Code(file.From), Ui.Quiet(file.Sums != null ? "Only used if it has the fingerprint its makers publish" : $"Only used if its fingerprint is one of {file.Sha256.Count} known ones", "Small"))));
         foreach ((string key, string version) in build.Tools)
             gets.Add((Toolbox.Catalog.GetValueOrDefault(key)?.Name ?? key, Ui.Text(version == "any" ? "Any version" : $"Version {version.Replace("+", " or newer")}")));
         return Ui.Column(16,
-            recipe.Type != null ? Ui.Quiet($"This project uses {recipe.Type}. SourceBK worked these steps out from its files, and does so again for each new version. If they're wrong, save them as a recipe, change that and add it instead.") : null,
+            recipe.Type != null ? Ui.Quiet($"This project uses {recipe.Type}. SourceBK worked these steps out from its files, and does so again for each new version.{(own ? "" : " If they're wrong, save them as a recipe, change that and add it instead.")}") : null,
             ask ? Ui.Note(Ui.Heading("Do you trust this recipe?"), Ui.Text("It didn't come with SourceBK. While building it's locked in, but the finished program runs like any other, with access to your files. Check that the source is the project you mean."),
                 Ui.Flow(Ui.Button($"Add {recipe.Name}", Add, "main"), Ui.Button("Cancel", Shell.Back))) : null,
             Ui.Heading("What it downloads"), Ui.Card(Ui.Fields([.. gets])),
@@ -32,8 +33,8 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
             Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet("Downloads parts. With internet." + May(s), "Small"))), .. build.Steps.Select(s => s.MayFail || s.Otherwise ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s).Trim(), "Small")) : (Control)Code(s.Command)),
                 build.Check == null ? null : Ui.Column(2, Code(build.Check.Run), Ui.Quiet("Tries the finished program out", "Small"))])),
             Ui.Heading("What these steps can reach"),
-            Ui.Card(Ui.Column(8, Ui.Text("Only this program's own build folder. Not your files, your passwords or other programs."), Ui.Text(build.Get.Count > 0 ? "No internet, apart from the steps that download parts." : "No internet."))),
-            Ui.Flow(Ui.Button("Save as a recipe file", Save)));
+            Ui.Card(Ui.Column(8, Ui.Text(Address.Folder(recipe.Source) ? "Only a copy of this folder. Not the folder itself, your other files, your passwords or other programs." : "Only this program's own build folder. Not your files, your passwords or other programs."), Ui.Text(build.Get.Count > 0 ? "No internet, apart from the steps that download parts." : "No internet."))),
+            own ? null : Ui.Flow(Ui.Button("Save as a recipe file", Save)));
     }
 
     /// <summary>A recipe that can be edited, kept and passed on. It's nobody's guess anymore, so it doesn't change by itself.</summary>

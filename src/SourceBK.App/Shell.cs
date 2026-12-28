@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 
 namespace SourceBK;
@@ -67,6 +68,10 @@ sealed class Shell : Window
             platform.ColorValuesChanged += (_, values) => { Dark = values.ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark; Paint(); };
         }
         Paint();
+        // A zip, a folder or a link can be dropped anywhere.
+        DragDrop.SetAllowDrop(this, true);
+        DragDrop.AddDragOverHandler(this, (_, e) => e.DragEffects = Dropped(e.DataTransfer) != null ? DragDropEffects.Copy : DragDropEffects.None);
+        DragDrop.AddDropHandler(this, (_, e) => { if (Dropped(e.DataTransfer) is { } from) Open(new AddPage(from)); });
         Closing += (_, e) =>
         {
             if (!Work.Busy || Still) return;
@@ -74,6 +79,13 @@ sealed class Shell : Window
             e.Cancel = leaving = true;
             Hide();
         };
+    }
+
+    /// <summary>Of several files, the one that says how the project is built, or else the first.</summary>
+    static string? Dropped(IDataTransfer data)
+    {
+        List<string> files = [.. (data.TryGetFiles() ?? []).Select(f => f.TryGetLocalPath()).OfType<string>()];
+        return files.FirstOrDefault(f => Project.Names.Any(n => n.IsMatch(Path.GetFileName(f)))) ?? files.FirstOrDefault() ?? (data.TryGetText()?.Trim() is { Length: > 0 and < 2000 } text && !text.Contains('\n') ? text : null);
     }
 
     protected override void OnOpened(EventArgs e)
@@ -101,7 +113,7 @@ sealed class Shell : Window
     {
         if (Work.Now is { } job && Library.Settings.Notify)
         {
-            string name = $"{job.Entry.Recipe.Name} {Versions.Pretty(job.Release)}";
+            string name = Ui.Named(job.Entry, job.Release);
             (string title, string text) = job.Problem != null ? ($"{name} didn't build", "Open SourceBK to see why.") : job.Result == Outcome.Waiting ? ($"{name} is ready", "It goes in once you close the old one.") : ($"{name} is installed", "Built from its source on this PC.");
             if (await Task.Run(() => Notice.Show(title, text, TimeSpan.FromSeconds(20)))) Return();
         }

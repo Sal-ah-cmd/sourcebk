@@ -162,6 +162,11 @@ static class Ui
     public static string Size(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.0} GB" : bytes >= 1L << 20 ? $"{bytes >> 20} MB" : bytes > 0 ? "less than 1 MB" : "nothing";
 
     /// <summary>"today at 9:14 PM", "on December 20", in the user's own time.</summary>
+    /// <summary>A version as it's called in a sentence, or at the start of one.</summary>
+    public static string Called(string version, bool start = true) => !Versions.IsCode(version) ? Versions.Pretty(version) : $"{(start ? "Code" : "the code")} of {Versions.Pretty(version)}";
+
+    public static string Named(Entry entry, string version) => $"{entry.Recipe.Name} {Versions.Pretty(version)}";
+
     public static string When(DateTimeOffset time)
     {
         DateTime there = time.LocalDateTime, now = DateTime.Now;

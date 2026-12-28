@@ -23,6 +23,9 @@ Write(Path.Combine(temp, "updater", "Aseprite", exe), "x");
 Write(Path.Combine(temp, "updater", "Aseprite", ".version"), "v1.3.18.7");
 Made made = new();
 Library library = new(new Home(Path.Combine(temp, "home")), null, made, made);
+string game = Path.Combine(temp, "My games", "Storm");
+Write(Path.Combine(game, "CMakeLists.txt"), "project(storm)");
+Write(Path.Combine(game, "main.c"), "int main(void) { return 0; }");
 Shell shell = new(library);
 shell.Show();
 shell.Home();
@@ -51,6 +54,47 @@ Click("Try it");
 Wait(2);
 Picture("failed without a recipe");
 library.Remove(library.Find("tracker")!);
+
+// Code without a release, a zip and a folder
+shell.Work.Clear();
+shell.Home();
+Find<TextBox>("Link to the source code").Text = "https://github.com/strangers/untagged";
+Wait(1.5);
+Picture("no releases");
+Find<TextBox>("Link to the source code").Text = "https://example.com/files/paint-1.2.zip";
+Wait(1.5);
+Picture("a link to a zip");
+Click("Look at it");
+Wait(1);
+Picture("a zip");
+Find<TextBox>("Link to the source code").Text = Path.Combine(temp, "nothing here");
+Wait(1.5);
+Picture("no such folder");
+shell.Open(new AddPage(Path.Combine(game, "CMakeLists.txt"))); // As if it had been dropped on the window.
+Wait(1.5);
+Picture("a folder");
+Click("See the steps");
+Picture("steps for a folder");
+Click("‹  Back");
+Click("Try it");
+Wait(2);
+Check("a folder is built", library.Find("storm")?.Installed != null);
+Picture("a folder, built");
+made.Code = Versions.Code(new(2026, 12, 28, 16, 5, 0, TimeSpan.Zero), "0123456789012345678901234567890123456789");
+Click("Look for changes");
+Wait(2);
+Check("and built again", library.Find("storm")?.Installed?.Version == made.Code);
+Click("Versions");
+Wait(1);
+Picture("versions of a folder");
+Click("Go back");
+Wait(2);
+Check("went back to the one before", library.Find("storm")?.Installed is { } earlier && earlier.Version != made.Code);
+Picture("a folder, gone back");
+library.Look(library.Change(library.Find("storm")!, c => c with { Version = null }));
+shell.Home();
+Picture("the folder has changed");
+library.Remove(library.Find("storm")!);
 shell.Work.Clear();
 shell.Home();
 Find<TextBox>("Link to the source code").Text = "furnace";
@@ -186,11 +230,12 @@ sealed class Made : ISource, IBuildPlace
 {
     public List<string> Tags { get; } = ["v0.6.8.3", "v0.6.8.2", "v0.6.8.1", "v0.6.8", "v0.6.7"];
     public bool Broken { get; set; }
+    public string Code { get; set; } = Versions.Code(new(2026, 12, 20, 9, 30, 0, TimeSpan.Zero), "8c5903ddf96717a94d1b4f227d1b968ad4f3fcb1");
     public ManualResetEventSlim Hold { get; set; } = new(true);
 
     public bool Handles(string link) => true;
-    public List<string> Releases(string link, CancellationToken cancel) => link.Contains("aseprite") ? ["v1.3.18.7", "v1.3.18.6", "v1.3.18-beta3", "v1.3.17"] : [.. Tags];
-    public string Newest(string link, IEnumerable<string> known, CancellationToken cancel) => Versions.Code(new(2026, 12, 20, 9, 30, 0, TimeSpan.Zero), "8c5903ddf96717a94d1b4f227d1b968ad4f3fcb1");
+    public List<string> Releases(string link, CancellationToken cancel) => Address.Local(link) || Address.Archive(link) || link.Contains("untagged") ? [] : link.Contains("aseprite") ? ["v1.3.18.7", "v1.3.18.6", "v1.3.18-beta3", "v1.3.17"] : [.. Tags];
+    public string Newest(string link, IEnumerable<string> known, CancellationToken cancel) => Code;
     public string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         foreach (string dir in new[] { "papers", "demos", "instruments", "wavetables" })
@@ -198,14 +243,15 @@ sealed class Made : ISource, IBuildPlace
             Directory.CreateDirectory(Path.Combine(folder, dir));
             File.WriteAllText(Path.Combine(folder, dir, "a.txt"), "x");
         }
+        if (Address.Local(link)) File.WriteAllText(Path.Combine(folder, "CMakeLists.txt"), "project(storm)");
         return "0000";
     }
 
     public IReadOnlyList<string> Tracked(string folder) => Files.List(folder);
     public IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
     {
-        if (!link.Contains("strangers")) return ["README.md"];
-        File.WriteAllText(Path.Combine(folder, "CMakeLists.txt"), "project(tracker)");
+        if (!link.Contains("strangers") && !Address.Local(link) && !Address.Archive(link)) return ["README.md"];
+        File.WriteAllText(Path.Combine(folder, "CMakeLists.txt"), $"project({Address.Name(link).ToLowerInvariant()})");
         File.WriteAllText(Path.Combine(folder, "LICENSE"), "MIT License\n\nPermission is hereby granted, free of charge");
         return ["CMakeLists.txt", "LICENSE", "src/main.c"];
     }
@@ -222,6 +268,9 @@ sealed class Made : ISource, IBuildPlace
         Hold.Wait(cancel);
         File.WriteAllText(Path.Combine(room.Program.Build, "furnace"), "x");
         File.WriteAllText(Path.Combine(room.Program.Build, "furnace.exe"), "x");
+        string storm = Path.Combine(room.Program.Build, "storm");
+        File.WriteAllBytes(storm, [0x7F, (byte)'E', (byte)'L', (byte)'F']);
+        if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(storm, File.GetUnixFileMode(storm) | UnixFileMode.UserExecute);
         return Broken ? 1 : 0;
     }
 }
