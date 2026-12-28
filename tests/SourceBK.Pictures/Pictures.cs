@@ -385,7 +385,9 @@ Click("‹  Back");
 Check("what was picked is still there", Find<TextBox>(where).Text == elsewhere && Find<Avalonia.Controls.Primitives.ToggleButton>("Furnace").IsChecked == true && !Directory.Exists(elsewhere));
 made.Hold = new(false);
 Click("Build these 2");
-Wait(1);
+Wait(0.5);
+Check("both are in line", shell.Work.Count + shell.Work.Past.Count == 2);
+for (int i = 0; i < 60 && shell.Work.Past.Count == 0; i++) Wait(0.5); // It gets the tools first.
 shell.Beat();
 Picture("after the first start");
 Check("the library is in the folder that was picked", shell.Library.Home.Root == elsewhere && File.Exists(shell.Library.Home.Settings) && Place.Chosen(Place.Usual) == elsewhere);
