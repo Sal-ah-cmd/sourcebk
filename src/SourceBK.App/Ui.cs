@@ -159,14 +159,43 @@ static class Ui
         return box;
     }
 
+    /// <summary>A dropdown that's only as wide as what's in it. Its first line says what it's for, so it needs no text next to it.</summary>
+    public static ComboBox Small<T>(string name, IReadOnlyList<(string Name, T Value)> options, T now, Action<T> pick)
+    {
+        ComboBox box = Dropdown(options, now, pick);
+        box.MinWidth = 0;
+        box.VerticalAlignment = VerticalAlignment.Center;
+        AutomationProperties.SetName(box, name);
+        return box;
+    }
+
+    /// <summary>A small button with a list of things to do. Null puts a line between them.</summary>
+    public static Button Menu(string name, IEnumerable<(string Name, Action Do)?> items)
+    {
+        MenuFlyout menu = new() { Placement = PlacementMode.BottomEdgeAlignedRight };
+        foreach ((string Name, Action Do)? item in items)
+        {
+            if (item is not { } one) { menu.Items.Add(new Separator()); continue; }
+            MenuItem line = new() { Header = one.Name };
+            line.Click += (_, _) => one.Do();
+            menu.Items.Add(line);
+        }
+        Button button = new() { Content = "…", Flyout = menu };
+        AutomationProperties.SetName(button, name);
+        return button;
+    }
+
+    /// <summary>How long something took.</summary>
+    public static string Long(TimeSpan time) => time.TotalHours >= 1 ? Lang.Builds.Hours((int)time.TotalHours, time.Minutes) : time.TotalMinutes >= 1 ? Lang.Builds.Minutes((int)Math.Round(time.TotalMinutes)) : Lang.Builds.Seconds(Math.Max(1, (int)time.TotalSeconds));
+
     public static string Size(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.0} GB" : bytes >= 1L << 20 ? $"{bytes >> 20} MB" : bytes > 0 ? Lang.Common.LessThanMegabyte : Lang.Common.Nothing;
 
-    /// <summary>"today at 9:14 PM", "on December 20", in the user's own time.</summary>
     /// <summary>A version as it's called in a sentence, or at the start of one.</summary>
     public static string Called(string version, bool start = true) => !Versions.IsCode(version) ? Versions.Pretty(version) : Lang.Common.CodeOf(Versions.Pretty(version), start);
 
     public static string Named(Entry entry, string version) => $"{entry.Recipe.Name} {Versions.Pretty(version)}";
 
+    /// <summary>"today at 9:14 PM", "on December 20", in the user's own time.</summary>
     public static string When(DateTimeOffset time)
     {
         DateTime there = time.LocalDateTime, now = DateTime.Now;

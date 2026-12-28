@@ -38,7 +38,6 @@ sealed class VersionsPage(string id) : Page
             string about = here ? Lang.Picking.Installed : before ? Lang.Picking.Before : entry.Waiting?.Version == release ? Lang.Picking.Waiting : Versions.IsBeta(release) ? Lang.Picking.Beta : release == shown[0] ? Lang.Picking.Newest : "";
             if (git && Versions.IsCode(release)) about = Lang.Picking.Commit(about, Versions.Id(release)[..7]);
             Button? pick = here ? null : Ui.Button(before ? Lang.Picking.GoBack : Lang.Picking.Build, () => Pick(entry, release));
-            if (pick != null) pick.IsEnabled = !Shell.Work.Busy;
             rows.Add(Ui.Sides(Ui.Row(16, new Border { MinWidth = 90, Child = Ui.Text(Versions.Pretty(release), bold: true) }, Ui.Quiet(about, "Small")), pick));
         }
         Control? stays = entry.Choices.Version is { } picked ? Ui.Note(Ui.Sides(Ui.Text(Lang.Picking.Stays(entry.Recipe.Name, Versions.Pretty(picked))), Ui.Button(Lang.Picking.Follow, () =>

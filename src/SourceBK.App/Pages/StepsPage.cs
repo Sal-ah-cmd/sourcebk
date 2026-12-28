@@ -47,7 +47,6 @@ sealed class StepsPage(Recipe recipe, bool ask = false, Entry? asked = null) : P
         (List<string> fresh, List<string> gone) = entry.Recipe.Changes(recipe, Library.System);
         static StackPanel? Lines(string title, List<string> lines, List<string> others) => lines.Count == 0 ? null : Ui.Column(4, [Ui.Quiet(title, "Small"), .. lines.Select(l => Marked(new Step(l).Command, others))]);
         Button go = Ui.Button(Lang.Common.BuildIt, Agree, "main");
-        go.IsEnabled = !Shell.Work.Busy;
         return Ui.Note(Ui.Heading(Lang.Steps.Different), Lines(Lang.Steps.New, fresh, gone), Lines(Lang.Steps.Gone, gone, fresh), Ui.Text(fresh.Count + gone.Count == 0 ? Lang.Steps.DifferentElsewhere : Lang.Steps.DifferentAbout),
             Ui.Flow(go, Ui.Button(Lang.Steps.NotNow, Shell.Back)));
     }
@@ -93,7 +92,6 @@ sealed class StepsPage(Recipe recipe, bool ask = false, Entry? asked = null) : P
     {
         if (!await Shell.Try(() => Library.Add(recipe))) return;
         InBackground.Sync(Library);
-        Shell.Home();
-        if (Library.Programs().Count > 1) Shell.Open(new ProgramPage(recipe.Id));
+        Shell.Program(recipe.Id);
     }
 }

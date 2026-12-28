@@ -2,7 +2,9 @@ using SourceBK;
 
 using CancellationTokenSource stop = new();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
-Library library = new(new Home());
+Library library;
+try { library = new(new Home()); }
+catch (Problem ex) { Console.WriteLine(Lang.Command.Error(ex.Message)); return 1; }
 try
 {
     switch (args.ElementAtOrDefault(0))
@@ -66,7 +68,7 @@ try
             return Build(library.Change(entry, c => c with { Version = before }), before);
         }
         case "open":
-            Library.Open(Get(Need(1)));
+            library.Open(Get(Need(1)));
             return 0;
         case "remove":
         {

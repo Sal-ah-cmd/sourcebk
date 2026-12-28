@@ -10,10 +10,10 @@ public sealed class Home
     public string Settings => Path.Combine(Root, "settings.json");
     public string Downloaded => Path.Combine(Root, "downloaded"); // The last zip that was looked at, so that building it doesn't download it twice.
 
+    /// <summary>Without a folder, it's the one the user chose. Throws if that isn't there anymore.</summary>
     public Home(string? root = null)
     {
-        Root = Path.GetFullPath(root ?? Environment.GetEnvironmentVariable("SOURCEBK_HOME") ??
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SourceBK"));
+        Root = Path.GetFullPath(root ?? Environment.GetEnvironmentVariable("SOURCEBK_HOME") ?? Place.Chosen(Place.Usual));
         Directory.CreateDirectory(Root);
     }
 
@@ -50,11 +50,11 @@ public sealed record ProgramFolder(string Root)
     /// <summary>Lives inside the build it describes, so the two always move together.</summary>
     public const string Record = ".sourcebk.json";
 
-    public static Built? BuiltIn(string folder)
+    public static Built? BuiltIn(string folder, bool brief = false)
     {
         string file = Path.Combine(folder, Record);
         if (!File.Exists(file)) return null;
-        try { return Json.Read(File.ReadAllText(file), Json.Default.Built); }
+        try { return brief ? new(Json.Read(File.ReadAllText(file), Json.Default.Head)) : Json.Read(File.ReadAllText(file), Json.Default.Built); }
         catch (Problem) { return null; } // Half-written: treat the build as unfinished.
     }
 }

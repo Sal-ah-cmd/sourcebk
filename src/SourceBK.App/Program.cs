@@ -51,9 +51,13 @@ sealed class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            Shell shell = new(new Library(new Home()));
+            string? lost = null;
+            Home home;
+            try { home = new(); }
+            catch (Elsewhere ex) { (home, lost) = (new(Place.Usual), ex.Folder); }
+            Shell shell = new(new Library(home));
             desktop.MainWindow = shell;
-            shell.Home();
+            if (lost != null) shell.Open(new LostPage(lost)); else shell.Begin();
             Program.ComeBack(shell);
             shell.LookForItself();
         }

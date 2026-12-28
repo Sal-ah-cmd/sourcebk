@@ -61,7 +61,7 @@ public static class Lang
 
         // What to expect
         public static string There(string name) => $"{name} is in your library already.";
-        public const string Busy = "Another program is being built. This one can start after it.",
+        public const string Busy = "Another program is being built. This one starts right after it.",
             AfterFolder = "SourceBK builds a copy. The folder is only read, never changed. After you've changed something in it, SourceBK can build it again.",
             AfterFile = "SourceBK keeps its own copy of the file. To update, put a newer one in its place.",
             AfterLink = "You get your own copy. SourceBK looks now and then whether there's a newer file behind this link.",
@@ -82,6 +82,68 @@ public static class Lang
             NotAFile = "This isn't a normal file or folder on this PC.", TooLarge = "This file is too large for a recipe.";
     }
 
+    /// <summary>The six pages in the sidebar.</summary>
+    public static class Pages
+    {
+        public const string Library = "Library", Projects = "Projects", Updates = "Updates", Building = "Building", Plugins = "Plugins";
+        public static string Name(int page) => new[] { Library, Projects, Updates, Building, Plugins, Common.Settings }[page];
+
+        /// <summary>What a screen reader adds to the name.</summary>
+        public static string Status(bool here, int count) => string.Join(", ", new[] { here ? "selected" : null, count > 0 ? $"{count}" : null }.OfType<string>());
+    }
+
+    /// <summary>The first start.</summary>
+    public static class Setup
+    {
+        public const string Title = "Set up SourceBK", About = "Two choices, and you can leave both as they are.",
+            Folder = "Where should programs and build files go?", PickFolder = "Pick a folder for everything SourceBK builds",
+            First = "Start with something?", NoRecipes = "The list of tested recipes isn't installed. After this, you can add any project by its link.",
+            Nothing = "Nothing is downloaded or built before you press this.", Empty = "Start with an empty library";
+        public static string Room(string free, string? folder) => $"{(folder == null ? "" : $"It goes into {folder}. ")}{free} free on this drive. With a few programs and their build tools, expect 10 GB or more.";
+        public static string Gets(string tools) => $"Also gets {tools}. Only the first time.";
+        public static string Asks(string tool, string size) => $"Needs {tool} as well, {size}. Windows will ask before installing.";
+        public static string BuildOne(string name) => $"Build {name}";
+        public static string BuildSome(int count) => $"Build these {count}";
+
+        public const string Lost = "Your library isn't there", LostAbout = "If it's on another drive, connect that first. Nothing in it was changed.", StartOver = "Start with a new library", StillGone = "It still isn't there.",
+            StartOverAbout = "SourceBK goes back to its usual folder and starts empty. The old library stays where it is, but SourceBK doesn't look after it anymore.";
+    }
+
+    public static class Updates
+    {
+        public const string CheckNow = "Check now", NotChecked = "Not checked yet", Nothing = "There's nothing in the library yet.", AllCurrent = "Everything is up to date.", Missed = "Couldn't be checked", Staying = "Not updating", Look = "Look at it";
+        public static string Checking(string name) => $"Looking for a new {name}...";
+        public static string Checked(int count, string when) => $"Checked {(count == 1 ? "1 program" : $"{count} programs")} {when}";
+        public static string All(int count) => $"Update all {count}";
+        public static string From(string name, string have) => $"{name}, from {have}";
+        public static string Stays(string have) => $"Stays on {have}, because you picked it.";
+        public static string StaysBehind(string have, string version) => $"Stays on {have}, because you picked it. {version} is out.";
+    }
+
+    public static class Builds
+    {
+        public const string None = "Nothing is being built.", NoneAbout = "New programs and updates show up here, one after the other.", Next = "Next", Waits = "Waits for its turn", TakeOut = "Take it out", Done = "Done since you opened SourceBK";
+        public static string Installed(string when, string took) => $"Installed {when}. Took {took}.";
+        public static string Hours(int hours, int minutes) => $"{hours} h {minutes} min";
+        public static string Minutes(int minutes) => minutes == 1 ? "1 minute" : $"{minutes} minutes";
+        public static string Seconds(int seconds) => seconds == 1 ? "1 second" : $"{seconds} seconds";
+    }
+
+    public static class Plugins
+    {
+        public const string On = "On", Off = "Not installed", Parts = "Parts of SourceBK", Command = "The sourcebk command", CommandAbout = "For terminals and scripts. Run the installer again to add it or take it out.",
+            Packs = "What it knows how to build", Recipes = "Tested recipes", NoRecipes = "The steps for programs that are known to build. Run the installer again to get them.", Types = "Kinds of projects",
+            Later = "Adding your own comes later", LaterAbout = "The next versions bring packs with recipes, kinds of projects and themes, and then plugins that are locked in like a build. You'll add them here, from a folder, a zip or a link.";
+        public static string RecipesFor(IEnumerable<string> names) => $"The steps for {All(names)}, tried out by hand.";
+        public static string TypesFor(IEnumerable<string> names) => $"For projects without a recipe: {All(names)}.";
+    }
+
+    public static class Projects
+    {
+        public const string Later = "Projects come in a later version", About = "A project will tie your game to the exact versions of the tools it's made with, so that an update can't break it halfway through.",
+            Today = "Until then you can keep a program on one version yourself. Open it, go to Versions and pick the one you want.";
+    }
+
     public static class Programs
     {
         public const string Title = "Your programs", Open = "Open", NotBuilt = "Not built yet";
@@ -95,12 +157,38 @@ public static class Lang
         public static string NeedsYou(string version) => $"{version} waits for your answer";
     }
 
+    /// <summary>The library page, where programs are sorted by what they are and how they're doing.</summary>
+    public static class Shelf
+    {
+        public const string Else = "Everything else", Empty = "Your library is empty", EmptyAbout = "Add a program with a link to its source code. SourceBK builds it on this PC and keeps it updated.",
+            Search = "Search", All = "All", Category = "Category", AnyCategory = "Any category", Tag = "Tag", AnyTag = "Any tag", Doing = "Status", AnyStatus = "Any status",
+            Group = "Group by", NoGroups = "Not grouped", ByCategory = "By category", ByKind = "By kind", ByStatus = "By status", Sort = "Sort by", ByName = "Name", ByOpened = "Last opened here", BySize = "Size",
+            View = "Show as", List = "List", Compact = "Compact list", Grid = "Grid", NoMatch = "No program fits that.", ShowAll = "Show all", Fix = "Fix it";
+        public static string More(string name) => $"More for {name}";
+
+        /// <summary>One of a kind, and several of them.</summary>
+        static readonly Dictionary<string, (string One, string Many)> Known = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["app"] = ("App", "Apps"), ["command line"] = ("Command line tool", "Command line tools"), ["extension"] = ("Browser extension", "Extensions"), ["add-on"] = ("Add-on", "Add-ons"),
+            ["game"] = ("Game", "Games"), ["font"] = ("Font", "Fonts"), ["web app"] = ("Web app", "Web apps"), ["files"] = ("Files only", "Files only"),
+        };
+        public static string Kind(string kind) => Known.TryGetValue(kind, out var name) ? name.One : kind;
+        public static string Kinds(string kind) => Known.TryGetValue(kind, out var name) ? name.Many : kind;
+
+        public static string State(Status status) => status switch
+        {
+            Status.NeedsYou => "Waits for your answer", Status.DidntBuild => "Didn't build", Status.Building => "Building", Status.InLine => "In line", Status.NewerOut => "Newer version out",
+            Status.Ready => "Update ready", Status.NotBuilt => "Not built yet", Status.Pinned => "Stays on its version", _ => "Up to date",
+        };
+    }
+
     public static class Program
     {
         // Being built
         public static string Building(string name) => $"Building {name}";
         public static string Updating(string name) => $"Updating {name}";
-        public const string Stop = "Stop";
+        public const string Stop = "Stop", InLineAbout = "Something else is being built. This one starts after it.";
+        public static string InLine(string name) => $"{name} is in line";
 
         // Didn't build
         public static string NeedsMore(string name) => $"{name} needs one more thing";
@@ -195,12 +283,13 @@ public static class Lang
             Wait = "Wait before installing", WaitAbout = "Time for others to notice a broken or tampered version. Updating by hand never waits.", NoWait = "Don't wait", OneDay = "1 day", ThreeDays = "3 days", OneWeek = "A week",
             Notify = "Notifications", NotifyAbout = "When something was installed, or couldn't be.", Games = "Not during games", GamesAbout = "Waits while something runs in full screen.";
 
-        public const string Appearance = "Look", Theme = "Theme", LikeWindows = "Like Windows", Light = "Light", Dark = "Dark", OwnTheme = "Your own theme", OwnThemeAbout = "Colors, corners, spacing, text size and font.", Customize = "Customize";
+        public const string Appearance = "Look", ShowLibrary = "Library with a sidebar", ShowLibraryAbout = "All programs on one page, with search, updates and builds. Without it, SourceBK shows only what's needed for one program.", Theme = "Theme", LikeWindows = "Like Windows", Light = "Light", Dark = "Dark", OwnTheme = "Your own theme", OwnThemeAbout = "Colors, corners, spacing, text size and font.", Customize = "Customize";
 
         public const string Building = "Building", Processor = "Processor", ProcessorAbout = "For updates in the background. Building by hand uses all of it.", UseLight = "Light", UseBalanced = "Balanced", UseFull = "Full",
             KeepFiles = "Keep build files", KeepFilesAbout = "Updates are quicker, because only what changed is compiled again. Takes more space.", Desktop = "Shortcuts on the desktop", DesktopAbout = "The Start menu always gets one.";
 
         public const string Space = "Space", Measuring = "Measuring...", ClearFiles = "Clear build files", Tools = "Build tools";
+        public const string Place = "Library folder", ChangePlace = "Choose another", PlaceAbout = "It can be changed as long as the library is empty.";
         public static string Size(string all, string? leftovers) => leftovers == null ? all : $"{all}, including {leftovers} of build files";
         public static string ToolsSize(string all) => $"{all}, shared by all programs. Downloaded again when needed.";
 
@@ -264,6 +353,19 @@ public static class Lang
         public static string CouldntOpen(string name, string why) => $"{name} couldn't be opened: {why}";
         public static string CloseFirst(string name) => $"Close {name} first.";
         public static string Schedule(string why) => $"Windows didn't accept the schedule: {why}";
+    }
+
+    /// <summary>Choosing another folder for all of it.</summary>
+    public static class Place
+    {
+        public const string NotAFolder = "That isn't a folder on this PC. A whole path looks like D:\\SourceBK.", NotLocal = "SourceBK needs a drive that's always in this PC. A network drive or a USB stick is too slow for building, and updates can't run while it isn't there.",
+            Taken = "Windows or another program uses that folder. Pick one of your own.", Cloud = "OneDrive would upload everything that gets built. Pick a folder outside of it.", Link = "That path goes through a linked folder. Pick the place it really is.",
+            TooLong = "That path is too long for some compilers. Pick one that's closer to the top, such as D:\\SourceBK.";
+        public static string NoDrive(string drive) => $"There's no drive {drive}";
+        public static string NoLocks(string format) => $"This drive uses {format}. SourceBK needs NTFS, because otherwise it can't lock builds in.";
+        public static string Full(string folder) => $"There's something in {folder} already. Pick an empty folder.";
+        public static string NoAccess(string folder, string why) => $"SourceBK can't use {folder}: {why}";
+        public static string Gone(string folder) => $"Your library is in {folder}, and that isn't there right now.";
     }
 
     // ---- Where source comes from ----

@@ -39,6 +39,13 @@ Group("asking", () =>
     Asking.Moved(Equal, Path.Combine(temp, "asking moved"));
     Asking.Scripts(Equal, Path.Combine(temp, "asking scripts"));
 });
+Group("shelves", () =>
+{
+    Shelves.Sorting(Equal);
+    Shelves.Stamps(Equal, Path.Combine(temp, "stamps"));
+    Shelves.Folders(Equal, Path.Combine(temp, "folders"));
+    Shelves.Fifty(Equal, Path.Combine(temp, "fifty"));
+});
 Group("texts", () => Asking.Texts(Equal));
 Group("signing", Signing);
 Group("running", Running);

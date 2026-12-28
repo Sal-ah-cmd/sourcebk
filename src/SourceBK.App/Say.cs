@@ -1,0 +1,46 @@
+namespace SourceBK;
+
+/// <summary>How a program is doing, in the same words on every page.</summary>
+static class Say
+{
+    /// <summary>One line below a program's name, and its color.</summary>
+    public static (string Text, string Color) State(Shelved one, Job? job)
+    {
+        Entry entry = one.Entry;
+        string have = entry.Installed is { } built ? Ui.Called(built.Version) : Lang.Programs.NotBuilt, tried = job is { Release.Length: > 0 } ? job.Release : entry.Choices.Failed ?? "";
+        return one.Status switch
+        {
+            Status.Building => (tried.Length == 0 ? Lang.Build.GettingReady : Lang.Programs.Building(Ui.Called(tried, false)), "Quiet"),
+            Status.InLine => (Lang.Shelf.State(Status.InLine), "Quiet"),
+            Status.NeedsYou => (Lang.Programs.NeedsYou(Ui.Called(entry.Question!.Release)), "Problem"),
+            Status.DidntBuild => (Lang.Programs.DidntBuild(tried.Length == 0 ? entry.Recipe.Name : Ui.Called(tried)), "Problem"),
+            Status.Ready => (Lang.Programs.GoesIn(Ui.Called(entry.Waiting!.Version)), "Quiet"),
+            Status.Pinned => (Lang.Programs.Stays(have), "Quiet"),
+            Status.NewerOut => (Versions.IsCode(entry.Choices.Latest!) ? Lang.Programs.Newer(have) : Lang.Programs.IsOut(have, Versions.Pretty(entry.Choices.Latest!)), "Quiet"),
+            Status.NotBuilt => (have, "Quiet"),
+            _ => (Lang.Programs.UpToDate(have), "Quiet"),
+        };
+    }
+
+    /// <summary>When a newer version goes in by itself, or why it doesn't.</summary>
+    public static string Wait(Library library, Entry entry, string found)
+    {
+        if (!library.Auto(entry)) return Lang.Program.UpToYou;
+        if (entry.Choices.Failed == found) return Lang.Program.FailedBefore;
+        int days = library.WaitDays(entry);
+        if (!entry.Choices.Seen.TryGetValue(found, out DateTimeOffset seen)) return "";
+        if (Versions.IsCode(found) && !Address.Local(entry.Recipe.Source)) return Lang.Program.CodeWeekly;
+        double left = (seen.AddDays(days) - DateTimeOffset.UtcNow).TotalDays;
+        return left <= 0 ? Lang.Program.NextCheck : Lang.Program.GoesInAfter(left);
+    }
+
+    /// <summary>The tools that have to be downloaded first, once for all programs, and the one that Windows asks about.</summary>
+    public static (string Once, (string Name, string Size)? Big) Needs(Library library, IEnumerable<Recipe> recipes)
+    {
+        List<(string Name, string Size, bool Installer)> needed = [.. recipes.SelectMany(r => library.Tools.Needed(r.For(library.System)!.Tools)).Distinct()];
+        return (string.Join(", ", needed.Where(n => !n.Installer).Select(n => $"{n.Name} ({n.Size})")), needed.Where(n => n.Installer).Select(n => ((string, string)?)(n.Name, n.Size)).FirstOrDefault());
+    }
+
+    /// <summary>The page with what's new in a project, or null if there's none, such as for a folder.</summary>
+    public static string? News(Entry entry) => Address.News(entry.Recipe.Source, Versions.IsCode(entry.Choices.Latest ?? ""));
+}

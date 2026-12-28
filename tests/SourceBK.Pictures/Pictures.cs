@@ -22,7 +22,8 @@ Library library = new(new Home(Path.Combine(temp, "home")), null, made, made);
 string game = Path.Combine(temp, "My games", "Storm");
 Write(Path.Combine(game, "CMakeLists.txt"), "project(storm)");
 Write(Path.Combine(game, "main.c"), "int main(void) { return 0; }");
-Shell shell = new(library);
+library.Settings = library.Settings with { Library = false }; // First the light version, without the sidebar.
+Shell shell = new(library, home => new Library(home, null, made, made));
 shell.Show();
 shell.Home();
 Picture("start");
@@ -235,6 +236,191 @@ shell.Height = 420;
 Look.Apply(Application.Current!, Theme.Light with { TextSize = 140 });
 Picture("small window, large text");
 
+// With the library: programs in every state there is
+shell.Work.Clear();
+library.Settings = library.Settings with { Library = true, Theme = "light" };
+shell.Paint();
+Put("Pixelorama", "app", ["Graphics and design"], ["Pixel art"], "v1.2.5", "v1.2.5");
+Put("Tiled", "app", ["Game development"], ["Maps"], "v1.11", "v1.12", c => c with { Seen = new() { ["v1.12"] = DateTimeOffset.UtcNow.AddDays(-1) } });
+Put("Goxel", "app", ["3D"], [], "v0.15.1", "v0.16", c => c with { Version = "v0.15.1" });
+Put("Material Maker", "app", ["3D", "Game development"], [], "v1.3", "v1.4", c => c with { Failed = "v1.4" });
+Put("Tile Painter", "app", [], [], null, "v0.3");
+Put("Pixelify Sans", "font", ["Graphics and design"], ["Pixel art"], "v1.0", "v1.0");
+Files.Write(Put("Sound Box", "app", ["Audio and music"], [], "v2.0", "v2.1", c => c with { Failed = "v2.1" }).Folder.Question, Json.Text(new Question { Release = "v2.1", Moved = "3333" }));
+shell.Home();
+Check("the window grew for the library", shell.Width >= 1000);
+Picture("library");
+Check($"the sidebar counts what needs a look: {Said("Updates")}, {Said("Library")}", Said("Updates") == "2" && Said("Library") == "selected");
+Keys(Avalonia.Input.PhysicalKey.F, true);
+TextBox search = Find<TextBox>("Search");
+Check("Ctrl+F goes to the search", search.IsFocused);
+search.Text = "pixel";
+Picture("library, searched");
+Check($"only what fits is shown: {Rows()}", Rows() == "Aseprite, Pixelify Sans, Pixelorama");
+library.Change(library.Find("pixelorama")!, c => c with { Betas = true }); // As the background check would.
+shell.Beat();
+Wait(0.2);
+Check("the search stays when something changes meanwhile", ReferenceEquals(Find<TextBox>("Search"), search) && search.IsFocused && Rows() == "Aseprite, Pixelify Sans, Pixelorama");
+search.Text = "zzz";
+Picture("library, nothing found");
+Click("Show all");
+Check($"everything is back: {Rows()}", Rows().Split(", ").Length == 9);
+Click("Fonts 1");
+Check("one kind", Rows() == "Pixelify Sans");
+Click("All 9");
+Choose("Category", "Game development");
+Check($"one category: {Rows()}", Rows() == "Material Maker, Tiled");
+Choose("Category", "Any category");
+Choose("Tag", "Pixel art");
+Check($"one tag: {Rows()}", Rows() == "Aseprite, Pixelify Sans, Pixelorama");
+Choose("Tag", "Any tag");
+Choose("Status", "Didn't build");
+Check($"one status: {Rows()}", Rows() == "Material Maker");
+Choose("Status", "Any status");
+Choose("Group by", "By status");
+Choose("Show as", "Compact list");
+Picture("library, compact, by status", 900);
+Choose("Show as", "Grid");
+Choose("Group by", "By category");
+Picture("library, as a grid", 1300);
+Choose("Sort by", "Size");
+Wait(0.5);
+Choose("Group by", "Not grouped");
+Choose("Show as", "List");
+Picture("library, by size", 900);
+Check("the choices are kept", library.Settings is { Group: "none", Sort: "size", View: "list" });
+Choose("Sort by", "Name");
+Choose("Group by", "By category");
+Button more = Find<Button>("More for Tiled");
+MenuFlyout menu = (MenuFlyout)more.Flyout!;
+string offers = string.Join(", ", menu.Items.OfType<MenuItem>().Select(i => i.Header));
+Check($"a program's menu: {offers}", offers == "Update now, Versions, Settings, What's new, Open the folder, Uninstall");
+menu.ShowAt(more);
+Picture("library, a menu");
+menu.Items.OfType<MenuItem>().Last().RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+menu.Hide();
+Wait(0.3);
+Picture("uninstall from the menu");
+Check("it asks before removing something", Has("Remove Tiled from this PC?") && library.Find("tiled") != null);
+Click("‹  Back");
+Check("back to the library", Has("Category"));
+
+// A line of builds
+made.Hold = new(false);
+Click("Build it");
+Wait(0.5);
+Check("a button on a row does only what it says", Has("Category") && shell.Work.Now?.Entry.Id == "tile-painter");
+Keys(Avalonia.Input.PhysicalKey.Digit3, true);
+Picture("updates", 800);
+Check("Ctrl+3 shows the updates", Has("Tiled 1.12, from 1.11") && Has("Not updating") && Has("Stays on 0.15.1, because you picked it. 0.16 is out."));
+Click("Update now");
+Check($"it gets in line: {Said("Building")}", Said("Building") == "2");
+Keys(Avalonia.Input.PhysicalKey.Digit4, true);
+shell.Beat();
+Picture("building page");
+Click("Take it out");
+Check("and out again", shell.Work.Next.Count == 0 && Said("Building") == "selected, 1");
+shell.Open(new ProgramPage("tiled"));
+Click("Update now");
+Picture("in line");
+made.Hold.Set();
+Done();
+Check("both were built, one after the other", library.Find("tile-painter")?.Installed?.Version == "v0.3" && library.Find("tiled")?.Installed?.Version == "v1.12" && shell.Work.Past.Count == 2);
+Keys(Avalonia.Input.PhysicalKey.Digit4, true);
+Picture("builds that are done");
+Keys(Avalonia.Input.PhysicalKey.Digit1, true);
+Keys(Avalonia.Input.PhysicalKey.F5, false);
+for (int i = 0; i < 20 && !Has("Checked 9 programs", true); i++) Wait(0.2);
+Check("F5 looks for new versions", Has("Checked 9 programs", true));
+Picture("updates, checked", 800);
+Keys(Avalonia.Input.PhysicalKey.Digit2, true);
+Picture("projects");
+Keys(Avalonia.Input.PhysicalKey.Digit5, true);
+Picture("plugins");
+Keys(Avalonia.Input.PhysicalKey.Digit6, true);
+Wait(1);
+Picture("settings with the library", 2700);
+Find<Avalonia.Controls.Primitives.ToggleButton>("Library with a sidebar").IsChecked = false;
+Wait(0.3);
+Picture("settings without the library", 700);
+Check("the library can be switched off", !Has("Projects") && Has("Settings"));
+Find<Avalonia.Controls.Primitives.ToggleButton>("Library with a sidebar").IsChecked = true;
+Wait(0.3);
+Check("and on again", Said("Settings") == "selected");
+Keys(Avalonia.Input.PhysicalKey.N, true);
+Picture("add, with the library");
+shell.Go(Tab.Library);
+library.Settings = library.Settings with { Theme = "dark" };
+shell.Paint();
+Picture("library, dark");
+shell.Width = 760;
+shell.Height = 520;
+Look.Apply(Application.Current!, Theme.Light with { TextSize = 140 });
+Picture("library, small window, large text");
+library.Settings = library.Settings with { Theme = "system" };
+shell.Paint();
+shell.Width = 1000;
+shell.Height = 660;
+
+// The very first start, with another folder
+const string where = "Where should programs and build files go?";
+string elsewhere = Path.Combine(temp, "drive", "SourceBK");
+shell.Use(new Home(Path.Combine(temp, "fresh")));
+shell.Begin();
+Picture("first start");
+Check("the first start has the window to itself", !Has("Projects"));
+Find<TextBox>(where).Text = "SourceBK";
+Picture("first start, not a folder");
+Check("it says why", Has(Lang.Place.NotAFolder) && !Find<Button>("Start with an empty library").IsEffectivelyEnabled);
+Find<TextBox>(where).Text = elsewhere;
+Find<Avalonia.Controls.Primitives.ToggleButton>("Furnace").IsChecked = true;
+Find<Avalonia.Controls.Primitives.ToggleButton>("Pixelorama").IsChecked = true;
+Picture("first start, two picked");
+Click("See the steps");
+Check("nothing else can be opened yet", !Has("Projects"));
+Click("‹  Back");
+Check("what was picked is still there", Find<TextBox>(where).Text == elsewhere && Find<Avalonia.Controls.Primitives.ToggleButton>("Furnace").IsChecked == true && !Directory.Exists(elsewhere));
+made.Hold = new(false);
+Click("Build these 2");
+Wait(1);
+shell.Beat();
+Picture("after the first start");
+Check("the library is in the folder that was picked", shell.Library.Home.Root == elsewhere && File.Exists(shell.Library.Home.Settings) && Place.Chosen(Place.Usual) == elsewhere && shell.Work.Count == 2);
+Click("Take it out");
+made.Hold.Set();
+Done();
+Check("and things are built there", File.Exists(Path.Combine(elsewhere, "programs", "furnace", "app", ProgramFolder.Record)));
+shell.Begin();
+Check("the second start goes to the library", Said("Library") == "selected" && Rows() == "Furnace, Pixelorama");
+
+// Its drive is gone
+Files.Delete(elsewhere);
+string lost = "";
+try { _ = new Home(); } catch (Elsewhere ex) { lost = ex.Folder; }
+shell.Open(new LostPage(lost));
+Picture("the library is gone");
+Click("Try again");
+Check("it doesn't start over by itself", Has("It still isn't there.") && lost == elsewhere && !Directory.Exists(elsewhere));
+Click("Start with a new library");
+Picture("the library is gone, starting over");
+Click("Start with a new library");
+Check("only when the user says so", Has("Set up SourceBK") && shell.Library.Home.Root == Place.Usual);
+Click("Start with an empty library");
+Picture("empty library");
+Check("nothing picked, nothing built", Has("Your library is empty") && shell.Library.Programs().Count == 0);
+
+// Fifty programs
+library = new(new Home(Path.Combine(temp, "fifty")), null, made, made);
+for (int i = 0; i < 50; i++) Put($"Program {i}", "app", [i % 2 == 0 ? "3D" : "Games"], [], "v1.0", "v1.0");
+shell.Use(library);
+System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+shell.Home();
+Dispatcher.UIThread.RunJobs();
+AvaloniaHeadlessPlatform.ForceRenderTimerTick(1);
+Console.WriteLine($"A library of 50 programs shows after {clock.ElapsedMilliseconds} ms");
+Check("that's quick enough", clock.ElapsedMilliseconds < 1000);
+Picture("fifty programs");
+
 Console.WriteLine(problems == 0 ? "All good" : $"{problems} problems");
 return problems == 0 ? 0 : 1;
 
@@ -292,6 +478,56 @@ void Click(string name)
     Wait(0.3);
 }
 
+/// A program as if it had been built, or only added if there's no version.
+Entry Put(string name, string kind, string[] category, string[] tags, string? have, string latest, Func<Choices, Choices>? choices = null)
+{
+    string link = $"https://example.com/makers/{name.ToLowerInvariant().Replace(' ', '-')}";
+    made.Own[link] = [.. new[] { latest, have }.OfType<string>().Distinct()];
+    Entry entry = library.Add(new Recipe
+    {
+        Name = name, Kind = kind, Category = [.. category], Tags = [.. tags], Source = link, Summary = "Made up", License = "MIT",
+        Builds = new() { ["any"] = new() { Steps = ["cmake --build {build}"], Keep = ["{build}/furnace"], Start = "furnace" } },
+    });
+    if (have != null)
+    {
+        Write(Path.Combine(entry.Folder.App, "furnace"), new string('x', name.Length * 200_000));
+        Write(Path.Combine(entry.Folder.App, ProgramFolder.Record), Json.Text(new Built { Name = name, Version = have, System = library.System, Recipe = Builder.Print(entry.Recipe), Start = "furnace", Date = DateTimeOffset.UtcNow }));
+    }
+    return library.Change(entry, c => (choices ?? (x => x))(c with { Latest = latest, Checked = DateTimeOffset.UtcNow.AddHours(-1) }));
+}
+
+/// The programs on the page, whatever they look like.
+string Rows()
+{
+    Wait(0.2);
+    return string.Join(", ", shell.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && (b.Classes.Contains("row") || b.Classes.Contains("tight") || b.Classes.Contains("card"))).Select(b => AutomationProperties.GetName(b)).Order(StringComparer.OrdinalIgnoreCase));
+}
+
+/// What a screen reader adds to a button's name.
+string Said(string name) => AutomationProperties.GetItemStatus(Find<Button>(name)) ?? "";
+
+bool Has(string text, bool start = false)
+{
+    Wait(0.2);
+    return shell.GetVisualDescendants().OfType<Control>().Any(c => c.IsEffectivelyVisible && ((c is TextBlock t ? t.Text : AutomationProperties.GetName(c)) is { } said && (start ? said.StartsWith(text, StringComparison.Ordinal) : said == text)));
+}
+
+void Choose(string name, string option)
+{
+    ComboBox from = Find<ComboBox>(name);
+    int at = from.ItemsSource!.Cast<string>().ToList().IndexOf(option);
+    Check($"{name} offers \"{option}\"", at >= 0);
+    from.SelectedIndex = at;
+    Wait(0.2);
+}
+
+void Keys(Avalonia.Input.PhysicalKey key, bool control)
+{
+    shell.KeyPressQwerty(key, control ? Avalonia.Input.RawInputModifiers.Control : Avalonia.Input.RawInputModifiers.None);
+    shell.KeyReleaseQwerty(key, control ? Avalonia.Input.RawInputModifiers.Control : Avalonia.Input.RawInputModifiers.None);
+    Wait(0.3);
+}
+
 void Check(string what, bool good)
 {
     if (good) return;
@@ -316,8 +552,9 @@ sealed class Made : ISource, IBuildPlace
 
     public bool Handles(string link) => true;
     public Dictionary<string, string> Ids { get; } = [];
+    public Dictionary<string, List<string>> Own { get; } = []; // Projects with releases of their own.
     public Dictionary<string, string> Releases(string link, CancellationToken cancel) =>
-        (Address.Local(link) || Address.Archive(link) || link.Contains("untagged") ? [] : link.Contains("aseprite") ? ["v1.3.18.7", "v1.3.18.6", "v1.3.18-beta3", "v1.3.17"] : (List<string>)[.. Tags]).ToDictionary(t => t, t => Ids.GetValueOrDefault(t, "1111"));
+        (Own.TryGetValue(link, out List<string>? own) ? own : Address.Local(link) || Address.Archive(link) || link.Contains("untagged") ? [] : link.Contains("aseprite") ? ["v1.3.18.7", "v1.3.18.6", "v1.3.18-beta3", "v1.3.17"] : (List<string>)[.. Tags]).ToDictionary(t => t, t => Ids.GetValueOrDefault(t, "1111"));
     public string Newest(string link, IEnumerable<string> known, CancellationToken cancel) => Code;
     public string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {

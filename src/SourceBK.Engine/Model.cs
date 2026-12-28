@@ -171,6 +171,7 @@ public sealed record Choices
     public string? Approved { get; set; }        // Fingerprint of the recipe the user has seen.
     public List<string> Shapes { get; set; } = []; // Of steps that SourceBK worked out: every way of building it the user has seen.
     public string? Scripts { get; set; }         // The step with its parts' own scripts that the user has agreed to.
+    public DateTimeOffset? Opened { get; set; }  // When it was last opened from SourceBK.
     public DateTimeOffset? Checked { get; set; }
     public string? Latest { get; set; }
     public Dictionary<string, DateTimeOffset> Seen { get; set; } = []; // When each new release was first noticed.
@@ -190,8 +191,8 @@ public sealed record Question
     [JsonIgnore] public string Parts => Scripts == null ? "" : string.Join(", ", Scripts.Split(' ').Where(w => w.LastIndexOf('@') > 0)) is { Length: > 0 } names ? names : Scripts;
 }
 
-/// <summary>Exactly what was built, and from what.</summary>
-public sealed record Built
+/// <summary>What was built, and from what.</summary>
+public record Head
 {
     public int Format { get; set; } = 1;
     public string Name { get; set; } = "";
@@ -205,7 +206,18 @@ public sealed record Built
     public int Seconds { get; set; }
     public Dictionary<string, bool> Options { get; set; } = [];
     public Dictionary<string, string> Tools { get; set; } = [];
+}
+
+/// <summary>The same, with every file that belongs to it. That can be thousands, so a list of programs goes without them.</summary>
+public sealed record Built : Head
+{
     public SortedDictionary<string, string> Files { get; set; } = [];
+
+    /// <summary>The files were left out. They're still needed to tell what belongs to the build from what's the user's.</summary>
+    [JsonIgnore] public bool Brief { get; }
+
+    [JsonConstructor] public Built() { }
+    public Built(Head head) : base(head) => Brief = true;
 }
 
 public sealed record Settings
@@ -220,6 +232,10 @@ public sealed record Settings
     public bool KeepBuildFiles { get; set; } = true;
     public string Theme { get; set; } = "system";
     public bool DesktopShortcuts { get; set; }
+    public bool? Library { get; set; }           // The sidebar and its pages. Unset, it's as it was installed: Light goes without.
+    public string Group { get; set; } = "category";
+    public string Sort { get; set; } = "name";
+    public string View { get; set; } = "list";
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = true, AllowTrailingCommas = true,
@@ -228,6 +244,7 @@ public sealed record Settings
 [JsonSerializable(typeof(ProjectType))]
 [JsonSerializable(typeof(Choices))]
 [JsonSerializable(typeof(Question))]
+[JsonSerializable(typeof(Head))]
 [JsonSerializable(typeof(Built))]
 [JsonSerializable(typeof(Settings))]
 [JsonSerializable(typeof(Theme))]

@@ -8,6 +8,9 @@ static class InBackground
     static Home? home;
     static Home Here => home ??= new();
 
+    /// <summary>The library is in this folder now, and so is the log.</summary>
+    public static void Moved(Home to) => home = to;
+
     /// <summary>One short log for everything that isn't about a single program. Keeps the newest half once it gets long.</summary>
     public static void Log(string text)
     {
@@ -17,7 +20,7 @@ static class InBackground
             if (File.Exists(file) && new FileInfo(file).Length > 256 << 10) File.WriteAllLines(file, File.ReadAllLines(file)[^1000..]);
             File.AppendAllText(file, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {text}{Environment.NewLine}");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Elsewhere) { }
     }
 
     /// <summary>Has Windows run the check while there's something to check, and stops it when there isn't.</summary>
@@ -37,6 +40,7 @@ static class InBackground
     {
         using Mutex only = new(true, "SourceBK.Check", out bool first);
         if (!first) return 0;
+        if (!Reachable()) return 0; // The window says so when it's opened.
         Library library = new(Here);
         Log("Checking");
         List<News> news = [];
@@ -58,11 +62,19 @@ static class InBackground
         return 0;
     }
 
+    /// <summary>False if the drive with the library isn't there. Until it's back, the log goes into the usual folder.</summary>
+    static bool Reachable()
+    {
+        try { _ = Here; return true; }
+        catch (Elsewhere ex) { home = new(Place.Usual); Log(ex.Message); return false; }
+    }
+
     /// <summary>What the uninstaller calls. The programs stay and go on working, unless the user wants them gone too.</summary>
     public static int Goodbye(bool everything)
     {
         Schedule.Remove();
         if (!everything) return 0;
+        if (!Reachable()) return 1;
         Library library = new(Here);
         foreach (Entry entry in library.Programs())
             try { library.Remove(entry); }
@@ -73,6 +85,8 @@ static class InBackground
         // Only goes if nothing of the user's is left in it.
         if (Directory.Exists(Here.Programs) && !Directory.EnumerateFileSystemEntries(Here.Programs).Any()) Directory.Delete(Here.Programs);
         if (!Directory.EnumerateFileSystemEntries(Here.Root).Any()) Directory.Delete(Here.Root);
+        Place.Forget(Place.Usual);
+        if (Directory.Exists(Place.Usual) && !Directory.EnumerateFileSystemEntries(Place.Usual).Any()) Directory.Delete(Place.Usual);
         return 0;
     }
 }

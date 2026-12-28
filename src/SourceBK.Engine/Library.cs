@@ -49,17 +49,18 @@ public sealed class Library
 
     // ---- What's there ----
 
+    /// <summary>All programs by name. Without the lists of their files, which would take most of the time and memory.</summary>
     public List<Entry> Programs()
     {
         List<Entry> all = [];
         if (Directory.Exists(Home.Programs))
             foreach (string folder in Directory.GetDirectories(Home.Programs))
-                if (Find(Path.GetFileName(folder)) is { } entry) all.Add(entry);
+                if (Find(Path.GetFileName(folder), true) is { } entry) all.Add(entry);
         all.Sort((a, b) => string.Compare(a.Recipe.Name, b.Recipe.Name, StringComparison.OrdinalIgnoreCase));
         return all;
     }
 
-    public Entry? Find(string id)
+    public Entry? Find(string id, bool brief = false)
     {
         ProgramFolder folder = Home.Program(id);
         if (!File.Exists(folder.Recipe)) return null;
@@ -68,10 +69,29 @@ public sealed class Library
             Recipe recipe = Recipe.Parse(File.ReadAllText(folder.Recipe), true);
             Choices choices = File.Exists(folder.Choices) ? Json.Read(File.ReadAllText(folder.Choices), Json.Default.Choices) : new();
             Question? question = File.Exists(folder.Question) ? Json.Read(File.ReadAllText(folder.Question), Json.Default.Question) : null;
-            return new(folder, recipe, choices, ProgramFolder.BuiltIn(folder.App), ProgramFolder.BuiltIn(folder.Previous), ProgramFolder.BuiltIn(folder.Fresh), question);
+            return new(folder, recipe, choices, ProgramFolder.BuiltIn(folder.App, brief), ProgramFolder.BuiltIn(folder.Previous, brief), ProgramFolder.BuiltIn(folder.Fresh, brief), question);
         }
         catch (Problem) { return null; }
     }
+
+    int changes;
+
+    /// <summary>
+    /// Another number whenever something about a program changed, by this SourceBK or by the one in the background. It only
+    /// looks at the dates of the folders, so it can be asked all the time, unlike reading the whole library.
+    /// </summary>
+    public int Stamp()
+    {
+        HashCode all = new();
+        all.Add(Volatile.Read(ref changes));
+        if (Directory.Exists(Home.Programs))
+            foreach (DirectoryInfo folder in new DirectoryInfo(Home.Programs).EnumerateDirectories()) all.Add((folder.Name, folder.LastWriteTimeUtc));
+        return all.ToHashCode();
+    }
+
+    /// <summary>A newer version than the one that's here, or null. There's none for a program that was told to stay on its version.</summary>
+    public static string? Newer(Entry entry) =>
+        entry.Choices.Version == null && entry.Choices.Latest is { } latest && (entry.Waiting ?? entry.Installed)?.Version is { } have && Versions.Newer(have, latest) ? latest : null;
 
     Entry Now(Entry entry) => Find(entry.Id) ?? throw new Problem(Lang.Library.Gone(entry.Recipe.Name));
 
@@ -95,12 +115,14 @@ public sealed class Library
         if (asked.Steps != null) entry = Add(asked.Steps);
         entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Ids = asked.Moved == null ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Failed = null });
         File.Delete(entry.Folder.Question);
+        Interlocked.Increment(ref changes);
         return Now(entry);
     }
 
     public Entry Change(Entry entry, Func<Choices, Choices> change)
     {
         Files.Write(entry.Folder.Choices, Json.Text(change(Now(entry).Choices)));
+        Interlocked.Increment(ref changes);
         return Now(entry);
     }
 
@@ -358,6 +380,7 @@ public sealed class Library
             throw;
         }
         Keep.MoveLinks(f.Previous, f.App);
+        Interlocked.Increment(ref changes);
         entry = Now(entry);
         foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
         log?.Invoke($"Installed {Versions.Pretty(entry.Installed!.Version)}");
@@ -371,12 +394,13 @@ public sealed class Library
     }
 
     /// <summary>Starts a program the way Explorer would, in the user's documents folder.</summary>
-    public static void Open(Entry entry)
+    public void Open(Entry entry)
     {
         if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name));
         ProcessStartInfo info = new(entry.Exe) { UseShellExecute = true, WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) };
         try { using Process? _ = Process.Start(info); }
         catch (global::System.ComponentModel.Win32Exception ex) { throw new Problem(Lang.Library.CouldntOpen(entry.Recipe.Name, ex.Message)); }
+        Change(entry, c => c with { Opened = DateTimeOffset.UtcNow });
     }
 
     /// <summary>Removes a program. Returns the folder with the user's own files if there were any in it, otherwise null.</summary>
@@ -386,6 +410,7 @@ public sealed class Library
         entry = Now(entry);
         if (Running(entry)) throw new Problem(Lang.Library.CloseFirst(entry.Recipe.Name));
         foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Remove(entry);
+        Interlocked.Increment(ref changes);
         ProgramFolder f = entry.Folder;
         bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed);
         foreach (string folder in new[] { f.Fresh, f.Previous, f.Work, f.Given }) Files.Delete(folder);
@@ -422,7 +447,7 @@ static class Keep
         return (names[0], names.Length == 2 ? names[1] : names[0].TrimEnd('/').Split('/', '\\')[^1], part.ElementAtOrDefault(1), optional);
     }
 
-    static HashSet<string> Ours(Built built) => new(built.Files.Keys.Select(k => k.Replace('/', Path.DirectorySeparatorChar)), Files.Names) { ProgramFolder.Record };
+    static HashSet<string> Ours(Built built) => built.Brief ? throw new InvalidOperationException("the list of files is missing") : new(built.Files.Keys.Select(k => k.Replace('/', Path.DirectorySeparatorChar)), Files.Names) { ProgramFolder.Record };
 
     public static void CopyOwn(string from, Built old, string to, Built fresh)
     {

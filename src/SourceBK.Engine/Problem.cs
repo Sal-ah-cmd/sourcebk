@@ -12,6 +12,12 @@ public sealed class Unanswered(Question question, string message) : Problem(mess
     public Question Question { get; } = question;
 }
 
+/// <summary>The folder with the whole library isn't there. A drive may be missing.</summary>
+public sealed class Elsewhere(string folder) : Problem(Lang.Place.Gone(folder))
+{
+    public string Folder { get; } = folder;
+}
+
 /// <summary>Something has to be installed first.</summary>
 public sealed class MissingTool(Tool tool, string message) : Problem(message)
 {

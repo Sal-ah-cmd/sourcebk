@@ -27,7 +27,9 @@ sealed class AddPage(string start = "") : Page
         box = new() { Text = typed, PlaceholderText = "https://github.com/...", MinWidth = 200 };
         Avalonia.Automation.AutomationProperties.SetName(box, Lang.Add.Box);
         box.TextChanged += (_, _) => { if (box.Text != typed) Typed(box.Text ?? ""); };
-        return Ui.Column(16, Ui.Column(4, Ui.Title(Lang.Add.Question), Ui.Quiet(Lang.Add.Paste)),
+        // The light version has no sidebar, and this can be all there is.
+        Button? settings = Shell.Full ? null : Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage()), "link");
+        return Ui.Column(16, Ui.Sides(Ui.Column(4, Ui.Title(Lang.Add.Question), Ui.Quiet(Lang.Add.Paste)), settings),
             Ui.Column(8, box, recipe != null ? null : Ui.Flow(Ui.Button(Lang.Add.Folder, Folder), Ui.Button(Lang.Add.File, Pick))), recipe != null ? Found(recipe) : typed.Trim().Length > 3 ? Unknown() : Start());
     }
 
@@ -117,8 +119,7 @@ sealed class AddPage(string start = "") : Page
     Control Found(Recipe found)
     {
         BuildEntry build = found.For(Library.System)!;
-        List<(string Name, string Size, bool Installer)> needed = Library.Tools.Needed(build.Tools);
-        string once = string.Join(", ", needed.Where(n => !n.Installer).Select(n => $"{n.Name} ({n.Size})"));
+        (string once, (string Name, string Size)? big) = Say.Needs(Library, [found]);
         string? newest = releases == null ? null : Versions.Latest(releases, false) ?? releases[0];
         bool there = Library.Find(found.Id) != null;
         List<(string, Control)> fields =
@@ -128,7 +129,7 @@ sealed class AddPage(string start = "") : Page
             (Lang.Add.BuildsOn, Ui.Text(build.Get.Count == 0 ? Lang.Add.Offline : Lang.Add.PartlyOnline)),
         ];
         if (once.Length > 0) fields.Add((Lang.Add.AlsoGets, Ui.Text(Lang.Add.Once(once))));
-        if (needed.FirstOrDefault(n => n.Installer) is { Name: { } missing } big) fields.Add((Lang.Add.Needs, Ui.Text(Lang.Add.WindowsAsks(missing, big.Size), "Problem")));
+        if (big is { } b) fields.Add((Lang.Add.Needs, Ui.Text(Lang.Add.WindowsAsks(b.Name, b.Size), "Problem")));
         if (found.License.Length > 0) fields.Add((Lang.Add.License, Ui.Text(found.License)));
         return Ui.Column(16,
             found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
@@ -152,7 +153,7 @@ sealed class AddPage(string start = "") : Page
     {
         if (recipe is not { } found) return null;
         Button go = Ui.Button(found.Type == null ? Lang.Common.BuildIt : Lang.Common.TryIt, Build, "main");
-        go.IsEnabled = releases != null && Library.Find(found.Id) == null && !Shell.Work.Busy;
+        go.IsEnabled = releases != null && Library.Find(found.Id) == null;
         return Ui.Sides(Ui.Flow(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found))), found.Type != null && releases?.Exists(Versions.IsRelease) == true && Library.Find(found.Id) == null ? Other() : null), go);
     }
 
@@ -171,8 +172,7 @@ sealed class AddPage(string start = "") : Page
         })) return; // Looking marks what's out already, so later releases get their waiting time.
         InBackground.Sync(Library);
         Shell.Work.Start(entry!, release);
-        Shell.Home();
-        if (Library.Programs().Count > 1) Shell.Open(new ProgramPage(entry!.Id));
+        Shell.Program(entry!.Id);
     }
 
     Control Unknown()

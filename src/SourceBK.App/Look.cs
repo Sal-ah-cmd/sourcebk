@@ -60,6 +60,7 @@ static class Look
         Brush(main, "Main", "HighlightBrush", "HighlightBrush2", "ThemeAccentBrush");
         Brush(main.Mix(onMain, 0.1), "MainHover");
         Brush(onMain, "OnMain", "HighlightForegroundBrush");
+        Brush(back.Mix(main, 0.14), "Soft");
         Brush(line, "Line", "ThemeBorderLowBrush");
         Brush(edge, "Edge", "ThemeBorderMidBrush", "ThemeControlMidHighBrush");
         Brush(raise, "Raise");
@@ -78,6 +79,11 @@ static class Look
         all["ButtonPad"] = new Thickness(Math.Round(14 * room), Math.Round(7 * room));
         all["FieldPad"] = new Thickness(11, Math.Round(7 * room));
         all["CardPad"] = new Thickness(Math.Round(18 * room), Math.Round(14 * room));
+        all["TightPad"] = new Thickness(Math.Round(14 * room), Math.Round(5 * room));
+        all["SidePad"] = new Thickness(10, Math.Round(14 * room));
+        all["SideWidth"] = Math.Round(170 * Math.Max(1, size));
+        all["CardWidth"] = Math.Round(196 * Math.Max(1, size));
+        all["CardHeight"] = Math.Round(176 * Math.Max(1, size) * Math.Max(1, room));
         all["Corner"] = new CornerRadius(Now.Corners!.Value);
         all["CornerIn"] = new CornerRadius(Math.Max(0, Now.Corners.Value - 3));
         all["CornerCard"] = new CornerRadius(Now.Corners.Value * 1.4);
@@ -112,6 +118,23 @@ static class Look
         Add(x => Face(x.OfType<Button>().Class("link").Class(":pointerover")), (ContentPresenter.BackgroundProperty, Brushes.Transparent));
         Add(x => x.OfType<Button>().Class("row"), (Button.BackgroundProperty, Brushes.Transparent), (Button.BorderThicknessProperty, new Thickness(0)), (Button.HorizontalAlignmentProperty, HorizontalAlignment.Stretch),
             (Button.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch), (Button.PaddingProperty, Of("CardPad")), (Button.CornerRadiusProperty, new CornerRadius(0)));
+
+        Add(x => x.OfType<Button>().Class("tight"), (Button.BackgroundProperty, Brushes.Transparent), (Button.BorderThicknessProperty, new Thickness(0)), (Button.HorizontalAlignmentProperty, HorizontalAlignment.Stretch),
+            (Button.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch), (Button.PaddingProperty, Of("TightPad")), (Button.CornerRadiusProperty, new CornerRadius(0)));
+        Add(x => x.OfType<Button>().Class("card"), (Button.BackgroundProperty, Of("Back")), (Button.BorderBrushProperty, Of("Line")), (Button.WidthProperty, Of("CardWidth")), (Button.HeightProperty, Of("CardHeight")), (Button.PaddingProperty, new Thickness(14)),
+            (Button.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch), (Button.VerticalContentAlignmentProperty, VerticalAlignment.Stretch), (Button.CornerRadiusProperty, Of("CornerCard")));
+
+        // The pages at the left, and the kinds of software on the library page.
+        Add(x => x.OfType<Button>().Class("tab"), (Button.BackgroundProperty, Brushes.Transparent), (Button.BorderThicknessProperty, new Thickness(0)), (Button.HorizontalAlignmentProperty, HorizontalAlignment.Stretch),
+            (Button.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch), (Button.ForegroundProperty, Of("Quiet")), (Button.PaddingProperty, new Thickness(12, 8)));
+        Add(x => x.OfType<Button>().Class("tab").Class("here"), (Button.BackgroundProperty, Of("Soft")), (Button.ForegroundProperty, Of("Text")), (Button.FontWeightProperty, FontWeight.SemiBold));
+        Add(x => Face(x.OfType<Button>().Class("tab").Class("here").Class(":pointerover")), (ContentPresenter.BackgroundProperty, Of("Soft")));
+        Add(x => x.OfType<Button>().Class("chip"), (Button.CornerRadiusProperty, new CornerRadius(20)), (Button.PaddingProperty, new Thickness(14, 5)), (Button.ForegroundProperty, Of("Quiet")));
+        Add(x => x.OfType<Button>().Class("chip").Class("here"), (Button.BackgroundProperty, Of("Text")), (Button.BorderBrushProperty, Of("Text")), (Button.ForegroundProperty, Of("Back")));
+        Add(x => Face(x.OfType<Button>().Class("chip").Class("here").Class(":pointerover")), (ContentPresenter.BackgroundProperty, Of("Text")));
+
+        Add(x => x.OfType<MenuFlyoutPresenter>(), (MenuFlyoutPresenter.BackgroundProperty, Of("Back")), (MenuFlyoutPresenter.BorderBrushProperty, Of("Edge")), (MenuFlyoutPresenter.BorderThicknessProperty, new Thickness(1)), (MenuFlyoutPresenter.PaddingProperty, new Thickness(4)));
+        Add(x => x.OfType<MenuItem>(), (MenuItem.PaddingProperty, new Thickness(10, 7)), (MenuItem.FontSizeProperty, Of("Normal")), (MenuItem.ForegroundProperty, Of("Text")));
 
         Add(x => x.OfType<TextBox>(), (TextBox.BackgroundProperty, Of("Raise")), (TextBox.BorderBrushProperty, Of("Edge")), (TextBox.PaddingProperty, Of("FieldPad")), (TextBox.CornerRadiusProperty, Of("Corner")), (TextBox.FontSizeProperty, Of("Normal")));
         Add(x => x.OfType<TextBox>().Class(":focus").Template().OfType<Border>().Name("border"), (Border.BorderBrushProperty, Of("Main")));

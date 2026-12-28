@@ -2,11 +2,12 @@ using Avalonia.Controls;
 
 namespace SourceBK;
 
-sealed class SettingsPage(string? id = null) : Page
+/// <summary>The settings for everything, and above them those of one program. With a sidebar, each has a page of its own.</summary>
+sealed class SettingsPage(string? id = null, bool remove = false) : Page
 {
     long? toolBytes;
     readonly Dictionary<string, (long All, long Leftovers)> space = [];
-    bool sure;
+    bool sure = remove;
 
     public override string Title => Lang.Common.Settings;
 
@@ -38,7 +39,10 @@ sealed class SettingsPage(string? id = null) : Page
         Settings now = Library.Settings;
         Entry? entry = id == null ? null : Library.Find(id);
         List<Control?> parts = [];
+        if (id != null && entry == null) return Ui.Text(Lang.Common.NotHere);
         if (entry != null) parts.AddRange(Ui.Heading(entry.Recipe.Name), Ui.Rows(About(entry)));
+        if (entry != null && Shell.Full) return Ui.Column(12, [.. parts]);
+        if (Shell.Full) parts.Add(Ui.Title(Lang.Common.Settings));
         parts.AddRange(
             Ui.Heading(Lang.Preferences.Updates),
             Ui.Rows(
@@ -53,6 +57,7 @@ sealed class SettingsPage(string? id = null) : Page
             Ui.Rows(
             [
                 Ui.Setting(Lang.Preferences.Theme, null, Ui.Dropdown([(Lang.Preferences.LikeWindows, "system"), (Lang.Preferences.Light, "light"), (Lang.Preferences.Dark, "dark"), .. Look.Own(Library.Home).Select(t => (t.Name, t.Name))], now.Theme, name => { Change(s => s with { Theme = name }); Shell.Paint(); })),
+                Ui.Setting(Lang.Preferences.ShowLibrary, Lang.Preferences.ShowLibraryAbout, Ui.Switch(Lang.Preferences.ShowLibrary, Shell.Full, ShowLibrary)),
                 Ui.Setting(Lang.Preferences.OwnTheme, Lang.Preferences.OwnThemeAbout, Ui.Button(Lang.Preferences.Customize, () => Shell.Open(new ThemePage()))),
             ]),
             Ui.Heading(Lang.Preferences.Building),
@@ -75,10 +80,17 @@ sealed class SettingsPage(string? id = null) : Page
         return Ui.Column(12, [.. parts]);
     }
 
+    /// <summary>The page stays, with or without the sidebar next to it.</summary>
+    void ShowLibrary(bool on)
+    {
+        Change(s => s with { Library = on });
+        Shell.Home();
+        if (on) Shell.Go(Tab.Settings); else Shell.Open(new SettingsPage());
+    }
+
     IEnumerable<Control> About(Entry entry)
     {
         string name = entry.Recipe.Name;
-        bool busy = Shell.Work.Busy;
         foreach ((string key, Option option) in entry.Recipe.Options)
             yield return Ui.Setting(option.Label, Lang.Preferences.NextBuild, Ui.Switch(option.Label, entry.Choices.Options.GetValueOrDefault(key, option.Default), on => Library.Change(entry, c => c with { Options = new(c.Options) { [key] = on } })));
         if (!Address.Local(entry.Recipe.Source) && !Address.Archive(entry.Recipe.Source)) yield return Ui.Setting(Lang.Preferences.Betas, Lang.Preferences.BetasAbout, Ui.Switch(Lang.Preferences.Betas, entry.Choices.Betas, on => Library.Change(entry, c => c with { Betas = on, Checked = null })));
@@ -86,7 +98,6 @@ sealed class SettingsPage(string? id = null) : Page
         if (entry.Installed != null)
         {
             Button again = Ui.Button(Lang.Preferences.BuildAgain, () => { Shell.Back(); Shell.Work.Start(entry, entry.Installed.Version, true); });
-            again.IsEnabled = !busy;
             yield return Ui.Setting(Lang.Preferences.Again, Lang.Preferences.AgainAbout, again);
         }
         if (!sure) yield return Ui.Setting(Lang.Preferences.Uninstall(name), Lang.Preferences.UninstallAbout, Ui.Button(Lang.Common.Uninstall, () => { sure = true; Redraw(); }));
@@ -99,7 +110,7 @@ sealed class SettingsPage(string? id = null) : Page
         string? left = null;
         if (Shell.Work.Busy) { Shell.Say(Lang.Preferences.StillBuilding); return; }
         if (!await Shell.Try(() => left = Library.Remove(entry))) return;
-        Shell.Work.Clear();
+        Shell.Work.Clear(entry.Id);
         InBackground.Sync(Library);
         Shell.Home();
         if (left != null) Shell.Say(Lang.Preferences.Removed(entry.Recipe.Name, left));
@@ -108,7 +119,7 @@ sealed class SettingsPage(string? id = null) : Page
     IEnumerable<Control> Space()
     {
         bool busy = Shell.Work.Busy;
-        foreach (Entry entry in Library.Programs())
+        foreach (Entry entry in Shell.Programs)
         {
             (long all, long leftovers) = space.GetValueOrDefault(entry.Id);
             Button clear = Ui.Button(Lang.Preferences.ClearFiles, async () => { if (await Shell.Try(() => Files.Delete(entry.Folder.Work))) Measure(); });
@@ -118,6 +129,8 @@ sealed class SettingsPage(string? id = null) : Page
         Button tools = Ui.Button(Lang.Common.Remove, async () => { if (await Shell.Try(() => Files.Delete(Library.Home.Tools))) Measure(); });
         tools.IsEnabled = !busy && toolBytes > 0;
         yield return Ui.Setting(Lang.Preferences.Tools, toolBytes == null ? Lang.Preferences.Measuring : Lang.Preferences.ToolsSize(Ui.Size(toolBytes.Value)), tools);
-        yield return Ui.Setting(Lang.Common.Everything, Library.Home.Root, Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(Library.Home.Root)));
+        bool empty = Shell.Programs.Count == 0 && !busy;
+        yield return Ui.Setting(Lang.Preferences.Place, empty ? $"{Library.Home.Root}\n{Lang.Preferences.PlaceAbout}" : Library.Home.Root,
+            Ui.Row(8, empty ? Ui.Button(Lang.Preferences.ChangePlace, () => Shell.Open(new SetupPage())) : null, Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(Library.Home.Root))));
     }
 }
