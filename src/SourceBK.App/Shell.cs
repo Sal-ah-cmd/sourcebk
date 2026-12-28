@@ -55,6 +55,7 @@ sealed class Shell : Window
     int stamp;
     bool leaving, wide;
     DateTime looked, left;
+    TextBox? first;
 
     public Library Library { get; private set; } = null!;
     public Work Work { get; private set; } = null!;
@@ -151,6 +152,7 @@ sealed class Shell : Window
             Say(Lang.Common.Unexpected(args.Exception.Message));
         };
         if (!Still) timer.Start();
+        if (first != null) Focus(first, 0);
     }
 
     public void Paint() => Look.Apply(Application.Current!, Look.Named(Library.Settings.Theme, Library.Home, Dark));
@@ -325,6 +327,7 @@ sealed class Shell : Window
     /// <summary>Puts the cursor into a box on a page that was only just drawn.</summary>
     public void Focus(TextBox box, int caret)
     {
+        if (!IsVisible) { first = box; return; } // The very first page is ready before the window is.
         UpdateLayout(); // Until then, the box isn't really in the window yet.
         box.Focus();
         box.CaretIndex = caret;

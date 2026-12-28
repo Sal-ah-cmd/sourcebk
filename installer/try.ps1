@@ -252,5 +252,6 @@ Press $window 'Try again'
 Check 'once it is back, everything is' ($null -ne (WaitFor $window 'Hello there' 10))
 Close-Window $window
 Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
+Get-ChildItem $place, $home2 -Recurse -ErrorAction SilentlyContinue | ForEach-Object FullName
 Check 'nothing is left of it' (-not (Test-Path $place) -and -not (Test-Path $home2))
 if ($problems) { "$problems problems"; exit 1 }

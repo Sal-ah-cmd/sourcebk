@@ -6,8 +6,13 @@ You paste a link, or pick a zip or a folder. SourceBK gets the tools, builds the
 
 ## What works now
 
-The engine and the light window.
+Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Settings. Projects and Plugins only say what's planned so far.
 
+- Library: search, filters for category, tag, kind and status, groups, sorting, and three ways to show it. Every program has a menu.
+- Updates: everything that's newer than what you have, in one place.
+- Building: one program at a time, and the others wait in line.
+- The first start asks where everything should go and offers the tested recipes. It can be any folder on a drive of this PC that uses NTFS, and only you get into it.
+- Light goes without all that and shows just the one program. A switch in the settings brings the library in.
 - Builds three programs from tested recipes: Aseprite, Furnace and Pixelorama.
 - Works the steps out by itself for anything that has no recipe. See below for how well that goes.
 - Builds from a project's releases, its newest code, a link to a zip, a zip on this PC, or a folder.
@@ -67,6 +72,8 @@ It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vc
 - A new version has to pass a Defender scan before it replaces the old one, and a small test if its recipe has one. The old one stays.
 - New releases wait three days before they go in by themselves.
 - Zips are opened with care: nothing in one can end up outside its folder or be written through a link. A folder of yours is only read, and the build works on a copy that it can't leave.
+- If you pick another folder for the library, it's closed to other people who use the PC, because Windows would let them change files there. OneDrive's folders, network drives and USB sticks are refused.
+- If that folder isn't there, for example because its drive isn't connected, SourceBK says so. It never starts over by itself.
 - A recipe from someone else can't name a folder on your PC as its source. Only you can pick one.
 
 What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
@@ -115,7 +122,7 @@ The files in `types/` describe the kinds of projects SourceBK recognizes. Each i
 SourceBK keeps itself current from the newest release here. It only takes one that's signed with the key whose public half is in `SelfUpdate.cs`. The other half isn't on GitHub.
 
 1. Run the Installer workflow. It also tries out updating, with a key that's made for that run only.
-2. `sourcebk sign SourceBK-Setup.exe 0.4.1 sourcebk.key`
-3. Upload `SourceBK-Setup.exe`, `sourcebk.json` and `sourcebk.json.sig` together as the release `v0.4.1`. Without the last two, copies stay on the version they have.
+2. `sourcebk sign SourceBK-Setup.exe 0.5.0 sourcebk.key`
+3. Upload `SourceBK-Setup.exe`, `sourcebk.json` and `sourcebk.json.sig` together as the release `v0.5.0`. Without the last two, copies stay on the version they have.
 
 A fork needs its own key, made once with `sourcebk key sourcebk.key`, and its own address in `SelfUpdate.cs`.

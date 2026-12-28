@@ -85,7 +85,9 @@ static class InBackground
         // Only goes if nothing of the user's is left in it.
         if (Directory.Exists(Here.Programs) && !Directory.EnumerateFileSystemEntries(Here.Programs).Any()) Directory.Delete(Here.Programs);
         if (!Directory.EnumerateFileSystemEntries(Here.Root).Any()) Directory.Delete(Here.Root);
+        // While its drive was away, SourceBK wrote its log into the usual folder.
         Place.Forget(Place.Usual);
+        File.Delete(Path.Combine(Place.Usual, "sourcebk.log"));
         if (Directory.Exists(Place.Usual) && !Directory.EnumerateFileSystemEntries(Place.Usual).Any()) Directory.Delete(Place.Usual);
         return 0;
     }
