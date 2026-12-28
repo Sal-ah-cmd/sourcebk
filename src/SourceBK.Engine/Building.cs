@@ -125,7 +125,13 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         }
         foreach (ReadyTool tool in ready) log($"Using {tool.Key} {tool.Version}{(tool.Root != null && tool.Key != "msvc" ? "" : " from this PC")}");
         foreach ((string file, string text) in entry.Write ?? [])
-            if (Path.Combine(program.Source, file) is var at && !File.Exists(at) && Files.Straight(program.Source, at)) { log($"Adding {file}, which the project doesn't have"); Files.Write(at, text); }
+        {
+            bool instead = file.StartsWith("instead: ", StringComparison.Ordinal);
+            string needed = instead ? file[9..] : file, at = Path.Combine(program.Source, needed);
+            if (File.Exists(at) && !instead || !Files.Straight(program.Source, at)) continue;
+            log(File.Exists(at) ? $"Using another {needed}, because the project's own has nothing for Windows" : $"Adding {needed}, which the project doesn't have");
+            Files.Write(at, text);
+        }
 
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => picked.GetValueOrDefault(o.Key, o.Value.Default));
         BuildRoom room = Furnish(program, recipe, entry, ready, release, options, processor);
@@ -149,7 +155,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             string? stopped = Steps(entry, room, name, say, line => { log(line); reason.Hear(line); if (!mended) Msys2.Lost(line, lost); }, cancel);
             if (stopped == null) break;
             if (!mended && tools.Mend(ready, lost, say, log, cancel)) { mended = true; attempt--; continue; }
-            if (attempt == 2) throw new BuildProblem($"{name} didn't build. It stopped at: {Short(stopped)}{(reason.Text.Length > 0 ? $"\nIt says: {reason.Text}" : "")}");
+            if (attempt == 2) throw new BuildProblem($"{name} didn't build. It stopped at: {Short(stopped)}{(reason.Text.Length > 0 ? $"\nIt says: {reason.Text}" : "")}{Lacking(program.Source, recipe.Source)}");
             log("Building on top of the last version failed. Starting clean.");
         }
 
@@ -167,6 +173,19 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.
         log($"Finished in {built.Seconds} seconds");
         return built;
+    }
+
+    /// <summary>
+    /// Many projects keep parts of themselves in other projects. Git gets those, but the zips GitHub makes leave them out, and
+    /// so does a folder where nobody asked Git for them. That's the usual reason why such a build fails, so it's worth saying.
+    /// </summary>
+    static string Lacking(string folder, string source)
+    {
+        string list = Path.Combine(folder, ".gitmodules");
+        if (!File.Exists(list)) return "";
+        string? part = Regex.Matches(File.ReadAllText(list), @"^\s*path\s*=\s*(\S+)\s*$", RegexOptions.Multiline).Select(m => m.Groups[1].Value)
+            .FirstOrDefault(p => Files.Inside(folder, Path.Combine(folder, p)) && (!Directory.Exists(Path.Combine(folder, p)) || !Directory.EnumerateFileSystemEntries(Path.Combine(folder, p)).Any()));
+        return part == null ? "" : $"\nParts of the project are missing, such as {part}. {(Address.Folder(source) ? "In the folder, \"git submodule update --init --recursive\" gets them." : "Zips often leave them out. A link to the project itself gets them.")}";
     }
 
     static string CommitFile(ProgramFolder program) => Path.Combine(program.Work, "commit.txt");

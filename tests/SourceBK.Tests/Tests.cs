@@ -610,6 +610,7 @@ sealed class Exported(Pretend pretend) : IBuildPlace
     public void Forget(ProgramFolder program) { }
     public int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel)
     {
+        if (pretend.Broken) return 1;
         List<string> words = Runner.Fill(step.Command, room.Values, room.Lists);
         if (words.Contains("--export-release")) File.WriteAllText(words[^1], "program");
         return 0;

@@ -146,7 +146,9 @@ static class Guesses
         equal("what the project's script copies along", string.Join('|', entry.Keep), "brushes|LICENSE.txt -> license.txt");
         equal("a preset that's there stays", entry.Write, null);
         entry = Work(new() { ["game/project.godot"] = godot });
-        equal("a project in a folder, without presets", entry.Steps[0].Run + string.Join(' ', entry.Write!.Keys), "{godot} --headless --path \"game\" --importgame/export_presets.cfg");
+        equal("a project in a folder, without presets", entry.Steps[0].Run + string.Join(' ', entry.Write!.Keys), "{godot} --headless --path \"game\" --importinstead: game/export_presets.cfg");
+        entry = Work(new() { ["project.godot"] = godot, ["export_presets.cfg"] = "[preset.0]\nname=\"Web\"\nplatform=\"Web\"\n" });
+        equal("presets for other systems only", $"{entry.Write!.Keys.Single()} {entry.Steps[1].Run.Contains("Windows Desktop")}", "instead: export_presets.cfg True");
         refused("Godot 3", () => Work(new() { ["project.godot"] = "config_version=4\n" }));
         refused("Godot with C#", () => Work(new() { ["project.godot"] = godot.Replace("Forward Plus", "C#") }));
 

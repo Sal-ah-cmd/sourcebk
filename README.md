@@ -51,6 +51,8 @@ Tried on GitHub's Windows machines in December 2026, with nothing but the link:
 
 SourceBK was adjusted until those worked, so they flatter it. Of six others that it had never seen, osu! and SolveSpace ran right away, and draw.io after one more general fix. ScreenToGif and ImageGlass don't build, and Marble has a file whose name Windows doesn't allow. So expect about half.
 
+Of four Godot projects without releases that it had never seen, Metroidvania System, Starter Kit City Builder and Godot-GameTemplate built from their newest code right away, and GDQuest's 3D Characters after one more general fix. Only the first was also opened on Windows.
+
 It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vcpkg, Qt, Rust, Go and Python.
 
 ## What protects you

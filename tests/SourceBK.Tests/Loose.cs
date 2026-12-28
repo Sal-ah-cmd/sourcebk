@@ -15,6 +15,12 @@ static class Loose
         File.WriteAllText(file, text);
     }
 
+    static string Said(Action action)
+    {
+        try { action(); return ""; }
+        catch (Problem ex) { return ex.Message; }
+    }
+
     static string Have(string folder) => string.Join('|', Files.List(folder).Select(f => f.Replace('\\', '/')).Order(StringComparer.Ordinal));
 
     /// <summary>What a server says, as GitHub really sent it.</summary>
@@ -82,9 +88,7 @@ static class Loose
         equal("looking at the code of a project with releases", string.Join('|', library.WorkOut("https://example.com/other/cave", _ => { }, default, true).Releases), $"{other}|v0.1");
         project.Tags = [];
         Recipe certain = Recipe.Parse(Json.Text(recipe with { Type = null, Versions = "1.0+", Name = "Certain" }));
-        string said = "";
-        try { library.Releases(certain); } catch (Problem ex) { said = ex.Message; }
-        equal("a recipe for certain releases isn't used for just any code", said, "Certain has no releases this recipe can build.");
+        equal("a recipe for certain releases isn't used for just any code", Said(() => library.Releases(certain)), "Certain has no releases this recipe can build.");
         (Recipe fork, _) = library.WorkOut("https://example.com/friend/cave", _ => { }, default);
         equal("someone else's copy gets a name of its own", $"{fork.Name} {fork.Id}", "Cave (friend) cave-friend");
     }
@@ -224,7 +228,8 @@ static class Loose
         foreach (string file in new[] { "a.gd", ".git/config", ".godot/imported/x", "node_modules/y/z.js", "old build/CMakeCache.txt", "old build/x.o", "tool/tool.csproj", "tool/obj/x", "tool/Program.cs", "bin/keep.txt" }) Put(Path.Combine(game, file), file);
         string before = string.Join('|', Files.Fingerprints(game).Select(f => f.Key + f.Value));
 
-        Exported place = new(new Pretend());
+        Pretend pretend = new();
+        Exported place = new(pretend);
         Library library = new(new Home(home), "windows-x64", place);
         Exported.Tools(library.Home);
         string link = Address.For(game);
@@ -264,6 +269,10 @@ static class Loose
         equal("the zip is gone, but there's a copy", $"{library.Due(entry, releases, true) ?? "none"} {library.Build(entry, first, false, _ => { }, null, default, true)}", "none Installed");
         library.Remove(library.Find(entry.Id)!);
         equal("removing it takes the copy along", Directory.Exists(entry.Folder.Root), false);
+        Put(Path.Combine(game, ".gitmodules"), "[submodule \"x\"]\n\tpath = parts/sound\n\turl = https://example.com/x\n");
+        pretend.Broken = true;
+        entry = library.Look(library.Find("storm")!).Entry;
+        equal("says when parts are missing", Said(() => library.Build(entry, entry.Choices.Latest!, false, _ => { }, null, default)).Contains("Parts of the project are missing, such as parts/sound. In the folder,"), true);
         refused("a folder that's gone", () => library.WorkOut(new Uri(Path.Combine(temp, "gone")).AbsoluteUri + "/", _ => { }, default));
         refused("SourceBK's own folder", () => library.WorkOut(Address.For(home), _ => { }, default));
         refused("a folder around it", () => library.WorkOut(Address.For(temp), _ => { }, default));

@@ -16,6 +16,7 @@
     "name": { "in": "<folder>/project.godot", "find": "^config/name=\"([^\"]+)\"", "or": "<repo>" },
     "summary": { "in": "<folder>/project.godot", "find": "^config/description=\"([^\"]{1,90})\"", "or": "" },
     "preset": { "in": "<folder>/export_presets.cfg", "find": "name=\"([^\"]+)\"\\s+platform=\"Windows Desktop\"", "or": "Windows Desktop" },
+    "instead": { "in": "<folder>/export_presets.cfg", "find": "platform=\"Windows (Desktop)\"", "as": "", "or": "instead: " },
     "home": { "in": "@commands", "find": "--export(?:-release|-debug)?\\s+\"?<preset>\"?\\s+\"?([^\"\\s]+)", "or": "" }
   },
   "builds": {
@@ -23,7 +24,7 @@
       "on": ["windows", "linux"],
       "tools": { "godot": "<godot>", "godot-templates": "<godot>" },
       "write": {
-        "<folder>/export_presets.cfg": "[preset.0]\n\nname=\"Windows Desktop\"\nplatform=\"Windows Desktop\"\nrunnable=true\nexport_filter=\"all_resources\"\ninclude_filter=\"\"\nexclude_filter=\"\"\nexport_path=\"\"\n\n[preset.0.options]\n\nbinary_format/embed_pck=false\nbinary_format/architecture=\"x86_64\"\ntexture_format/s3tc_bptc=true\n"
+        "<instead><folder>/export_presets.cfg": "[preset.0]\n\nname=\"Windows Desktop\"\nplatform=\"Windows Desktop\"\nrunnable=true\nexport_filter=\"all_resources\"\ninclude_filter=\"\"\nexclude_filter=\"\"\nexport_path=\"\"\n\n[preset.0.options]\n\nbinary_format/embed_pck=false\nbinary_format/architecture=\"x86_64\"\ntexture_format/s3tc_bptc=true\n"
       },
       "steps": [
         "{godot} --headless --path \"<folder>\" --import",

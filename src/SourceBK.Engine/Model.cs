@@ -55,7 +55,7 @@ public sealed partial record Recipe
         foreach ((string system, BuildEntry build) in recipe.Builds)
         {
             if (build.Steps.Count == 0) throw new Problem($"This recipe has no build steps for {system}.");
-            foreach (string path in recipe.Read.Values.Concat(build.Keep.Select(SourceBK.Keep.Parse).SelectMany(k => new[] { k.From, k.To })).Concat(build.Write?.Keys ?? Enumerable.Empty<string>()).Concat(build.Get.Concat(build.Steps).Select(s => s.Folder)))
+            foreach (string path in recipe.Read.Values.Concat(build.Keep.Select(SourceBK.Keep.Parse).SelectMany(k => new[] { k.From, k.To })).Concat(build.Write?.Keys.Select(k => k.Replace("instead: ", "")) ?? []).Concat(build.Get.Concat(build.Steps).Select(s => s.Folder)))
                 if (Path.IsPathRooted(path) || path.Split('/', '\\').Contains("..")) throw new Problem($"\"{path}\" points outside the program's own folder.");
             foreach (Download file in build.Files.Values)
                 if (!file.From.StartsWith("https://", StringComparison.Ordinal) || file.Sums?.StartsWith("https://", StringComparison.Ordinal) == false) throw new Problem("This recipe downloads something without https.");
@@ -79,7 +79,7 @@ public sealed record BuildEntry
     public Dictionary<string, string> Tools { get; set; } = [];
     public Dictionary<string, Download> Files { get; set; } = [];
     public Dictionary<string, string> Set { get; set; } = [];   // Environment variables for the steps.
-    public Dictionary<string, string>? Write { get; set; }      // Small files the project should have but doesn't.
+    public Dictionary<string, string>? Write { get; set; }      // Small files the project should have but doesn't. "instead: name" also takes the place of one it has.
     public List<Step> Get { get; set; } = [];                    // Only downloads. Internet on.
     public List<Step> Steps { get; set; } = [];                  // Builds. Internet off.
     public List<string> Keep { get; set; } = [];
