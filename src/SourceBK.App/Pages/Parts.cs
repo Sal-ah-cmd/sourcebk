@@ -90,7 +90,12 @@ sealed class LaunchPart : Page
         AutomationProperties.SetName(options, Lang.Tabs.Options);
         // Saved a moment after the last letter, so that every shortcut isn't written again for each of them.
         options.TextChanged += (_, _) => { if (filling) return; later.Stop(); later.Start(); };
-        later.Tick += (_, _) => { later.Stop(); Change(c => c with { Arguments = options.Text?.Trim() is { Length: > 0 and < 1000 } text && !text.Any(char.IsControl) ? text : null }); };
+        later.Tick += (_, _) =>
+        {
+            later.Stop();
+            string? said = options.Text?.Trim() is { Length: > 0 and < 1000 } text && !text.Any(char.IsControl) ? text : null;
+            Change(c => c with { Arguments = said });
+        };
     }
 
     async void Change(Func<Choices, Choices> change, bool redraw = false)
