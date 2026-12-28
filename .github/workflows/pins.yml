@@ -1,0 +1,18 @@
+name: Pins
+
+# Prints the newest .NET SDKs and Node.js with their fingerprints, for tools.json.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 tools/pins.py
+      - name: What MSYS2 has
+        run: |
+          for s in mingw64 ucrt64 clang64; do curl -sL https://repo.msys2.org/mingw/$s/$s.db -o db; mkdir -p $s; tar xf db -C $s; echo "$s $(ls $s | wc -l)"; ls $s | grep -E -- "-(libtre|glfw|SDL2|SDL2_image|libadwaita|webp-pixbuf-loader|gcc|libarchive|tinyxml2|gettext-tools|pkgconf|pixman|giflib|curl)(-git)?-[0-9rv]" ; done
