@@ -42,10 +42,8 @@ public static class Lang
             Paste = "Paste a link to its source code, or drop a zip or a project's folder here.", Folder = "Choose a folder", File = "Choose a file";
 
         // Before anything is typed
-        public const string OldHere = "Aseprite is already on this PC", MoveIt = "Move it here", AllThere = "Every program with a recipe is in your library already.",
+        public const string AllThere = "Every program with a recipe is in your library already.",
             NoList = "The list of tested recipes isn't installed, so SourceBK works out the steps for every link by itself. To get the list, run the installer again.", Pick = "Or pick one that has a recipe:";
-        public static string OldAbout(string version) => $"Aseprite Updater built {version}. SourceBK can take it over, with your settings.";
-        public const string Moved = "Aseprite is here now, with your settings. SourceBK keeps it updated from now on. Aseprite Updater isn't needed anymore: you can uninstall it in Windows' settings, under Installed apps. That only removes its own copy.";
 
         // What was found
         public const string Recipe = "Recipe", Version = "Version", Source = "Source", BuildsOn = "Builds on", AlsoGets = "Also gets", Needs = "Needs", License = "License",
@@ -265,7 +263,6 @@ public static class Lang
         public static string NotInstalled(string name) => $"{name} isn't installed.";
         public static string CouldntOpen(string name, string why) => $"{name} couldn't be opened: {why}";
         public static string CloseFirst(string name) => $"Close {name} first.";
-        public const string NothingToMove = "There's no Aseprite from Aseprite Updater here.", Copying = "Copying Aseprite";
         public static string Schedule(string why) => $"Windows didn't accept the schedule: {why}";
     }
 
@@ -438,7 +435,6 @@ public static class Lang
             sourcebk recipes                           Shows the programs SourceBK has a recipe for
             sourcebk check                             What the background check does: builds what's new
             sourcebk inside <program> "<command>"      Runs a command in a program's sandbox, for working on a recipe
-            sourcebk takeover                          Moves Aseprite over from Aseprite Updater
 
             For making releases of SourceBK itself:
             sourcebk key <file>                        Makes a signing key
@@ -459,7 +455,6 @@ public static class Lang
         public static string Current(string name) => $"{name} is up to date.";
         public static string Ready(string name, string program) => $"{name} is ready. It goes in once {program} is closed.";
         public static string Removed(string name, string? left) => $"Removed {name}.{(left == null ? "" : $" Files you had saved in its folder are still in {left}")}";
-        public static string TakenOver(string name) => $"{name} is in the library.";
         public static string Ended(int code) => $"It ended with code {code} (0x{code:X8})";
 
         // What it asks about

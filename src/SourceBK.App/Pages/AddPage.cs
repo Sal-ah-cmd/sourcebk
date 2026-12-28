@@ -42,9 +42,7 @@ sealed class AddPage(string start = "") : Page
     {
         List<Control> rows = [];
         List<Recipe> known = [.. RecipeBook.Bundled.All()];
-        if (TakeOver.Found(TakeOver.Folder) is { } version && known.Exists(r => r.Id == "aseprite") && Library.Find("aseprite")?.Installed == null)
-            rows.Add(Ui.Sides(Ui.Column(2, Ui.Text(Lang.Add.OldHere, bold: true), Ui.Quiet(Lang.Add.OldAbout(Versions.Pretty(version)), "Small")), Ui.Button(Lang.Add.MoveIt, Take, "main")));
-        foreach (Recipe each in known.Where(r => r.For(Library.System) != null && Library.Find(r.Id) == null && !(rows.Count > 0 && r.Id == "aseprite")).ToList())
+        foreach (Recipe each in known.Where(r => r.For(Library.System) != null && Library.Find(r.Id) == null).ToList())
         {
             Grid row = Ui.Sides(Ui.Beside(new Tile(each, 36), Ui.Column(2, Ui.Text(each.Name, bold: true), Ui.Quiet(each.Summary, "Small"))), Ui.Text("›", "Quiet", "Title"));
             Button button = new() { Content = row, Classes = { "row" } };
@@ -54,16 +52,6 @@ sealed class AddPage(string start = "") : Page
         }
         if (rows.Count == 0) return Ui.Quiet(known.Count == 0 ? Lang.Add.NoList : Lang.Add.AllThere);
         return Ui.Column(8, Ui.Quiet(Lang.Add.Pick), Ui.Rows(rows));
-    }
-
-    async void Take()
-    {
-        Recipe aseprite = RecipeBook.Bundled.For("Aseprite")!;
-        if (!await Shell.Try(() => TakeOver.Take(Library, aseprite, TakeOver.Folder, _ => { }))) return;
-        InBackground.Sync(Library);
-        Shell.Paint();
-        Shell.Home();
-        Shell.Say(Lang.Add.Moved, true);
     }
 
     async void Typed(string text, bool now = false)

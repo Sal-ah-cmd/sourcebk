@@ -18,8 +18,10 @@ public sealed record Release
 /// </summary>
 public static class SelfUpdate
 {
-    /// <summary>The public half of the signing key, and where releases are. Empty: this copy doesn't update itself.</summary>
-    public const string Key = "", From = "";
+    /// <summary>The public half of the signing key, and where releases are. Whoever changes these decides what every copy trusts.</summary>
+    public const string
+        Key = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEfJTEJh5amxvtaf6qCzF3M9zujWkO67e2ny4sTuZNdNKDpjHkQcOq8hvQjWLFeIdVi2zo9cbUBrKdk764FyPTeQ==",
+        From = "https://github.com/Sal-ah-cmd/sourcebk/releases/latest/download/";
 
     public static bool On => Key.Length > 0 && From.Length > 0;
     public static string Version => typeof(SelfUpdate).Assembly.GetName().Version!.ToString(3);

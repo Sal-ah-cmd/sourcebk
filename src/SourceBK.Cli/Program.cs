@@ -87,12 +87,6 @@ try
             Console.WriteLine(Lang.Command.Ended(code));
             return code;
         }
-        case "takeover":
-        {
-            Entry entry = TakeOver.Take(library, Load("Aseprite"), TakeOver.Folder, p => Console.WriteLine(p.Text));
-            Console.WriteLine(Lang.Command.TakenOver($"{entry.Recipe.Name} {Versions.Pretty(entry.Installed!.Version)}"));
-            return 0;
-        }
         case "key":
         {
             string file = Need(1);

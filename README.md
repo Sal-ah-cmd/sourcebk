@@ -15,7 +15,6 @@ The engine and the light window.
 - Checks for new versions every few hours through Windows' own scheduler. Nothing runs in between.
 - Light, dark and your own themes.
 - The installer has three types: Light, Full and Custom.
-- Takes over an Aseprite that Aseprite Updater built, with its settings.
 
 ## Where the source comes from
 
@@ -113,8 +112,10 @@ The files in `types/` describe the kinds of projects SourceBK recognizes. Each i
 
 ## Making a release
 
-Updates for SourceBK itself have to be signed with a key that only you have. Until there is one, a copy doesn't update itself.
+SourceBK keeps itself current from the newest release here. It only takes one that's signed with the key whose public half is in `SelfUpdate.cs`. The other half isn't on GitHub.
 
-1. Once: `sourcebk key sourcebk.pem`. Keep that file and its password in your password manager and on a USB stick, never on GitHub. Put the line it prints into `SelfUpdate.cs`, together with the address of the releases.
-2. Run the Installer workflow and download the result.
-3. `sourcebk sign SourceBK-Setup.exe 0.4.0 sourcebk.pem`, then upload the three files as a release.
+1. Run the Installer workflow. It also tries out updating, with a key that's made for that run only.
+2. `sourcebk sign SourceBK-Setup.exe 0.4.1 sourcebk.key`
+3. Upload `SourceBK-Setup.exe`, `sourcebk.json` and `sourcebk.json.sig` together as the release `v0.4.1`. Without the last two, copies stay on the version they have.
+
+A fork needs its own key, made once with `sourcebk key sourcebk.key`, and its own address in `SelfUpdate.cs`.

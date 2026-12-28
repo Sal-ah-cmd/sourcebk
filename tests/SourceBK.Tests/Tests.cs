@@ -32,7 +32,6 @@ Group("sources", () =>
 Group("themes", Themes);
 Group("files", FileWork);
 Group("library", LibraryWork);
-Group("taking over", TakingOver);
 Group("checking", Checking);
 Group("asking", () =>
 {
@@ -271,32 +270,6 @@ void LibraryWork()
     Equal("settings are kept", library.Settings.CheckHours, 24);
 }
 
-void TakingOver()
-{
-    string old = Path.Combine(temp, "updater"), app = Path.Combine(old, "Aseprite"), exe = windows ? "aseprite.exe" : "aseprite", art = Path.Combine(temp, "my art");
-    Equal("nothing there", TakeOver.Found(old), null);
-    Write(Path.Combine(app, exe), "program");
-    Write(Path.Combine(app, "data", "gui.xml"), "x");
-    Write(Path.Combine(app, "export.png"), "mine");
-    Write(Path.Combine(art, "cat.png"), "cat");
-    Link(Path.Combine(app, "sprites"), art);
-    Write(Path.Combine(app, ".files"), exe + "\n" + Path.Combine("data", "gui.xml") + "\n");
-    Write(Path.Combine(app, ".version"), "v1.3.18.7");
-    Write(Path.Combine(old, "settings.ini"), "check=24\nchannel=beta\nhold=v1.3.18.7\ncpu=light\ntheme=dark\nauto=0\n");
-    Library library = new(new Home(Path.Combine(temp, "new home")));
-    Recipe recipe = Recipe.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "recipes", "aseprite.json")));
-    Entry entry = TakeOver.Take(library, recipe, old, _ => { });
-    Equal("taken over", entry.Installed?.Version, "v1.3.18.7");
-    Equal("with its choices", (entry.Choices.Betas, entry.Choices.Auto, entry.Choices.Version), (true, false, "v1.3.18.7"));
-    Equal("and settings", (library.Settings.CheckHours, library.Settings.Processor, library.Settings.Theme), (24, "light", "dark"));
-    Equal("nothing to build", library.Build(entry, "v1.3.18.7", false, _ => { }, null, default), Outcome.UpToDate);
-    Equal("the user's file is known as theirs", entry.Installed!.Files.ContainsKey("export.png") || !File.Exists(Path.Combine(entry.Folder.App, "export.png")), false);
-    Equal("the linked folder came along", File.Exists(Path.Combine(entry.Folder.App, "sprites", "cat.png")), true);
-    Equal("the old one is untouched", File.Exists(Path.Combine(app, exe)) && File.Exists(Path.Combine(app, ".version")), true);
-    library.Remove(entry);
-    Equal("removing leaves what's behind the link", File.Exists(Path.Combine(art, "cat.png")), true);
-}
-
 void Checking()
 {
     // A project and a build place that only pretend, so this shows what the background check decides.
@@ -349,7 +322,8 @@ void Signing()
     Refused("a wrong password", () => SelfUpdate.Sign(installer, "0.2.0", key, "a wrong password"));
     (manifest, signature) = SelfUpdate.Sign(installer, "nonsense", key, "a long password");
     Refused("an unreadable version", () => SelfUpdate.Newer(manifest, signature, open, "0.1.0"));
-    Equal("off until there's a key", SelfUpdate.On, SelfUpdate.Key.Length > 0);
+    Equal("this copy knows its key and where its releases are", (SelfUpdate.On, SelfUpdate.From.StartsWith("https://", StringComparison.Ordinal), SelfUpdate.From.EndsWith('/')), (true, true, true));
+    Refused("a release signed with any other key", () => SelfUpdate.Newer(manifest, signature, SelfUpdate.Key, "0.1.0"));
 }
 
 Launch Plain(string command, TimeSpan patience) =>

@@ -2,33 +2,7 @@
 # With -Look it only takes pictures of the installer.
 param([switch]$Look)
 $ErrorActionPreference = 'Stop'
-New-Item -ItemType Directory -Force shown | Out-Null
-Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
-$problems = 0
-function Check($what, $good) { if ($good) { "ok   $what" } else { "FAIL $what"; $script:problems++ } }
-function Picture($name) {
-    $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-    $picture = [System.Drawing.Bitmap]::new($size.Width, $size.Height)
-    [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($size.Location, [System.Drawing.Point]::Empty, $size.Size)
-    $picture.Save("$pwd/shown/$name.png")
-}
-# Presses buttons the way a screen reader does, by their name.
-function Named($window, $name) {
-    if ($window.MainWindowHandle -eq 0) { return $null } # Not there yet.
-    $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle)
-    $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name))
-}
-function WaitFor($window, $name, $seconds) {
-    $end = (Get-Date).AddSeconds($seconds)
-    while ((Get-Date) -lt $end) { $window.Refresh(); if ($found = Named $window $name) { return $found }; Start-Sleep -Milliseconds 300 }
-}
-function Press($window, $name, $seconds = 10) {
-    $button = WaitFor $window $name $seconds
-    if (-not $button) { Check "there's a ""$name"" to press" $false; return }
-    while (-not $button.Current.IsEnabled -and $seconds-- -gt 0) { Start-Sleep 1; $button = Named $window $name }
-    $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-}
-$app = "$env:LOCALAPPDATA\Programs\SourceBK"; $home2 = "$env:LOCALAPPDATA\SourceBK"; $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
+. $PSScriptRoot/helpers.ps1
 
 # What the installer itself looks like
 Add-Type -Namespace Win -Name Mouse -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int what, int x, int y, int data, int more);'
@@ -205,30 +179,6 @@ Check 'Windows knows when to check' ($task.Actions[0].Execute -eq "$app\SourceBK
 $check = Start-Process "$app\SourceBK.exe" '--check' -PassThru -Wait
 Check 'the background check runs' ($check.ExitCode -eq 0)
 Get-Content "$home2\sourcebk.log"
-
-# An Aseprite from Aseprite Updater, made up of just enough to look real
-$old = "$env:LOCALAPPDATA\AsepriteUpdater"
-New-Item -ItemType Directory -Force "$old\Aseprite\data" | Out-Null
-Copy-Item "$env:SystemRoot\System32\hostname.exe" "$old\Aseprite\aseprite.exe"
-Set-Content "$old\Aseprite\data\gui.xml" 'x'
-Set-Content "$old\Aseprite\.files" "aseprite.exe`r`ndata\gui.xml"
-Set-Content "$old\Aseprite\.version" 'v1.3.18.7' -NoNewline
-Set-Content "$old\settings.ini" "cpu=light"
-New-Item -Force 'HKCU:\Software\Classes\.aseprite' -Value 'AsepriteUpdater.Sprite' | Out-Null
-Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' AsepriteUpdater 'x'
-$window = Start-Process "$app\SourceBK.exe" -PassThru
-Press $window 'Add a program'
-Start-Sleep 1
-Picture 'take over'
-Press $window 'Move it here'
-Check 'it says so' ($null -ne (WaitFor $window 'Aseprite' 20))
-Start-Sleep 2
-Picture 'taken over'
-Check 'Aseprite came along' (Test-Path "$home2\programs\aseprite\app\data\gui.xml")
-Check 'sprites open with the new one' ((Get-ItemProperty 'HKCU:\Software\Classes\.aseprite').'(default)' -eq 'SourceBK.aseprite')
-Check 'the old one no longer starts with Windows' (-not (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').AsepriteUpdater)
-Check 'its files are untouched' (Test-Path "$old\Aseprite\aseprite.exe")
-[void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
 
 # Uninstalling keeps the programs unless asked otherwise
 Start-Process "$app\unins000.exe" '/VERYSILENT' -Wait

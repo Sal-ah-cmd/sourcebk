@@ -12,15 +12,11 @@ using SourceBK;
 // The same run clicks its way through, so a page that crashes or a button that does nothing shows up here.
 string folder = Path.GetFullPath(args.ElementAtOrDefault(0) ?? "pictures"), temp = Directory.CreateTempSubdirectory("sourcebk-").FullName;
 Directory.CreateDirectory(folder);
-Environment.SetEnvironmentVariable("ASEPRITE_UPDATER_HOME", Path.Combine(temp, "updater"));
 Shell.Still = true;
 AppBuilder.Configure<App>().UseSkia().UseHarfBuzz().UseHeadless(new() { UseHeadlessDrawing = false }).With(new FontManagerOptions { DefaultFamilyName = "Open Sans" }).SetupWithoutStarting();
 
 int problems = 0;
 AutomationPeer? reader = null;
-string exe = OperatingSystem.IsWindows() ? "aseprite.exe" : "aseprite";
-Write(Path.Combine(temp, "updater", "Aseprite", exe), "x");
-Write(Path.Combine(temp, "updater", "Aseprite", ".version"), "v1.3.18.7");
 Made made = new();
 Library library = new(new Home(Path.Combine(temp, "home")), null, made, made);
 string game = Path.Combine(temp, "My games", "Storm");
@@ -209,8 +205,8 @@ Picture("stays");
 
 // More than one
 made.Broken = false;
-TakeOver.Take(library, RecipeBook.Bundled.For("Aseprite")!, Path.Combine(temp, "updater"), _ => { });
-library.Look(library.Find("aseprite")!);
+library.Look(library.Add(RecipeBook.Bundled.For("Aseprite")!));
+library.Build(library.Find("aseprite")!, "v1.3.18.7", false, _ => { }, null, default);
 shell.Home();
 Picture("list");
 Click("Aseprite");
