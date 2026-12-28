@@ -13,8 +13,8 @@ sealed class ListPage : Page
         {
             Job? job = Shell.Work.For(entry);
             string have = entry.Installed is { } built ? Ui.Called(built.Version) : Lang.Programs.NotBuilt;
-            (string text, string color) = job is { Running: true } ? (Lang.Programs.Building(Ui.Called(job.Release, false)), "Quiet") : job?.Problem != null ? (Lang.Programs.DidntBuild(Ui.Called(job.Release)), "Problem")
-                : entry.Question != null ? (Lang.Programs.NeedsYou(Ui.Called(entry.Question.Release)), "Problem")
+            (string text, string color) = job is { Running: true } ? (Lang.Programs.Building(Ui.Called(job.Release, false)), "Quiet")
+                : entry.Question != null ? (Lang.Programs.NeedsYou(Ui.Called(entry.Question.Release)), "Problem") : job?.Problem != null ? (Lang.Programs.DidntBuild(Ui.Called(job.Release)), "Problem")
                 : entry.Waiting != null ? (Lang.Programs.GoesIn(Ui.Called(entry.Waiting.Version)), "Quiet") : entry.Choices.Version != null ? (Lang.Programs.Stays(have), "Quiet")
                 : entry.Installed != null && entry.Choices.Latest is { } latest && Versions.Newer(entry.Installed.Version, latest) ? (Versions.IsCode(latest) ? Lang.Programs.Newer(have) : Lang.Programs.IsOut(have, Versions.Pretty(latest)), "Quiet")
                 : (entry.Installed == null ? have : Lang.Programs.UpToDate(have), "Quiet");

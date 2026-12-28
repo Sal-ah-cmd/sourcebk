@@ -113,8 +113,8 @@ public static class Lang
 
         // Waits for an answer
         public static string Moved(string name) => $"{name} was changed after it came out";
-        public static string OtherWay(string name) => $"{name} is built in another way";
-        public static string OtherScripts(string name) => $"{name} brings other scripts";
+        public static string OtherWay(string name) => $"{name} would be built in another way";
+        public static string OtherScripts(string name) => $"{name} brings new scripts";
         public const string MovedAbout = "There's something else behind this version now than when SourceBK first saw it. That can be a quick correction by its makers. It can also mean that someone took over the project. Look at what's new there before you go on.",
             OtherWayAbout = "It would run something you haven't seen yet, or download from another place. SourceBK hasn't run any of it.",
             ScriptsAbout = "If you allow them, they run locked in like the rest, but with internet. Attacks like to hide in scripts like these, so only allow parts you know.",

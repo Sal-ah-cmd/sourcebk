@@ -45,11 +45,27 @@ sealed class StepsPage(Recipe recipe, bool ask = false, Entry? asked = null) : P
     Border Different(Entry entry)
     {
         (List<string> fresh, List<string> gone) = entry.Recipe.Changes(recipe, Library.System);
-        static StackPanel? Lines(string title, List<string> lines) => lines.Count == 0 ? null : Ui.Column(4, [Ui.Quiet(title, "Small"), .. lines.Select(l => Code(new Step(l).Command))]);
+        static StackPanel? Lines(string title, List<string> lines, List<string> others) => lines.Count == 0 ? null : Ui.Column(4, [Ui.Quiet(title, "Small"), .. lines.Select(l => Marked(new Step(l).Command, others))]);
         Button go = Ui.Button(Lang.Common.BuildIt, Agree, "main");
         go.IsEnabled = !Shell.Work.Busy;
-        return Ui.Note(Ui.Heading(Lang.Steps.Different), Lines(Lang.Steps.New, fresh), Lines(Lang.Steps.Gone, gone), Ui.Text(fresh.Count + gone.Count == 0 ? Lang.Steps.DifferentElsewhere : Lang.Steps.DifferentAbout),
+        return Ui.Note(Ui.Heading(Lang.Steps.Different), Lines(Lang.Steps.New, fresh, gone), Lines(Lang.Steps.Gone, gone, fresh), Ui.Text(fresh.Count + gone.Count == 0 ? Lang.Steps.DifferentElsewhere : Lang.Steps.DifferentAbout),
             Ui.Flow(go, Ui.Button(Lang.Steps.NotNow, Shell.Back)));
+    }
+
+    /// <summary>A long command that only differs in one word looks the same at a glance. So the words that the others don't have stand out.</summary>
+    static SelectableTextBlock Marked(string text, List<string> others)
+    {
+        HashSet<string> known = [.. others.SelectMany(o => o.Split(' '))];
+        SelectableTextBlock line = Code("");
+        line.Inlines = [];
+        foreach (string word in text.Split(' '))
+        {
+            Avalonia.Controls.Documents.Run run = new(word);
+            if (others.Count > 0 && !known.Contains(word)) { run.FontWeight = FontWeight.Bold; run[!Avalonia.Controls.Documents.TextElement.ForegroundProperty] = Look.Of("Problem"); }
+            line.Inlines.Add(run);
+            line.Inlines.Add(new Avalonia.Controls.Documents.Run(" "));
+        }
+        return line;
     }
 
     async void Agree()

@@ -50,7 +50,7 @@ sealed class ProgramPage(string id) : Page
         string title, about;
         List<Control> buttons = [];
         Control? note = null;
-        bool busy = Shell.Work.Busy;
+        bool busy = Shell.Work.Busy, asks = false;
         bool git = !Address.Local(source) && !Address.Archive(source);
         bar = new();
 
@@ -73,6 +73,7 @@ sealed class ProgramPage(string id) : Page
         else if (entry.Question is { } asked && job is not { Problem: null } && job?.Missing == null)
         {
             string what = Versions.IsCode(asked.Release) ? name : Ui.Named(entry, asked.Release);
+            asks = true;
             bool others = asked.Scripts != null && entry.Choices.Scripts != null;
             title = asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
             about = have.Length > 0 ? Lang.Program.StillHave(have) : Lang.Program.NothingInstalled;
@@ -135,7 +136,7 @@ sealed class ProgramPage(string id) : Page
         if (Library.Busy && !busy) detail = Ui.Quiet(Lang.Program.BusyElsewhere);
         if (remark != null) note = Ui.Note(Ui.Text(remark));
         if (job is { Running: true }) Tick();
-        bar.IsVisible = job is not { Running: false } || note == null;
+        bar.IsVisible = !asks && (job is not { Running: false } || note == null);
         return Ui.Column(16, Ui.Beside(new Tile(entry.Recipe, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage(id)))));
     }
 

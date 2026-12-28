@@ -1,7 +1,11 @@
 name: Installer
 
 # Makes the installer, then installs, opens, uses and uninstalls it like a user would.
-on: workflow_dispatch
+# With "look" it only makes pictures of the installer, which takes a few minutes instead of twenty.
+on:
+  workflow_dispatch:
+    inputs:
+      look: { type: boolean, default: false }
 
 permissions:
   contents: read
@@ -13,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: ${{ !inputs.look }}
         with:
           dotnet-version: 10.0.x
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -21,10 +26,11 @@ jobs:
           path: tools/bundled
           key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*') }}
       - name: Build the tools that come along
-        if: steps.bundled.outputs.cache-hit != 'true'
+        if: ${{ !inputs.look && steps.bundled.outputs.cache-hit != 'true' }}
         shell: pwsh
         run: tools/build.ps1
       - name: Publish
+        if: ${{ !inputs.look }}
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -41,11 +47,12 @@ jobs:
           if ((Get-FileHash inno.exe).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'Inno Setup is not the file it should be.' }
           Start-Process ./inno.exe '/VERYSILENT', '/CURRENTUSER', "/DIR=$pwd\inno" -Wait
           $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
-          inno/ISCC.exe "/DVersion=$version" installer/sourcebk.iss
+          $look = if ('${{ inputs.look }}' -eq 'true') { '/DLook=1' } else { '/Q-' }
+          inno/ISCC.exe "/DVersion=$version" $look installer/sourcebk.iss
           Get-Item publish/SourceBK-Setup.exe | Format-Table Name, Length
       - name: Try it
         shell: pwsh
-        run: installer/try.ps1
+        run: ${{ inputs.look && 'installer/try.ps1 -Look' || 'installer/try.ps1' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

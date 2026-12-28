@@ -1,4 +1,6 @@
 # Installs SourceBK, uses it and removes it again. Fails if any of that leaves the wrong things behind.
+# With -Look it only takes pictures of the installer.
+param([switch]$Look)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force shown | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
@@ -29,22 +31,48 @@ function Press($window, $name, $seconds = 10) {
 $app = "$env:LOCALAPPDATA\Programs\SourceBK"; $home2 = "$env:LOCALAPPDATA\SourceBK"; $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
 
 # What the installer itself looks like
-$setup = Start-Process publish/SourceBK-Setup.exe '/CURRENTUSER' -PassThru
+Add-Type -Namespace Win -Name Mouse -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int what, int x, int y, int data, int more);'
+function Click($like) {
+    $all = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like 'Setup - SourceBK*' }
+    $it = $all | ForEach-Object { $_.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) } | Where-Object { $_.Current.Name -like $like } | Select-Object -First 1
+    if (-not $it) { Check "the installer has ""$like""" $false; $all | ForEach-Object { $_.FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) } | ForEach-Object { "     $($_.Current.ClassName): $($_.Current.Name)" }; return }
+    $at = $it.Current.BoundingRectangle
+    [void][Win.Mouse]::SetCursorPos($at.X + 12, $at.Y + $at.Height / 2)
+    [Win.Mouse]::mouse_event(2, 0, 0, 0, 0); [Win.Mouse]::mouse_event(4, 0, 0, 0, 0)
+    Start-Sleep 1
+}
+Start-Process publish/SourceBK-Setup.exe '/CURRENTUSER'
 Start-Sleep 6
 Picture 'installer'
-[System.Windows.Forms.SendKeys]::SendWait('{DOWN}')
-Start-Sleep 1
-Picture 'installer everything'
+Click 'Light:*'
+Picture 'installer light'
+Click 'Custom:*'
+Picture 'installer custom'
+Click 'Tested recipes:*'
+Picture 'installer custom, without recipes'
+Click 'Full:*'
+Picture 'installer full'
 Get-Process | Where-Object { $_.Path -like '*SourceBK-Setup*' } | Stop-Process -Force
 Start-Sleep 2
+if ($Look) { if ($problems) { exit 1 } else { exit 0 } }
 
+Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=custom', '/COMPONENTS=app' -Wait
+Check 'custom can leave everything else out' ((Test-Path "$app\SourceBK.exe") -and -not (Test-Path "$app\recipes") -and -not (Test-Path "$app\command"))
+$window = Start-Process "$app\SourceBK.exe" -PassThru
+Check 'and the window opens without recipes' ($null -ne (WaitFor $window 'Choose a folder' 30))
+Picture 'without the list of recipes'
+[void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=light', '/LOG=light.txt' -Wait
-Check 'light installs' (Test-Path "$app\SourceBK.exe")
+Check 'light installs' (Test-Path "$app\recipes\pixelorama.json")
 Check 'light has no command' (-not (Test-Path "$app\command"))
+Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER' -Wait
+Check 'an update keeps it light' (-not (Test-Path "$app\command"))
 Check 'in the Start menu' (Test-Path "$menu\SourceBK.lnk")
 "Installed size: {0:0.0} MB" -f ((Get-ChildItem $app -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
-Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=everything' -Wait
-Check 'everything adds the command' (Test-Path "$app\command\sourcebk.exe")
+# As SourceBK 0.3.0 left it, which called this type something else
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6E2B7F0C-3C8B-4C0E-9B8C-53A1D7F2B6A4}_is1' 'Inno Setup: Setup Type' 'everything'
+Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER' -Wait
+Check 'full has the command and the recipes' ((Test-Path "$app\command\sourcebk.exe") -and (Test-Path "$app\recipes\pixelorama.json"))
 Check 'and it is on the path' ((Get-ItemProperty HKCU:\Environment).Path -like "*$app\command*")
 & "$app\command\sourcebk.exe" recipes
 
