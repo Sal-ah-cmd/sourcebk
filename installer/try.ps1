@@ -255,3 +255,4 @@ Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
 foreach ($left in $place, $home2) { if (Test-Path $left) { Get-ChildItem $left -Recurse -Force | ForEach-Object FullName } } # Without the check, PowerShell looks for that name on the whole drive.
 Check 'nothing is left of it' (-not (Test-Path $place) -and -not (Test-Path $home2))
 if ($problems) { "$problems problems"; exit 1 }
+exit 0
