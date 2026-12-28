@@ -252,6 +252,6 @@ Press $window 'Try again'
 Check 'once it is back, everything is' ($null -ne (WaitFor $window 'Hello there' 10))
 Close-Window $window
 Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
-Get-ChildItem $place, $home2 -Recurse -ErrorAction SilentlyContinue | ForEach-Object FullName
+foreach ($left in $place, $home2) { if (Test-Path $left) { Get-ChildItem $left -Recurse -Force | ForEach-Object FullName } } # Without the check, PowerShell looks for that name on the whole drive.
 Check 'nothing is left of it' (-not (Test-Path $place) -and -not (Test-Path $home2))
 if ($problems) { "$problems problems"; exit 1 }
