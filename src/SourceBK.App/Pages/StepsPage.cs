@@ -28,7 +28,7 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
             recipe.Type != null ? Ui.Quiet($"This project uses {recipe.Type}. SourceBK worked these steps out from its files, and does so again for each new version.{(own ? "" : " If they're wrong, save them as a recipe, change that and add it instead.")}") : null,
             ask ? Ui.Note(Ui.Heading("Do you trust this recipe?"), Ui.Text("It didn't come with SourceBK. While building it's locked in, but the finished program runs like any other, with access to your files. Check that the source is the project you mean."),
                 Ui.Flow(Ui.Button($"Add {recipe.Name}", Add, "main"), Ui.Button("Cancel", Shell.Back))) : null,
-            Ui.Heading("What it downloads"), Ui.Card(Ui.Fields([.. gets])),
+            Ui.Heading(own ? "What it uses" : "What it downloads"), Ui.Card(Ui.Fields([.. gets])),
             Ui.Heading("What it runs"),
             Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet("Downloads parts. With internet." + May(s), "Small"))), .. build.Steps.Select(s => s.MayFail || s.Otherwise ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s).Trim(), "Small")) : (Control)Code(s.Command)),
                 build.Check == null ? null : Ui.Column(2, Code(build.Check.Run), Ui.Quiet("Tries the finished program out", "Small"))])),

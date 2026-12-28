@@ -52,7 +52,7 @@ public static partial class Finder
         if (OperatingSystem.IsWindows() || (File.GetUnixFileMode(file) & UnixFileMode.UserExecute) == 0 || Path.GetFileName(file).Contains(".so")) return false;
         using FileStream stream = File.OpenRead(file);
         Span<byte> start = stackalloc byte[4];
-        return stream.ReadAtLeast(start, 4, false) == 4 && start.SequenceEqual("\x7fELF"u8);
+        return stream.ReadAtLeast(start, 4, false) == 4 && start.SequenceEqual("\u007fELF"u8);
     }
 
     /// <summary>True for a program with windows, false for one that belongs into a command prompt.</summary>

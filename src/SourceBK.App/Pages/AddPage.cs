@@ -27,7 +27,7 @@ sealed class AddPage(string start = "") : Page
         Avalonia.Automation.AutomationProperties.SetName(box, "Link to the source code");
         box.TextChanged += (_, _) => { if (box.Text != typed) Typed(box.Text ?? ""); };
         return Ui.Column(16, Ui.Column(4, Ui.Title("What do you want to build?"), Ui.Quiet("Paste a link to its source code, or drop a zip or a project's folder here.")),
-            Ui.Column(8, box, Ui.Flow(Ui.Button("Choose a folder", Folder), Ui.Button("Choose a file", Pick))), recipe != null ? Found(recipe) : typed.Trim().Length > 3 ? Unknown() : Start());
+            Ui.Column(8, box, recipe != null ? null : Ui.Flow(Ui.Button("Choose a folder", Folder), Ui.Button("Choose a file", Pick))), recipe != null ? Found(recipe) : typed.Trim().Length > 3 ? Unknown() : Start());
     }
 
     public override void Opened()
