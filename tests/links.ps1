@@ -2,6 +2,9 @@
 # Then opens each program and takes a picture. One that doesn't build doesn't stop the others.
 param([string[]] $Links)
 $env:SOURCEBK_NO_RECIPES = '1'
+# This machine has no graphics card. Programs that need one get Mesa, which draws with the processor instead.
+Invoke-WebRequest https://github.com/pal1000/mesa-dist-win/releases/download/26.3.3/mesa3d-26.3.3-release-msvc.7z -OutFile mesa.7z
+7z x mesa.7z -omesa -y x64/opengl32.dll x64/libgallium_wgl.dll x64/libglapi.dll | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 New-Item -ItemType Directory -Force shown | Out-Null
 $results = foreach ($link in $Links) {
@@ -23,6 +26,8 @@ $results = foreach ($link in $Links) {
             $record = Get-Content "$app/app/.sourcebk.json" | ConvertFrom-Json
             $start = $record.start
             $size = [math]::Round((Get-ChildItem "$app/app" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
+            $exe = Split-Path "$app/app/$start"
+            if ((Test-Path mesa/x64/opengl32.dll) -and !(Test-Path "$exe/opengl32.dll")) { Copy-Item mesa/x64/*.dll $exe }
             $before = (Get-Process).Id
             cli/sourcebk.exe open $id
             $state = "built, but didn't start"

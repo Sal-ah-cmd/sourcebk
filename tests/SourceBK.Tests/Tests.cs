@@ -566,8 +566,8 @@ sealed class Pretend : ISource, IBuildPlace
     }
 
     public string Name => "pretend";
-    public IDisposable Enter(ProgramFolder program) => Directory.CreateDirectory(program.Work) is { } ? new Drive("", "") : null!;
-    public IDisposable Try(ProgramFolder program) => new Drive("", "");
+    public IDisposable Enter(ProgramFolder program) => Directory.CreateDirectory(program.Work) is { } ? new MemoryStream() : null!;
+    public IDisposable Try(ProgramFolder program) => new MemoryStream();
     public string Seen(ProgramFolder program, string path) => path;
     public void Forget(ProgramFolder program) { }
     public int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel)

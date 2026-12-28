@@ -36,22 +36,22 @@ public sealed class LocalBuild : IBuildPlace
 
     static string Cage(ProgramFolder program) => $"SourceBK.{program.Id}";
 
-    Drive? drive;
+    Drives? drives;
 
     public IDisposable Enter(ProgramFolder program)
     {
         Directory.CreateDirectory(program.Work);
-        if (!OperatingSystem.IsWindows()) return new Drive("", "");
+        string home = Path.GetFullPath(Path.Combine(program.Root, "..", "..")), tools = Path.Combine(home, "tools");
+        if (!OperatingSystem.IsWindows()) return new Drives(home);
         // First of all, while the folder is empty: everything that lands in it later inherits this.
         WindowsProcess.Allow(Cage(program), program.Work, true);
         Profile.Furnish(program.Temp);
-        return drive = Drive.Map(program.Work, Path.GetDirectoryName(program.Root)!);
+        return drives = new(home, Directory.Exists(tools) ? [program.Work, tools] : [program.Work]);
     }
 
     public IDisposable Try(ProgramFolder program) => Profile.Glimpse(Cage(program));
 
-    public string Seen(ProgramFolder program, string path) =>
-        drive is { Letter.Length: > 0 } d && Files.Inside(program.Work, path) ? Path.Combine(d.Letter + "\\", Path.GetRelativePath(program.Work, path) is var rest && rest == "." ? "" : rest) : path;
+    public string Seen(ProgramFolder program, string path) => drives?.Seen(path) ?? path;
 
     public void Forget(ProgramFolder program)
     {
@@ -216,13 +216,15 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Dictionary<string, string> commands = [];
         foreach (ReadyTool tool in ready)
         {
-            foreach ((string name, string means) in tool.Commands) commands[name] = means;
+            // A tool's own folder also has another name in there.
+            string Swap(string text) => tool.Root == null ? text : text.Replace(tool.Root.Replace('\\', '/'), Slash(tool.Root)).Replace(tool.Root, place.Seen(program, tool.Root));
+            foreach ((string name, string means) in tool.Commands) commands[name] = Swap(means);
             if (tool.Exe != null) values.TryAdd(tool.Key, Slash(tool.Exe));
             foreach ((string key, string value) in tool.Env)
-                if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) path.AddRange(value.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries));
-                else env[key] = value;
-            if (tool.Folder.Length > 0) path.Insert(0, tool.Folder);
-            if (tool.Root != null) readable.Add(tool.Root);
+                if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) path.AddRange(value.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries).Select(d => place.Seen(program, d)));
+                else env[key] = Swap(value);
+            if (tool.Folder.Length > 0) path.Insert(0, place.Seen(program, tool.Folder));
+            if (tool.Root != null) readable.AddRange(new[] { tool.Root, place.Seen(program, tool.Root) }.Distinct());
             foreach ((string link, string target) in tool.Links)
             {
                 // Some tools insist on finding things in the user's profile. Inside the sandbox that's a folder of its own.

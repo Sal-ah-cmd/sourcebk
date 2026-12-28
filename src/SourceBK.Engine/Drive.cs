@@ -3,32 +3,35 @@ using System.Runtime.InteropServices;
 namespace SourceBK;
 
 /// <summary>
-/// Shows a build its own folder as a drive, such as B:, for as long as it runs. A caged program can't look at the folders
-/// above its own, and Windows' command prompt insists on that before it changes folder. Seen as a drive, there's nothing
-/// above. It also keeps paths short and free of spaces, which many build scripts can't handle.
+/// Shows a build its own folder as a drive, such as B:, and the tools as another, for as long as it runs. A caged program
+/// can't look at the folders above its own, and Windows' command prompt, Node.js and others insist on that. Seen as a
+/// drive, there's nothing above. It also keeps paths short and free of spaces, which many build scripts can't handle.
 /// </summary>
-public sealed partial class Drive(string letter, string folder) : IDisposable
+public sealed partial class Drives : IDisposable
 {
     const uint Remove = 2, Exact = 4, Quiet = 8;
+    const string Order = "BTZYXWVUSRQPONMLKJIHGFED";
 
-    public string Letter => letter;
+    readonly List<(string Letter, string Folder)> all = [];
 
-    /// <summary>B: if it's free, otherwise the last free letter. "ours" is the folder that old leftovers may point into.</summary>
-    public static Drive Map(string folder, string ours)
+    /// <summary>Gives each folder a letter, B: and T: if they're free. "ours" is the folder that old leftovers may point into.</summary>
+    public Drives(string ours, params string[] folders)
     {
-        folder = Path.GetFullPath(folder);
-        foreach (char c in "BZYXWVUTSRQPONMLKJIHGFEDA")
-        {
-            string letter = $"{c}:";
+        if (!OperatingSystem.IsWindows()) return;
+        foreach (char c in Order)
             // One build runs at a time, so a drive that still points into our folder was left behind by a crash.
-            if (Target(letter) is { } there && there.StartsWith(@"\??\", StringComparison.Ordinal) && Files.Inside(ours, there[4..])) DefineDosDeviceW(Remove | Exact | Quiet, letter, there[4..]);
-        }
-        foreach (char c in "BZYXWVUTSRQPONMLKJIHGFED")
-        {
-            string letter = $"{c}:";
-            if (Target(letter) == null && DefineDosDeviceW(Quiet, letter, folder)) return new(letter, folder);
-        }
-        return new("", ""); // Every letter is taken. Most builds work without one.
+            if (Target($"{c}:") is { } there && there.StartsWith(@"\??\", StringComparison.Ordinal) && Files.Inside(ours, there[4..])) DefineDosDeviceW(Remove | Exact | Quiet, $"{c}:", there[4..]);
+        foreach (string folder in folders.Select(Path.GetFullPath))
+            foreach (char c in Order)
+                if (Target($"{c}:") == null && DefineDosDeviceW(Quiet, $"{c}:", folder)) { all.Add(($"{c}:", folder)); break; } // If every letter is taken: most builds work without one.
+    }
+
+    /// <summary>The path that a file has on one of these drives. One that's on none of them keeps its own.</summary>
+    public string Seen(string path)
+    {
+        foreach ((string letter, string folder) in all)
+            if (Files.Inside(folder, path)) return Path.GetRelativePath(folder, path) is var rest && rest == "." ? letter + "\\" : Path.Combine(letter + "\\", rest);
+        return path;
     }
 
     static unsafe string? Target(string letter)
@@ -39,7 +42,8 @@ public sealed partial class Drive(string letter, string folder) : IDisposable
 
     public void Dispose()
     {
-        if (letter.Length > 0) DefineDosDeviceW(Remove | Exact | Quiet, letter, folder);
+        foreach ((string letter, string folder) in all) DefineDosDeviceW(Remove | Exact | Quiet, letter, folder);
+        all.Clear();
     }
 
     [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
