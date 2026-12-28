@@ -10,6 +10,9 @@ public interface IDestination
     bool Handles(Entry entry);
     void Place(Entry entry, Settings settings);
     void Remove(Entry entry);
+
+    /// <summary>Has Windows look at the icons again.</summary>
+    void Refresh();
 }
 
 /// <summary>Makes a program show up in Windows like any installed one. All per user, so no administrator rights.</summary>
@@ -27,20 +30,31 @@ public sealed class ProgramDestination(Home home) : IDestination
 
     static void OnDesktop(Entry entry, bool wanted)
     {
-        string mark = Mark(entry), desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        string mark = Mark(entry), desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), now = $"{entry.Exe}|{entry.Choices.Arguments}|{Library.StartIn(entry)}|{Own.Icon(entry)}";
+        string[] made = File.Exists(mark) ? File.ReadAllLines(mark) : [];
         if (!wanted)
         {
-            if (!File.Exists(mark)) return;
-            File.Delete(Path.Combine(desktop, Path.GetFileName(File.ReadAllText(mark))));
+            if (made.Length == 0) return;
+            File.Delete(Path.Combine(desktop, Path.GetFileName(made[0])));
             File.Delete(mark);
             return;
         }
-        if (File.Exists(mark)) return; // Made before. If it's gone, the user deleted it on purpose.
         string name = Safe(entry.Recipe.Name) + ".lnk";
-        if (File.Exists(Path.Combine(desktop, name))) name = $"{Safe(entry.Recipe.Name)} (SourceBK).lnk";
-        WindowsShell.Shortcut(Path.Combine(desktop, name), entry.Exe!, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Lang.Common.BuiltBy(entry.Recipe.Name));
-        Files.Write(mark, name);
+        if (made.Length > 0)
+        {
+            // If it's gone, the user deleted it on purpose. And if nothing about it is different, it stays as the user may have changed it.
+            name = Path.GetFileName(made[0]);
+            string before = made.ElementAtOrDefault(1) ?? $"{entry.Exe}||{Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)}|";
+            if (before == now || !File.Exists(Path.Combine(desktop, name))) return;
+        }
+        else if (File.Exists(Path.Combine(desktop, name))) name = $"{Safe(entry.Recipe.Name)} (SourceBK).lnk";
+        Link(entry, Path.Combine(desktop, name));
+        Files.Write(mark, $"{name}\n{now}");
     }
+
+    static void Link(Entry entry, string file) => WindowsShell.Shortcut(file, entry.Exe!, entry.Choices.Arguments ?? "", Library.StartIn(entry), Lang.Common.BuiltBy(entry.Recipe.Name), Own.Icon(entry));
+
+    public void Refresh() => WindowsShell.Refresh();
 
     static string Safe(string name) => string.Concat(name.Split(Path.GetInvalidFileNameChars()));
 
@@ -48,30 +62,39 @@ public sealed class ProgramDestination(Home home) : IDestination
     {
         if (entry.Exe == null) return;
         Directory.CreateDirectory(Menu);
-        WindowsShell.Shortcut(Shortcut(entry), entry.Exe, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), Lang.Common.BuiltBy(entry.Recipe.Name));
-        OnDesktop(entry, settings.DesktopShortcuts);
+        Link(entry, Shortcut(entry));
+        OnDesktop(entry, entry.Choices.Desktop ?? settings.DesktopShortcuts);
+        foreach (string extension in entry.Recipe.Opens.Where(entry.Choices.NotOpens.Contains)) Leave(entry, extension);
         bool changed = false;
-        if (entry.Recipe.Opens.Count > 0)
+        List<string> opens = [.. entry.Recipe.Opens.Except(entry.Choices.NotOpens)];
+        if (opens.Count > 0)
         {
-            string command = $"\"{entry.Exe}\" \"%1\"";
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Classes + Type(entry) + @"\shell\open\command"))
-            {
-                changed = key.GetValue("") as string != command;
-                key.SetValue("", command);
-            }
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Classes + Type(entry))) key.SetValue("", Lang.Common.FileType(entry.Recipe.Name));
-            using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Classes + Type(entry) + @"\DefaultIcon")) key.SetValue("", $"\"{entry.Exe}\",0");
-            foreach (string extension in entry.Recipe.Opens)
+            Set(Type(entry) + @"\shell\open\command", $"\"{entry.Exe}\" \"%1\"");
+            Set(Type(entry), Lang.Common.FileType(entry.Recipe.Name));
+            Set(Type(entry) + @"\DefaultIcon", $"\"{Own.Icon(entry) ?? entry.Exe}\",0");
+            foreach (string extension in opens)
             {
                 using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Classes + extension + @"\OpenWithProgids")) key.SetValue(Type(entry), "");
                 // Only becomes the default if nothing else opens these files yet.
-                if (Owner(Registry.CurrentUser, Classes + extension) == null && Owner(Registry.ClassesRoot, extension) == null)
-                    using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Classes + extension)) key.SetValue("", Type(entry));
+                if (OpenedBy(extension) == null) Set(extension, Type(entry));
             }
         }
         if (changed) WindowsShell.Refresh();
         _ = home;
+
+        void Set(string place, string value)
+        {
+            using RegistryKey key = Registry.CurrentUser.CreateSubKey(Classes + place);
+            if (key.GetValue("") as string == value) return;
+            key.SetValue("", value);
+            changed = true;
+        }
     }
+
+    static string? OpenedBy(string extension) => OperatingSystem.IsWindows() ? Owner(Registry.CurrentUser, Classes + extension) ?? Owner(Registry.ClassesRoot, extension) : null;
+
+    /// <summary>True if a kind of file opens with this program when nobody picked another one in Windows itself.</summary>
+    public static bool Opens(Entry entry, string extension) => OpenedBy(extension) == Type(entry);
 
     static string? Owner(RegistryKey root, string path)
     {
@@ -84,20 +107,23 @@ public sealed class ProgramDestination(Home home) : IDestination
         File.Delete(Shortcut(entry));
         OnDesktop(entry, false);
         if (Directory.Exists(Menu) && !Directory.EnumerateFileSystemEntries(Menu).Any()) Directory.Delete(Menu);
-        foreach (string extension in entry.Recipe.Opens)
-        {
-            using (RegistryKey? key = Registry.CurrentUser.OpenSubKey(Classes + extension, true))
-                if (key?.GetValue("") as string == Type(entry)) key!.DeleteValue("");
-            using (RegistryKey? key = Registry.CurrentUser.OpenSubKey(Classes + extension + @"\OpenWithProgids", true)) key?.DeleteValue(Type(entry), false);
-        }
+        foreach (string extension in entry.Recipe.Opens) Leave(entry, extension);
         Registry.CurrentUser.DeleteSubKeyTree(Classes + Type(entry), false);
         WindowsShell.Refresh();
+    }
+
+    /// <summary>Doesn't open a kind of file anymore.</summary>
+    static void Leave(Entry entry, string extension)
+    {
+        using (RegistryKey? key = Registry.CurrentUser.OpenSubKey(Classes + extension, true))
+            if (key?.GetValue("") as string == Type(entry)) key!.DeleteValue("");
+        using (RegistryKey? key = Registry.CurrentUser.OpenSubKey(Classes + extension + @"\OpenWithProgids", true)) key?.DeleteValue(Type(entry), false);
     }
 }
 
 static partial class WindowsShell
 {
-    public static unsafe void Shortcut(string file, string target, string folder, string about)
+    public static unsafe void Shortcut(string file, string target, string arguments, string folder, string about, string? icon)
     {
         Guid link = new("00021401-0000-0000-C000-000000000046"), face = typeof(IShellLink).GUID;
         Marshal.ThrowExceptionForHR(CoCreateInstance(link, 0, 1, face, out nint pointer));
@@ -106,6 +132,8 @@ static partial class WindowsShell
             object shell = new StrategyBasedComWrappers().GetOrCreateObjectForComInstance(pointer, CreateObjectFlags.UniqueInstance);
             IShellLink item = (IShellLink)shell;
             item.SetPath(target);
+            if (arguments.Length > 0) item.SetArguments(arguments);
+            if (icon != null) item.SetIconLocation(icon, 0);
             item.SetWorkingDirectory(folder);
             item.SetDescription(about);
             ((IPersistFile)shell).Save(file, true);

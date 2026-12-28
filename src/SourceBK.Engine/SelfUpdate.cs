@@ -68,9 +68,35 @@ public static class SelfUpdate
             Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()));
     }
 
-    public static (byte[] Manifest, byte[] Signature) Sign(string installer, string version, string key, string password)
+    /// <summary>
+    /// Puts the three files of a release into a folder of their own, with the names they need. Throws if they're signed with
+    /// another key than the one that's built in, because then no copy of SourceBK would take them.
+    /// </summary>
+    public static void Pack(string installer, string version, string key, string password, string folder, string trusted = Key)
     {
-        byte[] manifest = Encoding.UTF8.GetBytes(Json.Text(new Release { Version = version, Installer = Path.GetFileName(installer), Sha256 = Files.Hash(installer) }));
+        if (!System.Version.TryParse(version, out _)) throw new Problem(Lang.Self.NoVersion(installer));
+        string at = Path.Combine(folder, Setup);
+        (byte[] manifest, byte[] signature) = Sign(installer, version, key, password, Setup);
+        try { Newer(manifest, signature, trusted, "0.0"); }
+        catch (Problem) { throw new Problem(Lang.Self.OtherKey); }
+        Directory.CreateDirectory(folder);
+        if (!Files.Names.Equals(Path.GetFullPath(installer), Path.GetFullPath(at))) File.Copy(installer, at, true);
+        File.WriteAllBytes(Path.Combine(folder, "sourcebk.json"), manifest);
+        File.WriteAllBytes(Path.Combine(folder, "sourcebk.json.sig"), signature);
+    }
+
+    public const string Setup = "SourceBK-Setup.exe";
+
+    /// <summary>GitHub's page for a new release, with the version filled in.</summary>
+    public static string Page(string version) => $"{From.Split("/releases/")[0]}/releases/new?tag=v{version}&title=SourceBK%20{version}";
+
+    /// <summary>The newest installer among the downloads. A browser calls a second one "SourceBK-Setup (1).exe".</summary>
+    public static string? Newest(string folder) => !Directory.Exists(folder) ? null
+        : new DirectoryInfo(folder).GetFiles("SourceBK-Setup*.exe").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault()?.FullName;
+
+    public static (byte[] Manifest, byte[] Signature) Sign(string installer, string version, string key, string password, string? name = null)
+    {
+        byte[] manifest = Encoding.UTF8.GetBytes(Json.Text(new Release { Version = version, Installer = name ?? Path.GetFileName(installer), Sha256 = Files.Hash(installer) }));
         using ECDsa sign = ECDsa.Create();
         try { sign.ImportFromEncryptedPem(key, password); }
         catch (Exception ex) when (ex is CryptographicException or ArgumentException) { throw new Problem(Lang.Self.WrongKey); }

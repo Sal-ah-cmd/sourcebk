@@ -165,12 +165,12 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Files.Delete(program.Fresh);
         string? start = Collect(program, recipe, entry, room, options, ready, came, log);
         Test(program, recipe, entry, room, name, say, log, cancel);
-        Scan(program.Fresh, name, say, log, cancel);
+        bool scanned = Scan(program.Fresh, name, say, log, cancel);
 
         Built built = new()
         {
             Name = recipe.Name, Version = release, Commit = commit, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = start, Date = began,
-            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh),
+            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null,
         };
         Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.
         log($"Finished in {built.Seconds} seconds");
@@ -461,18 +461,19 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         throw new BuildProblem(Lang.Build.FailedTest(name));
     }
 
-    static void Scan(string folder, string name, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    /// <summary>True if Windows Defender looked through it. Throws if it found something.</summary>
+    static bool Scan(string folder, string name, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
-        if (!OperatingSystem.IsWindows()) return;
+        if (!OperatingSystem.IsWindows()) return false;
         string defender = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Windows Defender", "MpCmdRun.exe");
-        if (!File.Exists(defender)) { log("Windows Defender isn't here, so the program wasn't scanned."); return; }
+        if (!File.Exists(defender)) { log("Windows Defender isn't here, so the program wasn't scanned."); return false; }
         say(new(Lang.Build.Scanning(name)));
         List<string> said = [];
         int code = Runner.Run(new(defender, ["-Scan", "-ScanType", "3", "-File", folder, "-DisableRemediation"], Path.GetTempPath(), Surroundings.Clean()), said.Add, cancel);
-        if (code == 0) { log("Windows Defender found nothing."); return; }
+        if (code == 0) { log("Windows Defender found nothing."); return true; }
         foreach (string line in said) log(line);
         // 2 also means that the scan couldn't run, for example because another antivirus is in charge.
-        if (!said.Any(l => l.Contains("Threat", StringComparison.OrdinalIgnoreCase) && !l.Contains("no threats", StringComparison.OrdinalIgnoreCase))) { log("The scan couldn't run."); return; }
+        if (!said.Any(l => l.Contains("Threat", StringComparison.OrdinalIgnoreCase) && !l.Contains("no threats", StringComparison.OrdinalIgnoreCase))) { log("The scan couldn't run."); return false; }
         Files.Delete(folder);
         throw new BuildProblem(Lang.Build.Defender(name));
     }
@@ -499,33 +500,8 @@ static class Samples
 {
     public static void Picture(string file)
     {
-        // An 8 by 8 picture in one color. Written by hand, so no imaging library is needed.
+        // An 8 by 8 picture in one color.
         byte[] rows = [.. Enumerable.Range(0, 8).SelectMany(_ => new byte[] { 0 }.Concat(Enumerable.Repeat(new byte[] { 0xEF, 0x63, 0x51 }, 8).SelectMany(p => p)))];
-        using MemoryStream packed = new();
-        using (System.IO.Compression.ZLibStream zip = new(packed, System.IO.Compression.CompressionLevel.Optimal, true)) zip.Write(rows);
-        using FileStream png = File.Create(file);
-        png.Write([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
-        Chunk("IHDR", [0, 0, 0, 8, 0, 0, 0, 8, 8, 2, 0, 0, 0]);
-        Chunk("IDAT", packed.ToArray());
-        Chunk("IEND", []);
-
-        void Chunk(string type, byte[] data)
-        {
-            byte[] body = [.. System.Text.Encoding.ASCII.GetBytes(type), .. data];
-            png.Write(Big((uint)data.Length));
-            png.Write(body);
-            png.Write(Big(Crc(body)));
-        }
-        static byte[] Big(uint n) => [(byte)(n >> 24), (byte)(n >> 16), (byte)(n >> 8), (byte)n];
-        static uint Crc(byte[] data)
-        {
-            uint crc = 0xFFFFFFFF;
-            foreach (byte b in data)
-            {
-                crc ^= b;
-                for (int k = 0; k < 8; k++) crc = (crc & 1) != 0 ? 0xEDB88320 ^ crc >> 1 : crc >> 1;
-            }
-            return ~crc;
-        }
+        File.WriteAllBytes(file, SourceBK.Picture.Png([0, 0, 0, 8, 0, 0, 0, 8, 8, 2, 0, 0, 0], rows));
     }
 }

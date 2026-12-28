@@ -368,6 +368,19 @@ public static class Lang
         public static string Gone(string folder) => $"Your library is in {folder}, and that isn't there right now.";
     }
 
+    /// <summary>What the user makes of a program.</summary>
+    public static class Own
+    {
+        public const string NotAnIcon = "This isn't an icon file that SourceBK can read.";
+        public static string Why(string why) => why switch
+        {
+            "signed" => "Its makers signed the program file, and a change would break that.",
+            "extra" => "The program file carries data at its end that has to stay where it is.",
+            "full" => "There's no room for another icon in the program file.",
+            _ => "SourceBK doesn't know this kind of program file.",
+        };
+    }
+
     // ---- Where source comes from ----
 
     public static class Source
@@ -512,7 +525,9 @@ public static class Lang
     public static class Self
     {
         public const string NotSigned = "An update for SourceBK isn't signed the way it should be, so it was ignored.", Unreadable = "The update for SourceBK can't be read.", Getting = "Getting the new SourceBK",
-            WrongDownload = "The download of the new SourceBK isn't the file it should be, so it wasn't used.", WrongKey = "The key or its password is wrong.";
+            WrongDownload = "The download of the new SourceBK isn't the file it should be, so it wasn't used.", WrongKey = "The key or its password is wrong.",
+            OtherKey = "This isn't the key that SourceBK trusts, so nobody's copy would take this release.";
+        public static string NoVersion(string file) => $"{file} doesn't say which version it is. Is it SourceBK's installer?";
     }
 
     // ---- The command ----
@@ -539,6 +554,8 @@ public static class Lang
             sourcebk inside <program> "<command>"      Runs a command in a program's sandbox, for working on a recipe
 
             For making releases of SourceBK itself:
+            sourcebk release [installer]               Signs the newest installer in your downloads and opens GitHub's
+                                                       page for it. You only drag three files and publish.
             sourcebk key <file>                        Makes a signing key
             sourcebk sign <installer> <version> <key>  Signs an installer
             """;
@@ -564,6 +581,18 @@ public static class Lang
         public static string MovedTo(string id) => $"It points to {id} now. That can be a quick correction by its makers, or a sign that someone took over the project.";
         public static string Scripts(string step) => $"These parts of it bring scripts of their own, which SourceBK didn't run: {step}";
         public static string Agree(string id) => $"To go ahead anyway: sourcebk agree {id}";
+
+        // A release
+        public const string NoInstaller = "There's no SourceBK-Setup.exe in your downloads. Download it first, or say where it is.", WhereKey = "Where is your key file? You can drag it into this window: ", TryAgain = "The key or its password is wrong. Try again.";
+        public static string Signing(string file, string version) => $"Signing SourceBK {version} from {file}";
+        public static string Packed(string folder, string page) => $"""
+            Done. The three files are in {folder}
+
+            1. On GitHub's page, drag those three files into the box "Attach binaries".
+            2. Press "Publish release".
+
+            If the page didn't open: {page}
+            """;
 
         // The signing key
         public const string Password = "Password for the key: ", Again = "Once more: ", Short = "Use at least 12 characters.", Different = "Those weren't the same.", Upload = "Upload the installer, sourcebk.json and sourcebk.json.sig together.";

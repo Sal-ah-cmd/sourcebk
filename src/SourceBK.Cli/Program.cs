@@ -101,6 +101,32 @@ try
             Console.WriteLine(Lang.Command.KeyMade(file, open));
             return 0;
         }
+        case "release":
+        {
+            string installer = args.ElementAtOrDefault(1) ?? SelfUpdate.Newest(Place.Downloads) ?? throw new Problem(Lang.Command.NoInstaller);
+            if (!File.Exists(installer)) throw new Problem(Lang.Source.No(installer));
+            string version = System.Diagnostics.FileVersionInfo.GetVersionInfo(Path.GetFullPath(installer)).ProductVersion?.Trim() ?? "";
+            Console.WriteLine(Lang.Command.Signing(installer, version));
+            string user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string?[] places = [args.ElementAtOrDefault(2), library.Settings.KeyFile, .. new[] { user, Path.Combine(user, "Documents"), Path.Combine(user, "Desktop"), Place.Downloads }.Select(f => Path.Combine(f, "sourcebk.key"))];
+            string? key = Array.Find(places, File.Exists);
+            while (key == null)
+            {
+                Console.Write(Lang.Command.WhereKey);
+                string said = (Console.ReadLine() ?? throw new OperationCanceledException()).Trim().Trim('"');
+                if (File.Exists(said)) key = Path.GetFullPath(said);
+            }
+            string folder = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(installer))!, $"SourceBK {version}");
+            for (int left = 3; ; left--)
+                try { SelfUpdate.Pack(installer, version, File.ReadAllText(key), Secret(Lang.Command.Password), folder); break; }
+                catch (Problem ex) when (ex.Message == Lang.Self.WrongKey && left > 1 && !Console.IsInputRedirected) { Console.WriteLine(Lang.Command.TryAgain); }
+            if (library.Settings.KeyFile != key) library.Settings = library.Settings with { KeyFile = key };
+            Console.WriteLine(Lang.Command.Packed(folder, SelfUpdate.Page(version)));
+            // Someone who types gets the page and the folder. A script doesn't.
+            if (OperatingSystem.IsWindows() && !Console.IsInputRedirected)
+                foreach (string open in new[] { SelfUpdate.Page(version), folder }) using (System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(open) { UseShellExecute = true })) { }
+            return 0;
+        }
         case "sign":
         {
             string installer = Need(1), folder = Path.GetDirectoryName(Path.GetFullPath(installer))!;
@@ -124,6 +150,7 @@ Entry Get(string id) => library.Find(id.ToLowerInvariant()) ?? throw new Problem
 static string Secret(string question)
 {
     Console.Write(question);
+    if (Console.IsInputRedirected) return Console.ReadLine() ?? "";
     System.Text.StringBuilder typed = new();
     while (Console.ReadKey(true) is var key && key.Key != ConsoleKey.Enter)
         if (key.Key == ConsoleKey.Backspace) typed.Length = Math.Max(0, typed.Length - 1);

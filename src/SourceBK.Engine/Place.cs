@@ -73,6 +73,19 @@ public static class Place
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return 0; }
     }
 
+    /// <summary>Where browsers put things. The user can have moved it.</summary>
+    public static string Downloads
+    {
+        get
+        {
+            string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (OperatingSystem.IsWindows())
+                using (Microsoft.Win32.RegistryKey? key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders"))
+                    if (key?.GetValue("{374DE290-123F-4565-9164-39C4925E467B}") is string { Length: > 0 } moved && Path.IsPathFullyQualified(moved)) return moved;
+            return Path.Combine(profile, "Downloads");
+        }
+    }
+
     static bool Used(string folder) => Directory.Exists(folder) && Directory.EnumerateFileSystemEntries(folder).Any();
 
     static IEnumerable<string> Taken(string usual) => new[]

@@ -331,6 +331,8 @@ public sealed class Library
 
     static StreamWriter StartLog(ProgramFolder folder)
     {
+        // The last three builds can still be read.
+        if (File.Exists(folder.Log + ".old")) File.Move(folder.Log + ".old", folder.Log + ".older", true);
         if (File.Exists(folder.Log)) File.Move(folder.Log, folder.Log + ".old", true);
         return new(new FileStream(folder.Log, FileMode.Create, FileAccess.Write, FileShare.ReadWrite)) { AutoFlush = true };
     }
@@ -369,6 +371,9 @@ public sealed class Library
         try
         {
             if (entry.Installed != null) Keep.CopyOwn(f.App, entry.Installed, f.Fresh, entry.Waiting);
+            // The user's icon goes in before anyone sees this version. Without it, it's still the program they wanted.
+            try { Own.Dress(f.Fresh, entry.Waiting, f, entry.Choices); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { if (log != null) log($"The icon couldn't go in: {ex.Message}"); }
             Files.Delete(f.Previous);
             if (Directory.Exists(f.App)) Directory.Move(f.App, f.Previous);
         }
@@ -397,10 +402,82 @@ public sealed class Library
     public void Open(Entry entry)
     {
         if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name));
-        ProcessStartInfo info = new(entry.Exe) { UseShellExecute = true, WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) };
+        if (!Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices)) Dress(entry); // It was open when its icon was changed.
+        ProcessStartInfo info = new(entry.Exe) { UseShellExecute = true, WorkingDirectory = StartIn(entry), Arguments = entry.Choices.Arguments ?? "" };
         try { using Process? _ = Process.Start(info); }
         catch (global::System.ComponentModel.Win32Exception ex) { throw new Problem(Lang.Library.CouldntOpen(entry.Recipe.Name, ex.Message)); }
         Change(entry, c => c with { Opened = DateTimeOffset.UtcNow });
+    }
+
+    /// <summary>The folder a program is started in: the one the user chose, or their documents.</summary>
+    public static string StartIn(Entry entry) => entry.Choices.StartIn is { } chosen && Directory.Exists(chosen) ? chosen : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+    /// <summary>Changes how a program is started, or which files it opens. Its shortcuts follow.</summary>
+    public Entry Launch(Entry entry, Func<Choices, Choices> change)
+    {
+        entry = Change(entry, change);
+        if (entry.Installed != null) foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
+        return entry;
+    }
+
+    /// <summary>Gives a program the user's own icon: in the library, on its shortcuts and in the program itself.</summary>
+    public Entry Wear(Entry entry, byte[] icon)
+    {
+        string name = Own.Add(entry.Folder, icon);
+        entry = Wear(entry, c => c with { Icon = name });
+        Own.Tidy(entry.Folder, name);
+        return entry;
+    }
+
+    /// <summary>Goes back to the original icon, or to the user's own from before, or takes it out of the program file.</summary>
+    public Entry Wear(Entry entry, Func<Choices, Choices> change)
+    {
+        entry = Launch(entry, change);
+        Dress(entry);
+        return Now(entry);
+    }
+
+    /// <summary>
+    /// Sees to it that the program file has the icon it should have. False if that has to wait, because the program is open or
+    /// something is being built. It's tried again when the program is opened, updated or looked at.
+    /// </summary>
+    public bool Dress(Entry entry)
+    {
+        if (Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices)) return true;
+        FileStream only;
+        try { only = OnlyOne(); }
+        catch (Problem) { return false; }
+        using (only)
+        {
+            entry = Now(entry);
+            if (Running(entry)) return false;
+            try { Own.Dress(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { return false; }
+            foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Refresh();
+            Interlocked.Increment(ref changes);
+            return true;
+        }
+    }
+
+    /// <summary>Compares every file of a program with what was built. "own" are files that the user or the program itself put there.</summary>
+    public static (List<string> Changed, List<string> Missing, int Own, int Same) Inspect(Entry entry, CancellationToken cancel = default)
+    {
+        List<string> changed = [], missing = [];
+        int same = 0;
+        if (entry.Installed is not { } built) return (changed, missing, 0, 0);
+        string app = entry.Folder.App;
+        Changed worn = Own.Of(app);
+        foreach ((string file, string print) in built.Files)
+        {
+            cancel.ThrowIfCancellationRequested();
+            string at = Path.Combine(app, file.Replace('/', Path.DirectorySeparatorChar));
+            // With the user's icon in it, the program file is another one. Then its original has to be whole, and the changed one as it was made.
+            bool dressed = worn.File != null && Files.Names.Equals(worn.File.Replace('\\', '/'), file);
+            if (!File.Exists(at)) missing.Add(file);
+            else if (dressed ? Files.Hash(at) != worn.Sha256 || Files.Hash(Own.Original(app, worn.File!)) != print : Files.Hash(at) != print) changed.Add(file);
+            else same++;
+        }
+        return (changed, missing, Keep.Others(app, built).Count, same);
     }
 
     /// <summary>Removes a program. Returns the folder with the user's own files if there were any in it, otherwise null.</summary>
@@ -413,9 +490,9 @@ public sealed class Library
         Interlocked.Increment(ref changes);
         ProgramFolder f = entry.Folder;
         bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed);
-        foreach (string folder in new[] { f.Fresh, f.Previous, f.Work, f.Given }) Files.Delete(folder);
+        foreach (string folder in new[] { f.Fresh, f.Previous, f.Work, f.Given, f.Own }) Files.Delete(folder);
         place.Forget(f);
-        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Log, f.Log + ".old" }) File.Delete(file);
+        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
         if (!empty) return f.App;
         Files.Delete(f.Root);
         return null;
@@ -449,12 +526,15 @@ static class Keep
 
     static HashSet<string> Ours(Built built) => built.Brief ? throw new InvalidOperationException("the list of files is missing") : new(built.Files.Keys.Select(k => k.Replace('/', Path.DirectorySeparatorChar)), Files.Names) { ProgramFolder.Record };
 
+    /// <summary>What's in a program's folder and didn't come with it.</summary>
+    public static List<string> Others(string folder, Built built) => Ours(built) is var ours ? [.. Files.List(folder).Where(f => !ours.Contains(f) && !Own.Aside(f))] : [];
+
     public static void CopyOwn(string from, Built old, string to, Built fresh)
     {
         HashSet<string> before = Ours(old), after = Ours(fresh);
         foreach (string file in Files.List(from))
         {
-            if (before.Contains(file) || after.Contains(file)) continue;
+            if (before.Contains(file) || after.Contains(file) || Own.Aside(file)) continue;
             string target = Path.Combine(to, file);
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(Path.Combine(from, file), target, true);
@@ -464,7 +544,7 @@ static class Keep
     public static void DropOwn(string folder, Built built)
     {
         HashSet<string> ours = Ours(built);
-        foreach (string file in Files.List(folder)) if (!ours.Contains(file)) File.Delete(Path.Combine(folder, file));
+        foreach (string file in Files.List(folder)) if (!ours.Contains(file) && !Own.Aside(file)) File.Delete(Path.Combine(folder, file));
     }
 
     /// <summary>Hands linked folders to the build that takes over. Only the links move, not what they point to.</summary>
@@ -488,7 +568,7 @@ static class Keep
     {
         if (!Directory.Exists(folder)) return true;
         HashSet<string> ours = Ours(built);
-        foreach (string file in Files.List(folder)) if (ours.Contains(file)) File.Delete(Path.Combine(folder, file));
+        foreach (string file in Files.List(folder)) if (ours.Contains(file) || Own.Aside(file)) File.Delete(Path.Combine(folder, file));
         return Prune(folder);
 
         static bool Prune(string dir)

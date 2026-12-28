@@ -46,6 +46,12 @@ Group("shelves", () =>
     Shelves.Folders(Equal, Path.Combine(temp, "folders"));
     Shelves.Fifty(Equal, Path.Combine(temp, "fifty"));
 });
+Group("icons", () =>
+{
+    Faces.Pictures(Equal);
+    Faces.Programs(Equal, Path.Combine(temp, "icons"));
+    Faces.Kept(Equal, Path.Combine(temp, "kept icons"));
+});
 Group("texts", () => Asking.Texts(Equal));
 Group("signing", Signing);
 Group("running", Running);
@@ -331,6 +337,22 @@ void Signing()
     Refused("an unreadable version", () => SelfUpdate.Newer(manifest, signature, open, "0.1.0"));
     Equal("this copy knows its key and where its releases are", (SelfUpdate.On, SelfUpdate.From.StartsWith("https://", StringComparison.Ordinal), SelfUpdate.From.EndsWith('/')), (true, true, true));
     Refused("a release signed with any other key", () => SelfUpdate.Newer(manifest, signature, SelfUpdate.Key, "0.1.0"));
+
+    // One command for a release
+    string downloads = Path.Combine(temp, "downloads"), second = Path.Combine(downloads, "SourceBK-Setup (1).exe"), ready = Path.Combine(downloads, "SourceBK 0.6.0");
+    Equal("no downloads", SelfUpdate.Newest(downloads), null);
+    Write(Path.Combine(downloads, "SourceBK-Setup.exe"), "old");
+    File.SetLastWriteTimeUtc(Path.Combine(downloads, "SourceBK-Setup.exe"), DateTime.UtcNow.AddDays(-1));
+    Write(second, "new");
+    Equal("the newest installer, whatever the browser called it", SelfUpdate.Newest(downloads), second);
+    Refused("another key than SourceBK's", () => SelfUpdate.Pack(second, "0.6.0", key, "a long password", ready));
+    Refused("a file that isn't an installer", () => SelfUpdate.Pack(second, "", key, "a long password", ready, open));
+    Equal("nothing is left of those", Directory.Exists(ready), false);
+    SelfUpdate.Pack(second, "0.6.0", key, "a long password", ready, open);
+    Equal("three files with the right names", string.Join(' ', Directory.GetFiles(ready).Select(Path.GetFileName).Order(StringComparer.Ordinal)), "SourceBK-Setup.exe sourcebk.json sourcebk.json.sig");
+    Release? packed = SelfUpdate.Newer(File.ReadAllBytes(Path.Combine(ready, "sourcebk.json")), File.ReadAllBytes(Path.Combine(ready, "sourcebk.json.sig")), open, "0.5.0");
+    Equal("that a SourceBK takes", (packed?.Version, packed?.Installer, packed?.Sha256), ("0.6.0", "SourceBK-Setup.exe", Files.Hash(second)));
+    Equal("the page for it", SelfUpdate.Page("0.6.0"), "https://github.com/Sal-ah-cmd/sourcebk/releases/new?tag=v0.6.0&title=SourceBK%200.6.0");
 }
 
 Launch Plain(string command, TimeSpan patience) =>
@@ -469,8 +491,9 @@ void Glimpses(BuildRoom room, LocalBuild place)
 void Windows()
 {
     string link = Path.Combine(temp, "test.lnk"), target = Path.Combine(Environment.SystemDirectory, "notepad.exe");
-    WindowsShell.Shortcut(link, target, temp, "About");
-    Equal("shortcut made", File.Exists(link) && File.ReadAllBytes(link).Length > 100, true);
+    WindowsShell.Shortcut(link, target, "--small", temp, "About", Path.Combine(temp, "mine.ico"));
+    string written = File.Exists(link) ? System.Text.Encoding.Unicode.GetString(File.ReadAllBytes(link)) + System.Text.Encoding.Unicode.GetString(File.ReadAllBytes(link)[1..^1]) : "";
+    Equal("a shortcut with its icon and what the program is started with", (written.Contains("--small"), written.Contains("mine.ico"), written.Contains("notepad.exe")), (true, true, true));
     Equal("quoting", string.Join(' ', new[] { "a", "b c", "d\"e", @"f g\", "" }.Select(WindowsProcess.Quote)), "a \"b c\" \"d\\\"e\" \"f g\\\\\" \"\"");
     ReadyTool? studio = VisualStudio.Find();
     Equal("finds Visual Studio", studio != null && studio.Env.ContainsKey("INCLUDE"), true);

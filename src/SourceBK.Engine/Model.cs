@@ -171,6 +171,12 @@ public sealed record Choices
     public string? Approved { get; set; }        // Fingerprint of the recipe the user has seen.
     public List<string> Shapes { get; set; } = []; // Of steps that SourceBK worked out: every way of building it the user has seen.
     public string? Scripts { get; set; }         // The step with its parts' own scripts that the user has agreed to.
+    public string? Icon { get; set; }            // The user's own icon, by its fingerprint.
+    public bool? IconInside { get; set; }        // Also in the program file itself. Unset is yes.
+    public string? Arguments { get; set; }       // What it's started with.
+    public string? StartIn { get; set; }         // The folder it's started in. Unset, it's the user's documents.
+    public bool? Desktop { get; set; }           // A shortcut on the desktop.
+    public List<string> NotOpens { get; set; } = []; // Kinds of files it could open, but shouldn't.
     public DateTimeOffset? Opened { get; set; }  // When it was last opened from SourceBK.
     public DateTimeOffset? Checked { get; set; }
     public string? Latest { get; set; }
@@ -206,6 +212,8 @@ public record Head
     public int Seconds { get; set; }
     public Dictionary<string, bool> Options { get; set; } = [];
     public Dictionary<string, string> Tools { get; set; } = [];
+    public bool? Scanned { get; set; }           // Windows Defender looked through it and found nothing.
+    public bool? Tried { get; set; }             // It did a small job before it went in. Only with a recipe that has one.
 }
 
 /// <summary>The same, with every file that belongs to it. That can be thousands, so a list of programs goes without them.</summary>
@@ -236,6 +244,7 @@ public sealed record Settings
     public string Group { get; set; } = "category";
     public string Sort { get; set; } = "name";
     public string View { get; set; } = "list";
+    public string? KeyFile { get; set; }         // Only for whoever makes the releases: where the key is. Never what's in it.
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = true, AllowTrailingCommas = true,
@@ -244,6 +253,7 @@ public sealed record Settings
 [JsonSerializable(typeof(ProjectType))]
 [JsonSerializable(typeof(Choices))]
 [JsonSerializable(typeof(Question))]
+[JsonSerializable(typeof(Changed))]
 [JsonSerializable(typeof(Head))]
 [JsonSerializable(typeof(Built))]
 [JsonSerializable(typeof(Settings))]
