@@ -74,6 +74,22 @@ Start-Sleep 12
 Picture 'opened'
 Check 'Pixelorama opens' ($null -ne (Get-Process Pixelorama -ErrorAction SilentlyContinue))
 Get-Process Pixelorama -ErrorAction SilentlyContinue | Stop-Process -Force
+
+# A link that has no recipe
+Press $window 'Add a program'
+$box = WaitFor $window 'Link to the source code' 10
+$box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('https://github.com/JannisX11/blockbench')
+Check 'it finds out how to build a link without a recipe' ($null -ne (WaitFor $window 'Try it' 60))
+Picture 'without a recipe'
+Press $window 'Try it' 30
+Start-Sleep 25
+Picture 'building without a recipe'
+Check 'and builds it' ($null -ne (WaitFor $window 'Open Blockbench' 300))
+Press $window 'Open Blockbench'
+Start-Sleep 15
+Picture 'opened without a recipe'
+Check 'Blockbench opens' ($null -ne (Get-Process Blockbench -ErrorAction SilentlyContinue))
+Get-Process Blockbench -ErrorAction SilentlyContinue | Stop-Process -Force
 [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
 & "$app\command\sourcebk.exe" list
 Check 'Pixelorama is installed' (Test-Path "$home2\programs\pixelorama\app\Pixelorama.exe")

@@ -120,20 +120,26 @@ sealed class AddPage : Page
         [
             ("Recipe", found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text("Comes with SourceBK", "Good", bold: true)) : Ui.Text($"None. Worked out from the project's own files: {found.Type}")),
             ("Version", newest != null ? Ui.Text($"{Versions.Pretty(newest)}, the newest") : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet("Looking...")),
-            ("Builds on", Ui.Text("This PC, in a sandbox without internet")),
+            ("Builds on", Ui.Text(build.Get.Count == 0 ? "This PC, in a sandbox without internet" : "This PC, in a sandbox. Only the part that downloads has internet.")),
         ];
         if (once.Length > 0) fields.Add(("Also gets", Ui.Text($"{once}. Only the first time.")));
         if (needed.FirstOrDefault(n => n.Installer) is { Name: { } missing } big) fields.Add(("Needs", Ui.Text($"{missing}, {big.Size}. Windows will ask before installing.", "Problem")));
         if (found.License.Length > 0) fields.Add(("License", Ui.Text(found.License)));
-        Button go = Ui.Button(found.Type == null ? "Build it" : "Try it", Build, "main");
-        go.IsEnabled = newest != null && !there && !Shell.Work.Busy;
         return Ui.Column(16,
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary))), Ui.Fields([.. fields]))),
             found.Type == null || there ? null : Ui.Note(Ui.Heading("Not tried yet"),
                 Ui.Text("Nobody has tested these steps. They can fail, and then nothing is installed and nothing else on your PC has changed."),
                 Ui.Text("While it's being built, the project is locked into its own folder. The finished program runs like any other, with access to your files. So only build projects you trust.")),
-            Ui.Quiet(there ? $"{found.Name} is in your library already." : Shell.Work.Busy ? "Another program is being built. This one can start after it." : "You get your own copy, built from the official source. It updates by itself."),
-            Ui.Sides(Ui.Flow(Ui.Button("See the steps", () => Shell.Open(new StepsPage(found)))), go));
+            Ui.Quiet(there ? $"{found.Name} is in your library already." : Shell.Work.Busy ? "Another program is being built. This one can start after it." : "You get your own copy, built from the official source. It updates by itself."));
+    }
+
+    /// <summary>Always in sight, however much there is to say about a program.</summary>
+    public override Control? Foot()
+    {
+        if (recipe is not { } found) return null;
+        Button go = Ui.Button(found.Type == null ? "Build it" : "Try it", Build, "main");
+        go.IsEnabled = releases != null && Library.Find(found.Id) == null && !Shell.Work.Busy;
+        return Ui.Sides(Ui.Flow(Ui.Button("See the steps", () => Shell.Open(new StepsPage(found)))), go);
     }
 
     async void Build()
