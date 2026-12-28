@@ -218,12 +218,12 @@ public sealed class Library
 
     /// <summary>
     /// Looks at a project that has no recipe and works out how it could be built. Gets only the few files that say so.
-    /// The result hasn't been tried by anyone, and it can be wrong.
+    /// The result hasn't been tried by anyone, and it can be wrong. "code" looks at the newest code instead of the last release.
     /// </summary>
-    public (Recipe Recipe, string Release) WorkOut(string link, Action<Progress> say, CancellationToken cancel)
+    public (Recipe Recipe, List<string> Releases) WorkOut(string link, Action<Progress> say, CancellationToken cancel, bool code = false)
     {
         Recipe ask = new() { Name = "This project", Source = link };
-        List<string> releases = Releases(ask, cancel);
+        List<string> releases = Releases(ask, cancel, new() { Code = code });
         string release = Versions.Latest(releases, false) ?? releases[0];
         string folder = Path.Combine(Home.Root, "look");
         Files.Delete(folder);
@@ -231,7 +231,7 @@ public sealed class Library
         try
         {
             Recipe recipe = TypeBook.Bundled.Work(Project.In(folder, link, release, builder.SourceOf(ask).Peek(link, release, folder, TypeBook.Bundled.Wanted(), say, cancel)), System);
-            return (recipe with { Name = Free(recipe.Name, link) }, release);
+            return (recipe with { Name = Free(recipe.Name, link) }, releases);
         }
         finally { Files.Delete(folder); }
     }

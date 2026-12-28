@@ -149,7 +149,8 @@ void WorkedOut()
     Home home = new(Path.Combine(temp, "worked out"));
     Exported.Tools(home);
     Library library = new(home, "windows-x64", new Exported(project), project);
-    (Recipe recipe, string release) = library.WorkOut("https://example.com/someone/paint-box", _ => { }, default);
+    (Recipe recipe, List<string> all) = library.WorkOut("https://example.com/someone/paint-box", _ => { }, default);
+    string release = all[0];
     Equal("its name, kind and version", $"{recipe.Name}, {recipe.Type}, {release}", "Paint: Box, Godot, v1.0");
     Entry entry = library.Look(library.Add(recipe)).Entry;
     Equal("builds", library.Build(entry, release, false, _ => { }, null, default), Outcome.Installed);

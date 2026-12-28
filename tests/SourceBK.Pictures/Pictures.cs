@@ -77,12 +77,13 @@ Click("See the steps");
 Picture("steps for a folder");
 Click("‹  Back");
 Click("Try it");
-Wait(2);
+Done();
 Check("a folder is built", library.Find("storm")?.Installed != null);
 Picture("a folder, built");
 made.Code = Versions.Code(new(2026, 12, 28, 16, 5, 0, TimeSpan.Zero), "0123456789012345678901234567890123456789");
 Click("Look for changes");
-Wait(2);
+Wait(1);
+Done();
 Check("and built again", library.Find("storm")?.Installed?.Version == made.Code);
 Click("Versions");
 Wait(1);
@@ -95,6 +96,42 @@ library.Look(library.Change(library.Find("storm")!, c => c with { Version = null
 shell.Home();
 Picture("the folder has changed");
 library.Remove(library.Find("storm")!);
+
+// The newest code of a project that has releases
+shell.Work.Clear();
+shell.Home();
+Find<TextBox>("Link to the source code").Text = "https://github.com/strangers/storm";
+Wait(1.5);
+Click("Use its newest code");
+Wait(1);
+Picture("newest code");
+Click("Use its releases");
+Wait(1);
+Click("Try it");
+Done();
+Check("a release is built", library.Find("storm")?.Installed?.Version == "v0.6.8.3");
+Click("Versions");
+Wait(1);
+Picture("versions without a recipe");
+Find<Avalonia.Controls.Primitives.ToggleButton>("Newest code instead of releases").IsChecked = true;
+Wait(1);
+Picture("versions of the newest code");
+Check("follows the newest code", library.Find("storm")?.Choices.Latest == made.Code);
+Click("‹  Back");
+Picture("newer code");
+Click("Update now");
+Done();
+Check("newest code is built", library.Find("storm")?.Installed?.Version == made.Code);
+library.Remove(library.Find("storm")!);
+
+// Dropped on the window
+shell.Work.Clear();
+shell.Home();
+Avalonia.Input.DataTransfer dropped = new();
+dropped.Add(Avalonia.Input.DataTransferItem.CreateFile(shell.StorageProvider.TryGetFolderFromPathAsync(new Uri(game)).GetAwaiter().GetResult()));
+foreach (var type in new[] { Avalonia.Input.Raw.RawDragEventType.DragEnter, Avalonia.Input.Raw.RawDragEventType.DragOver, Avalonia.Input.Raw.RawDragEventType.Drop }) shell.DragDrop(new(300, 200), type, dropped, Avalonia.Input.DragDropEffects.Copy);
+Wait(1.5);
+Check("a folder dropped on the window", Find<TextBox>("Link to the source code").Text == game && Find<Button>("Try it").IsEffectivelyEnabled);
 shell.Work.Clear();
 shell.Home();
 Find<TextBox>("Link to the source code").Text = "furnace";
@@ -176,6 +213,13 @@ void Wait(double seconds)
     }
 }
 
+/// Waits for the build to end.
+void Done()
+{
+    for (int i = 0; i < 60 && shell.Work.Busy; i++) Wait(0.5);
+    Wait(0.5);
+}
+
 void Picture(string name, double height = 0)
 {
     double before = shell.Height;
@@ -243,7 +287,7 @@ sealed class Made : ISource, IBuildPlace
             Directory.CreateDirectory(Path.Combine(folder, dir));
             File.WriteAllText(Path.Combine(folder, dir, "a.txt"), "x");
         }
-        if (Address.Local(link)) File.WriteAllText(Path.Combine(folder, "CMakeLists.txt"), "project(storm)");
+        if (link.Contains("storm", StringComparison.OrdinalIgnoreCase)) File.WriteAllText(Path.Combine(folder, "CMakeLists.txt"), "project(storm)");
         return "0000";
     }
 

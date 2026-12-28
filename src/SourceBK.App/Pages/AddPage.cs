@@ -12,6 +12,7 @@ sealed class AddPage(string start = "") : Page
 {
     string typed = "";
     string? address; // What was typed, as a link to build from.
+    bool code;       // Its newest code, not its last release.
     Recipe? recipe;
     List<string>? releases;
     string? trouble;
@@ -73,6 +74,7 @@ sealed class AddPage(string start = "") : Page
         recipe = RecipeBook.Bundled.For(text);
         if (recipe?.For(Library.System) == null) recipe = null;
         going = address = null;
+        code = false;
         string? wrong = null;
         if (recipe == null) try { address = Address.Read(text); } catch (Problem ex) { wrong = ex.Message; }
         if (!now) try { await Task.Delay(recipe == null ? 700 : 50, stop); } catch (TaskCanceledException) { return; }
@@ -97,11 +99,11 @@ sealed class AddPage(string start = "") : Page
     {
         trouble = null;
         going = "Looking at the project";
+        (recipe, releases) = (null, null);
         Draw();
         try
         {
-            (Recipe found, string _) = await Task.Run(() => Library.WorkOut(link, p => going = p.Text, stop), stop);
-            List<string> all = await Task.Run(() => Library.Releases(found, stop), stop);
+            (Recipe found, List<string> all) = await Task.Run(() => Library.WorkOut(link, p => going = p.Text, stop, code), stop);
             if (stop.IsCancellationRequested) return;
             (recipe, releases) = (found, all);
         }
@@ -133,7 +135,7 @@ sealed class AddPage(string start = "") : Page
         List<(string, Control)> fields =
         [
             ("Recipe", found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text("Comes with SourceBK", "Good", bold: true)) : Ui.Text($"None, but the project uses {found.Type}")),
-            (newest != null && Versions.IsCode(newest) ? "Source" : "Version", newest != null ? Ui.Text(Kind(found.Source, newest)) : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet("Looking...")),
+            (newest != null && Versions.IsCode(newest) ? "Source" : "Version", newest != null ? Ui.Text(Kind(found.Source, newest) + (address != null && Versions.IsCode(newest) && !Address.Local(address) && !Address.Archive(address) && !releases!.Exists(Versions.IsRelease) ? ". This project has no releases." : "")) : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet("Looking...")),
             ("Builds on", Ui.Text(build.Get.Count == 0 ? "This PC, in a sandbox without internet" : "This PC, in a sandbox. Only the part that downloads has internet.")),
         ];
         if (once.Length > 0) fields.Add(("Also gets", Ui.Text($"{once}. Only the first time.")));
@@ -148,7 +150,7 @@ sealed class AddPage(string start = "") : Page
 
     static string Kind(string source, string newest) => !Versions.IsCode(newest) ? $"{Versions.Pretty(newest)}, the newest"
         : Address.Folder(source) ? $"This folder. Something in it last changed {Ui.When(Versions.When(newest))}." : Address.Local(source) || Address.Archive(source) ? $"This file, from {Versions.Pretty(newest)}"
-        : $"The newest code, from {Versions.Pretty(newest)}. This project has no releases.";
+        : $"The newest code, from {Versions.Pretty(newest)}";
 
     /// <summary>What to expect once it's built.</summary>
     static string After(string source, string? newest) =>
@@ -162,15 +164,22 @@ sealed class AddPage(string start = "") : Page
         if (recipe is not { } found) return null;
         Button go = Ui.Button(found.Type == null ? "Build it" : "Try it", Build, "main");
         go.IsEnabled = releases != null && Library.Find(found.Id) == null && !Shell.Work.Busy;
-        return Ui.Sides(Ui.Flow(Ui.Button("See the steps", () => Shell.Open(new StepsPage(found)))), go);
+        return Ui.Sides(Ui.Flow(Ui.Button("See the steps", () => Shell.Open(new StepsPage(found))), found.Type != null && releases?.Exists(Versions.IsRelease) == true && Library.Find(found.Id) == null ? Other() : null), go);
     }
+
+    /// <summary>A project's last release can be years old, while its code goes on.</summary>
+    Button Other() => Ui.Button(code ? "Use its releases" : "Use its newest code", () => { code = !code; WorkOut(address!, looking.Token); });
 
     async void Build()
     {
         if (recipe is not { } chosen || releases == null) return;
         string release = Versions.Latest(releases, false) ?? releases[0];
         Entry? entry = null;
-        if (!await Shell.Try(() => entry = Library.Look(Library.Add(chosen)).Entry)) return; // Looking marks what's out already, so later releases get their waiting time.
+        if (!await Shell.Try(() => 
+        {
+            entry = Library.Add(chosen);
+            entry = Library.Look(code ? Library.Change(entry, c => c with { Code = true }) : entry).Entry;
+        })) return; // Looking marks what's out already, so later releases get their waiting time.
         InBackground.Sync(Library);
         Shell.Work.Start(entry!, release);
         Shell.Home();
@@ -180,7 +189,7 @@ sealed class AddPage(string start = "") : Page
     Control Unknown()
     {
         if (going != null) return Ui.Quiet($"There's no recipe for this. {going}...");
-        if (trouble != null) return Ui.Note(Ui.Heading("SourceBK can't build this by itself"), Ui.Text(trouble), address != null && !Address.Local(address) ? Ui.Text("A recipe file can tell it how. Look at its steps first, because they run on your PC.") : null);
+        if (trouble != null) return Ui.Note(Ui.Heading("SourceBK can't build this by itself"), Ui.Text(trouble), address != null && !Address.Local(address) ? Ui.Text("A recipe file can tell it how. Look at its steps first, because they run on your PC.") : null, address != null && !Address.Local(address) && !Address.Archive(address) ? Ui.Flow(Other()) : null);
         if (address is not { } link) return Ui.Note(Ui.Heading("That isn't a link to a project"), Ui.Text("Copy the address of the page that has the source code, for example on GitHub, GitLab or Codeberg. Links to a zip or tar.gz work too."));
         return Ui.Note(Ui.Heading("There's no recipe for this yet"), Ui.Text($"SourceBK can look at the project and try to work out the steps by itself. {First(link)}"), Ui.Flow(Ui.Button("Look at it", () => WorkOut(link, looking.Token), "main")));
     }

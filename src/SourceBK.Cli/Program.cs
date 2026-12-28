@@ -1,7 +1,8 @@
 using SourceBK;
 
 const string Help = """
-    sourcebk add <source>                      Adds a program to the library
+    sourcebk add <source> [code]               Adds a program to the library. With "code", its newest code
+                                               instead of its releases.
     sourcebk steps <source>                    Shows how a program would be built
                                                A source is a link to a project, a link to a zip or tar.gz, a zip,
                                                tar.gz or folder on this PC, a name, or a recipe file.
@@ -32,7 +33,10 @@ try
     {
         case "add":
         {
-            Entry entry = library.Add(Load(Need(1)));
+            bool code = args.ElementAtOrDefault(2) == "code";
+            Entry entry = library.Add(Load(Need(1), code));
+            if (code && !Library.TakesCode(entry.Recipe)) throw new Problem($"{entry.Recipe.Name}'s recipe is only for certain releases.");
+            if (code) entry = library.Change(entry, c => c with { Code = true });
             if (entry.Recipe.Type != null) Console.WriteLine($"There's no recipe for this. SourceBK worked the steps out by itself and took it for {entry.Recipe.Type}. That may be wrong. To see them: sourcebk steps {args[1]}");
             Console.WriteLine($"Added {entry.Recipe.Name}. Build it with: sourcebk build {entry.Id}");
             return 0;
@@ -150,9 +154,9 @@ static string Secret(string question)
     return typed.ToString();
 }
 
-Recipe Load(string from) => File.Exists(from) && from.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && Path.GetFileName(from) != "package.json" ? Recipe.Parse(File.ReadAllText(from))
+Recipe Load(string from, bool code = false) => File.Exists(from) && from.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && Path.GetFileName(from) != "package.json" ? Recipe.Parse(File.ReadAllText(from))
     : (Environment.GetEnvironmentVariable("SOURCEBK_NO_RECIPES") == null ? RecipeBook.Bundled.For(from) : null)
-    ?? library.WorkOut((Path.Exists(from) ? Address.For(from) : Address.Read(from)) ?? throw new Problem("There's no recipe with that name, and it isn't a link to a project."), p => Console.Error.WriteLine(p.Text), stop.Token).Recipe;
+    ?? library.WorkOut((Path.Exists(from) ? Address.For(from) : Address.Read(from)) ?? throw new Problem("There's no recipe with that name, and it isn't a link to a project."), p => Console.Error.WriteLine(p.Text), stop.Token, code).Recipe;
 
 int Build(Entry entry, string release)
 {

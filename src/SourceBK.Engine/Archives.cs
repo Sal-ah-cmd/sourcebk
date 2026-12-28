@@ -116,7 +116,7 @@ public sealed class LocalSource(Home home) : LooseSource
         void Collect(DirectoryInfo dir, bool first)
         {
             cancel.ThrowIfCancellationRequested();
-            List<FileInfo> here = [.. dir.EnumerateFiles().Where(f => !Link(f) && !f.Name.StartsWith(".sconsign", StringComparison.Ordinal))];
+            List<FileInfo> here = [.. dir.EnumerateFiles().Where(f => !Link(f) && f.Name != ".git" && !f.Name.StartsWith(".sconsign", StringComparison.Ordinal))];
             if (!first && here.Any(f => f.Name == "CMakeCache.txt")) return; // A folder CMake built in.
             files.AddRange(here);
             if (files.Count > 300_000) throw new Problem("There are more than 300,000 files in this folder. Pick the folder of one project.");

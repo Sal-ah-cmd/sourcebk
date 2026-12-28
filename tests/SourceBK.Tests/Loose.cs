@@ -54,7 +54,8 @@ static class Loose
         Exported.Tools(library.Home);
         library.Settings = library.Settings with { WaitDays = 3 };
         const string link = "https://example.com/someone/cave";
-        (Recipe recipe, string release) = library.WorkOut(link, _ => { }, default);
+        (Recipe recipe, List<string> found) = library.WorkOut(link, _ => { }, default);
+        string release = found[0];
         equal("a project without releases", $"{recipe.Name} {release == code}", "Cave True");
         (Entry entry, List<string> releases) = library.Look(library.Add(recipe));
         equal("the newest code is what there is", string.Join('|', releases), code);
@@ -78,6 +79,7 @@ static class Loose
         entry = library.Change(entry, c => c with { Code = true });
         (entry, releases) = library.Look(entry);
         equal("unless the user wants the code", $"{releases[0] == other} {releases[^1]} {library.Due(entry, releases, true) == other}", "True v0.1 True");
+        equal("looking at the code of a project with releases", string.Join('|', library.WorkOut("https://example.com/other/cave", _ => { }, default, true).Releases), $"{other}|v0.1");
         project.Tags = [];
         Recipe certain = Recipe.Parse(Json.Text(recipe with { Type = null, Versions = "1.0+", Name = "Certain" }));
         string said = "";
@@ -226,7 +228,8 @@ static class Loose
         Library library = new(new Home(home), "windows-x64", place);
         Exported.Tools(library.Home);
         string link = Address.For(game);
-        (Recipe recipe, string release) = library.WorkOut(link, _ => { }, default);
+        (Recipe recipe, List<string> found) = library.WorkOut(link, _ => { }, default);
+        string release = found[0];
         equal("a folder on this PC", $"{recipe.Name}, {recipe.Summary == game}, {Versions.IsCode(release)}", "Storm, True, True");
         (Entry entry, List<string> releases) = library.Look(library.Add(recipe));
         equal("has one version, the one it is now", string.Join('|', releases), release);
@@ -250,7 +253,8 @@ static class Loose
 
         string zip = Path.Combine(temp, "Storm-2.zip");
         ZipFile.CreateFromDirectory(game, zip, CompressionLevel.Fastest, true);
-        (Recipe own, string first) = library.WorkOut(Address.For(zip), _ => { }, default);
+        (Recipe own, found) = library.WorkOut(Address.For(zip), _ => { }, default);
+        string first = found[0];
         equal("a zip of something that's there already", own.Name, "Storm (my copy)");
         entry = library.Look(library.Add(own)).Entry;
         equal("a zip is built", library.Build(entry, first, false, _ => { }, null, default), Outcome.Installed);
