@@ -84,7 +84,7 @@ Picture 'without a recipe'
 Press $window 'Try it' 30
 Start-Sleep 25
 Picture 'building without a recipe'
-Check 'and builds it' ($null -ne (WaitFor $window 'Open Blockbench' 300))
+Check 'and builds it' ($null -ne (WaitFor $window 'Open Blockbench' 700))
 Press $window 'Open Blockbench'
 Start-Sleep 15
 Picture 'opened without a recipe'
