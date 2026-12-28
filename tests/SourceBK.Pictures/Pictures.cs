@@ -190,7 +190,8 @@ sealed class Made : ISource, IBuildPlace
 
     public bool Handles(string link) => true;
     public List<string> Releases(string link, CancellationToken cancel) => link.Contains("aseprite") ? ["v1.3.18.7", "v1.3.18.6", "v1.3.18-beta3", "v1.3.17"] : [.. Tags];
-    public string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    public string Newest(string link, IEnumerable<string> known, CancellationToken cancel) => Versions.Code(new(2026, 12, 20, 9, 30, 0, TimeSpan.Zero), "8c5903ddf96717a94d1b4f227d1b968ad4f3fcb1");
+    public string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         foreach (string dir in new[] { "papers", "demos", "instruments", "wavetables" })
         {

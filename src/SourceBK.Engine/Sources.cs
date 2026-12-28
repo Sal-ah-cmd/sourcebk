@@ -7,11 +7,20 @@ public interface ISource
 {
     bool Handles(string link);
 
-    /// <summary>Which releases are there?</summary>
+    /// <summary>Which releases are there? None, for a zip or a folder.</summary>
     List<string> Releases(string link, CancellationToken cancel);
 
-    /// <summary>Puts one release into a folder and returns exactly which one it is.</summary>
-    string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel);
+    /// <summary>The code as it is right now, named by Versions.Code. "known" is what it was before.</summary>
+    string Newest(string link, IEnumerable<string> known, CancellationToken cancel);
+
+    /// <summary>True if code that isn't the newest anymore can still be had.</summary>
+    bool KeepsOld => false;
+
+    /// <summary>
+    /// Puts one release into a folder and returns exactly which one it is. "keep" is a folder outside the program's sandbox,
+    /// for what can't be had a second time.
+    /// </summary>
+    string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel);
 
     /// <summary>The files that came with a fetched release, without anything a build added since.</summary>
     IReadOnlyList<string> Tracked(string folder);
@@ -22,6 +31,8 @@ public interface ISource
 
 public sealed class GitSource(Toolbox tools) : ISource
 {
+    const string Here = "refs/sourcebk/code"; // What a commit without a tag is called on this PC.
+
     static readonly Dictionary<string, string> Wanted = new() { ["git"] = "2+" };
     string? git;
 
@@ -49,46 +60,84 @@ public sealed class GitSource(Toolbox tools) : ISource
 
     public List<string> Releases(string link, CancellationToken cancel)
     {
-        if (Ask(link, cancel) is { } answer) return answer;
-        Git(_ => { }, cancel); // Behind a sign-in or an unusual server. Git knows more ways in.
-        List<string> tags = [], other = [];
-        int code = Run(Path.GetTempPath(), line =>
-        {
-            int at = line.IndexOf("\trefs/tags/", StringComparison.Ordinal);
-            if (at > 0) tags.Add(line[(at + 11)..]);
-            else other.Add(line);
-        }, TimeSpan.FromMinutes(1), cancel, "ls-remote", "--tags", "--refs", "--", link);
-        if (code != 0) throw new Problem($"{new Uri(link).Host} didn't show any versions. Check that the link is right, that the project is public, and that you're online.");
-        return tags;
+        // Behind a sign-in or an unusual server, git itself knows more ways in.
+        List<string> names = Names(Ask(link, ["command=ls-refs\n", "", "ref-prefix refs/tags/\n"], cancel)) ?? List(link, cancel, "--tags", "--refs");
+        return [.. names.Select(n => n.Split(' ')).Where(n => n.Length > 1 && n[1].StartsWith("refs/tags/", StringComparison.Ordinal)).Select(n => n[1][10..])];
+    }
+
+    public bool KeepsOld => true;
+
+    public string Newest(string link, IEnumerable<string> known, CancellationToken cancel)
+    {
+        List<string> names = Names(Ask(link, ["command=ls-refs\n", "", "ref-prefix HEAD\n"], cancel)) ?? List(link, cancel);
+        string commit = names.Select(n => n.Split(' ')).FirstOrDefault(n => n.Length > 1 && n[1] == "HEAD")?[0] ?? throw new Problem("There's no code in this project yet.");
+        return known.FirstOrDefault(k => Versions.Id(k) == commit) ?? Versions.Code(Born(Ask(link, ["command=fetch\n", "", "no-progress\n", "deepen 1\n", "filter tree:0\n", $"want {commit}\n", "done\n"], cancel)) ?? DateTimeOffset.UtcNow, commit);
+    }
+
+    /// <summary>What a server has, asked through git itself, as "HASH name".</summary>
+    List<string> List(string link, CancellationToken cancel, params string[] which)
+    {
+        Git(_ => { }, cancel);
+        List<string> names = [];
+        if (Run(Path.GetTempPath(), line => names.Add(line.Replace('\t', ' ')), TimeSpan.FromMinutes(1), cancel, ["ls-remote", .. which, "--", link]) == 0) return names;
+        throw new Problem($"{new Uri(link).Host} didn't show any versions. Check that the link is right, that the project is public, and that you're online.");
     }
 
     /// <summary>
-    /// Asks the server for its tags the way git would, but without starting git. So checking for updates takes one small
-    /// request, and someone new can see a program's versions before anything has been downloaded. Null if that didn't work.
+    /// Asks the server the way git would, but without starting git. So checking for updates takes one small request, and
+    /// someone new can see a program's versions before anything has been downloaded. Null if that didn't work.
+    /// An empty line in the question stands for the mark between a command and what goes with it.
     /// </summary>
-    static List<string>? Ask(string link, CancellationToken cancel)
+    static byte[]? Ask(string link, string[] question, CancellationToken cancel)
     {
-        byte[] question = "0014command=ls-refs\n0001001aref-prefix refs/tags/\n0000"u8.ToArray();
-        byte[]? answer = Downloads.Ask(link.TrimEnd('/') + "/git-upload-pack", question, "application/x-git-upload-pack-request", "application/x-git-upload-pack-result", new() { ["Git-Protocol"] = "version=2" }, cancel);
-        return answer == null ? null : Tags(answer);
+        string text = string.Concat(question.Select(line => line.Length == 0 ? "0001" : $"{line.Length + 4:x4}{line}")) + "0000";
+        return Downloads.Ask(link.TrimEnd('/') + "/git-upload-pack", Encoding.ASCII.GetBytes(text), "application/x-git-upload-pack-request", "application/x-git-upload-pack-result", new() { ["Git-Protocol"] = "version=2" }, cancel);
     }
 
-    /// <summary>Each line starts with its own length in four hex digits: "003dHASH refs/tags/v1.0".</summary>
-    public static List<string>? Tags(ReadOnlySpan<byte> answer)
+    /// <summary>Each part of an answer starts with its own length in four hex digits: "003dHASH refs/tags/v1.0". Null if it was cut off.</summary>
+    static List<byte[]>? Parts(ReadOnlySpan<byte> answer)
     {
-        List<string> tags = [];
+        List<byte[]> parts = [];
         while (answer.Length >= 4)
         {
             if (!int.TryParse(answer[..4], System.Globalization.NumberStyles.HexNumber, null, out int length)) return null;
-            if (length == 0) return tags; // The end.
-            if (length < 4 || length > answer.Length) return null;
-            string line = Encoding.UTF8.GetString(answer[4..length]).TrimEnd('\n');
-            int at = line.IndexOf(" refs/tags/", StringComparison.Ordinal);
-            if (at > 0) tags.Add(line[(at + 11)..].Split(' ')[0]);
-            answer = answer[length..];
+            if (length == 0) return parts; // The end.
+            if (length > answer.Length) return null;
+            if (length > 4) parts.Add(answer[4..length].ToArray());
+            answer = answer[Math.Max(length, 4)..]; // 1 to 3 are marks between parts.
         }
-        return null; // Cut off.
+        return null;
     }
+
+    /// <summary>What a server has, as "HASH name".</summary>
+    public static List<string>? Names(byte[]? answer) => answer == null ? null : Parts(answer)?.ConvertAll(p => Encoding.UTF8.GetString(p).TrimEnd('\n'));
+
+    /// <summary>
+    /// When a commit was made. The server sends it the way git stores things: a pack with one thing in it. Null if there's
+    /// something else in the answer, and then the date is when SourceBK first saw it.
+    /// </summary>
+    public static DateTimeOffset? Born(byte[]? answer)
+    {
+        if (answer == null || Parts(answer) is not { } parts) return null;
+        int from = parts.FindIndex(p => p.AsSpan().SequenceEqual("packfile\n"u8));
+        if (from < 0) return null;
+        byte[] pack = [.. parts.Skip(from + 1).Where(p => p[0] == 1).SelectMany(p => p.Skip(1))]; // 1 is the pack, 2 is talk, 3 is trouble.
+        if (pack.Length < 14 || !pack.AsSpan(0, 4).SequenceEqual("PACK"u8) || (pack[12] >> 4 & 7) != 1) return null; // 1 is a commit.
+        int at = 12;
+        while (at < pack.Length && pack[at++] >= 128) { } // Its size.
+        try
+        {
+            using System.IO.Compression.ZLibStream stream = new(new MemoryStream(pack, at, pack.Length - at), System.IO.Compression.CompressionMode.Decompress);
+            byte[] room = new byte[64 << 10];
+            string text = Encoding.UTF8.GetString(room, 0, stream.ReadAtLeast(room, room.Length, false));
+            string? line = text.Split('\n').TakeWhile(l => l.Length > 0).FirstOrDefault(l => l.StartsWith("committer ", StringComparison.Ordinal));
+            return line?.Split(' ') is { Length: > 3 } words && long.TryParse(words[^2], out long seconds) && seconds is > 0 and < 250_000_000_000 ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null;
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException) { return null; }
+    }
+
+    /// <summary>What to ask git for, and what it's called here afterwards.</summary>
+    static (string There, string Here) Names(string release) => Versions.IsCode(release) ? (Versions.Id(release), Here) : ($"refs/tags/{release}", $"refs/tags/{release}");
 
     public IReadOnlyList<string> Tracked(string folder)
     {
@@ -112,10 +161,10 @@ public sealed class GitSource(Toolbox tools) : ISource
                 throw new Problem($"Couldn't look at the project on {new Uri(link).Host}{(said.Count > 0 ? $": {string.Join(" ", said.Take(3))}" : ".")}");
         }
         // Git can get the list of files without what's in them, and then only those that are asked for.
-        string tag = $"refs/tags/{release}";
+        (string there, string tag) = Names(release);
         Do(null, "init", "--quiet", ".");
         Do(null, "remote", "add", "origin", link);
-        Do(null, "fetch", "--quiet", "--depth", "1", "--no-tags", "--filter=blob:none", "origin", $"{tag}:{tag}");
+        Do(null, "fetch", "--quiet", "--depth", "1", "--no-tags", "--filter=blob:none", "origin", $"{there}:{tag}");
         Do(line =>
         {
             if (line.Split('\t', 2) is not [var about, var name]) return; // "100644 blob 0123... name"
@@ -132,13 +181,13 @@ public sealed class GitSource(Toolbox tools) : ISource
         return files;
     }
 
-    public string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    public string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         Git(say, cancel);
-        string title = $"Downloading the source of {Versions.Pretty(release)}";
+        string title = Versions.IsCode(release) ? "Downloading the newest code" : $"Downloading the source of {Versions.Pretty(release)}";
         say(new(title));
         TimeSpan patience = TimeSpan.FromMinutes(30);
-        string tag = $"refs/tags/{release}";
+        (string there, string tag) = Names(release);
         string? unusable = null;
         void Watch(string line)
         {
@@ -149,11 +198,11 @@ public sealed class GitSource(Toolbox tools) : ISource
         // Fetching into what's already there touches only the files that changed, which is what keeps updates quick.
         if (!Directory.Exists(Path.Combine(folder, ".git"))) Start();
         else foreach (string stale in Directory.GetFiles(Path.Combine(folder, ".git"), "*.lock", SearchOption.AllDirectories)) File.Delete(stale);
-        if (!Get())
+        if (!Take())
         {
             log("Updating the source failed. Downloading it again.");
             Start();
-            if (!Get()) throw new Problem(unusable != null ? $"This project has a file whose name Windows doesn't allow, so it can't be built here: {unusable}" : $"Couldn't download the source from {new Uri(link).Host}.");
+            if (!Take()) throw new Problem(unusable != null ? $"This project has a file whose name Windows doesn't allow, so it can't be built here: {unusable}" : $"Couldn't download the source from {new Uri(link).Host}.");
         }
         string commit = "";
         Run(folder, line => commit = line.Trim(), patience, cancel, "rev-parse", "HEAD");
@@ -168,12 +217,12 @@ public sealed class GitSource(Toolbox tools) : ISource
             if (Run(folder, log, patience, cancel, "init", "--quiet", ".") != 0) throw new Problem("Git couldn't start here. The log has the details.");
         }
 
-        bool Get() =>
-            Run(folder, log, patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{tag}:{tag}") == 0 &&
-            Run(folder, Watch, patience, cancel, [.. Links, "checkout", "--force", "--detach", tag]) == 0 && Parts();
+        bool Take() =>
+            Run(folder, log, patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{there}:{tag}") == 0 &&
+            Run(folder, Watch, patience, cancel, [.. Links, "checkout", "--force", "--detach", tag]) == 0 && Rest();
 
         // Many projects are made of dozens of smaller repositories. Git gets those one after another, so ask for several at once.
-        bool Parts()
+        bool Rest()
         {
             if (!File.Exists(Path.Combine(folder, ".gitmodules"))) return true;
             string[] update = ["submodule", "update", "--init", "--recursive", "--force", "--depth", "1"];

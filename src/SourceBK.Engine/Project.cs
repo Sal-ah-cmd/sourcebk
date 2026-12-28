@@ -20,15 +20,10 @@ public sealed class Project(string link, string release, IReadOnlyList<string> f
         return File.Exists(at) && (File.GetAttributes(at) & FileAttributes.ReparsePoint) == 0 && new FileInfo(at).Length <= Most ? File.ReadAllText(at) : null;
     });
 
-    /// <summary>The project's name as its link has it.</summary>
-    public string Name
-    {
-        get
-        {
-            string last = new Uri(link).AbsolutePath.TrimEnd('/').Split('/')[^1];
-            return last.EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? last[..^4] : last;
-        }
-    }
+    /// <summary>Files that say how a project is built. Pointing at one means the folder it's in.</summary>
+    public static readonly Regex[] Names = [.. new[] { "CMakeLists.txt", "project.godot", "SConstruct", "SConstruct.py", "package.json", "*.sln", "*.slnx", "*.csproj", "*.fsproj", "*.vbproj" }.Select(Pattern)];
+
+    public string Name => Address.Name(link);
 
     public string Read(string name) => seen.TryGetValue(name, out string? text) ? text : seen[name] = read(name) ?? "";
 
@@ -103,6 +98,8 @@ public sealed partial record ProjectType
     // What a value from a project may look like. No quotes and no braces, so it can't turn into anything but a value.
     [GeneratedRegex(@"^[\p{L}\p{N} _.,:;=+\-/\\@~()\[\]!?'#*]*$")] private static partial Regex Harmless();
 
+    [GeneratedRegex(@"[^\p{L}\p{N} _.()'+-]")] private static partial Regex Odd();
+
     static string Fill(string text, Dictionary<string, string> values) => Blank().Replace(text, m => values.GetValueOrDefault(m.Groups[1].Value, m.Value));
 
     /// <summary>The recipe for this project, or null if it's another kind. Throws a Problem if it's this kind but can't be built.</summary>
@@ -110,7 +107,7 @@ public sealed partial record ProjectType
     {
         if (!Builds.ContainsKey(system)) return null;
         Hints hints = project.Hints(system);
-        Dictionary<string, string> values = new() { ["repo"] = project.Name, ["version"] = Versions.Pretty(project.Release) };
+        Dictionary<string, string> values = new() { ["repo"] = Odd().Replace(project.Name, "_"), ["version"] = Versions.Number(project.Release) };
         foreach ((string key, Reading reading) in Read)
         {
             string? value = Value(project, hints, reading, values);
@@ -134,9 +131,9 @@ public sealed partial record ProjectType
         Recipe recipe = new()
         {
             Name = values.GetValueOrDefault("name", project.Name), Type = Name, Source = project.Link, License = project.License,
-            Summary = summary.Length is > 0 and <= 90 ? summary : new Uri(project.Link) is var uri ? $"{uri.Host}/{uri.AbsolutePath.Trim('/')}" : "", Builds = new() { [system] = build },
+            Summary = summary.Length is > 0 and <= 90 ? summary : Address.Local(project.Link) ? Address.Show(project.Link) : new Uri(project.Link) is var uri ? $"{uri.Host}/{uri.AbsolutePath.Trim('/')}" : "", Builds = new() { [system] = build },
         };
-        return Recipe.Parse(Json.Text(recipe)); // Through the same checks as any other recipe.
+        return Recipe.Parse(Json.Text(recipe), true); // Through the same checks as any other recipe.
     }
 
     /// <summary>A step that's nothing but a blank can turn into several, or into none.</summary>

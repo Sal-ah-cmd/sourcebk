@@ -26,8 +26,8 @@
         "<folder>/export_presets.cfg": "[preset.0]\n\nname=\"Windows Desktop\"\nplatform=\"Windows Desktop\"\nrunnable=true\nexport_filter=\"all_resources\"\ninclude_filter=\"\"\nexclude_filter=\"\"\nexport_path=\"\"\n\n[preset.0.options]\n\nbinary_format/embed_pck=false\nbinary_format/architecture=\"x86_64\"\ntexture_format/s3tc_bptc=true\n"
       },
       "steps": [
-        "{godot} --headless --path <folder> --import",
-        "{godot} --headless --path <folder> --export-release '<preset>' {out}/<repo>.exe"
+        "{godot} --headless --path \"<folder>\" --import",
+        "{godot} --headless --path \"<folder>\" --export-release \"<preset>\" \"{out}/<repo>.exe\""
       ],
       "pack": "<home>",
       "start": "<repo>.exe"

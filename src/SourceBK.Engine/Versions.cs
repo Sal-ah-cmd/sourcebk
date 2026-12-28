@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace SourceBK;
@@ -11,9 +12,56 @@ public static partial class Versions
     public static bool IsRelease(string tag) => Tag().IsMatch(tag);
     public static bool IsBeta(string tag) => Tag().Match(tag).Groups[2].Success;
 
-    /// <summary>The tag as people say it: "v1.3.18.7" is 1.3.18.7.</summary>
+    // ---- Code without a release ----
+
+    [GeneratedRegex(@"^(\d{4})\.(\d\d)\.(\d\d)\.(\d\d)(\d\d)\+([0-9a-f]{12,64})$")] private static partial Regex Dated();
+
+    /// <summary>
+    /// Not everything has releases: a project may never have made one, and a zip or a folder is just what it is. Such code
+    /// is called by its date and by what it is exactly, which is a commit or a fingerprint: "2026.12.28.1432+0123abcd...".
+    /// </summary>
+    public static string Code(DateTimeOffset when, string id) => $"{when.ToUniversalTime().ToString("yyyy.MM.dd.HHmm", CultureInfo.InvariantCulture)}+{id}";
+
+    public static bool IsCode(string release) => Dated().IsMatch(release);
+
+    /// <summary>What a piece of code is exactly. Empty for a release.</summary>
+    public static string Id(string release) => Dated().Match(release).Groups[6].Value;
+
+    public static DateTimeOffset When(string code) => DateTimeOffset.ParseExact(code[..15], "yyyy.MM.dd.HHmm", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal);
+
+    /// <summary>The version as numbers and dots, which is what build scripts want.</summary>
+    public static string Number(string release) => IsCode(release) ? string.Join('.', release.Split('+')[0].Split('.').Select(int.Parse)) : Pretty(release);
+
+    /// <summary>
+    /// True if "found" should take the place of "have". Releases have an order. Of code there's only what's there now, so
+    /// anything else is newer, also when someone goes from code to releases or back.
+    /// </summary>
+    public static bool Newer(string have, string found) => IsCode(have) || IsCode(found) ? !Same(have, found) : Compare(have, found) < 0;
+
+    public static bool Same(string a, string b) => a == b || IsCode(a) && Id(a) == Id(b);
+
+    /// <summary>
+    /// Code can change every hour. Of all that was noticed, this is what's worth remembering: one a day while they wait, and
+    /// the newest one that has waited long enough.
+    /// </summary>
+    public static List<string> Worth(IReadOnlyDictionary<string, DateTimeOffset> seen, int days, DateTimeOffset now)
+    {
+        List<string> kept = [];
+        foreach (string code in seen.Keys.Where(IsCode).OrderBy(c => seen[c]))
+        {
+            if (kept.Count > 0 && now - seen[code] >= TimeSpan.FromDays(days)) kept.Clear();
+            if (kept.Count == 0 || seen[code] - seen[kept[^1]] >= TimeSpan.FromDays(1)) kept.Add(code);
+        }
+        kept.Reverse();
+        return kept;
+    }
+
+    // ---- Releases ----
+
+    /// <summary>The tag as people say it: "v1.3.18.7" is 1.3.18.7. Code goes by its date, in the time of this PC.</summary>
     public static string Pretty(string tag)
     {
+        if (IsCode(tag)) return When(tag).ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         Match m = Tag().Match(tag);
         if (!m.Success) return tag;
         string number = m.Groups[1].Value.Replace('_', '.');

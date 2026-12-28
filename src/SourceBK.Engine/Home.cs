@@ -8,6 +8,7 @@ public sealed class Home
     public string Tools => Path.Combine(Root, "tools");
     public string Themes => Path.Combine(Root, "themes");
     public string Settings => Path.Combine(Root, "settings.json");
+    public string Downloaded => Path.Combine(Root, "downloaded"); // The last zip that was looked at, so that building it doesn't download it twice.
 
     public Home(string? root = null)
     {
@@ -36,6 +37,7 @@ public sealed record ProgramFolder(string Root)
     public string App => Path.Combine(Root, "app");               // The version in use.
     public string Previous => Path.Combine(Root, "previous");
     public string Fresh => Path.Combine(Root, "new");             // Built and checked, waiting for the program to close.
+    public string Given => Path.Combine(Root, "given");           // Our own copy of a zip, and which files came with the source.
     public string Work => Path.Combine(Root, "work");             // All a build may write to.
     public string Source => Path.Combine(Work, "source");
     public string Build => Path.Combine(Work, "build");

@@ -17,7 +17,7 @@ public sealed class RecipeBook(string folder)
         }
     }
 
-    public Recipe? For(string link) => All().FirstOrDefault(r => Same(r.Source, link)) ?? All().FirstOrDefault(r => r.Name.Equals(link.Trim(), StringComparison.OrdinalIgnoreCase));
+    public Recipe? For(string link) => Address.Local(link) ? null : All().FirstOrDefault(r => Same(r.Source, link)) ?? All().FirstOrDefault(r => r.Name.Equals(link.Trim(), StringComparison.OrdinalIgnoreCase));
 
     static bool Same(string a, string b) => Trim(a) == Trim(b);
 
@@ -28,6 +28,7 @@ public sealed class RecipeBook(string folder)
         if (text.StartsWith("http://", StringComparison.OrdinalIgnoreCase)) text = "https://" + text[7..];
         if (!text.Contains("://")) text = "https://" + text;
         if (!Uri.TryCreate(text, UriKind.Absolute, out Uri? uri) || uri.Scheme != "https" || !uri.Host.Contains('.') || uri.UserInfo.Length > 0) return null;
+        if (Address.Archive(text)) return uri.GetLeftPart(UriPartial.Query).Replace("/blob/", "/raw/"); // On GitHub, "blob" is a page about the file.
         string host = uri.Host.StartsWith("www.", StringComparison.Ordinal) ? uri.Host[4..] : uri.Host;
         string[] parts = uri.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length < 2) return null;

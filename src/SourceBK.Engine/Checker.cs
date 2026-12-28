@@ -22,10 +22,10 @@ public static class Checker
                 (Entry entry, List<string> releases) = library.Look(program, cancel);
                 if (library.Due(entry, releases, false) is not { } release) { log($"{name}: nothing new"); continue; }
                 string version = Versions.Pretty(release);
-                if (!(entry.Choices.Auto ?? settings.Auto))
+                if (!library.Auto(entry))
                 {
                     log($"{name}: {version} is out");
-                    if (release != known) news.Add(new($"{name} {version} is out", "Open SourceBK to build it.", entry.Id)); // Said once, not every few hours.
+                    if (release != known && !Versions.IsCode(release)) news.Add(new($"{name} {version} is out", "Open SourceBK to build it.", entry.Id)); // Said once, not every few hours.
                     continue;
                 }
                 if (Power.OnBattery) { log($"{name}: {version} is out, but this PC runs on battery"); continue; }

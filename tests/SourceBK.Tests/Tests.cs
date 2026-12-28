@@ -20,6 +20,15 @@ Group("working out", () =>
     Guesses.Small(Equal, temp);
     WorkedOut();
 });
+Group("sources", () =>
+{
+    Loose.Git(Equal);
+    Loose.Codes(Equal, Path.Combine(temp, "codes"));
+    Loose.Addresses(Equal, Refused, Path.Combine(temp, "addresses"));
+    Loose.Matching(Equal, Refused, Path.Combine(temp, "matching"));
+    Loose.Packed(Equal, Refused, Path.Combine(temp, "packed"));
+    Loose.Local(Equal, Refused, Path.Combine(temp, "local"));
+});
 Group("themes", Themes);
 Group("files", FileWork);
 Group("library", LibraryWork);
@@ -109,8 +118,6 @@ void VersionChecks()
 
 void Recipes()
 {
-    Equal("reads a list of tags", string.Join(' ', GitSource.Tags("003c0123456789012345678901234567890123456789 refs/tags/v1.0\n0000"u8) ?? ["?"]), "v1.0");
-    Equal("notices when it's cut off", GitSource.Tags("003d01234567"u8), null);
     foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "recipes"), "*.json"))
     {
         Recipe recipe = Recipe.Parse(File.ReadAllText(file));
@@ -140,12 +147,7 @@ void WorkedOut()
 {
     Pretend project = new() { Tags = ["v1.0"], Project = new() { ["project.godot"] = "config/name=\"Paint: Box\"\nconfig/features=PackedStringArray(\"4.7\")\n", ["extra/a.txt"] = "a" } };
     Home home = new(Path.Combine(temp, "worked out"));
-    foreach (string tool in new[] { "godot", "godot-templates" })
-        foreach (ToolVersion version in Toolbox.Catalog[tool].Versions)
-        {
-            Files.Write(Path.Combine(home.Tools, $"{tool}-{version.Version}", "x"), "x");
-            Files.Write(Path.Combine(home.Tools, $"{tool}-{version.Version}", ".fingerprints.json"), $$"""{"x":"{{Files.Hash(Path.Combine(home.Tools, $"{tool}-{version.Version}", "x"))}}"}""");
-        }
+    Exported.Tools(home);
     Library library = new(home, "windows-x64", new Exported(project), project);
     (Recipe recipe, string release) = library.WorkOut("https://example.com/someone/paint-box", _ => { }, default);
     Equal("its name, kind and version", $"{recipe.Name}, {recipe.Type}, {release}", "Paint: Box, Godot, v1.0");
@@ -547,14 +549,19 @@ void Compiler()
 sealed class Pretend : ISource, IBuildPlace
 {
     public List<string> Tags { get; set; } = [];
+    public string? Code { get; set; }
+    public string? Fetched { get; private set; }
     public Dictionary<string, string> Project { get; set; } = [];
     public bool Broken { get; set; }
     public int Built { get; private set; }
 
     public bool Handles(string link) => true;
     public List<string> Releases(string link, CancellationToken cancel) => Tags;
-    public string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    public string Newest(string link, IEnumerable<string> known, CancellationToken cancel) => Code ?? throw new Problem("There's no code.");
+    public bool KeepsOld => true;
+    public string Fetch(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
+        Fetched = release;
         Directory.CreateDirectory(folder);
         foreach ((string file, string text) in Project) Files.Write(Path.Combine(folder, file), text);
         return "0000";
@@ -563,7 +570,7 @@ sealed class Pretend : ISource, IBuildPlace
     public IReadOnlyList<string> Tracked(string folder) => [.. Project.Keys];
     public IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
     {
-        Fetch(link, release, folder, say, _ => { }, cancel);
+        Fetch(link, release, folder, folder, say, _ => { }, cancel);
         return Tracked(folder);
     }
 
@@ -584,6 +591,17 @@ sealed class Pretend : ISource, IBuildPlace
 /// <summary>Stands in for Godot: "exports" by writing the file it's asked for.</summary>
 sealed class Exported(Pretend pretend) : IBuildPlace
 {
+    /// <summary>Makes it look as if Godot had been downloaded already.</summary>
+    public static void Tools(Home home)
+    {
+        foreach (string tool in new[] { "godot", "godot-templates" })
+            foreach (ToolVersion version in Toolbox.Catalog[tool].Versions)
+            {
+                Files.Write(Path.Combine(home.Tools, $"{tool}-{version.Version}", "x"), "x");
+                Files.Write(Path.Combine(home.Tools, $"{tool}-{version.Version}", ".fingerprints.json"), $$"""{"x":"{{Files.Hash(Path.Combine(home.Tools, $"{tool}-{version.Version}", "x"))}}"}""");
+            }
+    }
+
     public string Name => "pretend";
     public IDisposable Enter(ProgramFolder program) => pretend.Enter(program);
     public IDisposable Try(ProgramFolder program) => pretend.Try(program);

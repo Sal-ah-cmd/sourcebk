@@ -1,9 +1,12 @@
 using SourceBK;
 
 const string Help = """
-    sourcebk add <link, name or recipe file>   Adds a program to the library
-    sourcebk steps <link, name or recipe file> Shows how a program would be built
-    sourcebk build <program> [version]         Builds and installs it
+    sourcebk add <source>                      Adds a program to the library
+    sourcebk steps <source>                    Shows how a program would be built
+                                               A source is a link to a project, a link to a zip or tar.gz, a zip,
+                                               tar.gz or folder on this PC, a name, or a recipe file.
+    sourcebk build <program> [version]         Builds and installs it. The version "code" follows the newest code
+                                               instead of releases.
     sourcebk update [program]                  Looks for new versions and builds them
     sourcebk list                              Shows the library
     sourcebk versions <program>                Shows every version that can be built
@@ -40,10 +43,16 @@ try
         case "build":
         {
             Entry entry = Get(Need(1));
-            (entry, List<string> releases) = library.Look(entry, stop.Token);
             string? wanted = args.ElementAtOrDefault(2);
+            if (wanted == "code")
+            {
+                if (!Library.TakesCode(entry.Recipe)) throw new Problem($"{entry.Recipe.Name}'s recipe is only for certain releases.");
+                entry = library.Change(entry, c => c with { Code = true });
+                wanted = null;
+            }
+            (entry, List<string> releases) = library.Look(entry, stop.Token);
             string release = wanted == null ? Versions.Latest(releases, entry.Choices.Betas) ?? releases[0]
-                : releases.FirstOrDefault(r => r == wanted || Versions.Pretty(r) == wanted) ?? throw new Problem($"There's no version {wanted}.");
+                : releases.FirstOrDefault(r => r == wanted || Versions.Pretty(r) == wanted || wanted.Length >= 7 && Versions.Id(r).StartsWith(wanted, StringComparison.Ordinal)) ?? throw new Problem($"There's no version {wanted}.");
             return Build(library.Change(entry, c => c with { Version = wanted == null ? null : release }), release);
         }
         case "update":
@@ -59,10 +68,10 @@ try
         }
         case "list":
             foreach (Entry entry in library.Programs())
-                Console.WriteLine($"{entry.Id,-24} {(entry.Installed is { } have ? Versions.Pretty(have.Version) : "not built"),-14} {library.Space(entry) >> 20,6} MB{(entry.Waiting == null ? "" : "  update ready")}");
+                Console.WriteLine($"{entry.Id,-24} {(entry.Installed is { } have ? Versions.Pretty(have.Version) : "not built"),-16} {library.Space(entry) >> 20,6} MB{(entry.Waiting == null ? "" : "  update ready")}");
             return 0;
         case "versions":
-            foreach (string release in library.Look(Get(Need(1)), stop.Token).Releases) Console.WriteLine(Versions.Pretty(release));
+            foreach (string release in library.Look(Get(Need(1)), stop.Token).Releases) Console.WriteLine(Versions.IsCode(release) ? $"{Versions.Pretty(release)}  {Versions.Id(release)[..10]}" : Versions.Pretty(release));
             return 0;
         case "back":
         {
@@ -141,9 +150,9 @@ static string Secret(string question)
     return typed.ToString();
 }
 
-Recipe Load(string from) => File.Exists(from) ? Recipe.Parse(File.ReadAllText(from))
+Recipe Load(string from) => File.Exists(from) && from.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && Path.GetFileName(from) != "package.json" ? Recipe.Parse(File.ReadAllText(from))
     : (Environment.GetEnvironmentVariable("SOURCEBK_NO_RECIPES") == null ? RecipeBook.Bundled.For(from) : null)
-    ?? library.WorkOut(RecipeBook.Link(from) ?? throw new Problem("There's no recipe with that name, and it isn't a link to a project."), p => Console.Error.WriteLine(p.Text), stop.Token).Recipe;
+    ?? library.WorkOut((Path.Exists(from) ? Address.For(from) : Address.Read(from)) ?? throw new Problem("There's no recipe with that name, and it isn't a link to a project."), p => Console.Error.WriteLine(p.Text), stop.Token).Recipe;
 
 int Build(Entry entry, string release)
 {

@@ -27,7 +27,7 @@ public sealed class Library
         System = system ?? ThisSystem;
         Tools = new(home, ThisSystem);
         this.place = place ?? new LocalBuild();
-        builder = new(Tools, [source ?? new GitSource(Tools)], this.place, System);
+        builder = new(Tools, source != null ? [source] : [new DownloadSource(home), new LocalSource(home), new GitSource(Tools)], this.place, System);
         destinations = [new ProgramDestination(home)];
     }
 
@@ -65,7 +65,7 @@ public sealed class Library
         if (!File.Exists(folder.Recipe)) return null;
         try
         {
-            Recipe recipe = Recipe.Parse(File.ReadAllText(folder.Recipe));
+            Recipe recipe = Recipe.Parse(File.ReadAllText(folder.Recipe), true);
             Choices choices = File.Exists(folder.Choices) ? Json.Read(File.ReadAllText(folder.Choices), Json.Default.Choices) : new();
             return new(folder, recipe, choices, ProgramFolder.BuiltIn(folder.App), ProgramFolder.BuiltIn(folder.Previous), ProgramFolder.BuiltIn(folder.Fresh));
         }
@@ -93,24 +93,47 @@ public sealed class Library
 
     // ---- Versions ----
 
-    /// <summary>The releases of something that isn't in the library yet, newest first.</summary>
-    public List<string> Releases(Recipe recipe, CancellationToken cancel = default)
+    /// <summary>
+    /// What can be built, newest first: the releases, or without any, the code as it is now. The newest code also goes
+    /// before the releases if the user follows that.
+    /// </summary>
+    public List<string> Releases(Recipe recipe, CancellationToken cancel = default, Choices? choices = null, IEnumerable<string?>? had = null)
     {
-        List<string> releases = Versions.Buildable(builder.SourceOf(recipe).Releases(recipe.Source, cancel), recipe.Versions);
-        return releases.Count > 0 ? releases : throw new Problem(recipe.Builds.Count == 0 ? "This project has no releases, so there's nothing to build yet." : $"{recipe.Name} has no releases this recipe can build.");
+        ISource source = builder.SourceOf(recipe);
+        List<string> releases = Versions.Buildable(source.Releases(recipe.Source, cancel), recipe.Versions);
+        if (releases.Count > 0 && choices?.Code != true) return releases;
+        if (!TakesCode(recipe)) throw new Problem($"{recipe.Name} has no releases this recipe can build.");
+        Dictionary<string, DateTimeOffset> seen = choices?.Seen ?? [];
+        List<string> old = [.. (had ?? []).OfType<string>().Concat(seen.Keys.OrderByDescending(k => seen[k])).Where(Versions.IsCode).Distinct()];
+        string newest = source.Newest(recipe.Source, old, cancel);
+        if (source.KeepsOld) releases.InsertRange(0, old.Where(o => !Versions.Same(o, newest)).OrderByDescending(Versions.When));
+        return [newest, .. releases];
     }
+
+    /// <summary>A recipe that names the versions it's for can't be used for just any code.</summary>
+    public static bool TakesCode(Recipe recipe) => string.IsNullOrWhiteSpace(recipe.Versions);
+
+    /// <summary>What's on this PC is the user's own work. It's only built again when they say so.</summary>
+    public bool Auto(Entry entry) => entry.Choices.Auto ?? (!Address.Local(entry.Recipe.Source) && Settings.Auto);
+
+    /// <summary>How long something new waits before it's built by itself, so that problems with it, or a hijacked project, come out first.</summary>
+    public int WaitDays(Entry entry) => Address.Local(entry.Recipe.Source) ? 0 : entry.Choices.WaitDays ?? Settings.WaitDays;
+
+    /// <summary>Code can change every day. Building it by itself once a week is plenty.</summary>
+    static readonly TimeSpan Rest = TimeSpan.FromDays(7);
 
     /// <summary>Every release this recipe can build, newest first. Also notes when each one was first seen.</summary>
     public (Entry Entry, List<string> Releases) Look(Entry entry, CancellationToken cancel = default)
     {
-        List<string> releases = Releases(entry.Recipe, cancel);
+        List<string> releases = Releases(entry.Recipe, cancel, entry.Choices, [entry.Waiting?.Version, entry.Installed?.Version, entry.Previous?.Version]);
         DateTimeOffset now = DateTimeOffset.UtcNow;
         entry = Change(entry, c =>
         {
             // On the first look everything already there counts as old. From then on, each new release starts its own wait.
             Dictionary<string, DateTimeOffset> seen = new(c.Seen);
             foreach (string release in releases) seen.TryAdd(release, c.Checked == null ? DateTimeOffset.UnixEpoch : now);
-            foreach (string gone in seen.Keys.Except(releases).ToList()) seen.Remove(gone);
+            List<string> worth = Versions.Worth(seen, WaitDays(entry), now);
+            foreach (string gone in seen.Keys.Where(k => !releases.Contains(k) || Versions.IsCode(k) && k != releases[0] && !worth.Contains(k)).ToList()) seen.Remove(gone);
             return c with { Checked = now, Latest = Versions.Latest(releases, c.Betas) ?? releases[0], Seen = seen };
         });
         return (entry, releases);
@@ -121,10 +144,11 @@ public sealed class Library
     {
         if (entry.Choices.Version != null) return null; // Picked on purpose, so it stays.
         string? next = byHand ? Versions.Latest(releases, entry.Choices.Betas)
-            : Versions.Ripe(releases, entry.Choices.Betas, entry.Choices.Seen, entry.Choices.WaitDays ?? Settings.WaitDays, DateTimeOffset.UtcNow);
+            : Versions.Ripe(releases, entry.Choices.Betas, entry.Choices.Seen, WaitDays(entry), DateTimeOffset.UtcNow);
         if (next == null || !byHand && entry.Choices.Failed == next) return null;
-        string? have = entry.Waiting?.Version ?? entry.Installed?.Version;
-        return have != null && Versions.IsRelease(have) && Versions.Compare(have, next) >= 0 ? null : next;
+        if ((entry.Waiting ?? entry.Installed) is not { } have) return next;
+        if (!byHand && Versions.IsCode(have.Version) && Versions.IsCode(next) && !Address.Local(entry.Recipe.Source) && DateTimeOffset.Now - have.Date < Rest) return null;
+        return Versions.Newer(have.Version, next) ? next : null;
     }
 
     // ---- Building ----
@@ -196,12 +220,32 @@ public sealed class Library
     public (Recipe Recipe, string Release) WorkOut(string link, Action<Progress> say, CancellationToken cancel)
     {
         Recipe ask = new() { Name = "This project", Source = link };
-        string release = Versions.Latest(Releases(ask, cancel), false) ?? throw new Problem("This project only has test versions so far.");
+        List<string> releases = Releases(ask, cancel);
+        string release = Versions.Latest(releases, false) ?? releases[0];
         string folder = Path.Combine(Home.Root, "look");
         Files.Delete(folder);
         Directory.CreateDirectory(folder);
-        try { return (TypeBook.Bundled.Work(Project.In(folder, link, release, builder.SourceOf(ask).Peek(link, release, folder, TypeBook.Bundled.Wanted(), say, cancel)), System), release); }
+        try
+        {
+            Recipe recipe = TypeBook.Bundled.Work(Project.In(folder, link, release, builder.SourceOf(ask).Peek(link, release, folder, TypeBook.Bundled.Wanted(), say, cancel)), System);
+            return (recipe with { Name = Free(recipe.Name, link) }, release);
+        }
         finally { Files.Delete(folder); }
+    }
+
+    /// <summary>
+    /// People also build their own copy of a program they have already, for example one they changed. It gets a name of its
+    /// own, so the two live next to each other.
+    /// </summary>
+    string Free(string name, string link)
+    {
+        string[] parts = Address.Local(link) ? [] : new Uri(link).AbsolutePath.Trim('/').Split('/');
+        string whose = parts.Length > 1 && !Address.Archive(link) ? parts[^2] : "my copy";
+        for (int i = 0; ; i++)
+        {
+            string tried = i == 0 ? name : i == 1 ? $"{name} ({whose})" : $"{name} ({whose} {i})";
+            if (Find(new Recipe { Name = tried }.Id) is not { } there || there.Recipe.Source == link) return tried;
+        }
     }
 
     /// <summary>Runs a command inside a program's sandbox, with the same tools and folders its steps get.</summary>
@@ -308,7 +352,7 @@ public sealed class Library
         foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Remove(entry);
         ProgramFolder f = entry.Folder;
         bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed);
-        foreach (string folder in new[] { f.Fresh, f.Previous, f.Work }) Files.Delete(folder);
+        foreach (string folder in new[] { f.Fresh, f.Previous, f.Work, f.Given }) Files.Delete(folder);
         place.Forget(f);
         foreach (string file in new[] { f.Recipe, f.Choices, f.Log, f.Log + ".old" }) File.Delete(file);
         if (!empty) return f.App;

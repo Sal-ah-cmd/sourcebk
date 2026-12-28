@@ -160,6 +160,57 @@ public static class Downloads
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException) { throw Explain(ex, url, cancel); }
     }
 
+    /// <summary>
+    /// What a server says about a file without sending it: when it last changed, and a fingerprint of what was said. The
+    /// fingerprint is another one once the file is another one. Null if that link doesn't lead to a file.
+    /// </summary>
+    public static (DateTimeOffset? Changed, string Print)? About(string url, CancellationToken cancel)
+    {
+        try
+        {
+            using HttpResponseMessage answer = Client.Send(new(HttpMethod.Get, url), HttpCompletionOption.ResponseHeadersRead, cancel);
+            answer.EnsureSuccessStatusCode();
+            HttpContentHeaders head = answer.Content.Headers;
+            if (head.ContentType?.MediaType == "text/html") return null;
+            string said = head is { LastModified: { } changed, ContentLength: { } size } ? $"{changed.ToUnixTimeSeconds()} {size}" : answer.Headers.ETag?.Tag ?? $"{head.LastModified} {head.ContentLength}";
+            return (head.LastModified, Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(said)))[..40]);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { throw Explain(ex, url, cancel); }
+    }
+
+    /// <summary>Downloads a file in one go, from a server that may not know its size. For source code, which has no known fingerprint.</summary>
+    public static void Whole(string url, string file, Action<long, long?> progress, CancellationToken cancel)
+    {
+        const long most = 8L << 30;
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                using HttpResponseMessage answer = Client.Send(new(HttpMethod.Get, url), HttpCompletionOption.ResponseHeadersRead, cancel);
+                answer.EnsureSuccessStatusCode();
+                if (answer.RequestMessage!.RequestUri!.Scheme != "https") throw new Problem($"{new Uri(url).Host} sent the download somewhere without https.");
+                long? size = answer.Content.Headers.ContentLength;
+                if (size > most) throw new Problem("This file is larger than 8 GB. That's too much for source code.");
+                using Stream input = answer.Content.ReadAsStream(cancel);
+                using FileStream output = File.Create(file);
+                byte[] room = new byte[1 << 17];
+                while (Read(input, room, cancel) is > 0 and int got)
+                {
+                    output.Write(room, 0, got);
+                    if (output.Length > most) throw new Problem("This file is larger than 8 GB. That's too much for source code.");
+                    progress(output.Length, size);
+                }
+                if (size != null && output.Length != size) throw new IOException("the connection closed early.");
+                return;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException)
+            {
+                if (attempt == 3 || cancel.IsCancellationRequested || ex is HttpRequestException { StatusCode: not null }) throw Explain(ex, url, cancel);
+                Thread.Sleep(1000 * attempt);
+            }
+        }
+    }
+
     public static void Unpack(string archive, string name, string folder)
     {
         Files.Delete(folder);

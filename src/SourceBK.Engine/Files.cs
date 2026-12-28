@@ -13,6 +13,7 @@ public static class Files
     {
         string fresh = file + ".new";
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.Delete(fresh); // Never write through a link that something left there.
         using (FileStream stream = File.Create(fresh))
         {
             stream.Write(new UTF8Encoding(false).GetBytes(text));
@@ -39,6 +40,13 @@ public static class Files
     /// <summary>A folder that only points to another one. What's behind it belongs to someone else, so nothing looks inside.</summary>
     public static bool IsLink(string dir) => (File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0;
 
+    /// <summary>True if no folder on the way from "folder" to "path" is a link that leads somewhere else.</summary>
+    public static bool Straight(string folder, string path)
+    {
+        for (string? at = Path.GetDirectoryName(path); at != null && at.Length > folder.Length; at = Path.GetDirectoryName(at)) if (Directory.Exists(at) && IsLink(at)) return false;
+        return true;
+    }
+
     /// <summary>Every file in a folder as a path relative to it. Linked folders are reported, not entered.</summary>
     public static List<string> List(string folder, List<string>? links = null)
     {
@@ -58,8 +66,9 @@ public static class Files
     /// <summary>Deletes a folder with everything in it. A link inside is removed, what it points to stays.</summary>
     public static void Delete(string folder)
     {
-        if (!Directory.Exists(folder)) return;
-        try { Retry(() => Remove(folder)); }
+        bool link = new DirectoryInfo(folder).LinkTarget != null; // Also one that leads nowhere anymore.
+        if (!link && !Directory.Exists(folder)) return;
+        try { Retry(() => { if (!link) Remove(folder); else if (OperatingSystem.IsWindows()) Directory.Delete(folder, false); else File.Delete(folder); }); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             throw new Problem($"Couldn't clear {folder}. Close anything using it and try again.");
@@ -78,6 +87,63 @@ public static class Files
                 else Remove(sub);
             Directory.Delete(dir, false);
         }
+    }
+
+    /// <summary>
+    /// Makes a folder hold these files, as they are in "from". Leaves alone what's the same already, so that a build goes on
+    /// from where the last one was, and takes away what was in "before" and isn't there anymore. A build could have left links
+    /// in the folder that lead out of it. Those are removed first, so nothing is ever written through one.
+    /// </summary>
+    public static void Match(string from, IReadOnlyList<string> files, string to, IEnumerable<string> before, CancellationToken cancel)
+    {
+        Directory.CreateDirectory(to);
+        Unlink(to);
+        HashSet<string> now = new(files, Names);
+        foreach (string gone in before) if (!now.Contains(gone) && Path.Combine(to, gone) is var old && Inside(to, old) && File.Exists(old)) Gone(old);
+        foreach (string file in files)
+        {
+            cancel.ThrowIfCancellationRequested();
+            string source = Path.Combine(from, file), target = Path.Combine(to, file);
+            if (!Inside(to, target)) throw new Problem($"{file} would end up outside its folder.");
+            if (Equal(source, target)) continue;
+            if (Directory.Exists(target)) Delete(target); // Was a folder before.
+            Clear(Path.GetDirectoryName(target)!);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            if (File.Exists(target)) Gone(target);
+            // Only what's in it. Windows also marks files that came from the internet, and some build tools refuse those. The
+            // time is now, because build tools go by the time, and for them this file is new.
+            using (FileStream input = new(source, FileMode.Open, FileAccess.Read, FileShare.ReadWrite), output = File.Create(target)) input.CopyTo(output);
+            if (!OperatingSystem.IsWindows() && (File.GetUnixFileMode(source) & UnixFileMode.UserExecute) != 0) File.SetUnixFileMode(target, File.GetUnixFileMode(target) | UnixFileMode.UserExecute);
+        }
+
+        static void Gone(string file)
+        {
+            if ((File.GetAttributes(file) & (FileAttributes.ReadOnly | FileAttributes.ReparsePoint)) == FileAttributes.ReadOnly) File.SetAttributes(file, FileAttributes.Normal);
+            File.Delete(file);
+        }
+
+        // Where there's to be a folder now, a file may be in the way.
+        void Clear(string dir)
+        {
+            for (string at = dir; Inside(to, at) && at.Length > to.Length; at = Path.GetDirectoryName(at)!) if (File.Exists(at)) Gone(at);
+        }
+
+        static void Unlink(string dir)
+        {
+            foreach (string file in Directory.GetFiles(dir)) if (IsLink(file)) File.Delete(file);
+            foreach (string sub in Directory.GetDirectories(dir)) if (IsLink(sub)) Directory.Delete(sub, false); else Unlink(sub);
+        }
+    }
+
+    /// <summary>True if both are files with the same content.</summary>
+    public static bool Equal(string a, string b)
+    {
+        if (!File.Exists(b) || new FileInfo(a).Length != new FileInfo(b).Length) return false;
+        using FileStream x = new(a, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16), y = new(b, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16);
+        byte[] m = new byte[1 << 16], n = new byte[1 << 16];
+        while (x.ReadAtLeast(m, m.Length, false) is > 0 and int got)
+            if (y.ReadAtLeast(n, n.Length, false) != got || !m.AsSpan(0, got).SequenceEqual(n.AsSpan(0, got))) return false;
+        return true;
     }
 
     public static void Copy(string from, string to)

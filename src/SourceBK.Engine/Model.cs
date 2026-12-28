@@ -37,12 +37,16 @@ public sealed partial record Recipe
     [GeneratedRegex(@"^https://[A-Za-z0-9.-]+(:\d+)?/[^\s""'\\]+$")] private static partial Regex Link();
     [GeneratedRegex(@"^[a-z][a-z0-9_-]{0,30}$")] private static partial Regex Key();
 
-    public static Recipe Parse(string text)
+    /// <summary>
+    /// Reads and checks a recipe. Only one of the library's own ("own") may build from a place on this PC. In a recipe from
+    /// somewhere else that would let a stranger choose which of the user's folders to read.
+    /// </summary>
+    public static Recipe Parse(string text, bool own = false)
     {
         Recipe recipe = Json.Read(text, Json.Default.Recipe);
         if (recipe.Version > Format) throw new Problem("This recipe was made for a newer SourceBK.");
         if (recipe.Id.Length is 0 or > 60 || recipe.Name.Length > 80 || recipe.Name.Any(char.IsControl)) throw new Problem("This recipe has no usable name.");
-        if (!Link().IsMatch(recipe.Source)) throw new Problem("This recipe's source isn't an https link.");
+        if (!Link().IsMatch(recipe.Source) && !(own && Address.Local(recipe.Source) && Uri.IsWellFormedUriString(recipe.Source, UriKind.Absolute))) throw new Problem("This recipe's source isn't an https link.");
         if (recipe.Builds.Count == 0) throw new Problem("This recipe has no build steps.");
         foreach (string key in recipe.Read.Keys.Concat(recipe.Options.Keys))
             if (!Key().IsMatch(key) || Reserved.Contains(key)) throw new Problem($"\"{key}\" can't be used as a name in a recipe.");
@@ -130,6 +134,7 @@ public sealed record Choices
     public int Format { get; set; } = 1;
     public string? Version { get; set; }         // Set when a version was picked on purpose. It then stays.
     public bool Betas { get; set; }
+    public bool? Code { get; set; }              // The newest code instead of releases.
     public bool? Auto { get; set; }
     public int? WaitDays { get; set; }
     public Dictionary<string, bool> Options { get; set; } = [];

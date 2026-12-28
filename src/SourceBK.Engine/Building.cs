@@ -111,8 +111,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         // Tools first: if one can't be had, that's better known before a long download. Without a recipe, only the source knows them.
         List<ReadyTool> ready = work == null ? Prepare(entry, say, cancel) : [];
         ISource source = SourceOf(recipe);
-        string commit = source.Fetch(recipe.Source, release, program.Source, say, log, cancel);
-        log($"Source is commit {commit}");
+        string commit = source.Fetch(recipe.Source, release, program.Source, program.Given, say, log, cancel);
+        log($"Source is {(commit.Contains(':') ? commit : $"commit {commit}")}");
         Files.Write(CommitFile(program), commit);
         IReadOnlyList<string> came = work != null || entry.Start == null ? source.Tracked(program.Source) : [];
         if (work != null)
@@ -125,7 +125,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         }
         foreach (ReadyTool tool in ready) log($"Using {tool.Key} {tool.Version}{(tool.Root != null && tool.Key != "msvc" ? "" : " from this PC")}");
         foreach ((string file, string text) in entry.Write ?? [])
-            if (Path.Combine(program.Source, file) is var at && !File.Exists(at)) { log($"Adding {file}, which the project doesn't have"); Files.Write(at, text); }
+            if (Path.Combine(program.Source, file) is var at && !File.Exists(at) && Files.Straight(program.Source, at)) { log($"Adding {file}, which the project doesn't have"); Files.Write(at, text); }
 
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => picked.GetValueOrDefault(o.Key, o.Value.Default));
         BuildRoom room = Furnish(program, recipe, entry, ready, release, options, processor);
@@ -211,11 +211,12 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Dictionary<string, string> values = new()
         {
             ["source"] = Slash(program.Source), ["build"] = Slash(program.Build), ["out"] = Slash(program.Out), ["files"] = Slash(program.Downloads), ["sample"] = Slash(program.Sample),
-            ["temp"] = Slash(program.Temp), ["version"] = Versions.Pretty(release), ["jobs"] = Jobs(Environment.ProcessorCount, processor).ToString(),
+            ["temp"] = Slash(program.Temp), ["version"] = Versions.Number(release), ["jobs"] = Jobs(Environment.ProcessorCount, processor).ToString(),
         };
         Dictionary<string, string> env = Surroundings.Clean();
-        env["SOURCEBK_TAG"] = release; // For the stand-in for git.
-        if (File.Exists(CommitFile(program))) env["SOURCEBK_COMMIT"] = File.ReadAllText(CommitFile(program));
+        // For the stand-in for git. A zip or a folder isn't in Git, and then it says so. Without a tag, git names a commit by its start.
+        if (File.Exists(CommitFile(program)) && File.ReadAllText(CommitFile(program)) is var commit && !commit.Contains(':'))
+            (env["SOURCEBK_TAG"], env["SOURCEBK_COMMIT"]) = (Versions.IsCode(release) ? commit[..Math.Min(7, commit.Length)] : release, commit);
         List<string> path = [], readable = [];
         Dictionary<string, string> commands = [];
         foreach (ReadyTool tool in ready)
@@ -234,7 +235,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
                 // Some tools insist on finding things in the user's profile. Inside the sandbox that's a folder of its own.
                 string at = Path.GetFullPath(link.Replace("{data}", data).Replace("{godot-folder}", OperatingSystem.IsWindows() ? "Godot" : "godot"));
                 if (!Files.Inside(program.Temp, at)) throw new Problem("A tool asks for a link outside the build folder.");
-                if (Directory.Exists(at)) { if (Files.IsLink(at)) Directory.Delete(at); else Files.Delete(at); }
+                Files.Delete(at);
                 Directory.CreateDirectory(Path.GetDirectoryName(at)!);
                 Links.Create(at, target);
             }
@@ -358,7 +359,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     /// <summary>Finds the program if the recipe doesn't name it: in "out", then in the build folder, then among the new files in the source.</summary>
     string Look(ProgramFolder program, Recipe recipe, IReadOnlyList<string> came, Action<string> log)
     {
-        string[] names = [recipe.Name, new Uri(recipe.Source).AbsolutePath.TrimEnd('/').Split('/')[^1]];
+        string[] names = [recipe.Name, Address.Name(recipe.Source)];
         bool windows = system.StartsWith("windows", StringComparison.Ordinal);
         if (Finder.Best(program.Fresh, Files.List(program.Fresh), names, windows) is { } there)
         {

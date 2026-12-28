@@ -142,11 +142,11 @@ static class Guesses
                 """,
         });
         equal("Godot's version", entry.Tools["godot"] + entry.Tools["godot-templates"], "4.74.7");
-        equal("Godot's preset", entry.Steps[1].Run, "{godot} --headless --path . --export-release 'Win 64' {out}/paint-box.exe");
+        equal("Godot's preset", entry.Steps[1].Run, "{godot} --headless --path \".\" --export-release \"Win 64\" \"{out}/paint-box.exe\"");
         equal("what the project's script copies along", string.Join('|', entry.Keep), "brushes|LICENSE.txt -> license.txt");
         equal("a preset that's there stays", entry.Write, null);
         entry = Work(new() { ["game/project.godot"] = godot });
-        equal("a project in a folder, without presets", entry.Steps[0].Run + string.Join(' ', entry.Write!.Keys), "{godot} --headless --path game --importgame/export_presets.cfg");
+        equal("a project in a folder, without presets", entry.Steps[0].Run + string.Join(' ', entry.Write!.Keys), "{godot} --headless --path \"game\" --importgame/export_presets.cfg");
         refused("Godot 3", () => Work(new() { ["project.godot"] = "config_version=4\n" }));
         refused("Godot with C#", () => Work(new() { ["project.godot"] = godot.Replace("Forward Plus", "C#") }));
 
@@ -171,7 +171,7 @@ static class Guesses
                     - run: cp docs/icon.ico publish/share/
                 """, ["docs/icon.ico"] = "",
         });
-        equal(".NET: the program, not its tests", entry.Steps[0].Run, "dotnet publish src/PaintBox/PaintBox.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o {out}/bin -p:Themes=all");
+        equal(".NET: the program, not its tests", entry.Steps[0].Run, "dotnet publish \"src/PaintBox/PaintBox.csproj\" -c Release -r win-x64 --self-contained true --no-restore -m:1 -o \"{out}/bin\" -p:Themes=all");
         equal(".NET: its version, or the next one there is", entry.Tools["dotnet"], "9.0^");
         equal(".NET: no MSYS2 unless it's asked for", entry.Tools.ContainsKey("msys2"), false);
         equal(".NET: what goes next to \"bin\"", string.Join('|', entry.Keep), "docs/icon.ico -> share/icon.ico");
