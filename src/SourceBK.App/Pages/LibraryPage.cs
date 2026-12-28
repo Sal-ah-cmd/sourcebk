@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 
 namespace SourceBK;
@@ -123,7 +124,8 @@ sealed class LibraryPage : Page
         (string text, string color) = About(one);
         Entry entry = one.Entry;
         Control about = compact ? Ui.Sides(Ui.Text(entry.Recipe.Name, bold: true), Ui.Text(text, color, "Small")) : Ui.Column(2, Ui.Text(entry.Recipe.Name, bold: true), Ui.Text(text, color, "Small"));
-        return Whole(entry, Ui.Sides(Ui.Beside(new Tile(entry.Recipe, tile), about), Ui.Row(8, First(one), More(one))), compact ? "tight" : "row");
+        Button first = First(one);
+        return Whole(entry, Ui.Sides(Ui.Beside(new Tile(entry.Recipe, tile), about), Ui.Row(8, first, More(one))), first, compact ? "tight" : "row");
     }
 
     Button Card(Shelved one)
@@ -136,19 +138,29 @@ sealed class LibraryPage : Page
         Button more = More(one);
         more.VerticalAlignment = VerticalAlignment.Top;
         DockPanel inside = new() { LastChildFill = true };
-        Control buttons = Ui.Row(8, First(one));
+        Button first = First(one);
+        Control buttons = Ui.Row(8, first);
         DockPanel.SetDock(buttons, Dock.Bottom);
         inside.Children.Add(buttons);
         inside.Children.Add(Ui.Column(8, Ui.Sides(tile, more), Ui.Column(2, name, state)));
-        return Whole(one.Entry, inside, "card");
+        return Whole(one.Entry, inside, first, "card");
     }
 
-    /// <summary>A row or a card. Clicking it opens the program's page. The buttons on it do what they say, and only that.</summary>
-    Button Whole(Entry entry, Control inside, string kind)
+    /// <summary>
+    /// A row or a card. Clicking it opens the program's page. The buttons on it do what they say, and only that. On the
+    /// keyboard, Enter is the first of those buttons, and the space bar opens the page.
+    /// </summary>
+    Button Whole(Entry entry, Control inside, Button first, string kind)
     {
         Button whole = new() { Content = inside, Classes = { kind } };
         AutomationProperties.SetName(whole, entry.Recipe.Name);
         whole.Click += (_, e) => { if (e.Source == whole) Shell.Open(new ProgramPage(entry.Id)); };
+        whole.AddHandler(InputElement.KeyDownEvent, (_, e) =>
+        {
+            if (e.Key != Key.Enter || e.Source != whole) return;
+            e.Handled = true;
+            first.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        }, Avalonia.Interactivity.RoutingStrategies.Tunnel);
         return whole;
     }
 

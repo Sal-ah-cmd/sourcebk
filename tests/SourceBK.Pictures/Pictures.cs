@@ -310,6 +310,12 @@ Check("back to the library", Has("Category"));
 
 // A line of builds
 made.Hold = new(false);
+Find<Button>("Tile Painter").Focus();
+Keys(Avalonia.Input.PhysicalKey.Enter, false);
+Check("Enter on a program does what its button says", Has("Category") && shell.Work.Now?.Entry.Id == "tile-painter");
+Click("Stop");
+for (int i = 0; i < 20 && shell.Work.Busy; i++) Wait(0.2);
+Check("a build can be stopped from the library", !shell.Work.Busy && shell.Work.Past.Count == 0);
 Click("Build it");
 Wait(0.5);
 Check("a button on a row does only what it says", Has("Category") && shell.Work.Now?.Entry.Id == "tile-painter");
