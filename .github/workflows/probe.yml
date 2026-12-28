@@ -1,0 +1,34 @@
+name: Probe
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: installer
+      - shell: pwsh
+        run: |
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+          Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=light' -Wait
+          $A = [System.Windows.Automation.AutomationElement]; $D = [System.Windows.Automation.TreeScope]::Descendants; $T = [System.Windows.Automation.Condition]::TrueCondition
+          function Named($name) { $window.Refresh(); $A::FromHandle($window.MainWindowHandle).FindFirst($D, [System.Windows.Automation.PropertyCondition]::new($A::NameProperty, $name)) }
+          function Tree($why) {
+            $window.Refresh(); "== $why, main window $($window.MainWindowHandle) '$($window.MainWindowTitle)', responding $($window.Responding)"
+            $A::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.PropertyCondition]::new($A::ProcessIdProperty, $window.Id)) | ForEach-Object { "  top: $($_.Current.NativeWindowHandle) '$($_.Current.Name)' $($_.Current.ClassName)" }
+            try { ($A::FromHandle($window.MainWindowHandle).FindAll($D, $T) | ForEach-Object { $_.Current.Name }) -join ' | ' } catch { "  $_" }
+            $walk = [System.Windows.Automation.TreeWalker]::RawViewWalker
+            function Go($e, $deep) { if ($deep -gt 12) { return }; "$('  ' * $deep)$($e.Current.ControlType.ProgrammaticName) '$($e.Current.Name)' $($e.Current.ClassName)"; $c = $walk.GetFirstChild($e); while ($c) { Go $c ($deep + 1); $c = $walk.GetNextSibling($c) } }
+            Go ($A::FromHandle($window.MainWindowHandle)) 0
+          }
+          $window = Start-Process "$env:LOCALAPPDATA\Programs\SourceBK\SourceBK.exe" -PassThru; Start-Sleep 6
+          (Named 'Link to the source code').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('https://github.com/JannisX11/blockbench')
+          Start-Sleep 12; Tree 'worked out'
+          (Named 'Try it').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+          Start-Sleep 5; Tree 'building'
+          foreach ($i in 1..30) { Start-Sleep 5; if (Get-Item "$env:LOCALAPPDATA\SourceBK\programs\blockbench\app\Blockbench.exe" -ErrorAction SilentlyContinue) { break } }
+          Start-Sleep 6; Tree 'built'
+          "found: $($null -ne (Named 'Open Blockbench'))"
