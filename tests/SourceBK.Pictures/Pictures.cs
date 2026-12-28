@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
@@ -16,6 +17,7 @@ Shell.Still = true;
 AppBuilder.Configure<App>().UseSkia().UseHarfBuzz().UseHeadless(new() { UseHeadlessDrawing = false }).With(new FontManagerOptions { DefaultFamilyName = "Open Sans" }).SetupWithoutStarting();
 
 int problems = 0;
+AutomationPeer? reader = null;
 string exe = OperatingSystem.IsWindows() ? "aseprite.exe" : "aseprite";
 Write(Path.Combine(temp, "updater", "Aseprite", exe), "x");
 Write(Path.Combine(temp, "updater", "Aseprite", ".version"), "v1.3.18.7");
@@ -141,6 +143,12 @@ void Picture(string name, double height = 0)
     foreach (TextBlock text in shell.GetVisualDescendants().OfType<TextBlock>())
         if (text.IsEffectivelyVisible && text.Text is { Length: > 0 } && text.TranslatePoint(new(text.Bounds.Width, 0), shell) is { } right && (right.X > shell.Bounds.Width + 1 || text.Bounds.Width < 4))
             Check($"{name}: \"{text.Text}\" fits", false);
+    // A screen reader sees the window through these, and keeps the ones it has while pages come and go.
+    HashSet<string> heard = [];
+    void Hear(AutomationPeer peer) { heard.Add(peer.GetName()); foreach (AutomationPeer child in peer.GetChildren()) Hear(child); }
+    Hear(reader ??= ControlAutomationPeer.CreatePeerForElement(shell));
+    foreach (Button button in shell.GetVisualDescendants().OfType<Button>())
+        if (button.IsEffectivelyVisible && (AutomationProperties.GetName(button) ?? button.Content as string) is { } label && !heard.Contains(label)) Check($"{name}: a screen reader finds \"{label}\"", false);
     if (height > 0) shell.Height = before;
     Wait(0.1);
 }
