@@ -1,0 +1,35 @@
+{
+  "recipe": 1,
+  "name": "godot",
+  "summary": "github.com/godotengine/godot",
+  "kind": "app",
+  "source": "https://github.com/godotengine/godot",
+  "type": "SCons",
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "msvc": "17+",
+        "python": "any",
+        "scons": "any"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "python ./misc/scripts/install_d3d12_sdk_windows.py",
+        "python ./misc/scripts/install_angle.py",
+        "python ./misc/scripts/install_accesskit.py"
+      ],
+      "steps": [
+        "scons -j{jobs}"
+      ],
+      "keep": []
+    }
+  }
+}
