@@ -251,7 +251,7 @@ sealed class Shell : Window
     {
         bool shown = Full && !pages.Any(p => p.Alone);
         sidebar.IsVisible = shown;
-        if (shown) sidebar.Show(here, Shelved().Count(s => s.Status is Status.NewerOut or Status.NeedsYou), Work.Count);
+        if (shown) sidebar.Show(here, Shelved().Count(Say.News), Work.Count);
         // Bigger when the library comes in. Never smaller, that's up to the user.
         if (Full && !wide) (Width, Height) = (Math.Max(Width, 1000), Math.Max(Height, 660));
         wide = Full;
@@ -320,6 +320,14 @@ sealed class Shell : Window
         room.Child = all;
         Count();
         if (offset != default) Dispatcher.UIThread.Post(() => view.Offset = offset, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Puts the cursor into a box on a page that was only just drawn.</summary>
+    public void Focus(TextBox box, int caret)
+    {
+        UpdateLayout(); // Until then, the box isn't really in the window yet.
+        box.Focus();
+        box.CaretIndex = caret;
     }
 
     /// <summary>A message at the top of the page, until the next page or message.</summary>

@@ -8,7 +8,7 @@ sealed class PluginsPage : Page
     public override Control Body()
     {
         List<Recipe> recipes = [.. RecipeBook.Bundled.All()];
-        List<string> types = [.. TypeBook.Bundled.All().Select(t => t.Name).Distinct()];
+        List<string> types = [.. TypeBook.Bundled.All().Select(t => t.Name.Split(" with ")[0]).Distinct().Order(StringComparer.OrdinalIgnoreCase)];
         bool command = File.Exists(Path.Combine(AppContext.BaseDirectory, "command", OperatingSystem.IsWindows() ? "sourcebk.exe" : "sourcebk"));
         static Control Line(string name, string about, bool there) => Ui.Sides(Ui.Column(2, Ui.Text(name, bold: true), Ui.Quiet(about, "Small")), Ui.Text(there ? Lang.Plugins.On : Lang.Plugins.Off, there ? "Good" : "Quiet", "Small"));
         return Ui.Column(16, Ui.Title(Lang.Pages.Plugins),

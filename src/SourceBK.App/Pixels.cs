@@ -105,8 +105,8 @@ sealed class Tile : Control
     {
         Width = Height = size;
         string about = string.Join(' ', [recipe.Kind, .. recipe.Category, .. recipe.Tags]).ToLowerInvariant();
-        picture = Pictures[about.Contains("pixel") || about.Contains("graphics") ? "pencil" : about.Contains("model") || about.Contains("3d") ? "cube" : about.Contains("audio") ? "note" :
-            about.Contains("game") ? "pad" : about.Contains("font") ? "letter" : about.Contains("extension") || about.Contains("add-on") ? "puzzle" : "tool"];
+        picture = Pictures[recipe.Kind == "font" ? "letter" : recipe.Kind is "extension" or "add-on" ? "puzzle" : about.Contains("pixel") || about.Contains("graphics") ? "pencil" : about.Contains("model") || about.Contains("3d") ? "cube" : about.Contains("audio") ? "note" :
+            about.Contains("game") ? "pad" : "tool"];
         int sum = 0;
         foreach (char c in recipe.Id) sum = sum * 31 + c & 0xFFFFFF; // The same color every time.
         back = new ImmutableSolidColorBrush(Backs[sum % Backs.Length]);

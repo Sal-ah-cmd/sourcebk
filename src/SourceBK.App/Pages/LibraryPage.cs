@@ -24,7 +24,7 @@ sealed class LibraryPage : Page
 
     public void Find()
     {
-        search.Focus();
+        Shell.Focus(search, 0);
         search.SelectAll();
     }
 
@@ -39,9 +39,7 @@ sealed class LibraryPage : Page
         int caret = search.CaretIndex;
         Redraw();
         if (Library.Settings.Sort == "size") Measure();
-        if (!typing) return;
-        search.Focus();
-        search.CaretIndex = caret;
+        if (typing) Shell.Focus(search, caret);
     }
 
     public override void Refresh()

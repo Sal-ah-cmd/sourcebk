@@ -30,8 +30,11 @@ Picture("start");
 
 // Adding
 TextBox box = Find<TextBox>("Link to the source code");
+Check("the cursor is in the box", box.IsFocused);
 box.Text = "https://github.com/tildearrow/furnace/releases";
+box.CaretIndex = 5;
 Picture("add");
+Check("and stays there while someone types", Find<TextBox>("Link to the source code") is { IsFocused: true, CaretIndex: 5 });
 Click("See the steps");
 Picture("steps");
 Click("‹  Back");
@@ -250,7 +253,7 @@ Files.Write(Put("Sound Box", "app", ["Audio and music"], [], "v2.0", "v2.1", c =
 shell.Home();
 Check("the window grew for the library", shell.Width >= 1000);
 Picture("library");
-Check($"the sidebar counts what needs a look: {Said("Updates")}, {Said("Library")}", Said("Updates") == "2" && Said("Library") == "selected");
+Check($"the sidebar counts what needs a look: {Said("Updates")}, {Said("Library")}", Said("Updates") == "3" && Said("Library") == "selected");
 Keys(Avalonia.Input.PhysicalKey.F, true);
 TextBox search = Find<TextBox>("Search");
 Check("Ctrl+F goes to the search", search.IsFocused);
@@ -260,7 +263,7 @@ Check($"only what fits is shown: {Rows()}", Rows() == "Aseprite, Pixelify Sans, 
 library.Change(library.Find("pixelorama")!, c => c with { Betas = true }); // As the background check would.
 shell.Beat();
 Wait(0.2);
-Check("the search stays when something changes meanwhile", ReferenceEquals(Find<TextBox>("Search"), search) && search.IsFocused && Rows() == "Aseprite, Pixelify Sans, Pixelorama");
+Check($"the search stays when something changes meanwhile: {search.IsFocused}, {Rows()}", ReferenceEquals(Find<TextBox>("Search"), search) && search.IsFocused && Rows() == "Aseprite, Pixelify Sans, Pixelorama");
 search.Text = "zzz";
 Picture("library, nothing found");
 Click("Show all");
@@ -374,7 +377,7 @@ Picture("first start, not a folder");
 Check("it says why", Has(Lang.Place.NotAFolder) && !Find<Button>("Start with an empty library").IsEffectivelyEnabled);
 Find<TextBox>(where).Text = elsewhere;
 Find<Avalonia.Controls.Primitives.ToggleButton>("Furnace").IsChecked = true;
-Find<Avalonia.Controls.Primitives.ToggleButton>("Pixelorama").IsChecked = true;
+Find<Avalonia.Controls.Primitives.ToggleButton>("Aseprite").IsChecked = true;
 Picture("first start, two picked");
 Click("See the steps");
 Check("nothing else can be opened yet", !Has("Projects"));
@@ -386,12 +389,12 @@ Wait(1);
 shell.Beat();
 Picture("after the first start");
 Check("the library is in the folder that was picked", shell.Library.Home.Root == elsewhere && File.Exists(shell.Library.Home.Settings) && Place.Chosen(Place.Usual) == elsewhere && shell.Work.Count == 2);
-Click("Take it out");
+Click("Stop");
 made.Hold.Set();
 Done();
-Check("and things are built there", File.Exists(Path.Combine(elsewhere, "programs", "furnace", "app", ProgramFolder.Record)));
+Check("and things are built there, also after one was stopped", File.Exists(Path.Combine(elsewhere, "programs", "furnace", "app", ProgramFolder.Record)));
 shell.Begin();
-Check("the second start goes to the library", Said("Library") == "selected" && Rows() == "Furnace, Pixelorama");
+Check("the second start goes to the library", Said("Library") == "selected" && Rows() == "Aseprite, Furnace");
 
 // Its drive is gone
 Files.Delete(elsewhere);

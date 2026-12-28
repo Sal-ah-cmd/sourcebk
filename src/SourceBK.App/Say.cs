@@ -22,6 +22,12 @@ static class Say
         };
     }
 
+    /// <summary>Where a build is. The title next to it says what's being built, so that isn't said again.</summary>
+    public static string Doing(Progress now) => now.Detail.Length == 0 ? now.Text : now.Text.StartsWith(Lang.Build.Building(""), StringComparison.Ordinal) ? now.Detail : $"{now.Text}, {now.Detail}";
+
+    /// <summary>What the updates page lists: whatever is newer than what's installed, however far it got.</summary>
+    public static bool News(Shelved one) => one.Status is Status.NeedsYou or Status.NewerOut or Status.Ready || one.Status is Status.DidntBuild or Status.Building or Status.InLine && one.Entry.Installed != null;
+
     /// <summary>When a newer version goes in by itself, or why it doesn't.</summary>
     public static string Wait(Library library, Entry entry, string found)
     {

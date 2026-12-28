@@ -134,7 +134,7 @@ public static class Lang
         public const string On = "On", Off = "Not installed", Parts = "Parts of SourceBK", Command = "The sourcebk command", CommandAbout = "For terminals and scripts. Run the installer again to add it or take it out.",
             Packs = "What it knows how to build", Recipes = "Tested recipes", NoRecipes = "The steps for programs that are known to build. Run the installer again to get them.", Types = "Kinds of projects",
             Later = "Adding your own comes later", LaterAbout = "The next versions bring packs with recipes, kinds of projects and themes, and then plugins that are locked in like a build. You'll add them here, from a folder, a zip or a link.";
-        public static string RecipesFor(IEnumerable<string> names) => $"The steps for {All(names)}, tried out by hand.";
+        public static string RecipesFor(IEnumerable<string> names) => $"The steps for {All(names)}. These are known to build.";
         public static string TypesFor(IEnumerable<string> names) => $"For projects without a recipe: {All(names)}.";
     }
 
@@ -162,7 +162,7 @@ public static class Lang
     {
         public const string Else = "Everything else", Empty = "Your library is empty", EmptyAbout = "Add a program with a link to its source code. SourceBK builds it on this PC and keeps it updated.",
             Search = "Search", All = "All", Category = "Category", AnyCategory = "Any category", Tag = "Tag", AnyTag = "Any tag", Doing = "Status", AnyStatus = "Any status",
-            Group = "Group by", NoGroups = "Not grouped", ByCategory = "By category", ByKind = "By kind", ByStatus = "By status", Sort = "Sort by", ByName = "Name", ByOpened = "Last opened here", BySize = "Size",
+            Group = "Group by", NoGroups = "Not grouped", ByCategory = "By category", ByKind = "By kind", ByStatus = "By status", Sort = "Sort by", ByName = "Sorted by name", ByOpened = "Last opened first", BySize = "Largest first",
             View = "Show as", List = "List", Compact = "Compact list", Grid = "Grid", NoMatch = "No program fits that.", ShowAll = "Show all", Fix = "Fix it";
         public static string More(string name) => $"More for {name}";
 

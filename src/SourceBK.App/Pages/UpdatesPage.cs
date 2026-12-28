@@ -35,7 +35,7 @@ sealed class UpdatesPage : Page
         DateTimeOffset? last = all.Count == 0 ? null : all.Min(s => s.Entry.Choices.Checked ?? DateTimeOffset.MinValue);
         Button check = Ui.Button(Lang.Updates.CheckNow, Check);
         check.IsEnabled = going == null && all.Count > 0;
-        List<Shelved> fresh = [.. all.Where(s => s.Status is Status.NeedsYou or Status.NewerOut or Status.Ready || s.Status is Status.DidntBuild or Status.Building or Status.InLine && s.Entry.Installed != null)];
+        List<Shelved> fresh = [.. all.Where(Say.News)];
         List<Shelved> ready = [.. fresh.Where(s => s.Status == Status.NewerOut)];
         List<Shelved> stay = [.. all.Where(s => s.Status == Status.Pinned)];
         string about = going ?? (all.Count == 0 ? Lang.Updates.Nothing : last > DateTimeOffset.MinValue ? Lang.Updates.Checked(all.Count, Ui.When(last.Value)) : Lang.Updates.NotChecked);

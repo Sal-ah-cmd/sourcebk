@@ -51,7 +51,7 @@ sealed class BuildingPage : Page
         }
         Progress now = drawn.Latest;
         bar.Percent = now.Percent;
-        string text = now.Detail.Length == 0 ? now.Text : $"{now.Text}, {now.Detail}";
+        string text = Say.Doing(now);
         if (detail.Text != text) detail.Text = text;
     }
 }

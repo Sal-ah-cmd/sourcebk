@@ -31,7 +31,7 @@ sealed class SetupPage : Page
     public override Control Body()
     {
         recipes = [.. RecipeBook.Bundled.All().Where(r => r.For(Library.System) != null)];
-        foreach (Control kept in new Control[] { box, room, gets, go }) (kept.Parent as Panel)?.Children.Remove(kept);
+        foreach (Control kept in new Control[] { box, room, gets }) (kept.Parent as Panel)?.Children.Remove(kept);
         List<Control> rows = [];
         foreach (Recipe recipe in recipes)
             rows.Add(Ui.Sides(
@@ -42,7 +42,11 @@ sealed class SetupPage : Page
             Ui.Column(8, Ui.Heading(Lang.Setup.First), rows.Count > 0 ? Ui.Rows(rows) : Ui.Quiet(Lang.Setup.NoRecipes), gets));
     }
 
-    public override Control Foot() => Ui.Sides(Ui.Quiet(Lang.Setup.Nothing), go);
+    public override Control Foot()
+    {
+        (go.Parent as Panel)?.Children.Remove(go);
+        return Ui.Sides(Ui.Quiet(Lang.Setup.Nothing), go);
+    }
 
     /// <summary>Says what would happen with what's picked now.</summary>
     void Look()

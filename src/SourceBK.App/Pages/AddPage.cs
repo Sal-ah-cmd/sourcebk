@@ -35,7 +35,7 @@ sealed class AddPage(string start = "") : Page
 
     public override void Opened()
     {
-        box.Focus();
+        Shell.Focus(box, 0);
         if (start.Length > 0) Use(start);
     }
 
@@ -111,9 +111,7 @@ sealed class AddPage(string start = "") : Page
         int caret = box.CaretIndex;
         bool focus = box.IsFocused;
         Redraw();
-        if (!focus) return;
-        box.Focus();
-        box.CaretIndex = caret;
+        if (focus) Shell.Focus(box, caret);
     }
 
     Control Found(Recipe found)
