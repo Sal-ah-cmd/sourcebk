@@ -145,10 +145,11 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             }
             Empty(program.Out);
             HashSet<string> lost = [];
-            string? stopped = Steps(entry, room, name, say, line => { log(line); if (!mended) Msys2.Lost(line, lost); }, cancel);
+            Reason reason = new();
+            string? stopped = Steps(entry, room, name, say, line => { log(line); reason.Hear(line); if (!mended) Msys2.Lost(line, lost); }, cancel);
             if (stopped == null) break;
             if (!mended && tools.Mend(ready, lost, say, log, cancel)) { mended = true; attempt--; continue; }
-            if (attempt == 2) throw new BuildProblem($"{name} didn't build. It stopped at: {Short(stopped)}");
+            if (attempt == 2) throw new BuildProblem($"{name} didn't build. It stopped at: {Short(stopped)}{(reason.Text.Length > 0 ? $"\nIt says: {reason.Text}" : "")}");
             log("Building on top of the last version failed. Starting clean.");
         }
 

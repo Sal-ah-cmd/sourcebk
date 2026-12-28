@@ -2,11 +2,8 @@
 # Then opens each program and takes a picture. One that doesn't build doesn't stop the others.
 param([string[]] $Links)
 $env:SOURCEBK_NO_RECIPES = '1'
-# This machine has no graphics card. Programs that need one get Mesa, which draws with the processor instead.
 Invoke-WebRequest https://github.com/pal1000/mesa-dist-win/releases/download/26.3.3/mesa3d-26.3.3-release-msvc.7z -OutFile mesa.7z
-$env:GALLIUM_DRIVER = 'llvmpipe'
 7z x mesa.7z -omesa -y x64/opengl32.dll x64/libgallium_wgl.dll | Out-Null
-Write-Host "Mesa: $((Get-ChildItem mesa -Recurse -File).FullName -join ', ')"
 # A message box is a window too, but not the one that a program should open with.
 Add-Type -Namespace Win -Name Api -MemberDefinition '[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr window, System.Text.StringBuilder name, int room);'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -30,22 +27,28 @@ $results = foreach ($link in $Links) {
             $record = Get-Content "$app/app/.sourcebk.json" | ConvertFrom-Json
             $start = $record.start
             $size = [math]::Round((Get-ChildItem "$app/app" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
-            $exe = Split-Path "$app/app/$start"
-            if ((Test-Path mesa/x64/opengl32.dll) -and !(Test-Path "$exe/opengl32.dll")) { Copy-Item mesa/x64/*.dll $exe }
-            $before = (Get-Process).Id
-            cli/sourcebk.exe open $id
             $state = "built, but didn't start"
-            foreach ($i in 1..40) {
-                Start-Sleep 1
-                $mine = Get-Process | Where-Object { $_.Id -notin $before -and $_.Path -like "*$id*app*" }
-                if ($mine | Where-Object MainWindowTitle) { break }
+            foreach ($driver in 'the one here', 'Mesa') {
+                if ($driver -eq 'Mesa') {
+                    # Without a graphics card some programs can't start. Mesa draws with the processor instead.
+                    Copy-Item mesa/x64/*.dll (Split-Path "$app/app/$start")
+                    $env:GALLIUM_DRIVER = 'llvmpipe'
+                }
+                $before = (Get-Process).Id
+                cli/sourcebk.exe open $id
+                foreach ($i in 1..40) {
+                    Start-Sleep 1
+                    if (Get-Process | Where-Object { $_.Id -notin $before -and $_.Path -like "*$id*app*" -and $_.MainWindowTitle }) { break }
+                }
+                Start-Sleep 20
+                $mine = @(Get-Process | Where-Object { $_.Id -notin $before -and $_.Path -like "*$id*app*" })
+                $window = ($mine.MainWindowTitle | Where-Object { $_ }) -join '; '
+                $kinds = $mine | Where-Object MainWindowTitle | ForEach-Object { $class = [System.Text.StringBuilder]::new(200); [void][Win.Api]::GetClassName($_.MainWindowHandle, $class, 200); "$class" }
+                $state = if ($kinds -contains '#32770') { 'built, but opens with a message' } elseif ($window) { 'built and started' } elseif ($mine.Count) { 'built, runs without a window' } else { "built, but didn't start" }
+                Write-Host "With the graphics driver '$driver': $state $window"
+                if ($state -eq 'built and started') { break }
+                if ($driver -ne 'Mesa') { $mine | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
             }
-            Start-Sleep 12
-            $mine = @(Get-Process | Where-Object { $_.Id -notin $before -and $_.Path -like "*$id*app*" })
-            $window = ($mine.MainWindowTitle | Where-Object { $_ }) -join '; '
-            $kinds = $mine | Where-Object MainWindowTitle | ForEach-Object { $class = [System.Text.StringBuilder]::new(200); [void][Win.Api]::GetClassName($_.MainWindowHandle, $class, 200); "$class" }
-            if ($kinds -contains '#32770') { $state = 'built, but opens with a message' }
-            elseif ($mine.Count) { $state = if ($window) { 'built and started' } else { 'built, runs without a window' } }
             $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             $picture = [System.Drawing.Bitmap]::new($screen.Width, $screen.Height)
             [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)

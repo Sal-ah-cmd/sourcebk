@@ -7,6 +7,9 @@ on:
       links:
         description: Links, as a JSON list
         default: '["https://github.com/Orama-Interactive/Pixelorama"]'
+      limit:
+        description: Stop each one after this many minutes
+        default: '60'
 
 permissions:
   contents: read
@@ -55,8 +58,13 @@ jobs:
         with:
           name: sourcebk
       - name: Build and open it
+        timeout-minutes: ${{ fromJSON(inputs.limit) }}
         shell: pwsh
         run: ./links.ps1 $env:LINK
+      - name: Keep the log of one that was stopped
+        if: failure()
+        shell: pwsh
+        run: Get-ChildItem "$env:SOURCEBK_HOME/programs/*/log.txt" | ForEach-Object { Copy-Item $_ "shown/$($_.Directory.Name).txt"; Get-Content $_ -Tail 15 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

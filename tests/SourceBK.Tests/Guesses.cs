@@ -236,6 +236,16 @@ static class Guesses
         Msys2.Lost(@"error: ""T:\msys2-1\msys64\clang64\bin\libx-5.dll"" and T:/msys2-1/msys64/clang64/../clang64/bin/a.exe", lost);
         equal("files that MSYS2 doesn't have", string.Join('|', lost), "clang64/bin/libx-5.dll|clang64/bin/a.exe");
 
+        string Why(params string[] lines)
+        {
+            Reason reason = new();
+            foreach (string line in lines) reason.Hear(line);
+            return reason.Text;
+        }
+        equal("CMake's reason", Why("-- Found x", "CMake Warning at a", "  nothing", "", "CMake Error at CMakeLists.txt:12 (find_package):", "  By not providing \"FindQt6.cmake\"", "  it can't be found.", "", "  More.", "error: later"), "By not providing \"FindQt6.cmake\" it can't be found.");
+        equal("the compiler's reason", Why("[1/2] cl a.cpp", "a.cpp(3): warning C4100: x", "a.cpp(4): error C2065: 'y': undeclared identifier", "b.cpp(1): error C1: z"), "a.cpp(4): error C2065: 'y': undeclared identifier");
+        equal("no reason", Why("compiling error.cpp", "0 errors"), "");
+
         // Which of a build's programs is the one?
         string folder = Path.Combine(temp, "finder");
         byte[] exe = new byte[4096];
