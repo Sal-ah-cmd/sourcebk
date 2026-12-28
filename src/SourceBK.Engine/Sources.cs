@@ -103,19 +103,25 @@ public sealed class GitSource(Toolbox tools) : ISource
     {
         Git(say, cancel);
         say(new("Looking at the project"));
-        TimeSpan patience = TimeSpan.FromMinutes(2);
         List<string> files = [];
+        string said = "";
+        void Do(Action<string>? line, params string[] args)
+        {
+            if (Run(folder, line ?? (text => said = text.Trim() is { Length: > 0 } t ? t : said), TimeSpan.FromMinutes(2), cancel, args) != 0)
+                throw new Problem($"Couldn't look at the project on {new Uri(link).Host}{(said.Length > 0 ? $": {said}" : ".")}");
+        }
         // Git can get the list of files without what's in them, and then only those that are asked for.
-        bool got = Run(folder, null, patience, cancel, "init", "--quiet", ".") == 0 && Run(folder, null, patience, cancel, "remote", "add", "origin", link) == 0 &&
-            Run(folder, null, patience, cancel, "fetch", "--quiet", "--depth", "1", "--no-tags", "--filter=blob:none", "origin", $"refs/tags/{release}:refs/tags/{release}") == 0 &&
-            Run(folder, files.Add, patience, cancel, "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", $"refs/tags/{release}") == 0;
-        if (!got) throw new Problem($"Couldn't look at the project on {new Uri(link).Host}.");
+        string tag = $"refs/tags/{release}";
+        Do(null, "init", "--quiet", ".");
+        Do(null, "remote", "add", "origin", link);
+        Do(null, "fetch", "--quiet", "--depth", "1", "--no-tags", "--filter=blob:none", "origin", $"{tag}:{tag}");
+        Do(files.Add, "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", tag);
         List<System.Text.RegularExpressions.Regex> fits = [.. wanted.Select(Project.Pattern)];
         List<string> ask = [.. files.Where(f => fits.Any(p => p.IsMatch(f))).OrderBy(f => f.Count(c => c == '/')).Take(400)];
         if (ask.Count == 0) return files;
         string list = Path.Combine(folder, ".git", "wanted");
         File.WriteAllText(list, string.Join('\0', ask.Select(f => ":(literal)" + f)));
-        if (Run(folder, null, patience, cancel, "-c", "core.symlinks=false", "checkout", "--quiet", $"refs/tags/{release}", $"--pathspec-from-file={list}", "--pathspec-file-nul") != 0) throw new Problem($"Couldn't look at the project on {new Uri(link).Host}.");
+        Do(null, "-c", "core.symlinks=false", "checkout", "--quiet", tag, $"--pathspec-from-file={list}", "--pathspec-file-nul");
         return files;
     }
 
