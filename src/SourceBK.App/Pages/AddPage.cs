@@ -10,7 +10,7 @@ namespace SourceBK;
 /// </summary>
 sealed class AddPage(string start = "") : Page
 {
-    string typed = start;
+    string typed = "";
     string? address; // What was typed, as a link to build from.
     Recipe? recipe;
     List<string>? releases;
