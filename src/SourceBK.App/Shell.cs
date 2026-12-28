@@ -40,7 +40,7 @@ abstract class Page
     public Page? Host { get; set; }
 
     /// <summary>What the place in a long page is remembered for. A tab has its own.</summary>
-    public virtual object Place => this;
+    public virtual object Spot => this;
 
     /// <summary>Nothing more to do here. Goes to where the result shows.</summary>
     protected void Done()
@@ -320,7 +320,7 @@ sealed class Shell : Window
     public void Redraw(Page? asked)
     {
         if (!pages.TryPeek(out Page? page) || asked != null && asked != page) return;
-        Vector offset = scroll?.Tag == page.Place ? scroll.Offset : default;
+        Vector offset = scroll?.Tag == page.Spot ? scroll.Offset : default;
         DockPanel all = new();
         if (pages.Count > 1)
         {
@@ -336,7 +336,7 @@ sealed class Shell : Window
             all.Children.Add(foot);
         }
         foreach (StackPanel said in new[] { news, notice }) (said.Parent as Panel)?.Children.Remove(said);
-        ScrollViewer view = scroll = new() { Tag = page.Place, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = new Border { Child = Ui.Column(16, news, notice, page.Body()), [!Border.PaddingProperty] = Look.Of("Page") } };
+        ScrollViewer view = scroll = new() { Tag = page.Spot, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled, Content = new Border { Child = Ui.Column(16, news, notice, page.Body()), [!Border.PaddingProperty] = Look.Of("Page") } };
         all.Children.Add(view);
         room.Child = all;
         Count();

@@ -28,7 +28,7 @@ sealed class TabsPage(string id, Part start = Part.Overview, bool remove = false
         }
     }
 
-    public override object Place => Now;
+    public override object Spot => Now;
     public override void Opened() => Now.Opened();
     public override void Tick() => Now.Tick();
     public override void Changed() => Now.Changed();
