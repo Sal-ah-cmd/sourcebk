@@ -29,7 +29,7 @@
     },
     "scripts": {
       "in": "package-lock.json",
-      "find": "\"(?:[^\"]*/)?node_modules/(?!(?:electron|esbuild|fsevents|core-js|core-js-pure)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
+      "find": "\"(?:[^\"]*/)?node_modules/(?!(?:electron|electron-winstaller|esbuild|fsevents|core-js|core-js-pure)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
       "take": "pairs", "or": ""
     },
     "prepare": {

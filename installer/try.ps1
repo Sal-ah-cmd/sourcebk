@@ -153,6 +153,19 @@ $log = Get-Content "$home2\programs\hello-there\log.txt"
 Check 'only what changed was compiled' (($log -match 'Building C object.*main\.c').Count -eq 1 -and ($log -match 'Building C object.*other\.c').Count -eq 0)
 [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
 $sourcebk = "$app\command\sourcebk.exe"
+# A change to how it's built isn't run before the user has seen it.
+Hello 'three'
+Add-Content "$mine\CMakeLists.txt" 'option(HELLO_WERROR "Stop at warnings" ON)'
+$asks = & $sourcebk build hello-there
+$asks
+Check 'another way of building it is asked about first' ($LASTEXITCODE -eq 1 -and ($asks -match 'HELLO_WERROR=OFF') -and ($asks -match 'sourcebk agree hello-there'))
+& "$home2\programs\hello-there\app\HelloThere.exe" | Out-Null
+Start-Sleep 2
+Check 'and the old one stays' ((Get-Content $said) -eq 'two')
+& $sourcebk agree hello-there
+& "$home2\programs\hello-there\app\HelloThere.exe" | Out-Null
+Start-Sleep 2
+Check 'and then it is built' ((Get-Content $said) -eq 'three')
 & $sourcebk inside hello-there 'cmake -E cat main.c' | Out-Null
 $copy = $LASTEXITCODE
 & $sourcebk inside hello-there "cmake -E cat `"$($mine.Replace('\', '/'))/main.c`""

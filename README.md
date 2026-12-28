@@ -14,6 +14,7 @@ The engine and the light window.
 - Pick any version, go back to the one before in seconds, or stay on one.
 - Checks for new versions every few hours through Windows' own scheduler. Nothing runs in between.
 - Light, dark and your own themes.
+- The installer has three types: Light, Full and Custom.
 - Takes over an Aseprite that Aseprite Updater built, with its settings.
 
 ## Where the source comes from
@@ -58,7 +59,10 @@ It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vc
 ## What protects you
 
 - Every build is locked into its own folder by Windows (an AppContainer). It can't read your files or another program's.
-- Building has no internet. Some projects have a step before it that gets their parts, for example from npm or NuGet. That one has internet, and can run scripts from the project, but in the same locked folder.
+- Building has no internet. Some projects have a step before it that gets their parts, for example from npm or NuGet. That one has internet, but runs in the same locked folder.
+- Packages from npm can bring scripts that run as soon as they're downloaded, and that's how most attacks through them spread. Those stay off. If a build fails and some of its packages have such scripts, SourceBK names them and asks. What you allow is one version of them. A newer one is asked about again.
+- Steps that SourceBK worked out by itself don't change unseen. If a new version would run another command or download from another place, nothing of it runs until you've seen what's different. A new number, such as a newer Electron, doesn't count.
+- SourceBK remembers what each release pointed to when it first saw it. If that changes, the release isn't built until you say so.
 - Steps are never handed to a command prompt. They're split into words and started directly.
 - Tools are only used if their SHA-256 is the one written down in SourceBK, and are checked again before every build. Libraries from MSYS2 are checked by their makers' signature, and Electron by the SHA-256 its makers publish.
 - A new version has to pass a Defender scan before it replaces the old one, and a small test if its recipe has one. The old one stays.
@@ -81,13 +85,14 @@ A recipe is a text file in `recipes/` that says how one program is built.
 | `files` | Extra downloads, each with its fingerprint |
 | `write` | Small files the project should have but doesn't |
 | `get` | Steps that download parts. The only ones with internet |
+| `scripts` | One step that runs the scripts those parts bring. Left out until the user has agreed to exactly this step |
 | `steps` | The build. `try: ...` may fail, `or: ...` only runs if the one before it did, `in folder: ...` runs in a folder of the project |
 | `keep`, `start` | What to keep, as `folder` or `folder -> new name`, and what to start. Without `start` SourceBK looks for the program |
 | `check` | A small job the finished program has to manage |
 
 `sourcebk steps <link>` prints the recipe that SourceBK worked out for a link. That's a good start for one of your own.
 
-Steps can use `{source}`, `{build}`, `{out}`, `{files}`, `{sample}`, `{temp}`, `{version}` and `{jobs}`.
+Steps can use `{source}`, `{build}`, `{out}`, `{files}`, `{sample}`, `{temp}`, `{version}`, `{jobs}` and `{strict}`, which is `true` as long as `scripts` is left out.
 
 ## A kind of project
 
@@ -98,6 +103,7 @@ The files in `types/` describe the kinds of projects SourceBK recognizes. Each i
 | Folder | What's in it |
 |---|---|
 | `src/SourceBK.Engine` | Everything except the window. New kinds of sources, build places and destinations plug in here |
+| `src/SourceBK.Engine/Lang.cs` | Every text that people see. A test makes sure that none is written anywhere else |
 | `src/SourceBK.App` | The window, and the check in the background |
 | `src/SourceBK.Cli` | The `sourcebk` command |
 | `types` | The kinds of projects it recognizes |
@@ -111,4 +117,4 @@ Updates for SourceBK itself have to be signed with a key that only you have. Unt
 
 1. Once: `sourcebk key sourcebk.pem`. Keep that file and its password in your password manager and on a USB stick, never on GitHub. Put the line it prints into `SelfUpdate.cs`, together with the address of the releases.
 2. Run the Installer workflow and download the result.
-3. `sourcebk sign SourceBK-Setup.exe 0.3.0 sourcebk.pem`, then upload the three files as a release.
+3. `sourcebk sign SourceBK-Setup.exe 0.4.0 sourcebk.pem`, then upload the three files as a release.
