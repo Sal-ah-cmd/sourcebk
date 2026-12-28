@@ -77,7 +77,7 @@ public sealed class LocalBuild : IBuildPlace
         line($"> {string.Join(' ', words.Select(w => w.Contains(' ') ? $"\"{w}\"" : w))}");
         return Runner.Run(new(exe, words[1..], source, room.Env)
         {
-            Background = true, Cage = new(Cage(room.Program), internet, [room.Program.Work], room.Readable),
+            Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet, [room.Program.Work], room.Readable),
         }, line, cancel);
     }
 

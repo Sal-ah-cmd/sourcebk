@@ -27,8 +27,8 @@
     "windows-x64": {
       "on": "windows",
       "tools": { "dotnet": "<sdk>", "msys2": "<packages>" },
-      "get": ["dotnet restore <project> -r win-x64 <args>"],
-      "steps": ["dotnet publish <project> -c Release -r win-x64 --self-contained true --no-restore <framework> -o {out}/<bin> <args>"],
+      "get": ["dotnet restore <project> -r win-x64 -m:1 <args>"],
+      "steps": ["dotnet publish <project> -c Release -r win-x64 --self-contained true --no-restore -m:1 <framework> -o {out}/<bin> <args>"],
       "pack": "<home>"
     }
   }

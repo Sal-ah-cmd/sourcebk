@@ -429,7 +429,8 @@
               "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
-              "UseSharedCompilation": "false"
+              "UseSharedCompilation": "false",
+              "MSBUILDTERMINALLOGGER": "off"
             }
           },
           "linux-x64": {
@@ -446,7 +447,8 @@
               "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
-              "UseSharedCompilation": "false"
+              "UseSharedCompilation": "false",
+              "MSBUILDTERMINALLOGGER": "off"
             }
           }
         }
@@ -468,7 +470,8 @@
               "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
-              "UseSharedCompilation": "false"
+              "UseSharedCompilation": "false",
+              "MSBUILDTERMINALLOGGER": "off"
             }
           },
           "linux-x64": {
@@ -485,7 +488,8 @@
               "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
-              "UseSharedCompilation": "false"
+              "UseSharedCompilation": "false",
+              "MSBUILDTERMINALLOGGER": "off"
             }
           }
         }
@@ -507,7 +511,8 @@
               "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
-              "UseSharedCompilation": "false"
+              "UseSharedCompilation": "false",
+              "MSBUILDTERMINALLOGGER": "off"
             }
           },
           "linux-x64": {
@@ -524,7 +529,8 @@
               "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
-              "UseSharedCompilation": "false"
+              "UseSharedCompilation": "false",
+              "MSBUILDTERMINALLOGGER": "off"
             }
           }
         }
@@ -546,7 +552,8 @@
               "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
-              "UseSharedCompilation": "false"
+              "UseSharedCompilation": "false",
+              "MSBUILDTERMINALLOGGER": "off"
             }
           },
           "linux-x64": {
@@ -563,7 +570,8 @@
               "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
-              "UseSharedCompilation": "false"
+              "UseSharedCompilation": "false",
+              "MSBUILDTERMINALLOGGER": "off"
             }
           }
         }
@@ -588,7 +596,14 @@
             "env": {
               "npm_config_update_notifier": "false",
               "npm_config_fund": "false",
-              "npm_config_audit": "false"
+              "npm_config_audit": "false",
+              "NODE_OPTIONS": "--require \"{folder}/cage.js\""
+            },
+            "add": [
+              "bundled:node/cage.js"
+            ],
+            "patch": {
+              "\\\\?\\pipe\\uv\\%llu-%lu": "\\\\?\\pipe\\LOCAL\\%llu"
             }
           },
           "linux-x64": {
@@ -603,8 +618,12 @@
             "env": {
               "npm_config_update_notifier": "false",
               "npm_config_fund": "false",
-              "npm_config_audit": "false"
-            }
+              "npm_config_audit": "false",
+              "NODE_OPTIONS": "--require \"{folder}/cage.js\""
+            },
+            "add": [
+              "bundled:node/cage.js"
+            ]
           }
         }
       },
@@ -623,7 +642,14 @@
             "env": {
               "npm_config_update_notifier": "false",
               "npm_config_fund": "false",
-              "npm_config_audit": "false"
+              "npm_config_audit": "false",
+              "NODE_OPTIONS": "--require \"{folder}/cage.js\""
+            },
+            "add": [
+              "bundled:node/cage.js"
+            ],
+            "patch": {
+              "\\\\?\\pipe\\uv\\%llu-%lu": "\\\\?\\pipe\\LOCAL\\%llu"
             }
           },
           "linux-x64": {
@@ -638,8 +664,12 @@
             "env": {
               "npm_config_update_notifier": "false",
               "npm_config_fund": "false",
-              "npm_config_audit": "false"
-            }
+              "npm_config_audit": "false",
+              "NODE_OPTIONS": "--require \"{folder}/cage.js\""
+            },
+            "add": [
+              "bundled:node/cage.js"
+            ]
           }
         }
       },
@@ -658,7 +688,14 @@
             "env": {
               "npm_config_update_notifier": "false",
               "npm_config_fund": "false",
-              "npm_config_audit": "false"
+              "npm_config_audit": "false",
+              "NODE_OPTIONS": "--require \"{folder}/cage.js\""
+            },
+            "add": [
+              "bundled:node/cage.js"
+            ],
+            "patch": {
+              "\\\\?\\pipe\\uv\\%llu-%lu": "\\\\?\\pipe\\LOCAL\\%llu"
             }
           },
           "linux-x64": {
@@ -673,8 +710,12 @@
             "env": {
               "npm_config_update_notifier": "false",
               "npm_config_fund": "false",
-              "npm_config_audit": "false"
-            }
+              "npm_config_audit": "false",
+              "NODE_OPTIONS": "--require \"{folder}/cage.js\""
+            },
+            "add": [
+              "bundled:node/cage.js"
+            ]
           }
         }
       },
@@ -693,7 +734,14 @@
             "env": {
               "npm_config_update_notifier": "false",
               "npm_config_fund": "false",
-              "npm_config_audit": "false"
+              "npm_config_audit": "false",
+              "NODE_OPTIONS": "--require \"{folder}/cage.js\""
+            },
+            "add": [
+              "bundled:node/cage.js"
+            ],
+            "patch": {
+              "\\\\?\\pipe\\uv\\%llu-%lu": "\\\\?\\pipe\\LOCAL\\%llu"
             }
           },
           "linux-x64": {
@@ -708,8 +756,12 @@
             "env": {
               "npm_config_update_notifier": "false",
               "npm_config_fund": "false",
-              "npm_config_audit": "false"
-            }
+              "npm_config_audit": "false",
+              "NODE_OPTIONS": "--require \"{folder}/cage.js\""
+            },
+            "add": [
+              "bundled:node/cage.js"
+            ]
           }
         }
       }

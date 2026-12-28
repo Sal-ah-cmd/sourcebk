@@ -55,5 +55,5 @@ $results = foreach ($link in $Links) {
     Write-Host ($line | ConvertTo-Json -Compress)
     $line
 }
-$results | ConvertTo-Json -AsArray | Out-File shown/results.json
+foreach ($one in $results) { $one | ConvertTo-Json | Out-File "shown/result-$(($one.Link.TrimEnd('/') -split '/')[-1]).json" }
 $results | Format-Table State, Minutes, MB, Start, Window, Link -AutoSize | Out-String -Width 220 | Write-Host

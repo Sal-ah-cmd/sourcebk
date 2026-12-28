@@ -31,6 +31,8 @@ public sealed record Portable
     public string? Exe { get; set; }
     public Dictionary<string, string>? Links { get; set; }
     public Dictionary<string, string>? Env { get; set; }      // "{folder}" is where it was unpacked.
+    public List<string>? Add { get; set; }                    // Files of our own that go into its folder.
+    public Dictionary<string, string>? Patch { get; set; }    // Texts to replace in its program, by shorter ones.
     public Dictionary<string, string>? Commands { get; set; } // Scripts it brings, and how to start them.
 }
 
@@ -174,6 +176,20 @@ public sealed class Toolbox(Home home, string system)
         return studio with { Folder = folder, Root = folder, Env = env };
     }
 
+    /// <summary>
+    /// Changes one text inside a program, in our own copy of it. Node.js gives its pipes a name that Windows doesn't allow in
+    /// a sandbox, and then keeps trying forever. Its makers have fixed that, but not in a version that's out yet.
+    /// </summary>
+    public static void Patch(string file, string find, string put)
+    {
+        byte[] all = File.ReadAllBytes(file), old = [.. global::System.Text.Encoding.ASCII.GetBytes(find), 0], fresh = new byte[old.Length];
+        int at = all.AsSpan().IndexOf(old);
+        if (put.Length > find.Length || at < 0 || all.AsSpan(at + 1).IndexOf(old) >= 0) throw new Problem($"{Path.GetFileName(file)} isn't the program SourceBK expected.");
+        global::System.Text.Encoding.ASCII.GetBytes(put, fresh);
+        fresh.CopyTo(all, at);
+        File.WriteAllBytes(file, all);
+    }
+
     ReadyTool Unpacked(string key, Tool tool, string version, Portable get, Action<Progress> say, CancellationToken cancel)
     {
         string folder = Folder(key, version), title = $"Getting {tool.Name} {version}";
@@ -205,6 +221,8 @@ public sealed class Toolbox(Home home, string system)
                 }
                 finally { File.Delete(archive); }
             }
+            foreach (string own in get.Add ?? []) File.Copy(Path.Combine(Home.Shipped("bundled"), own["bundled:".Length..]), Path.Combine(temp, Path.GetFileName(own)));
+            foreach ((string find, string put) in get.Patch ?? []) Patch(Path.Combine(temp, get.Bin, get.Exe!), find, put);
             if (!OperatingSystem.IsWindows() && get.Exe != null) File.SetUnixFileMode(Path.Combine(temp, get.Bin, get.Exe), (UnixFileMode)0b111_101_101);
             Seal(temp, folder);
         }

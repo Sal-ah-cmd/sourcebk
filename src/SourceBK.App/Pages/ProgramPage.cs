@@ -71,11 +71,13 @@ sealed class ProgramPage(string id) : Page
         {
             title = job.Missing != null ? $"{name} needs one more thing" : $"{name} {Versions.Pretty(job.Release)} didn't build";
             about = have.Length > 0 ? $"You still have {have}." : "Nothing was installed.";
-            note = Ui.Note(Ui.Text(problem));
+            bool own = entry.Recipe.Type != null && job.Missing == null;
+            note = Ui.Note(Ui.Text(problem), own ? Ui.Quiet("There's no recipe for this program. SourceBK worked the steps out by itself, and they can be wrong. The log has the details.") : null);
             if (job.Missing != null) Main("Install it", () => Install(job));
             Main("Try again", () => Shell.Work.Start(entry, job.Release));
             if (have.Length > 0) Main($"Open {name}", Launch);
             Main("View the log", Log);
+            if (own) Main("See the steps", () => Shell.Open(new StepsPage(entry.Recipe)));
         }
         else if (entry.Waiting != null && entry.Installed != null)
         {

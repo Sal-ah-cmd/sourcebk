@@ -169,7 +169,7 @@ static class Guesses
                     - run: cp docs/icon.ico publish/share/
                 """, ["docs/icon.ico"] = "",
         });
-        equal(".NET: the program, not its tests", entry.Steps[0].Run, "dotnet publish src/PaintBox/PaintBox.csproj -c Release -r win-x64 --self-contained true --no-restore -o {out}/bin -p:Themes=all");
+        equal(".NET: the program, not its tests", entry.Steps[0].Run, "dotnet publish src/PaintBox/PaintBox.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o {out}/bin -p:Themes=all");
         equal(".NET: its version, or the next one there is", entry.Tools["dotnet"], "9.0^");
         equal(".NET: no MSYS2 unless it's asked for", entry.Tools.ContainsKey("msys2"), false);
         equal(".NET: what goes next to \"bin\"", string.Join('|', entry.Keep), "docs/icon.ico -> share/icon.ico");
@@ -221,6 +221,14 @@ static class Guesses
         equal("only a site", RecipeBook.Link("https://github.com/a"), null);
         equal("a password in it", RecipeBook.Link("https://me:secret@github.com/a/b"), null);
         equal("how alike", Finder.Alike("godot.windows.editor.x86_64", "godot") > Finder.Alike("tests", "godot"), true);
+
+        string program = Path.Combine(temp, "program");
+        File.WriteAllBytes(program, [1, .. "pipe-long"u8, 0, 2]);
+        Toolbox.Patch(program, "pipe-long", "pipe");
+        equal("a text in a program", Convert.ToHexString(File.ReadAllBytes(program)), Convert.ToHexString([1, .. "pipe"u8, 0, 0, 0, 0, 0, 0, 2]));
+        bool refused = false;
+        try { Toolbox.Patch(program, "pipe-long", "pipe"); } catch (Problem) { refused = true; }
+        equal("but not in another program", refused, true);
 
         // Which of a build's programs is the one?
         string folder = Path.Combine(temp, "finder");
