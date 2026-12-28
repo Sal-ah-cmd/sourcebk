@@ -251,7 +251,7 @@ sealed class Shell : Window
     {
         bool shown = Full && !pages.Any(p => p.Alone);
         sidebar.IsVisible = shown;
-        if (shown) sidebar.Show(here, Shelved().Count(Say.News), Work.Count);
+        if (shown) sidebar.Show(here, Shelved().Count(SourceBK.Say.News), Work.Count);
         // Bigger when the library comes in. Never smaller, that's up to the user.
         if (Full && !wide) (Width, Height) = (Math.Max(Width, 1000), Math.Max(Height, 660));
         wide = Full;
