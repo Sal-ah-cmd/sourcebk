@@ -19,7 +19,23 @@ The engine and the light window.
 
 SourceBK looks at the project's own files: what kind of project it is, and how its build scripts on GitHub build it for Windows. It knows Godot 4, Electron with npm, .NET, CMake and SCons, the last two with Microsoft's compiler or with MSYS2. The result is marked "Not tried yet" and can be wrong. It's worked out again for every new version.
 
-RESULTS
+Tried on GitHub's Windows machines in December 2026, with nothing but the link:
+
+| Program | Uses | Result |
+|---|---|---|
+| Pixelorama 1.2.5 | Godot | Runs |
+| Material Maker 1.8 | Godot | Runs |
+| Blockbench 5.2.4 | Electron | Runs |
+| Pinta 3.1.2 | .NET with MSYS2 | Runs |
+| Goxel 0.15.1 | SCons with MSYS2 | Runs |
+| LibreSprite 1.3 | CMake with MSYS2 | Runs, but calls itself "1.2-dev (local build)" |
+| Furnace 0.6.8.3 | CMake | Runs, without the demo songs its recipe brings along |
+| Godot 4.8 | SCons | Runs. Took almost two hours on two processor cores |
+| ArmorPaint | its own build tool | Not recognized |
+| TrenchBroom | CMake with vcpkg | Doesn't build |
+| Tiled | Qbs | Not recognized |
+
+SourceBK was adjusted until those worked, so they flatter it. Of six others that it had never seen, osu! and SolveSpace ran right away, and draw.io after one more general fix. ScreenToGif and ImageGlass don't build, and Marble has a file whose name Windows doesn't allow. So expect about half.
 
 It can't do these yet: projects without releases, Godot 3 and Godot with C#, Electron with yarn or pnpm, vcpkg, Qt, Rust, Go and Python.
 
