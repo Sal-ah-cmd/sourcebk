@@ -814,26 +814,11 @@
               "PYTHONPATH": "{folder}"
             },
             "commands": {
-              "scons": "{python} -m SCons"
-            }
-          }
-        }
-      }
-    ]
-  },
-  "scons-msys2": {
-    "name": "SCons for MSYS2 projects",
-    "versions": [
-      {
-        "version": "1",
-        "get": {
-          "any": {
-            "from": "bundled:scons",
-            "megabytes": 0,
-            "bin": ".",
-            "commands": {
               "scons": "{python} '{folder}/scons.py'"
-            }
+            },
+            "add": [
+              "bundled:scons/scons.py"
+            ]
           }
         }
       }

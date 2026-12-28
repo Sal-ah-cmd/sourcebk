@@ -262,6 +262,7 @@ static class Guesses
         Put("bin/gen.exe", 500_000, false);
         Put("CMakeFiles/3/paint-box.exe", 5000, true);
         File.WriteAllText(Path.Combine(folder, "bin", "data.txt"), "");
+        Directory.CreateDirectory(Path.Combine(folder, "bin", "obj")); // Godot keeps its compiled pieces there. Gigabytes of them.
         File.WriteAllText(Path.Combine(folder, "bin", "paint-box.pdb"), "");
         string[] files = [.. Files.List(folder)];
         equal("the one called like the project", Finder.Best(folder, files, ["Paint Box", "paint-box"], true), "bin/paint-box.exe");
