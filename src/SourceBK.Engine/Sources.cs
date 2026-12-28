@@ -103,22 +103,29 @@ public sealed class GitSource(Toolbox tools) : ISource
     {
         Git(say, cancel);
         say(new("Looking at the project"));
-        List<string> files = [];
-        string said = "";
+        List<string> files = [], said = [];
+        Dictionary<string, string> ids = [];
         void Do(Action<string>? line, params string[] args)
         {
-            if (Run(folder, line ?? (text => said = text.Trim() is { Length: > 0 } t ? t : said), TimeSpan.FromMinutes(2), cancel, args) != 0)
-                throw new Problem($"Couldn't look at the project on {new Uri(link).Host}{(said.Length > 0 ? $": {said}" : ".")}");
+            said.Clear();
+            if (Run(folder, line ?? (text => { if (text.Trim().Length > 0) said.Add(text.Trim()); }), TimeSpan.FromMinutes(2), cancel, args) != 0)
+                throw new Problem($"Couldn't look at the project on {new Uri(link).Host}{(said.Count > 0 ? $": {string.Join(" ", said.Take(3))}" : ".")}");
         }
         // Git can get the list of files without what's in them, and then only those that are asked for.
         string tag = $"refs/tags/{release}";
         Do(null, "init", "--quiet", ".");
         Do(null, "remote", "add", "origin", link);
         Do(null, "fetch", "--quiet", "--depth", "1", "--no-tags", "--filter=blob:none", "origin", $"{tag}:{tag}");
-        Do(files.Add, "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", tag);
+        Do(line =>
+        {
+            if (line.Split('\t', 2) is not [var about, var name]) return; // "100644 blob 0123... name"
+            files.Add(name);
+            ids[name] = about.Split(' ')[^1];
+        }, "-c", "core.quotePath=false", "ls-tree", "-r", tag);
         List<System.Text.RegularExpressions.Regex> fits = [.. wanted.Select(Project.Pattern)];
         List<string> ask = [.. files.Where(f => fits.Any(p => p.IsMatch(f))).OrderBy(f => f.Count(c => c == '/')).Take(400)];
         if (ask.Count == 0) return files;
+        Do(null, ["-c", "fetch.negotiationAlgorithm=noop", "fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", "origin", .. ask.Select(f => ids[f]).Distinct()]);
         string list = Path.Combine(folder, ".git", "wanted");
         File.WriteAllText(list, string.Join('\0', ask.Select(f => ":(literal)" + f)));
         Do(null, "-c", "core.symlinks=false", "checkout", "--quiet", tag, $"--pathspec-from-file={list}", "--pathspec-file-nul");
