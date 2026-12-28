@@ -298,8 +298,10 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
 
     string? Steps(BuildEntry entry, BuildRoom room, string name, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
+        bool failed = false; // The step before, if it was one that may.
         for (int i = 0; i < entry.Steps.Count; i++)
         {
+            if (entry.Steps[i].Otherwise && !failed) continue;
             string title = $"Building {name}", part = entry.Steps.Count == 1 ? "" : $"Step {i + 1} of {entry.Steps.Count}";
             int last = -1;
             say(new(title, part));
@@ -316,7 +318,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
                 say(new(title, percent ? part : $"{step:N0} of {all:N0} pieces", now));
             }, cancel);
             if (code != 0 && !entry.Steps[i].MayFail) return entry.Steps[i].Command;
-            if (code != 0) log("That step may fail. Going on without it.");
+            failed = code != 0;
+            if (failed) log("That step may fail. Going on without it.");
         }
         return null;
     }

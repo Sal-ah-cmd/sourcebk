@@ -139,6 +139,13 @@ public sealed class GitSource(Toolbox tools) : ISource
         say(new(title));
         TimeSpan patience = TimeSpan.FromMinutes(30);
         string tag = $"refs/tags/{release}";
+        string? unusable = null;
+        void Watch(string line)
+        {
+            log(line);
+            const string invalid = "error: invalid path ";
+            if (line.StartsWith(invalid, StringComparison.Ordinal)) unusable = line[invalid.Length..].Trim();
+        }
         // Fetching into what's already there touches only the files that changed, which is what keeps updates quick.
         if (!Directory.Exists(Path.Combine(folder, ".git"))) Start();
         else foreach (string stale in Directory.GetFiles(Path.Combine(folder, ".git"), "*.lock", SearchOption.AllDirectories)) File.Delete(stale);
@@ -146,7 +153,7 @@ public sealed class GitSource(Toolbox tools) : ISource
         {
             log("Updating the source failed. Downloading it again.");
             Start();
-            if (!Get()) throw new Problem($"Couldn't download the source from {new Uri(link).Host}.");
+            if (!Get()) throw new Problem(unusable != null ? $"This project has a file whose name Windows doesn't allow, so it can't be built here: {unusable}" : $"Couldn't download the source from {new Uri(link).Host}.");
         }
         string commit = "";
         Run(folder, line => commit = line.Trim(), patience, cancel, "rev-parse", "HEAD");
@@ -163,7 +170,7 @@ public sealed class GitSource(Toolbox tools) : ISource
 
         bool Get() =>
             Run(folder, log, patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{tag}:{tag}") == 0 &&
-            Run(folder, log, patience, cancel, [.. Links, "checkout", "--force", "--detach", tag]) == 0 && Parts();
+            Run(folder, Watch, patience, cancel, [.. Links, "checkout", "--force", "--detach", tag]) == 0 && Parts();
 
         // Many projects are made of dozens of smaller repositories. Git gets those one after another, so ask for several at once.
         bool Parts()

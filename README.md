@@ -47,7 +47,7 @@ A recipe is a text file in `recipes/` that says how one program is built.
 | `files` | Extra downloads, each with its fingerprint |
 | `write` | Small files the project should have but doesn't |
 | `get` | Steps that download parts. The only ones with internet |
-| `steps` | The build. `try: ...` may fail, `in folder: ...` runs in a folder of the project |
+| `steps` | The build. `try: ...` may fail, `or: ...` only runs if the one before it did, `in folder: ...` runs in a folder of the project |
 | `keep`, `start` | What to keep, as `folder` or `folder -> new name`, and what to start. Without `start` SourceBK looks for the program |
 | `check` | A small job the finished program has to manage |
 

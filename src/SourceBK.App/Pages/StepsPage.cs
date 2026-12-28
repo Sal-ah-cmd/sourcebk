@@ -14,7 +14,7 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
         [!TextBlock.FontSizeProperty] = Look.Of("Small"), [!TextBlock.ForegroundProperty] = Look.Of("Text"),
     };
 
-    static string May(Step step) => step.MayFail ? " If this one fails, the build goes on." : "";
+    static string May(Step step) => step.MayFail ? " If this one fails, the build goes on." : step.Otherwise ? " Only if the one before it failed." : "";
 
     public override Control Body()
     {
@@ -29,7 +29,7 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
                 Ui.Flow(Ui.Button($"Add {recipe.Name}", Add, "main"), Ui.Button("Cancel", Shell.Back))) : null,
             Ui.Heading("What it downloads"), Ui.Card(Ui.Fields([.. gets])),
             Ui.Heading("What it runs"),
-            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet("Downloads parts. With internet." + May(s), "Small"))), .. build.Steps.Select(s => s.MayFail ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s).Trim(), "Small")) : (Control)Code(s.Command)),
+            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet("Downloads parts. With internet." + May(s), "Small"))), .. build.Steps.Select(s => s.MayFail || s.Otherwise ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s).Trim(), "Small")) : (Control)Code(s.Command)),
                 build.Check == null ? null : Ui.Column(2, Code(build.Check.Run), Ui.Quiet("Tries the finished program out", "Small"))])),
             Ui.Heading("What these steps can reach"),
             Ui.Card(Ui.Column(8, Ui.Text("Only this program's own build folder. Not your files, your passwords or other programs."), Ui.Text(build.Get.Count > 0 ? "No internet, apart from the steps that download parts." : "No internet."))),

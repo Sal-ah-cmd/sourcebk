@@ -87,16 +87,17 @@ public sealed record BuildEntry
 
 /// <summary>
 /// One command. Never given to a shell: it's split into words here, then started directly. "try: ..." is a step that may
-/// fail, and "in folder: ..." runs in a folder of the project.
+/// fail, "or: ..." only runs if the one before it did, and "in folder: ..." runs in a folder of the project.
 /// </summary>
 [JsonConverter(typeof(StepConverter))]
 public sealed partial record Step(string Run)
 {
-    [GeneratedRegex(@"^(try:\s+)?(?:in\s+(?:""([^""]+)""|(\S+)):\s+)?(.*)$", RegexOptions.Singleline)] private static partial Regex Parts();
+    [GeneratedRegex(@"^(?:(try:\s+)|(or:\s+))?(?:in\s+(?:""([^""]+)""|(\S+)):\s+)?(.*)$", RegexOptions.Singleline)] private static partial Regex Parts();
 
     public bool MayFail => Parts().Match(Run).Groups[1].Success;
-    public string Folder => Parts().Match(Run) is var m && m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value;
-    public string Command => Parts().Match(Run).Groups[4].Value;
+    public bool Otherwise => Parts().Match(Run).Groups[2].Success;
+    public string Folder => Parts().Match(Run) is var m && m.Groups[3].Success ? m.Groups[3].Value : m.Groups[4].Value;
+    public string Command => Parts().Match(Run).Groups[5].Value;
     public override string ToString() => Run;
     public static implicit operator Step(string run) => new(run);
 }

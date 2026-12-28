@@ -154,7 +154,7 @@ static class Guesses
         entry = Work(new() { ["package.json"] = package, ["package-lock.json"] = "{ \"node_modules/electron\": { \"version\": \"40.1.2\" }, \"node_modules/electron-builder\": {\n\t\"version\": \"26.15.7\" } }" });
         equal("Electron: only what comes before packing", string.Join('|', entry.Steps.Take(2)), "npm run a|npm run b");
         equal("Electron: its own version", entry.Files["electron"].From.EndsWith("/v40.1.2/electron-v40.1.2-win32-x64.zip", StringComparison.Ordinal), true);
-        equal("Electron: keeps the icon where it can", entry.Steps[2].Run.EndsWith("-c.win.signExecutable=false", StringComparison.Ordinal), true);
+        equal("Electron: keeps the icon where it can", entry.Steps[2].MayFail && entry.Steps[3].Otherwise && entry.Steps[2].Run.EndsWith("-c.win.signExecutable=false", StringComparison.Ordinal), true);
         equal("Electron: older ones", Work(new() { ["package.json"] = package, ["package-lock.json"] = "{ \"node_modules/electron\": { \"version\": \"40.1.2\" }, \"node_modules/electron-builder\": { \"version\": \"26.4.0\" } }" }).Steps[2].Run.EndsWith("signAndEditExecutable=false", StringComparison.Ordinal), true);
         refused("Electron with yarn", () => Work(new() { ["package.json"] = package, ["yarn.lock"] = "" }));
 
@@ -215,6 +215,8 @@ static class Guesses
     {
         Step step = "try: in \"a b/c\": cmake --install x";
         equal("a step with everything", $"{step.MayFail}|{step.Folder}|{step.Command}", "True|a b/c|cmake --install x");
+        step = "or: in a: b";
+        equal("another way", $"{step.MayFail}|{step.Otherwise}|{step.Folder}|{step.Command}", "False|True|a|b");
         step = "make install: all";
         equal("a plain step", $"{step.MayFail}|{step.Folder}|{step.Command}", "False||make install: all");
         equal("a link to a page", RecipeBook.Link("http://www.github.com/a/b/tree/main/c?x=1"), "https://github.com/a/b");

@@ -47,7 +47,8 @@
       "get": ["npm ci --no-audit --no-fund"],
       "steps": [
         "<prepare>",
-        "node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false <sign>"
+        "try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false <sign>",
+        "or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.win.signAndEditExecutable=false"
       ]
     }
   }
