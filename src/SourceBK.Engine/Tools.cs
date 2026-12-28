@@ -30,6 +30,8 @@ public sealed record Portable
     public string Bin { get; set; } = ".";
     public string? Exe { get; set; }
     public Dictionary<string, string>? Links { get; set; }
+    public Dictionary<string, string>? Env { get; set; }      // "{folder}" is where it was unpacked.
+    public Dictionary<string, string>? Commands { get; set; } // Scripts it brings, and how to start them.
 }
 
 /// <summary>A tool that's ready to use.</summary>
@@ -41,6 +43,7 @@ public sealed record ReadyTool(string Key, string Version, string Folder)
     public string? Root { get; init; }
     public Dictionary<string, string> Env { get; set; } = [];
     public Dictionary<string, string> Links { get; set; } = [];
+    public Dictionary<string, string> Commands { get; set; } = [];
 }
 
 public sealed class Toolbox(Home home, string system)
@@ -59,7 +62,10 @@ public sealed class Toolbox(Home home, string system)
 
     static (ToolVersion Version, Portable Get)? Pick(Tool tool, string wanted, string system)
     {
-        foreach (ToolVersion version in tool.Versions.OrderByDescending(v => v.Version, Comparer<string>.Create(Versions.Compare)))
+        // "8.0^" is 8.0, or the closest newer one if that's not to be had anymore.
+        IEnumerable<ToolVersion> order = tool.Versions.OrderByDescending(v => v.Version, Comparer<string>.Create(Versions.Compare));
+        if (wanted.EndsWith('^')) { if (Pick(tool, wanted.TrimEnd('^'), system) is { } exact) return exact; wanted = wanted.TrimEnd('^') + "+"; order = order.Reverse(); }
+        foreach (ToolVersion version in order)
             if (Fits(version.Version, wanted) && (version.Get.GetValueOrDefault(system) ?? version.Get.GetValueOrDefault("any")) is { } get) return (version, get);
         return null;
     }
@@ -79,6 +85,7 @@ public sealed class Toolbox(Home home, string system)
         {
             Tool tool = Named(key);
             if (tool.Special == "visual-studio") { if (VisualStudio.Find() == null) needed.Add((tool.Name, tool.Size ?? "", true)); }
+            else if (tool.Special == "msys2") { if (Lacking(tool, wanted).Count > 0) needed.Add((tool.Name, tool.Size ?? "", false)); }
             else if (OnPath(tool) == null && Pick(tool, wanted, system) is { } pick && !File.Exists(Path.Combine(Folder(key, pick.Version.Version), Prints)))
                 needed.Add((tool.Name, $"{pick.Get.Megabytes} MB", false));
         }
@@ -110,6 +117,7 @@ public sealed class Toolbox(Home home, string system)
                 ready.Add(Quick(VisualStudio.Find() ?? throw new MissingTool(tool, $"{tool.Name} aren't installed. They're a download of {tool.Size}."), say));
                 continue;
             }
+            if (tool.Special == "msys2") { ready.Add(Packages(tool, wanted, say, cancel)); continue; }
             if (OnPath(tool) is { } found) { ready.Add(new(key, "installed", Path.GetDirectoryName(found)!) { Exe = found }); continue; }
             if (Pick(tool, wanted, system) is not { } pick)
                 throw new Problem(tool.Find.Count > 0 ? $"{tool.Name} isn't installed." : $"There's no {tool.Name} {wanted} for this computer.");
@@ -124,7 +132,7 @@ public sealed class Toolbox(Home home, string system)
         string prints = Path.Combine(folder, Prints);
         if (!File.Exists(prints)) return false;
         say(new($"Checking {name}"));
-        if (Json.Read(File.ReadAllText(prints), Json.Default.SortedDictionaryStringString).SequenceEqual(Files.Fingerprints(folder, Prints))) return true;
+        if (new SortedDictionary<string, string>(Json.Read(File.ReadAllText(prints), Json.Default.SortedDictionaryStringString), StringComparer.Ordinal).SequenceEqual(Files.Fingerprints(folder, Prints))) return true;
         say(new($"{name} was changed since it was put here. Getting a clean copy"));
         return false;
     }
@@ -200,11 +208,64 @@ public sealed class Toolbox(Home home, string system)
             if (!OperatingSystem.IsWindows() && get.Exe != null) File.SetUnixFileMode(Path.Combine(temp, get.Bin, get.Exe), (UnixFileMode)0b111_101_101);
             Seal(temp, folder);
         }
-        string bin = Path.GetFullPath(Path.Combine(folder, get.Bin));
+        string bin = Path.GetFullPath(Path.Combine(folder, get.Bin)), root = Path.GetFullPath(folder);
+        Dictionary<string, string> Own(Dictionary<string, string>? texts) => texts?.ToDictionary(t => t.Key, t => t.Value.Replace("{folder}", root.Replace('\\', '/'))) ?? [];
         return new(key, version, bin)
         {
-            Exe = get.Exe == null ? null : Path.Combine(bin, get.Exe), Root = Path.GetFullPath(folder),
+            Exe = get.Exe == null ? null : Path.Combine(bin, get.Exe), Root = root, Env = Own(get.Env), Commands = Own(get.Commands),
             Links = get.Links?.ToDictionary(l => l.Key, l => Path.GetFullPath(Path.Combine(folder, l.Value))) ?? [],
+        };
+    }
+
+    // ---- MSYS2 ----
+
+    const string Asked = "asked.txt"; // Every package a build has asked for so far.
+
+    List<string> Lacking(Tool tool, string wanted)
+    {
+        string asked = Path.Combine(Folder("msys2", tool.Versions[0].Version), Asked);
+        return [.. Msys2.Complete(wanted).Except(File.Exists(asked) ? File.ReadAllLines(asked) : [])];
+    }
+
+    /// <summary>One copy of MSYS2 for all programs. It grows when a program needs a library that isn't in it yet.</summary>
+    ReadyTool Packages(Tool tool, string wanted, Action<Progress> say, CancellationToken cancel)
+    {
+        ToolVersion version = tool.Versions[0];
+        if (!version.Get.TryGetValue(system, out Portable? get)) throw new Problem($"There's no {tool.Name} for this computer.");
+        string folder = Folder("msys2", version.Version), root = Path.Combine(folder, "msys64"), title = $"Getting {tool.Name}";
+        if (!Untouched(folder, tool.Name, say))
+        {
+            say(new(title));
+            string temp = Empty(folder), archive = folder + ".exe";
+            try
+            {
+                if (Downloads.Get(get.From, archive, (done, all) => say(new(title, $"{done >> 20} of {Math.Max(1, all >> 20)} MB", (int)(done * 100 / Math.Max(1, all)))), cancel) != get.Sha256)
+                    throw new Problem($"The download of {tool.Name} isn't the file it should be, so it wasn't used.");
+                say(new($"Unpacking {tool.Name}"));
+                Directory.CreateDirectory(temp);
+                if (Runner.Run(new(archive, ["-y", $"-o{temp}"], temp, Surroundings.Clean()), null, cancel) != 0) throw new Problem($"{tool.Name} couldn't be unpacked.");
+            }
+            finally { File.Delete(archive); }
+            Seal(temp, folder);
+        }
+        List<string> packages = Msys2.Complete(wanted), lacking = Lacking(tool, wanted);
+        if (lacking.Count > 0)
+        {
+            string libraries = $"Getting libraries from {tool.Name}";
+            say(new(libraries, string.Join(", ", lacking.Select(Msys2.Short))));
+            string asked = Path.Combine(folder, Asked);
+            List<string> before = File.Exists(asked) ? [.. File.ReadAllLines(asked)] : [];
+            File.Delete(Path.Combine(folder, Prints)); // Without it this copy counts as broken, should this be interrupted.
+            Msys2.Fill(root, lacking, line => say(new(libraries, line)), cancel);
+            Files.Write(asked, string.Join('\n', before.Concat(lacking)));
+            Files.Write(Path.Combine(folder, Prints), Json.Text(Files.Fingerprints(folder, Prints)));
+        }
+        string own = Path.GetFullPath(Path.Combine(root, Msys2.System(packages))), records = string.Join(' ', Msys2.Installed(root).Order(StringComparer.Ordinal));
+        string print = Convert.ToHexStringLower(global::System.Security.Cryptography.SHA256.HashData(global::System.Text.Encoding.UTF8.GetBytes(records)))[..8];
+        return new("msys2", $"{version.Version} {print}", Path.Combine(own, "bin"))
+        {
+            Exe = own, Root = folder, // "{msys2}" in a step is the folder with everything in it, not a program.
+            Env = new() { ["MINGW_PREFIX"] = own.Replace('\\', '/'), ["CMAKE_PREFIX_PATH"] = own.Replace('\\', '/') },
         };
     }
 

@@ -1,0 +1,19 @@
+{
+  "type": 1,
+  "name": "SCons",
+  "summary": "a program built with SCons (SConstruct)",
+  "order": 41,
+  "read": {
+    "file": { "in": "SConstruct", "take": "file" },
+    "mode": { "in": ["@commands", "Makefile", "*.md"], "find": "(?<=\\bscons\\b[^\\n]*)\\b(?:mode|target|build|buildtype|config|variant)=\\w*[Rr]elease\\w*", "or": "" },
+    "fetch": { "in": "@commands", "find": "^python3? (?:\\./)?[\\w/.-]*(?:install|download|fetch|deps)[\\w/.-]*\\.py$", "take": "all", "join": " && ", "or": "" }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": { "msvc": "17+", "python": "any", "scons": "any" },
+      "get": ["<fetch>"],
+      "steps": ["scons -j{jobs} <mode>"]
+    }
+  }
+}

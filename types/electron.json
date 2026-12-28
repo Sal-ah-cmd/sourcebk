@@ -1,0 +1,46 @@
+{
+  "type": 1,
+  "name": "Electron",
+  "summary": "an Electron app (package.json)",
+  "order": 20,
+  "read": {
+    "electron": { "in": "package.json", "find": "\"electron\"\\s*:\\s*\"[^\"]*\"", "take": "file" },
+    "builder": {
+      "in": "package.json", "find": "\"electron-builder\"\\s*:\\s*\"[^\"]*\"", "take": "file",
+      "else": "This Electron app isn't packed with electron-builder, the only way SourceBK knows so far."
+    },
+    "lock": {
+      "in": "package-lock.json", "take": "file",
+      "else": "This project gets its parts with yarn or pnpm. SourceBK only knows npm so far."
+    },
+    "name": { "in": "package.json", "find": "\"productName\"\\s*:\\s*\"([^\"]+)\"", "or": "<repo>" },
+    "summary": { "in": "package.json", "find": "\"description\"\\s*:\\s*\"([^\"]{1,90})\"", "or": "" },
+    "node": { "in": "@node", "find": "^v?(\\d+)", "as": "<it>^", "or": "any" },
+    "sign": {
+      "in": "package-lock.json", "find": "\"node_modules/electron-builder\":\\s*\\{\\s*\"version\":\\s*\"(?:26\\.(?:1[2-9]|[2-9]\\d)|2[7-9]|[3-9]\\d)\\.", "take": "file",
+      "as": "-c.win.signExecutable=false", "or": "-c.win.signAndEditExecutable=false"
+    },
+    "prepare": {
+      "in": "package.json",
+      "find": [
+        "\"[\\w:.-]*win[\\w:.-]*\"\\s*:\\s*\"((?:[^\"&]+&&\\s*)+?)(?:npx )?electron-builder\\b",
+        "\"[\\w:.-]*(?:dist|pack|release|publish|build|make)[\\w:.-]*\"\\s*:\\s*\"((?:[^\"&]+&&\\s*)+?)(?:npx )?electron-builder\\b"
+      ],
+      "or": ""
+    }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": ["windows", "linux"],
+      "tools": { "node": "<node>" },
+      "get": [
+        "npm ci --no-audit --no-fund",
+        "try: node node_modules/electron/install.js"
+      ],
+      "steps": [
+        "<prepare>",
+        "node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist=node_modules/electron/dist -c.forceCodeSigning=false <sign>"
+      ]
+    }
+  }
+}

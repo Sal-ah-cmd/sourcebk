@@ -1,0 +1,27 @@
+{
+  "type": 1,
+  "name": "CMake with MSYS2",
+  "summary": "a program built with CMake (CMakeLists.txt)",
+  "order": 50,
+  "read": {
+    "file": { "in": "CMakeLists.txt", "take": "file" },
+    "packages": { "in": "@packages" },
+    "args": {
+      "in": "@commands",
+      "find": "(?<=^cmake (?!--build|--install)(?!.*\\$\\{\\{).*)-D(?!CMAKE_|VCPKG_|\\w*(?:COMPILER|WERROR|WARNINGS|CCACHE|SANITI|TEST|COVERAGE))[\\w.+-]+(?::\\w+)?=[^\\s\"%${}]+(?=\\s|$)",
+      "take": "all", "or": ""
+    },
+    "calm": { "in": "CMakeLists.txt", "find": "^\\s*option\\(\\s*(\\w*(?:WERROR|WARNINGS?_(?:AS|ARE)_ERRORS?)\\w*)", "as": "-D<it>=OFF", "or": "" }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": { "msys2": "<packages>", "cmake": "any", "ninja": "any" },
+      "steps": [
+        "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF <calm> <args>",
+        "cmake --build {build} --parallel {jobs}",
+        "try: cmake --install {build} --prefix {out}"
+      ]
+    }
+  }
+}

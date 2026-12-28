@@ -21,6 +21,22 @@ public sealed class RecipeBook(string folder)
 
     static bool Same(string a, string b) => Trim(a) == Trim(b);
 
+    /// <summary>A pasted link as the address of the project itself, or null if it isn't one.</summary>
+    public static string? Link(string text)
+    {
+        text = text.Trim();
+        if (text.StartsWith("http://", StringComparison.OrdinalIgnoreCase)) text = "https://" + text[7..];
+        if (!text.Contains("://")) text = "https://" + text;
+        if (!Uri.TryCreate(text, UriKind.Absolute, out Uri? uri) || uri.Scheme != "https" || !uri.Host.Contains('.') || uri.UserInfo.Length > 0) return null;
+        string host = uri.Host.StartsWith("www.", StringComparison.Ordinal) ? uri.Host[4..] : uri.Host;
+        string[] parts = uri.AbsolutePath.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2) return null;
+        if (host is "github.com" or "codeberg.org") parts = [.. parts.Take(2)];
+        else if (Array.IndexOf(parts, "-") is > 0 and int at) parts = parts[..at]; // GitLab: everything after "-" is a page about the project.
+        string path = string.Join('/', parts);
+        return $"https://{host}{(uri.IsDefaultPort ? "" : $":{uri.Port}")}/{(path.EndsWith(".git", StringComparison.Ordinal) ? path[..^4] : path)}";
+    }
+
     /// <summary>People paste links with www, a trailing slash, .git, or the page of a release. All mean the same project.</summary>
     static string Trim(string link)
     {

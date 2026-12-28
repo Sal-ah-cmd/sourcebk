@@ -8,7 +8,7 @@ public interface IBuildPlace
     string Name { get; }
 
     /// <summary>Runs one step inside the limits of this place and returns its exit code.</summary>
-    int Run(BuildRoom room, string command, bool internet, Action<string> line, CancellationToken cancel);
+    int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel);
 
     /// <summary>Gets a program's folders ready before anything is put into them. Dispose the result once the build is over.</summary>
     IDisposable Enter(ProgramFolder program);
@@ -23,7 +23,11 @@ public interface IBuildPlace
 }
 
 /// <summary>Everything a step needs to know, whichever place it runs in.</summary>
-public sealed record BuildRoom(ProgramFolder Program, Dictionary<string, string> Values, HashSet<string> Lists, Dictionary<string, string> Env, List<string> Path, List<string> Readable);
+public sealed record BuildRoom(ProgramFolder Program, Dictionary<string, string> Values, HashSet<string> Lists, Dictionary<string, string> Env, List<string> Path, List<string> Readable)
+{
+    /// <summary>Names of tools that are scripts, and what to start for them.</summary>
+    public Dictionary<string, string> Commands { get; init; } = [];
+}
 
 /// <summary>Builds on this computer, locked into the program's own work folder.</summary>
 public sealed class LocalBuild : IBuildPlace
@@ -54,11 +58,14 @@ public sealed class LocalBuild : IBuildPlace
         if (OperatingSystem.IsWindows()) WindowsProcess.Forget(Cage(program));
     }
 
-    public int Run(BuildRoom room, string command, bool internet, Action<string> line, CancellationToken cancel)
+    public int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel)
     {
-        List<string> words = Runner.Fill(command, room.Values, room.Lists);
+        List<string> words = Runner.Fill(step.Command, room.Values, room.Lists);
         if (words.Count == 0) throw new Problem("The recipe has an empty step.");
-        string source = Seen(room.Program, room.Program.Source), exe = words[0];
+        if (room.Commands.TryGetValue(words[0], out string? means)) words = [.. Runner.Fill(means, room.Values, room.Lists), .. words[1..]]; // "npm" is a script that Node.js runs.
+        string source = Path.GetFullPath(Path.Combine(Seen(room.Program, room.Program.Source), Runner.Fill(step.Folder, room.Values))), exe = words[0];
+        if (!Files.Inside(Seen(room.Program, room.Program.Work), source)) throw new Problem("The recipe has a step that runs outside the program's own folder.");
+        if (!Directory.Exists(source)) throw new BuildProblem($"The build needs the folder {step.Folder}, which isn't there.");
         if (exe.Contains('/') || exe.Contains('\\'))
         {
             exe = Path.GetFullPath(Path.Combine(source, exe));
@@ -92,7 +99,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
 
     public ISource SourceOf(Recipe recipe) => sources.FirstOrDefault(s => s.Handles(recipe.Source)) ?? throw new Problem("SourceBK can't read this kind of link yet.");
 
-    public Built Build(ProgramFolder program, Recipe recipe, string release, IReadOnlyDictionary<string, bool> picked, string processor, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    public Built Build(ProgramFolder program, Recipe recipe, string release, IReadOnlyDictionary<string, bool> picked, string processor, Action<Progress> say, Action<string> log, CancellationToken cancel, Func<IReadOnlyList<string>, Recipe>? work = null)
     {
         DateTimeOffset began = DateTimeOffset.Now;
         BuildEntry entry = recipe.For(system) ?? throw new Problem($"{recipe.Name}'s recipe can't be built on this computer yet.");
@@ -101,11 +108,24 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Room(program);
         using IDisposable inside = place.Enter(program);
 
-        List<ReadyTool> ready = Prepare(entry, say, cancel);
-        foreach (ReadyTool tool in ready) log($"Using {tool.Key} {tool.Version}{(tool.Root != null && tool.Key != "msvc" ? "" : " from this PC")}");
-        string commit = SourceOf(recipe).Fetch(recipe.Source, release, program.Source, say, log, cancel);
+        // Tools first: if one can't be had, that's better known before a long download. Without a recipe, only the source knows them.
+        List<ReadyTool> ready = work == null ? Prepare(entry, say, cancel) : [];
+        ISource source = SourceOf(recipe);
+        string commit = source.Fetch(recipe.Source, release, program.Source, say, log, cancel);
         log($"Source is commit {commit}");
         Files.Write(CommitFile(program), commit);
+        IReadOnlyList<string> came = work != null || entry.Start == null ? source.Tracked(program.Source) : [];
+        if (work != null)
+        {
+            say(new($"Working out how to build {name}"));
+            recipe = work(came);
+            entry = recipe.For(system)!;
+            foreach (Step step in entry.Get.Concat(entry.Steps)) log($"Worked out: {step}");
+            ready = Prepare(entry, say, cancel);
+        }
+        foreach (ReadyTool tool in ready) log($"Using {tool.Key} {tool.Version}{(tool.Root != null && tool.Key != "msvc" ? "" : " from this PC")}");
+        foreach ((string file, string text) in entry.Write ?? [])
+            if (Path.Combine(program.Source, file) is var at && !File.Exists(at)) { log($"Adding {file}, which the project doesn't have"); Files.Write(at, text); }
 
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => picked.GetValueOrDefault(o.Key, o.Value.Default));
         BuildRoom room = Furnish(program, recipe, entry, ready, release, options, processor);
@@ -131,13 +151,13 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
 
         say(new($"Collecting {name}"));
         Files.Delete(program.Fresh);
-        Collect(program, entry, room, options);
+        string? start = Collect(program, recipe, entry, room, options, ready, came, log);
         Test(program, recipe, entry, room, name, say, log, cancel);
         Scan(program.Fresh, name, say, log, cancel);
 
         Built built = new()
         {
-            Name = recipe.Name, Version = release, Commit = commit, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = entry.Start, Date = began,
+            Name = recipe.Name, Version = release, Commit = commit, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = start, Date = began,
             Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh),
         };
         Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.
@@ -157,7 +177,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         BuildEntry entry = recipe.For(system) ?? throw new Problem($"{recipe.Name}'s recipe can't be built on this computer yet.");
         using IDisposable inside = place.Enter(program), trying = place.Try(program);
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => picked.GetValueOrDefault(o.Key, o.Value.Default));
-        return place.Run(Furnish(program, recipe, entry, Prepare(entry, _ => { }, cancel), release, options, "full"), command, false, log, cancel);
+        return place.Run(Furnish(program, recipe, entry, Prepare(entry, _ => { }, cancel), release, options, "full"), new(command), false, log, cancel);
     }
 
     /// <summary>A recipe's fingerprint: tells whether its steps are the ones the user has seen.</summary>
@@ -193,8 +213,10 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         env["SOURCEBK_TAG"] = release; // For the stand-in for git.
         if (File.Exists(CommitFile(program))) env["SOURCEBK_COMMIT"] = File.ReadAllText(CommitFile(program));
         List<string> path = [], readable = [];
+        Dictionary<string, string> commands = [];
         foreach (ReadyTool tool in ready)
         {
+            foreach ((string name, string means) in tool.Commands) commands[name] = means;
             if (tool.Exe != null) values.TryAdd(tool.Key, Slash(tool.Exe));
             foreach ((string key, string value) in tool.Env)
                 if (key.Equals("PATH", StringComparison.OrdinalIgnoreCase)) path.AddRange(value.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries));
@@ -229,7 +251,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             lists.Add(key);
         }
         foreach ((string key, string value) in entry.Set) env[key] = Runner.Fill(value, values);
-        return new(program, values, lists, env, [.. path.Distinct(Files.Names)], readable);
+        return new(program, values, lists, env, [.. path.Distinct(Files.Names)], readable) { Commands = commands };
     }
 
     void GetFiles(ProgramFolder program, BuildEntry entry, BuildRoom room, Action<Progress> say, Action<string> log, CancellationToken cancel)
@@ -255,7 +277,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         foreach (Step step in entry.Get)
         {
             say(new("Downloading parts"));
-            if (place.Run(room, step.Run, true, log, cancel) != 0) throw new Problem($"Downloading the project's parts failed at: {Short(step.Run)}");
+            if (place.Run(room, step, true, log, cancel) != 0 && !step.MayFail) throw new Problem($"Downloading the project's parts failed at: {Short(step.Command)}");
         }
     }
 
@@ -266,7 +288,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             string title = $"Building {name}", part = entry.Steps.Count == 1 ? "" : $"Step {i + 1} of {entry.Steps.Count}";
             int last = -1;
             say(new(title, part));
-            int code = place.Run(room, entry.Steps[i].Run, false, line =>
+            int code = place.Run(room, entry.Steps[i], false, line =>
             {
                 log(line);
                 Match m = Count().Match(line);
@@ -278,30 +300,82 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
                 last = now;
                 say(new(title, percent ? part : $"{step:N0} of {all:N0} pieces", now));
             }, cancel);
-            if (code != 0) return entry.Steps[i].Run;
+            if (code != 0 && !entry.Steps[i].MayFail) return entry.Steps[i].Command;
+            if (code != 0) log("That step may fail. Going on without it.");
         }
         return null;
     }
 
-    void Collect(ProgramFolder program, BuildEntry entry, BuildRoom room, Dictionary<string, bool> options)
+    /// <summary>Puts together what belongs to the program, and returns what to start.</summary>
+    string? Collect(ProgramFolder program, Recipe recipe, BuildEntry entry, BuildRoom room, Dictionary<string, bool> options, List<ReadyTool> ready, IReadOnlyList<string> came, Action<string> log)
     {
         // Whatever the steps put into {out} belongs to the program. "keep" adds things from elsewhere.
         if (Directory.EnumerateFileSystemEntries(program.Out).Any()) Files.Copy(program.Out, program.Fresh);
         Directory.CreateDirectory(program.Fresh);
         foreach (string line in entry.Keep)
         {
-            string[] parts = line.Split('?', 2);
-            if (parts.Length == 2 && !options.GetValueOrDefault(parts[1])) continue;
-            string from = Path.GetFullPath(Path.Combine(place.Seen(program, program.Source), Runner.Fill(parts[0], room.Values)));
+            (string what, string name, string? part, bool optional) = Keep.Parse(line);
+            if (part != null && !options.GetValueOrDefault(part)) continue;
+            string from = Path.GetFullPath(Path.Combine(place.Seen(program, program.Source), Runner.Fill(what, room.Values)));
             if (!Files.Inside(place.Seen(program, program.Work), from)) throw new Problem("The recipe tries to take files from outside its own folder.");
-            string to = Path.Combine(program.Fresh, Path.GetFileName(from));
+            string to = Path.GetFullPath(Path.Combine(program.Fresh, Runner.Fill(name, room.Values)));
+            if (!Files.Inside(program.Fresh, to)) throw new Problem("The recipe tries to put files outside its own folder.");
+            Directory.CreateDirectory(Path.GetDirectoryName(to)!);
             if (File.Exists(from)) File.Copy(from, to, true);
             else if (Directory.Exists(from)) Files.Copy(from, to);
+            else if (optional) log($"There's no {what}. Going on without it.");
             else throw new BuildProblem($"The build finished without making {Path.GetFileName(from)}.");
         }
-        if (entry.Start != null && !File.Exists(Path.Combine(program.Fresh, entry.Start))) throw new BuildProblem($"The build finished without making {entry.Start}.");
-        if (entry.Start != null && OperatingSystem.IsWindows() && Imports.Missing(Path.Combine(program.Fresh, entry.Start), Environment.SystemDirectory) is { Count: > 0 } missing)
+        string start = entry.Start ?? Look(program, recipe, came, log);
+        string exe = Path.Combine(program.Fresh, start);
+        if (!File.Exists(exe)) throw new BuildProblem($"The build finished without making {start}.");
+        if (!system.StartsWith("windows", StringComparison.Ordinal) || !OperatingSystem.IsWindows()) return start;
+        Bring(program, exe, ready, log);
+        if (Imports.Missing(exe, Environment.SystemDirectory) is { Count: > 0 } missing)
             throw new BuildProblem($"The build used something that's installed on this PC but not part of the program, so it wouldn't start: {string.Join(", ", missing)}. The recipe has to leave that out or bring it along.");
+        return start;
+    }
+
+    /// <summary>Finds the program if the recipe doesn't name it: in "out", then in the build folder, then among the new files in the source.</summary>
+    string Look(ProgramFolder program, Recipe recipe, IReadOnlyList<string> came, Action<string> log)
+    {
+        string[] names = [recipe.Name, new Uri(recipe.Source).AbsolutePath.TrimEnd('/').Split('/')[^1]];
+        bool windows = system.StartsWith("windows", StringComparison.Ordinal);
+        if (Finder.Best(program.Fresh, Files.List(program.Fresh), names, windows) is { } there) { log($"The program is {there}"); return there; }
+        HashSet<string> old = new(came, Files.Names);
+        foreach (string folder in new[] { program.Build, program.Source })
+        {
+            if (Finder.Best(folder, Files.List(folder).Where(f => folder == program.Build || !old.Contains(f.Replace('\\', '/'))), names, windows) is not { } found) continue;
+            log($"The program is {found} in {(folder == program.Build ? "the build folder" : "the source folder")}");
+            foreach (string item in Finder.Around(folder, found, !found.Contains('/')))
+            {
+                string to = Path.Combine(program.Fresh, Path.GetFileName(item));
+                if (File.Exists(item)) File.Copy(item, to, true); else Files.Copy(item, to);
+            }
+            return Path.GetFileName(found);
+        }
+        throw new BuildProblem($"The steps ran without an error, but there's no finished program in the result.");
+    }
+
+    /// <summary>Puts libraries next to the program that it needs and that came from the build or from one of our own tools.</summary>
+    static void Bring(ProgramFolder program, string exe, List<ReadyTool> ready, Action<string> log)
+    {
+        Dictionary<string, string>? built = null;
+        while (Imports.Missing(exe, Environment.SystemDirectory) is { Count: > 0 } missing)
+        {
+            built ??= new[] { program.Build, program.Source }.SelectMany(f => Files.List(f).Where(n => n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).Select(n => Path.Combine(f, n)))
+                .Where(Imports.For64).GroupBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            int before = missing.Count;
+            foreach (string name in missing)
+            {
+                string? from = built.GetValueOrDefault(name) ?? ready.Where(t => t.Root != null).Select(t => Path.Combine(t.Folder, name)).FirstOrDefault(File.Exists);
+                if (from == null) continue;
+                log($"Bringing {name} along");
+                File.Copy(from, Path.Combine(Path.GetDirectoryName(exe)!, name));
+                before--;
+            }
+            if (before == missing.Count) return; // None of them could be found.
+        }
     }
 
     /// <summary>Has the new version do a small job before it replaces the one that works. In the sandbox, like the build.</summary>
@@ -314,7 +388,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Files.Copy(program.Fresh, program.Out); // The sandbox can't see "new", so it tries out a copy.
         Samples.Picture(Path.Combine(program.Sample, "picture.png"));
         int code;
-        using (place.Try(program)) code = place.Run(room, check.Run, false, log, cancel);
+        using (place.Try(program)) code = place.Run(room, new(check.Run), false, log, cancel);
         if (code != 0) log($"It ended with code {code} (0x{code:X8})");
         bool good = code == 0;
         if (good && check.Makes != null) good = new FileInfo(Path.Combine(program.Sample, check.Makes)) is { Exists: true, Length: > 0 };

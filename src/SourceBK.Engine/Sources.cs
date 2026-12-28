@@ -2,7 +2,7 @@ using System.Text;
 
 namespace SourceBK;
 
-/// <summary>Where source code comes from. The engine asks only these two questions.</summary>
+/// <summary>Where source code comes from. The engine asks only these questions.</summary>
 public interface ISource
 {
     bool Handles(string link);
@@ -12,6 +12,12 @@ public interface ISource
 
     /// <summary>Puts one release into a folder and returns exactly which one it is.</summary>
     string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel);
+
+    /// <summary>The files that came with a fetched release, without anything a build added since.</summary>
+    IReadOnlyList<string> Tracked(string folder);
+
+    /// <summary>Lists a release's files, and puts only the wanted ones into an empty folder. Quick, even for a huge project.</summary>
+    IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel);
 }
 
 public sealed class GitSource(Toolbox tools) : ISource
@@ -26,6 +32,9 @@ public sealed class GitSource(Toolbox tools) : ISource
     // Nothing from the project runs here: no hooks, no local or ext transports, no filters.
     static readonly string[] Safe =
         ["-c", "core.longpaths=true", "-c", "core.hooksPath=/dev/null", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "-c", "core.fsmonitor=false", "-c", "advice.detachedHead=false"];
+
+    // A link in a project could point anywhere on this PC. As on most PCs with Windows, it becomes a plain text file.
+    static string[] Links => OperatingSystem.IsWindows() ? ["-c", "core.symlinks=false"] : [];
 
     int Run(string folder, Action<string>? line, TimeSpan patience, CancellationToken cancel, params string[] args)
     {
@@ -81,6 +90,35 @@ public sealed class GitSource(Toolbox tools) : ISource
         return null; // Cut off.
     }
 
+    public IReadOnlyList<string> Tracked(string folder)
+    {
+        Git(_ => { }, default);
+        List<string> files = [];
+        if (Run(folder, files.Add, TimeSpan.FromMinutes(5), default, "-c", "core.quotePath=false", "ls-files") != 0) throw new Problem("Git couldn't list the project's files.");
+        // Git names a project inside the project only by its folder. Nothing in there is what's being built, so everything counts.
+        return [.. files.SelectMany(f => Path.Combine(folder, f) is var at && Directory.Exists(at) && !Files.IsLink(at) ? Files.List(at).Where(i => !i.StartsWith(".git", StringComparison.Ordinal)).Select(i => $"{f}/{i.Replace('\\', '/')}") : [f])];
+    }
+
+    public IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
+    {
+        Git(say, cancel);
+        say(new("Looking at the project"));
+        TimeSpan patience = TimeSpan.FromMinutes(2);
+        List<string> files = [];
+        // Git can get the list of files without what's in them, and then only those that are asked for.
+        bool got = Run(folder, null, patience, cancel, "init", "--quiet", ".") == 0 && Run(folder, null, patience, cancel, "remote", "add", "origin", link) == 0 &&
+            Run(folder, null, patience, cancel, "fetch", "--quiet", "--depth", "1", "--no-tags", "--filter=blob:none", "origin", $"refs/tags/{release}:refs/tags/{release}") == 0 &&
+            Run(folder, files.Add, patience, cancel, "-c", "core.quotePath=false", "ls-tree", "-r", "--name-only", $"refs/tags/{release}") == 0;
+        if (!got) throw new Problem($"Couldn't look at the project on {new Uri(link).Host}.");
+        List<System.Text.RegularExpressions.Regex> fits = [.. wanted.Select(Project.Pattern)];
+        List<string> ask = [.. files.Where(f => fits.Any(p => p.IsMatch(f))).OrderBy(f => f.Count(c => c == '/')).Take(400)];
+        if (ask.Count == 0) return files;
+        string list = Path.Combine(folder, ".git", "wanted");
+        File.WriteAllText(list, string.Join('\0', ask.Select(f => ":(literal)" + f)));
+        if (Run(folder, null, patience, cancel, "-c", "core.symlinks=false", "checkout", "--quiet", $"refs/tags/{release}", $"--pathspec-from-file={list}", "--pathspec-file-nul") != 0) throw new Problem($"Couldn't look at the project on {new Uri(link).Host}.");
+        return files;
+    }
+
     public string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         Git(say, cancel);
@@ -112,7 +150,7 @@ public sealed class GitSource(Toolbox tools) : ISource
 
         bool Get() =>
             Run(folder, log, patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{tag}:{tag}") == 0 &&
-            Run(folder, log, patience, cancel, "checkout", "--force", "--detach", tag) == 0 && Parts();
+            Run(folder, log, patience, cancel, [.. Links, "checkout", "--force", "--detach", tag]) == 0 && Parts();
 
         // Many projects are made of dozens of smaller repositories. Git gets those one after another, so ask for several at once.
         bool Parts()

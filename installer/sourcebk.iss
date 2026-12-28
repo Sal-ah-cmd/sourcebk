@@ -52,6 +52,7 @@ Source: "..\publish\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 [InstallDelete]
 ; What an older version had and this one doesn't. Nothing of the user's is ever kept in here.
 Type: filesandordirs; Name: "{app}\recipes"
+Type: filesandordirs; Name: "{app}\types"
 Type: filesandordirs; Name: "{app}\bundled"
 
 [Icons]

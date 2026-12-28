@@ -1,0 +1,54 @@
+# Builds projects from nothing but their links, the way someone would who pastes one: no recipe, not even where there is one.
+# Then opens each program and takes a picture. One that doesn't build doesn't stop the others.
+param([string[]] $Links)
+$env:SOURCEBK_NO_RECIPES = '1'
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+New-Item -ItemType Directory -Force shown | Out-Null
+$results = foreach ($link in $Links) {
+    $name = ($link.TrimEnd('/') -split '/')[-1].ToLowerInvariant()
+    Write-Host "::group::$link"
+    $clock = [Diagnostics.Stopwatch]::StartNew()
+    $said = cli/sourcebk.exe add $link 2>&1 | ForEach-Object { "$_"; Write-Host $_ }
+    $id = if ("$said" -match 'sourcebk build ([a-z0-9-]+)') { $Matches[1] }
+    $state = 'not recognized'; $window = ''; $start = ''; $size = 0
+    if ($id) {
+        cli/sourcebk.exe steps $link 2>$null | Out-File "shown/$name.json"
+        $said = cli/sourcebk.exe build $id 2>&1 | ForEach-Object { "$_"; Write-Host $_ }
+        $built = $LASTEXITCODE -eq 0
+        $minutes = $clock.Elapsed.TotalMinutes
+        $app = "$env:SOURCEBK_HOME/programs/$id"
+        Copy-Item "$app/log.txt" "shown/$name.txt" -ErrorAction SilentlyContinue
+        $state = 'not built'
+        if ($built) {
+            $record = Get-Content "$app/app/.sourcebk.json" | ConvertFrom-Json
+            $start = $record.start
+            $size = [math]::Round((Get-ChildItem "$app/app" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
+            $before = (Get-Process).Id
+            cli/sourcebk.exe open $id
+            $state = "built, but didn't start"
+            foreach ($i in 1..40) {
+                Start-Sleep 1
+                $mine = Get-Process | Where-Object { $_.Id -notin $before -and $_.Path -like "*$id*app*" }
+                if ($mine | Where-Object MainWindowTitle) { break }
+            }
+            Start-Sleep 12
+            $mine = @(Get-Process | Where-Object { $_.Id -notin $before -and $_.Path -like "*$id*app*" })
+            $window = ($mine.MainWindowTitle | Where-Object { $_ }) -join '; '
+            if ($mine.Count) { $state = if ($window) { 'built and started' } else { 'built, runs without a window' } }
+            $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $picture = [System.Drawing.Bitmap]::new($screen.Width, $screen.Height)
+            [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+            $picture.Save("$pwd/shown/$name.png")
+            if (!$mine.Count) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', '.NET Runtime', 'SideBySide' } -MaxEvents 3 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } | Out-File "shown/$name.txt" -Append }
+            Get-Process | Where-Object { $_.Id -notin $before -and ($_.Path -like "*$id*app*" -or $_.ProcessName -eq 'WerFault') } | Stop-Process -Force -ErrorAction SilentlyContinue
+        }
+        else { Get-Content "shown/$name.txt" -Tail 40 }
+    }
+    else { $minutes = $clock.Elapsed.TotalMinutes }
+    Write-Host '::endgroup::'
+    $line = [pscustomobject]@{ Link = $link; State = $state; Minutes = [math]::Round($minutes, 1); MB = $size; Start = $start; Window = $window; Said = ("$($said | Select-Object -Last 1)" -replace '\s+', ' ') }
+    Write-Host ($line | ConvertTo-Json -Compress)
+    $line
+}
+$results | ConvertTo-Json -AsArray | Out-File shown/results.json
+$results | Format-Table State, Minutes, MB, Start, Window, Link -AutoSize | Out-String -Width 220 | Write-Host

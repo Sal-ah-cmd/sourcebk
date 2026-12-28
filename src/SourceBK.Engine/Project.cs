@@ -1,0 +1,203 @@
+using System.Text.RegularExpressions;
+
+namespace SourceBK;
+
+/// <summary>A project's files, for finding out how to build it. Only reads, and never through a link that leads out of it.</summary>
+public sealed class Project(string link, string release, IReadOnlyList<string> files, Func<string, string?> read)
+{
+    const int Most = 4 << 20;
+
+    public string Link => link;
+    public string Release => release;
+    public IReadOnlyList<string> Files => files;
+    readonly HashSet<string> all = new(files, StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, string> seen = [];
+
+    /// <summary>A project that's on this disk, or the part of it that was looked at.</summary>
+    public static Project In(string folder, string link, string release, IReadOnlyList<string> files) => new(link, release, files, name =>
+    {
+        string at = Path.Combine(folder, name);
+        return File.Exists(at) && (File.GetAttributes(at) & FileAttributes.ReparsePoint) == 0 && new FileInfo(at).Length <= Most ? File.ReadAllText(at) : null;
+    });
+
+    /// <summary>The project's name as its link has it.</summary>
+    public string Name
+    {
+        get
+        {
+            string last = new Uri(link).AbsolutePath.TrimEnd('/').Split('/')[^1];
+            return last.EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? last[..^4] : last;
+        }
+    }
+
+    public string Read(string name) => seen.TryGetValue(name, out string? text) ? text : seen[name] = read(name) ?? "";
+
+    public bool Has(string path) => all.Contains(path);
+    public bool HasFolder(string path) => path.Length == 0 || files.Any(f => f.Length > path.Length && f[path.Length] == '/' && f.StartsWith(path, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Files that fit a pattern, the ones closest to the top first. "*" is any part of a name, "**/" any folders.</summary>
+    public IEnumerable<string> Find(string pattern)
+    {
+        Regex fits = Pattern(pattern);
+        return files.Where(f => fits.IsMatch(f)).OrderBy(f => f.Count(c => c == '/')).ThenBy(f => f, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public static Regex Pattern(string pattern) =>
+        new("^" + Regex.Escape(pattern).Replace(@"\*\*/", "(?:[^/]+/){0,4}").Replace(@"\*", "[^/]*") + "$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+
+    Hints? hints;
+    public Hints Hints(string system) => hints ??= Workflow.Read(system, Find(".github/workflows/*.yml").Concat(Find(".github/workflows/*.yaml")).Take(40).Select(f => (f, Read(f))));
+
+    static readonly (string Says, string Name)[] Licenses =
+    [
+        ("GNU AFFERO GENERAL PUBLIC LICENSE", "AGPL"), ("GNU LESSER GENERAL PUBLIC LICENSE", "LGPL"), ("GNU GENERAL PUBLIC LICENSE", "GPL"), ("Mozilla Public License", "MPL 2.0"),
+        ("Apache License", "Apache 2.0"), ("Permission is hereby granted, free of charge", "MIT"), ("Permission to use, copy, modify, and", "ISC"), ("Redistribution and use in source and binary forms", "BSD"),
+        ("free and unencumbered software", "Public domain"),
+    ];
+
+    /// <summary>What the license file says it is, in short. Empty if it's not one of the usual ones.</summary>
+    public string License
+    {
+        get
+        {
+            string? file = files.Where(f => !f.Contains('/')).FirstOrDefault(f => Regex.IsMatch(f, "^(licen[sc]e|copying|eula)", RegexOptions.IgnoreCase));
+            if (file == null) return "";
+            string text = Read(file)[..Math.Min(Read(file).Length, 3000)];
+            // The one that's named first: licenses mention each other further down.
+            (string Name, int At) first = Licenses.Select(l => (l.Name, text.IndexOf(l.Says, StringComparison.OrdinalIgnoreCase))).Where(l => l.Item2 >= 0).OrderBy(l => l.Item2).FirstOrDefault();
+            if (first.Name != null) return first.Name.EndsWith("GPL", StringComparison.Ordinal) && Regex.Match(text, @"Version (\d(?:\.\d)?)") is { Success: true } v ? $"{first.Name} {v.Groups[1].Value}" : first.Name;
+            return "Its own. See its license file.";
+        }
+    }
+}
+
+/// <summary>Where one value in a project type comes from.</summary>
+public sealed record Reading
+{
+    [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> In { get; set; } = [];
+    [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> Find { get; set; } = [];
+    public string Take { get; set; } = "text"; // Or "all", "file", "folder".
+    public string Join { get; set; } = " ";    // Goes between the values for "all".
+    public string As { get; set; } = "<it>";   // What to make of it.
+    public string? Or { get; set; }            // Used if there's nothing to be found. Without it, the type doesn't fit.
+    public string? Else { get; set; }          // It is this type, but it can't be built, and this is why.
+}
+
+/// <summary>
+/// A kind of project: how to recognize one, what to read from its files, and the recipe to fill in. A text file, so a new
+/// kind needs no new version of SourceBK.
+/// </summary>
+public sealed partial record ProjectType
+{
+    [System.Text.Json.Serialization.JsonPropertyName("type")] public int Version { get; set; } = 1;
+    public string Name { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public int Order { get; set; } = 100;
+    public Dictionary<string, Reading> Read { get; set; } = [];
+    public Dictionary<string, BuildEntry> Builds { get; set; } = [];
+
+    [GeneratedRegex("<([a-z][a-z0-9-]*)>")] private static partial Regex Blank();
+
+    // What a value from a project may look like. No quotes and no braces, so it can't turn into anything but a value.
+    [GeneratedRegex(@"^[\p{L}\p{N} _.,:;=+\-/\\@~()\[\]!?'#*]*$")] private static partial Regex Harmless();
+
+    static string Fill(string text, Dictionary<string, string> values) => Blank().Replace(text, m => values.GetValueOrDefault(m.Groups[1].Value, m.Value));
+
+    /// <summary>The recipe for this project, or null if it's another kind. Throws a Problem if it's this kind but can't be built.</summary>
+    public Recipe? Work(Project project, string system)
+    {
+        if (!Builds.ContainsKey(system)) return null;
+        Hints hints = project.Hints(system);
+        Dictionary<string, string> values = new() { ["repo"] = project.Name, ["version"] = Versions.Pretty(project.Release) };
+        foreach ((string key, Reading reading) in Read)
+        {
+            string? value = Value(project, hints, reading, values);
+            if (value == null && reading.Else != null) throw new Problem(reading.Else);
+            if (value == null && reading.Or == null) return null;
+            values[key] = value ?? Fill(reading.Or!, values);
+        }
+
+        BuildEntry model = Builds[system];
+        BuildEntry build = model with
+        {
+            Tools = model.Tools.ToDictionary(t => t.Key, t => Fill(t.Value, values)).Where(t => t.Value.Length > 0).ToDictionary(),
+            Set = model.Set.ToDictionary(s => s.Key, s => Fill(s.Value, values)),
+            Write = model.Write?.ToDictionary(w => Here(Fill(w.Key, values)), w => Fill(w.Value, values)).Where(w => !project.Has(w.Key)).ToDictionary() is { Count: > 0 } write ? write : null,
+            Get = Steps(model.Get, values), Steps = Steps(model.Steps, values),
+            Keep = [.. model.Keep.Select(k => Fill(k, values)).Where(k => k.Length > 0).Concat(Packing.Beside(project, hints, model.Pack == null ? "" : Fill(model.Pack, values))).Distinct()],
+            Start = model.Start == null ? null : Fill(model.Start, values), Pack = null,
+        };
+        string summary = values.GetValueOrDefault("summary", "");
+        Recipe recipe = new()
+        {
+            Name = values.GetValueOrDefault("name", project.Name), Type = Name, Source = project.Link, License = project.License,
+            Summary = summary.Length is > 0 and <= 90 ? summary : new Uri(project.Link) is var uri ? $"{uri.Host}/{uri.AbsolutePath.Trim('/')}" : "", Builds = new() { [system] = build },
+        };
+        return Recipe.Parse(Json.Text(recipe)); // Through the same checks as any other recipe.
+    }
+
+    /// <summary>A step that's nothing but a blank can turn into several, or into none.</summary>
+    static List<Step> Steps(List<Step> steps, Dictionary<string, string> values) =>
+        [.. steps.SelectMany(s => Blank().Match(s.Run) is { Success: true } m && m.Value == s.Run.Trim() ? values.GetValueOrDefault(m.Groups[1].Value, "").Split("&&", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(p => new Step(p)) : [new(Regex.Replace(Fill(s.Run, values), " {2,}", " ").Trim())])];
+
+    static string? Value(Project project, Hints hints, Reading reading, Dictionary<string, string> values)
+    {
+        List<Regex?> finds = reading.Find.Count == 0 ? [null] : [.. reading.Find.Select(f => new Regex(Blank().Replace(f, m => Regex.Escape(values.GetValueOrDefault(m.Groups[1].Value, ""))), RegexOptions.Multiline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2)))];
+        foreach (string place in reading.In.Select(i => Here(Fill(i, values))))
+            foreach (Regex? find in finds)
+                try { if (Value(project, hints, reading, place, find) is { } value) return Fill(reading.As.Replace("<it>", value), values); }
+                catch (RegexMatchTimeoutException) { }
+        return null;
+    }
+
+    /// <summary>"./project.godot" is "project.godot".</summary>
+    static string Here(string path) => path.StartsWith("./", StringComparison.Ordinal) ? path[2..] : path;
+
+    static string? Value(Project project, Hints hints, Reading reading, string place, Regex? find)
+    {
+        List<(string File, string Text)> texts = place[0] == '@' ? [("", place switch
+        {
+            "@commands" => string.Join('\n', hints.Commands), "@msystem" => hints.Msystem, "@packages" => string.Join(' ', hints.Packages.Where(Msys2.Wanted)),
+            _ => hints.Setup.GetValueOrDefault(place[1..], ""),
+        })] : [.. project.Find(place).Take(200).Select(f => (f, find == null ? "" : project.Read(f)))];
+        if (place[0] == '@' && texts[0].Text.Length == 0) return null;
+        List<(string File, string Text)> hits = find == null ? texts : texts.FindAll(t => find.IsMatch(t.Text));
+        if (hits.Count == 0) return null;
+        // Several files can fit. The one that's called like the project is the program; the others are parts or tests of it.
+        string file = hits.OrderByDescending(h => Finder.Alike(Path.GetFileNameWithoutExtension(h.File), project.Name)).First().File;
+        string value = (reading.Take switch
+        {
+            "file" => file,
+            "folder" => Path.GetDirectoryName(file)!.Replace('\\', '/') is { Length: > 0 } folder ? folder : ".",
+            "all" => string.Join(reading.Join, hits.SelectMany(h => find!.Matches(h.Text)).Select(Group).Distinct()),
+            _ => find == null ? hits[0].Text : Group(find.Match(hits[0].Text)),
+        }).Trim();
+        // MSYS2 calls its own folder that. Here it's a tool like any other.
+        value = value.Replace("${MINGW_PREFIX}", "{msys2}").Replace("$MINGW_PREFIX", "{msys2}");
+        return value.Length is > 0 and < 3000 && !value.Any(char.IsControl) && Harmless().IsMatch(value.Replace("&&", "").Replace("{msys2}", "")) ? value : null;
+    }
+
+    static string Group(Match m) => m.Groups.Cast<Group>().Skip(1).FirstOrDefault(g => g.Success)?.Value ?? m.Value;
+}
+
+/// <summary>The kinds of projects SourceBK knows.</summary>
+public sealed class TypeBook(string folder)
+{
+    public static TypeBook Bundled => new(Home.Shipped("types"));
+
+    public List<ProjectType> All() =>
+        !Directory.Exists(folder) ? [] : [.. Directory.GetFiles(folder, "*.json").Order(StringComparer.Ordinal).Select(f => Json.Read(File.ReadAllText(f), Json.Default.ProjectType)).OrderBy(t => t.Order)];
+
+    /// <summary>The files a look at a project needs. Everything else can wait until it's really built.</summary>
+    public List<string> Wanted() => [.. All().SelectMany(t => t.Read.Values).SelectMany(r => r.In).Where(i => i[0] is not ('@' or '<')).Append("*.md").Append("LICENSE*").Append("COPYING*").Append("EULA*").Append(".github/workflows/*.yml").Append(".github/workflows/*.yaml").Distinct()];
+
+    /// <summary>Works out how to build a project from its own files. Not tried yet, and it may be wrong.</summary>
+    public Recipe Work(Project project, string system)
+    {
+        Problem? why = null;
+        foreach (ProjectType type in All())
+            try { if (type.Work(project, system) is { } recipe) return recipe; }
+            catch (Problem ex) { why ??= ex; }
+        throw why ?? new Problem($"SourceBK doesn't recognize how {project.Name} is built. It looked for {string.Join(", ", All().Select(t => t.Summary).Distinct())}.");
+    }
+}

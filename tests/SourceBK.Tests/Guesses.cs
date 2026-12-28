@@ -1,0 +1,251 @@
+using SourceBK;
+
+/// <summary>Working out how to build a project from its own files. The projects here are made up, after the ways real ones do it.</summary>
+static class Guesses
+{
+    public static Project Made(Dictionary<string, string> files, string link = "https://example.com/someone/paint-box", string release = "v1.2") =>
+        new(link, release, [.. files.Keys], f => files.GetValueOrDefault(f));
+
+    static BuildEntry Work(Dictionary<string, string> files, string link = "https://example.com/someone/paint-box") => TypeBook.Bundled.Work(Made(files, link), "windows-x64").Builds["windows-x64"];
+
+    public static void Yamls(Action<string, object?, object?> equal)
+    {
+        Dictionary<string, object> read = Yaml.Read("""
+            # comment
+            name: "Build: all" # why
+            on: [push, pull_request]
+            env:
+              A: 1
+              B: 'it''s'
+              C: { x: 1, y: [2, 3] }
+            jobs:
+              one:
+                steps:
+                - run: |
+                    first # not a comment
+
+                      second
+                  name: x
+                - uses: a/b@v1
+                  with:
+                    install: >-
+                      gcc
+                      make
+                -
+                  run: cmake -S .
+                    -B build
+            last: done
+            """);
+        List<object> steps = (List<object>)((Dictionary<string, object>)((Dictionary<string, object>)read["jobs"])["one"])["steps"];
+        Dictionary<string, object> env = (Dictionary<string, object>)read["env"];
+        equal("quoted, with a colon", read["name"], "Build: all");
+        equal("a list on one line", string.Join('|', (List<object>)read["on"]), "push|pull_request");
+        equal("a doubled quote", env["B"], "it's");
+        equal("a table on one line", string.Join('|', (List<object>)((Dictionary<string, object>)env["C"])["y"]), "2|3");
+        equal("a script keeps its lines", ((Dictionary<string, object>)steps[0])["run"], "first # not a comment\n\n  second");
+        equal("what comes after the script", ((Dictionary<string, object>)steps[0])["name"], "x");
+        equal("folded text", ((Dictionary<string, object>)((Dictionary<string, object>)steps[1])["with"])["install"], "gcc make");
+        equal("a line that goes on", ((Dictionary<string, object>)steps[2])["run"], "cmake -S . -B build");
+        equal("the end is reached", read["last"], "done");
+        equal("not a table", Yaml.Read("- a\n- b").Count, 0);
+        equal("nonsense", Yaml.Read("a: [1, {b\n\t: \"").Count is 0 or 1, true);
+        equal("too deep", Yaml.Read(new string('[', 100_000)).Count, 0);
+        equal("too deep below each other", Yaml.Read(string.Concat(Enumerable.Range(0, 5000).Select(i => new string(' ', i) + "a:\n"))).Count, 0);
+    }
+
+    const string Matrix = """
+        on:
+          workflow_dispatch:
+            inputs:
+              store: { default: "false" }
+        env:
+          NAME: paint_box
+          SUFFIX: "${{ github.event.inputs.store == 'true' && ' Store' || '' }}"
+        jobs:
+          lint:
+            runs-on: windows-latest
+            steps: [{ run: npm run lint }]
+          build:
+            runs-on: ${{ matrix.os }}
+            strategy:
+              matrix:
+                os: [ubuntu-latest, windows-latest]
+                arch: [arm64, x64]
+                include:
+                  - { os: windows-latest, extra: yes }
+            steps:
+              - if: runner.os == 'Linux'
+                run: sudo apt-get install things
+              - if: ${{ matrix.os == 'windows-latest' && matrix.extra != '' }}
+                run: echo "FOLDER=out/$NAME" >> $GITHUB_ENV
+              - run: |
+                  if [[ "${{ matrix.arch }}" == "x64" ]]; then
+                    build --for ${{ matrix.arch }} --to $FOLDER \
+                      --suffix "a${SUFFIX}"
+                  else
+                    build --wrong
+                  fi
+                  cd sub && ../make.sh ${{ secrets.KEY }} | tee log
+                  if python tools/get.py; then
+                    echo fine
+                  fi
+        """;
+
+    public static void Workflows(Action<string, object?, object?> equal)
+    {
+        string Said(string system, string text) => string.Join('\n', Workflow.Read(system, [("ci.yml", text)]).Commands.Select(c => $"[{c.Folder}] {c}"));
+        equal("picks the right job and follows it", Said("windows-x64", Matrix), "[] build --for x64 --to out/paint_box --suffix a\n[sub] ../make.sh ${{ secrets.KEY }}\n[sub] python tools/get.py");
+        equal("the same file for another system", Said("linux-x64", Matrix).StartsWith("[] sudo apt-get", StringComparison.Ordinal) || Said("linux-x64", Matrix).StartsWith("[] apt-get", StringComparison.Ordinal), true);
+        equal("nothing for this system", Said("windows-x64", "jobs: { a: { runs-on: macos-latest, steps: [{ run: make }] } }"), "");
+        Hints msys = Workflow.Read("windows-x64", [("a.yml", """
+            jobs:
+              win:
+                runs-on: windows-latest
+                strategy: { matrix: { sys: [ { name: clang64, repo: clang-x86_64 } ] } }
+                steps:
+                - uses: actions/setup-dotnet@v5
+                  with: { dotnet-version: 9.0.x }
+                - uses: msys2/setup-msys2@v2
+                  with:
+                    msystem: ${{ matrix.sys.name }}
+                    install: mingw-w64-${{ matrix.sys.repo }}-gtk4 git
+                    pacboy: "gcc:p make:"
+            """)]);
+        equal("MSYS2's system", msys.Msystem, "clang64");
+        equal("MSYS2's packages", string.Join(' ', msys.Packages), "mingw-w64-clang-x86_64-gtk4 git mingw-w64-clang-x86_64-gcc");
+        equal("a version", msys.Setup["dotnet"], "9.0.x");
+        equal("today's names", string.Join(' ', Msys2.Complete("mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake make mingw-w64-x86_64-libtre-git")), "mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-libtre-git mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-gettext-tools");
+        equal("nothing to get", Msys2.Complete("").Count, 0);
+        equal("cd", Workflow.Join("a/b", "../c/./d"), "a/c/d");
+        equal("cd out of the project", Workflow.Join("a", "../../x"), "../x");
+    }
+
+    public static void Types(Action<string, object?, object?> equal, Action<string, Action> refused)
+    {
+        const string godot = "config_version=5\n[application]\nconfig/name=\"Paint Box\"\nconfig/features=PackedStringArray(\"4.7\", \"Forward Plus\")\n";
+        BuildEntry entry = Work(new()
+        {
+            ["project.godot"] = godot, ["export_presets.cfg"] = "[preset.0]\nname=\"Linux\"\nplatform=\"Linux\"\n[preset.1]\nname=\"Win 64\"\nplatform=\"Windows Desktop\"\n", ["brushes/a.png"] = "", ["LICENSE.txt"] = "",
+            [".github/workflows/release.yml"] = """
+                env: { NAME: box }
+                jobs:
+                  windows:
+                    runs-on: ubuntu-latest
+                    steps:
+                    - run: |
+                        mkdir -p build/$NAME-win
+                        godot --headless --export-release "Win 64" ./build/$NAME-win/$NAME.exe
+                        cp -R ./brushes ./build/$NAME-win
+                        cp LICENSE.txt build/$NAME-win/license.txt
+                        cp -R ./made/later ./build/$NAME-win
+                        cp -R brushes /somewhere/else
+                """,
+        });
+        equal("Godot's version", entry.Tools["godot"] + entry.Tools["godot-templates"], "4.74.7");
+        equal("Godot's preset", entry.Steps[1].Run, "{godot} --headless --path . --export-release 'Win 64' {out}/paint-box.exe");
+        equal("what the project's script copies along", string.Join('|', entry.Keep), "brushes|LICENSE.txt -> license.txt");
+        equal("a preset that's there stays", entry.Write, null);
+        entry = Work(new() { ["game/project.godot"] = godot });
+        equal("a project in a folder, without presets", entry.Steps[0].Run + string.Join(' ', entry.Write!.Keys), "{godot} --headless --path game --importgame/export_presets.cfg");
+        refused("Godot 3", () => Work(new() { ["project.godot"] = "config_version=4\n" }));
+        refused("Godot with C#", () => Work(new() { ["project.godot"] = godot.Replace("Forward Plus", "C#") }));
+
+        const string package = """{ "productName": "Paint Box", "scripts": { "start": "electron .", "dist:mac": "npm run pack && electron-builder --mac", "dist:win": "npm run a && npm run b && electron-builder -w && node x.js && electron-builder" }, "devDependencies": { "electron": "^40.0.0", "electron-builder": "VERSION" } }""";
+        entry = Work(new() { ["package.json"] = package, ["package-lock.json"] = "{ \"node_modules/electron-builder\": {\n\t\"version\": \"26.15.7\" } }" });
+        equal("Electron: only what comes before packing", string.Join('|', entry.Steps.Take(2)), "npm run a|npm run b");
+        equal("Electron: keeps the icon where it can", entry.Steps[2].Run.EndsWith("-c.win.signExecutable=false", StringComparison.Ordinal), true);
+        equal("Electron: older ones", Work(new() { ["package.json"] = package, ["package-lock.json"] = "{ \"node_modules/electron-builder\": { \"version\": \"26.4.0\" } }" }).Steps[2].Run.EndsWith("signAndEditExecutable=false", StringComparison.Ordinal), true);
+        refused("Electron with yarn", () => Work(new() { ["package.json"] = package, ["yarn.lock"] = "" }));
+
+        entry = Work(new()
+        {
+            ["Tests/Tests.csproj"] = "<Project Sdk=\"Microsoft.NET.Sdk\"><OutputType>Exe</OutputType>", ["src/PaintBox/PaintBox.csproj"] = "<Project Sdk=\"Microsoft.NET.Sdk\">\n<OutputType>WinExe</OutputType>\n<TargetFramework>net9.0-windows</TargetFramework>",
+            ["src/Lib/Lib.csproj"] = "<Project Sdk=\"Microsoft.NET.Sdk\">", [".github/workflows/build.yml"] = """
+                jobs:
+                  win:
+                    runs-on: windows-latest
+                    steps:
+                    - run: dotnet publish src/PaintBox -c Release -p:Themes=all -p:Version=${{ github.ref }} -o publish/bin
+                    - run: cp docs/icon.ico publish/share/
+                """, ["docs/icon.ico"] = "",
+        });
+        equal(".NET: the program, not its tests", entry.Steps[0].Run, "dotnet publish src/PaintBox/PaintBox.csproj -c Release -r win-x64 --self-contained true --no-restore -o {out}/bin -p:Themes=all");
+        equal(".NET: its version, or the next one there is", entry.Tools["dotnet"], "9.0^");
+        equal(".NET: no MSYS2 unless it's asked for", entry.Tools.ContainsKey("msys2"), false);
+        equal(".NET: what goes next to \"bin\"", string.Join('|', entry.Keep), "docs/icon.ico -> share/icon.ico");
+        refused("the old .NET", () => Work(new() { ["A/A.csproj"] = "<Project ToolsVersion=\"15.0\"><OutputType>WinExe</OutputType>" }));
+
+        const string cmake = "cmake_minimum_required(VERSION 3.1)\noption(PB_WERROR \"\" ON)\nproject(pb)\n";
+        entry = Work(new() { ["CMakeLists.txt"] = cmake });
+        equal("CMake with Microsoft's compiler", entry.Tools.ContainsKey("msvc") && entry.Set["CC"] == "cl" && entry.Steps[0].Run.EndsWith(" -DPB_WERROR=OFF", StringComparison.Ordinal), true);
+        equal("CMake: installing may fail", entry.Steps[2].MayFail, true);
+        entry = Work(new()
+        {
+            ["CMakeLists.txt"] = cmake, [".github/workflows/w.yml"] = """
+                jobs:
+                  w:
+                    runs-on: windows-latest
+                    steps:
+                    - uses: msys2/setup-msys2@v2
+                      with: { msystem: MINGW64, install: "mingw-w64-x86_64-SDL2 mingw-w64-x86_64-gcc base-devel" }
+                    - run: cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DWITH_WEBP=ON -DENABLE_TESTS=ON -DVER="${{ steps.a.outputs.b }}" ..
+                    - run: cmake -DWITH_WEBP=ON -DENABLE_TESTS=ON ..
+                """,
+        });
+        equal("CMake with MSYS2", entry.Tools["msys2"], "mingw-w64-x86_64-SDL2 mingw-w64-x86_64-gcc");
+        equal("CMake: the project's own choices", entry.Steps[0].Run.EndsWith(" -DPB_WERROR=OFF -DWITH_WEBP=ON", StringComparison.Ordinal), true);
+
+        entry = Work(new() { ["SConstruct"] = "BoolVariable('werror', 'x', True)", ["Makefile"] = "release:\n\tscons $(JOBS) mode=release\n", [".github/workflows/w.yml"] = "jobs: { w: { runs-on: windows-latest, steps: [{ uses: msys2/setup-msys2@v2, with: { install: mingw-w64-x86_64-gcc } }, { run: make release }] } }" });
+        equal("SCons with MSYS2", entry.Steps[0].Run, "scons -j{jobs} mode=release werror=no");
+        entry = Work(new() { ["SConstruct"] = "", [".github/workflows/w.yml"] = "jobs:\n  w:\n    runs-on: windows-latest\n    steps:\n    - run: |\n        if python ./misc/install_sdk.py; then\n          echo x\n        fi\n        python misc/download_b.py\n        python misc/other.py\n        scons\n" });
+        equal("SCons: the project's own downloads", string.Join('|', entry.Get), "python ./misc/install_sdk.py|python misc/download_b.py");
+
+        refused("nothing it knows", () => Work(new() { ["README.md"] = "hello" }));
+        // Whatever a project writes into its files, it only ever fills in a blank.
+        equal("quotes can't end a word", TypeBook.Bundled.Work(Made(new() { ["project.godot"] = godot, ["export_presets.cfg"] = "name=\"a' --script evil 'b\"\nplatform=\"Windows Desktop\"" }), "windows-x64").Builds["windows-x64"].Steps[1].Run.Contains("evil"), true);
+        equal("nor start another", Runner.Words(TypeBook.Bundled.Work(Made(new() { ["project.godot"] = godot, ["export_presets.cfg"] = "name=\"a{version}\"\nplatform=\"Windows Desktop\"" }), "windows-x64").Builds["windows-x64"].Steps[1].Run)[5], "Windows Desktop");
+        equal("license: the one named first", Made(new() { ["LICENSE"] = "GNU GENERAL PUBLIC LICENSE\nVersion 2, June 1991\n use the GNU Lesser General Public License instead" }).License, "GPL 2");
+        foreach (ProjectType type in TypeBook.Bundled.All())
+            foreach (string tool in type.Builds.Values.SelectMany(b => b.Tools.Keys)) equal($"{type.Name} needs a known tool: {tool}", Toolbox.Catalog.ContainsKey(tool), true);
+    }
+
+    public static void Small(Action<string, object?, object?> equal, string temp)
+    {
+        Step step = "try: in \"a b/c\": cmake --install x";
+        equal("a step with everything", $"{step.MayFail}|{step.Folder}|{step.Command}", "True|a b/c|cmake --install x");
+        step = "make install: all";
+        equal("a plain step", $"{step.MayFail}|{step.Folder}|{step.Command}", "False||make install: all");
+        equal("a link to a page", RecipeBook.Link("http://www.github.com/a/b/tree/main/c?x=1"), "https://github.com/a/b");
+        equal("GitLab, with groups", RecipeBook.Link("gitlab.com/a/b/c/-/releases"), "https://gitlab.com/a/b/c");
+        equal("not a link", RecipeBook.Link("hello there"), null);
+        equal("only a site", RecipeBook.Link("https://github.com/a"), null);
+        equal("a password in it", RecipeBook.Link("https://me:secret@github.com/a/b"), null);
+        equal("how alike", Finder.Alike("godot.windows.editor.x86_64", "godot") > Finder.Alike("tests", "godot"), true);
+
+        // Which of a build's programs is the one?
+        string folder = Path.Combine(temp, "finder");
+        byte[] exe = new byte[4096];
+        exe[0] = (byte)'M'; exe[1] = (byte)'Z'; exe[0x3C] = 0x80;
+        void Put(string name, int size, bool window)
+        {
+            byte[] file = [.. exe, .. new byte[size]];
+            file[0x80 + 92] = (byte)(window ? 2 : 3);
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(folder, name))!);
+            File.WriteAllBytes(Path.Combine(folder, name), file);
+        }
+        Put("bin/paint-box.exe", 1000, true);
+        Put("bin/paint-box-tests.exe", 900_000, false);
+        Put("bin/gen.exe", 500_000, false);
+        Put("CMakeFiles/3/paint-box.exe", 5000, true);
+        File.WriteAllText(Path.Combine(folder, "bin", "data.txt"), "");
+        File.WriteAllText(Path.Combine(folder, "bin", "paint-box.pdb"), "");
+        string[] files = [.. Files.List(folder)];
+        equal("the one called like the project", Finder.Best(folder, files, ["Paint Box", "paint-box"], true), "bin/paint-box.exe");
+        equal("if none is, the one with a window", Finder.Best(folder, files, ["other"], true), "bin/paint-box.exe");
+        equal("no program at all", Finder.Best(folder, ["bin/data.txt"], ["x"], true), null);
+        equal("its folder comes along, without the leftovers", string.Join('|', Finder.Around(folder, "bin/paint-box.exe", false).Select(Path.GetFileName).Order(StringComparer.Ordinal)), "data.txt|gen.exe|paint-box-tests.exe|paint-box.exe");
+        File.WriteAllText(Path.Combine(folder, "bin", "main.obj"), "");
+        File.WriteAllText(Path.Combine(folder, "bin", "a.dll"), "");
+        equal("from a workbench, only the program and its libraries", string.Join('|', Finder.Around(folder, "bin/paint-box.exe", false).Select(Path.GetFileName)), "paint-box.exe|a.dll");
+    }
+}

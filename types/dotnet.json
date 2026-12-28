@@ -1,0 +1,35 @@
+{
+  "type": 1,
+  "name": ".NET",
+  "summary": "a .NET program (.csproj)",
+  "order": 30,
+  "read": {
+    "project": { "in": "**/*.csproj", "find": "<OutputType>\\s*(?:Win)?Exe\\s*</OutputType>", "take": "file" },
+    "modern": {
+      "in": "<project>", "find": "<Project\\s[^>]*Sdk=|<Sdk\\s", "take": "file",
+      "else": "This program needs the old .NET Framework tools, which SourceBK doesn't have."
+    },
+    "target": { "in": ["<project>", "Directory.Build.props", "*/Directory.Build.props"], "find": "<TargetFramework(?:\\s[^>]*)?>\\s*net(\\d+\\.\\d+)", "as": "<it>^", "or": "any" },
+    "sdk": { "in": "global.json", "find": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+)\\.", "or": "<target>" },
+    "framework": { "in": "<project>", "find": "<TargetFrameworks>[^<]*?(net(?:\\d{2}|[5-9])\\.\\d+(?:-windows[\\d.]*)?)(?=[;<\\s])", "as": "-f <it>", "or": "" },
+    "args": {
+      "in": "@commands",
+      "find": "(?<=^dotnet (?:build|publish) .*)-p:(?!Publish|Configuration|\\w*Version|Platform|Runtime|SelfContained|Debug|Output|Sign|Package)\\w+=[^\\s\"%$}]*(?:\\$\\{?MINGW_PREFIX\\}?[^\\s\"%$}]*)?(?=\\s|$)",
+      "take": "all", "or": ""
+    },
+    "packages": { "in": "@packages", "or": "" },
+    "folder": { "in": "<project>", "take": "folder" },
+    "publish": { "in": "@commands", "find": "(?<=^dotnet publish .*)-p:PublishDir=\"?([^\\s\"]+)", "as": "<folder>/<it>", "or": "" },
+    "home": { "in": "@commands", "find": "(?<=^dotnet publish .*)(?:-o|--output) \"?([^\\s\"]+)", "or": "<publish>" },
+    "bin": { "in": "@commands", "find": "(?<=^dotnet publish .*)(?:-p:PublishDir=|-o |--output )\"?[^\\s\"]*/(bin)/?(?=[\\s\"]|$)", "or": "." }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": { "dotnet": "<sdk>", "msys2": "<packages>" },
+      "get": ["dotnet restore <project> -r win-x64 <args>"],
+      "steps": ["dotnet publish <project> -c Release -r win-x64 --self-contained true --no-restore <framework> -o {out}/<bin> <args>"],
+      "pack": "<home>"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "type": 1,
+  "name": "CMake",
+  "summary": "a program built with CMake (CMakeLists.txt)",
+  "order": 51,
+  "read": {
+    "file": { "in": "CMakeLists.txt", "take": "file" },
+    "args": {
+      "in": "@commands",
+      "find": "(?<=^cmake (?!--build|--install)(?!.*\\$\\{\\{).*)-D(?!CMAKE_|VCPKG_|\\w*(?:COMPILER|WERROR|WARNINGS|CCACHE|SANITI|TEST|COVERAGE))[\\w.+-]+(?::\\w+)?=[^\\s\"%${}]+(?=\\s|$)",
+      "take": "all", "or": ""
+    },
+    "calm": { "in": "CMakeLists.txt", "find": "^\\s*option\\(\\s*(\\w*(?:WERROR|WARNINGS?_(?:AS|ARE)_ERRORS?)\\w*)", "as": "-D<it>=OFF", "or": "" }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": { "msvc": "17+", "cmake": "any", "ninja": "any" },
+      "set": { "CC": "cl", "CXX": "cl" },
+      "steps": [
+        "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF <calm> <args>",
+        "cmake --build {build} --parallel {jobs}",
+        "try: cmake --install {build} --prefix {out}"
+      ]
+    },
+    "linux-x64": {
+      "on": "linux",
+      "tools": { "clang": "any", "cmake": "any", "ninja": "any" },
+      "set": { "CC": "clang", "CXX": "clang++" },
+      "steps": [
+        "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF <calm> <args>",
+        "cmake --build {build} --parallel {jobs}",
+        "try: cmake --install {build} --prefix {out}"
+      ]
+    }
+  }
+}

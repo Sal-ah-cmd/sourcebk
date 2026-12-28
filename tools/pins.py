@@ -25,7 +25,7 @@ def portable(url, published, kind, bin, exe):
 
 tools = {"dotnet": [], "node": []}
 for channel in json.loads(get(DOTNET + "releases-index.json"))["releases-index"]:
-    if channel["support-phase"] not in ("active", "maintenance") or int(channel["channel-version"].split(".")[0]) < 8:
+    if channel["support-phase"] == "preview" or int(channel["channel-version"].split(".")[0]) < 8:  # Older projects still ask for older ones.
         continue
     sdk = json.loads(get(channel["releases.json"]))["releases"][0]["sdk"]
     files = {f["name"]: f for f in sdk["files"]}

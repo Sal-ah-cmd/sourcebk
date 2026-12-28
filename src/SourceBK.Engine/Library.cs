@@ -97,7 +97,7 @@ public sealed class Library
     public List<string> Releases(Recipe recipe, CancellationToken cancel = default)
     {
         List<string> releases = Versions.Buildable(builder.SourceOf(recipe).Releases(recipe.Source, cancel), recipe.Versions);
-        return releases.Count > 0 ? releases : throw new Problem($"{recipe.Name} has no releases this recipe can build.");
+        return releases.Count > 0 ? releases : throw new Problem(recipe.Builds.Count == 0 ? "This project has no releases, so there's nothing to build yet." : $"{recipe.Name} has no releases this recipe can build.");
     }
 
     /// <summary>Every release this recipe can build, newest first. Also notes when each one was first seen.</summary>
@@ -158,7 +158,7 @@ public sealed class Library
                 else
                 {
                     Power.StayAwake(true);
-                    try { builder.Build(entry.Folder, entry.Recipe, release, entry.Choices.Options, background ? Settings.Processor : "full", say, Write, cancel); }
+                    try { builder.Build(entry.Folder, entry.Recipe, release, entry.Choices.Options, background ? Settings.Processor : "full", say, Write, cancel, entry.Recipe.Type == null ? null : files => { (entry, Recipe recipe) = Fresh(entry, release, files); return recipe; }); }
                     finally { Power.StayAwake(false); }
                 }
             }
@@ -177,6 +177,31 @@ public sealed class Library
             throw;
         }
         finally { if (!Settings.KeepBuildFiles) Files.Delete(entry.Folder.Work); }
+    }
+
+    /// <summary>
+    /// Steps that SourceBK worked out by itself are worked out again from each version's own files. They need no new approval:
+    /// they only ever come from the project types, and run in the same sandbox.
+    /// </summary>
+    (Entry Entry, Recipe Recipe) Fresh(Entry entry, string release, IReadOnlyList<string> files)
+    {
+        Recipe recipe = TypeBook.Bundled.Work(Project.In(entry.Folder.Source, entry.Recipe.Source, release, files), System) with { Name = entry.Recipe.Name, Summary = entry.Recipe.Summary, Category = entry.Recipe.Category, Tags = entry.Recipe.Tags, Opens = entry.Recipe.Opens };
+        return (Add(recipe), recipe);
+    }
+
+    /// <summary>
+    /// Looks at a project that has no recipe and works out how it could be built. Gets only the few files that say so.
+    /// The result hasn't been tried by anyone, and it can be wrong.
+    /// </summary>
+    public (Recipe Recipe, string Release) WorkOut(string link, Action<Progress> say, CancellationToken cancel)
+    {
+        Recipe ask = new() { Name = "This project", Source = link };
+        string release = Versions.Latest(Releases(ask, cancel), false) ?? throw new Problem("This project only has test versions so far.");
+        string folder = Path.Combine(Home.Root, "look");
+        Files.Delete(folder);
+        Directory.CreateDirectory(folder);
+        try { return (TypeBook.Bundled.Work(Project.In(folder, link, release, builder.SourceOf(ask).Peek(link, release, folder, TypeBook.Bundled.Wanted(), say, cancel)), System), release); }
+        finally { Files.Delete(folder); }
     }
 
     /// <summary>Runs a command inside a program's sandbox, with the same tools and folders its steps get.</summary>
@@ -308,6 +333,15 @@ public sealed class Library
 /// </summary>
 static class Keep
 {
+    /// <summary>A line of a recipe's "keep": "folder", "folder -> new name", either with "?part" for something that belongs to a part, or "try: ..." for something that may be missing.</summary>
+    public static (string From, string To, string? Part, bool MayFail) Parse(string line)
+    {
+        bool optional = line.StartsWith("try:", StringComparison.Ordinal);
+        if (optional) line = line[4..].Trim();
+        string[] part = line.Split('?', 2), names = part[0].Split("->", 2, StringSplitOptions.TrimEntries);
+        return (names[0], names.Length == 2 ? names[1] : names[0].TrimEnd('/').Split('/', '\\')[^1], part.ElementAtOrDefault(1), optional);
+    }
+
     static HashSet<string> Ours(Built built) => new(built.Files.Keys.Select(k => k.Replace('/', Path.DirectorySeparatorChar)), Files.Names) { ProgramFolder.Record };
 
     public static void CopyOwn(string from, Built old, string to, Built fresh)

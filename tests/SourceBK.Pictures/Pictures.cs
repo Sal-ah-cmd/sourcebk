@@ -176,14 +176,23 @@ sealed class Made : ISource, IBuildPlace
         return "0000";
     }
 
+    public IReadOnlyList<string> Tracked(string folder) => Files.List(folder);
+    public IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
+    {
+        if (!link.Contains("strangers")) return ["README.md"];
+        File.WriteAllText(Path.Combine(folder, "CMakeLists.txt"), "project(tracker)");
+        File.WriteAllText(Path.Combine(folder, "LICENSE"), "MIT License\n\nPermission is hereby granted, free of charge");
+        return ["CMakeLists.txt", "LICENSE", "src/main.c"];
+    }
+
     public string Name => "pretend";
     public IDisposable Enter(ProgramFolder program) { Directory.CreateDirectory(program.Work); return new MemoryStream(); }
     public IDisposable Try(ProgramFolder program) => new MemoryStream();
     public string Seen(ProgramFolder program, string path) => path;
     public void Forget(ProgramFolder program) { }
-    public int Run(BuildRoom room, string command, bool internet, Action<string> line, CancellationToken cancel)
+    public int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel)
     {
-        if (!command.Contains("--build")) return 0;
+        if (!step.Run.Contains("--build")) return 0;
         line("[824/1294] Building CXX object");
         Hold.Wait(cancel);
         File.WriteAllText(Path.Combine(room.Program.Build, "furnace"), "x");

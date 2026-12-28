@@ -1,0 +1,36 @@
+{
+  "type": 1,
+  "name": "Godot",
+  "summary": "a Godot game or app (project.godot)",
+  "order": 10,
+  "read": {
+    "folder": { "in": ["project.godot", "*/project.godot", "*/*/project.godot"], "take": "folder" },
+    "godot": {
+      "in": "<folder>/project.godot", "find": "^config/features=PackedStringArray\\([^)\\n]*\"(4\\.\\d+)\"",
+      "else": "This was made with Godot 3 or older. SourceBK can build projects made with Godot 4."
+    },
+    "script": {
+      "in": "<folder>/project.godot", "find": "\\A(?![\\s\\S]*^config/features=[^\\n]*\"C#\")", "take": "file",
+      "else": "This Godot project is written in C#, which needs another edition of Godot. SourceBK can't build those yet."
+    },
+    "name": { "in": "<folder>/project.godot", "find": "^config/name=\"([^\"]+)\"", "or": "<repo>" },
+    "summary": { "in": "<folder>/project.godot", "find": "^config/description=\"([^\"]{1,90})\"", "or": "" },
+    "preset": { "in": "<folder>/export_presets.cfg", "find": "name=\"([^\"]+)\"\\s+platform=\"Windows Desktop\"", "or": "Windows Desktop" },
+    "home": { "in": "@commands", "find": "--export(?:-release|-debug)?\\s+\"?<preset>\"?\\s+\"?([^\"\\s]+)", "or": "" }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": ["windows", "linux"],
+      "tools": { "godot": "<godot>", "godot-templates": "<godot>" },
+      "write": {
+        "<folder>/export_presets.cfg": "[preset.0]\n\nname=\"Windows Desktop\"\nplatform=\"Windows Desktop\"\nrunnable=true\nexport_filter=\"all_resources\"\ninclude_filter=\"\"\nexclude_filter=\"\"\nexport_path=\"\"\n\n[preset.0.options]\n\nbinary_format/embed_pck=false\nbinary_format/architecture=\"x86_64\"\ntexture_format/s3tc_bptc=true\n"
+      },
+      "steps": [
+        "{godot} --headless --path <folder> --import",
+        "{godot} --headless --path <folder> --export-release '<preset>' {out}/<repo>.exe"
+      ],
+      "pack": "<home>",
+      "start": "<repo>.exe"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": 1,
+  "name": "SCons with MSYS2",
+  "summary": "a program built with SCons (SConstruct)",
+  "order": 40,
+  "read": {
+    "file": { "in": "SConstruct", "take": "file" },
+    "packages": { "in": "@packages" },
+    "mode": { "in": ["@commands", "Makefile", "*.md"], "find": "(?<=\\bscons\\b[^\\n]*)\\b(?:mode|target|build|buildtype|config|variant)=\\w*[Rr]elease\\w*", "or": "" },
+    "calm": { "in": "SConstruct", "find": "BoolVariable\\(\\s*['\"](\\w*(?:werror|warnings_as_errors)\\w*)['\"]", "as": "<it>=no", "or": "" }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": { "python": "any", "scons": "any", "scons-msys2": "any", "msys2": "<packages>" },
+      "steps": ["scons -j{jobs} <mode> <calm>"]
+    }
+  }
+}

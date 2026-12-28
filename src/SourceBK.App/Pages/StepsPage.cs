@@ -14,6 +14,8 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
         [!TextBlock.FontSizeProperty] = Look.Of("Small"), [!TextBlock.ForegroundProperty] = Look.Of("Text"),
     };
 
+    static string May(Step step) => step.MayFail ? " If this one fails, the build goes on." : "";
+
     public override Control Body()
     {
         BuildEntry build = recipe.For(Library.System)!;
@@ -22,14 +24,28 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
         foreach ((string key, string version) in build.Tools)
             gets.Add((Toolbox.Catalog.GetValueOrDefault(key)?.Name ?? key, Ui.Text(version == "any" ? "Any version" : $"Version {version.Replace("+", " or newer")}")));
         return Ui.Column(16,
+            recipe.Type != null ? Ui.Quiet($"SourceBK took this for a {recipe.Type} project and worked these steps out from its files. It does so again for each new version. If they're wrong, save them as a recipe, change that and add it instead.") : null,
             ask ? Ui.Note(Ui.Heading("Do you trust this recipe?"), Ui.Text("It didn't come with SourceBK. While building it's locked in, but the finished program runs like any other, with access to your files. Check that the source is the project you mean."),
                 Ui.Flow(Ui.Button($"Add {recipe.Name}", Add, "main"), Ui.Button("Cancel", Shell.Back))) : null,
             Ui.Heading("What it downloads"), Ui.Card(Ui.Fields([.. gets])),
             Ui.Heading("What it runs"),
-            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Run), Ui.Quiet("Only downloads. With internet.", "Small"))), .. build.Steps.Select(s => Code(s.Run)),
+            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet("Downloads parts. With internet." + May(s), "Small"))), .. build.Steps.Select(s => s.MayFail ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s).Trim(), "Small")) : (Control)Code(s.Command)),
                 build.Check == null ? null : Ui.Column(2, Code(build.Check.Run), Ui.Quiet("Tries the finished program out", "Small"))])),
             Ui.Heading("What these steps can reach"),
-            Ui.Card(Ui.Column(8, Ui.Text("Only this program's own build folder. Not your files, your passwords or other programs."), Ui.Text(build.Get.Count > 0 ? "No internet, apart from the step that downloads parts." : "No internet."))));
+            Ui.Card(Ui.Column(8, Ui.Text("Only this program's own build folder. Not your files, your passwords or other programs."), Ui.Text(build.Get.Count > 0 ? "No internet, apart from the steps that download parts." : "No internet."))),
+            Ui.Flow(Ui.Button("Save as a recipe file", Save)));
+    }
+
+    /// <summary>A recipe that can be edited, kept and passed on. It's nobody's guess anymore, so it doesn't change by itself.</summary>
+    async void Save()
+    {
+        if (await Shell.StorageProvider.SaveFilePickerAsync(new() { Title = "Save the recipe", SuggestedFileName = recipe.Id, DefaultExtension = "json", FileTypeChoices = [new("Recipes") { Patterns = ["*.json"] }] }) is not { } file) return;
+        await Shell.Try(() =>
+        {
+            using Stream stream = file.OpenWriteAsync().GetAwaiter().GetResult();
+            using StreamWriter writer = new(stream);
+            writer.Write(Json.Text(recipe with { Type = null }));
+        });
     }
 
     async void Add()

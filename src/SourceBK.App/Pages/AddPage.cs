@@ -4,13 +4,14 @@ using Avalonia.Platform.Storage;
 
 namespace SourceBK;
 
-/// <summary>Paste a link, see what would happen, build it.</summary>
+/// <summary>Paste a link, see what would happen, build it. Without a recipe, SourceBK works the steps out and says so.</summary>
 sealed class AddPage : Page
 {
     string typed = "";
     Recipe? recipe;
     List<string>? releases;
     string? trouble;
+    string? going; // What it's doing while it looks at a project that has no recipe.
     CancellationTokenSource looking = new();
     TextBox box = new();
 
@@ -62,14 +63,38 @@ sealed class AddPage : Page
         Recipe? before = recipe;
         recipe = RecipeBook.Bundled.For(text);
         if (recipe?.For(Library.System) == null) recipe = null;
-        if (!now) try { await Task.Delay(recipe == null ? 500 : 50, stop); } catch (TaskCanceledException) { return; }
+        going = null;
+        if (!now) try { await Task.Delay(recipe == null ? 700 : 50, stop); } catch (TaskCanceledException) { return; }
         if (recipe != before || recipe == null) { releases = null; trouble = null; }
+        // Looking at a project needs Git. Where it isn't here yet, that's a download, and those only start with a button.
+        if (recipe == null && RecipeBook.Link(text) is { } link && NeedsGit == null) { WorkOut(link, stop); return; }
         Draw();
         if (recipe is not { } found || releases != null) return;
         try { releases = await Task.Run(() => Library.Releases(found, stop), stop); }
         catch (OperationCanceledException) { return; }
         catch (Problem ex) { trouble = ex.Message; }
         if (!stop.IsCancellationRequested) Draw();
+    }
+
+    static readonly Dictionary<string, string> Git = new() { ["git"] = "2+" };
+    string? NeedsGit => Library.Tools.Needed(Git) is [var git, ..] ? git.Size : null;
+
+    async void WorkOut(string link, CancellationToken stop)
+    {
+        trouble = null;
+        going = "Looking at the project";
+        Draw();
+        try
+        {
+            (Recipe found, string _) = await Task.Run(() => Library.WorkOut(link, p => going = p.Text, stop), stop);
+            List<string> all = await Task.Run(() => Library.Releases(found, stop), stop);
+            if (stop.IsCancellationRequested) return;
+            (recipe, releases) = (found, all);
+        }
+        catch (OperationCanceledException) { return; }
+        catch (Problem ex) { if (stop.IsCancellationRequested) return; trouble = ex.Message; }
+        going = null;
+        Draw();
     }
 
     public override void Changed() => Draw();
@@ -93,17 +118,20 @@ sealed class AddPage : Page
         bool there = Library.Find(found.Id) != null;
         List<(string, Control)> fields =
         [
-            ("Recipe", Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text("Comes with SourceBK", "Good", bold: true))),
+            ("Recipe", found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text("Comes with SourceBK", "Good", bold: true)) : Ui.Text($"None. Worked out from the project's own files: {found.Type}")),
             ("Version", newest != null ? Ui.Text($"{Versions.Pretty(newest)}, the newest") : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet("Looking...")),
             ("Builds on", Ui.Text("This PC, in a sandbox without internet")),
         ];
         if (once.Length > 0) fields.Add(("Also gets", Ui.Text($"{once}. Only the first time.")));
         if (needed.FirstOrDefault(n => n.Installer) is { Name: { } missing } big) fields.Add(("Needs", Ui.Text($"{missing}, {big.Size}. Windows will ask before installing.", "Problem")));
         if (found.License.Length > 0) fields.Add(("License", Ui.Text(found.License)));
-        Button go = Ui.Button("Build it", Build, "main");
+        Button go = Ui.Button(found.Type == null ? "Build it" : "Try it", Build, "main");
         go.IsEnabled = newest != null && !there && !Shell.Work.Busy;
         return Ui.Column(16,
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary))), Ui.Fields([.. fields]))),
+            found.Type == null || there ? null : Ui.Note(Ui.Heading("Not tried yet"),
+                Ui.Text("Nobody has tested these steps. They can fail, and then nothing is installed and nothing else on your PC has changed."),
+                Ui.Text("While it's being built, the project is locked into its own folder. The finished program runs like any other, with access to your files. So only build projects you trust.")),
             Ui.Quiet(there ? $"{found.Name} is in your library already." : Shell.Work.Busy ? "Another program is being built. This one can start after it." : "You get your own copy, built from the official source. It updates by itself."),
             Ui.Sides(Ui.Flow(Ui.Button("See the steps", () => Shell.Open(new StepsPage(found)))), go));
     }
@@ -120,11 +148,15 @@ sealed class AddPage : Page
         if (Library.Programs().Count > 1) Shell.Open(new ProgramPage(entry!.Id));
     }
 
-    Control Unknown() => Ui.Note(
-        Ui.Heading("There's no recipe for this yet"),
-        Ui.Text("A recipe says which tools a program needs and how to build it. This SourceBK only builds programs that have one. Working the steps out by itself comes in a later version."),
-        Ui.Text("If you have a recipe file, you can use that. Look at its steps first, because they run on your PC."),
-        Ui.Flow(Ui.Button("Use a recipe file", Pick)));
+    Control Unknown()
+    {
+        if (going != null) return Ui.Quiet($"There's no recipe for this. {going}...");
+        Control own = Ui.Button("Use a recipe file", Pick);
+        if (RecipeBook.Link(typed) is not { } link) return Ui.Note(Ui.Heading("That isn't a link to a project"), Ui.Text("Copy the address of the page that has the source code, for example on GitHub, GitLab or Codeberg."), Ui.Flow(own));
+        if (trouble != null) return Ui.Note(Ui.Heading("SourceBK can't build this by itself"), Ui.Text(trouble), Ui.Text("A recipe file can tell it how. Look at its steps first, because they run on your PC."), Ui.Flow(own));
+        return Ui.Note(Ui.Heading("There's no recipe for this yet"), Ui.Text($"SourceBK can look at the project and try to work out the steps by itself. It gets Git for that first ({NeedsGit})."),
+            Ui.Flow(Ui.Button("Look at it", () => WorkOut(link, looking.Token), "main"), own));
+    }
 
     async void Pick()
     {

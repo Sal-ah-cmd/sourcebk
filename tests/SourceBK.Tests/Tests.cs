@@ -12,6 +12,14 @@ string only = args.ElementAtOrDefault(0) ?? "";
 Group("words", Words);
 Group("versions", VersionChecks);
 Group("recipes", Recipes);
+Group("working out", () =>
+{
+    Guesses.Yamls(Equal);
+    Guesses.Workflows(Equal);
+    Guesses.Types(Equal, Refused);
+    Guesses.Small(Equal, temp);
+    WorkedOut();
+});
 Group("themes", Themes);
 Group("files", FileWork);
 Group("library", LibraryWork);
@@ -93,6 +101,8 @@ void VersionChecks()
     Equal("tools: 3.20+", Toolbox.Fits("4.5.2", "3.20+"), true);
     Equal("tools: 4.8 takes 4.8.1", Toolbox.Fits("4.8.1", "4.8"), true);
     Equal("tools: 4.8 isn't 4.80", Toolbox.Fits("4.80", "4.8"), false);
+    Dictionary<string, string> needs = new() { ["node"] = "18^" };
+    Equal("tools: 18^ is the closest one that's left", new Toolbox(new(Path.Combine(temp, "tools")), "windows-x64").Needed(needs)[0].Size, $"{Toolbox.Catalog["node"].Versions.MinBy(v => int.Parse(v.Version.Split('.')[0]))!.Get["windows-x64"].Megabytes} MB");
 }
 
 void Recipes()
@@ -121,6 +131,34 @@ void Recipes()
     foreach (string link in new[] { "https://github.com/aseprite/aseprite", "github.com/Aseprite/aseprite/", "https://www.github.com/aseprite/aseprite.git", "https://github.com/aseprite/aseprite/releases/tag/v1.3.18", "Aseprite" })
         Equal(link, book.For(link)?.Name, "Aseprite");
     Equal("no recipe", book.For("https://github.com/someone/else"), null);
+}
+
+/// <summary>A program without a recipe, from the link to an update that is built in another way.</summary>
+void WorkedOut()
+{
+    Pretend project = new() { Tags = ["v1.0"], Project = new() { ["project.godot"] = "config/name=\"Paint: Box\"\nconfig/features=PackedStringArray(\"4.7\")\n", ["extra/a.txt"] = "a" } };
+    Home home = new(Path.Combine(temp, "worked out"));
+    foreach (string tool in new[] { "godot", "godot-templates" })
+        foreach (ToolVersion version in Toolbox.Catalog[tool].Versions)
+        {
+            Files.Write(Path.Combine(home.Tools, $"{tool}-{version.Version}", "x"), "x");
+            Files.Write(Path.Combine(home.Tools, $"{tool}-{version.Version}", ".fingerprints.json"), $$"""{"x":"{{Files.Hash(Path.Combine(home.Tools, $"{tool}-{version.Version}", "x"))}}"}""");
+        }
+    Library library = new(home, "windows-x64", new Exported(project), project);
+    (Recipe recipe, string release) = library.WorkOut("https://example.com/someone/paint-box", _ => { }, default);
+    Equal("its name, kind and version", $"{recipe.Name}, {recipe.Type}, {release}", "Paint: Box, Godot, v1.0");
+    Entry entry = library.Look(library.Add(recipe)).Entry;
+    Equal("builds", library.Build(entry, release, false, _ => { }, null, default), Outcome.Installed);
+    entry = library.Find("paint-box")!;
+    Equal("and can be opened", File.Exists(entry.Exe), true);
+    Equal("nothing to do twice", library.Build(entry, release, false, _ => { }, null, default), Outcome.UpToDate);
+    project.Tags = ["v1.0", "v1.1"];
+    project.Project["project.godot"] = project.Project["project.godot"].Replace("4.7", "4.8");
+    (entry, List<string> releases) = library.Look(entry);
+    Equal("the update follows the project", library.Build(entry, library.Due(entry, releases, true)!, true, _ => { }, null, default), Outcome.Installed);
+    entry = library.Find("paint-box")!;
+    Equal("with another tool than before", entry.Recipe.Builds["windows-x64"].Tools["godot"] + entry.Installed!.Tools["godot"], "4.84.8");
+    Equal("and its name stays", entry.Recipe.Name, "Paint: Box");
 }
 
 void Themes()
@@ -507,6 +545,7 @@ void Compiler()
 sealed class Pretend : ISource, IBuildPlace
 {
     public List<string> Tags { get; set; } = [];
+    public Dictionary<string, string> Project { get; set; } = [];
     public bool Broken { get; set; }
     public int Built { get; private set; }
 
@@ -515,7 +554,15 @@ sealed class Pretend : ISource, IBuildPlace
     public string Fetch(string link, string release, string folder, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         Directory.CreateDirectory(folder);
+        foreach ((string file, string text) in Project) Files.Write(Path.Combine(folder, file), text);
         return "0000";
+    }
+
+    public IReadOnlyList<string> Tracked(string folder) => [.. Project.Keys];
+    public IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
+    {
+        Fetch(link, release, folder, say, _ => { }, cancel);
+        return Tracked(folder);
     }
 
     public string Name => "pretend";
@@ -523,11 +570,27 @@ sealed class Pretend : ISource, IBuildPlace
     public IDisposable Try(ProgramFolder program) => new Drive("", "");
     public string Seen(ProgramFolder program, string path) => path;
     public void Forget(ProgramFolder program) { }
-    public int Run(BuildRoom room, string command, bool internet, Action<string> line, CancellationToken cancel)
+    public int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel)
     {
         Built++;
         if (Broken) return 1;
-        File.WriteAllText(Runner.Fill(command, room.Values, room.Lists)[1], "program");
+        File.WriteAllText(Runner.Fill(step.Command, room.Values, room.Lists)[1], "program");
+        return 0;
+    }
+}
+
+/// <summary>Stands in for Godot: "exports" by writing the file it's asked for.</summary>
+sealed class Exported(Pretend pretend) : IBuildPlace
+{
+    public string Name => "pretend";
+    public IDisposable Enter(ProgramFolder program) => pretend.Enter(program);
+    public IDisposable Try(ProgramFolder program) => pretend.Try(program);
+    public string Seen(ProgramFolder program, string path) => path;
+    public void Forget(ProgramFolder program) { }
+    public int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel)
+    {
+        List<string> words = Runner.Fill(step.Command, room.Values, room.Lists);
+        if (words.Contains("--export-release")) File.WriteAllText(words[^1], "program");
         return 0;
     }
 }

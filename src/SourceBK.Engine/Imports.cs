@@ -27,6 +27,15 @@ public static class Imports
         return missing;
     }
 
+    /// <summary>True for a library that 64-bit programs can use. Projects often carry one for each kind of processor.</summary>
+    public static bool For64(string file)
+    {
+        using FileStream stream = File.OpenRead(file);
+        Span<byte> start = stackalloc byte[1024];
+        int got = stream.ReadAtLeast(start, start.Length, false);
+        return got > 64 && BinaryPrimitives.ReadInt32LittleEndian(start[0x3C..]) is var pe && pe > 0 && pe + 6 <= got && BinaryPrimitives.ReadUInt16LittleEndian(start[(pe + 4)..]) == 0x8664;
+    }
+
     /// <summary>The names in a program's import table. Empty if it isn't a Windows program.</summary>
     public static List<string> Of(byte[] file)
     {

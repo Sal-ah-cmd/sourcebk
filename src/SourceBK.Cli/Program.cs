@@ -2,6 +2,7 @@ using SourceBK;
 
 const string Help = """
     sourcebk add <link, name or recipe file>   Adds a program to the library
+    sourcebk steps <link, name or recipe file> Shows how a program would be built
     sourcebk build <program> [version]         Builds and installs it
     sourcebk update [program]                  Looks for new versions and builds them
     sourcebk list                              Shows the library
@@ -29,9 +30,13 @@ try
         case "add":
         {
             Entry entry = library.Add(Load(Need(1)));
+            if (entry.Recipe.Type != null) Console.WriteLine($"There's no recipe for this. SourceBK worked the steps out by itself and took it for {entry.Recipe.Type}. That may be wrong. To see them: sourcebk steps {args[1]}");
             Console.WriteLine($"Added {entry.Recipe.Name}. Build it with: sourcebk build {entry.Id}");
             return 0;
         }
+        case "steps":
+            Console.WriteLine(Json.Text(Load(Need(1))));
+            return 0;
         case "build":
         {
             Entry entry = Get(Need(1));
@@ -136,8 +141,9 @@ static string Secret(string question)
     return typed.ToString();
 }
 
-static Recipe Load(string from) => File.Exists(from) ? Recipe.Parse(File.ReadAllText(from))
-    : RecipeBook.Bundled.For(from) ?? throw new Problem("There's no recipe for that yet.");
+Recipe Load(string from) => File.Exists(from) ? Recipe.Parse(File.ReadAllText(from))
+    : (Environment.GetEnvironmentVariable("SOURCEBK_NO_RECIPES") == null ? RecipeBook.Bundled.For(from) : null)
+    ?? library.WorkOut(RecipeBook.Link(from) ?? throw new Problem("There's no recipe with that name, and it isn't a link to a project."), p => Console.Error.WriteLine(p.Text), stop.Token).Recipe;
 
 int Build(Entry entry, string release)
 {

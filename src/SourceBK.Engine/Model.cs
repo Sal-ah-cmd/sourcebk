@@ -18,6 +18,9 @@ public sealed partial record Recipe
     public string Summary { get; set; } = "";
     public string Kind { get; set; } = "app";
     public string Source { get; set; } = "";
+
+    /// <summary>Set if SourceBK worked these steps out by itself, to the kind of project it took it for. It does so again for each version.</summary>
+    public string? Type { get; set; }
     public string? Versions { get; set; }
     public string License { get; set; } = "";
     [JsonConverter(typeof(OneOrMany))] public List<string> Category { get; set; } = [];
@@ -48,7 +51,7 @@ public sealed partial record Recipe
         foreach ((string system, BuildEntry build) in recipe.Builds)
         {
             if (build.Steps.Count == 0) throw new Problem($"This recipe has no build steps for {system}.");
-            foreach (string path in recipe.Read.Values.Concat(build.Keep.Select(k => k.Split('?')[0])))
+            foreach (string path in recipe.Read.Values.Concat(build.Keep.Select(SourceBK.Keep.Parse).SelectMany(k => new[] { k.From, k.To })).Concat(build.Write?.Keys ?? Enumerable.Empty<string>()).Concat(build.Get.Concat(build.Steps).Select(s => s.Folder)))
                 if (Path.IsPathRooted(path) || path.Split('/', '\\').Contains("..")) throw new Problem($"\"{path}\" points outside the program's own folder.");
             foreach (Download file in build.Files.Values)
                 if (!file.From.StartsWith("https://", StringComparison.Ordinal)) throw new Problem("This recipe downloads something without https.");
@@ -72,19 +75,30 @@ public sealed record BuildEntry
     public Dictionary<string, string> Tools { get; set; } = [];
     public Dictionary<string, Download> Files { get; set; } = [];
     public Dictionary<string, string> Set { get; set; } = [];   // Environment variables for the steps.
+    public Dictionary<string, string>? Write { get; set; }      // Small files the project should have but doesn't.
     public List<Step> Get { get; set; } = [];                    // Only downloads. Internet on.
     public List<Step> Steps { get; set; } = [];                  // Builds. Internet off.
     public List<string> Keep { get; set; } = [];
-    public string? Start { get; set; }
+    public string? Start { get; set; }                           // Without it, the program is looked for after building.
+    public string? Pack { get; set; }                            // Project types only: where the project's own script puts the program.
     public Check? Check { get; set; }
     [JsonPropertyName("goes to")] public string? GoesTo { get; set; }
 }
 
-/// <summary>One command. Never given to a shell: it's split into words here, then started directly.</summary>
+/// <summary>
+/// One command. Never given to a shell: it's split into words here, then started directly. "try: ..." is a step that may
+/// fail, and "in folder: ..." runs in a folder of the project.
+/// </summary>
 [JsonConverter(typeof(StepConverter))]
-public sealed record Step(string Run)
+public sealed partial record Step(string Run)
 {
+    [GeneratedRegex(@"^(try:\s+)?(?:in\s+(?:""([^""]+)""|(\S+)):\s+)?(.*)$", RegexOptions.Singleline)] private static partial Regex Parts();
+
+    public bool MayFail => Parts().Match(Run).Groups[1].Success;
+    public string Folder => Parts().Match(Run) is var m && m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value;
+    public string Command => Parts().Match(Run).Groups[4].Value;
     public override string ToString() => Run;
+    public static implicit operator Step(string run) => new(run);
 }
 
 public sealed record Option
@@ -159,6 +173,7 @@ public sealed record Settings
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = true, AllowTrailingCommas = true,
     ReadCommentHandling = JsonCommentHandling.Skip, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(Recipe))]
+[JsonSerializable(typeof(ProjectType))]
 [JsonSerializable(typeof(Choices))]
 [JsonSerializable(typeof(Built))]
 [JsonSerializable(typeof(Settings))]
