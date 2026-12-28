@@ -28,8 +28,22 @@ $PSNativeCommandUseErrorActionPreference = $false
 & "$env:ProgramFiles\Git\usr\bin\openssl.exe" req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost' -keyout trial/web.key -out trial/web.crt 2>$null
 Import-Certificate trial/web.crt -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
 Set-Content trial/serve.py @'
-import functools, http.server, ssl
-server = http.server.ThreadingHTTPServer(("localhost", 8443), functools.partial(http.server.SimpleHTTPRequestHandler, directory="trial/web"))
+import http.server, os, re, ssl
+class Files(http.server.BaseHTTPRequestHandler):
+    # GitHub sends a part of a file if it's asked for one. SourceBK relies on that.
+    def do_GET(self):
+        path = os.path.join("trial/web", os.path.basename(self.path))
+        if not os.path.isfile(path): return self.send_error(404)
+        data = open(path, "rb").read()
+        part = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+        first = int(part[1]) if part else 0
+        last = min(int(part[2]) if part and part[2] else len(data) - 1, len(data) - 1)
+        self.send_response(206 if part else 200)
+        if part: self.send_header("Content-Range", f"bytes {first}-{last}/{len(data)}")
+        self.send_header("Content-Length", str(last - first + 1))
+        self.end_headers()
+        self.wfile.write(data[first:last + 1])
+server = http.server.ThreadingHTTPServer(("localhost", 8443), Files)
 context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
 context.load_cert_chain("trial/web.crt", "trial/web.key")
 server.socket = context.wrap_socket(server.socket, server_side=True)
@@ -65,9 +79,11 @@ Check 'without a release it stays' ((Have) -eq '0.0.1')
 Offer '0.0.2' $other
 InBackground
 Check 'signed with another key: refused' ((Have) -eq '0.0.1')
+Check 'and the log says so' ((Get-Content "$home2\sourcebk.log" -Tail 1) -like '*isn''t signed*')
 Offer '0.0.2' $key -Swapped
 InBackground
 Check 'another installer than the signed one: refused' ((Have) -eq '0.0.1')
+Check 'and for that reason' ((Get-Content "$home2\sourcebk.log" -Tail 1) -like '*isn''t the file it should be*')
 Check 'and not kept' (-not (Test-Path "$home2\update\SourceBK-Setup.exe"))
 Offer '0.0.1' $key
 InBackground

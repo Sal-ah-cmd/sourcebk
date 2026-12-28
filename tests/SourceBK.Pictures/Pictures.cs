@@ -205,8 +205,9 @@ Picture("stays");
 
 // More than one
 made.Broken = false;
-library.Look(library.Add(RecipeBook.Bundled.For("Aseprite")!));
-library.Build(library.Find("aseprite")!, "v1.3.18.7", false, _ => { }, null, default);
+Entry second = library.Look(library.Add(RecipeBook.Bundled.For("Aseprite")!)).Entry;
+Write(Path.Combine(second.Folder.App, "aseprite"), "x");
+Write(Path.Combine(second.Folder.App, ProgramFolder.Record), Json.Text(new Built { Name = "Aseprite", Version = "v1.3.18.7", System = library.System, Recipe = Builder.Print(second.Recipe), Start = "aseprite", Date = DateTimeOffset.UtcNow }));
 shell.Home();
 Picture("list");
 Click("Aseprite");

@@ -1,23 +1,24 @@
 name: Installer
 
 # Makes the installer, then installs, opens, uses and uninstalls it like a user would.
-# With "look" it only makes pictures of the installer, which takes a few minutes instead of twenty.
+# "look" only makes pictures of the installer, "update" only lets SourceBK update itself.
 on:
   workflow_dispatch:
     inputs:
-      look: { type: boolean, default: false }
+      what: { type: choice, options: [all, look, update], default: all }
 
 permissions:
   contents: read
 
 jobs:
   make:
+    if: ${{ inputs.what != 'update' }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: ${{ !inputs.look }}
+        if: ${{ inputs.what != 'look' }}
         with:
           dotnet-version: 10.0.x
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -26,11 +27,11 @@ jobs:
           path: tools/bundled
           key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*') }}
       - name: Build the tools that come along
-        if: ${{ !inputs.look && steps.bundled.outputs.cache-hit != 'true' }}
+        if: ${{ inputs.what != 'look' && steps.bundled.outputs.cache-hit != 'true' }}
         shell: pwsh
         run: tools/build.ps1
       - name: Publish
-        if: ${{ !inputs.look }}
+        if: ${{ inputs.what != 'look' }}
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
@@ -45,12 +46,12 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           installer/inno.ps1
           $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
-          $more = @(if ('${{ inputs.look }}' -eq 'true') { '/DLook=1' })
+          $more = @(if ('${{ inputs.what }}' -eq 'look') { '/DLook=1' })
           inno/ISCC.exe "/DVersion=$version" @more installer/sourcebk.iss
           Get-Item publish/SourceBK-Setup.exe | Format-Table Name, Length
       - name: Try it
         shell: pwsh
-        run: ${{ inputs.look && 'installer/try.ps1 -Look' || 'installer/try.ps1' }}
+        run: ${{ inputs.what == 'look' && 'installer/try.ps1 -Look' || 'installer/try.ps1' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -61,7 +62,7 @@ jobs:
 
   # Can a copy that's installed get to the next version by itself?
   update:
-    if: ${{ !inputs.look }}
+    if: ${{ inputs.what != 'look' }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -94,7 +95,7 @@ jobs:
 
   keep:
     needs: [make, update]
-    if: always()
+    if: ${{ always() && inputs.what != 'update' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -104,7 +105,7 @@ jobs:
           name: installer
           path: made
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: ${{ !inputs.look }}
+        if: ${{ inputs.what != 'look' }}
         with:
           name: shown-update
           path: made/shown
