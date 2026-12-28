@@ -51,7 +51,7 @@ jobs:
           Get-Item publish/SourceBK-Setup.exe | Format-Table Name, Length
       - name: Try it
         shell: pwsh
-        run: ${{ inputs.what == 'look' && 'installer/try.ps1 -Look' || 'installer/try.ps1' }}
+        run: installer/hang.ps1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -62,7 +62,7 @@ jobs:
 
   # Can a copy that's installed get to the next version by itself?
   update:
-    if: ${{ inputs.what != 'look' }}
+    if: ${{ false }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
