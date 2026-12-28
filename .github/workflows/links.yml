@@ -84,14 +84,14 @@ jobs:
           pattern: shown-*
           merge-multiple: true
           path: shown
-      - name: Put the pictures on the links branch
+      - name: Put the pictures on a branch of their own
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd shown
-          git init --quiet -b links
+          git init --quiet -b links-$GITHUB_RUN_NUMBER
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit --quiet -m "Results of run $GITHUB_RUN_ID"
-          git push --force --quiet "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" links
+          git push --force --quiet "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" links-$GITHUB_RUN_NUMBER

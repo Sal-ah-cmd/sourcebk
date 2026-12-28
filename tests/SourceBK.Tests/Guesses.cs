@@ -191,7 +191,7 @@ static class Guesses
                     - uses: msys2/setup-msys2@v2
                       with: { msystem: MINGW64, install: "mingw-w64-x86_64-SDL2 mingw-w64-x86_64-gcc base-devel" }
                     - run: cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DWITH_WEBP=ON -DENABLE_TESTS=ON -DVER="${{ steps.a.outputs.b }}" ..
-                    - run: cmake -DWITH_WEBP=ON -DENABLE_TESTS=ON ..
+                    - run: cmake -DWITH_WEBP=ON -DENABLE_TESTS=ON -DENABLE_GUI=OFF -DLAF_BACKEND=none ..
                 """,
         });
         equal("CMake with MSYS2", entry.Tools["msys2"], "mingw-w64-x86_64-SDL2 mingw-w64-x86_64-gcc");

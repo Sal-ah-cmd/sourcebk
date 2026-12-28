@@ -30,7 +30,7 @@ public static partial class Workflow
     [GeneratedRegex(@"mingw-w64-(?:x86_64|ucrt-x86_64|clang-x86_64)-[\w.+-]+")] private static partial Regex Package();
     [GeneratedRegex(@"arm|aarch|i[36]86|\bx86\b(?!_)|win32|32[- _]?bit|\b32\b", RegexOptions.IgnoreCase)] private static partial Regex OtherProcessor();
     [GeneratedRegex(@"\b(cmake|scons|dotnet|npm|yarn|godot|msbuild|make|meson|ninja|cargo|electron-builder)\b|--export", RegexOptions.IgnoreCase)] private static partial Regex Builds();
-    [GeneratedRegex(@"test|lint|doc|codeql|pages|static|check|format|stale|label|translat|sync", RegexOptions.IgnoreCase)] private static partial Regex Chores();
+    [GeneratedRegex(@"test|lint|doc|codeql|pages|static|check|format|stale|label|translat|sync|python|pypi|wheel|wasm|docker|snap|flatpak|android", RegexOptions.IgnoreCase)] private static partial Regex Chores();
 
     sealed record Candidate(int Score, Dictionary<string, object> Job, Dictionary<string, object> Known, bool Here);
 
