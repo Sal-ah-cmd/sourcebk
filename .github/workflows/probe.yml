@@ -5,7 +5,7 @@ permissions:
 jobs:
   look:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,9 +26,14 @@ jobs:
           }
           $window = Start-Process "$env:LOCALAPPDATA\Programs\SourceBK\SourceBK.exe" -PassThru; Start-Sleep 6
           (Named 'Link to the source code').GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('https://github.com/JannisX11/blockbench')
-          Start-Sleep 12; Tree 'worked out'
+          Start-Sleep 12
           (Named 'Try it').GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-          Start-Sleep 5; Tree 'building'
-          foreach ($i in 1..30) { Start-Sleep 5; if (Get-Item "$env:LOCALAPPDATA\SourceBK\programs\blockbench\app\Blockbench.exe" -ErrorAction SilentlyContinue) { break } }
-          Start-Sleep 6; Tree 'built'
-          "found: $($null -ne (Named 'Open Blockbench'))"
+          foreach ($i in 1..90) { Start-Sleep 5; if ($i -eq 8) { Get-Process | Sort-Object CPU -Descending | Select-Object -First 12 ProcessName, CPU, PriorityClass, Id | Format-Table }; if (Named 'Open Blockbench') { "found after $($i * 5) s"; break } }
+          Get-Content "$env:LOCALAPPDATA\SourceBK\programs\blockbench\log.txt" | Where-Object { $_ -notlike '*npm warn*' } | ForEach-Object { $_.Substring(0, [math]::Min(150, $_.Length)) }
+          Stop-Process $window
+          '===== the command, same disk'
+          Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=everything' -Wait
+          $env:SOURCEBK_HOME = "$env:LOCALAPPDATA\other"
+          $cli = "$env:LOCALAPPDATA\Programs\SourceBK\command\sourcebk.exe"
+          & $cli add https://github.com/JannisX11/blockbench; & $cli build blockbench
+          Get-Content "$env:SOURCEBK_HOME\programs\blockbench\log.txt" | Where-Object { $_ -notlike '*npm warn*' } | ForEach-Object { $_.Substring(0, [math]::Min(150, $_.Length)) }
