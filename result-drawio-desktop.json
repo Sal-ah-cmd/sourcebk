@@ -1,0 +1,9 @@
+{
+  "Link": "https://github.com/jgraph/drawio-desktop",
+  "State": "not built",
+  "Minutes": 1.7,
+  "MB": 0,
+  "Start": "",
+  "Window": "",
+  "Said": "It says: ⨯ getaddrinfo ENOTFOUND github.com failedTask=build stackTrace=RequestError: getaddrinfo ENOTFOUND github.com"
+}

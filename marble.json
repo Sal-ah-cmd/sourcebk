@@ -1,0 +1,35 @@
+{
+  "recipe": 1,
+  "name": "Marble",
+  "summary": "github.com/mechanicalflower/Marble",
+  "kind": "app",
+  "source": "https://github.com/mechanicalflower/Marble",
+  "type": "Godot",
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [
+        "windows",
+        "linux"
+      ],
+      "tools": {
+        "godot": "4.2",
+        "godot-templates": "4.2"
+      },
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [
+        "{godot} --headless --path . --import",
+        "{godot} --headless --path . --export-release 'Windows Desktop' {out}/Marble.exe"
+      ],
+      "keep": [],
+      "start": "Marble.exe"
+    }
+  }
+}

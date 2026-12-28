@@ -1,0 +1,9 @@
+03:49:10 SourceBK building Marble 1.6.1 for windows-x64, 2026-12-28 03:49
+03:49:11 From https://github.com/mechanicalflower/Marble
+03:49:11  * [new tag]         1.6.1      -> 1.6.1
+03:49:12 error: invalid path 'public/.gdignore '
+03:49:12 Updating the source failed. Downloading it again.
+03:49:12 From https://github.com/mechanicalflower/Marble
+03:49:12  * [new tag]         1.6.1      -> 1.6.1
+03:49:13 error: invalid path 'public/.gdignore '
+03:49:13 Couldn't download the source from github.com.

@@ -1,0 +1,43 @@
+{
+  "recipe": 1,
+  "name": "drawio-desktop",
+  "summary": "draw.io desktop",
+  "kind": "app",
+  "source": "https://github.com/jgraph/drawio-desktop",
+  "type": "Electron",
+  "license": "GPL 3",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [
+        "windows",
+        "linux"
+      ],
+      "tools": {
+        "node": "any"
+      },
+      "files": {
+        "electron": {
+          "from": "https://github.com/electron/electron/releases/download/v45.8.2/electron-v45.8.2-win32-x64.zip",
+          "sha256": {},
+          "sums": "https://github.com/electron/electron/releases/download/v45.8.2/SHASUMS256.txt"
+        }
+      },
+      "set": {
+        "ELECTRON_SKIP_BINARY_DOWNLOAD": "1",
+        "CSC_IDENTITY_AUTO_DISCOVERY": "false"
+      },
+      "get": [
+        "npm ci --no-audit --no-fund"
+      ],
+      "steps": [
+        "node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.win.signExecutable=false"
+      ],
+      "keep": []
+    }
+  }
+}

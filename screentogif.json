@@ -1,0 +1,31 @@
+{
+  "recipe": 1,
+  "name": "ScreenToGif",
+  "summary": "github.com/NickeManarin/ScreenToGif",
+  "kind": "app",
+  "source": "https://github.com/NickeManarin/ScreenToGif",
+  "type": ".NET",
+  "license": "Its own. See its license file.",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "dotnet": "9.0^"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "dotnet restore ScreenToGif/ScreenToGif.csproj -r win-x64 -m:1"
+      ],
+      "steps": [
+        "dotnet publish ScreenToGif/ScreenToGif.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o {out}/."
+      ],
+      "keep": []
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "Link": "https://github.com/d2phap/ImageGlass",
+  "State": "not built",
+  "Minutes": 0.7,
+  "MB": 0,
+  "Start": "",
+  "Window": "",
+  "Said": "It says: T:\\dotnet-10.0.405\\sdk\\10.0.405\\Microsoft.Common.CurrentVersion.targets(3084,5): error MSB4803: The task \"ResolveComReference\" is not supported on the .NET Core version of MSBuild. Please use the .NET Framework version of MSBuild. See https://aka.ms/msbuild/MSB4803 for further details. [B:\\source..."
+}

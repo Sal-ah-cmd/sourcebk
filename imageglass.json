@@ -1,0 +1,31 @@
+{
+  "recipe": 1,
+  "name": "ImageGlass",
+  "summary": "github.com/d2phap/ImageGlass",
+  "kind": "app",
+  "source": "https://github.com/d2phap/ImageGlass",
+  "type": ".NET",
+  "license": "GPL 3",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "dotnet": "10.0^"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "dotnet restore v9/ImageGlass/ImageGlass.csproj -r win-x64 -m:1"
+      ],
+      "steps": [
+        "dotnet publish v9/ImageGlass/ImageGlass.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o {out}/."
+      ],
+      "keep": []
+    }
+  }
+}

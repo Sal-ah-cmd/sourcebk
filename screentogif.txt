@@ -1,0 +1,28 @@
+03:49:08 SourceBK building ScreenToGif 2.43.2 for windows-x64, 2026-12-28 03:49
+03:49:10 From https://github.com/NickeManarin/ScreenToGif
+03:49:10  * [new tag]         2.43.2     -> 2.43.2
+03:49:10 HEAD is now at a4d0a67 Merge branch 'dev'
+03:49:10 Source is commit a4d0a67c2131cd048ceec86cd40afc2f1a06f2fd
+03:49:10 Worked out: dotnet restore ScreenToGif/ScreenToGif.csproj -r win-x64 -m:1
+03:49:10 Worked out: dotnet publish ScreenToGif/ScreenToGif.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o {out}/.
+03:49:20 Using dotnet 9.0.321
+03:49:20 Using git-answers 1
+03:49:20 > dotnet restore ScreenToGif/ScreenToGif.csproj -r win-x64 -m:1
+03:49:21 An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+03:49:22   Determining projects to restore...
+03:49:26   Restored B:\source\ScreenToGif.Native\ScreenToGif.Native.csproj (in 3.57 sec).
+03:49:26   Restored B:\source\ScreenToGif.Model\ScreenToGif.Domain.csproj (in 5 ms).
+03:49:32   Restored B:\source\ScreenToGif.ViewModel\ScreenToGif.ViewModel.csproj (in 5.57 sec).
+03:49:32 B:\source\ScreenToGif.Util\ScreenToGif.Util.csproj : warning NU1902: Package 'SharpCompress' 0.40.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-6c8g-7p36-r338 [B:\source\ScreenToGif\ScreenToGif.csproj]
+03:49:32   Restored B:\source\ScreenToGif.Util\ScreenToGif.Util.csproj (in 13 ms).
+03:49:33   Restored B:\source\ScreenToGif\ScreenToGif.csproj (in 10.81 sec).
+03:49:33 > dotnet publish ScreenToGif/ScreenToGif.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o B:/out/.
+03:49:34 T:\dotnet-9.0.321\sdk\9.0.321\Microsoft.CSharp.CurrentVersion.targets(130,9): warning MSB3884: Could not find rule set file "ManagedMinimumRules.ruleset". [B:\source\ScreenToGif.Model\ScreenToGif.Domain.csproj]
+03:49:37   ScreenToGif.Domain -> B:\source\ScreenToGif.Model\bin\Release\net9.0-windows7.0\ScreenToGif.Domain.dll
+03:49:37 T:\dotnet-9.0.321\sdk\9.0.321\Microsoft.CSharp.CurrentVersion.targets(130,9): warning MSB3884: Could not find rule set file "ManagedMinimumRules.ruleset". [B:\source\ScreenToGif.Native\ScreenToGif.Native.csproj]
+03:49:39 B:\source\ScreenToGif.Native\Helpers\FunctionLoader.cs(33,20): warning CS8632: The annotation for nullable reference types should only be used in code within a '#nullable' annotations context. [B:\source\ScreenToGif.Native\ScreenToGif.Native.csproj]
+03:49:39   ScreenToGif.Native -> B:\source\ScreenToGif.Native\bin\Release\net9.0-windows7.0\ScreenToGif.Native.dll
+03:49:39 T:\dotnet-9.0.321\sdk\9.0.321\Sdks\Microsoft.NET.Sdk\targets\Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1064: Package KGySoft.CoreLibraries, version 10.5.0 was not found. It might have been deleted since NuGet restore. Otherwise, NuGet restore might have only partially completed, which might have been due to maximum path length restrictions. [B:\source\ScreenToGif.ViewModel\ScreenToGif.ViewModel.csproj]
+03:49:39 T:\dotnet-9.0.321\sdk\9.0.321\Sdks\Microsoft.NET.Sdk\targets\Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1064: Package KGySoft.CoreLibraries, version 10.5.0 was not found. It might have been deleted since NuGet restore. Otherwise, NuGet restore might have only partially completed, which might have been due to maximum path length restrictions. [B:\source\ScreenToGif.Util\ScreenToGif.Util.csproj]
+03:49:39 ScreenToGif 2.43.2 didn't build. It stopped at: dotnet publish ScreenToGif/ScreenToGif.csproj -c Release -r win-x64 --self-contained tr...
+It says: T:\dotnet-9.0.321\sdk\9.0.321\Sdks\Microsoft.NET.Sdk\targets\Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1064: Package KGySoft.CoreLibraries, version 10.5.0 was not found. It might have been deleted since NuGet restore. Otherwise, NuGet restore might have only partially comp...

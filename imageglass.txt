@@ -1,0 +1,27 @@
+03:49:06 SourceBK building ImageGlass 10.1.0.1221 for windows-x64, 2026-12-28 03:49
+03:49:08 From https://github.com/d2phap/ImageGlass
+03:49:08  * [new tag]         10.1.0.1221 -> 10.1.0.1221
+03:49:09 HEAD is now at 67183ce Update io.github.d2phap.imageglass.yaml
+03:49:09 Source is commit 67183ce2147974e0a66dab8cc8f2711f877675be
+03:49:09 Worked out: dotnet restore v9/ImageGlass/ImageGlass.csproj -r win-x64 -m:1
+03:49:09 Worked out: dotnet publish v9/ImageGlass/ImageGlass.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o {out}/.
+03:49:23 Using dotnet 10.0.405
+03:49:23 Using git-answers 1
+03:49:23 > dotnet restore v9/ImageGlass/ImageGlass.csproj -r win-x64 -m:1
+03:49:24 An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+03:49:25   Determining projects to restore...
+03:49:34   Restored B:\source\v9\Components\ImageGlass.WinTouch\ImageGlass.WinTouch.csproj (in 7.93 sec).
+03:49:34   Restored B:\source\v9\igcmd\igcmd.csproj (in 7.93 sec).
+03:49:34   Restored B:\source\v9\Components\ImageGlass.Webp\ImageGlass.WebP.csproj (in 5 ms).
+03:49:34   Restored B:\source\v9\Components\ImageGlass.Views\ImageGlass.Viewer.csproj (in 13 ms).
+03:49:34   Restored B:\source\v9\Components\ImageGlass.UI\ImageGlass.UI.csproj (in 9 ms).
+03:49:34   Restored B:\source\v9\Components\ImageGlass.Settings\ImageGlass.Settings.csproj (in 14 ms).
+03:49:34   Restored B:\source\v9\Components\ImageGlass.Gallery\ImageGlass.Gallery.csproj (in 8 ms).
+03:49:34   Restored B:\source\v9\Components\ImageGlass.Base\ImageGlass.Base.csproj (in 11 ms).
+03:49:34   Restored B:\source\v9\ImageGlass\ImageGlass.csproj (in 305 ms).
+03:49:34 > dotnet publish v9/ImageGlass/ImageGlass.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o B:/out/.
+03:49:39   ImageGlass.WebP -> B:\source\v9\Components\ImageGlass.Webp\bin\Release\net10.0-windows10.0.17763.0\ImageGlass.WebP.dll
+03:49:39 T:\dotnet-10.0.405\sdk\10.0.405\Microsoft.Common.CurrentVersion.targets(3084,5): error MSB4803: The task "ResolveComReference" is not supported on the .NET Core version of MSBuild. Please use the .NET Framework version of MSBuild. See https://aka.ms/msbuild/MSB4803 for further details. [B:\source\v9\Components\ImageGlass.Base\ImageGlass.Base.csproj]
+03:49:44   ImageGlass.WinTouch -> B:\source\v9\Components\ImageGlass.WinTouch\bin\Release\net10.0-windows10.0.17763.0\ImageGlass.WinTouch.dll
+03:49:45 ImageGlass 10.1.0.1221 didn't build. It stopped at: dotnet publish v9/ImageGlass/ImageGlass.csproj -c Release -r win-x64 --self-contained t...
+It says: T:\dotnet-10.0.405\sdk\10.0.405\Microsoft.Common.CurrentVersion.targets(3084,5): error MSB4803: The task "ResolveComReference" is not supported on the .NET Core version of MSBuild. Please use the .NET Framework version of MSBuild. See https://aka.ms/msbuild/MSB4803 for further details. [B:\source...

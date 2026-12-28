@@ -1,0 +1,31 @@
+{
+  "recipe": 1,
+  "name": "osu",
+  "summary": "github.com/ppy/osu",
+  "kind": "app",
+  "source": "https://github.com/ppy/osu",
+  "type": ".NET",
+  "license": "Its own. See its license file.",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "dotnet": "10.0"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "dotnet restore osu.Desktop/osu.Desktop.csproj -r win-x64 -m:1"
+      ],
+      "steps": [
+        "dotnet publish osu.Desktop/osu.Desktop.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o {out}/."
+      ],
+      "keep": []
+    }
+  }
+}
