@@ -88,6 +88,8 @@ void VersionChecks()
     Equal("buildable, newest first", Join(found), "v1.3.19-beta1|v1.3.18.7|v1.3.18|v1.3.18-rc2|v1.3.13");
     Equal("latest", Versions.Latest(found, false), "v1.3.18.7");
     Equal("latest with betas", Versions.Latest(found, true), "v1.3.19-beta1");
+    Equal("other things that are tagged", Join(Versions.Buildable(["v3.12.1", "v3.13", "issue/3714", "changelog-20180602", "20231201", "v4", "nightly-2"], null)), "v4|v3.13|v3.12.1");
+    Equal("releases with a name in front", Join(Versions.Buildable(["Audacity-4.0.2", "Audacity-4.0.1", "Audacity-3.7", "lib-9.1", "plugin-api-12"], null)), "Audacity-4.0.2|Audacity-4.0.1|Audacity-3.7");
     Equal("one version only", Join(Versions.Buildable(tags, "1.3.9")), "v1.3.9");
     foreach ((string tag, string pretty) in new[] { ("4.8-stable", "4.8"), ("v2026.3-RC2", "2026.3-rc2"), ("release-1.2_beta3", "1.2-beta3"), ("0.69.0", "0.69.0"), ("v0.6pre10", "0.6-pre10"), ("n7.1", "n7.1") })
         Equal(tag, Versions.Pretty(tag), pretty);

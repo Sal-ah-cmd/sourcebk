@@ -118,7 +118,7 @@ sealed class AddPage : Page
         bool there = Library.Find(found.Id) != null;
         List<(string, Control)> fields =
         [
-            ("Recipe", found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text("Comes with SourceBK", "Good", bold: true)) : Ui.Text($"None. Worked out from the project's own files: {found.Type}")),
+            ("Recipe", found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text("Comes with SourceBK", "Good", bold: true)) : Ui.Text($"None, but the project uses {found.Type}")),
             ("Version", newest != null ? Ui.Text($"{Versions.Pretty(newest)}, the newest") : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet("Looking...")),
             ("Builds on", Ui.Text(build.Get.Count == 0 ? "This PC, in a sandbox without internet" : "This PC, in a sandbox. Only the part that downloads has internet.")),
         ];
@@ -126,10 +126,9 @@ sealed class AddPage : Page
         if (needed.FirstOrDefault(n => n.Installer) is { Name: { } missing } big) fields.Add(("Needs", Ui.Text($"{missing}, {big.Size}. Windows will ask before installing.", "Problem")));
         if (found.License.Length > 0) fields.Add(("License", Ui.Text(found.License)));
         return Ui.Column(16,
-            Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary))), Ui.Fields([.. fields]))),
             found.Type == null || there ? null : Ui.Note(Ui.Heading("Not tried yet"),
-                Ui.Text("Nobody has tested these steps. They can fail, and then nothing is installed and nothing else on your PC has changed."),
-                Ui.Text("While it's being built, the project is locked into its own folder. The finished program runs like any other, with access to your files. So only build projects you trust.")),
+                Ui.Text("There's no recipe for this, so SourceBK worked the steps out by itself. They can fail, and then nothing on your PC has changed. If it works, the program runs like any other, with access to your files. Only build projects you trust.")),
+            Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary))), Ui.Fields([.. fields]))),
             Ui.Quiet(there ? $"{found.Name} is in your library already." : Shell.Work.Busy ? "Another program is being built. This one can start after it." : "You get your own copy, built from the official source. It updates by itself."));
     }
 

@@ -161,6 +161,7 @@ static class Guesses
         entry = Work(new()
         {
             ["Tests/Tests.csproj"] = "<Project Sdk=\"Microsoft.NET.Sdk\"><OutputType>Exe</OutputType>", ["src/PaintBox/PaintBox.csproj"] = "<Project Sdk=\"Microsoft.NET.Sdk\">\n<OutputType>WinExe</OutputType>\n<TargetFramework>net9.0-windows</TargetFramework>",
+            ["PaintBox.Android/PaintBox.Android.csproj"] = "<Project Sdk=\"Microsoft.NET.Sdk\">\n<OutputType>Exe</OutputType>\n<TargetFramework>net9.0-android</TargetFramework>", ["src/PaintBox.Server/PaintBox.Server.csproj"] = "<Project Sdk=\"Microsoft.NET.Sdk\">\n<OutputType>Exe</OutputType>",
             ["src/Lib/Lib.csproj"] = "<Project Sdk=\"Microsoft.NET.Sdk\">", [".github/workflows/build.yml"] = """
                 jobs:
                   win:

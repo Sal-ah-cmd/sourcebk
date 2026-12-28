@@ -4,7 +4,9 @@
   "summary": "a .NET program (.csproj)",
   "order": 30,
   "read": {
-    "project": { "in": "**/*.csproj", "find": "<OutputType>\\s*(?:Win)?Exe\\s*</OutputType>", "take": "file" },
+    "project": {
+      "in": "**/*.csproj", "find": "<OutputType>\\s*(?:Win)?Exe\\s*</OutputType>", "take": "file",
+      "prefer": "<OutputType>\\s*WinExe", "avoid": "<TargetFrameworks?>[^<]*-(?:android|ios|maccatalyst|macos|tvos|browser|tizen)|Sdk=\"[^\"]*(?:Android|iOS|WebAssembly)" },
     "modern": {
       "in": "<project>", "find": "<Project\\s[^>]*Sdk=|<Sdk\\s", "take": "file",
       "else": "This program needs the old .NET Framework tools, which SourceBK doesn't have."

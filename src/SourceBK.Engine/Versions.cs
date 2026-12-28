@@ -43,10 +43,27 @@ public static partial class Versions
         return step * 10_000_000L + number;
     }
 
+    [GeneratedRegex(@"^(?:v|ver|version|rel|release)?[-_/.]?(?=\d)", RegexOptions.IgnoreCase)] private static partial Regex Bare();
+
+    /// <summary>
+    /// Projects also tag other things, such as "issue/3714" or "changelog-20180602". The program's own releases are plain
+    /// numbers with dots, or if there are hardly any, whichever kind of tag there's most of.
+    /// </summary>
+    static List<string> Family(List<string> tags)
+    {
+        static string Kind(string tag) => (Bare().IsMatch(tag) ? "" : new string([.. tag.TakeWhile(c => !char.IsAsciiDigit(c))]).ToLowerInvariant()) + (Tag().Match(tag).Groups[1].Value.AsSpan().IndexOfAny('.', '_') > 0 ? "." : "");
+        List<IGrouping<string, string>> kinds = [.. tags.GroupBy(Kind).OrderByDescending(k => k.Count())];
+        IGrouping<string, string>? plain = kinds.FirstOrDefault(k => k.Key == ".");
+        if (kinds.Count < 2) return tags;
+        IGrouping<string, string> best = plain != null && plain.Count() * 10 >= kinds[0].Count() ? plain : kinds[0];
+        // "v2" next to "v1.9" is a release like any other. "20180602" isn't.
+        return [.. best, .. best.Key == "." ? tags.Where(t => Kind(t) == "" && Tag().Match(t).Groups[1].Length <= 3) : []];
+    }
+
     /// <summary>The releases a recipe can build, newest first. "range" is empty, "1.3+" or one version.</summary>
     public static List<string> Buildable(IEnumerable<string> tags, string? range)
     {
-        List<string> found = [.. tags.Where(IsRelease)];
+        List<string> found = Family([.. tags.Where(IsRelease)]);
         if (!string.IsNullOrWhiteSpace(range))
         {
             bool newer = range.EndsWith('+');

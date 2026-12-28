@@ -6,7 +6,7 @@ namespace SourceBK;
 /// <summary>Finds the program that a build made, when nobody said what it's called or where it ends up.</summary>
 public static partial class Finder
 {
-    [GeneratedRegex(@"(^|[^a-z])(unit)?(tests?|bench(mark)?|examples?|demo|gen|setup|install(er)?|uninst\w*|unins\d*|crashpad|crash\w*|updater?|helper|console|cli|server|tool|compiler)([^a-z]|$)", RegexOptions.IgnoreCase)] private static partial Regex Side();
+    [GeneratedRegex(@"(^|[^a-z])(unit)?(tests?|bench(mark)?|examples?|demo|gen|setup|install(er)?|uninst\w*|unins\d*|crashpad|crash\w*|updater?|helper|console|cli|server|service|worker|tool|compiler|deploy|launcher|sample|sandbox)([^a-z]|$)", RegexOptions.IgnoreCase)] private static partial Regex Side();
     [GeneratedRegex(@"(^|/)(CMakeFiles|node_modules|\.git|_deps|vcpkg_installed|obj|tests?|\.sconf_temp|win-unpacked/resources)(/|$)", RegexOptions.IgnoreCase)] private static partial Regex Elsewhere();
     [GeneratedRegex(@"\.(obj|o|ninja|ilk|exp|lib|a|pdb|iobj|ipdb|recipe|tlog|log|pch|gch|d|dblite)$|^(CMakeCache\.txt|cmake_install\.cmake|Makefile|CMakeFiles|CTestTestfile\.cmake|compile_commands\.json|\.ninja_\w+|obj|build_deps|lib_cache|\.sconsign.*)$", RegexOptions.IgnoreCase)] private static partial Regex Leftover();
 
@@ -14,6 +14,9 @@ public static partial class Finder
     static bool IsTest(string name) => Test().IsMatch(name);
 
     public static bool IsLeftover(string name) => Leftover().IsMatch(name);
+
+    /// <summary>True for the name of something that belongs to a project without being its program: a test, a tool, a helper.</summary>
+    public static bool IsSide(string name) => Side().IsMatch(name);
 
     static string Letters(string name) => new([.. name.ToLowerInvariant().Where(char.IsLetterOrDigit)]);
 

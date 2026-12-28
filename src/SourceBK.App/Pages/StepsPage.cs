@@ -24,7 +24,7 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
         foreach ((string key, string version) in build.Tools)
             gets.Add((Toolbox.Catalog.GetValueOrDefault(key)?.Name ?? key, Ui.Text(version == "any" ? "Any version" : $"Version {version.Replace("+", " or newer")}")));
         return Ui.Column(16,
-            recipe.Type != null ? Ui.Quiet($"SourceBK took this for a {recipe.Type} project and worked these steps out from its files. It does so again for each new version. If they're wrong, save them as a recipe, change that and add it instead.") : null,
+            recipe.Type != null ? Ui.Quiet($"This project uses {recipe.Type}. SourceBK worked these steps out from its files, and does so again for each new version. If they're wrong, save them as a recipe, change that and add it instead.") : null,
             ask ? Ui.Note(Ui.Heading("Do you trust this recipe?"), Ui.Text("It didn't come with SourceBK. While building it's locked in, but the finished program runs like any other, with access to your files. Check that the source is the project you mean."),
                 Ui.Flow(Ui.Button($"Add {recipe.Name}", Add, "main"), Ui.Button("Cancel", Shell.Back))) : null,
             Ui.Heading("What it downloads"), Ui.Card(Ui.Fields([.. gets])),

@@ -77,6 +77,8 @@ public sealed record Reading
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> In { get; set; } = [];
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> Find { get; set; } = [];
     public string Take { get; set; } = "text"; // Or "all", "file", "folder".
+    public string? Prefer { get; set; }        // Which file to take if several fit: one that has this in it,
+    public string? Avoid { get; set; }         // and not this.
     public string Join { get; set; } = " ";    // Goes between the values for "all".
     public string As { get; set; } = "<it>";   // What to make of it.
     public string? Or { get; set; }            // Used if there's nothing to be found. Without it, the type doesn't fit.
@@ -165,7 +167,10 @@ public sealed partial record ProjectType
         List<(string File, string Text)> hits = find == null ? texts : texts.FindAll(t => find.IsMatch(t.Text));
         if (hits.Count == 0) return null;
         // Several files can fit. The one that's called like the project is the program; the others are parts or tests of it.
-        string file = hits.OrderByDescending(h => Finder.Alike(Path.GetFileNameWithoutExtension(h.File), project.Name)).First().File;
+        static bool Has(string text, string? find) => find != null && Regex.IsMatch(text, find, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+        int Score((string File, string Text) hit) => Path.GetFileNameWithoutExtension(hit.File) is var name && hits.Count == 1 ? 0 :
+            Finder.Alike(name, project.Name) - (Finder.IsSide(name) ? 50 : 0) - (Regex.IsMatch(hit.File, @"(^|/)(tests?|fuzz|samples?|examples?|benchmarks?|tools?|build)/", RegexOptions.IgnoreCase) ? 80 : 0) + (Has(hit.Text, reading.Prefer) ? 30 : 0) - (Has(hit.Text, reading.Avoid) ? 200 : 0);
+        string file = hits.OrderByDescending(Score).First().File;
         string value = (reading.Take switch
         {
             "file" => file,

@@ -58,7 +58,7 @@ public sealed class GitSource(Toolbox tools) : ISource
             if (at > 0) tags.Add(line[(at + 11)..]);
             else other.Add(line);
         }, TimeSpan.FromMinutes(1), cancel, "ls-remote", "--tags", "--refs", "--", link);
-        if (code != 0) throw new Problem($"Couldn't reach {new Uri(link).Host} to look for versions.");
+        if (code != 0) throw new Problem($"{new Uri(link).Host} didn't show any versions. Check that the link is right, that the project is public, and that you're online.");
         return tags;
     }
 
