@@ -2,18 +2,32 @@
 
 Builds programs from their source code on your own PC and keeps them up to date. For open-source software that has no ready-made download, or where you want your own build.
 
-You paste a link. SourceBK gets the tools, builds the program in a sandbox, tests it, and puts it in your Start menu. New versions go in by themselves.
+You paste a link, or pick a zip or a folder. SourceBK gets the tools, builds the program in a sandbox, tests it, and puts it in your Start menu. New versions go in by themselves.
 
 ## What works now
 
 The engine and the light window.
 
 - Builds three programs from tested recipes: Aseprite, Furnace and Pixelorama.
-- Works the steps out by itself for a link that has no recipe. See below for how well that goes.
+- Works the steps out by itself for anything that has no recipe. See below for how well that goes.
+- Builds from a project's releases, its newest code, a link to a zip, a zip on this PC, or a folder.
 - Pick any version, go back to the one before in seconds, or stay on one.
 - Checks for new versions every few hours through Windows' own scheduler. Nothing runs in between.
 - Light, dark and your own themes.
 - Takes over an Aseprite that Aseprite Updater built, with its settings.
+
+## Where the source comes from
+
+| You add | What it builds | When it builds again |
+|---|---|---|
+| A link to a project in Git | Its newest release. Without any releases, or if you say so, its newest code | A new release after three days. Newer code once a week at most, and also only after three days |
+| A link to a zip or tar.gz | The file behind the link | When the file has changed, after three days |
+| A zip or tar.gz on this PC | A copy of it, which SourceBK keeps | When there's a newer file in its place and you press "Update now" |
+| A folder on this PC, or a file such as `project.godot` in it | A copy of the folder. The folder itself is only read | When something in it has changed and you press "Update now", or by itself if you turn that on |
+
+What earlier builds have left in a folder isn't copied: `.git`, `node_modules`, `.godot`, `bin` and `obj` next to a .NET project, and folders CMake built in. Neither are links that lead out of it. The next build only compiles what has changed.
+
+Other kinds of archives, such as .7z and .tar.xz, have to be unpacked first. A Git link always means the project's main branch. Other branches can't be picked yet.
 
 ## Links without a recipe
 
@@ -37,7 +51,7 @@ Tried on GitHub's Windows machines in December 2026, with nothing but the link:
 
 SourceBK was adjusted until those worked, so they flatter it. Of six others that it had never seen, osu! and SolveSpace ran right away, and draw.io after one more general fix. ScreenToGif and ImageGlass don't build, and Marble has a file whose name Windows doesn't allow. So expect about half.
 
-It can't do these yet: projects without releases, Godot 3 and Godot with C#, Electron with yarn or pnpm, vcpkg, Qt, Rust, Go and Python.
+It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vcpkg, Qt, Rust, Go and Python.
 
 ## What protects you
 
@@ -47,8 +61,10 @@ It can't do these yet: projects without releases, Godot 3 and Godot with C#, Ele
 - Tools are only used if their SHA-256 is the one written down in SourceBK, and are checked again before every build. Libraries from MSYS2 are checked by their makers' signature, and Electron by the SHA-256 its makers publish.
 - A new version has to pass a Defender scan before it replaces the old one, and a small test if its recipe has one. The old one stays.
 - New releases wait three days before they go in by themselves.
+- Zips are opened with care: nothing in one can end up outside its folder or be written through a link. A folder of yours is only read, and the build works on a copy that it can't leave.
+- A recipe from someone else can't name a folder on your PC as its source. Only you can pick one.
 
-What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. That goes twice for links without a recipe: nobody has looked at those.
+What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
 
 ## A recipe
 
@@ -93,4 +109,4 @@ Updates for SourceBK itself have to be signed with a key that only you have. Unt
 
 1. Once: `sourcebk key sourcebk.pem`. Keep that file and its password in your password manager and on a USB stick, never on GitHub. Put the line it prints into `SelfUpdate.cs`, together with the address of the releases.
 2. Run the Installer workflow and download the result.
-3. `sourcebk sign SourceBK-Setup.exe 0.2.0 sourcebk.pem`, then upload the three files as a release.
+3. `sourcebk sign SourceBK-Setup.exe 0.3.0 sourcebk.pem`, then upload the three files as a release.

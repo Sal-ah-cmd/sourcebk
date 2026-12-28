@@ -37,7 +37,7 @@ try
             Entry entry = library.Add(Load(Need(1), code));
             if (code && !Library.TakesCode(entry.Recipe)) throw new Problem($"{entry.Recipe.Name}'s recipe is only for certain releases.");
             if (code) entry = library.Change(entry, c => c with { Code = true });
-            if (entry.Recipe.Type != null) Console.WriteLine($"There's no recipe for this. SourceBK worked the steps out by itself and took it for {entry.Recipe.Type}. That may be wrong. To see them: sourcebk steps {args[1]}");
+            if (entry.Recipe.Type != null) Console.WriteLine($"There's no recipe for this. SourceBK worked the steps out by itself and took it for {entry.Recipe.Type}. That may be wrong. To see them: sourcebk steps {(args[1].Contains(' ') ? $"\"{args[1]}\"" : args[1])}");
             Console.WriteLine($"Added {entry.Recipe.Name}. Build it with: sourcebk build {entry.Id}");
             return 0;
         }

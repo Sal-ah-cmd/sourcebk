@@ -90,8 +90,72 @@ Start-Sleep 15
 Picture 'opened without a recipe'
 Check 'Blockbench opens' ($null -ne (Get-Process Blockbench -ErrorAction SilentlyContinue))
 Get-Process Blockbench -ErrorAction SilentlyContinue | Stop-Process -Force
+
+# A folder of the user's own. The program writes down what it is, so it's clear which one was built.
+$mine = "$env:USERPROFILE\Documents\My projects\Hello there"
+$said = "$env:TEMP\hello.txt"
+New-Item -ItemType Directory -Force "$mine\old build" | Out-Null
+Set-Content "$mine\CMakeLists.txt" "cmake_minimum_required(VERSION 3.20)`nproject(HelloThere C)`nadd_executable(HelloThere WIN32 main.c other.c)"
+Set-Content "$mine\other.c" 'int other(void) { return 1; }'
+Set-Content "$mine\old build\CMakeCache.txt" 'left from before'
+function Hello($text) { Set-Content "$mine\main.c" "#include <stdio.h>`n#include <stdlib.h>`n#include <windows.h>`nint WINAPI WinMain(HINSTANCE a, HINSTANCE b, LPSTR c, int d) { char at[999]; sprintf(at, `"%s\\hello.txt`", getenv(`"TEMP`")); FILE* f = fopen(at, `"w`"); fprintf(f, `"$text`"); fclose(f); return 0; }" }
+function Prints { (Get-ChildItem $mine -Recurse -File | Sort-Object FullName | ForEach-Object { $_.FullName + $_.LastWriteTimeUtc.Ticks + (Get-FileHash $_.FullName).Hash }) -join '|' }
+Hello 'one'
+$before = Prints
+Press $window 'Add a program'
+$box = WaitFor $window 'Link to the source code' 10
+$box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue("$mine\CMakeLists.txt")
+Check 'it knows what is in a folder' ($null -ne (WaitFor $window 'Try it' 60))
+Picture 'a folder'
+Press $window 'Try it' 30
+Check 'and builds it' ($null -ne (WaitFor $window 'Look for changes' 400))
+Picture 'a folder, built'
+Press $window 'Open Hello there'
+Start-Sleep 3
+Check 'the program from the folder runs' ((Get-Content $said -ErrorAction SilentlyContinue) -eq 'one')
+Check 'the folder is as it was' ((Prints) -eq $before)
+Hello 'two'
+Press $window 'Look for changes'
+Start-Sleep 2
+Check 'it is built again after a change' ($null -ne (WaitFor $window 'Look for changes' 200))
+Press $window 'Open Hello there'
+Start-Sleep 3
+Check 'with the change in it' ((Get-Content $said -ErrorAction SilentlyContinue) -eq 'two')
+$log = Get-Content "$home2\programs\hello-there\log.txt"
+Check 'only what changed was compiled' (($log -match 'Building C object.*main\.c').Count -eq 1 -and ($log -match 'Building C object.*other\.c').Count -eq 0)
 [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
-& "$app\command\sourcebk.exe" list
+$sourcebk = "$app\command\sourcebk.exe"
+& $sourcebk inside hello-there 'cmake -E cat main.c' | Out-Null
+$copy = $LASTEXITCODE
+& $sourcebk inside hello-there "cmake -E cat `"$($mine.Replace('\', '/'))/main.c`""
+Check 'while building, it can read the copy but not the folder' ($copy -eq 0 -and $LASTEXITCODE -ne 0)
+
+# A zip, a link to a zip, and a project that never made a release
+Hello 'zipped'
+Compress-Archive $mine "$env:TEMP\Hello-2.0.zip"
+& $sourcebk add "$env:TEMP\Hello-2.0.zip"
+& $sourcebk build hello
+Remove-Item "$env:TEMP\Hello-2.0.zip"
+& "$home2\programs\hello\app\HelloThere.exe" | Out-Null
+Start-Sleep 2
+Check 'a zip is built, next to the other one' ((Get-Content $said) -eq 'zipped')
+& $sourcebk update hello
+Check 'and does not need the zip anymore' ($LASTEXITCODE -eq 0)
+foreach ($link in 'https://github.com/KoBeWi/Metroidvania-System', 'https://github.com/KoBeWi/Metroidvania-System/archive/refs/heads/master.zip') {
+    & $sourcebk add $link
+    $id = if ($link -like '*.zip') { 'metroidvania-system-my-copy' } else { 'metroidvania-system' }
+    & $sourcebk build $id
+    $game = Get-ChildItem "$home2\programs\$id\app\*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($game) { $running = Start-Process $game.FullName -PassThru; Start-Sleep 10; Picture $id }
+    Check "$link runs" ($game -and -not $running.HasExited)
+    if ($game) { $running | Stop-Process -Force -ErrorAction SilentlyContinue }
+}
+Start-Sleep 2
+foreach ($id in 'hello-there', 'hello', 'metroidvania-system', 'metroidvania-system-my-copy') { & $sourcebk remove $id }
+Check 'removing them leaves nothing' ((Get-ChildItem "$home2\programs").Name -join ' ' -eq 'blockbench pixelorama')
+Check 'and the folder is still there' (Test-Path "$mine\main.c")
+
+& $sourcebk list
 Check 'Pixelorama is installed' (Test-Path "$home2\programs\pixelorama\app\Pixelorama.exe")
 Check 'Pixelorama is in the Start menu' (Test-Path "$menu\SourceBK\Pixelorama.lnk")
 Check '.pxo opens with it' ((Get-ItemProperty 'HKCU:\Software\Classes\.pxo' -ErrorAction SilentlyContinue).'(default)' -eq 'SourceBK.pixelorama')
