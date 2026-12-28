@@ -151,10 +151,11 @@ static class Guesses
         refused("Godot with C#", () => Work(new() { ["project.godot"] = godot.Replace("Forward Plus", "C#") }));
 
         const string package = """{ "productName": "Paint Box", "scripts": { "start": "electron .", "dist:mac": "npm run pack && electron-builder --mac", "dist:win": "npm run a && npm run b && electron-builder -w && node x.js && electron-builder" }, "devDependencies": { "electron": "^40.0.0", "electron-builder": "VERSION" } }""";
-        entry = Work(new() { ["package.json"] = package, ["package-lock.json"] = "{ \"node_modules/electron-builder\": {\n\t\"version\": \"26.15.7\" } }" });
+        entry = Work(new() { ["package.json"] = package, ["package-lock.json"] = "{ \"node_modules/electron\": { \"version\": \"40.1.2\" }, \"node_modules/electron-builder\": {\n\t\"version\": \"26.15.7\" } }" });
         equal("Electron: only what comes before packing", string.Join('|', entry.Steps.Take(2)), "npm run a|npm run b");
+        equal("Electron: its own version", entry.Files["electron"].From.EndsWith("/v40.1.2/electron-v40.1.2-win32-x64.zip", StringComparison.Ordinal), true);
         equal("Electron: keeps the icon where it can", entry.Steps[2].Run.EndsWith("-c.win.signExecutable=false", StringComparison.Ordinal), true);
-        equal("Electron: older ones", Work(new() { ["package.json"] = package, ["package-lock.json"] = "{ \"node_modules/electron-builder\": { \"version\": \"26.4.0\" } }" }).Steps[2].Run.EndsWith("signAndEditExecutable=false", StringComparison.Ordinal), true);
+        equal("Electron: older ones", Work(new() { ["package.json"] = package, ["package-lock.json"] = "{ \"node_modules/electron\": { \"version\": \"40.1.2\" }, \"node_modules/electron-builder\": { \"version\": \"26.4.0\" } }" }).Steps[2].Run.EndsWith("signAndEditExecutable=false", StringComparison.Ordinal), true);
         refused("Electron with yarn", () => Work(new() { ["package.json"] = package, ["yarn.lock"] = "" }));
 
         entry = Work(new()
@@ -229,6 +230,11 @@ static class Guesses
         bool refused = false;
         try { Toolbox.Patch(program, "pipe-long", "pipe"); } catch (Problem) { refused = true; }
         equal("but not in another program", refused, true);
+
+        equal("names of libraries, in both kinds of writing", string.Join('|', Imports.Mentioned([1, 0, .. "SDL3.dll"u8, 0, 0, 0, .. System.Text.Encoding.Unicode.GetBytes("lib-a.dll"), 0, 0, 7])), "SDL3.dll|lib-a.dll");
+        HashSet<string> lost = [];
+        Msys2.Lost(@"error: ""T:\msys2-1\msys64\clang64\bin\libx-5.dll"" and T:/msys2-1/msys64/clang64/../clang64/bin/a.exe", lost);
+        equal("files that MSYS2 doesn't have", string.Join('|', lost), "clang64/bin/libx-5.dll|clang64/bin/a.exe");
 
         // Which of a build's programs is the one?
         string folder = Path.Combine(temp, "finder");

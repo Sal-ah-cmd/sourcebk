@@ -135,16 +135,19 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), .. ready.Where(t => t.Key != "git-answers").Select(t => $"{t.Key} {t.Version}"), place.Seen(program, program.Build)]);
         string stampFile = Path.Combine(program.Work, "stamp.txt");
         bool reuse = File.Exists(stampFile) && File.ReadAllText(stampFile) == stamp && Directory.Exists(program.Build);
+        bool mended = false;
         for (int attempt = reuse ? 1 : 2; ; attempt++)
         {
-            if (attempt == 2)
+            if (attempt == 2 && !mended)
             {
                 Empty(program.Build);
                 Files.Write(stampFile, stamp);
             }
             Empty(program.Out);
-            string? stopped = Steps(entry, room, name, say, log, cancel);
+            HashSet<string> lost = [];
+            string? stopped = Steps(entry, room, name, say, line => { log(line); if (!mended) Msys2.Lost(line, lost); }, cancel);
             if (stopped == null) break;
+            if (!mended && tools.Mend(ready, lost, say, log, cancel)) { mended = true; attempt--; continue; }
             if (attempt == 2) throw new BuildProblem($"{name} didn't build. It stopped at: {Short(stopped)}");
             log("Building on top of the last version failed. Starting clean.");
         }
@@ -261,10 +264,14 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         foreach ((string key, Download file) in entry.Files)
         {
             string version = room.Values.GetValueOrDefault(key, "any"), folder = Path.Combine(program.Downloads, key), mark = Path.Combine(program.Downloads, key + ".txt");
-            string print = file.Sha256.GetValueOrDefault(version) ?? file.Sha256.GetValueOrDefault("any") ??
+            string url = Runner.Fill(file.From, room.Values);
+            string? known = file.Sha256.GetValueOrDefault(version) ?? file.Sha256.GetValueOrDefault("any");
+            // A file that was checked once doesn't need the internet again.
+            if (known == null && file.Sums != null && Directory.Exists(folder) && File.Exists(mark) && File.ReadAllText(mark).EndsWith(' ' + url, StringComparison.Ordinal)) continue;
+            string print = known ?? (file.Sums == null ? null : Published(Runner.Fill(file.Sums, room.Values), url, cancel)) ??
                 throw new BuildProblem($"This version needs {key} {version}, and the recipe doesn't know its fingerprint yet.");
             if (Directory.Exists(folder) && File.Exists(mark) && File.ReadAllText(mark) == print) continue;
-            string url = Runner.Fill(file.From, room.Values), archive = folder + ".download", title = $"Downloading {key} {(version == "any" ? "" : version)}".TrimEnd();
+            string archive = folder + ".download", title = $"Downloading {key} {(version == "any" ? "" : version)}".TrimEnd();
             say(new(title));
             try
             {
@@ -272,7 +279,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
                 if (got != print) throw new BuildProblem($"The download of {key} isn't the file it should be, so nothing was built.");
                 log($"{key} {version} has the expected fingerprint {print[..16]}");
                 Downloads.Unpack(archive, new Uri(url).AbsolutePath, folder);
-                Files.Write(mark, print);
+                Files.Write(mark, known == null ? $"{print} {url}" : print);
             }
             finally { File.Delete(archive); }
         }
@@ -282,6 +289,11 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             if (place.Run(room, step, true, log, cancel) != 0 && !step.MayFail) throw new Problem($"Downloading the project's parts failed at: {Short(step.Command)}");
         }
     }
+
+    /// <summary>Finds a file in a list like "0123... *name.zip".</summary>
+    static string? Published(string list, string url, CancellationToken cancel) =>
+        System.Text.Encoding.UTF8.GetString(Downloads.Small(list, cancel)).Split('\n').Select(l => l.Split((char[])[' ', '*', '\r'], StringSplitOptions.RemoveEmptyEntries))
+            .FirstOrDefault(l => l.Length == 2 && l[0].Length == 64 && l[1] == url.Split('/')[^1])?[0].ToLowerInvariant();
 
     string? Steps(BuildEntry entry, BuildRoom room, string name, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
@@ -363,6 +375,18 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     static void Bring(ProgramFolder program, string exe, List<ReadyTool> ready, Action<string> log)
     {
         Dictionary<string, string>? built = null;
+        string beside = Path.GetDirectoryName(exe)!;
+        List<string> own = [.. ready.Where(t => t.Root != null).Select(t => t.Folder)];
+        Queue<string> brought = [];
+        void Take(string from)
+        {
+            string to = Path.Combine(beside, Path.GetFileName(from));
+            if (File.Exists(to)) return;
+            log($"Bringing {Path.GetFileName(from)} along");
+            File.Copy(from, to);
+            // Some libraries only look for others once they run. All that shows is a name somewhere in them.
+            if (own.Any(o => Files.Inside(o, from))) brought.Enqueue(from);
+        }
         while (Imports.Missing(exe, Environment.SystemDirectory) is { Count: > 0 } missing)
         {
             built ??= new[] { program.Build, program.Source }.SelectMany(f => Files.List(f).Where(n => n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).Select(n => Path.Combine(f, n)))
@@ -370,14 +394,16 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             int before = missing.Count;
             foreach (string name in missing)
             {
-                string? from = built.GetValueOrDefault(name) ?? ready.Where(t => t.Root != null).Select(t => Path.Combine(t.Folder, name)).FirstOrDefault(File.Exists);
+                string? from = built.GetValueOrDefault(name) ?? own.Select(o => Path.Combine(o, name)).FirstOrDefault(File.Exists);
                 if (from == null) continue;
-                log($"Bringing {name} along");
-                File.Copy(from, Path.Combine(Path.GetDirectoryName(exe)!, name));
+                Take(from);
                 before--;
             }
-            if (before == missing.Count) return; // None of them could be found.
+            if (before == missing.Count) break; // None of them could be found.
         }
+        while (brought.TryDequeue(out string? library))
+            foreach (string name in Imports.Mentioned(File.ReadAllBytes(library)))
+                if (Path.Combine(Path.GetDirectoryName(library)!, name) is var near && File.Exists(near)) Take(near);
     }
 
     /// <summary>Has the new version do a small job before it replaces the one that works. In the sandbox, like the build.</summary>

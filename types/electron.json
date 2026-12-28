@@ -4,7 +4,7 @@
   "summary": "an Electron app (package.json)",
   "order": 20,
   "read": {
-    "electron": { "in": "package.json", "find": "\"electron\"\\s*:\\s*\"[^\"]*\"", "take": "file" },
+    "electron-app": { "in": "package.json", "find": "\"electron\"\\s*:\\s*\"[^\"]*\"", "take": "file" },
     "builder": {
       "in": "package.json", "find": "\"electron-builder\"\\s*:\\s*\"[^\"]*\"", "take": "file",
       "else": "This Electron app isn't packed with electron-builder, the only way SourceBK knows so far."
@@ -12,6 +12,10 @@
     "lock": {
       "in": "package-lock.json", "take": "file",
       "else": "This project gets its parts with yarn or pnpm. SourceBK only knows npm so far."
+    },
+    "electron": {
+      "in": "package-lock.json", "find": "\"node_modules/electron\":\\s*\\{\\s*\"version\":\\s*\"([\\w.-]+)\"",
+      "else": "SourceBK can't tell which version of Electron this project uses."
     },
     "name": { "in": "package.json", "find": "\"productName\"\\s*:\\s*\"([^\"]+)\"", "or": "<repo>" },
     "summary": { "in": "package.json", "find": "\"description\"\\s*:\\s*\"([^\"]{1,90})\"", "or": "" },
@@ -33,13 +37,17 @@
     "windows-x64": {
       "on": ["windows", "linux"],
       "tools": { "node": "<node>" },
-      "get": [
-        "npm ci --no-audit --no-fund",
-        "try: node node_modules/electron/install.js"
-      ],
+      "files": {
+        "electron": {
+          "from": "https://github.com/electron/electron/releases/download/v<electron>/electron-v<electron>-win32-x64.zip",
+          "sums": "https://github.com/electron/electron/releases/download/v<electron>/SHASUMS256.txt"
+        }
+      },
+      "set": { "ELECTRON_SKIP_BINARY_DOWNLOAD": "1", "CSC_IDENTITY_AUTO_DISCOVERY": "false" },
+      "get": ["npm ci --no-audit --no-fund"],
       "steps": [
         "<prepare>",
-        "node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist=node_modules/electron/dist -c.forceCodeSigning=false <sign>"
+        "node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false <sign>"
       ]
     }
   }

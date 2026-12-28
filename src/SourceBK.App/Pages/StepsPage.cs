@@ -20,7 +20,7 @@ sealed class StepsPage(Recipe recipe, bool ask = false) : Page
     {
         BuildEntry build = recipe.For(Library.System)!;
         List<(string, Control)> gets = [("Source", Code(recipe.Source))];
-        foreach ((string key, Download file) in build.Files) gets.Add((key, Ui.Column(2, Code(file.From), Ui.Quiet($"Only used if its fingerprint is one of {file.Sha256.Count} known ones", "Small"))));
+        foreach ((string key, Download file) in build.Files) gets.Add((key, Ui.Column(2, Code(file.From), Ui.Quiet(file.Sums != null ? "Only used if it has the fingerprint its makers publish" : $"Only used if its fingerprint is one of {file.Sha256.Count} known ones", "Small"))));
         foreach ((string key, string version) in build.Tools)
             gets.Add((Toolbox.Catalog.GetValueOrDefault(key)?.Name ?? key, Ui.Text(version == "any" ? "Any version" : $"Version {version.Replace("+", " or newer")}")));
         return Ui.Column(16,

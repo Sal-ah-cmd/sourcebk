@@ -54,7 +54,7 @@ public sealed partial record Recipe
             foreach (string path in recipe.Read.Values.Concat(build.Keep.Select(SourceBK.Keep.Parse).SelectMany(k => new[] { k.From, k.To })).Concat(build.Write?.Keys ?? Enumerable.Empty<string>()).Concat(build.Get.Concat(build.Steps).Select(s => s.Folder)))
                 if (Path.IsPathRooted(path) || path.Split('/', '\\').Contains("..")) throw new Problem($"\"{path}\" points outside the program's own folder.");
             foreach (Download file in build.Files.Values)
-                if (!file.From.StartsWith("https://", StringComparison.Ordinal)) throw new Problem("This recipe downloads something without https.");
+                if (!file.From.StartsWith("https://", StringComparison.Ordinal) || file.Sums?.StartsWith("https://", StringComparison.Ordinal) == false) throw new Problem("This recipe downloads something without https.");
         }
         return recipe;
     }
@@ -114,6 +114,7 @@ public sealed record Download
 {
     public string From { get; set; } = "";
     public Dictionary<string, string> Sha256 { get; set; } = [];
+    public string? Sums { get; set; } // For steps that were worked out: the list of fingerprints its makers publish. A recipe names them itself.
 }
 
 public sealed record Check

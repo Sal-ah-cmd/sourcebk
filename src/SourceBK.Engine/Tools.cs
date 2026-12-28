@@ -245,6 +245,32 @@ public sealed class Toolbox(Home home, string system)
         return [.. Msys2.Complete(wanted).Except(File.Exists(asked) ? File.ReadAllLines(asked) : [])];
     }
 
+    /// <summary>
+    /// A project can count on a library that came with another one when it was released, and today doesn't anymore. If a
+    /// build stopped over files like that, this gets them. True if it's worth trying again.
+    /// </summary>
+    public bool Mend(List<ReadyTool> ready, IReadOnlyCollection<string> named, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        int at = ready.FindIndex(t => t.Key == "msys2");
+        if (at < 0) return false;
+        Tool tool = Named("msys2");
+        string root = Path.Combine(Folder("msys2", tool.Versions[0].Version), "msys64");
+        List<string> lost = [.. named.Where(f => !File.Exists(Path.Combine(root, f)))];
+        if (lost.Count is 0 or > 200) return false;
+        say(new("Looking for missing libraries"));
+        string prints = Path.Combine(Folder("msys2", tool.Versions[0].Version), Prints);
+        string[] had = [.. File.ReadAllLines(Path.Combine(Folder("msys2", tool.Versions[0].Version), Asked))];
+        List<string> owners = Msys2.Owners(root, lost, cancel);
+        Files.Write(prints, Json.Text(Files.Fingerprints(Folder("msys2", tool.Versions[0].Version), Prints))); // Looking them up left a few new files.
+        owners = [.. owners.Except(had)];
+        if (owners.Count == 0) return false;
+        log($"The build asked for {string.Join(", ", lost.Select(l => Path.GetFileName(l)))}. That's in {string.Join(", ", owners.Select(Msys2.Short))}");
+        string own = Path.GetFileName(ready[at].Exe!);
+        ReadyTool more = Packages(tool, string.Join(' ', owners), say, cancel);
+        if (Path.GetFileName(more.Exe!) == own) ready[at] = more;
+        return true;
+    }
+
     /// <summary>One copy of MSYS2 for all programs. It grows when a program needs a library that isn't in it yet.</summary>
     ReadyTool Packages(Tool tool, string wanted, Action<Progress> say, CancellationToken cancel)
     {

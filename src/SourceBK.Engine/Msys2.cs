@@ -63,6 +63,28 @@ public static partial class Msys2
 
     public static string Short(string package) => package.Replace(Prefix(System([package])), "").Replace(Old, "");
 
+    [GeneratedRegex(@"msys64[\\/]+(ucrt64|clang64)[\\/]+(?:\.\.[\\/]+\1[\\/]+)?bin[\\/]+([\w.+-]+\.(?:dll|exe))", RegexOptions.IgnoreCase)] private static partial Regex Named();
+
+    /// <summary>Notes every library of MSYS2 that a line of output names.</summary>
+    public static void Lost(string line, HashSet<string> files)
+    {
+        if (line.Contains("msys64", StringComparison.Ordinal)) foreach (Match m in Named().Matches(line)) files.Add($"{m.Groups[1].Value.ToLowerInvariant()}/bin/{m.Groups[2].Value}");
+    }
+
+    /// <summary>Which packages some files are in. MSYS2 can look that up for everything it has, not only for what's here.</summary>
+    public static List<string> Owners(string root, IEnumerable<string> files, CancellationToken cancel)
+    {
+        Dictionary<string, string> env = Surroundings.Clean();
+        env["PATH"] = Path.Combine(root, "usr", "bin") + ";" + env["PATH"];
+        env["MSYSTEM"] = "MSYS";
+        List<string> said = [];
+        int Run(params string[] args) => Runner.Run(new(Path.Combine(root, "usr", "bin", "pacman.exe"), args, root, env) { Background = true }, said.Add, cancel);
+        if (Run("-Fy", "--noprogressbar") != 0) return [];
+        said.Clear();
+        foreach (string file in files) Run("-Fq", "/" + file);
+        return [.. said.Select(l => l.Trim().Split('/')[^1]).Where(Wanted).Distinct()]; // "clang64/mingw-w64-clang-x86_64-curl"
+    }
+
     /// <summary>What's in there, as "name-version". Read from the folder that MSYS2 keeps its records in.</summary>
     public static List<string> Installed(string root)
     {

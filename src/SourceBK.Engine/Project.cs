@@ -121,6 +121,7 @@ public sealed partial record ProjectType
         BuildEntry build = model with
         {
             Tools = model.Tools.ToDictionary(t => t.Key, t => Fill(t.Value, values)).Where(t => t.Value.Length > 0).ToDictionary(),
+            Files = model.Files.ToDictionary(f => f.Key, f => new Download { From = Fill(f.Value.From, values), Sha256 = f.Value.Sha256, Sums = f.Value.Sums == null ? null : Fill(f.Value.Sums, values) }),
             Set = model.Set.ToDictionary(s => s.Key, s => Fill(s.Value, values)),
             Write = model.Write?.ToDictionary(w => Here(Fill(w.Key, values)), w => Fill(w.Value, values)).Where(w => !project.Has(w.Key)).ToDictionary() is { Count: > 0 } write ? write : null,
             Get = Steps(model.Get, values), Steps = Steps(model.Steps, values),

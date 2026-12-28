@@ -4,7 +4,7 @@ param([string[]] $Links)
 $env:SOURCEBK_NO_RECIPES = '1'
 # This machine has no graphics card. Programs that need one get Mesa, which draws with the processor instead.
 Invoke-WebRequest https://github.com/pal1000/mesa-dist-win/releases/download/26.3.3/mesa3d-26.3.3-release-msvc.7z -OutFile mesa.7z
-7z x mesa.7z -omesa -y x64/opengl32.dll x64/libgallium_wgl.dll x64/libglapi.dll | Out-Null
+7z x mesa.7z -omesa -y x64/opengl32.dll x64/libgallium_wgl.dll | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 New-Item -ItemType Directory -Force shown | Out-Null
 $results = foreach ($link in $Links) {
@@ -44,10 +44,11 @@ $results = foreach ($link in $Links) {
             $picture = [System.Drawing.Bitmap]::new($screen.Width, $screen.Height)
             [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
             $picture.Save("$pwd/shown/$name.png")
+            if (!$mine.Count -and (Get-Item "$app/app/$start").Length -lt 25MB) { Copy-Item "$app/app/$start" "shown/$name.exe" }
             if (!$mine.Count) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', '.NET Runtime', 'SideBySide' } -MaxEvents 3 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } | Out-File "shown/$name.txt" -Append }
             Get-Process | Where-Object { $_.Id -notin $before -and ($_.Path -like "*$id*app*" -or $_.ProcessName -eq 'WerFault') } | Stop-Process -Force -ErrorAction SilentlyContinue
         }
-        else { Get-Content "shown/$name.txt" -Tail 40 }
+        else { Get-Content "shown/$name.txt" -Tail 40 | ForEach-Object { Write-Host $_ } }
     }
     else { $minutes = $clock.Elapsed.TotalMinutes }
     Write-Host '::endgroup::'
