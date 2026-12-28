@@ -489,6 +489,84 @@
             }
           }
         }
+      },
+      {
+        "version": "9.0.321",
+        "get": {
+          "windows-x64": {
+            "from": "https://builds.dotnet.microsoft.com/dotnet/Sdk/9.0.321/dotnet-sdk-9.0.321-win-x64.zip",
+            "sha256": "729b37a775298cde91407534657fa090e752d07a4118a91b4dc2452f06414708",
+            "megabytes": 285,
+            "bin": ".",
+            "exe": "dotnet.exe",
+            "env": {
+              "DOTNET_ROOT": "{folder}",
+              "DOTNET_NOLOGO": "1",
+              "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+              "DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE": "1",
+              "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+              "MSBUILDDISABLENODEREUSE": "1",
+              "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+              "UseSharedCompilation": "false"
+            }
+          },
+          "linux-x64": {
+            "from": "https://builds.dotnet.microsoft.com/dotnet/Sdk/9.0.321/dotnet-sdk-9.0.321-linux-x64.tar.gz",
+            "sha256": "67f2b75c347b0fda115fa6c0d72f6ba4e05b9e96824ccc5ce835879a3f053875",
+            "megabytes": 209,
+            "bin": ".",
+            "exe": "dotnet",
+            "env": {
+              "DOTNET_ROOT": "{folder}",
+              "DOTNET_NOLOGO": "1",
+              "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+              "DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE": "1",
+              "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+              "MSBUILDDISABLENODEREUSE": "1",
+              "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+              "UseSharedCompilation": "false"
+            }
+          }
+        }
+      },
+      {
+        "version": "8.0.428",
+        "get": {
+          "windows-x64": {
+            "from": "https://builds.dotnet.microsoft.com/dotnet/Sdk/8.0.428/dotnet-sdk-8.0.428-win-x64.zip",
+            "sha256": "3528049a139fa0e336e340c82c1266532f497a4ba439747eca647078691c49c5",
+            "megabytes": 272,
+            "bin": ".",
+            "exe": "dotnet.exe",
+            "env": {
+              "DOTNET_ROOT": "{folder}",
+              "DOTNET_NOLOGO": "1",
+              "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+              "DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE": "1",
+              "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+              "MSBUILDDISABLENODEREUSE": "1",
+              "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+              "UseSharedCompilation": "false"
+            }
+          },
+          "linux-x64": {
+            "from": "https://builds.dotnet.microsoft.com/dotnet/Sdk/8.0.428/dotnet-sdk-8.0.428-linux-x64.tar.gz",
+            "sha256": "6f8b64ef9644b11bcab6748ebfec088d2ae4868df26204bb2354c3ada0f09cbe",
+            "megabytes": 207,
+            "bin": ".",
+            "exe": "dotnet",
+            "env": {
+              "DOTNET_ROOT": "{folder}",
+              "DOTNET_NOLOGO": "1",
+              "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+              "DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE": "1",
+              "DOTNET_GENERATE_ASPNET_CERTIFICATE": "false",
+              "MSBUILDDISABLENODEREUSE": "1",
+              "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
+              "UseSharedCompilation": "false"
+            }
+          }
+        }
       }
     ]
   },
