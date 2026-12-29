@@ -97,6 +97,7 @@ Check 'Pixelorama opens' ($null -ne (Get-Process Pixelorama -ErrorAction Silentl
 Get-Process Pixelorama -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # A link that has no recipe
+Press $window 'Library'
 Press $window 'Add a program'
 Fill $window 'Link to the source code' 'https://github.com/JannisX11/blockbench'
 Check 'it finds out how to build a link without a recipe' ($null -ne (WaitFor $window 'Try it' 60))
@@ -122,6 +123,7 @@ function Hello($text) { Set-Content "$mine\main.c" "#include <stdio.h>`n#include
 function Prints { (Get-ChildItem $mine -Recurse -File | Sort-Object FullName | ForEach-Object { $_.FullName + $_.LastWriteTimeUtc.Ticks + (Get-FileHash $_.FullName).Hash }) -join '|' }
 Hello 'one'
 $before = Prints
+Press $window 'Library'
 Press $window 'Add a program'
 Fill $window 'Link to the source code' "$mine\CMakeLists.txt"
 Check 'it knows what is in a folder' ($null -ne (WaitFor $window 'Try it' 60))

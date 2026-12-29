@@ -2,7 +2,7 @@
 New-Item -ItemType Directory -Force shown | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
 $problems = 0
-function Check($what, $good) { if ($good) { "ok   $what" } else { "FAIL $what"; $script:problems++ } }
+function Check($what, $good) { if ($good) { "ok   $what" } else { "FAIL $what"; if (++$script:problems -ge 8) { 'Too many problems. The rest would only wait for things that never come.'; exit 1 } } }
 function Picture($name) {
     $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     $picture = [System.Drawing.Bitmap]::new($size.Width, $size.Height)
