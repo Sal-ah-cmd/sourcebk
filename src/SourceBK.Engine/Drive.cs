@@ -14,13 +14,13 @@ public sealed partial class Drives : IDisposable
 
     readonly List<(string Letter, string Folder)> all = [];
 
-    /// <summary>Gives each folder a letter, B: and T: if they're free. "ours" is the folder that old leftovers may point into.</summary>
-    public Drives(string ours, params string[] folders)
+    /// <summary>Gives each folder a letter, B: and T: if they're free. "ours" are the folders that old leftovers may point into.</summary>
+    public Drives(IReadOnlyList<string> ours, params string[] folders)
     {
         if (!OperatingSystem.IsWindows()) return;
         foreach (char c in Order)
             // One build runs at a time, so a drive that still points into our folder was left behind by a crash.
-            if (Target($"{c}:") is { } there && there.StartsWith(@"\??\", StringComparison.Ordinal) && Files.Inside(ours, there[4..])) DefineDosDeviceW(Remove | Exact | Quiet, $"{c}:", there[4..]);
+            if (Target($"{c}:") is { } there && there.StartsWith(@"\??\", StringComparison.Ordinal) && ours.Any(o => Files.Inside(o, there[4..]))) DefineDosDeviceW(Remove | Exact | Quiet, $"{c}:", there[4..]);
         foreach (string folder in folders.Select(Path.GetFullPath))
             foreach (char c in Order)
                 if (Target($"{c}:") == null && DefineDosDeviceW(Quiet, $"{c}:", folder)) { all.Add(($"{c}:", folder)); break; } // If every letter is taken: most builds work without one.

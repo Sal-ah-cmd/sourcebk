@@ -130,7 +130,7 @@ public sealed partial record ProjectType
         string summary = values.GetValueOrDefault("summary", "");
         Recipe recipe = new()
         {
-            Name = values.GetValueOrDefault("name", project.Name), Type = Name, Found = Found(model, values), Source = project.Link, License = project.License,
+            Name = values.GetValueOrDefault("name", project.Name), Type = Name, Category = Categories.Of(project), Found = Found(model, values), Source = project.Link, License = project.License,
             Summary = summary.Length is > 0 and <= 90 ? summary : Address.Local(project.Link) ? Address.Show(project.Link) : new Uri(project.Link) is var uri ? $"{uri.Host}/{uri.AbsolutePath.Trim('/')}" : "", Builds = new() { [system] = build },
         };
         return Recipe.Parse(Json.Text(recipe), true); // Through the same checks as any other recipe.
@@ -198,7 +198,7 @@ public sealed class TypeBook(string folder)
         !Directory.Exists(folder) ? [] : [.. Directory.GetFiles(folder, "*.json").Order(StringComparer.Ordinal).Select(f => Json.Read(File.ReadAllText(f), Json.Default.ProjectType)).OrderBy(t => t.Order)];
 
     /// <summary>The files a look at a project needs. Everything else can wait until it's really built.</summary>
-    public List<string> Wanted() => [.. All().SelectMany(t => t.Read.Values).SelectMany(r => r.In).Select(Anywhere).OfType<string>().Append("*.md").Append("LICENSE*").Append("COPYING*").Append("EULA*").Append(".github/workflows/*.yml").Append(".github/workflows/*.yaml").Distinct()];
+    public List<string> Wanted() => [.. All().SelectMany(t => t.Read.Values).SelectMany(r => r.In).Select(Anywhere).OfType<string>().Concat(Categories.Files).Append("*.md").Append("LICENSE*").Append("COPYING*").Append("EULA*").Append(".github/workflows/*.yml").Append(".github/workflows/*.yaml").Distinct()];
 
     /// <summary>
     /// "&lt;folder&gt;/project.godot" is only known once the project has been looked at. So before that, it's wanted from any folder.

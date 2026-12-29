@@ -21,6 +21,7 @@ public static class Checker
         {
             cancel.ThrowIfCancellationRequested();
             string name = program.Recipe.Name;
+            if (program.Folder.Away) { log($"{name}: {program.Folder.Far} isn't there"); continue; }
             try
             {
                 if (program.Waiting != null && library.Swap(program) == Outcome.Installed) news.Add(new(Lang.News.Installed(Versions.Named(name, program.Waiting.Version)), Lang.News.WaitedForYou, program.Id));

@@ -19,15 +19,15 @@ public sealed record Filter(string Search = "", string? Kind = null, string? Cat
 public static class Shelf
 {
     public static Status Of(Entry entry, bool building = false, bool inLine = false, bool failed = false) =>
-        building ? Status.Building : inLine ? Status.InLine : entry.Question != null || Library.Shaky(entry) ? Status.NeedsYou
+        building ? Status.Building : inLine ? Status.InLine : entry.Question != null || Library.Shaky(entry) || entry.Folder.Away ? Status.NeedsYou
         : failed || entry.Choices.Failed is { } broken && (entry.Installed == null || broken == Library.Newer(entry)) ? Status.DidntBuild
         : entry.Waiting != null ? Status.Ready : entry.Installed == null ? Status.NotBuilt
         : entry.Choices.Version != null ? Status.Pinned : Library.Newer(entry) != null ? Status.NewerOut : Status.UpToDate;
 
     /// <summary>What there is to choose from, with how many programs have it. What no program has isn't offered.</summary>
     public static List<(string Name, int Count)> Kinds(IEnumerable<Shelved> all) => Count(all.Select(s => s.Kind));
-    public static List<(string Name, int Count)> Categories(IEnumerable<Shelved> all) => Count(all.SelectMany(s => s.Entry.Recipe.Category.Distinct()));
-    public static List<(string Name, int Count)> Tags(IEnumerable<Shelved> all) => Count(all.SelectMany(s => s.Entry.Recipe.Tags.Distinct()));
+    public static List<(string Name, int Count)> Categories(IEnumerable<Shelved> all) => Count(all.SelectMany(s => s.Entry.Category.Distinct()));
+    public static List<(string Name, int Count)> Tags(IEnumerable<Shelved> all) => Count(all.SelectMany(s => s.Entry.Tags.Distinct()));
     public static List<Status> States(IEnumerable<Shelved> all) => [.. all.Select(s => s.Status).Distinct().Order()];
 
     static List<(string, int)> Count(IEnumerable<string> names) => [.. names.GroupBy(n => n, StringComparer.OrdinalIgnoreCase).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase).Select(g => (g.Key, g.Count()))];
@@ -45,7 +45,7 @@ public static class Shelf
         List<Shelved> sorted = [.. order.ThenBy(s => s.Entry.Recipe.Name, StringComparer.OrdinalIgnoreCase)];
         IEnumerable<IGrouping<string, Shelved>> groups = group switch
         {
-            "category" => sorted.GroupBy(s => s.Entry.Recipe.Category.FirstOrDefault() ?? "", StringComparer.OrdinalIgnoreCase).OrderBy(g => g.Key.Length == 0).ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase),
+            "category" => sorted.GroupBy(s => s.Entry.Category.FirstOrDefault() ?? "", StringComparer.OrdinalIgnoreCase).OrderBy(g => g.Key.Length == 0).ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase),
             "kind" => sorted.GroupBy(s => Lang.Shelf.Kinds(s.Kind)).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase),
             "status" => sorted.GroupBy(s => s.Status).OrderBy(g => g.Key).SelectMany(g => g.GroupBy(_ => Lang.Shelf.State(g.Key))),
             _ => sorted.GroupBy(_ => ""),
@@ -58,9 +58,9 @@ public static class Shelf
     {
         Recipe recipe = one.Entry.Recipe;
         bool Is(string? wanted, IEnumerable<string> has) => wanted == null || has.Contains(wanted, StringComparer.OrdinalIgnoreCase);
-        if (!Is(filter.Kind, [one.Kind]) || !Is(filter.Category, recipe.Category) || !Is(filter.Tag, recipe.Tags) || filter.Status is { } status && status != one.Status) return false;
+        if (!Is(filter.Kind, [one.Kind]) || !Is(filter.Category, one.Entry.Category) || !Is(filter.Tag, one.Entry.Tags) || filter.Status is { } status && status != one.Status) return false;
         // Every word has to be somewhere: in the name, in what it's for, or in the kind of file it opens.
-        string about = string.Join('\n', [recipe.Name, recipe.Summary, Lang.Shelf.Kind(one.Kind), .. recipe.Category, .. recipe.Tags, .. recipe.Opens]);
+        string about = string.Join('\n', [recipe.Name, recipe.Summary, Lang.Shelf.Kind(one.Kind), .. one.Entry.Category, .. one.Entry.Tags, .. recipe.Opens]);
         return filter.Search.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(word => about.Contains(word, StringComparison.OrdinalIgnoreCase));
     }
 }

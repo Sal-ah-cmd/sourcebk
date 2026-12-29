@@ -59,7 +59,7 @@ public sealed partial record Recipe
         {
             if (build.Steps.Count == 0) throw new Problem(Lang.Recipe.NoStepsFor(system));
             if (build.OwnSettings is { Fine: false }) throw new Problem(Lang.Recipe.BadSettings);
-            foreach (string path in recipe.Read.Values.Concat(build.Keep.Select(SourceBK.Keep.Parse).SelectMany(k => new[] { k.From, k.To })).Concat(build.Write?.Keys.Select(k => k.Replace("instead: ", "")) ?? []).Concat(build.Get.Concat(build.Steps).Append(build.Scripts ?? "").Select(s => s.Folder)))
+            foreach (string path in recipe.Read.Values.Append(build.Start ?? "").Concat(build.Keep.Select(SourceBK.Keep.Parse).SelectMany(k => new[] { k.From, k.To })).Concat(build.Write?.Keys.Select(k => k.Replace("instead: ", "")) ?? []).Concat(build.Get.Concat(build.Steps).Append(build.Scripts ?? "").Select(s => s.Folder)))
                 if (Path.IsPathRooted(path) || path.Split('/', '\\').Contains("..")) throw new Problem(Lang.Recipe.PathOutside(path));
             foreach (Download file in build.Files.Values)
                 if (!file.From.StartsWith("https://", StringComparison.Ordinal) || file.Sums?.StartsWith("https://", StringComparison.Ordinal) == false) throw new Problem(Lang.Recipe.NotSafe);
@@ -189,6 +189,9 @@ public sealed record Choices
     public bool TakeSettings { get; set; }       // The first version begins with a copy of the settings there are.
     public bool NoSettings { get; set; }         // Only for a program that's tried: it had none before.
     public string? Packed { get; set; }          // The last zip that was made of it.
+    public List<string>? Category { get; set; }  // What the user says it's for. Unset, it's what the project says.
+    public List<string>? Tags { get; set; }      // And the user's own words for it.
+    public string? Bring { get; set; }           // Saved settings from another PC. They go in with the first version.
     public string? Icon { get; set; }            // The user's own icon, by its fingerprint.
     public bool? IconInside { get; set; }        // Also in the program file itself. Unset is yes.
     public string? Arguments { get; set; }       // What it's started with.
@@ -242,6 +245,14 @@ public sealed record Kept
     public Choices Choices { get; set; } = new();
 }
 
+/// <summary>How a program was built before the user pointed it to another address.</summary>
+public sealed record Before
+{
+    public int Format { get; set; } = 1;
+    public Recipe Recipe { get; set; } = new();
+    public Choices Choices { get; set; } = new();
+}
+
 /// <summary>What was built, and from what.</summary>
 public record Head
 {
@@ -249,6 +260,7 @@ public record Head
     public string Name { get; set; } = "";
     public string Version { get; set; } = "";
     public string Commit { get; set; } = "";
+    public string? Source { get; set; }          // Where that came from. Unset for builds of SourceBK before 0.11.0, and then it's the program's one address.
     public string System { get; set; } = "";
     public string Recipe { get; set; } = "";
     public string Sandbox { get; set; } = "";
@@ -304,6 +316,8 @@ public sealed record Settings
 [JsonSerializable(typeof(Choices))]
 [JsonSerializable(typeof(Saved))]
 [JsonSerializable(typeof(Kept))]
+[JsonSerializable(typeof(Before))]
+[JsonSerializable(typeof(Taken))]
 [JsonSerializable(typeof(Question))]
 [JsonSerializable(typeof(Changed))]
 [JsonSerializable(typeof(Head))]

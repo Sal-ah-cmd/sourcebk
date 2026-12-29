@@ -27,27 +27,54 @@ public sealed class Home
     /// <summary>The window's program file, also when it's the command that asks.</summary>
     public static string Window => Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Shipped("types")))!, "SourceBK.exe");
 
-    public ProgramFolder Program(string id) => new(Path.Combine(Programs, id));
+    public ProgramFolder Program(string id) => ProgramFolder.At(Path.Combine(Programs, id));
 }
 
-/// <summary>Everything about one program. Deleting this folder removes it completely.</summary>
+/// <summary>
+/// Everything about one program. Deleting this folder removes it completely. What's large in it can be on another drive. Then
+/// a note in here says where, and what the user picked stays with the library, also while that drive isn't there.
+/// </summary>
 public sealed record ProgramFolder(string Root)
 {
+    const string Note = "elsewhere.txt";
+
+    /// <summary>Where the large part is, if that's another drive.</summary>
+    public string? Far { get; init; }
+
+    public static ProgramFolder At(string root) => new(root) { Far = Path.Combine(root, Note) is var note && File.Exists(note) && File.ReadAllText(note).Trim() is var far && Moving.Ours(far) ? far : null };
+
+    /// <summary>Notes down where the large part is from now on. Without a folder, it's all in here again.</summary>
+    internal ProgramFolder Point(string? far)
+    {
+        if (far == null) File.Delete(Path.Combine(Root, Note)); else Files.Write(Path.Combine(Root, Note), far);
+        return this with { Far = far };
+    }
+
+    /// <summary>The drive with the large part isn't there right now, or that part is gone.</summary>
+    public bool Away => Far != null && !Directory.Exists(Far);
+
+    /// <summary>Where the program itself is, with everything that takes up space.</summary>
+    public string Large => Far ?? Root;
+
+    public long Size() => Files.Size(Root) + (Far == null ? 0 : Files.Size(Far));
+
     public string Id => Path.GetFileName(Root);
     public string Recipe => Path.Combine(Root, "recipe.json");    // How to build it.
     public string Choices => Path.Combine(Root, "choices.json");  // What the user picked.
     public string Question => Path.Combine(Root, "question.json"); // Something that waits for the user's answer.
     public string Kept => Path.Combine(Root, "kept.json");        // Of a program that was removed: what the user picked, in case it comes back.
+    public string Before => Path.Combine(Root, "before.json");    // How it was built before the user pointed it to another address.
+    public string Left => Path.Combine(Root, "left.txt");         // Where it was before it was moved, as long as that isn't deleted.
     public string Log => Path.Combine(Root, "log.txt");
-    public string App => Path.Combine(Root, "app");               // The version in use.
-    public string Previous => Path.Combine(Root, "previous");
-    public string Replaced => Path.Combine(Root, "replaced");     // The version in use, for the moment in which the same one takes its place.
-    public string Fresh => Path.Combine(Root, "new");             // Built and checked, waiting for the program to close.
-    public string Given => Path.Combine(Root, "given");           // Our own copy of a zip, and which files came with the source.
+    public string App => Path.Combine(Large, "app");               // The version in use.
+    public string Previous => Path.Combine(Large, "previous");
+    public string Replaced => Path.Combine(Large, "replaced");    // The version in use, for the moment in which the same one takes its place.
+    public string Fresh => Path.Combine(Large, "new");            // Built and checked, waiting for the program to close.
+    public string Given => Path.Combine(Large, "given");          // Our own copy of a zip, and which files came with the source.
     public string Git => Path.Combine(Given, "git");              // What git knows about the source. Never in "work".
     public string Own => Path.Combine(Root, "own");               // What the user made of it, such as another icon.
     public string Backups => Path.Combine(Root, "backups");       // Snapshots of the user's own settings, taken before updates.
-    public string Work => Path.Combine(Root, "work");             // All a build may write to.
+    public string Work => Path.Combine(Large, "work");            // All a build may write to.
     public string Source => Path.Combine(Work, "source");
     public string Build => Path.Combine(Work, "build");
     public string Out => Path.Combine(Work, "out");

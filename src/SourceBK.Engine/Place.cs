@@ -73,6 +73,9 @@ public static class Place
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return 0; }
     }
 
+    /// <summary>The drive a folder is on, "D:".</summary>
+    public static string Drive(string folder) => Path.GetPathRoot(Path.GetFullPath(folder))!.TrimEnd('\\');
+
     /// <summary>Where browsers put things. The user can have moved it.</summary>
     public static string Downloads
     {
@@ -98,7 +101,7 @@ public static class Place
     static IEnumerable<string> Clouds() => new[] { "OneDrive", "OneDriveConsumer", "OneDriveCommercial" }.Select(Environment.GetEnvironmentVariable).OfType<string>().Where(f => f.Length > 0);
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    static void OnlyOurs(string folder)
+    internal static void OnlyOurs(string folder)
     {
         DirectorySecurity rules = new();
         rules.SetAccessRuleProtection(true, false);

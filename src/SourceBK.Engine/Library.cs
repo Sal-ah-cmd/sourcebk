@@ -8,11 +8,15 @@ public enum Outcome { UpToDate, Installed, Waiting }
 public sealed record Entry(ProgramFolder Folder, Recipe Recipe, Choices Choices, Built? Installed, Built? Previous, Built? Waiting, Question? Question = null)
 {
     public string Id => Folder.Id;
+
+    /// <summary>What it's for, and finer words for it: the user's, or else the project's.</summary>
+    public List<string> Category => Choices.Category ?? Recipe.Category;
+    public List<string> Tags => Choices.Tags ?? Recipe.Tags;
     public string? Exe => Installed?.Start == null ? null : Path.Combine(Folder.App, Installed.Start);
 }
 
 /// <summary>Adds, updates, swaps and removes programs. Everything it knows is in the files, so nothing can get out of step.</summary>
-public sealed class Library
+public sealed partial class Library
 {
     public Home Home { get; }
     public Toolbox Tools { get; }
@@ -85,13 +89,24 @@ public sealed class Library
         HashCode all = new();
         all.Add(Volatile.Read(ref changes));
         if (Directory.Exists(Home.Programs))
-            foreach (DirectoryInfo folder in new DirectoryInfo(Home.Programs).EnumerateDirectories()) all.Add((folder.Name, folder.LastWriteTimeUtc));
+            foreach (DirectoryInfo folder in new DirectoryInfo(Home.Programs).EnumerateDirectories())
+            {
+                all.Add((folder.Name, folder.LastWriteTimeUtc));
+                if (ProgramFolder.At(folder.FullName).Far is { } far) all.Add(Directory.GetLastWriteTimeUtc(far)); // Also when that drive comes or goes.
+            }
         return all.ToHashCode();
     }
 
     /// <summary>A newer version than the one that's here, or null. There's none for a program that was told to stay on its version, and one that the user went back from isn't offered again.</summary>
     public static string? Newer(Entry entry) =>
-        entry.Choices.Version == null && entry.Choices.Install != Installs.Try && entry.Choices.Latest is { } latest && latest != entry.Choices.Skip && (entry.Waiting ?? entry.Installed)?.Version is { } have && Versions.Newer(have, latest) ? latest : null;
+        entry.Choices.Version == null && entry.Choices.Install != Installs.Try && entry.Choices.Latest is { } latest && latest != entry.Choices.Skip && (entry.Waiting ?? entry.Installed) is { } have && (!Ours(entry, have) || Versions.Newer(have.Version, latest)) ? latest : null;
+
+    /// <summary>True if a build comes from the address that the program has now. Two projects can both have a 1.0.</summary>
+    public static bool Ours(Entry entry, Head? built) => built != null && (built.Source == null || built.Source == entry.Recipe.Source);
+
+    /// <summary>The version in use, and the one before it, if they come from the address that the program has now.</summary>
+    public static string? Have(Entry entry) => Ours(entry, entry.Installed) ? entry.Installed!.Version : null;
+    public static string? Had(Entry entry) => Ours(entry, entry.Previous) ? entry.Previous!.Version : null;
 
     Entry Now(Entry entry) => Find(entry.Id) ?? throw new Problem(Lang.Library.Gone(entry.Recipe.Name));
 
@@ -241,13 +256,14 @@ public sealed class Library
     /// <summary>What an automatic check should build, or null. Follows the user's choice, the waiting period and earlier failures.</summary>
     public string? Due(Entry entry, List<string> releases, bool byHand)
     {
+        if (entry.Folder.Away) return null; // There's no place to put it.
         if (entry.Choices.Version != null || entry.Choices.Install == Installs.Try && entry.Installed != null) return null; // Picked on purpose, so it stays. Or gone soon.
         string? next = byHand ? Versions.Latest(releases, entry.Choices.Betas)
             : Versions.Ripe(releases, entry.Choices.Betas, entry.Choices.Seen, WaitDays(entry), DateTimeOffset.UtcNow);
         if (next == null || next == entry.Choices.Skip || !byHand && entry.Choices.Failed == next) return null;
         if ((entry.Waiting ?? entry.Installed) is not { } have) return next;
         if (!byHand && Versions.IsCode(have.Version) && Versions.IsCode(next) && !Address.Local(entry.Recipe.Source) && DateTimeOffset.Now - have.Date < Rest) return null;
-        return Versions.Newer(have.Version, next) ? next : null;
+        return !Ours(entry, have) || Versions.Newer(have.Version, next) ? next : null;
     }
 
     // ---- Drives that Windows can't lock ----
@@ -279,19 +295,20 @@ public sealed class Library
 
     /// <summary>What a version that was built here was built from, if this PC still has that. Then it needs no internet and no project anymore.</summary>
     string? Here(Entry entry, string release) =>
-        new[] { entry.Installed, entry.Previous, entry.Waiting }.FirstOrDefault(b => b?.Version == release)?.Commit is { Length: > 0 } commit && builder.SourceOf(entry.Recipe).Has(entry.Recipe.Source, commit, entry.Folder.Source, entry.Folder.Given) ? commit : null;
+        new[] { entry.Installed, entry.Previous, entry.Waiting }.FirstOrDefault(b => b?.Version == release && Ours(entry, b))?.Commit is { Length: > 0 } commit && builder.SourceOf(entry.Recipe).Has(entry.Recipe.Source, commit, entry.Folder.Source, entry.Folder.Given) ? commit : null;
 
     /// <summary>The versions that can be had without the internet: finished ones, and those whose source is still here.</summary>
     public List<string> OnThisPc(Entry entry) =>
-        [.. new[] { entry.Waiting, entry.Installed, entry.Previous }.Select(b => b?.Version).OfType<string>().Distinct().Where(v => v == entry.Previous?.Version || Here(entry, v) != null)];
+        [.. new[] { entry.Waiting, entry.Installed, entry.Previous }.Where(b => Ours(entry, b)).Select(b => b?.Version).OfType<string>().Distinct().Where(v => v == entry.Previous?.Version || Here(entry, v) != null)];
 
     /// <summary>Builds one release and installs it, or leaves it waiting while the program is open.</summary>
     public Outcome Build(Entry entry, string release, bool background, Action<Progress> say, Action<string>? also, CancellationToken cancel, bool again = false)
     {
         using FileStream only = OnlyOne();
         entry = Now(entry);
+        if (entry.Folder.Away) throw new Problem(Lang.Moving.Away(entry.Recipe.Name, entry.Folder.Far!));
         if (entry.Choices.Approved != Builder.Print(entry.Recipe)) throw new Problem(Lang.Library.RecipeChanged(entry.Recipe.Name));
-        if (!again && entry.Installed?.Version == release && Same(entry, entry.Installed)) return Outcome.UpToDate;
+        if (!again && entry.Installed?.Version == release && Ours(entry, entry.Installed) && Same(entry, entry.Installed)) return Outcome.UpToDate;
         File.Delete(entry.Folder.Question); // If it still matters, it comes up again.
         using StreamWriter log = StartLog(entry.Folder);
         object gate = new();
@@ -302,13 +319,13 @@ public sealed class Library
         }
         try
         {
-            if (again || entry.Waiting?.Version != release || !Same(entry, entry.Waiting))
+            if (again || entry.Waiting?.Version != release || !Ours(entry, entry.Waiting) || !Same(entry, entry.Waiting))
             {
                 ISource source = builder.SourceOf(entry.Recipe);
                 bool gone = Versions.IsCode(release) && !source.KeepsOld; // Of a zip or a folder there's only what it is now.
                 source.Hold([.. new[] { entry.Installed, entry.Previous, entry.Waiting }.Select(b => b?.Commit).OfType<string>()], entry.Folder.Given);
                 // Steps that were worked out differ from version to version, and that's how it should be.
-                if (!again && entry.Previous?.Version == release && (entry.Recipe.Type != null || gone || Same(entry, entry.Previous)))
+                if (!again && entry.Previous?.Version == release && Ours(entry, entry.Previous) && (entry.Recipe.Type != null || gone || Same(entry, entry.Previous)))
                 {
                     // The version from before is still here, so there's nothing to build.
                     Write($"{Versions.Pretty(release)} is still here");
@@ -391,7 +408,8 @@ public sealed class Library
     /// </summary>
     (Entry Entry, Recipe Recipe) Fresh(Entry entry, string release, IReadOnlyList<string> files)
     {
-        Recipe recipe = TypeBook.Bundled.Work(Project.In(entry.Folder.Source, entry.Recipe.Source, release, files), System) with { Name = entry.Recipe.Name, Summary = entry.Recipe.Summary, Category = entry.Recipe.Category, Tags = entry.Recipe.Tags, Opens = entry.Recipe.Opens };
+        Recipe recipe = TypeBook.Bundled.Work(Project.In(entry.Folder.Source, entry.Recipe.Source, release, files), System);
+        recipe = recipe with { Name = entry.Recipe.Name, Summary = entry.Recipe.Summary, Category = recipe.Category.Count > 0 ? recipe.Category : entry.Recipe.Category, Tags = entry.Recipe.Tags, Opens = entry.Recipe.Opens };
         if (!entry.Choices.Shapes.Contains(recipe.Shape(System))) throw new Unanswered(new() { Release = release, Steps = recipe }, Lang.Build.OtherSteps(Versions.Pretty(release)));
         string? scripts = recipe.For(System)?.Scripts?.Run;
         if (scripts != null && entry.Choices.Scripts != null && scripts != entry.Choices.Scripts) throw new Unanswered(new() { Release = release, Scripts = scripts }, Lang.Build.OtherScripts(Versions.Pretty(release)));
@@ -485,6 +503,7 @@ public sealed class Library
     /// <summary>Puts a finished build in place. Does nothing while the program is open, so no work is ever interrupted.</summary>
     public Outcome Swap(Entry entry)
     {
+        if (entry.Folder.Away) return Outcome.Waiting;
         FileStream only;
         try { only = OnlyOne(); }
         catch (Problem) { return Outcome.Waiting; }
@@ -499,7 +518,7 @@ public sealed class Library
         if (entry.Waiting == null) return Outcome.UpToDate;
         if (Running(entry)) return Outcome.Waiting;
         // The same version once more only takes the place of itself. The one before stays, or there'd be nothing to go back to.
-        bool same = entry is { Installed: { } now, Previous: { } before } && now.Version == entry.Waiting.Version && before.Version != now.Version;
+        bool same = entry is { Installed: { } now, Previous: { } before } && now.Version == entry.Waiting.Version && Ours(entry, now) && before.Version != now.Version;
         string old = same ? f.Replaced : f.Previous;
         try
         {
@@ -524,6 +543,7 @@ public sealed class Library
         Keep.MoveLinks(old, f.App);
         if (same) Recover(f);
         entry = Change(entry, c => c with { Since = DateTimeOffset.UtcNow, Closes = 0, Closed = [] }); // What the one before did says nothing about this one.
+        if (entry.Choices.Bring is { } bring) entry = Bring(entry, bring, log);
         foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
         log?.Invoke($"Installed {Versions.Pretty(entry.Installed!.Version)}");
         if (entry.Choices.Install != Installs.Zip) return Outcome.Installed;
@@ -571,6 +591,7 @@ public sealed class Library
     /// <summary>If the PC lost power between the two moves above, brings the old version back.</summary>
     static void Recover(ProgramFolder f)
     {
+        try { Tidy(f); } catch (Problem) { } // Still open. The next time, then.
         if (Directory.Exists(f.Replaced) && !Directory.Exists(f.App)) Files.Retry(() => Directory.Move(f.Replaced, f.App));
         try { Files.Delete(f.Replaced); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { } // Something still looks at it. The next time will do.
@@ -580,6 +601,7 @@ public sealed class Library
     /// <summary>Starts a program the way Explorer would, in the user's documents folder, with a file of theirs if there's one.</summary>
     public void Open(Entry entry, string? file = null)
     {
+        if (entry.Folder.Away) throw new Problem(Lang.Moving.Away(entry.Recipe.Name, entry.Folder.Far!));
         if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name));
         if (!Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices)) Dress(entry); // It was open when its icon was changed.
         List<(string Name, string Value)> told = [.. Apart.Variables(entry)];
@@ -647,6 +669,11 @@ public sealed class Library
     public string GoBack(ref Entry entry)
     {
         string before = entry.Previous?.Version ?? throw new Problem(Lang.Command.NoEarlier(entry.Recipe.Name)), bad = entry.Installed!.Version;
+        if (!Ours(entry, entry.Previous))
+        {
+            (entry, string? build) = PointBack(entry); // The one before came from another address, and so does what comes after it.
+            return build ?? entry.Installed!.Version;
+        }
         entry = Change(entry, c => c with { Version = c.Version == null ? null : before, Skip = bad });
         return before;
     }
@@ -888,7 +915,8 @@ public sealed class Library
         if (what.Choices) { Files.Delete(f.Own); File.Delete(f.Kept); }
         if (what.Saved) Files.Delete(f.Backups);
         if (what.Build) place.Forget(f);
-        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
+        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Before, f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
+        if (f.Far != null && (!Directory.Exists(f.Far) || Files.List(f.Far).Count == 0)) { Vacate(f.Far); f.Point(null); }
         if (what is { Build: true, Choices: true, Saved: true } && empty) Files.Delete(f.Root);
         return empty ? null : f.App;
     }
@@ -906,6 +934,7 @@ public sealed class Library
             ProgramFolder f = Home.Program(left.Id);
             foreach (string folder in new[] { f.Own, f.Backups, f.Work, f.Given }) Files.Delete(folder);
             File.Delete(f.Kept);
+            if (f.Far != null && (!Directory.Exists(f.Far) || Files.List(f.Far).Count == 0)) { Vacate(f.Far); f.Point(null); }
             if (!Directory.EnumerateFileSystemEntries(f.Root).Any()) Directory.Delete(f.Root);
         }
     }
@@ -918,7 +947,7 @@ public sealed class Library
         foreach (string folder in Directory.GetDirectories(Home.Programs))
         {
             ProgramFolder f = Home.Program(Path.GetFileName(folder));
-            if (!File.Exists(f.Recipe)) all.Add(new(f.Id, KeptOf(f)?.Name ?? f.Id, folder, Files.Size(folder)));
+            if (!File.Exists(f.Recipe)) all.Add(new(f.Id, KeptOf(f)?.Name ?? f.Id, folder, f.Size()));
         }
         return [.. all.Where(r => r.Bytes > 0)];
     }
@@ -936,8 +965,10 @@ public sealed class Library
     public void Forget(Remains left)
     {
         using FileStream only = OnlyOne();
-        if (File.Exists(Home.Program(left.Id).Recipe)) return; // It's back.
-        Files.Recycle([left.Folder]);
+        ProgramFolder f = Home.Program(left.Id);
+        if (File.Exists(f.Recipe)) return; // It's back.
+        Files.Recycle(f.Far == null ? [left.Folder] : [f.Far, left.Folder]);
+        if (f.Far != null) Vacate(f.Far);
         Interlocked.Increment(ref changes);
     }
 
@@ -974,7 +1005,7 @@ public sealed class Library
             foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
     }
 
-    public long Space(Entry entry) => Files.Size(entry.Folder.Root);
+    public long Space(Entry entry) => entry.Folder.Size();
 
     /// <summary>What a program's build files take up.</summary>
     public static long Building(ProgramFolder program) => Files.Size(program.Work);

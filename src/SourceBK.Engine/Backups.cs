@@ -18,7 +18,7 @@ public sealed record Saved
     public long Bytes { get; set; }
     public int LeftOut { get; set; }             // Too large, or in use.
 
-    public const string Update = "update", Back = "back", ByHand = "hand", Undo = "undo";
+    public const string Update = "update", Back = "back", ByHand = "hand", Undo = "undo", OtherPc = "pc";
 }
 
 /// <summary>
@@ -65,11 +65,14 @@ public static partial class Backups
         return Usual(entry);
     }
 
+    /// <summary>What a folder with this program's settings can be called.</summary>
+    static HashSet<string> NamesOf(Entry entry) => [.. new[] { entry.Choices.CopyOf ?? entry.Recipe.Name, Path.GetFileNameWithoutExtension((entry.Installed ?? entry.Waiting)?.Start), Address.Name(entry.Recipe.Source) }.Select(Plain).Where(n => n.Length > 1)];
+
     /// <summary>Where they'd be without any help from SourceBK.</summary>
     public static List<string> Usual(Entry entry)
     {
         if (entry.Choices.SettingsAt is { } chosen) return Directory.Exists(chosen) ? [chosen] : [];
-        HashSet<string> names = [.. new[] { entry.Choices.CopyOf ?? entry.Recipe.Name, Path.GetFileNameWithoutExtension((entry.Installed ?? entry.Waiting)?.Start), Address.Name(entry.Recipe.Source) }.Select(Plain).Where(n => n.Length > 1)];
+        HashSet<string> names = NamesOf(entry);
         string library = Path.GetFullPath(Path.Combine(entry.Folder.Root, "..", ".."));
         List<string> found = [];
         foreach ((string home, string folder) in Homes)
@@ -202,6 +205,88 @@ public static partial class Backups
         for (int i = 2; File.Exists(Path.Combine(folder, final + ".zip")); i++) final = $"{at}-{i}";
         Files.Retry(() => File.Move(fresh, Path.Combine(folder, final + ".zip")));
         return final;
+    }
+
+    // ---- To another PC ----
+
+    // Windows starts these when they're opened, or by themselves in some folders. No program's settings need them.
+    static readonly HashSet<string> Starts = new(Code.Concat([".lnk", ".url", ".bat", ".cmd", ".ps1", ".psm1", ".vbs", ".vbe", ".jse", ".wsf", ".wsh", ".hta", ".scr", ".com", ".cpl", ".reg", ".pif", ".application", ".msc", ".jar"]), StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Saves the settings as they are now into a file. False if there are none.</summary>
+    public static bool Export(Entry entry, string file)
+    {
+        File.Delete(file);
+        string? name = Save(entry, Saved.ByHand);
+        if (name == null && Places(entry).Count == 0) return false; // Not the ones of a program that isn't used anymore.
+        if ((name ?? List(entry.Folder).FirstOrDefault().Name) is not { } last) return false;
+        File.Copy(Path.Combine(entry.Folder.Backups, last + ".zip"), file);
+        Tidy(entry.Folder);
+        return true;
+    }
+
+    /// <summary>
+    /// Takes in settings that were saved on another PC, among the saved ones of this program. Only folders where a program of
+    /// this name would have its settings count, and nothing that Windows would start. Returns its name, or null if nothing's left.
+    /// </summary>
+    public static string? Import(Entry entry, byte[] zip)
+    {
+        using ZipArchive from = new(new MemoryStream(zip), ZipArchiveMode.Read);
+        if (from.GetEntry(Note) is not { Length: < 1 << 20 } said) throw new Problem(Lang.Backups.Damaged);
+        Saved about;
+        using (StreamReader reader = new(said.Open())) about = Json.Read(reader.ReadToEnd(), Json.Default.Saved);
+        HashSet<string> names = NamesOf(entry);
+        List<string> places = [];
+        string name = $"{DateTimeOffset.UtcNow.ToString(Stamp, CultureInfo.InvariantCulture)}-pc", file = Path.Combine(entry.Folder.Backups, name + ".zip");
+        Directory.CreateDirectory(entry.Folder.Backups);
+        SortedDictionary<string, string> prints = new(StringComparer.Ordinal);
+        long total = 0;
+        int left = 0;
+        try
+        {
+            using (ZipArchive to = ZipFile.Open(file + ".new", ZipArchiveMode.Create))
+            {
+                foreach (ZipArchiveEntry item in from.Entries)
+                {
+                    string[] parts = item.FullName.Split('/');
+                    if (item.FullName == Note || item.FullName.EndsWith('/')) continue;
+                    if (parts.Length < 2 || !int.TryParse(parts[0], NumberStyles.None, null, out int at) || at >= about.Places.Count || !Usable(about.Places[at], names, entry) || parts.Skip(1).Any(p => p.Length == 0 || p is "." or ".." || p.IndexOfAny(['\\', ':']) >= 0 || p.Any(char.IsControl) || Path.GetInvalidFileNameChars().Any(p.Contains)) || Starts.Contains(Path.GetExtension(item.Name.TrimEnd('.', ' '))) || prints.Count >= MostFiles) { left++; continue; }
+                    if (!places.Contains(about.Places[at])) places.Add(about.Places[at]);
+                    string key = $"{places.IndexOf(about.Places[at])}/{string.Join('/', parts.Skip(1))}";
+                    using MemoryStream bytes = new();
+                    using (Stream open = item.Open())
+                    {
+                        byte[] room = new byte[1 << 16];
+                        while (open.Read(room) is > 0 and int got) { bytes.Write(room, 0, got); if (bytes.Length > EachMost || total + bytes.Length > AllMost) throw new Problem(Lang.Backups.Damaged); }
+                    }
+                    total += bytes.Length;
+                    if (!prints.TryAdd(key, Convert.ToHexStringLower(SHA256.HashData(bytes.ToArray())))) throw new Problem(Lang.Backups.Damaged);
+                    ZipArchiveEntry made = to.CreateEntry(key, CompressionLevel.Fastest);
+                    made.LastWriteTime = item.LastWriteTime;
+                    using Stream into = made.Open();
+                    bytes.WriteTo(into);
+                }
+                using StreamWriter note = new(to.CreateEntry(Note).Open());
+                note.Write(Json.Text(new Saved
+                {
+                    Version = about.Version.Length < 100 ? about.Version : "", Why = Saved.OtherPc, Date = DateTimeOffset.UtcNow, Places = places, Files = prints.Count, Bytes = total, LeftOut = left + about.LeftOut,
+                    Print = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', prints.Select(p => $"{p.Value} {p.Key}"))))),
+                }));
+            }
+            if (prints.Count == 0) return null;
+            File.Move(file + ".new", file, true);
+            return name;
+        }
+        finally { if (File.Exists(file + ".new")) File.Delete(file + ".new"); }
+    }
+
+    /// <summary>True for a folder that a program of this name would have in the user's own ones, such as "{appdata}/Aseprite", "{user}/.aseprite" or "{appdata}/Godot/app_userdata/Pixelorama".</summary>
+    static bool Usable(string place, HashSet<string> names, Entry entry)
+    {
+        if (place == OwnFolder) return entry.Choices.Own != null;
+        string[] parts = place.Split('/');
+        if (parts.Length is < 2 or > 4 || !Homes.Any(h => h.Name == parts[0]) || parts.Skip(1).Any(p => p.Length == 0 || p is "." or ".." || p.IndexOfAny(['\\', ':']) >= 0 || p.Any(char.IsControl) || p.EndsWith('.') || p.EndsWith(' '))) return false;
+        if (Shared.Contains(parts[1]) || !names.Contains(Plain(parts[^1])) || Passing().IsMatch(parts[^1])) return false;
+        return parts[0] == "{user}" ? parts.Length == 2 && parts[1].StartsWith('.') : parts.Length < 4 || parts[2] == "app_userdata";
     }
 
     static string Name(string key, string folder, FileInfo file) => $"{key}/{Path.GetRelativePath(folder, file.FullName).Replace('\\', '/')}";

@@ -48,7 +48,7 @@ public static class Storage
             cancel.ThrowIfCancellationRequested();
             ProgramFolder f = entry.Folder;
             long source = Files.Size(f.Given), build = Files.Size(f.Work);
-            shares.Add(new(entry, Files.Size(f.Root) - source - build, source, build) { Used = Used(entry) });
+            shares.Add(new(entry, f.Size() - source - build, source, build) { Used = Used(entry) });
         }
         return new(shares, [.. library.Tools.Installed().Select(t => new ToolShare(t.Folder, t.Name, t.Version, t.Bytes, users.GetValueOrDefault(t.Folder) ?? []))], library.Remaining(),
             Files.Size(library.Home.Downloaded));

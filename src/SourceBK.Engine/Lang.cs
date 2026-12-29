@@ -177,9 +177,13 @@ public static class Lang
         public const string Else = "Everything else", Empty = "Your library is empty", EmptyAbout = "Add a program with a link to its source code. SourceBK builds it on this PC and keeps it updated.",
             Search = "Search", All = "All", Category = "Category", AnyCategory = "Any category", Tag = "Tag", AnyTag = "Any tag", Doing = "Status", AnyStatus = "Any status",
             Group = "Group by", NoGroups = "Not grouped", ByCategory = "By category", ByKind = "By kind", ByStatus = "By status", Sort = "Sort by", ByName = "Sorted by name", ByOpened = "Last opened first", BySize = "Largest first",
+            BadName = "Give it a name of up to 40 letters, without commas.",
             View = "Show as", List = "List", Compact = "Compact list", Grid = "Grid", NoMatch = "No program fits that.", ShowAll = "Show all", Fix = "Fix it";
         public static string More(string name) => $"More for {name}";
         public const string ChangeIcon = "Change the icon";
+
+        /// <summary>The categories that SourceBK comes with, in the order they're offered in.</summary>
+        public static readonly IReadOnlyList<string> Categories = ["Graphics and design", "3D", "Video and animation", "Audio and music", "Game development", "Games", "Development", "Internet", "Office and writing", "Education", "Science", "Utilities", "System"];
 
         /// <summary>One of a kind, and several of them.</summary>
         static readonly Dictionary<string, (string One, string Many)> Known = new(StringComparer.OrdinalIgnoreCase)
@@ -327,7 +331,7 @@ public static class Lang
             Next = "Files that you or the program put into its own folder are saved, too.", Off = "Not saved before updates.",
             Now = "Save them now", Saved = "Saved", Nothing = "Nothing has been saved yet.", Same = "They're the same as the last time, so there was nothing to save.", Empty = "There are no settings to save yet.", Done = "The settings are saved.", Restore = "Restore";
         public static string From(string version) => version.Length == 0 ? "From before SourceBK built it" : $"As {version} left them";
-        public static string Why(string why) => why switch { "back" => "before going back a version", "hand" => "by hand", "undo" => "before other ones were restored", _ => "before an update" };
+        public static string Why(string why) => why switch { "back" => "before going back a version", "hand" => "by hand", "undo" => "before other ones were restored", "pc" => "on another PC", _ => "before an update" };
         public static string Holds(string why, int files, string size, int left) => $"Saved {why}. {(files == 1 ? "1 file" : $"{files:N0} files")}, {size}.{(left == 0 ? "" : left == 1 ? " One file was too large or in use and isn't in it." : $" {left:N0} files were too large or in use and aren't in it.")}";
         public static string Restored(int files, string when) => $"{(files == 1 ? "1 file is" : $"{files:N0} files are")} back as {(files == 1 ? "it was" : "they were")} {when}. How it was just now is saved, too, in case you want that back.";
         public static string CloseFirst(string name) => $"Close {name} first. It would write its settings over the restored ones.";
@@ -572,6 +576,67 @@ public static class Lang
     }
 
     /// <summary>What the user makes of a program.</summary>
+    public static class Sorting
+    {
+        public const string Categories = "Categories", Tags = "Tags", About = "The library groups and filters by these.", Own = "Another category", NewTag = "Add a tag", Add = "Add", Usual = "Use the project's own",
+            Rename = "Rename", RenameThis = "Rename this category", RenameTag = "Rename this tag", Same = "If another one has that name already, the two become one.";
+        public static string Renamed(string from, string to, int programs) => $"\"{from}\" is called \"{to}\" now, for {(programs == 1 ? "1 program" : $"{programs} programs")}.";
+        public static string Remove(string name) => $"Remove {name}";
+    }
+
+    public static class Pointing
+    {
+        public const string Same = "That's the address it already has.", Title = "Another address", Change = "Change the address", Link = "The project's new address", Use = "Use this address", Undo = "Go back to the old address",
+            About = "For a project that moved, or a copy of it that someone else keeps going. Its name, icon, shortcuts, settings and what you picked stay. The version you use stays until one from the new address is built.",
+            Reuse = "Built with the same steps as before, only from the new address.", OtherSteps = "SourceBK works the steps out from the new project's own files.", Steps = "See the steps";
+        public static string Never(string name) => $"{name} never had another address.";
+        public static string Now(string name) => $"{name} comes from a new address now. The next version is built from there.";
+        public static string Was(string address) => $"It came from {address} before.";
+        public static string Back(string name) => $"{name} comes from its old address again.";
+    }
+
+    public static class Moving
+    {
+        public const string Title = "Where it is", Here = "In your SourceBK library", Move = "Move it", Back = "Move it back", None = "This PC has no other drive that a program could go to. It has to be built in, and use Windows' own format, NTFS.",
+            About = "Its shortcuts and file types follow. Build files stay behind, because they're made again. If you pinned it to the taskbar, pin it again afterwards.",
+            Again = "Look again", Return = "Build it here again", ReturnAbout = "If that drive won't come back, SourceBK can build the program in your library again. What you picked for it is still there.",
+            NotFound = "It isn't on any drive that's connected right now.", Found = "It's back.";
+        public static string Title2(string name) => $"Move {name}";
+        public static string Free(string bytes) => $"{bytes} free";
+        public static string Drive(string root, string label) => label.Length == 0 ? $"Drive {root}" : $"{label} ({root})";
+        public static string Away(string name, string folder) => $"{name} is in {folder}, and that isn't there right now. Is the drive connected?";
+        public static string NotOurs(string folder) => $"{folder} was made by someone else. SourceBK doesn't put programs where others can change them. Rename that folder, then try again.";
+        public static string NoRoom(string needed, string drive) => $"That needs {needed} on {drive}, and there isn't that much.";
+        public static string NotWhole(string file) => $"{file} didn't arrive as it was. That drive may be damaged. Nothing was moved.";
+        public static string Couldnt(string name, string why) => $"{name} couldn't be moved, so it stays where it was: {why}";
+        public static string Going(string name) => $"Moving {name}";
+        public static string Done(string name, string folder) => $"{name} is in {folder} now.";
+        public static string Left(string folder) => $"Something in {folder} is still open. It's deleted later.";
+        public static string Elsewhere(string folder) => $"In {folder}";
+        public static string NoDrive(string drive) => $"There's no drive {drive} here that a program could go to.";
+    }
+
+    public static class Taking
+    {
+        public const string Title = "Another PC", About = "Take your library along as one small file. The other PC builds the programs again from their source.",
+            Save = "Save your library", Bring = "Bring one in", BringTitle = "Bring in a library", SaveTitle = "Save your library to a file", File = "SourceBK library", Name = "My library.sourcebk",
+            In = "In the file: how each program is built, what you picked for it, its icon, and what you set for SourceBK.", NotIn = "Not in it: the programs themselves, your signing key, and anything you allowed on this PC, such as drives. The other PC asks you again.",
+            WithSettings = "The programs' own settings, too", WithAbout = "Brushes, layouts, accounts you're signed in to. Then keep the file to yourself. It isn't locked with a password.",
+            Stays = "These stay here", Choose = "Choose the file", Only = "Only open a file that you made yourself. A program from it is built from the address you see here, and then runs like any other.",
+            SettingsToo = "Put the programs' settings in place", SettingsAbout = "Only for programs that have none on this PC yet.", OwnToo = "Set up SourceBK the same way", BringThese = "Bring these in", Building = "Each one waits in your library. Building them all can take hours, so you say when.",
+            BuildAll = "Build them all now", Later = "I'll build them later", There = "Already here", NotOne = "That isn't a file with a SourceBK library in it.", Newer = "That file is from a newer SourceBK. Update SourceBK on this PC first.",
+            OnlyToTry = "It's only here to try.", BadIcon = "its icon was damaged, so it has the usual one", BadSettings = "its settings were damaged, so they weren't taken", OwnPlace = "its settings are in a folder that isn't called like the program, so they weren't taken", Nothing = "There's nothing in it that isn't here already.", NothingToSave = "There's nothing to take along yet.",
+            Mixed = "Has its own steps", Steps = "See the steps";
+        public static string FromHere(string place) => $"It's built from {place}, and that's only on this PC.";
+        public static string Saving(string name) => $"Saving {name}";
+        public static string Saved(int programs, string size) => $"{(programs == 1 ? "1 program is" : $"{programs} programs are")} in the file. It's {size}.";
+        public static string Brought(int programs) => programs == 1 ? "1 program is in your library now. It isn't built yet." : $"{programs} programs are in your library now. They aren't built yet.";
+        public static string Made(string when, int programs) => $"Made {when}, with {(programs == 1 ? "1 program" : $"{programs} programs")}.";
+        public static string Starts(string arguments) => $"Started with {arguments}";
+        public static string CouldntSave(string why) => $"The library couldn't be saved: {why}";
+        public static string CouldntRead(string why) => $"That file couldn't be read: {why}";
+    }
+
     public static class Own
     {
         public const string NotAnIcon = "This isn't an icon file that SourceBK can read.", NotAPicture = "SourceBK can't read this picture. PNG, JPG, WEBP, BMP and ICO files work.", TooLarge = "This picture is too large. An icon doesn't need more than 256 by 256 pixels.",

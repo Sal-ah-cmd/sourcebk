@@ -55,12 +55,12 @@ public sealed class LocalBuild : IBuildPlace
         if (OperatingSystem.IsWindows()) Files.Unlink(program.Work);
         else foreach (string own in Parts(program)) if (Files.Linked(own)) File.Delete(own);
         string home = Path.GetFullPath(Path.Combine(program.Root, "..", "..")), tools = Path.Combine(home, "tools");
-        if (!OperatingSystem.IsWindows()) return new Drives(home);
+        if (!OperatingSystem.IsWindows()) return new Drives([home]);
         // First of all, while the folder is empty: everything that lands in it later inherits this.
         WindowsProcess.Allow(Cage(program), program.Work, true);
         Profile.Furnish(program.Temp);
         Directory.CreateDirectory(tools); // Before there's anything in it: the first build of all needs its drive, too.
-        return drives = new(home, program.Work, tools);
+        return drives = new([home, .. Library.Elsewhere(home)], program.Work, tools);
     }
 
     public IDisposable Try(ProgramFolder program) => Profile.Glimpse(Cage(program));
@@ -250,7 +250,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
 
         Built built = new()
         {
-            Name = recipe.Name, Version = release, Commit = commit, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = start, Date = began,
+            Name = recipe.Name, Version = release, Commit = commit, Source = recipe.Source, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = start, Date = began,
             Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null, Trial = trial,
         };
         Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.
@@ -293,7 +293,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     static void Room(ProgramFolder program)
     {
         const long need = 2L << 30;
-        string full = Path.GetFullPath(program.Root);
+        string full = Path.GetFullPath(program.Large);
         if (!Directory.Exists(program.Build) && new DriveInfo(OperatingSystem.IsWindows() ? Path.GetPathRoot(full)! : full).AvailableFreeSpace < need)
             throw new Problem(Lang.Build.NoSpace);
     }
