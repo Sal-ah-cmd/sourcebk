@@ -29,7 +29,7 @@
   "prusaslicer": ["github.com/prusa3d"],
   "shotcut": ["github.com/mltframework"],
   "solvespace": ["github.com/solvespace"],
-  "synfig": ["github.com/synfig", "gitlab.com/synfig"],
+  "synfig": ["github.com/synfig"],
   "tiled": ["github.com/mapeditor"],
   "virtualbox": ["github.com/VirtualBox"]
 }

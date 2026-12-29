@@ -79,7 +79,14 @@ $targets = @(
 & $sourcebk build hostile
 Check 'the hostile project is built' (Test-Path "$hostile\app\Hostile.exe")
 $files = "$hostile\work\build"
-if (-not (Test-Path "$files\report.txt")) { Get-Content "$hostile\log.txt"; Check 'it says what it got' $false; exit 1 }
+if (-not (Test-Path "$files\report.txt")) {
+    Get-Content "$hostile\log.txt"
+    foreach ($try in '{build}/Hostile.exe', 'cmd /d /c "{build}/Hostile.exe"', 'cmd /d /c "cd /D {build} && cd && dir && Hostile.exe"', 'cmd /d /c "cd /D {build} && .\Hostile.exe"', 'cmd /c "cd /D {build} && cd"') { "--- $try"; & $sourcebk inside hostile $try; "code $LASTEXITCODE" }
+    '--- without the lock'; & "$files\Hostile.exe"; "code $LASTEXITCODE"
+    icacls "$files\Hostile.exe"; icacls "$files"; Get-MpComputerStatus | Format-List RealTimeProtectionEnabled, BehaviorMonitorEnabled; Get-MpThreatDetection | Format-List
+    Check 'it says what it got' $false
+    exit 1
+}
 $inside = Get-Content "$files\report.txt"
 function Size($file) { if (Test-Path $file) { (Get-Item $file).Length } else { 0 } }
 $then = Size "$files\linger-inside.txt"

@@ -459,7 +459,7 @@ public static class Lang
     {
         public const string Name = "Where it's from", Heading = "Look twice at where this comes from", About = "None of this has to mean something bad. If you're not sure, open its page and see whether it's the project you mean.",
             Page = "Open its page", OnlyLink = "SourceBK can't ask this site about its projects, so only the link was checked.";
-        public static string NoAnswer(string site) => $"{site} didn't answer, so only the link was checked.";
+        public static string NoAnswer(string site) => $"{site} didn't say anything about it, so only the link was checked.";
         public static string Kept(string keeper, DateTimeOffset? since) => $"Kept by {keeper}{(since is { } day ? $", there since {day.ToString("MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}" : "")}.";
         public static string Site(string site, string meant) => $"{site} looks like {meant}, but it's another site.";
         public static string Moved(string was, string now) => $"{was} is {now} now. Projects do move, for example when others take over. If you didn't expect that, look at its page first.";

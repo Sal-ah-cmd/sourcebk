@@ -602,8 +602,11 @@ void Lingering()
         string victim = Path.Combine(temp, "swap victim"), sample = room.Program.Sample;
         Write(Path.Combine(victim, "own.txt"), "the user's own");
         Directory.CreateDirectory(sample);
-        string swap = windows ? $"cmd /d /c rmdir \"{place.Seen(room.Program, sample)}\" & mklink /J \"{place.Seen(room.Program, sample)}\" \"{victim}\"" : $"sh -c \"rmdir '{sample}'; ln -s '{victim}' '{sample}'\"";
-        try { place.Run(room, swap, false, _ => { }, default); Equal("a swapped folder stops the build", "it went on", "stopped"); }
+        string seen = place.Seen(room.Program, sample);
+        if (windows) Write(Path.Combine(room.Program.Source, "swap.cmd"), $"rmdir \"{seen}\"\r\nmklink /J \"{seen}\" \"{victim}\"\r\n");
+        List<string> said = [];
+        string swap = windows ? "cmd /d /c swap.cmd" : $"sh -c \"rmdir '{sample}'; ln -s '{victim}' '{sample}'\"";
+        try { place.Run(room, swap, false, said.Add, default); Equal("a swapped folder stops the build", $"it went on: {string.Join('|', said)}", "stopped"); }
         catch (BuildProblem) { Equal("a swapped folder stops the build", Files.Linked(sample), true); }
         using (place.Enter(room.Program)) Equal("the next one starts without it", (Files.Linked(sample), File.Exists(Path.Combine(victim, "own.txt"))), (false, true));
     }
