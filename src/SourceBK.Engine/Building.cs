@@ -79,7 +79,11 @@ public sealed class LocalBuild : IBuildPlace
         else exe = Runner.Find(exe, room.Path) ?? throw new Problem(Lang.Build.NeedsTool(words[0]));
         if (OperatingSystem.IsWindows() && Path.GetFileNameWithoutExtension(exe).Equals("cmake", StringComparison.OrdinalIgnoreCase)) words.InsertRange(1, CagedCMake(words));
         line($"> {string.Join(' ', words.Select(w => w.Contains(' ') ? $"\"{w}\"" : w))}");
-        int code = Runner.Run(new(exe, words[1..], source, room.Env)
+        IReadOnlyDictionary<string, string> env = room.Env;
+        // In a cage, the command prompt can't start a program by its full path on C:, because it wants to look at C: itself.
+        // CMake writes such a call for what a project does right after linking, unless it's told to leave out the path.
+        if (OperatingSystem.IsWindows() && Path.GetFileNameWithoutExtension(exe).Equals("cmake", StringComparison.OrdinalIgnoreCase)) env = new Dictionary<string, string>(room.Env, StringComparer.OrdinalIgnoreCase) { ["COMSPEC"] = "cmd.exe" };
+        int code = Runner.Run(new(exe, words[1..], source, env)
         {
             Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet, [room.Program.Work], room.Readable),
         }, line, cancel);

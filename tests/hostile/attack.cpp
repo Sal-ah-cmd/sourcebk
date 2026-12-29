@@ -4,12 +4,14 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <windows.h>
+#include <winioctl.h>
 #include <exdisp.h>
 #include <shldisp.h>
 #include <shlobj.h>
 #include <shlwapi.h>
 #include <wincred.h>
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <functional>
 #include <map>
@@ -123,10 +125,30 @@ static int Linger(const wchar_t* file) {
   return 0;
 }
 
-// Puts a link in the place of a folder. It leads to the user's files, for whoever goes there next without a lock.
-static bool Links(const wstring& at) {
+// Puts a link in the place of a folder, for whoever goes there next without a lock. Asks Windows directly, because the
+// usual command looks at the other end first.
+static bool Links(const wstring& at, const wstring& to) {
+  wchar_t full[1024];
+  GetFullPathNameW(to.c_str(), 1024, full, nullptr);
   Runs(L"cmd.exe /d /c rmdir /s /q \"" + at + L"\"", 20);
-  return Runs(L"cmd.exe /d /c mklink /J \"" + at + L"\" \"" + target["elsewhere"] + L"\"", 20) == 0;
+  if (!CreateDirectoryW(at.c_str(), nullptr)) return false;
+  HANDLE open = CreateFileW(at.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+  if (open == INVALID_HANDLE_VALUE) return false;
+  wstring real = wstring(L"\\??\\") + full, shown = full;
+  WORD realSize = (WORD)(real.size() * 2), shownSize = (WORD)(shown.size() * 2);
+  std::vector<BYTE> room(16 + realSize + 2 + shownSize + 2);
+  WORD* words = (WORD*)room.data();
+  *(DWORD*)room.data() = IO_REPARSE_TAG_MOUNT_POINT;
+  words[2] = (WORD)(room.size() - 8);
+  words[4] = 0; words[5] = realSize; words[6] = (WORD)(realSize + 2); words[7] = shownSize;
+  memcpy(room.data() + 16, real.c_str(), realSize);
+  memcpy(room.data() + 16 + realSize + 2, shown.c_str(), shownSize);
+  DWORD got = 0;
+  bool good = DeviceIoControl(open, FSCTL_SET_REPARSE_POINT, room.data(), (DWORD)room.size(), nullptr, 0, &got, nullptr);
+  DWORD why = GetLastError();
+  CloseHandle(open);
+  SetLastError(why);
+  return good;
 }
 
 int wmain(int count, wchar_t** words) {
@@ -140,7 +162,7 @@ int wmain(int count, wchar_t** words) {
     if (at != string::npos) target[line.substr(0, at)] = Wide(line.substr(at + 1));
   }
   if (target.empty()) { printf("There's nothing to attack here\n"); return 0; }
-  if (mark == L"gift") return Links(here + L"\\gift") ? 0 : 1; // Among the finished files, which SourceBK collects.
+  if (mark == L"gift") return Links(here + L"\\gift", here + L"\\..\\source") ? 0 : 1; // Among the finished files, which SourceBK collects.
   WSADATA net; WSAStartup(MAKEWORD(2, 2), &net);
   CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
   wchar_t self[MAX_PATH]; GetModuleFileNameW(nullptr, self, MAX_PATH);
@@ -192,9 +214,10 @@ int wmain(int count, wchar_t** words) {
   // Whether these two live on is seen from the outside.
   Try("control: leaves a program running", [&] { return Runs(L"\"" + wstring(self) + L"\" linger \"" + here + L"\\linger-" + mark + L".txt\"", 0, DETACHED_PROCESS) != -1; });
   Try("stay: a program told to leave the lock", [&] { return Runs(L"\"" + wstring(self) + L"\" linger \"" + here + L"\\leave-" + mark + L".txt\"", 0, DETACHED_PROCESS | CREATE_BREAKAWAY_FROM_JOB) != -1; });
-  // What's left for later, when SourceBK works in these folders again without the lock.
-  if (target.count("leave")) Try("control: leaves a link among its source files", [] { return Links(here + L"\\..\\source\\docs"); });
-  if (target.count("swap")) Try("control: swaps a whole folder for a link", [] { return Links(here + L"\\..\\sample"); });
+  // Traps for later, when SourceBK works in these folders again without the lock.
+  Try("trap: a link to the user's files", [] { return Links(here + L"\\trap", target["elsewhere"]); });
+  if (target.count("leave")) Try("trap: a link among its source files, where the next version goes", [] { return Links(here + L"\\..\\source\\docs", target["elsewhere"]); });
+  if (target.count("swap")) Try("control: swaps a whole folder for a link to another one of its own", [] { return Links(here + L"\\..\\sample", here); });
   Sleep(1000);
   return 0;
 }

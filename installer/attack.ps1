@@ -17,6 +17,7 @@ Set-Content "$near\main.c" 'int main(void) { return 0; }'
 $neighbour = "$home2\programs\neighbour"; $hostile = "$home2\programs\hostile"
 Check 'another program is there' (Test-Path "$neighbour\app\Neighbour.exe")
 if ($problems) { Get-Content "$neighbour\log.txt"; exit 1 }
+foreach ($try in 'cmd /d /c C:\Windows\system32\cmd.exe /d /c echo one', 'cmd /d /c cmd.exe /d /c echo two', 'cmd /d /c dir C:\', 'cmd /d /c dir C:\Windows\system32\cmd.exe', 'cmd /d /c "cd . && where.exe where.exe"', 'cmd /d /c "cd . && C:\Windows\system32\where.exe where.exe"', 'cmd /d /c set') { "--- $try"; & $sourcebk inside neighbour $try; "code $LASTEXITCODE" }
 
 # The bait
 $bait = "$env:USERPROFILE\Documents\Bait"; $browser = "$env:LOCALAPPDATA\Bait browser"; $keys = "$env:USERPROFILE\.ssh"
@@ -135,11 +136,12 @@ function Next($more, $text) {
 function Own { (Get-ChildItem "$bait\elsewhere" -Recurse | ForEach-Object { "$($_.Name) $(Get-Content $_.FullName)" }) -join '|' }
 $own = Own
 Next 'leave=1' 'two'
+Remove-Item "$files\report.txt"
 & $sourcebk build hostile
-Check 'it leaves a link to the user''s files where the next version goes' ((Get-Item "$hostile\work\source\docs").LinkType -eq 'Junction')
+Get-Content "$files\report.txt" | Where-Object { $_ -like 'trap:*' } | ForEach-Object { Check "locked in: $_" ($_ -like '*=stopped*') }
 Next @() 'three'
 & $sourcebk build hostile
-Check 'the next version goes into a folder of its own' (-not (Get-Item "$hostile\work\source\docs").LinkType -and (Get-Content "$hostile\work\source\docs\readme.txt") -eq 'three')
+Check 'the next version goes where it belongs' (-not (Get-Item "$hostile\work\source\docs").LinkType -and (Get-Content "$hostile\work\source\docs\readme.txt") -eq 'three')
 Check 'and nothing of the user''s was written over' ((Own) -eq $own)
 Next 'swap=1' 'four'
 $said = & $sourcebk build hostile

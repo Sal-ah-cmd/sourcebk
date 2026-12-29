@@ -65,8 +65,9 @@ public static class Lang
             AfterFolder = "SourceBK builds a copy. The folder is only read, never changed. After you've changed something in it, SourceBK can build it again.",
             AfterFile = "SourceBK keeps its own copy of the file. To update, put a newer one in its place.",
             AfterLink = "You get your own copy. SourceBK looks now and then whether there's a newer file behind this link.",
-            AfterCode = "You get your own copy, built from the official source. It updates to newer code by itself, once a week at most.",
-            AfterRelease = "You get your own copy, built from the official source. It updates by itself.";
+            AfterCode = "It updates to newer code by itself, once a week at most.", AfterRelease = "It updates by itself.";
+        /// <summary>Only of the tested recipes does SourceBK know that their source is the official one.</summary>
+        public static string Copy(bool known, string then) => $"You get your own copy, built from {(known ? "the official" : "this")} source. {then}";
         public const string UseReleases = "Use its releases", UseCode = "Use its newest code";
 
         // What can't be built, or not yet

@@ -81,10 +81,18 @@ static class Settling
             equal("nothing to decide while there was no going back", Backups.Before(paint), null);
             paint = Install(paint, "v1", ("paint-box", "one"), ("data/default.cfg", "speed=1"));
             equal("after going back, the settings from back then are offered", Backups.Before(paint)?.Name, good);
+            equal("until they're put back", (library.RestoreSettings(paint, good), Backups.Before(library.Find(paint.Id)!) == null), (7, true));
+            paint = library.Change(paint, c => c with { Settled = null });
+            Put(Path.Combine(mine, "settings.ini"), "volume=8");
+            paint = Install(paint, "v2", ("paint-box", "two"), ("data/default.cfg", "speed=1"));
+            Put(Path.Combine(mine, "settings.ini"), "newer");
+            paint = Install(paint, "v1", ("paint-box", "one"), ("data/default.cfg", "speed=1"));
+            equal("offered again the next time", Backups.Before(paint) != null, true);
             paint = library.Change(paint, c => c with { Settled = Backups.List(paint.Folder)[0].Name });
-            equal("until the user has decided", Backups.Before(paint), null);
+            equal("until the user wants to keep the new ones", Backups.Before(paint), null);
 
             // Only what's new, and only a few
+            Put(Path.Combine(mine, "settings.ini"), "changed");
             equal("the same settings aren't saved twice", library.SaveSettings(paint) && !library.SaveSettings(paint), true);
             for (int i = 0; i < 8; i++) { Put(Path.Combine(mine, "settings.ini"), $"volume={i}"); library.SaveSettings(paint); }
             all = Backups.List(paint.Folder);

@@ -11,7 +11,8 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Library: search, filters for category, tag, kind and status, groups, sorting, and three ways to show it. Every program has a menu.
 - A program's page has seven tabs: how it's doing, its versions, how it's built, your own icon, how it starts, its files and its log.
 - Your own icon: drop in a picture, and it shows in the library, on the shortcuts and in the program file. It stays through updates and going back, and the original is one press away. See below for where it can't go in.
-- A source check when you add something, and a backup of a program's settings before each update. See below.
+- Adding a program says who keeps it, since when, and what stands out about that. `sourcebk look <link>` does the same in a terminal.
+- A program's settings are saved before each update and can be put back. After going back a version, SourceBK offers the settings from back then.
 - Updates: everything that's newer than what you have, in one place.
 - Building: one program at a time, and the others wait in line.
 - The first start asks where everything should go and offers the tested recipes. It can be any folder on a drive of this PC that uses NTFS, and only you get into it.
@@ -73,16 +74,18 @@ It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vc
 - Steps are never handed to a command prompt. They're split into words and started directly.
 - Tools are only used if their SHA-256 is the one written down in SourceBK, and are checked again before every build. Libraries from MSYS2 are checked by their makers' signature, and Electron by the SHA-256 its makers publish.
 - A new version has to pass a Defender scan before it replaces the old one, and a small test if its recipe has one. The old one stays.
-- Before each update, a program's own settings in its folder are saved. If an update ruins them, you can put the last ones back from the program's Files tab. The last five are kept.
-- When you add something, a source check looks at where it comes from and warns if the project is only days old, if its name copies a well-known one kept by someone else, or if the repo has moved owner. It never says a project is safe, only what stood out.
-- Before every version of SourceBK goes out, a test builds a hostile project in the sandbox and checks it can't read your files, go online, write outside its folder, or leave anything running once the build ends.
+- What git knows about a project lies outside the folder a build may write to, and links that a build leaves behind are removed before SourceBK works in that folder again. Up to 0.6.0 that wasn't so: a hostile project could leave commands behind that ran without the lock at its next update. If you use an older version, update.
+- When you add something from GitHub, GitLab or Codeberg, SourceBK asks that site about it. It tells you if the project is less than 30 days old, is somebody's copy, has moved, has a name that most people know from another project, or has a release that was changed after it came out. For other sites, it only looks at the link. If it couldn't ask, it says so. Small projects' names are looked up on GitHub for that, names from your own servers never.
+- Before a new version is built, it asks again who the project belongs to. If that's someone else now, nothing of it is downloaded until you say so.
+- Before each update, a program's settings are saved, and the last five are kept. SourceBK finds them by the program's name in AppData and shows you where, and you can pick another folder. Caches, files over 20 MB and what's over 100 MB in total stay out, and it says how many files that were. Settings in the registry aren't saved.
+- No version of SourceBK goes out before a hostile project (`tests/hostile`) has tried to break out of it. It goes for documents, saved passwords, the clipboard, the screen, the internet, other programs and what starts with Windows, and it leaves traps for the next update. The same attacks then run without the lock, to prove that they work at all.
 - New releases wait three days before they go in by themselves.
 - Zips are opened with care: nothing in one can end up outside its folder or be written through a link. A folder of yours is only read, and the build works on a copy that it can't leave.
 - If you pick another folder for the library, it's closed to other people who use the PC, because Windows would let them change files there. OneDrive's folders, network drives and USB sticks are refused.
 - If that folder isn't there, for example because its drive isn't connected, SourceBK says so. It never starts over by itself.
 - A recipe from someone else can't name a folder on your PC as its source. Only you can pick one.
 
-What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
+What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. If a version turns out to have been hostile, uninstall the program and add it again instead of only updating it: what it left in its build folder could end up in the next version. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
 
 ## Your own icon
 
@@ -128,7 +131,7 @@ The files in `types/` describe the kinds of projects SourceBK recognizes. Each i
 | `src/SourceBK.Cli` | The `sourcebk` command |
 | `types` | The kinds of projects it recognizes |
 | `tools` | What builds need to run in Windows' sandbox: our own Ninja with two small changes, a stand-in for Git, and helpers for Node.js and SCons |
-| `installer` | The installer, and a script that tries it out |
+| `installer` | The installer, and scripts that try it out and attack it |
 | `tests` | Checks for the engine, a program that clicks through the window and takes pictures, and a script that builds links without their recipes |
 
 ## Making a release

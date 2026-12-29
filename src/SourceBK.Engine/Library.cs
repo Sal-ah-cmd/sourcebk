@@ -444,6 +444,7 @@ public sealed class Library
         entry = Now(entry);
         if (Running(entry)) throw new Problem(Lang.Backups.CloseFirst(entry.Recipe.Name));
         int count = Backups.Restore(entry, name);
+        Change(entry, c => c with { Settled = Backups.List(entry.Folder).FirstOrDefault().Name }); // That was the user's decision, if there was one to make.
         Interlocked.Increment(ref changes);
         return count;
     }

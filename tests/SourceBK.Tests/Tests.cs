@@ -598,12 +598,12 @@ void Lingering()
         Equal($"a helper ran (wrote {wrote} bytes)", wrote > 0, true);
         Equal("and ended with the build that started it", Size(), wrote);
 
-        // Swapping a whole folder for a link to somewhere else.
-        string victim = Path.Combine(temp, "swap victim"), sample = room.Program.Sample;
+        // Swapping a whole folder for a link to another one. Windows only lets a caged program link to where it may write anyway.
+        string victim = room.Program.Build, sample = room.Program.Sample;
         Write(Path.Combine(victim, "own.txt"), "the user's own");
         Directory.CreateDirectory(sample);
         string seen = place.Seen(room.Program, sample);
-        if (windows) Write(Path.Combine(room.Program.Source, "swap.cmd"), $"rmdir \"{seen}\"\r\nmklink /J \"{seen}\" \"{victim}\"\r\n");
+        if (windows) Write(Path.Combine(room.Program.Source, "swap.cmd"), $"rmdir \"{seen}\"\r\nmklink /J \"{seen}\" \"{place.Seen(room.Program, victim)}\"\r\n");
         List<string> said = [];
         string swap = windows ? "cmd /d /c swap.cmd" : $"sh -c \"rmdir '{sample}'; ln -s '{victim}' '{sample}'\"";
         try { place.Run(room, swap, false, said.Add, default); Equal("a swapped folder stops the build", $"it went on: {string.Join('|', said)}", "stopped"); }

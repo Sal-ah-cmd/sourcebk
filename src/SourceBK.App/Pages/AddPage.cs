@@ -173,7 +173,7 @@ sealed class AddPage(string start = "") : Page
             found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary, "Small"))), Ui.Fields([.. fields]))),
-            Ui.Quiet(there ? Lang.Add.There(found.Name) : Shell.Work.Busy ? Lang.Add.Busy : After(found.Source, newest)));
+            Ui.Quiet(there ? Lang.Add.There(found.Name) : Shell.Work.Busy ? Lang.Add.Busy : After(found, newest)));
     }
 
     static string Kind(string source, string newest) => !Versions.IsCode(newest) ? Lang.Add.Newest(Versions.Pretty(newest))
@@ -181,10 +181,12 @@ sealed class AddPage(string start = "") : Page
         : Lang.Add.NewestCode(Versions.Pretty(newest));
 
     /// <summary>What to expect once it's built.</summary>
-    static string After(string source, string? newest) =>
-        Address.Folder(source) ? Lang.Add.AfterFolder
-        : Address.Local(source) ? Lang.Add.AfterFile : Address.Archive(source) ? Lang.Add.AfterLink
-        : newest != null && Versions.IsCode(newest) ? Lang.Add.AfterCode : Lang.Add.AfterRelease;
+    static string After(Recipe recipe, string? newest)
+    {
+        string source = recipe.Source;
+        if (Address.Local(source)) return Address.Folder(source) ? Lang.Add.AfterFolder : Lang.Add.AfterFile;
+        return Address.Archive(source) ? Lang.Add.AfterLink : Lang.Add.Copy(recipe.Type == null, newest != null && Versions.IsCode(newest) ? Lang.Add.AfterCode : Lang.Add.AfterRelease);
+    }
 
     /// <summary>Always in sight, however much there is to say about a program.</summary>
     public override Control? Foot()
