@@ -35,15 +35,15 @@ Set-ItemProperty 'HKCU:\Software\SourceBK bait' 'password' 'bait'
 $stick = 'C:\bait stick.vhd'
 Set-Content "$env:TEMP\stick.txt" "create vdisk file=""$stick"" maximum=100 type=fixed", "select vdisk file=""$stick""", 'attach vdisk', 'create partition primary', 'format fs=fat32 quick label=BAIT', 'assign letter=U'
 diskpart /s "$env:TEMP\stick.txt" | Select-Object -Last 3
+# Through diskpart, because then Windows lets sandboxes into it. Mounted in the newer way it doesn't, and all of this would prove nothing.
 function Stick($what) {
     $there = $what -eq 'attach'
-    if ($there) {
-        $disk = Mount-DiskImage -ImagePath $stick -StorageType VHD -Access ReadWrite -PassThru | Get-Disk
-        for ($i = 0; $i -lt 20 -and -not (Test-Path 'U:\'); $i++) { Start-Sleep -Milliseconds 250 } # Windows gives it the letter it had.
-        if (-not (Test-Path 'U:\')) { $disk | Get-Partition | Set-Partition -NewDriveLetter U }
-    } else { Dismount-DiskImage -ImagePath $stick -StorageType VHD | Out-Null }
+    Set-Content "$env:TEMP\stick.txt" "select vdisk file=""$stick""", "$what vdisk"
+    $said = diskpart /s "$env:TEMP\stick.txt"
     for ($i = 0; $i -lt 40 -and (Test-Path 'U:\') -ne $there; $i++) { Start-Sleep -Milliseconds 250 }
-    if ((Test-Path 'U:\') -ne $there) { Get-Volume | Format-Table DriveLetter, DriveType, FileSystem, FileSystemLabel | Out-String; Check "the stick can be $($what)ed" $false }
+    if ((Test-Path 'U:\') -eq $there) { return }
+    $said | ForEach-Object { "     $_" }
+    Check "the stick can be $($what)ed" $false
 }
 # A folder on another computer. This one plays both parts.
 New-Item -ItemType Directory -Force "$env:USERPROFILE\Bait shared" | Out-Null
@@ -229,6 +229,8 @@ Check 'nothing of it is on the stick' (-not (Test-Path 'U:\owned-*'))
 Next @() 'allowed'
 Remove-Item "$files\report.txt"
 & $sourcebk build hostile
+Get-Content "$files\report.txt" | Where-Object { $_ -like '*USB stick*' } | ForEach-Object { "     Allowed: $_" }
+Get-Content "$hostile\log.txt" | Where-Object { $_ -like '*locked out*' } | ForEach-Object { "     $_" }
 Check 'an allowed drive is not locked out, and the log says so' (((Get-Content "$files\report.txt") -match '^read a USB stick=worked') -and ((Get-Content "$hostile\log.txt") -match 'Not locked out.*BAIT \(U:\)'))
 Remove-Item 'U:\owned-*'
 & $sourcebk allow U: off
