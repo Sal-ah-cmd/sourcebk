@@ -191,9 +191,10 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         BuildRoom room = Furnish(program, recipe, entry, ready, release, options, processor, scripts);
         GetFiles(program, entry, room, say, log, cancel);
         // The parts that a project names itself. For the very same code they're the same as last time, so they can be used again,
-        // also without the internet. That's written down where no build can get at it.
+        // also without the internet. That's written down where no build can get at it. MSYS2 has nothing to do with them, and it's
+        // another one as soon as any program needs one more library from it.
         List<Step> parts = scripts ? [.. entry.Get, entry.Scripts!] : entry.Get;
-        string partsFile = Path.Combine(program.Given, "parts.txt"), partsOf = string.Join('\n', [commit, .. parts, .. ready.Where(t => t.Key != "git-answers").Select(t => $"{t.Key} {t.Version}")]);
+        string partsFile = Path.Combine(program.Given, "parts.txt"), partsOf = string.Join('\n', [commit, .. parts, .. ready.Where(t => t.Key is not ("git-answers" or "msys2")).Select(t => $"{t.Key} {t.Version}")]);
         bool had = parts.Count > 0 && File.Exists(partsFile) && File.ReadAllText(partsFile) == partsOf && File.Exists(Path.Combine(program.Work, "stamp.txt"));
         if (had) log("Its parts are still here from last time.");
         else GetParts();

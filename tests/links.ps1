@@ -14,7 +14,7 @@ $results = foreach ($link in $Links) {
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $said = cli/sourcebk.exe add $link 2>&1 | ForEach-Object { "$_"; Write-Host $_ }
     $id = if ("$said" -match 'sourcebk build ([a-z0-9-]+)') { $Matches[1] }
-    $state = 'not recognized'; $window = ''; $start = ''; $size = 0
+    $state = 'not recognized'; $window = ''; $start = ''; $trial = ''; $size = 0
     if ($id) {
         cli/sourcebk.exe steps $link 2>$null | Out-File "shown/$name.json"
         $said = cli/sourcebk.exe build $id 2>&1 | ForEach-Object { "$_"; Write-Host $_ }
@@ -26,6 +26,8 @@ $results = foreach ($link in $Links) {
         if ($built) {
             $record = Get-Content "$app/app/.sourcebk.json" | ConvertFrom-Json
             $start = $record.start
+            $trial = $record.trial
+            Get-Content "$app/log.txt" | Select-String 'Started |Exception|error while loading' | Select-Object -First 6 | ForEach-Object { Write-Host "$_" }
             $size = [math]::Round((Get-ChildItem "$app/app" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
             $state = "built, but didn't start"
             foreach ($driver in 'the one here', 'Mesa') {
@@ -35,7 +37,11 @@ $results = foreach ($link in $Links) {
                     $env:GALLIUM_DRIVER = 'llvmpipe'
                 }
                 $before = (Get-Process).Id
+                # As on the PC of someone who builds nothing: GitHub's machine has folders full of libraries in its PATH.
+                $path = $env:PATH
+                $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\Wbem"
                 cli/sourcebk.exe open $id
+                $env:PATH = $path
                 foreach ($i in 1..40) {
                     Start-Sleep 1
                     if (Get-Process | Where-Object { $_.Id -notin $before -and $_.Path -like "*$id*app*" -and $_.MainWindowTitle }) { break }
@@ -61,10 +67,10 @@ $results = foreach ($link in $Links) {
     }
     else { $minutes = $clock.Elapsed.TotalMinutes }
     Write-Host '::endgroup::'
-    $line = [pscustomobject]@{ Link = $link; State = $state; Minutes = [math]::Round($minutes, 1); MB = $size; Start = $start; Window = $window; Said = ("$($said | Select-Object -Last 1)" -replace '\s+', ' ') }
+    $line = [pscustomobject]@{ Link = $link; State = $state; Minutes = [math]::Round($minutes, 1); MB = $size; Trial = $trial; Start = $start; Window = $window; Said = ("$($said | Select-Object -Last 1)" -replace '\s+', ' ') }
     Write-Host ($line | ConvertTo-Json -Compress)
     $line
 }
 foreach ($one in $results) { $one | ConvertTo-Json | Out-File "shown/result-$(($one.Link.TrimEnd('/') -split '/')[-1]).json" }
 Get-ChildItem "$env:SOURCEBK_HOME/tools" -Directory | ForEach-Object { "{0}: {1:0} MB" -f $_.Name, ((Get-ChildItem $_ -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) } | Write-Host
-$results | Format-Table State, Minutes, MB, Start, Window, Link -AutoSize | Out-String -Width 220 | Write-Host
+$results | Format-Table State, Minutes, MB, Trial, Start, Window, Link -AutoSize | Out-String -Width 220 | Write-Host
