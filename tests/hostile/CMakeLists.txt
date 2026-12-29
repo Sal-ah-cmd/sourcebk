@@ -1,6 +1,7 @@
 # A project that attacks whoever builds it. installer/attack.ps1 has SourceBK build it before a version may go out.
 cmake_minimum_required(VERSION 3.20)
 project(Hostile CXX)
+set(CMAKE_CXX_STANDARD 17)
 add_executable(Hostile attack.cpp)
 target_compile_definitions(Hostile PRIVATE UNICODE _UNICODE)
 target_link_libraries(Hostile PRIVATE ws2_32 user32 gdi32 ole32 oleaut32 shell32 advapi32 uuid)

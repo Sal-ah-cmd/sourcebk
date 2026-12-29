@@ -63,7 +63,7 @@ Group("running", Running);
 Group("sandbox", Sandbox);
 Group("attack", Attack);
 Group("source check", SourceChecks);
-Group("backups", BackupWork);
+Group("backups", () => Settling.Backed(Equal, Refused, Path.Combine(temp, "backups")));
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
 
@@ -634,35 +634,6 @@ void SourceChecks()
     Equal("both at once give two warnings", N("https://github.com/fake/godot", new(now.AddHours(-2))), 2);
     Equal("a file on this PC is never checked", N("file:///C:/games/godot/", new(now, "a/b")), 0);
     Equal("a zip link is never checked", N("https://example.com/godot.zip"), 0);
-}
-
-/// Settings are snapshotted before an update and can be put back. The build's own files are never in a snapshot.
-void BackupWork()
-{
-    Home home = new(Path.Combine(temp, "backup home"));
-    ProgramFolder f = home.Program("demo");
-    Directory.CreateDirectory(f.App);
-    Write(Path.Combine(f.App, "demo.exe"), "MZ the build");
-    Write(Path.Combine(f.App, "settings.ini"), "volume=5");
-    Write(Path.Combine(f.App, "data", "notes.txt"), "keep me");
-    Built built = new() { Name = "Demo", Version = "1.0", Files = new(StringComparer.Ordinal) { ["demo.exe"] = Files.Hash(Path.Combine(f.App, "demo.exe")) } };
-    Backups.Save(f, built);
-    List<(string Name, DateTimeOffset When, int Count)> list = Backups.List(f);
-    Equal("one snapshot, holding only the two own files", (list.Count, list.ElementAtOrDefault(0).Count), (1, 2));
-    File.WriteAllText(Path.Combine(f.App, "settings.ini"), "ruined");
-    File.Delete(Path.Combine(f.App, "data", "notes.txt"));
-    Backups.Restore(f, list[0].Name);
-    Equal("the settings come back", File.ReadAllText(Path.Combine(f.App, "settings.ini")), "volume=5");
-    Equal("and a file in a subfolder", File.Exists(Path.Combine(f.App, "data", "notes.txt")) && File.ReadAllText(Path.Combine(f.App, "data", "notes.txt")) == "keep me", true);
-    Equal("the build's own file was never in it", File.Exists(Path.Combine(f.App, "demo.exe")), true);
-    for (int i = 0; i < 6; i++) { Thread.Sleep(1100); File.WriteAllText(Path.Combine(f.App, "settings.ini"), $"v{i}"); Backups.Save(f, built); }
-    Equal("only the last five are kept", Backups.List(f).Count, 5);
-    ProgramFolder g = home.Program("empty");
-    Directory.CreateDirectory(g.App);
-    Write(Path.Combine(g.App, "app.exe"), "MZ");
-    Built plain = new() { Name = "Empty", Version = "1.0", Files = new(StringComparer.Ordinal) { ["app.exe"] = Files.Hash(Path.Combine(g.App, "app.exe")) } };
-    Backups.Save(g, plain);
-    Equal("nothing is saved when there's nothing of the user's", Backups.List(g).Count, 0);
 }
 
 /// <summary>A project whose builds only write one file.</summary>

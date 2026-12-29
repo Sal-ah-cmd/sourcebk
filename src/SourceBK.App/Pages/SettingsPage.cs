@@ -6,6 +6,7 @@ namespace SourceBK;
 sealed class SettingsPage(string? id = null) : Page
 {
     long? toolBytes;
+    DateTimeOffset? last;
     readonly Dictionary<string, (long All, long Leftovers)> space = [];
     bool sure;
 
@@ -19,6 +20,7 @@ sealed class SettingsPage(string? id = null) : Page
         Dictionary<string, (long, long)> sizes = [];
         long tools = await Task.Run(() =>
         {
+            if (id != null) last = Backups.List(Library.Home.Program(id)).FirstOrDefault().About?.Date;
             foreach (Entry entry in programs) sizes[entry.Id] = (Library.Space(entry), Library.Building(entry.Folder));
             return Library.Tools.Installed().Sum(t => t.Bytes);
         });
@@ -92,6 +94,7 @@ sealed class SettingsPage(string? id = null) : Page
         foreach (Control option in Rows.Options(Library, entry)) yield return option;
         if (Rows.Betas(Library, entry, Lang.Preferences.Betas, Lang.Preferences.BetasAbout) is { } betas) yield return betas;
         yield return Ui.Setting(Lang.Preferences.How, Lang.Preferences.HowAbout, Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(entry.Recipe))));
+        yield return BackupsPage.Row(Shell, entry.Id, last);
         yield return Ui.Setting(Lang.Preferences.More, Lang.Preferences.MoreAbout, Ui.Button(Lang.Programs.Open, () => Shell.Open(new TabsPage(entry.Id, Part.Customize))));
         if (Rows.Again(entry, () => { Shell.Back(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } again) yield return again;
         yield return Rows.Uninstall(Shell, entry, sure, on => { sure = on; Redraw(); });

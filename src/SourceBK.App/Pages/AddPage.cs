@@ -137,7 +137,7 @@ sealed class AddPage(string start = "") : Page
         List<(string, Control)> fields =
         [
             (Lang.Add.Recipe, found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text(Lang.Add.HasRecipe, "Good", bold: true)) : Ui.Text(Lang.Add.NoRecipe(found.Type))),
-            (newest != null && Versions.IsCode(newest) ? Lang.Add.Source : Lang.Add.Version, newest != null ? Ui.Text(Kind(found.Source, newest) + (address != null && Versions.IsCode(newest) && !Address.Local(address) && !Address.Archive(address) && !releases!.Exists(Versions.IsRelease) ? Lang.Add.NoReleases : "")) : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet(Lang.Add.Looking)),
+            (newest != null && Versions.IsCode(newest) ? Lang.Add.Source : Lang.Add.Version, newest != null ? Ui.Text(Kind(found.Source, newest) + (address != null && Versions.IsCode(newest) && !Address.Local(address) && !Address.Archive(address) && !releases!.Exists(Versions.IsRelease) ? Lang.Add.NoReleases : "")) : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet(Lang.Common.Looking)),
             (Lang.Add.BuildsOn, Ui.Text(build.Get.Count == 0 ? Lang.Add.Offline : Lang.Add.PartlyOnline)),
         ];
         if (once.Length > 0) fields.Add((Lang.Add.AlsoGets, Ui.Text(Lang.Add.Once(once))));

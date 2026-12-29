@@ -80,6 +80,22 @@ try
             Console.WriteLine(from == "original" ? Lang.Command.OriginalIcon(entry.Recipe.Name) : now.Why != null ? Lang.Own.OnlyOutside(Lang.Own.Why(now.Why)) : Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices) ? Lang.Command.OwnIcon(entry.Recipe.Name) : Lang.Own.Later);
             return 0;
         }
+        case "settings":
+        {
+            Entry entry = Get(Need(1));
+            if (args.ElementAtOrDefault(2) == "save") Console.WriteLine(library.SaveSettings(entry) ? Lang.Backups.Done : Lang.Backups.Same);
+            List<(string Name, Saved About)> saved = Backups.List(entry.Folder);
+            if (args.ElementAtOrDefault(2) == "restore")
+            {
+                (string name, Saved about) = saved.FirstOrDefault(s => s.Name == Need(3));
+                Console.WriteLine(Lang.Backups.Restored(library.RestoreSettings(entry, name ?? throw new Problem(Lang.Backups.Gone)), $"{about.Date.ToLocalTime():yyyy-MM-dd HH:mm}"));
+                return 0;
+            }
+            foreach (string place in Backups.Places(entry)) Console.WriteLine($"{Lang.Backups.Where}: {place}");
+            foreach ((string name, Saved about) in saved) Console.WriteLine($"{name,-20} {Lang.Backups.From(Versions.Pretty(about.Version))}. {Lang.Backups.Holds(Lang.Backups.Why(about.Why), about.Files, $"{(about.Bytes + 1023) / 1024:N0} KB", about.LeftOut)}");
+            if (saved.Count == 0) Console.WriteLine(Lang.Backups.Nothing);
+            return 0;
+        }
         case "remove":
         {
             Entry entry = Get(Need(1));

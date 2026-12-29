@@ -177,6 +177,9 @@ public sealed record Choices
     public string? StartIn { get; set; }         // The folder it's started in. Unset, it's the user's documents.
     public bool? Desktop { get; set; }           // A shortcut on the desktop.
     public List<string> NotOpens { get; set; } = []; // Kinds of files it could open, but shouldn't.
+    public string? SettingsAt { get; set; }      // The folder with its own settings, if SourceBK didn't find the right one.
+    public bool NoBackups { get; set; }          // Its settings aren't saved before updates.
+    public string? Settled { get; set; }         // After going back a version: the backup up to which the user wants to keep the settings as they are.
     public DateTimeOffset? Opened { get; set; }  // When it was last opened from SourceBK.
     public DateTimeOffset? Checked { get; set; }
     public string? Latest { get; set; }
@@ -252,6 +255,7 @@ public sealed record Settings
 [JsonSerializable(typeof(Recipe))]
 [JsonSerializable(typeof(ProjectType))]
 [JsonSerializable(typeof(Choices))]
+[JsonSerializable(typeof(Saved))]
 [JsonSerializable(typeof(Question))]
 [JsonSerializable(typeof(Changed))]
 [JsonSerializable(typeof(Head))]

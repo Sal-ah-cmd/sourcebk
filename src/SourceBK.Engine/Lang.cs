@@ -14,7 +14,7 @@ public static class Lang
 
     public static class Common
     {
-        public const string Back = "‹  Back", Cancel = "Cancel", InstallIt = "Install it", BuildIt = "Build it", TryIt = "Try it", SeeSteps = "See the steps", Settings = "Settings",
+        public const string Back = "‹  Back", Looking = "Looking...", Cancel = "Cancel", InstallIt = "Install it", BuildIt = "Build it", TryIt = "Try it", SeeSteps = "See the steps", Settings = "Settings",
             Uninstall = "Uninstall", Remove = "Remove", OpenFolder = "Open the folder", SaveToFile = "Save to a file", LoadFromFile = "Load from a file", Everything = "Everything";
 
         public static string Open(string name) => $"Open {name}";
@@ -47,7 +47,7 @@ public static class Lang
 
         // What was found
         public const string Recipe = "Recipe", Version = "Version", Source = "Source", BuildsOn = "Builds on", AlsoGets = "Also gets", Needs = "Needs", License = "License",
-            HasRecipe = "Comes with SourceBK", Looking = "Looking...", NoReleases = ". This project has no releases.",
+            HasRecipe = "Comes with SourceBK", NoReleases = ". This project has no releases.",
             Offline = "This PC, in a sandbox without internet", PartlyOnline = "This PC, in a sandbox. Only the part that downloads has internet.";
         public static string NoRecipe(string type) => $"None, but the project uses {type}";
         public static string Once(string tools) => $"{tools}. Only the first time.";
@@ -197,7 +197,6 @@ public static class Lang
         public static string StillHave(string version) => $"You still have {version}.";
         public const string NothingInstalled = "Nothing was installed.", TryAgain = "Try again", ViewLog = "View the log", NoLog = "There's no log yet.",
             OwnSteps = "There's no recipe for this program. SourceBK worked the steps out by itself, and they can be wrong. The log has the details.";
-        public static string NoBackup(string why) => $"The settings couldn't be backed up: {why}";
 
         // Waits for an answer
         public static string Moved(string name) => $"{name} was changed after it came out";
@@ -273,9 +272,6 @@ public static class Lang
 
         // Files
         public const string Folder = "Its folder", Clear = "Source and build files", ClearAbout = "Without them, the next update takes longer.", Check = "Check its files", CheckAbout = "Compares every file with what was built.", CheckNow = "Check", Checking = "Checking...";
-        public const string Backup = "Settings backup", Restore = "Restore", BackupNone = "Saved by itself before each update, so a bad one can't ruin them.", BackupGone = "That backup isn't there anymore.", BackupBad = "A file in the backup led outside the program's folder.", RestoreClose = "Close the program first, then restore its settings.";
-        public static string BackupHas(string when, int count) => $"Saved before each update. The newest is from {when}, with {(count == 1 ? "one file" : $"{count} files")}.";
-        public static string Restored(string when) => $"Put back the settings from {when}.";
         public static string Whole(int count, int own) => $"{(count == 1 ? "Its one file is as it was built." : $"All {count:N0} files are as they were built.")}{(own == 0 ? "" : own == 1 ? " One more is yours or the program's own." : $" {own:N0} more are yours or the program's own.")}";
         public static string Damaged(int changed, int missing, string names) => $"{(changed == 0 ? "" : changed == 1 ? "1 file was changed" : $"{changed:N0} files were changed")}{(changed > 0 && missing > 0 ? ", " : "")}{(missing == 0 ? "" : missing == 1 ? "1 file is missing" : $"{missing:N0} files are missing")}: {names}";
         public const string Repair = "Building it again puts them back.";
@@ -283,6 +279,31 @@ public static class Lang
         // Log
         public const string Last = "The last build", Second = "The one before", Third = "Before that", WholeFile = "Open the whole file", Empty = "Nothing has been built yet.";
         public static string Cut(int lines) => $"The last {lines} lines";
+    }
+
+    /// <summary>A program's settings, saved before updates.</summary>
+    public static class Backups
+    {
+        public const string Name = "Settings backup", See = "See backups", None = "Its settings are saved before each update.";
+        public static string Last(string when) => $"Saved before each update. The last one is from {when}.";
+        public static string Title(string name) => $"{name}'s settings";
+        public const string About = "Before each update, SourceBK saves the program's settings, so a bad version can't ruin them. The last five are kept.";
+        public const string Do = "Save them before each update", Where = "Where they are", ChooseFolder = "Choose a folder", Find = "Find it for me", Pick = "Pick the folder with its settings",
+            NotFound = "SourceBK found no folder with this program's name. It may not have been opened yet, or it keeps its settings somewhere else. Then choose the folder.",
+            Next = "Files that you or the program put into its own folder are saved, too.", Off = "Not saved before updates.",
+            Now = "Save them now", Saved = "Saved", Nothing = "Nothing has been saved yet.", Same = "They're the same as the last time, so there was nothing to save.", Empty = "There are no settings to save yet.", Done = "The settings are saved.", Restore = "Restore";
+        public static string From(string version) => version.Length == 0 ? "From before SourceBK built it" : $"As {version} left them";
+        public static string Why(string why) => why switch { "back" => "before going back a version", "hand" => "by hand", "undo" => "before other ones were restored", _ => "before an update" };
+        public static string Holds(string why, int files, string size, int left) => $"Saved {why}. {(files == 1 ? "1 file" : $"{files:N0} files")}, {size}.{(left == 0 ? "" : left == 1 ? " One file was too large or in use and isn't in it." : $" {left:N0} files were too large or in use and aren't in it.")}";
+        public static string Restored(int files, string when) => $"{(files == 1 ? "1 file is" : $"{files:N0} files are")} back as {(files == 1 ? "it was" : "they were")} {when}. How it was just now is saved, too, in case you want that back.";
+        public static string CloseFirst(string name) => $"Close {name} first. It would write its settings over the restored ones.";
+        public const string Gone = "That backup isn't there anymore.", Damaged = "This backup is damaged, so nothing more was taken from it.", NotThis = "That folder is for more than one program's settings. Pick the program's own one.", TooMuch = "There are more than 20,000 files in that folder. Those aren't only settings.";
+        public static string Couldnt(string why) => $"The settings couldn't be put back: {why}";
+        public static string CouldntSave(string why) => $"The settings couldn't be saved: {why}";
+        // After going back a version
+        public static string StillNew(string older, string newer) => $"You went back to {older}, but its settings are still as {newer} left them. Older versions can't always read those.";
+        public static string Older(string when) => $"SourceBK saved the ones from before, {when}.";
+        public const string Bring = "Restore the old ones", Leave = "Keep these";
     }
 
     public static class Steps
@@ -611,6 +632,8 @@ public static class Lang
             sourcebk open <program>                    Opens it
             sourcebk icon <program> <file.ico>         Gives it your own icon. With "original" instead of a file, it gets
                                                        its first one back.
+            sourcebk settings <program>                Shows which of its settings are saved. "save" saves them now, and
+                                                       "restore <backup>" puts them back.
             sourcebk remove <program>                  Uninstalls it
             sourcebk recipes                           Shows the programs SourceBK has a recipe for
             sourcebk check                             What the background check does: builds what's new

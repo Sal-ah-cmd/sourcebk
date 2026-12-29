@@ -148,6 +148,7 @@ sealed class LaunchPart : Page
 sealed class FilesPart(string id, bool remove) : Page
 {
     long? build;
+    DateTimeOffset? last;
     bool sure = remove, checking;
     string? result;
     bool damaged;
@@ -158,14 +159,8 @@ sealed class FilesPart(string id, bool remove) : Page
     async void Measure()
     {
         if (Library.Find(id, true) is not { } entry) return;
-        build = await Task.Run(() => Library.Building(entry.Folder));
+        (build, last) = await Task.Run(() => (Library.Building(entry.Folder), Backups.List(entry.Folder).FirstOrDefault().About?.Date));
         Redraw();
-    }
-
-    async void Restore(Entry entry, (string Name, DateTimeOffset When, int Count) backup)
-    {
-        if (Library.Running(entry)) { Shell.Say(Lang.Tabs.RestoreClose); return; }
-        if (await Shell.Try(() => Backups.Restore(entry.Folder, backup.Name))) Shell.Say(Lang.Tabs.Restored(Ui.When(backup.When)));
     }
 
     async void Check()
@@ -197,10 +192,7 @@ sealed class FilesPart(string id, bool remove) : Page
             Button check = Ui.Button(Lang.Tabs.CheckNow, Check);
             check.IsEnabled = !checking;
             rows.Add(Ui.Setting(Lang.Tabs.Check, checking ? Lang.Tabs.Checking : Lang.Tabs.CheckAbout, check));
-            List<(string Name, DateTimeOffset When, int Count)> backups = Backups.List(entry.Folder);
-            Button restore = Ui.Button(Lang.Tabs.Restore, () => Restore(entry, backups[0]));
-            restore.IsEnabled = backups.Count > 0 && !Shell.Work.Busy;
-            rows.Add(Ui.Setting(Lang.Tabs.Backup, backups.Count == 0 ? Lang.Tabs.BackupNone : Lang.Tabs.BackupHas(Ui.When(backups[0].When), backups[0].Count), restore));
+            rows.Add(BackupsPage.Row(Shell, id, last));
         }
         return Ui.Column(16, Ui.Rows(rows),
             result == null ? null : Ui.Note(Ui.Text(result, damaged ? "Problem" : "Good"), !damaged ? null : Ui.Text(Lang.Tabs.Repair), !damaged ? null : Ui.Flow(Ui.Button(Lang.Preferences.BuildAgain, () => { result = null; Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }))),

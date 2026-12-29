@@ -370,11 +370,8 @@ public sealed class Library
         if (Running(entry)) return Outcome.Waiting;
         try
         {
-            if (entry.Installed != null)
-            {
-                Keep.CopyOwn(f.App, entry.Installed, f.Fresh, entry.Waiting);
-                try { Backups.Save(f, entry.Installed); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { log?.Invoke(Lang.Program.NoBackup(ex.Message)); }
-            }
+            SaveSettings(entry, entry.Installed == null || Versions.Newer(entry.Installed.Version, entry.Waiting.Version) ? Saved.Update : Saved.Back, log);
+            if (entry.Installed != null) Keep.CopyOwn(f.App, entry.Installed, f.Fresh, entry.Waiting);
             // The user's icon goes in before anyone sees this version. Without it, it's still the program they wanted.
             try { Own.Dress(f.Fresh, entry.Waiting, f, entry.Choices); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { if (log != null) log($"The icon couldn't go in: {ex.Message}"); }
@@ -394,6 +391,41 @@ public sealed class Library
         foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
         log?.Invoke($"Installed {Versions.Pretty(entry.Installed!.Version)}");
         return Outcome.Installed;
+    }
+
+    /// <summary>Saves a program's settings before another version gets to them. That it didn't work is no reason not to update.</summary>
+    static void SaveSettings(Entry entry, string why, Action<string>? log)
+    {
+        if (entry.Choices.NoBackups) return;
+        try
+        {
+            if (Backups.Save(entry, why) == null) return;
+            Backups.Tidy(entry.Folder);
+            log?.Invoke($"Saved the settings: {Backups.List(entry.Folder)[0].About.Files} files");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { log?.Invoke($"The settings couldn't be saved: {ex.Message}"); }
+    }
+
+    /// <summary>Saves a program's settings because the user wants that. False if nothing has changed since the last time.</summary>
+    public bool SaveSettings(Entry entry)
+    {
+        string? name;
+        try { name = Backups.Save(Now(entry), Saved.ByHand); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem(Lang.Backups.CouldntSave(ex.Message)); }
+        Backups.Tidy(entry.Folder);
+        Interlocked.Increment(ref changes);
+        return name != null;
+    }
+
+    /// <summary>Puts saved settings back, unless the program is open. It would write its own over them when it closes.</summary>
+    public int RestoreSettings(Entry entry, string name)
+    {
+        using FileStream only = OnlyOne();
+        entry = Now(entry);
+        if (Running(entry)) throw new Problem(Lang.Backups.CloseFirst(entry.Recipe.Name));
+        int count = Backups.Restore(entry, name);
+        Interlocked.Increment(ref changes);
+        return count;
     }
 
     /// <summary>If the PC lost power between the two moves above, brings the old version back.</summary>

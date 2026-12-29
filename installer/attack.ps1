@@ -16,6 +16,7 @@ Set-Content "$near\main.c" 'int main(void) { return 0; }'
 & $sourcebk build neighbour
 $neighbour = "$home2\programs\neighbour"; $hostile = "$home2\programs\hostile"
 Check 'another program is there' (Test-Path "$neighbour\app\Neighbour.exe")
+if ($problems) { Get-Content "$neighbour\log.txt"; exit 1 }
 
 # The bait
 $bait = "$env:USERPROFILE\Documents\Bait"; $browser = "$env:LOCALAPPDATA\Bait browser"; $keys = "$env:USERPROFILE\.ssh"

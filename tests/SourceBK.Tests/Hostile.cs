@@ -64,7 +64,9 @@ static class Hostile
                 Put(Path.Combine(folder, "info", "attributes"), "* filter=x\n");
                 foreach (string hook in new[] { "post-checkout", "post-merge", "reference-transaction" }) { Put(Path.Combine(folder, "hooks", hook), $"#!/bin/sh\n{command}\n"); if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(Path.Combine(folder, "hooks", hook), (UnixFileMode)0x1ED); }
             }
-            File.WriteAllText(Path.Combine(program.Source, "parts", "sound", ".git"), $"gitdir: {Path.Combine(evil, ".git").Replace('\\', '/')}\n");
+            string pointer = Path.Combine(program.Source, "parts", "sound", ".git");
+            File.SetAttributes(pointer, FileAttributes.Normal); // Git for Windows hides it.
+            File.WriteAllText(pointer, $"gitdir: {Path.Combine(evil, ".git").Replace('\\', '/')}\n");
             Put(Path.Combine(program.Source, ".gitattributes"), "* filter=x\n");
             // And links where the next version puts files.
             Put(Path.Combine(victim, "help.txt"), "the user's own");

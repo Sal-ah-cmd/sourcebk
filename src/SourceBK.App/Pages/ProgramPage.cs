@@ -13,12 +13,14 @@ sealed class ProgramPage(string id) : Page
     DateTime tried;
     string drawnAs = "";
     (long All, long Program, long Build)? space;
+    (string Name, Saved About)? before; // After going back a version: its settings from back then.
 
     public override string Title => Library.Find(id)?.Recipe.Name ?? "";
 
     public override void Opened()
     {
         if (Host != null) Measure();
+        Settle();
         if (Shell.Still || Library.Find(id) is not { } entry || Shell.Work.Busy) return;
         if (Address.Local(entry.Recipe.Source) || entry.Choices.Checked is not { } last || DateTimeOffset.UtcNow - last > TimeSpan.FromMinutes(10)) Check(false);
     }
@@ -32,6 +34,25 @@ sealed class ProgramPage(string id) : Page
     {
         Redraw();
         if (Host != null) Measure();
+        Settle();
+    }
+
+    async void Settle()
+    {
+        if (Library.Find(id, true) is not { } entry) return;
+        (string, Saved)? found = await Task.Run(() => Backups.Before(entry));
+        if (found == null && before == null) return;
+        before = found;
+        Redraw();
+    }
+
+    /// <summary>Shown after going back a version, until the user has decided.</summary>
+    Border Older(Entry entry, (string Name, Saved About) old)
+    {
+        string newer = Backups.List(entry.Folder) is [var last, ..] ? Ui.Called(last.About.Version, false) : "";
+        return Ui.Note(Ui.Text(Lang.Backups.StillNew(Ui.Called(entry.Installed!.Version, false), newer)), Ui.Quiet(Lang.Backups.Older(Ui.When(old.About.Date))), Ui.Flow(
+            Ui.Button(Lang.Backups.Bring, async () => { await BackupsPage.Bring(Shell, entry, old.Name, old.About.Date); Settle(); }),
+            Ui.Button(Lang.Backups.Leave, () => { Library.Change(entry, c => c with { Settled = Backups.List(entry.Folder).FirstOrDefault().Name }); before = null; Redraw(); })));
     }
 
     async void Measure()
@@ -160,6 +181,7 @@ sealed class ProgramPage(string id) : Page
         detail = Ui.Quiet(about);
         if (Library.Busy && !busy) detail = Ui.Quiet(Lang.Program.BusyElsewhere);
         if (remark != null) note = Ui.Note(Ui.Text(remark));
+        if (note == null && before is { } old && entry.Installed != null && job is not ({ Running: true } or { InLine: true })) note = Older(entry, old);
         if (job is { Running: true }) Tick();
         bar.IsVisible = !asks && (job is not { Running: false } || note == null);
         if (tab) return Ui.Column(16, Ui.Column(4, Ui.Heading(title), detail), job is { Running: true } || entry.Waiting != null ? bar : null, note, buttons.Count > 0 ? Ui.Flow([.. buttons]) : null, Ui.Rule(), Ui.Fields(Facts(entry)), entry.Installed == null ? null : How(entry, entry.Installed));
