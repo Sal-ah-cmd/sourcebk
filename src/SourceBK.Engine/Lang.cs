@@ -590,7 +590,7 @@ public static class Lang
         public static string NoSandbox(int code) => $"Windows couldn't create a sandbox (0x{code:X8}).";
         public static string Characters(string exe) => $"A step passes special characters to {exe}.";
         public static string Windows(string what, string why) => $"Windows couldn't {what}: {why}";
-        public const string PrepareOutput = "prepare output", PrepareStart = "prepare the start", PrepareLeash = "prepare the leash", AllowInternet = "allow the internet", PrepareSandbox = "prepare the sandbox";
+        public const string PrepareOutput = "prepare output", PrepareStart = "prepare the start", PrepareLeash = "prepare the leash", AllowInternet = "allow the internet", PrepareSandbox = "prepare the sandbox", PrepareScreen = "prepare a screen for it";
     }
 
     public static class Tools

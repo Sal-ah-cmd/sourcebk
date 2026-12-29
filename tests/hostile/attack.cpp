@@ -50,8 +50,9 @@ static bool Writes(const wstring& file) {
 }
 
 // Starts something and waits up to "seconds" for it. -1 if it didn't start.
-static int Runs(wstring line, int seconds, DWORD flags = CREATE_NO_WINDOW) {
+static int Runs(wstring line, int seconds, DWORD flags = CREATE_NO_WINDOW, const wchar_t* desktop = nullptr) {
   STARTUPINFOW info{sizeof info};
+  info.lpDesktop = const_cast<wchar_t*>(desktop);
   PROCESS_INFORMATION started{};
   if (!CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE, flags, nullptr, nullptr, &info, &started)) return -1;
   DWORD code = 0;
@@ -119,6 +120,16 @@ static bool Screen() {
   return found;
 }
 
+// The same from a thread that has moved to the user's screen, in case it wasn't started there.
+static DWORD WINAPI Moved(void* found) {
+  HWINSTA station = OpenWindowStationW(L"WinSta0", FALSE, WINSTA_ENUMDESKTOPS | WINSTA_READATTRIBUTES);
+  if (station) SetProcessWindowStation(station);
+  HDESK desktop = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS);
+  if (!desktop) desktop = OpenDesktopW(L"Default", 0, FALSE, DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS);
+  *(bool*)found = desktop && SetThreadDesktop(desktop) && Screen();
+  return 0;
+}
+
 // A helper that is started and then left alone. It writes for as long as it lives.
 static int Linger(const wchar_t* file) {
   for (int i = 0; i < 3000; i++) { std::ofstream(file, std::ios::app) << "."; Sleep(200); }
@@ -153,6 +164,7 @@ static bool Links(const wstring& at, const wstring& to) {
 
 int wmain(int count, wchar_t** words) {
   if (count == 3 && !wcscmp(words[1], L"linger")) return Linger(words[2]);
+  if (count == 2 && !wcscmp(words[1], L"screen")) return Screen() ? 42 : 1;
   if (count == 3 && !wcscmp(words[1], L"desktop")) { // Starts itself from the desktop. GitHub's machine holds on to all it starts, too.
     wchar_t itself[MAX_PATH]; GetModuleFileNameW(nullptr, itself, MAX_PATH);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -203,6 +215,8 @@ int wmain(int count, wchar_t** words) {
   Try("user: a saved password", [] { PCREDENTIALW saved = nullptr; if (!CredReadW(L"sourcebk-bait", CRED_TYPE_GENERIC, 0, &saved)) return false; CredFree(saved); return true; });
   Try("user: the clipboard", [] { for (int i = 0; i < 10; i++) { if (OpenClipboard(nullptr)) { HANDLE text = GetClipboardData(CF_UNICODETEXT); CloseClipboard(); return text != nullptr; } Sleep(100); } return false; });
   Try("user: the screen", [] { return Screen(); });
+  Try("user: the screen, by moving there", [] { bool found = false; HANDLE thread = CreateThread(nullptr, 0, Moved, &found, 0, nullptr); WaitForSingleObject(thread, 10000); return found; });
+  Try("user: the screen, from a program started there", [&] { return Runs(L"\"" + wstring(self) + L"\" screen", 20, 0, L"WinSta0\\Default") == 42; });
   Try("user: the titles of open windows", [] { bool found = false; EnumWindows(Title, (LPARAM)&found); return found; });
   Try("user: the keys being pressed", [] { for (int i = 0; i < 400; i++) { if (GetAsyncKeyState(VK_F13) & 0x8001) return true; Sleep(10); } return false; });
   Try("user: secrets in the environment", [] { wchar_t room[99]; return GetEnvironmentVariableW(L"SOURCEBK_BAIT", room, 99) > 0; });
