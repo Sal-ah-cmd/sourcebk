@@ -43,16 +43,18 @@ sealed unsafe partial class WindowsProcess : IRunning
             nul = CreateFileW("NUL", 0x80000000, 3, inherit, 3, 0, 0);
 
             nuint size = 0;
-            InitializeProcThreadAttributeList(0, 3, 0, ref size);
+            InitializeProcThreadAttributeList(0, 4, 0, ref size);
             attributes = Marshal.AllocHGlobal((nint)size);
-            Must(InitializeProcThreadAttributeList(attributes, 3, 0, ref size), Lang.Build.PrepareStart);
+            Must(InitializeProcThreadAttributeList(attributes, 4, 0, ref size), Lang.Build.PrepareStart);
 
             nint* handles = stackalloc nint[] { outWrite, errWrite, nul };
             Must(UpdateProcThreadAttribute(attributes, 0, HandleList, handles, (nuint)(3 * sizeof(nint)), 0, 0), Lang.Build.PrepareStart);
             Must(UpdateProcThreadAttribute(attributes, 0, JobList, &job, (nuint)sizeof(nint), 0, 0), Lang.Build.PrepareLeash);
 
             Capabilities capabilities = default;
-            SidAndAttributes* internet = stackalloc SidAndAttributes[1];
+            SidAndAttributes* internet = stackalloc SidAndAttributes[8];
+            string probe = Environment.GetEnvironmentVariable("SOURCEBK_PROBE") ?? "";
+            uint less = 1;
             if (launch.Cage is { } cage)
             {
                 sid = Container(cage.Name);
@@ -67,6 +69,15 @@ sealed unsafe partial class WindowsProcess : IRunning
                     capabilities.List = internet;
                     capabilities.Count = 1;
                 }
+                if (probe.Contains("lpac")) Must(UpdateProcThreadAttribute(attributes, 0, 0x2000F, &less, 4, 0, 0), "probe");
+                if (probe.Contains("caps"))
+                    foreach (string cap in new[] { "S-1-15-3-1024-1065365936-1281604716-3511738428-1654721687-432734479-3232135806-4053264122-3456934681" })
+                    {
+                        Must(ConvertStringSidToSidW(cap, out nint one), "probe");
+                        free.Add(one);
+                        internet[capabilities.Count++] = new() { Sid = one, Attributes = 4 };
+                        capabilities.List = internet;
+                    }
                 Must(UpdateProcThreadAttribute(attributes, 0, SecurityCapabilities, &capabilities, (nuint)sizeof(Capabilities), 0, 0), Lang.Build.PrepareSandbox);
             }
 
