@@ -40,7 +40,7 @@ try
         {
             Entry entry = Get(Need(1));
             string? wanted = args.ElementAtOrDefault(2);
-            if (wanted == "again") return Build(entry, entry.Installed?.Version ?? throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name)), true);
+            if (wanted == "again") return Build(entry, Library.Have(entry) ?? throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name)), true);
             if (wanted is "code" or "releases")
             {
                 entry = library.Follow(entry, wanted == "code");
@@ -100,7 +100,7 @@ try
         }
         case "list":
             foreach (Entry entry in library.Programs())
-                Console.WriteLine($"{entry.Id,-24} {(entry.Installed is { } have ? Versions.Pretty(have.Version) : Lang.Command.NotBuilt),-16} {library.Space(entry) >> 20,6} MB{(entry.Waiting == null ? "" : $"  {Lang.Command.UpdateReady}")}{(Library.Shaky(entry) ? $"  {Lang.Command.KeepsClosing}" : "")}{(entry.Choices.Gone != null ? $"  {Lang.Command.ProjectGone}" : "")}");
+                Console.WriteLine($"{entry.Id,-24} {(entry.Installed is { } have ? Versions.Pretty(have.Version) : entry.Folder.Away ? Lang.Moving.NoDriveShort : Lang.Command.NotBuilt),-16} {library.Space(entry) >> 20,6} MB{(entry.Waiting == null ? "" : $"  {Lang.Command.UpdateReady}")}{(Library.Shaky(entry) ? $"  {Lang.Command.KeepsClosing}" : "")}{(entry.Choices.Gone != null ? $"  {Lang.Command.ProjectGone}" : "")}");
             return 0;
         case "versions":
             if (args.ElementAtOrDefault(2) == "here") { foreach (string release in library.OnThisPc(Get(Need(1)))) Console.WriteLine(Versions.Pretty(release)); return 0; }
@@ -110,8 +110,71 @@ try
         {
             Entry entry = Get(Need(1));
             string before = entry.Previous?.Version ?? throw new Problem(Lang.Command.NoEarlier(entry.Recipe.Name));
-            if (Library.Shaky(entry)) return Build(entry, library.GoBack(ref entry));
+            if (Library.Shaky(entry) || !Library.Ours(entry, entry.Previous)) return Build(entry, library.GoBack(ref entry));
             return Build(library.Change(entry, c => c with { Version = before }), before);
+        }
+        case "point":
+        {
+            Entry entry = Get(Need(1));
+            if (Need(2) == "back")
+            {
+                (entry, string? old) = library.PointBack(entry);
+                Console.WriteLine(Lang.Pointing.Back(entry.Recipe.Name));
+                if (old != null) return Build(entry, old.Length > 0 ? old : library.Look(entry, stop.Token).Releases[0]);
+                Console.WriteLine(Lang.Command.Current(Versions.Named(entry.Recipe.Name, entry.Installed!.Version)));
+                return 0;
+            }
+            string link = Address.Read(args[2]) ?? throw new Problem(Lang.Command.NoRecipe);
+            // The program's own recipe is as good for a copy of the project. With "anew", or if there's none, it's worked out.
+            bool same = entry.Recipe.Type == null && args.ElementAtOrDefault(3) != "anew" && !Address.Local(link) && !Address.Archive(link) && RecipeBook.Bundled.For(args[2]) == null;
+            Recipe recipe = same ? entry.Recipe with { Source = link } : Load(args[2]);
+            if (recipe.Source == entry.Recipe.Source) throw new Problem(Lang.Pointing.Same);
+            Origin? origin = Look(recipe.Source);
+            if (same) library.Releases(recipe, stop.Token); // It has to be there, at least.
+            Console.WriteLine(same ? Lang.Pointing.Reuse : Lang.Command.WorkedOut(recipe.Type, args[2]));
+            Console.WriteLine(Lang.Pointing.Now(library.Point(entry, recipe, origin).Recipe.Name));
+            return 0;
+        }
+        case "move":
+        {
+            Entry entry = Get(Need(1));
+            string? where = null;
+            if (Need(2) != "back") where = (Moving.For(entry.Folder, library.Home).Find(d => d.Root.TrimEnd('\\', ':').Equals(args[2].TrimEnd('\\', ':'), StringComparison.OrdinalIgnoreCase)) ?? throw new Problem(Lang.Moving.NoDrive(args[2]))).Root;
+            string? left = library.Move(entry, where, _ => { }, stop.Token);
+            Console.WriteLine(Lang.Moving.Done(entry.Recipe.Name, library.Find(entry.Id)!.Folder.Large));
+            if (left != null) Console.WriteLine(Lang.Moving.Left(left));
+            return 0;
+        }
+        case "export":
+        {
+            string file = Path.GetFullPath(Need(1));
+            if (!file.EndsWith(Taking.Extension, StringComparison.OrdinalIgnoreCase)) file += Taking.Extension;
+            int programs = Taking.Save(library, file, args.ElementAtOrDefault(2) == "settings", p => Console.Error.WriteLine(p.Text), stop.Token);
+            Console.WriteLine(Lang.Taking.Saved(programs, Lang.Common.Size(new FileInfo(file).Length)));
+            foreach (Entry entry in library.Programs()) if (Taking.Stays(entry) is { } why) Console.WriteLine($"{entry.Recipe.Name}: {why}");
+            return 0;
+        }
+        case "import":
+        {
+            string file = Path.GetFullPath(Need(1));
+            (Taken taken, List<string> left) = Taking.Read(file, library.System);
+            Console.WriteLine(Lang.Taking.Made($"{taken.Date.ToLocalTime():yyyy-MM-dd HH:mm}", taken.Programs.Count));
+            foreach (TakenProgram one in taken.Programs) Console.WriteLine($"{one.Recipe.Id,-24} {one.Recipe.Source}{(one.Choices.Arguments is { } said ? $"  {Lang.Taking.Starts(said)}" : "")}{(library.Find(one.Recipe.Id) != null ? $"  ({Lang.Taking.There})" : "")}");
+            foreach (string what in left) Console.WriteLine(Lang.Command.Warning(what));
+            if (args.ElementAtOrDefault(2) is not { } add) { Console.WriteLine(Lang.Command.Warning(Lang.Taking.Only)); Console.WriteLine(Lang.Command.ToBring(args[1])); return 0; }
+            if (add != "add") throw new Problem(Lang.Command.NoWord(add));
+            Brought brought = Taking.Bring(library, file, taken, [.. taken.Programs.Select(p => p.Recipe.Id)], true, true);
+            foreach (string what in brought.Problems) Console.WriteLine(Lang.Command.Warning(what));
+            Console.WriteLine(Lang.Taking.Brought(brought.Added.Count));
+            return 0;
+        }
+        case "category" or "tags":
+        {
+            Entry entry = Get(Need(1));
+            string[]? names = args.Length < 3 ? null : args[2] == "original" ? [] : args[2].Split(',');
+            if (names != null) entry = args[0] == "tags" ? library.Tag(entry, args[2] == "original" ? null : names) : library.Sort(entry, args[2] == "original" ? null : names);
+            Console.WriteLine(string.Join(", ", args[0] == "tags" ? entry.Tags : entry.Category));
+            return 0;
         }
         case "open":
             library.Open(Get(Need(1)));

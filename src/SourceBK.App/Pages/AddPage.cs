@@ -6,10 +6,11 @@ namespace SourceBK;
 
 /// <summary>
 /// Paste a link or pick a zip or a folder, see what would happen, build it. Without a recipe, SourceBK works the steps out
-/// and says so.
+/// and says so. With "into", it's not for another program, but the new address of that one.
 /// </summary>
-sealed class AddPage(string start = "") : Page
+sealed class AddPage(string start = "", string? into = null) : Page
 {
+    bool anew; // Works the steps out from the new project's own files, although there are ones for the program.
     string typed = "";
     string? address; // What was typed, as a link to build from.
     bool code;       // Its newest code, not its last release.
@@ -28,7 +29,10 @@ sealed class AddPage(string start = "") : Page
     CancellationTokenSource looking = new();
     TextBox box = new();
 
-    public override string Title => Lang.Add.Title;
+    public override string Title => into == null ? Lang.Add.Title : Lang.Pointing.Title;
+
+    /// <summary>The program that gets another address.</summary>
+    Entry? For => into == null ? null : Library.Find(into, true);
 
     public override Control Body()
     {
@@ -37,6 +41,7 @@ sealed class AddPage(string start = "") : Page
         box.TextChanged += (_, _) => { if (box.Text != typed) Typed(box.Text ?? ""); };
         // The light version has no sidebar, and this can be all there is.
         Button? settings = Shell.Full ? null : Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage()), "link");
+        if (For is { } old) return Ui.Column(16, Ui.Column(4, Ui.Title(Lang.Pointing.From(old.Recipe.Name)), Ui.Quiet(Lang.Pointing.About)), box, Stands(), recipe != null ? Found(recipe) : typed.Trim().Length > 3 ? Unknown() : null);
         return Ui.Column(16, Ui.Sides(Ui.Column(4, Ui.Title(Lang.Add.Question), Ui.Quiet(Lang.Add.Paste)), settings),
             Ui.Column(8, box, recipe != null ? null : Ui.Flow(Ui.Button(Lang.Add.Folder, Folder), Ui.Button(Lang.Add.File, Pick))), Stands(), recipe != null ? Found(recipe) : typed.Trim().Length > 3 ? Unknown() : Start());
     }
@@ -78,6 +83,8 @@ sealed class AddPage(string start = "") : Page
         if (recipe == null) try { address = Address.Read(text); } catch (Problem ex) { wrong = ex.Message; }
         if (recipe != null || address is { } link0 && !Address.Local(link0) && !Address.Archive(link0)) try { named = Picking.In(text) != null; } catch (Problem ex) { (wrong, recipe, address) = (ex.Message, null, null); }
         if (!now) try { await Task.Delay(recipe == null ? 700 : 50, stop); } catch (TaskCanceledException) { return; }
+        // The same steps as before are as good for a copy of the project, until someone says otherwise.
+        if (recipe == null && !anew && address is { } next && !Address.Local(next) && !Address.Archive(next) && For is { Recipe: { Type: null } steps }) recipe = steps with { Source = next };
         if (recipe != before || recipe == null || named) { releases = null; trouble = null; }
         trouble ??= wrong;
         Inspect(recipe?.Source ?? address, stop);
@@ -190,7 +197,7 @@ sealed class AddPage(string start = "") : Page
         BuildEntry build = found.For(Library.System)!;
         (string once, (string Name, string Size)? big) = Say.Needs(Library, [found]);
         string? newest = Newest();
-        bool there = Library.Find(found.Id) != null;
+        bool there = into == null && Library.Find(found.Id) != null;
         List<(string, Control)> fields =
         [
             (Lang.Add.Recipe, found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text(Lang.Add.HasRecipe, "Good", bold: true)) : Ui.Text(Lang.Add.NoRecipe(found.Type))),
@@ -198,6 +205,13 @@ sealed class AddPage(string start = "") : Page
             .. Address.Local(found.Source) ? [] : new (string, Control)[] { (Lang.Check.Name, asked || origin != null ? Ui.Text(SourceCheck.About(found.Source, origin)) : Ui.Quiet(Lang.Common.Looking)) },
             (Lang.Add.BuildsOn, Ui.Text(build.Get.Count == 0 ? Lang.Add.Offline : Lang.Add.PartlyOnline)),
         ];
+        if (into != null)
+        {
+            if (address != null && For?.Recipe.Type == null) fields[0] = (Lang.Pointing.Steps, Ui.Column(4, found.Type == null ? Ui.Text(Lang.Pointing.Reuse) : Ui.Text(Lang.Add.NoRecipe(found.Type)), Anew()));
+            if (found.License.Length > 0) fields.Add((Lang.Add.License, Ui.Text(found.License)));
+            return Ui.Column(16, found.Type == null ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried), Ui.Text(Lang.Add.NotTriedAbout)),
+                pick is not { Kind: not Picked.Release } || Library.TakesCode(found) ? null : Ui.Note(Ui.Text(Lang.Picking.Unfit)), Ui.Card(Ui.Fields([.. fields])));
+        }
         if (!there && Library.KeptFor(found) is { } kept) fields.Add((Lang.Parting.Before, Ui.Text(kept.Choices.Icon == null ? Lang.Parting.Back : Lang.Parting.BackIcon)));
         if (once.Length > 0) fields.Add((Lang.Add.AlsoGets, Ui.Text(Lang.Add.Once(once))));
         if (big is { } b) fields.Add((Lang.Add.Needs, Ui.Text(Lang.Add.WindowsAsks(b.Name, b.Size), "Problem")));
@@ -211,6 +225,14 @@ sealed class AddPage(string start = "") : Page
             there ? null : Rows.AppControl(Shell),
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary, "Small"))), Ui.Fields([.. fields]))),
             Ui.Quiet(there ? Lang.Add.There(found.Name) : Shell.Work.Busy ? Lang.Add.Busy : After(found, newest)));
+    }
+
+    /// <summary>Between the steps that the program has, and ones that fit the new project if it has changed.</summary>
+    Button Anew()
+    {
+        Button button = Ui.Button(anew ? Lang.Pointing.SameSteps : Lang.Pointing.OtherSteps, () => { anew = !anew; recipe = null; releases = null; Typed(typed, true); }, "link");
+        button.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+        return button;
     }
 
     /// <summary>The versions to choose from, the newest first. Null if there's only the one.</summary>
@@ -264,6 +286,12 @@ sealed class AddPage(string start = "") : Page
     public override Control? Foot()
     {
         if (recipe is not { } found) return null;
+        if (into != null)
+        {
+            Button use = Ui.Button(Lang.Pointing.Use, Point, "main");
+            use.IsEnabled = releases != null && asked;
+            return Ui.Sides(Ui.Flow(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found)))), use);
+        }
         Button go = Ui.Button(found.Type == null ? Lang.Common.BuildIt : Lang.Common.TryIt, Build, "main");
         Entry? there = Library.Find(found.Id, true);
         if (there?.Installed != null && pick is { } other) go = Ui.Button(Lang.Installing.KeepBoth, () => Shell.Open(new BesidePage(there.Id, other)), "main"); // It's a link to another version of it.
@@ -273,6 +301,22 @@ sealed class AddPage(string start = "") : Page
 
     /// <summary>A project's last release can be years old, while its code goes on.</summary>
     Button Other() => Ui.Button(code ? Lang.Add.UseReleases : Lang.Add.UseCode, () => { code = !code; WorkOut(address!, looking.Token); });
+
+    async void Point()
+    {
+        if (recipe is not { } chosen || For is not { } entry) return;
+        if (!await Shell.Try(() =>
+        {
+            entry = Library.Point(entry, chosen, origin);
+            if (code) entry = Library.Follow(entry, true);
+            if (pick != null) entry = Library.Stay(entry, pick);
+            entry = Library.Look(entry).Entry;
+        }) && Library.Find(entry.Id, true)?.Recipe.Source != chosen.Source) return;
+        InBackground.Sync(Library);
+        Shell.Work.Clear(entry.Id);
+        Shell.Program(entry.Id);
+        Shell.Say(Lang.Pointing.Now(entry.Recipe.Name), true);
+    }
 
     async void Build()
     {
@@ -319,6 +363,7 @@ sealed class AddPage(string start = "") : Page
     void Use(string? from)
     {
         if (from == null) { Shell.Say(Lang.Add.NotAFile); return; }
+        if (from.EndsWith(Taking.Extension, StringComparison.OrdinalIgnoreCase) && File.Exists(from)) { Shell.Back(); Shell.Open(new BringPage(from)); return; }
         if (!from.EndsWith(".json", StringComparison.OrdinalIgnoreCase) || Path.GetFileName(from).Equals("package.json", StringComparison.OrdinalIgnoreCase) || !File.Exists(from)) { Typed(from, true); return; }
         try
         {

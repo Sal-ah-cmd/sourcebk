@@ -14,6 +14,7 @@ sealed class ProgramPage(string id) : Page
     string drawnAs = "";
     IReadOnlyList<OpenDrive> held = [];
     (long All, long Program, long Build)? space;
+    bool moves; // There's another drive it could be on.
     (string Name, Saved About)? before; // After going back a version: its settings from back then.
 
     public string Id => id;
@@ -27,7 +28,7 @@ sealed class ProgramPage(string id) : Page
         if (Address.Local(entry.Recipe.Source) || entry.Choices.Checked is not { } last || DateTimeOffset.UtcNow - last > TimeSpan.FromMinutes(10)) Check(false);
     }
 
-    string State(Entry entry) => $"{entry.Installed?.Version} {entry.Installed?.Date} {entry.Waiting?.Version} {entry.Choices.Latest} {entry.Question?.Release} {entry.Choices.Gone} {entry.Choices.Closes} {Library.Busy && !Shell.Work.Busy}";
+    string State(Entry entry) => $"{entry.Folder.Away} {entry.Recipe.Source} {entry.Installed?.Version} {entry.Installed?.Date} {entry.Waiting?.Version} {entry.Choices.Latest} {entry.Question?.Release} {entry.Choices.Gone} {entry.Choices.Closes} {Library.Busy && !Shell.Work.Busy}";
 
     public override void Refresh() => Check(true);
 
@@ -71,12 +72,31 @@ sealed class ProgramPage(string id) : Page
     {
         bool kept = entry.Installed != null && Library.OnThisPc(entry).Contains(entry.Installed.Version);
         return Ui.Note(Ui.Heading(Lang.Program.ProjectGone), Ui.Text(Lang.Program.ProjectGoneAbout(new Uri(entry.Recipe.Source).Host, entry.Installed == null ? null : entry.Recipe.Name, kept)), Ui.Flow(
-            !kept ? null : Ui.Button(Lang.Preferences.BuildAgain, () => Shell.Work.Start(entry, entry.Installed!.Version, true)), Ui.Button(Lang.Program.SeeProject, () => Shell.Show(entry.Recipe.Source))));
+            Ui.Button(Lang.Pointing.Link, () => Shell.Open(new AddPage("", id)), "main"), !kept ? null : Ui.Button(Lang.Preferences.BuildAgain, () => Shell.Work.Start(entry, entry.Installed!.Version, true)), Ui.Button(Lang.Program.SeeProject, () => Shell.Show(entry.Recipe.Source))));
+    }
+
+    async void Seek(Entry entry)
+    {
+        bool there = false;
+        if (await Shell.Try(() => there = Library.Seek(entry))) Shell.Say(there ? Lang.Moving.Found : Lang.Moving.NotFound, there);
+        Redraw();
+    }
+
+    async void PointBack(Entry entry)
+    {
+        string? release = null;
+        if (!await Shell.Try(() => (entry, release) = Library.PointBack(entry))) return;
+        InBackground.Sync(Library);
+        Shell.Work.Clear(id);
+        if (release != null) Shell.Work.Start(entry, release.Length == 0 ? null : release);
+        Redraw();
+        Shell.Say(Lang.Pointing.Back(entry.Recipe.Name), true);
     }
 
     async void Measure()
     {
         if (Library.Find(id, true) is not { } entry) return;
+        moves = await Task.Run(() => entry.Folder.Far != null || Moving.For(entry.Folder, Library.Home).Count > 0);
         space = await Task.Run(() => (Library.Space(entry), Files.Size(entry.Folder.App) + Files.Size(entry.Folder.Previous), Library.Building(entry.Folder) + Files.Size(entry.Folder.Given)));
         Redraw();
     }
@@ -135,6 +155,14 @@ sealed class ProgramPage(string id) : Page
             about = Lang.Program.InLineAbout;
             if (entry.Installed != null) Start();
             buttons.Add(Ui.Button(Lang.Builds.TakeOut, () => Shell.Work.Drop(job)));
+        }
+        else if (entry.Folder.Away)
+        {
+            title = Lang.Moving.Missing(name);
+            about = Lang.Moving.Away(name, entry.Folder.Far!);
+            note = Ui.Note(Ui.Text(Lang.Moving.ReturnAbout));
+            Main(Lang.Moving.Again, () => Seek(entry));
+            Main(Lang.Moving.Return, () => { entry = Library.Return(entry); Shell.Work.Start(entry); });
         }
         else if (entry.Question is { } asked && job is not { Problem: null } && job?.Missing == null)
         {
@@ -250,6 +278,7 @@ sealed class ProgramPage(string id) : Page
         if (entry.Choices.Install != null || own.Length > 0) facts.Add((Lang.Installing.How, Ui.Text(Lang.Installing.Named(entry.Choices.Install, own))));
         if (entry.Previous is { } before) facts.Add((Lang.Tabs.Before, Ui.Row(12, Ui.Text(Ui.Called(before.Version)), Ui.Button(Lang.Tabs.GoBack, () =>
         {
+            if (!Library.Ours(entry, before)) { PointBack(entry); return; }
             entry = Library.Change(entry, c => c with { Version = Versions.Same(before.Version, c.Latest ?? "") ? null : before.Version });
             Shell.Work.Start(entry, before.Version);
         }))));
@@ -257,7 +286,11 @@ sealed class ProgramPage(string id) : Page
         string shown = Address.Show(source).Replace("https://", "");
         Button link = Ui.Button(shown, () => Shell.Show(Address.Local(source) ? Address.Folder(source) ? Address.Place(source) : Path.GetDirectoryName(Address.Place(source))! : source), "link");
         link.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
-        facts.Add((Lang.Tabs.Source, Ui.Column(2, link, Directory.Exists(entry.Folder.Source) ? Ui.Quiet(Lang.Tabs.KeptHere, "Small") : null)));
+        if (moves) facts.Add((Lang.Moving.Title, Ui.Row(12, Ui.Text(entry.Folder.Far ?? Lang.Moving.Here), Ui.Button(Lang.Moving.Move, () => Shell.Open(new MovePage(id))))));
+        string? first = Library.PointedFrom(entry);
+        Button change = Ui.Button(Lang.Pointing.Change, () => Shell.Open(new AddPage("", id)));
+        facts.Add((Lang.Tabs.Source, Ui.Column(8, Ui.Column(2, link, Directory.Exists(entry.Folder.Source) ? Ui.Quiet(Lang.Tabs.KeptHere, "Small") : null, first == null ? null : Ui.Quiet(Lang.Pointing.Was(Address.Show(first).Replace("https://", "")), "Small")),
+            Ui.Flow(change, first == null ? null : Ui.Button(Lang.Pointing.Undo, () => PointBack(entry))))));
         facts.Add((Lang.Tabs.License, entry.Recipe.License.Length > 0 ? Ui.Text(entry.Recipe.License) : Ui.Quiet(Lang.Tabs.NoLicense)));
         return [.. facts];
     }

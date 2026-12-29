@@ -20,9 +20,68 @@ sealed class BuildPart(string id) : Page
 }
 
 /// <summary>What the user makes of a program: its icon.</summary>
-sealed class CustomizePart(string id) : Page
+sealed class CustomizePart : Page
 {
+    readonly string id;
+    readonly TextBox category = new() { PlaceholderText = Lang.Sorting.Own, Width = 200, MaxLength = 40 }, tag = new() { PlaceholderText = Lang.Sorting.NewTag, Width = 200, MaxLength = 40 };
     bool working;
+
+    public CustomizePart(string id)
+    {
+        this.id = id;
+        foreach ((TextBox box, string name, Action add) in new (TextBox, string, Action)[] { (category, Lang.Sorting.Own, AddCategory), (tag, Lang.Sorting.NewTag, AddTag) })
+        {
+            AutomationProperties.SetName(box, name);
+            box.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Enter) { e.Handled = true; add(); } };
+        }
+    }
+
+    /// <summary>Someone may be typing.</summary>
+    public override void Changed()
+    {
+        TextBox? typing = category.IsFocused ? category : tag.IsFocused ? tag : null;
+        int caret = typing?.CaretIndex ?? 0;
+        Redraw();
+        if (typing != null) Shell.Focus(typing, caret);
+    }
+
+    void AddCategory() => Put(category, entry => Library.Sort(entry, [.. entry.Category, category.Text ?? ""]));
+    void AddTag() => Put(tag, entry => Library.Tag(entry, [.. entry.Tags, tag.Text ?? ""]));
+
+    void Put(TextBox box, Action<Entry> add)
+    {
+        if (string.IsNullOrWhiteSpace(box.Text) || Library.Find(id, true) is not { } entry) return;
+        if (Categories.Tidy(box.Text, []) == null) { Shell.Say(Lang.Shelf.BadName); return; }
+        add(entry);
+        box.Text = "";
+        Redraw();
+        Shell.Focus(box, 0);
+    }
+
+    /// <summary>What it's for, as buttons that are on or off, and finer words that can be anything.</summary>
+    StackPanel Sorting(Entry entry)
+    {
+        foreach (TextBox box in new[] { category, tag }) (box.Parent as Panel)?.Children.Remove(box);
+        List<string> on = entry.Category, tags = entry.Tags;
+        Button Chip(string name)
+        {
+            bool now = on.Contains(name, StringComparer.OrdinalIgnoreCase);
+            Button chip = Ui.Button(name, () => { Library.Sort(entry, now ? on.Where(c => !c.Equals(name, StringComparison.OrdinalIgnoreCase)) : [.. on, name]); Redraw(); }, "chip");
+            chip.Classes.Set("here", now);
+            AutomationProperties.SetItemStatus(chip, now ? Lang.Sorting.Picked : "");
+            return chip;
+        }
+        Button Word(string name)
+        {
+            Button word = Ui.Button($"{name}  ×", () => { Library.Tag(entry, tags.Where(t => t != name)); Redraw(); }, "chip");
+            AutomationProperties.SetName(word, Lang.Sorting.Remove(name));
+            return word;
+        }
+        bool own = entry.Choices.Category != null || entry.Choices.Tags != null;
+        return Ui.Column(8, Ui.Heading(Lang.Sorting.Categories), Ui.Quiet(Lang.Sorting.About), Ui.Flow([.. Library.AllCategories().Select(Chip)]), Ui.Row(8, category, Ui.Button(Lang.Sorting.Add, AddCategory)),
+            Ui.Heading(Lang.Sorting.Tags), tags.Count == 0 ? null : Ui.Flow([.. tags.Select(Word)]), Ui.Row(8, tag, Ui.Button(Lang.Sorting.AddTag, AddTag)),
+            !own ? null : Ui.Flow(Ui.Button(Lang.Sorting.Usual, () => { Library.Tag(Library.Sort(entry, null), null); Redraw(); })));
+    }
 
     public override Control Body()
     {
@@ -46,7 +105,7 @@ sealed class CustomizePart(string id) : Page
         string? note = !own ? null : entry.Installed == null ? Lang.Own.NotBuilt : !Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices) ? Lang.Own.Later : worn.Why != null && entry.Choices.IconInside != false ? Lang.Own.OnlyOutside(Lang.Own.Why(worn.Why)) : null;
         return Ui.Column(16, Ui.Heading(Lang.Own.Icon), icons, note == null ? null : Ui.Note(Ui.Text(note)),
             !own ? null : Ui.Rows([Ui.Setting(Lang.Own.Inside, Lang.Own.InsideAbout, Ui.Switch(Lang.Own.Inside, entry.Choices.IconInside != false, on => Wear(e => Library.Wear(e, c => c with { IconInside = on ? null : false }))))]),
-            Ui.Quiet(Lang.Own.Kept));
+            Ui.Quiet(Lang.Own.Kept), Sorting(entry));
     }
 
     async void Wear(Func<Entry, Entry> change)

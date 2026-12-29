@@ -27,14 +27,14 @@ sealed class VersionsPage(string id) : Page
         if (trouble != null) return Without(entry);
         if (releases == null) return Ui.Quiet(Lang.Program.LookingForVersions);
         // Of a zip or a folder there's only what it is now, and the version before if that's still on this PC.
-        List<string> shown = [.. releases.Where(r => betas || !Versions.IsBeta(r) || r == entry.Installed?.Version)];
-        foreach (string mine in new[] { entry.Installed?.Version, entry.Previous?.Version }.OfType<string>().Where(Versions.IsCode)) if (!shown.Contains(mine)) shown.Add(mine);
+        List<string> shown = [.. releases.Where(r => betas || !Versions.IsBeta(r) || r == Library.Have(entry))];
+        foreach (string mine in new[] { Library.Have(entry), Library.Had(entry) }.OfType<string>().Where(Versions.IsCode)) if (!shown.Contains(mine)) shown.Add(mine);
         string source = entry.Recipe.Source;
         bool git = !Address.Local(source) && !Address.Archive(source), tagged = releases.Exists(Versions.IsRelease), code = entry.Choices.Code == true;
         List<Control> rows = [];
         foreach (string release in all ? shown : shown.Take(Few))
         {
-            bool here = entry.Installed?.Version == release, before = entry.Previous?.Version == release;
+            bool here = Library.Have(entry) == release, before = Library.Had(entry) == release;
             string about = here ? Lang.Picking.Installed : before ? Lang.Picking.Before : entry.Waiting?.Version == release ? Lang.Picking.Waiting : Versions.IsBeta(release) ? Lang.Picking.Beta : release == shown[0] ? Lang.Picking.Newest : "";
             if (git && Versions.IsCode(release)) about = Lang.Picking.Commit(about, Versions.Id(release)[..7]);
             Button? pick = here ? null : Ui.Button(before ? Lang.Picking.GoBack : Lang.Picking.Build, () => Pick(entry, release));
@@ -64,7 +64,7 @@ sealed class VersionsPage(string id) : Page
         List<Control> rows = [];
         foreach (string release in Library.OnThisPc(entry))
         {
-            bool here = entry.Installed?.Version == release, before = entry.Previous?.Version == release;
+            bool here = Library.Have(entry) == release, before = Library.Had(entry) == release;
             Button go = Ui.Button(here ? Lang.Preferences.BuildAgain : before ? Lang.Picking.GoBack : Lang.Picking.Build, () =>
             {
                 if (!here) Library.Change(entry, c => c with { Version = release });

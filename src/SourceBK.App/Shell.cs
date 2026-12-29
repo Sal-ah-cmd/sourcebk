@@ -121,7 +121,7 @@ sealed class Shell : Window
         // A zip, a folder or a link can be dropped anywhere.
         DragDrop.SetAllowDrop(this, true);
         DragDrop.AddDragOverHandler(this, (_, e) => e.DragEffects = Dropped(e.DataTransfer) != null ? DragDropEffects.Copy : DragDropEffects.None);
-        DragDrop.AddDropHandler(this, (_, e) => { if (Dropped(e.DataTransfer) is { } from && !(pages.TryPeek(out Page? page) && page.Drop(from))) Open(new AddPage(from)); });
+        DragDrop.AddDropHandler(this, (_, e) => { if (Dropped(e.DataTransfer) is { } from && !(pages.TryPeek(out Page? page) && page.Drop(from))) Open(from.EndsWith(Taking.Extension, StringComparison.OrdinalIgnoreCase) ? new BringPage(from) : new AddPage(from)); });
         Closing += (_, e) =>
         {
             if (!Work.Busy || Still) return;

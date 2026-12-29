@@ -103,7 +103,8 @@ sealed class LibraryPage : Page
             shown.Child = Ui.Note(Ui.Text(Lang.Shelf.NoMatch), Ui.Flow(Ui.Button(Lang.Shelf.ShowAll, () => { filter = new(); search.Text = ""; Redraw(); })));
             return;
         }
-        shown.Child = Ui.Column(16, [.. groups.Select(g =>
+        (string Name, bool Tag)? one = filter.Category is { } c ? (c, false) : filter.Tag is { } t ? (t, true) : null;
+        shown.Child = Ui.Column(16, [one is not { } name ? null : Ui.Flow(Ui.Button(name.Tag ? Lang.Sorting.RenameTag : Lang.Sorting.RenameThis, () => Shell.Open(new RenamePage(name.Name, name.Tag)), "link")), .. groups.Select(g =>
         {
             Control programs = now.View switch
             {

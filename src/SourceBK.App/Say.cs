@@ -7,6 +7,7 @@ static class Say
     public static (string Text, string Color) State(Shelved one, Job? job)
     {
         Entry entry = one.Entry;
+        if (entry.Folder.Away && one.Status == Status.NeedsYou) return (Lang.Moving.NoDriveShort, "Problem");
         if (one.Status is Status.UpToDate or Status.Pinned && entry.Choices.Install is Installs.Try or Installs.Zip) return (entry.Choices.Install == Installs.Try ? Lang.Programs.ToTry(Ui.Called(entry.Installed!.Version)) : Lang.Programs.AsZip(Ui.Called(entry.Installed!.Version)), "Quiet");
         string have = entry.Installed is { } built ? Ui.Called(built.Version) : Lang.Programs.NotBuilt, tried = job is { Release.Length: > 0 } ? job.Release : entry.Choices.Failed ?? "";
         return one.Status switch

@@ -578,7 +578,7 @@ public static class Lang
     /// <summary>What the user makes of a program.</summary>
     public static class Sorting
     {
-        public const string Categories = "Categories", Tags = "Tags", About = "The library groups and filters by these.", Own = "Another category", NewTag = "Add a tag", Add = "Add", Usual = "Use the project's own",
+        public const string Categories = "Categories", Tags = "Tags", About = "The library groups and filters by these.", Own = "Another category", NewTag = "A tag, such as pixel art", Add = "Add category", AddTag = "Add tag", Picked = "picked", Usual = "Use the project's own",
             Rename = "Rename", RenameThis = "Rename this category", RenameTag = "Rename this tag", Same = "If another one has that name already, the two become one.";
         public static string Renamed(string from, string to, int programs) => $"\"{from}\" is called \"{to}\" now, for {(programs == 1 ? "1 program" : $"{programs} programs")}.";
         public static string Remove(string name) => $"Remove {name}";
@@ -588,7 +588,8 @@ public static class Lang
     {
         public const string Same = "That's the address it already has.", Title = "Another address", Change = "Change the address", Link = "The project's new address", Use = "Use this address", Undo = "Go back to the old address",
             About = "For a project that moved, or a copy of it that someone else keeps going. Its name, icon, shortcuts, settings and what you picked stay. The version you use stays until one from the new address is built.",
-            Reuse = "Built with the same steps as before, only from the new address.", OtherSteps = "SourceBK works the steps out from the new project's own files.", Steps = "See the steps";
+            Reuse = "The same as before, only from the new address", OtherSteps = "Work them out anew", SameSteps = "Use the same steps", Steps = "Steps", AlsoNow = "Its new address", Paste = "Paste the project's new address.";
+        public static string From(string name) => $"Where does {name} come from now?";
         public static string Never(string name) => $"{name} never had another address.";
         public static string Now(string name) => $"{name} comes from a new address now. The next version is built from there.";
         public static string Was(string address) => $"It came from {address} before.";
@@ -600,8 +601,11 @@ public static class Lang
         public const string Title = "Where it is", Here = "In your SourceBK library", Move = "Move it", Back = "Move it back", None = "This PC has no other drive that a program could go to. It has to be built in, and use Windows' own format, NTFS.",
             About = "Its shortcuts and file types follow. Build files stay behind, because they're made again. If you pinned it to the taskbar, pin it again afterwards.",
             Again = "Look again", Return = "Build it here again", ReturnAbout = "If that drive won't come back, SourceBK can build the program in your library again. What you picked for it is still there.",
-            NotFound = "It isn't on any drive that's connected right now.", Found = "It's back.";
-        public static string Title2(string name) => $"Move {name}";
+            NoDriveShort = "Its drive isn't there", NotFound = "It isn't on any drive that's connected right now.", Found = "It's back.";
+        public static string Named(string name) => $"Move {name}";
+        public static string IsHere(string name) => $"{name} is in your SourceBK library now.";
+        public static string IsIn(string name, string folder) => $"{name} is in {folder} now.";
+        public static string Missing(string name) => $"{name}'s drive isn't there";
         public static string Free(string bytes) => $"{bytes} free";
         public static string Drive(string root, string label) => label.Length == 0 ? $"Drive {root}" : $"{label} ({root})";
         public static string Away(string name, string folder) => $"{name} is in {folder}, and that isn't there right now. Is the drive connected?";
@@ -612,21 +616,20 @@ public static class Lang
         public static string Going(string name) => $"Moving {name}";
         public static string Done(string name, string folder) => $"{name} is in {folder} now.";
         public static string Left(string folder) => $"Something in {folder} is still open. It's deleted later.";
-        public static string Elsewhere(string folder) => $"In {folder}";
         public static string NoDrive(string drive) => $"There's no drive {drive} here that a program could go to.";
     }
 
     public static class Taking
     {
         public const string Title = "Another PC", About = "Take your library along as one small file. The other PC builds the programs again from their source.",
-            Save = "Save your library", Bring = "Bring one in", BringTitle = "Bring in a library", SaveTitle = "Save your library to a file", File = "SourceBK library", Name = "My library.sourcebk",
+            Save = "Save your library", Bring = "Bring one in", BringAbout = "From a file that you saved on the other PC.", From = "Do you have a library on another PC?", BringTitle = "Bring in a library", SaveTitle = "Save your library to a file", File = "SourceBK library", Name = "My library.sourcebk",
             In = "In the file: how each program is built, what you picked for it, its icon, and what you set for SourceBK.", NotIn = "Not in it: the programs themselves, your signing key, and anything you allowed on this PC, such as drives. The other PC asks you again.",
             WithSettings = "The programs' own settings, too", WithAbout = "Brushes, layouts, accounts you're signed in to. Then keep the file to yourself. It isn't locked with a password.",
             Stays = "These stay here", Choose = "Choose the file", Only = "Only open a file that you made yourself. A program from it is built from the address you see here, and then runs like any other.",
             SettingsToo = "Put the programs' settings in place", SettingsAbout = "Only for programs that have none on this PC yet.", OwnToo = "Set up SourceBK the same way", BringThese = "Bring these in", Building = "Each one waits in your library. Building them all can take hours, so you say when.",
             BuildAll = "Build them all now", Later = "I'll build them later", There = "Already here", NotOne = "That isn't a file with a SourceBK library in it.", Newer = "That file is from a newer SourceBK. Update SourceBK on this PC first.",
             OnlyToTry = "It's only here to try.", BadIcon = "its icon was damaged, so it has the usual one", BadSettings = "its settings were damaged, so they weren't taken", OwnPlace = "its settings are in a folder that isn't called like the program, so they weren't taken", Nothing = "There's nothing in it that isn't here already.", NothingToSave = "There's nothing to take along yet.",
-            Mixed = "Has its own steps", Steps = "See the steps";
+            Mixed = "It didn't come with SourceBK, so look at its steps", Private = "Keep this file to yourself.", OwnAbout = "When it updates, how it looks and the like. Your own themes come along.", LeftOut = "These couldn't come along", Library = "Go to the library";
         public static string FromHere(string place) => $"It's built from {place}, and that's only on this PC.";
         public static string Saving(string name) => $"Saving {name}";
         public static string Saved(int programs, string size) => $"{(programs == 1 ? "1 program is" : $"{programs} programs are")} in the file. It's {size}.";
@@ -873,6 +876,12 @@ public static class Lang
             sourcebk agree <program>                   Says yes to what SourceBK asked about a version, and builds it
             sourcebk back <program>                    Goes back to the version before. If the one in use keeps closing,
                                                        it isn't offered again, but the next one is.
+            sourcebk point <program> <source> [anew]   Has it come from another address from now on, for a project that
+                                                       moved. With "anew", the build steps are worked out again.
+                                                       "back" instead of a source takes that back.
+            sourcebk move <program> <drive>            Moves it to another drive, and with "back" into the library again
+            sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its
+                                                       project says. "tags" does the same with its tags.
             sourcebk open <program>                    Opens it
             sourcebk icon <program> <file.ico>         Gives it your own icon. With "original" instead of a file, it gets
                                                        its first one back.
@@ -885,6 +894,9 @@ public static class Lang
                                                        room SourceBK may take. 0 is no limit.
             sourcebk allow [drive]                     Lets builds run while a drive is plugged in that Windows can't lock,
                                                        such as most USB sticks. With "off" after it, not anymore.
+            sourcebk export <file> [settings]          Saves your library to a file for another PC. With "settings", the
+                                                       programs' own settings are in it, too. Then keep it to yourself.
+            sourcebk import <file> [add]               Shows what's in such a file. With "add", it goes into your library.
             sourcebk recipes                           Shows the programs SourceBK has a recipe for
             sourcebk check                             What the background check does: builds what's new
             sourcebk inside <program> "<command>"      Runs a command in a program's sandbox, for working on a recipe
@@ -900,6 +912,7 @@ public static class Lang
             NotBuilt = "not built", NotInstalled = "isn't installed", UpdateReady = "update ready", KeepsClosing = "keeps closing", ProjectGone = "project gone", NotHere = "(not on this computer yet)";
         public static string Error(string why) => $"Error: {why}";
         public static string Warning(string what) => $"Note: {what}";
+        public static string ToBring(string file) => $"To add them: sourcebk import \"{file}\" add";
         public static string NoWord(string text) => $"\"{text}\" isn't one of the words that can go here.";
         public static string NoNumber(string text) => $"\"{text}\" isn't a number of GB.";
         public static string NoDrive(string letter) => $"Windows can lock the files on {letter}, or it isn't there.";

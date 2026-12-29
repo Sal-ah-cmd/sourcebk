@@ -17,7 +17,7 @@ sealed class SetupPage : Page
     {
         Avalonia.Automation.AutomationProperties.SetName(box, Lang.Setup.Folder);
         box.TextChanged += (_, _) => Look();
-        go.Click += (_, _) => Go();
+        go.Click += (_, _) => Go(false);
     }
 
     public override bool Alone => true;
@@ -40,6 +40,7 @@ sealed class SetupPage : Page
         return Ui.Column(16, Ui.Column(4, Ui.Title(Lang.Setup.Title), Ui.Quiet(Lang.Setup.About)),
             Rows.AppControl(Shell),
             Ui.Column(8, Ui.Heading(Lang.Setup.Folder), Ui.Sides(box, Ui.Button(Lang.Add.Folder, Pick)), room),
+            Ui.Rows([Ui.Setting(Lang.Taking.From, Lang.Taking.BringAbout, Ui.Button(Lang.Taking.Bring, () => Go(true)))]),
             Ui.Column(8, Ui.Heading(Lang.Setup.First), rows.Count > 0 ? Ui.Rows(rows) : Ui.Quiet(Lang.Setup.NoRecipes), gets));
     }
 
@@ -73,13 +74,13 @@ sealed class SetupPage : Page
         if (folders.Count > 0) box.Text = folders[0].TryGetLocalPath();
     }
 
-    async void Go()
+    async void Go(bool bring)
     {
-        if (going) return;
+        if (going || !go.IsEnabled) return;
         going = true;
         go.IsEnabled = false;
         string wanted = box.Text ?? "", root = "";
-        List<Recipe> chosen = [.. recipes.Where(r => picked.Contains(r.Id))];
+        List<Recipe> chosen = [.. recipes.Where(r => picked.Contains(r.Id) && !bring)];
         if (!Same())
         {
             if (!await Shell.Try(() => root = Place.Choose(wanted, Place.Usual))) { going = false; Look(); return; }
@@ -96,6 +97,7 @@ sealed class SetupPage : Page
         going = false;
         if (!good) { Look(); return; }
         InBackground.Sync(Library);
+        if (bring) { Shell.Home(); Shell.Open(new BringPage()); return; }
         foreach (Entry entry in added) Shell.Work.Start(entry);
         if (added.Count == 0) Shell.Home(); else if (Shell.Full) Shell.Go(Tab.Building); else Shell.Program(added[0].Id);
     }

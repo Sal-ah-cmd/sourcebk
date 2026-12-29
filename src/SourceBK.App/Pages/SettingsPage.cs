@@ -62,6 +62,8 @@ sealed class SettingsPage(string? id = null) : Page
                 Ui.Setting(Lang.Preferences.Desktop, Lang.Preferences.DesktopAbout, Ui.Switch(Lang.Preferences.Desktop, now.DesktopShortcuts, on => { Change(s => s with { DesktopShortcuts = on }); Library.Shortcuts(); })),
             ]),
             Ui.Heading(Lang.Preferences.Space), Ui.Rows(Space()),
+            Ui.Heading(Lang.Taking.Title),
+            Ui.Rows([Ui.Setting(Lang.Taking.Save, Lang.Taking.About, Ui.Button(Lang.Taking.Save, () => Shell.Open(new SavePage()))), Ui.Setting(Lang.Taking.Bring, Lang.Taking.BringAbout, Ui.Button(Lang.Taking.Choose, () => Shell.Open(new BringPage())))]),
             Ui.Heading(Lang.Preferences.Safety), Rows.AppControl(Shell),
             Ui.Card(Ui.Column(12,
                 Ui.Column(2, Ui.Text(Lang.Preferences.WhileBuilding, bold: true), Ui.Quiet(Lang.Preferences.WhileBuildingAbout)),
