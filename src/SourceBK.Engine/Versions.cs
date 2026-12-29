@@ -68,6 +68,9 @@ public static partial class Versions
         return m.Groups[2].Success ? $"{number}-{m.Groups[2].Value.ToLowerInvariant()}{m.Groups[3].Value}" : number;
     }
 
+    /// <summary>A program with its version, "Furnace 0.6.8". One of two versions side by side can have it in its name already.</summary>
+    public static string Named(string program, string release) => Pretty(release) is var version && program.EndsWith(" " + version, StringComparison.Ordinal) ? program : $"{program} {version}";
+
     public static int Compare(string a, string b)
     {
         Match x = Tag().Match(a), y = Tag().Match(b);

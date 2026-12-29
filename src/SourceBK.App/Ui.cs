@@ -193,7 +193,7 @@ static class Ui
     /// <summary>A version as it's called in a sentence, or at the start of one.</summary>
     public static string Called(string version, bool start = true) => !Versions.IsCode(version) ? Versions.Pretty(version) : Lang.Common.CodeOf(Versions.Pretty(version), start);
 
-    public static string Named(Entry entry, string version) => $"{entry.Recipe.Name} {Versions.Pretty(version)}";
+    public static string Named(Entry entry, string version) => Versions.Named(entry.Recipe.Name, version);
 
     /// <summary>"today at 9:14 PM", "on December 20", in the user's own time.</summary>
     public static string When(DateTimeOffset time)

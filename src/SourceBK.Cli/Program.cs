@@ -316,9 +316,9 @@ int Build(Entry entry, string release)
     }
     Console.WriteLine(outcome switch
     {
-        Outcome.Waiting => Lang.Command.Ready($"{entry.Recipe.Name} {Versions.Pretty(release)}", entry.Recipe.Name),
-        Outcome.Installed => Lang.Command.Installed($"{entry.Recipe.Name} {Versions.Pretty(release)}"),
-        _ => Lang.Command.Current($"{entry.Recipe.Name} {Versions.Pretty(release)}"),
+        Outcome.Waiting => Lang.Command.Ready(Versions.Named(entry.Recipe.Name, release), entry.Recipe.Name),
+        Outcome.Installed => Lang.Command.Installed(Versions.Named(entry.Recipe.Name, release)),
+        _ => Lang.Command.Current(Versions.Named(entry.Recipe.Name, release)),
     });
     return 0;
 }

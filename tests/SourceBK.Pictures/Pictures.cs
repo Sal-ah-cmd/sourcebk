@@ -643,7 +643,7 @@ Click("Try it");
 Done();
 Entry tried = library.Programs().Single(p => p.Choices.Install == Installs.Try);
 Picture("program, to try");
-Check("only there to try", Has(Lang.Installing.KeepIt) && Has(Lang.Installing.ToTryAbout));
+Check("only there to try", Has(Lang.Installing.KeepIt) && Has(Lang.Installing.ToTryShared));
 library.Change(tried, c => c with { Opened = DateTimeOffset.UtcNow.AddMinutes(-1) });
 Wait(3.1);
 shell.Beat();

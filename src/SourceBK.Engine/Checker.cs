@@ -18,7 +18,7 @@ public static class Checker
             string name = program.Recipe.Name;
             try
             {
-                if (program.Waiting != null && library.Swap(program) == Outcome.Installed) news.Add(new(Lang.News.Installed($"{name} {Versions.Pretty(program.Waiting.Version)}"), Lang.News.WaitedForYou, program.Id));
+                if (program.Waiting != null && library.Swap(program) == Outcome.Installed) news.Add(new(Lang.News.Installed(Versions.Named(name, program.Waiting.Version)), Lang.News.WaitedForYou, program.Id));
                 library.Dress(program); // Its icon was changed while it was open.
                 string? known = program.Choices.Latest;
                 (Entry entry, List<string> releases) = library.Look(program, cancel);
@@ -27,7 +27,7 @@ public static class Checker
                 if (!library.Auto(entry))
                 {
                     log($"{name}: {version} is out");
-                    if (release != known && !Versions.IsCode(release)) news.Add(new(Lang.News.IsOut($"{name} {version}"), Lang.News.OpenToBuild, entry.Id)); // Said once, not every few hours.
+                    if (release != known && !Versions.IsCode(release)) news.Add(new(Lang.News.IsOut(Versions.Named(name, release)), Lang.News.OpenToBuild, entry.Id)); // Said once, not every few hours.
                     continue;
                 }
                 if (Power.OnBattery) { log($"{name}: {version} is out, but this PC runs on battery"); continue; }
@@ -35,18 +35,18 @@ public static class Checker
                 {
                     // Nobody is there to unplug it. It's said once per version, and tried again the next time.
                     log($"{name}: {version} is out, but {OpenDrive.Names(drives)} is plugged in");
-                    if (release != known) news.Add(new(Lang.News.IsOut($"{name} {version}"), Lang.News.DriveIn(OpenDrive.Names(drives)), entry.Id));
+                    if (release != known) news.Add(new(Lang.News.IsOut(Versions.Named(name, release)), Lang.News.DriveIn(OpenDrive.Names(drives)), entry.Id));
                     continue;
                 }
                 log($"{name}: building {version}");
                 Outcome outcome = library.Build(entry, release, true, _ => { }, null, cancel);
-                news.Add(outcome == Outcome.Waiting ? new(Lang.News.Ready($"{name} {version}"), Lang.News.OnceClosed(name), entry.Id) : new(Lang.News.Installed($"{name} {version}"), Lang.News.FromSource, entry.Id));
+                news.Add(outcome == Outcome.Waiting ? new(Lang.News.Ready(Versions.Named(name, release)), Lang.News.OnceClosed(name), entry.Id) : new(Lang.News.Installed(Versions.Named(name, release)), Lang.News.FromSource, entry.Id));
                 log($"{name}: {version} {(outcome == Outcome.Waiting ? "waits for the program to close" : "installed")}");
             }
             catch (Unanswered ex)
             {
                 log($"{name}: {ex.Message}");
-                news.Add(new(Lang.News.NeedsYou($"{name} {Versions.Pretty(ex.Question.Release)}"), ex.Question.Moved != null ? Lang.News.Moved : ex.Question.Origin != null ? Lang.News.OtherKeeper : Lang.News.OtherSteps, program.Id));
+                news.Add(new(Lang.News.NeedsYou(Versions.Named(name, ex.Question.Release)), ex.Question.Moved != null ? Lang.News.Moved : ex.Question.Origin != null ? Lang.News.OtherKeeper : Lang.News.OtherSteps, program.Id));
             }
             catch (BuildProblem ex)
             {

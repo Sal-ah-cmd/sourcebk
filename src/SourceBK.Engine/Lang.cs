@@ -520,8 +520,8 @@ public static class Lang
 
         // On its page, once it's there
         public static string ToTry(string name) => $"{name} is here to try";
-        public const string ToTryAbout = "SourceBK removes it once you've opened and closed it. What it saved goes to the Recycle Bin.", KeepIt = "Keep it";
-        public static string Gone(string name) => $"{name} is gone again. What it saved is in the Recycle Bin.";
+        public const string ToTryAbout = "SourceBK removes it once you've opened and closed it. What it saved goes to the Recycle Bin.", ToTryShared = "SourceBK removes it once you've opened and closed it. If you have settings of it from before, they stay.", KeepIt = "Keep it";
+        public static string Gone(string name) => $"{name} is gone again.";
         public static string IsPacked(string name) => $"{name} is packed";
         public static string PackedAt(string file) => $"The zip is {file}";
         public const string ShowZip = "Show the zip", SaveZip = "Save as a zip", InstallToo = "Install it here, too";

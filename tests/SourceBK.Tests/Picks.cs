@@ -124,6 +124,7 @@ static class Picks
         equal("it's a program of its own", (second.Id, second.Choices.CopyOf, second.Choices.Version, second.Choices.NotOpens.Count, library.Programs().Count), ("box-1-0", "Box", "v1.0", 1, 2));
         equal("it doesn't ask again about steps the user has seen", Build("box-1-0", "v1.0"), Outcome.Installed);
         second = Get(library, "box-1-0");
+        equal("its version isn't said twice", (Versions.Named(second.Recipe.Name, "v1.0"), Versions.Named(second.Recipe.Name, "v2.0"), Versions.Named("Box", "v1.0")), ("Box 1.0", "Box 1.0 2.0", "Box 1.0"));
         equal("both are there", (Get(library, "box").Installed!.Version, second.Installed!.Version), ("v2.0", "v1.0"));
         equal("the source came from the first", File.Exists(Path.Combine(second.Folder.Given, "git", "HEAD")), true);
         equal("with a copy of the settings, without the cache", (File.ReadAllText(Path.Combine(Apart.At(second), "Box", "box.ini")), Directory.Exists(Path.Combine(Apart.At(second), "Box", "Cache"))), ("volume=5", false));

@@ -154,7 +154,7 @@ public static partial class Carry
     public static string Zip(Entry entry, string folder, CancellationToken cancel = default)
     {
         if (entry.Installed is not { Brief: false } built) throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name));
-        string app = entry.Folder.App, top = Safe(entry.Recipe.Name), name = Safe($"{entry.Recipe.Name} {Versions.Pretty(built.Version).Replace(':', '.')}");
+        string app = entry.Folder.App, top = Safe(entry.Recipe.Name), name = Safe(Versions.Named(entry.Recipe.Name, built.Version).Replace(':', '.'));
         string final = Path.Combine(folder, name + ".zip"), fresh = Path.Combine(folder, $"{name}.{Guid.NewGuid():N}.part");
         for (int i = 2; File.Exists(final); i++) final = Path.Combine(folder, $"{name} ({i}).zip");
         try

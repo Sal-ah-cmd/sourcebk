@@ -124,7 +124,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     {
         DateTimeOffset began = DateTimeOffset.Now;
         BuildEntry entry = recipe.For(system) ?? throw new Problem(Lang.Recipe.NotHere(recipe.Name));
-        string name = $"{recipe.Name} {Versions.Pretty(release)}";
+        string name = Versions.Named(recipe.Name, release);
         log($"SourceBK building {name} for {system}, {began:yyyy-MM-dd HH:mm}");
         Room(program);
         using IDisposable inside = place.Enter(program);

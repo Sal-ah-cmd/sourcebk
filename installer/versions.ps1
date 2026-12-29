@@ -10,6 +10,8 @@ function Running($folder) { @(Get-Process | Where-Object { $_.Path -like "$folde
 function Stop-In($folder) { Running $folder | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
 # Everything about files in the user's profile that has a program's name in it
 function Profile($like) { @(Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match $like -and $_.FullName -notlike "$home2\*" -and $_.FullName -notlike "$menu\*" -and $_.FullName -notlike '*\Recent\*' } | ForEach-Object { "$($_.FullName) $($_.LastWriteTimeUtc.Ticks)" } | Sort-Object) }
+# What's new or different in the second list. Nothing, if they're the same.
+function Different($before, $now) { @($now | Where-Object { @($before) -notcontains $_ }) }
 function WaitRunning($folder, $seconds = 30) { for ($i = 0; $i -lt $seconds; $i++) { if ((Running $folder).Count) { return $true }; Start-Sleep 1 }; $false }
 
 # Two versions of a Godot program
@@ -38,7 +40,7 @@ Stop-In "$old\app"
 $own = @(Get-ChildItem "$old\app\settings" -Recurse -File -ErrorAction SilentlyContinue)
 "     its own settings: $($own.FullName | Select-Object -First 3)"
 Check 'it wrote its settings next to itself' ($own.Count -gt 0)
-Check 'and nothing into those of the first one' (-not (Compare-Object $before (Profile 'pixelorama')))
+Check 'and nothing into those of the first one' (-not (Different $before (Profile 'pixelorama')))
 
 # In the window
 $window = Start-Process "$app\SourceBK.exe" -PassThru
@@ -82,15 +84,15 @@ Stop-In $stick
 $own = @(Get-ChildItem "$stick\settings" -Recurse -File -ErrorAction SilentlyContinue)
 "     its settings there: $($own.Count) files, such as $($own.Name | Select-Object -First 4)"
 Check 'with its settings there' ($own.Count -gt 3)
-$left = Compare-Object $before (Profile 'blockbench')
-$left | ForEach-Object { "     in the profile: $($_.InputObject)" }
+$left = Different $before (Profile 'blockbench')
+$left | ForEach-Object { "     in the profile: $_" }
 Check 'and none in the profile' (-not $left)
 Remove-Item -Recurse -Force 'C:\A stick'
 & $sourcebk open blockbench
 Check 'SourceBK opens it, too' (WaitRunning $box)
 Start-Sleep 10
 Stop-In $box
-Check 'with its settings next to it' (@(Get-ChildItem "$box\settings" -Recurse -File -ErrorAction SilentlyContinue).Count -gt 3 -and -not (Compare-Object $before (Profile 'blockbench')))
+Check 'with its settings next to it' (@(Get-ChildItem "$box\settings" -Recurse -File -ErrorAction SilentlyContinue).Count -gt 3 -and -not (Different $before (Profile 'blockbench')))
 & $sourcebk install blockbench normal
 Check 'and it can be a normal one again' ((Link 'Blockbench').TargetPath -eq "$box\Blockbench.exe" -and -not (Test-Path "$box\Start Blockbench.cmd"))
 & $sourcebk remove blockbench
@@ -154,7 +156,7 @@ Stop-In "$old\app"
 $before = Profile 'pixelorama'
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=full' -Wait
 & $sourcebk remove pixelorama-1-2-4
-Check 'removing it leaves the first one and its settings' ((Test-Path "$menu\SourceBK\Pixelorama.lnk") -and -not (Test-Path "$menu\SourceBK\Pixelorama 1.2.4.lnk") -and -not (Compare-Object $before (Profile 'pixelorama')))
+Check 'removing it leaves the first one and its settings' ((Test-Path "$menu\SourceBK\Pixelorama.lnk") -and -not (Test-Path "$menu\SourceBK\Pixelorama 1.2.4.lnk") -and -not (Different $before (Profile 'pixelorama')) -and @(Profile 'pixelorama').Count -ge @($before).Count)
 & $sourcebk remove pixelorama
 Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
 if (Test-Path $home2) { Remove-Item -Recurse -Force $home2 }

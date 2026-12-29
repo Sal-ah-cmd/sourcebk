@@ -287,7 +287,9 @@ sealed class AddPage(string start = "") : Page
             entry = Library.Look(entry).Entry;
         })) return; // Looking marks what's out already, so later releases get their waiting time.
         InBackground.Sync(Library);
-        Shell.Work.Start(entry!, release);
+        // If it was here before, what was picked back then is back, too.
+        bool before = pick == null && (entry!.Choices.Version != null || entry.Choices.Code == true && !code);
+        Shell.Work.Start(entry!, before ? null : release);
         Shell.Program(entry!.Id);
     }
 

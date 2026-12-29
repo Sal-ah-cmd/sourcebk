@@ -74,6 +74,7 @@ static class InBackground
     {
         try
         {
+            if (id != new Recipe { Name = id }.Id) throw new Problem(Lang.Library.Gone(id)); // Only ever the name of a program's folder.
             Library library = new(Here);
             Entry entry = library.Find(id) ?? throw new Problem(Lang.Library.Gone(id));
             if (entry.Waiting != null) library.Swap(entry);

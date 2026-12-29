@@ -22,7 +22,9 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Builds three programs from tested recipes: Aseprite, Furnace and Pixelorama.
 - Works the steps out by itself for anything that has no recipe. See below for how well that goes.
 - Builds from a project's releases, its newest code, a link to a zip, a zip on this PC, or a folder.
-- Pick any version, go back to the one before in seconds, or stay on one.
+- Pick any version, a branch or one exact commit, go back to the one before in seconds, or stay on one. "A branch or commit" takes a name or the link of its page. So does the box for adding a program.
+- Two versions side by side: "Keep both" next to a version builds it as a program of its own, with its own name and shortcut.
+- Four ways to install: normal, portable, just to try, or as a zip for another PC. See below.
 - Checks for new versions every few hours through Windows' own scheduler. Nothing runs in between.
 - Light, dark and your own themes.
 - The installer has three types: Light, Full and Custom.
@@ -38,7 +40,7 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 
 What earlier builds have left in a folder isn't copied: `.git`, `node_modules`, `.godot`, `bin` and `obj` next to a .NET project, and folders CMake built in. Neither are links that lead out of it. The next build only compiles what has changed.
 
-Other kinds of archives, such as .7z and .tar.xz, have to be unpacked first. A Git link always means the project's main branch. Other branches can't be picked yet.
+Other kinds of archives, such as .7z and .tar.xz, have to be unpacked first. A Git link means the project's main branch, unless it's the link of a branch, a commit or a release. Pull requests can't be added yet, only a single commit of one.
 
 ## Links without a recipe
 
@@ -83,7 +85,8 @@ Build scripts that write to `NUL` fail. Windows doesn't let anything in its sand
 - Before a new version is built, it asks again who the project belongs to. If that's someone else now, nothing of it is downloaded until you say so.
 - Before each update, a program's settings are saved, and the last five are kept. SourceBK finds them by the program's name in AppData and shows you where, and you can pick another folder. Caches, files over 20 MB and what's over 100 MB in total stay out, and it says how many files that were. Settings in the registry aren't saved.
 - No version of SourceBK goes out before a hostile project (`tests/hostile`) has tried to break out of it. It goes for documents, saved passwords, the clipboard, the screen, the internet, other programs and what starts with Windows, and it leaves traps for the next update. The same attacks then run without the lock, to prove that they work at all.
-- New releases wait three days before they go in by themselves.
+- GitHub shows commits from anyone's copy of a project under the address of the project itself. So a link to a commit can look right and lead to a stranger's code. SourceBK asks GitHub and GitLab whether the commit is part of the project, and says so if it isn't, or if it couldn't find out.
+- New releases wait three days before they go in by themselves. New code in a branch does, too, and goes in once a week at most.
 - Zips are opened with care: nothing in one can end up outside its folder or be written through a link. A folder of yours is only read, and the build works on a copy that it can't leave.
 - If you pick another folder for the library, it's closed to other people who use the PC, because Windows would let them change files there. OneDrive's folders, network drives and USB sticks are refused.
 - Nothing is built while a drive is plugged in that Windows can't lock: USB sticks and other drives formatted as FAT32 or exFAT. The lock is made of Windows' own file permissions, and files on those drives have none. SourceBK names the drive and waits until it's unplugged. If one is plugged in while something is building, the build is frozen as soon as Windows reports the new disk, before it has a letter, and goes on afterwards. In the attack test nothing gets through in that moment, but that can't be promised for every PC. Updates in the background wait for the next check. You can let one build go on, or allow a drive for good, and then builds can reach it.
@@ -92,6 +95,21 @@ Build scripts that write to `NUL` fail. Windows doesn't let anything in its sand
 - A recipe from someone else can't name a folder on your PC as its source. Only you can pick one.
 
 What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. If a version turns out to have been hostile, uninstall the program and add it again instead of only updating it: what it left in its build folder could end up in the next version. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
+
+## Two versions, and ways to install
+
+| Install | What you get |
+|---|---|
+| Normal | Shortcuts, and it opens its kinds of files |
+| Portable | One folder without shortcuts or anything else in Windows. Copy it to a stick or another PC. SourceBK keeps the one in your library up to date, not its copies. With it come Microsoft's runtime libraries, if it needs them |
+| Just to try | No shortcuts. Once you've opened and closed it, SourceBK removes it |
+| Zip file | It's built and packed into your Downloads folder, without your settings. "Save as a zip" under Files does that for any program |
+
+A second version and a portable program keep their settings in a folder called `settings` next to them, and begin with a copy of the ones you have. SourceBK knows how to tell that to Godot and Electron programs and to Aseprite. Other programs go on using your Windows profile, and SourceBK says so first. A portable program that has its own settings comes with a small script, "Start (its name).cmd". Start it with that on another PC. The shortcut of a second version goes through SourceBK, which passes the folder on. If you uninstall SourceBK and keep the programs, those shortcuts use the script instead.
+
+A recipe can say how with `"own settings"`: `{ "start": "--user-data-dir={settings}" }` or `{ "set": { "APPDATA": "{settings}" } }`. Nothing else is allowed there.
+
+A zip for another PC is for your own PCs. If you give it to someone else, the program's license applies. Aseprite's doesn't allow it.
 
 ## Your own icon
 

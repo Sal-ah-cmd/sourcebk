@@ -176,13 +176,13 @@ sealed class ProgramPage(string id) : Page
         else if (entry.Choices.Install == Installs.Try)
         {
             title = Lang.Installing.ToTry(Ui.Named(entry, entry.Installed.Version));
-            about = Lang.Installing.ToTryAbout;
+            about = entry.Choices.Own != null ? Lang.Installing.ToTryAbout : Lang.Installing.ToTryShared;
             Start();
             buttons.Add(Ui.Button(Lang.Installing.KeepIt, () => Install(entry, null)));
         }
         else if (entry.Choices.Install == Installs.Zip && found == null && !checking)
         {
-            title = Lang.Installing.IsPacked($"{name} {have}");
+            title = Lang.Installing.IsPacked(Ui.Named(entry, entry.Installed.Version));
             about = entry.Choices.Packed is { } zip && File.Exists(zip) ? Lang.Installing.PackedAt(zip) : Lang.Installing.ZipAbout;
             if (entry.Choices.Packed is { } file && File.Exists(file)) buttons.Add(Ui.Button(Lang.Installing.ShowZip, () => Shell.Show(Path.GetDirectoryName(file)!), tab ? "" : "main"));
             else buttons.Add(Ui.Button(Lang.Installing.SaveZip, async () => { if (await Shell.Try(() => Library.Pack(entry))) Redraw(); }, tab ? "" : "main"));
@@ -193,7 +193,7 @@ sealed class ProgramPage(string id) : Page
         {
             bool stays = entry.Choices.Version != null;
             bool code = Versions.IsCode(entry.Installed.Version);
-            title = found == null ? stays ? Lang.Program.Stays(name, have) : code ? Lang.Program.UpToDate(name) : Lang.Program.UpToDate($"{name} {have}")
+            title = found == null ? stays ? Lang.Program.Stays(name, have) : code ? Lang.Program.UpToDate(name) : Lang.Program.UpToDate(Ui.Named(entry, entry.Installed.Version))
                 : !Versions.IsCode(found) ? Lang.Program.IsOut(Ui.Named(entry, found)) : Address.Folder(source) ? Lang.Program.FolderChanged(name) : !git ? Lang.Program.NewerFile(name) : Lang.Program.NewerCode(name);
             about = checking ? Lang.Program.LookingForNew : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
             Start();
