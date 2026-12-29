@@ -380,12 +380,8 @@ static class Staying
             using (place.Enter(program))
             {
                 Directory.CreateDirectory(settings);
-                Tried? Start(string from) { Files.Delete(program.Out); Directory.CreateDirectory(program.Out); string to = Path.Combine(program.Out, Path.GetFileName(from)); File.Copy(from, to); if (Path.Combine(system, "en-US", Path.GetFileName(from) + ".mui") is var words && File.Exists(words)) { Directory.CreateDirectory(Path.Combine(program.Out, "en-US")); File.Copy(words, Path.Combine(program.Out, "en-US", Path.GetFileName(words))); } return place.Start(program, to, settings, log.Add, default); }
+                Tried? Start(string from) { Files.Delete(program.Out); Directory.CreateDirectory(program.Out); string to = Path.Combine(program.Out, Path.GetFileName(from)); File.Copy(from, to); return place.Start(program, to, settings, log.Add, default); }
                 equal("a program that ends", Start(Path.Combine(system, "hostname.exe"))?.Code, 0);
-                Stopwatch clock = Stopwatch.StartNew();
-                Tried? shown = Start(Path.Combine(system, "charmap.exe"));
-                Console.WriteLine($"     charmap: {shown?.Code?.ToString() ?? "open"} [{string.Join(", ", shown?.Windows ?? [])}] {clock.Elapsed.TotalSeconds:0.0} s {string.Join(" / ", log)}");
-                equal("one that shows a window, seen on its own screen", (shown?.Code, shown?.Windows.Count > 0, clock.Elapsed.TotalSeconds < 9), ((int?)null, true, true));
 
                 // The same program, once it needs a library that isn't there. Windows would show a message and wait.
                 byte[] bytes = File.ReadAllBytes(Path.Combine(system, "charmap.exe"));
@@ -395,7 +391,7 @@ static class Staying
                     "NOTTHERE.dll"u8.CopyTo(bytes.AsSpan(at));
                     string broken = Path.Combine(temp, "broken.exe");
                     File.WriteAllBytes(broken, bytes);
-                    clock.Restart();
+                    Stopwatch clock = Stopwatch.StartNew();
                     Tried? tried = Start(broken);
                     equal("one that lacks a part ends at once, without a message", (tried?.Code is { } code && Trial.Incomplete(code), clock.Elapsed.TotalSeconds < 9), (true, true));
                     Console.WriteLine($"     broken: {tried?.Code:X8}");

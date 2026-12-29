@@ -583,7 +583,20 @@ void Compiler()
     room.Env["CC"] = windows ? "cl" : "clang";
     room.Env["CXX"] = windows ? "cl" : "clang++";
     room.Values["build"] = place.Seen(room.Program, room.Program.Build).Replace('\\', '/');
-    Write(Path.Combine(room.Program.Source, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.20)\nproject(hello CXX)\nif(WIN32)\n  enable_language(RC)\n  set(extra hello.rc)\nendif()\nadd_executable(hello a.cpp b.cpp ${extra})\n");
+    Write(Path.Combine(room.Program.Source, "CMakeLists.txt"), "cmake_minimum_required(VERSION 3.20)\nproject(hello CXX)\nif(WIN32)\n  enable_language(RC)\n  set(extra hello.rc)\nendif()\nadd_executable(hello a.cpp b.cpp ${extra})\nif(WIN32)\n  add_executable(shows shows.cpp)\nendif()\n");
+    Write(Path.Combine(room.Program.Source, "shows.cpp"), """
+        #include <windows.h>
+        #include <cstdio>
+        int main() {
+            WNDCLASSA look{}; look.lpfnWndProc = DefWindowProcA; look.hInstance = GetModuleHandleA(nullptr); look.lpszClassName = "Shows";
+            ATOM known = RegisterClassA(&look);
+            HWND window = CreateWindowA("Shows", "A window", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 10, 10, 300, 200, nullptr, nullptr, look.hInstance, nullptr);
+            printf("class %d, window %d, error %lu, visible %d\n", known != 0, window != nullptr, GetLastError(), IsWindowVisible(window));
+            fflush(stdout);
+            for (MSG m; GetMessageA(&m, nullptr, 0, 0) > 0;) DispatchMessageA(&m);
+            return 7;
+        }
+        """);
     Write(Path.Combine(room.Program.Source, "hello.rc"), "1 VERSIONINFO\nFILEVERSION 1,0,0,0\nBEGIN\nEND\n");
     Write(Path.Combine(room.Program.Source, "a.cpp"), "#include <iostream>\nint two();\nint main() { std::cout << \"built \" << two() << std::endl; }\n");
     Write(Path.Combine(room.Program.Source, "b.cpp"), "int two() { return 2; }\n");
@@ -596,6 +609,12 @@ void Compiler()
         Equal("CMake, Ninja and the compiler work in the sandbox", said.Contains("built 2"), true);
         if (windows && build == 0)
         {
+            File.Copy(Path.Combine(room.Program.Build, "shows.exe"), Path.Combine(Directory.CreateDirectory(room.Program.Out).FullName, "shows.exe"), true);
+            List<string> shown = [];
+            Stopwatch clock = Stopwatch.StartNew();
+            Tried? tried = place.Start(room.Program, Path.Combine(room.Program.Out, "shows.exe"), Directory.CreateDirectory(Path.Combine(room.Program.Temp, "trial")).FullName, shown.Add, default);
+            Console.WriteLine($"     {string.Join(" / ", shown)}. {tried}, {string.Join("|", tried?.Windows ?? [])} after {clock.Elapsed.TotalSeconds:0.0} s");
+            Equal("a window on the screen that nobody sees is noticed", (tried?.Code, string.Join('|', tried?.Windows ?? []), clock.Elapsed.TotalSeconds < 9), ((int?)null, "A window", true));
             room.Env["SOURCEBK_TAG"] = "v1.2.3";
             room.Env["SOURCEBK_COMMIT"] = "0123456789012345678901234567890123456789";
             said.Clear();

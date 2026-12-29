@@ -114,7 +114,7 @@ public sealed class ProgramDestination(Home home) : IDestination
 
     public void Remove(Entry entry)
     {
-        File.Delete(Shortcut(entry));
+        if (File.Exists(Shortcut(entry))) File.Delete(Shortcut(entry)); // There's no folder either, before the first one.
         OnDesktop(entry, false);
         if (Directory.Exists(Menu) && !Directory.EnumerateFileSystemEntries(Menu).Any()) Directory.Delete(Menu);
         foreach (string extension in entry.Recipe.Opens) Leave(entry, extension);

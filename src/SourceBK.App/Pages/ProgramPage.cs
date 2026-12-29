@@ -219,7 +219,7 @@ sealed class ProgramPage(string id) : Page
             bool back = found == null && !stays && entry.Choices.Skip is { } bad && bad == entry.Choices.Latest && bad != entry.Installed.Version;
             title = back ? Lang.Program.WentBack(Ui.Named(entry, entry.Installed.Version)) : found == null ? stays ? Lang.Program.Stays(name, have) : code ? Lang.Program.UpToDate(name) : Lang.Program.UpToDate(Ui.Named(entry, entry.Installed.Version))
                 : !Versions.IsCode(found) ? Lang.Program.IsOut(Ui.Named(entry, found)) : Address.Folder(source) ? Lang.Program.FolderChanged(name) : !git ? Lang.Program.NewerFile(name) : Lang.Program.NewerCode(name);
-            about = checking ? Lang.Program.LookingForNew : back ? Lang.Program.Skipped(Ui.Called(entry.Choices.Skip!)) : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
+            about = checking ? Lang.Program.LookingForNew : back ? Lang.Program.Skipped(Ui.Called(entry.Choices.Skip!, false)) : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
             Start();
             if (found != null) buttons.Add(Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry, found)));
             else if (!stays) buttons.Add(Ui.Button(Address.Folder(source) ? Lang.Program.LookForChanges : Lang.Program.CheckForUpdates, () => Check(true)));
