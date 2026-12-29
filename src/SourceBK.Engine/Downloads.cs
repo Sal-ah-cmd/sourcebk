@@ -37,17 +37,23 @@ public static class Downloads
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { throw Explain(ex, url, cancel); }
     }
 
-    /// <summary>True if the server says that there's nothing at this address. False if it says anything else, or nothing at all.</summary>
-    public static bool Missing(string url, CancellationToken cancel)
+    /// <summary>
+    /// True if a project's server says that there's nothing at its address. False if it says anything else, or nothing at
+    /// all. Of a project in Git, its page has to be gone as well as what git asks for. Some servers never have a page there.
+    /// </summary>
+    public static bool Missing(string link, CancellationToken cancel) =>
+        State(link, cancel) is HttpStatusCode.NotFound or HttpStatusCode.Gone && (Address.Archive(link) || State($"{link.TrimEnd('/')}/info/refs?service=git-upload-pack", cancel) is HttpStatusCode.NotFound or HttpStatusCode.Gone or HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden);
+
+    static HttpStatusCode? State(string url, CancellationToken cancel)
     {
         using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         limit.CancelAfter(TimeSpan.FromSeconds(10));
         try
         {
             using HttpResponseMessage answer = Client.Send(new(HttpMethod.Get, url), HttpCompletionOption.ResponseHeadersRead, limit.Token);
-            return answer.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone;
+            return answer.StatusCode;
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException) { cancel.ThrowIfCancellationRequested(); return false; }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException) { cancel.ThrowIfCancellationRequested(); return null; }
     }
 
     /// <summary>Sends a question and returns the answer, or null if this server doesn't answer it like that.</summary>

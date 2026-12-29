@@ -571,7 +571,9 @@ public sealed class Library
     /// <summary>If the PC lost power between the two moves above, brings the old version back.</summary>
     static void Recover(ProgramFolder f)
     {
-        if (Directory.Exists(f.Replaced)) if (Directory.Exists(f.App)) Files.Delete(f.Replaced); else Files.Retry(() => Directory.Move(f.Replaced, f.App));
+        if (Directory.Exists(f.Replaced) && !Directory.Exists(f.App)) Files.Retry(() => Directory.Move(f.Replaced, f.App));
+        try { Files.Delete(f.Replaced); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { } // Something still looks at it. The next time will do.
         if (!Directory.Exists(f.App) && Directory.Exists(f.Previous)) Files.Retry(() => Directory.Move(f.Previous, f.App));
     }
 
@@ -608,7 +610,11 @@ public sealed class Library
 
     internal void Ended(Entry entry, int code, DateTimeOffset now)
     {
-        if (Trial.Crash(code) && Find(entry.Id, true) is { Installed: { } have } && have.Version == entry.Installed?.Version) Change(entry, c => c with { Closed = [.. c.Closed.TakeLast(19), now] });
+        if (Trial.Crash(code) && Find(entry.Id, true) is { Installed: { } have } && have.Version == entry.Installed?.Version)
+        {
+            Change(entry, c => c with { Closed = [.. c.Closed.TakeLast(19), now] });
+            Watch(now);
+        }
     }
 
     /// <summary>True if the version in use keeps closing by itself, there's another one to go back to, and the user hasn't said that it's fine.</summary>
@@ -877,7 +883,7 @@ public sealed class Library
         Interlocked.Increment(ref changes);
         ProgramFolder f = entry.Folder;
         bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed);
-        foreach (string folder in new[] { f.Fresh, f.Previous }) Files.Delete(folder);
+        foreach (string folder in new[] { f.Fresh, f.Previous, f.Replaced }) Files.Delete(folder);
         if (what.Build) foreach (string folder in new[] { f.Work, f.Given }) Files.Delete(folder);
         if (what.Choices) { Files.Delete(f.Own); File.Delete(f.Kept); }
         if (what.Saved) Files.Delete(f.Backups);

@@ -564,28 +564,34 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     {
         if (!system.StartsWith(OperatingSystem.IsWindows() ? "windows" : "linux", StringComparison.Ordinal)) return null;
         say(new(Lang.Build.Starting(name)));
-        if (Once(program.Fresh, start) is not { } now) return null;
+        if (Once(program.Fresh, start, null) is not { } now) return null;
         string how = Trial.Of(now);
-        if (how != Trial.Good && Once(program.Fresh, start) is { } again) (now, how) = (again, Trial.Of(again)); // Once more, in case that was bad luck.
+        if (how != Trial.Good && Once(program.Fresh, start, null) is { } again) (now, how) = (again, Trial.Of(again)); // Once more, in case that was bad luck.
         if (how == Trial.Good || trusted) return how;
         string code = Lang.Common.Code(now.Code!.Value);
         bool incomplete = Trial.Incomplete(now.Code.Value);
-        if (!incomplete && ProgramFolder.BuiltIn(program.App, true) is { Start: { } before } have)
+        if (!incomplete && ProgramFolder.BuiltIn(program.App) is { Start: { } before } have)
         {
             string? then = have.Trial;
-            if (then == null) { log("For comparison, the version in use:"); then = Once(program.App, before) is { } old ? Trial.Of(old) : null; }
+            if (then == null) { log("For comparison, the version in use:"); then = Once(program.App, before, [.. have.Files.Keys]) is { } old ? Trial.Of(old) : null; }
             if (Trial.Worse(how, then)) incomplete = true;
         }
         if (!incomplete) { log("That may only be so in the sandbox, so it's no reason not to install it."); return how; }
         Files.Delete(program.Fresh);
         throw new Unanswered(new() { Release = release, Trial = code }, Lang.Build.WontStay(name, code));
 
-        Tried? Once(string from, string exe)
+        // Of the one in use only what was built. The user's own files in its folder are none of anyone's business.
+        Tried? Once(string from, string exe, List<string>? only)
         {
             string settings = Path.Combine(program.Temp, "trial");
             Empty(program.Out);
             Empty(settings);
-            Files.Copy(from, program.Out); // The sandbox can't see where it really is.
+            if (only == null) Files.Copy(from, program.Out); // The sandbox can't see where it really is.
+            else foreach (string file in only.Where(f => File.Exists(Path.Combine(from, f))))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(program.Out, file))!);
+                File.Copy(Path.Combine(from, file), Path.Combine(program.Out, file));
+            }
             using IDisposable seen = place.Try(program);
             Tried? tried = place.Start(program, Path.Combine(program.Out, exe), settings, log, cancel);
             if (tried != null) log($"Started {exe}: {(tried.Code is { } ended ? $"it ended with {Lang.Common.Code(ended)}" : "it stayed open")}{(tried.Windows.Count > 0 ? $", with a window called \"{string.Join("\", \"", tried.Windows)}\"" : "")}");

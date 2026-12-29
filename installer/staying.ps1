@@ -153,6 +153,24 @@ try {
 }
 finally { [IO.File]::WriteAllText($hosts, $usual); & ipconfig /flushdns | Out-Null }
 
+# With the internet, but its project isn't there. GitHub is asked for real.
+$recipe = "$pinta\recipe.json"; $right = [IO.File]::ReadAllText($recipe)
+Check 'without the internet it was not taken for gone' (-not ((& $sourcebk list) -match 'project gone'))
+[IO.File]::WriteAllText($recipe, $right.Replace('github.com/PintaProject/Pinta', 'github.com/PintaProject/not-there-any-more'))
+$said = & $sourcebk check
+$said | ForEach-Object { "     $_" }
+Check 'a project that is gone is said' (($said -match "project is gone from the internet") -and ((& $sourcebk list) -match '^pinta .*project gone'))
+Check 'once' (-not ((& $sourcebk check) -match 'project is gone from the internet'))
+$window = Start-Process "$app\SourceBK.exe" -PassThru
+Press $window 'Pinta' 30
+Check 'the page says so' ($null -ne (WaitFor $window 'Its project is gone from the internet' 60))
+Start-Sleep 1
+Picture 'staying, its project is gone'
+Close-Window $window
+[IO.File]::WriteAllText($recipe, $right)
+& $sourcebk check | Out-Null
+Check 'and not anymore once it is back' (-not ((& $sourcebk list) -match 'project gone'))
+
 # Smart App Control isn't in this edition of Windows. SourceBK reads where Windows writes down that it's on.
 $policy = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'; $value = 'VerifiedAndReputablePolicyState'
 $had = (Get-ItemProperty $policy -ErrorAction SilentlyContinue).$value

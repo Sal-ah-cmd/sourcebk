@@ -187,7 +187,7 @@ sealed class Shell : Window
             page.Changed();
             Count();
         }
-        if (!Still && !watching && DateTime.Now - watched > TimeSpan.FromMinutes(1)) Watch();
+        if (!Still && !watching && DateTime.Now - watched > TimeSpan.FromMinutes(5)) Watch();
         if (!sweeping && programs.Exists(p => p.Choices is { Install: Installs.Try, Opened: not null })) Sweep();
     }
 
