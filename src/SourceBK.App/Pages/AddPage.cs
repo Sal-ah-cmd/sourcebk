@@ -307,13 +307,16 @@ sealed class AddPage(string start = "", string? into = null) : Page
     async void Point()
     {
         if (recipe is not { } chosen || For is not { } entry) return;
-        if (!await Shell.Try(() =>
+        bool good = false;
+        await Shell.Try(() =>
         {
             entry = Library.Point(entry, chosen, origin);
+            good = true; // From here on, only looking for its versions can fail, and that's tried again.
             if (code) entry = Library.Follow(entry, true);
             if (pick != null) entry = Library.Stay(entry, pick);
             entry = Library.Look(entry).Entry;
-        }) && Library.Find(entry.Id, true)?.Recipe.Source != chosen.Source) return;
+        });
+        if (!good) return;
         InBackground.Sync(Library);
         Shell.Work.Clear(entry.Id);
         Shell.Program(entry.Id);
