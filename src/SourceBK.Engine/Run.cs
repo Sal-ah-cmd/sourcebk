@@ -55,6 +55,37 @@ public static partial class Runner
         return running.ExitCode;
     }
 
+    /// <summary>
+    /// Starts a program and watches it for a moment. If it's still running then, or has shown a window for a while, that's
+    /// good enough, and it's ended together with everything it has started.
+    /// </summary>
+    public static Tried Try(Launch launch, TimeSpan most, Action<string>? line = null, CancellationToken cancel = default)
+    {
+        cancel.ThrowIfCancellationRequested();
+        object gate = new();
+        int left = 200; // Of what it prints. Some print without end.
+        void Heard(string text) { lock (gate) if (left-- > 0) line?.Invoke(Clean(text)); }
+        TimeSpan step = TimeSpan.FromMilliseconds(250), waited = TimeSpan.Zero, shown = TimeSpan.Zero;
+        List<string> windows = [];
+        using IRunning running = OperatingSystem.IsWindows() ? WindowsProcess.Start(launch, Heard) : LinuxProcess.Start(launch, Heard);
+        using IDisposable? minded = launch.Guard?.Mind(running);
+        using CancellationTokenRegistration stop = cancel.Register(running.Kill);
+        while (!running.Wait(step))
+        {
+            if (launch.Guard is { Held.Count: > 0 }) continue; // Frozen.
+            waited += step;
+            foreach (string title in running.Windows()) if (!windows.Contains(title)) windows.Add(title);
+            if (windows.Count > 0) shown += step;
+            if (waited < most && shown < TimeSpan.FromSeconds(3)) continue;
+            running.Kill();
+            running.Wait(TimeSpan.FromSeconds(10));
+            cancel.ThrowIfCancellationRequested();
+            return new(null, windows);
+        }
+        cancel.ThrowIfCancellationRequested();
+        return new(running.ExitCode, windows);
+    }
+
     // Colors and cursor moves that tools print for a terminal.
     [GeneratedRegex(@"\x1B\[[0-9;?]*[A-Za-z]|\x1B\][^\x07]*\x07|[\x00-\x08\x0B-\x1F]")] private static partial Regex Codes();
     static string Clean(string text) => Codes().Replace(text, "");
@@ -127,6 +158,9 @@ interface IRunning : IDisposable
     /// <summary>Stops it and everything it has started where they are, until it's thawed. Doing it twice changes nothing.</summary>
     void Freeze();
     void Thaw();
+
+    /// <summary>The titles of the windows it shows on the screen of its own that it has in a cage.</summary>
+    IReadOnlyList<string> Windows() => [];
     int ExitCode { get; }
 }
 

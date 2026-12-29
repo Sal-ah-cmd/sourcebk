@@ -13,13 +13,13 @@ static class Say
         {
             Status.Building => (tried.Length == 0 ? Lang.Build.GettingReady : Lang.Programs.Building(Ui.Called(tried, false)), "Quiet"),
             Status.InLine => (Lang.Shelf.State(Status.InLine), "Quiet"),
-            Status.NeedsYou => (Lang.Programs.NeedsYou(Ui.Called(entry.Question!.Release)), "Problem"),
+            Status.NeedsYou => (entry.Question is { } asked ? Lang.Programs.NeedsYou(Ui.Called(asked.Release)) : Lang.Programs.KeepsClosing(have), "Problem"),
             Status.DidntBuild => (Lang.Programs.DidntBuild(tried.Length == 0 ? entry.Recipe.Name : Ui.Called(tried)), "Problem"),
             Status.Ready => (Lang.Programs.GoesIn(Ui.Called(entry.Waiting!.Version)), "Quiet"),
             Status.Pinned => (Lang.Programs.Stays(have), "Quiet"),
             Status.NewerOut => (Versions.IsCode(entry.Choices.Latest!) ? Lang.Programs.Newer(have) : Lang.Programs.IsOut(have, Versions.Pretty(entry.Choices.Latest!)), "Quiet"),
             Status.NotBuilt => (have, "Quiet"),
-            _ => (Lang.Programs.UpToDate(have), "Quiet"),
+            _ => (entry.Choices.Gone != null ? Lang.Programs.Gone(have) : entry.Choices.Skip is { } bad && bad == entry.Choices.Latest ? Lang.Programs.Back(have) : Lang.Programs.UpToDate(have), "Quiet"),
         };
     }
 

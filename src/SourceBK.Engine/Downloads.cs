@@ -37,6 +37,19 @@ public static class Downloads
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { throw Explain(ex, url, cancel); }
     }
 
+    /// <summary>True if the server says that there's nothing at this address. False if it says anything else, or nothing at all.</summary>
+    public static bool Missing(string url, CancellationToken cancel)
+    {
+        using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(TimeSpan.FromSeconds(10));
+        try
+        {
+            using HttpResponseMessage answer = Client.Send(new(HttpMethod.Get, url), HttpCompletionOption.ResponseHeadersRead, limit.Token);
+            return answer.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException) { cancel.ThrowIfCancellationRequested(); return false; }
+    }
+
     /// <summary>Sends a question and returns the answer, or null if this server doesn't answer it like that.</summary>
     public static byte[]? Ask(string url, byte[] question, string type, string wanted, Dictionary<string, string> headers, CancellationToken cancel)
     {

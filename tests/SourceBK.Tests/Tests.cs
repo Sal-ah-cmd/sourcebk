@@ -6,6 +6,7 @@ int count = 0, failures = 0;
 string temp = Path.Combine(Path.GetTempPath(), "sourcebk tests"); // With a space, like many user names.
 Files.Delete(temp);
 Directory.CreateDirectory(temp);
+SourceCheck.Missing = (_, _) => false; // None of the made up projects is asked about for real.
 bool windows = OperatingSystem.IsWindows();
 string only = args.ElementAtOrDefault(0) ?? "";
 
@@ -91,6 +92,15 @@ Group("space", () =>
     Rooms.Space(Equal, Refused, Path.Combine(temp, "space"));
     Rooms.Leaving(Equal, Path.Combine(temp, "leaving"));
 });
+Group("kept", () =>
+{
+    Staying.Git(Equal, Path.Combine(temp, "kept git"));
+    Staying.Kept(Equal, Path.Combine(temp, "kept files"));
+    Staying.Gone(Equal, Path.Combine(temp, "gone"));
+});
+Group("trials", () => Staying.Trials(Equal, Path.Combine(temp, "trials")));
+Group("closing", () => Staying.Closing(Equal, Path.Combine(temp, "closing")));
+if (windows) Group("watching", () => Staying.Real(Equal, Path.Combine(temp, "watching")));
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
 
@@ -645,10 +655,20 @@ sealed class Pretend : ISource, IBuildPlace
     public int Built { get; private set; }
     public List<string> Ran { get; } = [];     // Every command, "internet: " in front of those that had it.
     public string? Needs { get; set; }         // Without this command before it, the last step fails.
+    public bool Holds { get; set; }            // Whether what was fetched stays on this PC.
+    public bool Whole { get; set; } = true;    // Whether that's of any use.
+    public bool Away { get; set; }             // The project can't be reached.
+    public int Asked { get; private set; }     // How often something was downloaded.
+    public Func<string, Tried?> Starts { get; set; } = _ => null; // What comes of starting a finished program.
+    public int Started { get; set; }
+    readonly HashSet<string> had = [];
 
     public bool Handles(string link) => true;
     public Dictionary<string, string> Ids { get; } = [];
-    public Dictionary<string, string> Releases(string link, CancellationToken cancel) => Tags.ToDictionary(t => t, t => Ids.GetValueOrDefault(t, "1111"));
+    public Dictionary<string, string> Releases(string link, CancellationToken cancel) => Away ? throw new Problem("There's no answer.") : Tags.ToDictionary(t => t, t => Ids.GetValueOrDefault(t, "1111"));
+    public bool Has(string link, string commit, string folder, string keep) => Holds && had.Contains(commit);
+    public bool Again(string link, string commit, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel) => Whole;
+    public Tried? Start(ProgramFolder program, string exe, string settings, Action<string> line, CancellationToken cancel) { Started++; return Starts(exe); }
     public Dictionary<string, string> Heads { get; } = []; // Branches, and the name of their newest code.
     public Dictionary<string, string> Branches(string link, CancellationToken cancel) => Heads.ToDictionary(h => h.Key, h => Versions.Id(h.Value));
     public string? Commit(string link, string id, CancellationToken cancel) => Heads.Values.Append(Code).FirstOrDefault(c => c != null && Versions.Id(c) == id);
@@ -657,7 +677,10 @@ sealed class Pretend : ISource, IBuildPlace
     public string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         if (id != null && Ids.GetValueOrDefault(release, "1111") is var now && now != id) throw new Unanswered(new() { Release = release, Moved = now }, "moved");
+        if (Away) throw new Problem("There's no answer.");
         Fetched = release;
+        Asked++;
+        had.Add("0000");
         Directory.CreateDirectory(folder);
         foreach ((string file, string text) in Project) Files.Write(Path.Combine(folder, file), text);
         return "0000";

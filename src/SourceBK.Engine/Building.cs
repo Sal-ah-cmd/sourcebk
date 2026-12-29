@@ -10,6 +10,9 @@ public interface IBuildPlace
     /// <summary>Runs one step inside the limits of this place and returns its exit code.</summary>
     int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel);
 
+    /// <summary>Starts a finished program for a moment, without the internet and with an empty folder for its settings. Null if this place can't.</summary>
+    Tried? Start(ProgramFolder program, string exe, string settings, Action<string> line, CancellationToken cancel) => null;
+
     /// <summary>Gets a program's folders ready before anything is put into them. Dispose the result once the build is over.</summary>
     IDisposable Enter(ProgramFolder program);
 
@@ -64,6 +67,21 @@ public sealed class LocalBuild : IBuildPlace
 
     public string Seen(ProgramFolder program, string path) => drives?.Seen(path) ?? path;
 
+    public Tried? Start(ProgramFolder program, string exe, string settings, Action<string> line, CancellationToken cancel)
+    {
+        // Nothing of the tools: on the user's own screen it won't have them either.
+        Dictionary<string, string> env = Surroundings.Clean();
+        env["PATH"] = Surroundings.SystemPath;
+        foreach (string key in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE" }) env[key] = Seen(program, program.Temp);
+        foreach (string key in new[] { "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME" }) env[key] = Seen(program, settings);
+        exe = Seen(program, exe);
+        if (!Files.Inside(Seen(program, program.Work), exe)) throw new Problem(Lang.Recipe.StepOutside);
+        Guard?.Pass(cancel);
+        try { return Runner.Try(new(exe, [], Path.GetDirectoryName(exe)!, env) { Guard = Guard, Cage = new(Cage(program), false, [program.Work], []) }, Trial.Most, line, cancel); }
+        catch (Problem ex) { line(ex.Message); return null; } // It wants to be an administrator, for example.
+        finally { Guard?.Check(); }
+    }
+
     public void Forget(ProgramFolder program)
     {
         if (OperatingSystem.IsWindows()) WindowsProcess.Forget(Cage(program));
@@ -112,6 +130,9 @@ public sealed class LocalBuild : IBuildPlace
             ["-DCMAKE_TRY_COMPILE_CONFIGURATION=Release", "-DCMAKE_POLICY_DEFAULT_CMP0141=NEW", "-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded>", "-DCMAKE_NINJA_CMCLDEPS_RC=0"];
 }
 
+/// <summary>What was kept of a version's source isn't whole anymore.</summary>
+public sealed class Damaged() : Exception(Lang.Source.NotWhole);
+
 /// <summary>Turns a recipe into a checked program in the "new" folder. Knows no program, no tool and no build system.</summary>
 public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> sources, IBuildPlace place, string system)
 {
@@ -120,19 +141,30 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
 
     public ISource SourceOf(Recipe recipe) => sources.FirstOrDefault(s => s.Handles(recipe.Source)) ?? throw new Problem(Lang.Source.UnknownLink);
 
-    public Built Build(ProgramFolder program, Recipe recipe, string release, Choices choices, string processor, Action<Progress> say, Action<string> log, CancellationToken cancel, Func<IReadOnlyList<string>, Recipe>? work = null)
+    /// <summary>"here" is the commit of a version whose source is still on this PC. Then nothing has to be downloaded for it. Throws Damaged if that turns out to be of no use.</summary>
+    public Built Build(ProgramFolder program, Recipe recipe, string release, Choices choices, string processor, Action<Progress> say, Action<string> log, CancellationToken cancel, Func<IReadOnlyList<string>, Recipe>? work = null, string? here = null)
     {
         DateTimeOffset began = DateTimeOffset.Now;
         BuildEntry entry = recipe.For(system) ?? throw new Problem(Lang.Recipe.NotHere(recipe.Name));
         string name = Versions.Named(recipe.Name, release);
         log($"SourceBK building {name} for {system}, {began:yyyy-MM-dd HH:mm}");
         Room(program);
+        // What a version leaves behind makes the next one quicker. If it was a bad one, that's no help to the good one before it.
+        string last = Path.Combine(program.Given, "last.txt");
+        if (File.Exists(last) && Versions.Back(File.ReadAllText(last), release) && Directory.Exists(program.Work))
+        {
+            log("Starting clean, because this goes back to an older version");
+            Files.Delete(program.Work);
+        }
         using IDisposable inside = place.Enter(program);
 
         // Tools first: if one can't be had, that's better known before a long download. Without a recipe, only the source knows them.
         List<ReadyTool> ready = work == null ? Prepare(entry, say, cancel) : [];
         ISource source = SourceOf(recipe);
-        string commit = source.Fetch(recipe.Source, release, choices.Ids.GetValueOrDefault(release), program.Source, program.Given, say, log, cancel);
+        string? commit = here != null && source.Again(recipe.Source, here, program.Source, program.Given, say, log, cancel) ? here : null;
+        if (commit == null && here != null) throw new Damaged();
+        Files.Write(last, release);
+        commit ??= source.Fetch(recipe.Source, release, choices.Ids.GetValueOrDefault(release), program.Source, program.Given, say, log, cancel);
         log($"Source is {(commit.Contains(':') ? commit : $"commit {commit}")}");
         Files.Write(CommitFile(program), commit);
         IReadOnlyList<string> came = work != null || entry.Start == null ? source.Tracked(program.Source, program.Given) : [];
@@ -157,7 +189,24 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
         bool scripts = entry.Scripts != null && entry.Scripts.Run == choices.Scripts;
         BuildRoom room = Furnish(program, recipe, entry, ready, release, options, processor, scripts);
-        GetFiles(program, scripts ? entry with { Get = [.. entry.Get, entry.Scripts!] } : entry, room, say, log, cancel);
+        GetFiles(program, entry, room, say, log, cancel);
+        // The parts that a project names itself. For the very same code they're the same as last time, so they can be used again,
+        // also without the internet. That's written down where no build can get at it.
+        List<Step> parts = scripts ? [.. entry.Get, entry.Scripts!] : entry.Get;
+        string partsFile = Path.Combine(program.Given, "parts.txt"), partsOf = string.Join('\n', [commit, .. parts, .. ready.Where(t => t.Key != "git-answers").Select(t => $"{t.Key} {t.Version}")]);
+        bool had = parts.Count > 0 && File.Exists(partsFile) && File.ReadAllText(partsFile) == partsOf && File.Exists(Path.Combine(program.Work, "stamp.txt"));
+        if (had) log("Its parts are still here from last time.");
+        else GetParts();
+        void GetParts()
+        {
+            File.Delete(partsFile);
+            foreach (Step step in parts)
+            {
+                say(new(Lang.Build.DownloadingParts));
+                if (place.Run(room, step, true, log, cancel) != 0 && !step.MayFail) throw new Problem(Lang.Build.PartsFailed(Short(step.Command)));
+            }
+            if (parts.Count > 0) Files.Write(partsFile, partsOf);
+        }
         if (entry.Scripts != null && !scripts) log($"Not run, because nobody has agreed to it: {entry.Scripts}");
 
         // Files that only a build may write start empty. Compiled leftovers stay, as long as they were made the same way.
@@ -180,18 +229,23 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             if (!mended && tools.Mend(ready, lost, say, log, cancel)) { mended = true; attempt--; continue; }
             if (attempt == 2) throw new BuildProblem(Lang.Build.Failed(name, Short(stopped), reason.Text, Lacking(program.Source, recipe.Source)));
             log("Building on top of the last version failed. Starting clean.");
+            if (!had) continue;
+            had = false;
+            try { GetParts(); }
+            catch (Problem ex) { log(ex.Message); } // Then it has to work with those from last time.
         }
 
         say(new(Lang.Build.Collecting(name)));
         Files.Delete(program.Fresh);
         string? start = Collect(program, choices.CopyOf == null ? recipe : recipe with { Name = choices.CopyOf }, entry, room, options, ready, came, log); // The copy's name says nothing about its files.
-        Test(program, recipe, entry, room, name, say, log, cancel);
         bool scanned = Scan(program.Fresh, name, say, log, cancel);
+        Test(program, recipe, entry, room, name, say, log, cancel);
+        string? trial = start == null ? null : Begin(program, start, release, choices.Trust == release, name, say, log, cancel);
 
         Built built = new()
         {
             Name = recipe.Name, Version = release, Commit = commit, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = start, Date = began,
-            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null,
+            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null, Trial = trial,
         };
         Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.
         log($"Finished in {built.Seconds} seconds");
@@ -326,11 +380,6 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
                 Files.Write(mark, known == null ? $"{print} {url}" : print);
             }
             finally { File.Delete(archive); }
-        }
-        foreach (Step step in entry.Get)
-        {
-            say(new(Lang.Build.DownloadingParts));
-            if (place.Run(room, step, true, log, cancel) != 0 && !step.MayFail) throw new Problem(Lang.Build.PartsFailed(Short(step.Command)));
         }
     }
 
@@ -482,6 +531,42 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         if (good) return;
         Files.Delete(program.Fresh);
         throw new BuildProblem(Lang.Build.FailedTest(name));
+    }
+
+    /// <summary>Starts the new version once, and returns how that went. Throws Unanswered if the user should know before it replaces anything.</summary>
+    string? Begin(ProgramFolder program, string start, string release, bool trusted, string name, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        if (!system.StartsWith(OperatingSystem.IsWindows() ? "windows" : "linux", StringComparison.Ordinal)) return null;
+        say(new(Lang.Build.Starting(name)));
+        if (Once(program.Fresh, start) is not { } now) return null;
+        string how = Trial.Of(now);
+        if (how != Trial.Good && Once(program.Fresh, start) is { } again) (now, how) = (again, Trial.Of(again)); // Once more, in case that was bad luck.
+        if (how == Trial.Good || trusted) return how;
+        string code = Lang.Common.Code(now.Code!.Value);
+        bool incomplete = Trial.Incomplete(now.Code.Value);
+        if (!incomplete && ProgramFolder.BuiltIn(program.App, true) is { Start: { } before } have)
+        {
+            string? then = have.Trial;
+            if (then == null) { log("For comparison, the version in use:"); then = Once(program.App, before) is { } old ? Trial.Of(old) : null; }
+            if (Trial.Worse(how, then)) incomplete = true;
+        }
+        if (!incomplete) { log("That may only be so in the sandbox, so it's no reason not to install it."); return how; }
+        Files.Delete(program.Fresh);
+        throw new Unanswered(new() { Release = release, Trial = code }, Lang.Build.WontStay(name, code));
+
+        Tried? Once(string from, string exe)
+        {
+            string settings = Path.Combine(program.Temp, "trial");
+            Empty(program.Out);
+            Empty(settings);
+            Files.Copy(from, program.Out); // The sandbox can't see where it really is.
+            using IDisposable seen = place.Try(program);
+            Tried? tried = place.Start(program, Path.Combine(program.Out, exe), settings, log, cancel);
+            if (tried != null) log($"Started {exe}: {(tried.Code is { } ended ? $"it ended with {Lang.Common.Code(ended)}" : "it stayed open")}{(tried.Windows.Count > 0 ? $", with a window called \"{string.Join("\", \"", tried.Windows)}\"" : "")}");
+            Empty(program.Out);
+            Empty(settings);
+            return tried;
+        }
     }
 
     /// <summary>True if Windows Defender looked through it. Throws if it found something.</summary>

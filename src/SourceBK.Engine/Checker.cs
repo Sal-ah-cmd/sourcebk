@@ -12,6 +12,11 @@ public static class Checker
         Settings settings = library.Settings;
         if (settings.WaitForFullScreen && Power.FullScreen) { log("Something is running in full screen. Trying again next time."); return news; }
         foreach ((_, string name) in library.Sweep()) log($"{name}: it was only there to try, and is gone again");
+        foreach (Entry shaky in library.Watch(DateTimeOffset.UtcNow))
+        {
+            log($"{shaky.Recipe.Name}: {Versions.Pretty(shaky.Installed!.Version)} closed by itself {shaky.Choices.Closes} times");
+            news.Add(new(Lang.News.KeepsClosing(Versions.Named(shaky.Recipe.Name, shaky.Installed.Version)), Lang.News.OpenToGoBack, shaky.Id));
+        }
         foreach (Entry program in library.Programs())
         {
             cancel.ThrowIfCancellationRequested();
@@ -46,14 +51,18 @@ public static class Checker
             catch (Unanswered ex)
             {
                 log($"{name}: {ex.Message}");
-                news.Add(new(Lang.News.NeedsYou(Versions.Named(name, ex.Question.Release)), ex.Question.Moved != null ? Lang.News.Moved : ex.Question.Origin != null ? Lang.News.OtherKeeper : Lang.News.OtherSteps, program.Id));
+                news.Add(new(Lang.News.NeedsYou(Versions.Named(name, ex.Question.Release)), ex.Question.Trial != null ? Lang.News.WontStay : ex.Question.Moved != null ? Lang.News.Moved : ex.Question.Origin != null ? Lang.News.OtherKeeper : Lang.News.OtherSteps, program.Id));
             }
             catch (BuildProblem ex)
             {
                 log($"{name}: {ex.Message}");
                 news.Add(new(Lang.News.CouldntUpdate(name), program.Installed is { } have ? Lang.News.StillHave(Versions.Pretty(have.Version)) : Lang.News.LogSays, program.Id));
             }
-            catch (Problem ex) { log($"{name}: {ex.Message}"); } // Offline, busy and the like. Next time will do.
+            catch (Problem ex)
+            {
+                log($"{name}: {ex.Message}"); // Offline, busy and the like. Next time will do.
+                if (program.Choices.Gone == null && library.Find(program.Id, true)?.Choices.Gone != null) news.Add(new(Lang.News.ProjectGone(name), Lang.News.ProjectGoneAbout, program.Id));
+            }
         }
         try
         {

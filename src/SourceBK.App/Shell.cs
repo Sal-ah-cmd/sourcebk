@@ -187,7 +187,21 @@ sealed class Shell : Window
             page.Changed();
             Count();
         }
+        if (!Still && !watching && DateTime.Now - watched > TimeSpan.FromMinutes(1)) Watch();
         if (!sweeping && programs.Exists(p => p.Choices is { Install: Installs.Try, Opened: not null })) Sweep();
+    }
+
+    bool watching;
+    DateTime watched;
+
+    /// <summary>Looks up whether a program has closed by itself. The page notices if that's something to tell.</summary>
+    async void Watch()
+    {
+        watching = true;
+        try { await Task.Run(() => Library.Watch(DateTimeOffset.UtcNow)); }
+        catch (Exception ex) when (ex is Problem or System.IO.IOException or UnauthorizedAccessException) { InBackground.Log(ex.Message); }
+        watching = false;
+        watched = DateTime.Now;
     }
 
     /// <summary>Programs that were only there to try go once they've been closed.</summary>

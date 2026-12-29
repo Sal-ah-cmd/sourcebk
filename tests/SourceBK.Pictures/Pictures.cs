@@ -23,6 +23,8 @@ Backups.Homes = [("{appdata}", settings)];
 SourceCheck.Get = (url, _) => System.Text.Encoding.UTF8.GetBytes(url.Contains("/compare/") ? url.Contains("66666") ? """{"status":"diverged"}""" : """{"status":"behind"}""" : url.Contains("branches-where-head") ? "[]" : url.Contains("/search/") ? """{"items":[{"full_name":"mapeditor/tiled","stargazers_count":12400}]}""" : url.Contains("/releases/") ? throw new Problem("not here")
     : url.Contains("strangers/tiled") ? About("strangers/tiled", DateTimeOffset.UtcNow.AddDays(-4), 2) : About(url[(url.IndexOf("/repos/", StringComparison.Ordinal) + 7)..], new(2016, 5, 1, 0, 0, 0, TimeSpan.Zero), 900));
 static string About(string name, DateTimeOffset since, int stars) => $$"""{"id":1,"full_name":"{{name}}","owner":{"login":"{{name.Split('/')[0]}}","id":2},"created_at":"{{since:yyyy-MM-ddTHH:mm:ssZ}}","stargazers_count":{{stars}}}""";
+SourceCheck.Missing = (_, _) => made.Away;
+AppControl.Read = () => 0;
 Library library = new(new Home(Path.Combine(temp, "home")), null, made, made);
 string game = Path.Combine(temp, "My games", "Storm");
 Write(Path.Combine(game, "CMakeLists.txt"), "project(storm)");
@@ -772,6 +774,81 @@ Click("Start with an empty library");
 Picture("empty library");
 Check("nothing picked, nothing built", Has("Your library is empty") && shell.Library.Programs().Count == 0);
 
+// A new version that doesn't stay open
+library = new(new Home(Path.Combine(temp, "staying")), null, made, made);
+library.Settings = library.Settings with { Library = true };
+shell.Use(library);
+Entry krita = Put("Krita", "app", ["Drawing"], [], null, "v5.1", c => c with { Install = null });
+shell.Home();
+shell.Open(shell.PageOf("krita"));
+Click("Build it");
+Done();
+library.Change(library.Find("krita")!, c => c with { Latest = "v5.2" });
+made.Own[krita.Recipe.Source].Insert(0, "v5.2");
+made.Starts = _ => new(OperatingSystem.IsWindows() ? unchecked((int)0xC0000005) : 139, []);
+shell.Beat();
+Wait(0.3);
+Click(Lang.Program.UpdateNow);
+Done();
+string ended = Lang.Common.Code(OperatingSystem.IsWindows() ? unchecked((int)0xC0000005) : 139);
+Picture("program, the new version closes at once", 860);
+Check("a new version that closes at once isn't installed", Has(Lang.Program.ClosesAtOnce("Krita 5.2")) && Has(Lang.Program.ClosesAtOnceAbout(ended, true)) && library.Find("krita")!.Installed!.Version == "v5.1");
+Click(Lang.Program.UseAnyway);
+Done();
+Picture("program, used anyway", 860);
+Check("but the user can have it", library.Find("krita")!.Installed!.Version == "v5.2" && Has(Lang.Tabs.NotStarted));
+
+// One that keeps closing
+library.Change(library.Find("krita")!, c => c with { Closes = 3 });
+Wait(3.1);
+shell.Beat();
+Picture("program, keeps closing", 960);
+Check("the version before is offered", Has(Lang.Program.KeepsClosing("Krita 5.2", 3)) && Has(Lang.Program.KeepUsing));
+shell.Go(Tab.Library);
+Picture("library, keeps closing");
+Check("the library says so, too", Has(Lang.Programs.KeepsClosing("5.2")));
+Click(Lang.Shelf.Fix);
+Click(Lang.Program.BackTo("5.1"));
+Done();
+Picture("program, went back", 860);
+Check("back again, and that one isn't offered anymore", library.Find("krita")!.Installed!.Version == "v5.1" && Has(Lang.Program.WentBack("Krita 5.1")) && Has(Lang.Program.Skipped("5.2")) && !Has(Lang.Program.UpdateNow));
+library.Change(library.Find("krita")!, c => c with { Closes = 2 });
+Wait(3.1);
+shell.Beat();
+Click(Lang.Program.KeepUsing);
+Check("or it's kept", !Has(Lang.Program.KeepUsing) && library.Find("krita")!.Choices.Calm == "v5.1");
+
+// Its project disappears
+made.Away = true;
+Click(Lang.Program.CheckForUpdates);
+Wait(1);
+Picture("program, its project is gone", 960);
+Check("a project that's gone is said", Has(Lang.Program.ProjectGone) && Has(Lang.Program.ProjectGoneAbout("example.com", "Krita", true)));
+Click("Versions");
+Wait(1);
+Picture("versions, only what's on this PC", 700);
+Check("what can be had without it", Has(Lang.Picking.OnThisPc) && Has(Lang.Picking.InstalledKept) && Has(Lang.Picking.Before));
+int built = made.Built;
+Click($"{Lang.Preferences.BuildAgain}, 5.1");
+Done();
+Check("and it's built from the source on this PC", made.Built == built + 1 && shell.Work.Past is [{ Problem: null }]);
+shell.Go(Tab.Library);
+Check("the library says that it's gone", Has(Lang.Programs.Gone("5.1")));
+made.Away = false;
+
+// Windows would block it
+AppControl.Read = () => 1;
+shell.Open(new AddPage("https://github.com/tildearrow/furnace"));
+Wait(1.5);
+Picture("add, Windows would block it", 1080);
+Check("Smart App Control is said before the first build", Has(Lang.Check.AppControlTitle) && Has(Lang.Check.OpenSecurity) && Find<Button>("Build it").IsEffectivelyEnabled);
+AppControl.Read = () => 2;
+shell.Go(Tab.Settings);
+Check("one that only watches is said in the settings", Has(Lang.Check.AppControlWatches));
+Find<Avalonia.Controls.Primitives.ToggleButton>(Lang.Preferences.Offer).IsChecked = false;
+Check("offering the version before can be turned off", !library.Settings.OfferPrevious);
+AppControl.Read = () => 0;
+
 // Fifty programs
 library = new(new Home(Path.Combine(temp, "fifty")), null, made, made);
 for (int i = 0; i < 50; i++) Put($"Program {i}", "app", [i % 2 == 0 ? "3D" : "Games"], [], "v1.0", "v1.0");
@@ -957,6 +1034,12 @@ sealed class Made : ISource, IBuildPlace
 {
     public List<string> Tags { get; } = ["v0.6.8.3", "v0.6.8.2", "v0.6.8.1", "v0.6.8", "v0.6.7"];
     public bool Broken { get; set; }
+    public bool Away { get; set; }
+    public int Built { get; private set; }
+    public Func<string, Tried?> Starts { get; set; } = _ => new(null, []);
+    public Tried? Start(ProgramFolder program, string exe, string settings, Action<string> line, CancellationToken cancel) => Starts(exe);
+    public bool Has(string link, string commit, string folder, string keep) => commit == "0000";
+    public bool Again(string link, string commit, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel) => true;
     public string Extra { get; set; } = ""; // One more line in a project's CMakeLists.txt.
     public string Code { get; set; } = Versions.Code(new(2026, 12, 20, 9, 30, 0, TimeSpan.Zero), "8c5903ddf96717a94d1b4f227d1b968ad4f3fcb1");
     public ManualResetEventSlim Hold { get; set; } = new(true);
@@ -964,7 +1047,7 @@ sealed class Made : ISource, IBuildPlace
     public bool Handles(string link) => true;
     public Dictionary<string, string> Ids { get; } = [];
     public Dictionary<string, List<string>> Own { get; } = []; // Projects with releases of their own.
-    public Dictionary<string, string> Releases(string link, CancellationToken cancel) =>
+    public Dictionary<string, string> Releases(string link, CancellationToken cancel) => Away ? throw new Problem("There's no answer.") :
         (Own.TryGetValue(link, out List<string>? own) ? own : Address.Local(link) || Address.Archive(link) || link.Contains("untagged") ? [] : link.Contains("aseprite") ? ["v1.3.18.7", "v1.3.18.6", "v1.3.18-beta3", "v1.3.17"] : (List<string>)[.. Tags]).ToDictionary(t => t, t => Ids.GetValueOrDefault(t, "1111"));
     public string Newest(string link, string? branch, IEnumerable<string> known, CancellationToken cancel) => branch == null ? Code : Heads.GetValueOrDefault(branch) ?? throw new Problem(Lang.Source.NoBranch(branch));
     public Dictionary<string, string> Heads { get; } = new() { ["master"] = Versions.Code(new(2026, 12, 20, 9, 30, 0, TimeSpan.Zero), "8c5903ddf96717a94d1b4f227d1b968ad4f3fcb1"), ["dev"] = Versions.Code(new(2026, 12, 27, 8, 15, 0, TimeSpan.Zero), new('5', 40)), ["wavetable-editor"] = Versions.Code(new(2026, 11, 2, 8, 15, 0, TimeSpan.Zero), new('4', 40)) };
@@ -1002,6 +1085,7 @@ sealed class Made : ISource, IBuildPlace
         if (!step.Run.Contains("--build")) return 0;
         line("[824/1294] Building CXX object");
         Hold.Wait(cancel);
+        Built++;
         File.WriteAllText(Path.Combine(room.Program.Build, "furnace"), "x");
         File.WriteAllText(Path.Combine(room.Program.Build, "furnace.exe"), "x");
         string storm = Path.Combine(room.Program.Build, "storm");

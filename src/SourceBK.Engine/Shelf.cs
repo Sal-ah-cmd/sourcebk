@@ -19,7 +19,7 @@ public sealed record Filter(string Search = "", string? Kind = null, string? Cat
 public static class Shelf
 {
     public static Status Of(Entry entry, bool building = false, bool inLine = false, bool failed = false) =>
-        building ? Status.Building : inLine ? Status.InLine : entry.Question != null ? Status.NeedsYou
+        building ? Status.Building : inLine ? Status.InLine : entry.Question != null || Library.Shaky(entry) ? Status.NeedsYou
         : failed || entry.Choices.Failed is { } broken && (entry.Installed == null || broken == Library.Newer(entry)) ? Status.DidntBuild
         : entry.Waiting != null ? Status.Ready : entry.Installed == null ? Status.NotBuilt
         : entry.Choices.Version != null ? Status.Pinned : Library.Newer(entry) != null ? Status.NewerOut : Status.UpToDate;

@@ -39,6 +39,8 @@ try
         {
             Entry entry = Get(Need(1));
             string? wanted = args.ElementAtOrDefault(2);
+            if (wanted == "again") return Build(entry, entry.Installed?.Version ?? throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name)), true);
+            if (entry.Installed == null && AppControl.About is { } blocks) Console.WriteLine(Lang.Command.Warning(blocks));
             if (wanted is "code" or "releases")
             {
                 entry = library.Follow(entry, wanted == "code");
@@ -98,15 +100,17 @@ try
         }
         case "list":
             foreach (Entry entry in library.Programs())
-                Console.WriteLine($"{entry.Id,-24} {(entry.Installed is { } have ? Versions.Pretty(have.Version) : Lang.Command.NotBuilt),-16} {library.Space(entry) >> 20,6} MB{(entry.Waiting == null ? "" : $"  {Lang.Command.UpdateReady}")}");
+                Console.WriteLine($"{entry.Id,-24} {(entry.Installed is { } have ? Versions.Pretty(have.Version) : Lang.Command.NotBuilt),-16} {library.Space(entry) >> 20,6} MB{(entry.Waiting == null ? "" : $"  {Lang.Command.UpdateReady}")}{(Library.Shaky(entry) ? $"  {Lang.Command.KeepsClosing}" : "")}{(entry.Choices.Gone != null ? $"  {Lang.Command.ProjectGone}" : "")}");
             return 0;
         case "versions":
+            if (args.ElementAtOrDefault(2) == "here") { foreach (string release in library.OnThisPc(Get(Need(1)))) Console.WriteLine(Versions.Pretty(release)); return 0; }
             foreach (string release in library.Look(Get(Need(1)), stop.Token).Releases) Console.WriteLine(Versions.IsCode(release) ? $"{Versions.Pretty(release)}  {Versions.Id(release)[..10]}" : Versions.Pretty(release));
             return 0;
         case "back":
         {
             Entry entry = Get(Need(1));
             string before = entry.Previous?.Version ?? throw new Problem(Lang.Command.NoEarlier(entry.Recipe.Name));
+            if (Library.Shaky(entry)) return Build(entry, library.GoBack(ref entry));
             return Build(library.Change(entry, c => c with { Version = before }), before);
         }
         case "open":
@@ -284,6 +288,7 @@ void Asked(Entry entry)
 {
     if (library.Find(entry.Id)?.Question is not { } question) return;
     if (question.Origin != null) Console.WriteLine(Lang.Command.OtherKeeper(question.Was, question.Keeper));
+    if (question.Trial != null) Console.WriteLine(Lang.Program.ClosesAtOnceAbout(question.Trial, entry.Installed != null));
     if (question.Moved != null) Console.WriteLine(Lang.Command.MovedTo(question.Moved));
     if (question.Scripts != null) Console.WriteLine(Lang.Command.Scripts(question.Scripts));
     if (question.Steps != null)
@@ -295,7 +300,7 @@ void Asked(Entry entry)
     Console.WriteLine(Lang.Command.Agree(entry.Id));
 }
 
-int Build(Entry entry, string release)
+int Build(Entry entry, string release, bool again = false)
 {
     string last = "";
     bool all = Environment.GetEnvironmentVariable("SOURCEBK_VERBOSE") != null;
@@ -306,7 +311,7 @@ int Build(Entry entry, string release)
         {
             if (p.Text != last && !all) Console.WriteLine(p.Text);
             last = p.Text;
-        }, all ? Console.WriteLine : null, stop.Token);
+        }, all ? Console.WriteLine : null, stop.Token, again);
     }
     catch (Problem ex) when (library.Find(entry.Id)?.Question != null)
     {

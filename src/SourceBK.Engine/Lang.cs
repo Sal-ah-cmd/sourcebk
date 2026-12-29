@@ -35,6 +35,9 @@ public static class Lang
         public static string Size(long bytes) => bytes >= 1L << 30 ? $"{(bytes / (double)(1L << 30)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} GB" : bytes >= 1L << 20 ? $"{bytes >> 20} MB" : bytes > 0 ? LessThanMegabyte : Nothing;
         public static string BuiltBy(string name) => $"{name}, built by SourceBK";
         public static string FileType(string name) => $"{name} file";
+
+        /// <summary>What a program ended with. Windows' own codes are written the way they can be looked up.</summary>
+        public static string Code(int code) => code is < 0 or > 0xFFFF ? $"code 0x{code:X8}" : $"code {code}";
     }
 
     public static class Add
@@ -163,6 +166,9 @@ public static class Lang
         public static string NeedsYou(string version) => $"{version} waits for your answer";
         public static string ToTry(string have) => $"{have}, here to try";
         public static string AsZip(string have) => $"{have}, packed as a zip";
+        public static string KeepsClosing(string have) => $"{have} keeps closing by itself";
+        public static string Gone(string have) => $"{have}, its project is gone from the internet";
+        public static string Back(string have) => $"{have}, you went back to it";
     }
 
     /// <summary>The library page, where programs are sorted by what they are and how they're doing.</summary>
@@ -221,6 +227,22 @@ public static class Lang
         public static string Scripts(string parts) => $"These parts of it bring scripts of their own, and SourceBK didn't run them: {parts}. If it needs them, that's why it didn't build.";
         public static string NewScripts(string parts) => $"You allowed the scripts of its parts, but this version has others: {parts}.";
 
+        public static string ClosesAtOnce(string name) => $"{name} closes right after it starts";
+        public static string ClosesAtOnceAbout(string code, bool have) => $"SourceBK built it and started it once in the sandbox. It ended by itself with {code}{(have ? ", and the version you have doesn't do that" : "")}. So it wasn't installed. If you think that it's fine, you can use it anyway.";
+        public const string UseAnyway = "Use it anyway";
+
+        // Keeps closing, once it's there
+        public static string KeepsClosing(string name, int times) => $"{name} has closed by itself {(times == 2 ? "twice" : $"{times} times")}";
+        public static string KeepsClosingAbout(string before) => $"That didn't happen as often with {before}, which is still here. If you go back, this version isn't offered again, but the next one is.";
+        public static string BackTo(string version) => $"Go back to {version}";
+        public const string KeepUsing = "Keep this one";
+        public static string WentBack(string name) => $"{name} is here again";
+        public static string Skipped(string version) => $"You went back from {version}, so that isn't offered again. The next version will be.";
+
+        // The project is gone
+        public const string ProjectGone = "Its project is gone from the internet";
+        public static string ProjectGoneAbout(string host, string? name, bool kept) => $"{host} says there's nothing at its address anymore. It was deleted, moved or made private.{(name == null ? "" : $" {name} stays and goes on working, but there won't be any updates, also not against security holes.")}{(kept ? " Its source is kept on this PC, so you can still build it." : "")}";
+
         // Waiting for the program to close
         public static string NewerReady(string name) => $"The newer {name} is ready";
         public static string Ready(string name) => $"{name} is ready";
@@ -273,7 +295,7 @@ public static class Lang
         public static string LikeOthers(string how) => $"{how}, like the others";
         public static string AfterDays(int days) => days switch { 0 => RightAway, 1 => AfterDay, 3 => AfterThree, 7 => AfterWeek, _ => $"After {days} days" };
         public static string Sizes(string all, string program, string build) => $"{all}. The program with the version before takes {program}, its source and build files {build}.";
-        public const string How = "How this version was built", LockedIn = "Locked in", Offline = "Internet off", PartlyOnline = "Internet off, apart from downloads", Scanned = "Defender scan", NotScanned = "Not scanned", Tried = "Tried out";
+        public const string How = "How this version was built", LockedIn = "Locked in", Offline = "Internet off", PartlyOnline = "Internet off, apart from downloads", Scanned = "Defender scan", NotScanned = "Not scanned", Tried = "Tried out", Started = "Started once", NotStarted = "Didn't stay open in the sandbox";
         public static string With(string tools, string took, string? commit) => $"With {tools}, in {took}.{(commit == null ? "" : $" Commit {commit}.")}";
         public const string Betas = "Update to betas, too", BetasAbout = "Early versions, which may still have problems.";
 
@@ -342,7 +364,7 @@ public static class Lang
     public static class Picking
     {
         public static string Title(string? name) => $"Versions of {name}";
-        public const string Installed = "Installed", Before = "The one before. Still here, so it goes back in seconds.", Waiting = "Built. Goes in when you close the program.", Beta = "Beta", Newest = "The newest",
+        public const string Installed = "Installed", Before = "The one before. Still here, so it goes back in seconds.", Waiting = "Built. Goes in when you close the program.", Beta = "Beta", Newest = "The newest", OnThisPc = "What's on this PC", InstalledKept = "Installed. Its source is here.",
             GoBack = "Go back", Build = "Build", Follow = "Follow the newest";
         public static string Commit(string about, string id) => $"{(about.Length > 0 ? about.TrimEnd('.') + ". " : "")}Commit {id}.";
         public static string Stays(string name, string version) => $"{name} stays on {version}, because you picked it.";
@@ -379,6 +401,7 @@ public static class Lang
         public const string Updates = "Updates", AutoAbout = "For every program that doesn't say otherwise.",
             Look = "Look for new versions", LookAbout = "Windows starts the check. Nothing runs in between.", EveryHour = "Every hour", EverySixHours = "Every 6 hours", Daily = "Once a day", Weekly = "Once a week",
             Wait = "Wait before installing", WaitAbout = "Time for others to notice a broken or tampered version. Updating by hand never waits.", NoWait = "Don't wait", OneDay = "1 day", ThreeDays = "3 days", OneWeek = "A week",
+            Offer = "Offer the version before if a new one keeps closing", OfferAbout = "Windows writes down when a program crashes, and SourceBK looks there. Some programs catch their own crashes, and those can't always be noticed.",
             Notify = "Notifications", NotifyAbout = "When something was installed, or couldn't be.", Games = "Not during games", GamesAbout = "Waits while something runs in full screen.";
 
         public const string Appearance = "Look", ShowLibrary = "Library with a sidebar", ShowLibraryAbout = "All programs on one page, with search, updates and builds. Without it, SourceBK shows only what's needed for one program.", Theme = "Theme", LikeWindows = "Like Windows", Light = "Light", Dark = "Dark", OwnTheme = "Your own theme", OwnThemeAbout = "Colors, corners, spacing, text size and font.", Customize = "Customize";
@@ -393,8 +416,8 @@ public static class Lang
         public const string Safety = "Safety", WhileBuilding = "While building", WhileBuildingAbout = "Each program is locked into its own folder, without internet. It can't reach your files, your passwords or other programs. While a drive is plugged in that Windows can't lock, such as most USB sticks, nothing is built.",
             Downloads = "What it downloads", DownloadsAbout = "Tools and extra files are only used if their fingerprint is the expected one. Tools are checked again before every build. Scripts that a project's parts bring along don't run unless you allow them.",
             Changes = "What changed", ChangesAbout = "If a new version would be built in another way, or a version was changed after it came out, SourceBK asks you first.",
-            BeforeInstall = "Before it installs", BeforeInstallAbout = "The new version has to pass a small test and a Windows Defender scan. The version before stays, so you can go back.",
-            NotProtected = "What isn't protected", NotProtectedAbout = "Once installed, a program runs like any other, with access to your files. If a project itself turns bad, no sandbox changes that. Only build projects you trust.";
+            BeforeInstall = "Before it installs", BeforeInstallAbout = "Windows Defender scans the new version, and SourceBK starts it once in the sandbox. If it closes at once and the one you have doesn't, it isn't installed. The version before stays, so you can go back.",
+            NotProtected = "What isn't protected", NotProtectedAbout = "Once installed, a program runs like any other, with access to your files. If a project itself turns bad, no sandbox changes that. A scan and a short start don't prove that it's safe. Only build projects you trust.";
 
         public const string About = "About", SelfOn = "Keeps itself current. Updates have to be signed.", SelfOff = "This copy doesn't update itself yet.";
 
@@ -468,6 +491,10 @@ public static class Lang
         public static string Several(int count) => $"{count} programs have news";
         public static string NeedsYou(string name) => $"{name} waits for your answer";
         public const string OtherKeeper = "Someone else keeps this project now. Open SourceBK to decide.", Moved = "This version was changed after it came out. Open SourceBK to decide.", OtherSteps = "It would be built in another way than before. Open SourceBK to see what's different.";
+        public static string KeepsClosing(string name) => $"{name} keeps closing by itself";
+        public static string ProjectGone(string name) => $"{name}'s project is gone from the internet";
+        public const string OpenToGoBack = "The version before is still here. Open SourceBK to go back.", WontStay = "It closes right after it starts, so it wasn't installed. Open SourceBK to decide.",
+            ProjectGoneAbout = "What you have stays and goes on working. There won't be any updates.";
         public static string LowSpace(string free, string drive) => $"Only {free} left on {drive}";
         public static string LowSpaceAbout(string builds) => $"SourceBK's build files take up {builds}. Open SourceBK to clear some.";
         public static string OnceClosed(string name) => $"It goes in once you close {name}.";
@@ -489,6 +516,7 @@ public static class Lang
         public static string NotInstalled(string name) => $"{name} isn't installed.";
         public static string CouldntOpen(string name, string why) => $"{name} couldn't be opened: {why}";
         public static string CloseFirst(string name) => $"Close {name} first.";
+        public static string ProjectGone(string name, string host) => $"{name}'s project isn't on {host} anymore, or it's private now.";
         public static string Schedule(string why) => $"Windows didn't accept the schedule: {why}";
     }
 
@@ -579,6 +607,10 @@ public static class Lang
         public static string Changed(string version, DateTimeOffset made, DateTimeOffset published) => $"{version} came out on {Day(published)}, but the code behind it is from {Day(made)}. Someone changed it after it came out.";
         static string Day(DateTimeOffset day) => day.ToString("MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
         /// <summary>Before a build: what to do about a drive that Windows can't lock.</summary>
+        public const string AppControlTitle = "Windows would block what you build",
+            AppControl = "Smart App Control is on. It blocks every program that has no signature and that Microsoft doesn't know, and that's true of everything you build. Windows allows no exceptions. SourceBK doesn't change this setting.",
+            AppControlWhere = "It's in Windows Security, under App & browser control, Smart App Control settings. If you turn it off, all programs lose that protection. Microsoft Defender stays on. Newer versions of Windows 11 let you turn it back on there, older ones only after a reset of the PC.",
+            AppControlWatches = "Smart App Control is only watching right now. Windows may turn it on by itself one day, and then it blocks the programs you've built.", OpenSecurity = "Open Windows Security";
         public static string Unplug(IReadOnlyList<OpenDrive> drives) => $"Unplug {Names(drives)} first";
         public static string UnplugAbout(int drives) => $"Windows can't lock the files on {(drives == 1 ? "a drive like this" : "drives like these")}, so SourceBK builds nothing while {(drives == 1 ? "it's" : "they're")} plugged in. If {(drives == 1 ? "it always is" : "they always are")}, you can allow {(drives == 1 ? "it" : "them")}. Builds could then read and change what's on {(drives == 1 ? "it" : "them")}.";
         public static string Standing(IReadOnlyList<OpenDrive> drives) => $"Waiting until {Names(drives)} {(drives.Count == 1 ? "is" : "are")} unplugged";
@@ -618,7 +650,7 @@ public static class Lang
         public static string CouldntUnpack(string why) => $"This archive can't be unpacked. {why}";
 
         // While it happens
-        public const string Looking = "Looking at the project", LookingFolder = "Looking at the folder", CopyingFolder = "Copying the folder", CopyingFile = "Copying the file", Unpacking = "Unpacking", Downloading = "Downloading the source", DownloadingCode = "Downloading the newest code";
+        public const string NotWhole = "The source on this PC isn't whole anymore. Downloading it again.", FromHere = "Using the source on this PC", Looking = "Looking at the project", LookingFolder = "Looking at the folder", CopyingFolder = "Copying the folder", CopyingFile = "Copying the file", Unpacking = "Unpacking", Downloading = "Downloading the source", DownloadingCode = "Downloading the newest code";
         public static string DownloadingOf(string version) => $"Downloading the source of {version}";
         public static string Parts(int done, int all) => $"{done} of {all} parts";
     }
@@ -698,6 +730,9 @@ public static class Lang
         public static string Swapped(string folder) => $"This project swapped its folder \"{folder}\" for a link to another place on this PC. Honest builds don't do that, so SourceBK stopped it. What the link leads to wasn't touched.";
         public static string LeadsAway(string what) => $"This project made {what} a link to another place on this PC, so nothing was taken from there.";
         public static string NotIncluded(IEnumerable<string> missing) => $"The build used something that's installed on this PC but not part of the program, so it wouldn't start: {All(missing)}. The recipe has to leave that out or bring it along.";
+        public static string Starting(string name) => $"Starting {name} once";
+        public static string WontStay(string name, string code) => $"{name} was built, but it closes right after it starts, with {code}. So it wasn't installed.";
+        public static string NotAllowed(string name) => $"Windows doesn't allow {name} to start. That's usually Smart App Control, which blocks programs without a signature.";
         public static string FailedTest(string name) => $"{name} was built but failed its test, so it wasn't installed.";
         public static string Defender(string name) => $"Windows Defender objects to {name}, so it wasn't installed. The log names the file.";
 
@@ -760,15 +795,19 @@ public static class Lang
             sourcebk look <source>                     Shows what stands out about where a program comes from
             sourcebk build <program> [version]         Builds and installs it. The version "code" or a branch follows its
                                                        newest code from now on, and "releases" its releases again.
+                                                       "again" builds the one that's there once more, from the source
+                                                       on this PC. That works without the internet.
             sourcebk beside <program> <version> [name] Builds another version next to the one that's there
             sourcebk branches <program>                Shows the branches of its project
             sourcebk install <program> <how>           Makes it "portable", or "normal" again
             sourcebk zip <program> [folder]            Packs it for another PC, into your downloads or that folder
             sourcebk update [program]                  Looks for new versions and builds them
             sourcebk list                              Shows the library
-            sourcebk versions <program>                Shows every version that can be built
+            sourcebk versions <program> [here]         Shows every version that can be built. With "here", only the ones
+                                                       that need no internet.
             sourcebk agree <program>                   Says yes to what SourceBK asked about a version, and builds it
-            sourcebk back <program>                    Goes back to the version before
+            sourcebk back <program>                    Goes back to the version before. If the one in use keeps closing,
+                                                       it isn't offered again, but the next one is.
             sourcebk open <program>                    Opens it
             sourcebk icon <program> <file.ico>         Gives it your own icon. With "original" instead of a file, it gets
                                                        its first one back.
@@ -793,7 +832,7 @@ public static class Lang
             """;
 
         public const string Missing = "Something is missing. Run sourcebk without anything to see how it works.", NoRecipe = "There's no recipe with that name, and it isn't a link to a project.", Stopped = "Stopped.",
-            NotBuilt = "not built", NotInstalled = "isn't installed", UpdateReady = "update ready", NotHere = "(not on this computer yet)";
+            NotBuilt = "not built", NotInstalled = "isn't installed", UpdateReady = "update ready", KeepsClosing = "keeps closing", ProjectGone = "project gone", NotHere = "(not on this computer yet)";
         public static string Error(string why) => $"Error: {why}";
         public static string Warning(string what) => $"Note: {what}";
         public static string NoWord(string text) => $"\"{text}\" isn't one of the words that can go here.";

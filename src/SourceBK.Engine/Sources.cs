@@ -29,6 +29,18 @@ public interface ISource
     /// </summary>
     string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel);
 
+    /// <summary>
+    /// True if this PC still has the source of a version that was built here. Then it can be built again without the
+    /// internet, also if the project isn't there anymore. "commit" is what Fetch said it was.
+    /// </summary>
+    bool Has(string link, string commit, string folder, string keep) => false;
+
+    /// <summary>Puts that source into the folder again. False if it isn't whole anymore.</summary>
+    bool Again(string link, string commit, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel) => false;
+
+    /// <summary>Said before another version is fetched: the source of these stays, and that of older ones may go.</summary>
+    void Hold(IReadOnlyCollection<string> commits, string keep) { }
+
     /// <summary>The files that came with a fetched release, without anything a build added since.</summary>
     IReadOnlyList<string> Tracked(string folder, string keep);
 
@@ -39,6 +51,9 @@ public interface ISource
 public sealed class GitSource(Toolbox tools, string? use = null) : ISource
 {
     const string Here = "refs/sourcebk/code"; // What a commit without a tag is called on this PC.
+    const string Kept = "refs/sourcebk/kept/"; // And here follows the commit of a version whose source stays.
+
+    static readonly TimeSpan Patience = TimeSpan.FromMinutes(30);
 
     static readonly Dictionary<string, string> Wanted = new() { ["git"] = "2+" };
     string? git = use;
@@ -64,6 +79,7 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
         env["GIT_HTTP_LOW_SPEED_LIMIT"] = "100"; // Give up on a connection that has gone quiet for a minute.
         env["GIT_HTTP_LOW_SPEED_TIME"] = "60";
         env["GIT_LFS_SKIP_SMUDGE"] = "1";
+        env["GIT_DEFAULT_REF_FORMAT"] = "files"; // Whatever Git makes the usual way one day: what's kept is looked up without it.
         return Runner.Run(new(git!, [.. Safe, .. own == null ? (string[])[] : [$"--git-dir={own}", $"--work-tree={folder}"], .. args], folder, env) { Background = true, Patience = patience }, line, cancel);
     }
 
@@ -241,14 +257,78 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
         return files;
     }
 
+    /// <summary>What git knows of a source, and of the projects inside it. Those have a place of their own in there.</summary>
+    static IEnumerable<string> Repositories(string own)
+    {
+        yield return own;
+        string parts = Path.Combine(own, "modules");
+        if (!Directory.Exists(parts)) yield break;
+        foreach (string config in Directory.GetFiles(parts, "config", SearchOption.AllDirectories))
+            if (Path.GetDirectoryName(config)! is var part && File.Exists(Path.Combine(part, "HEAD"))) yield return part;
+    }
+
+    static bool Hash(string text) => text.Length is 40 or 64 && text.All(char.IsAsciiHexDigitLower);
+
+    /// <summary>The commit that a repository is at, or null if it's at none.</summary>
+    static string? At(string repository) => Path.Combine(repository, "HEAD") is var file && File.Exists(file) && File.ReadAllText(file).Trim() is var commit && Hash(commit) ? commit : null;
+
+    static string Packed(string repository) => Path.Combine(repository, "packed-refs"); // Where git tidies names away to.
+
+    public bool Has(string link, string commit, string folder, string keep)
+    {
+        string own = Own(keep);
+        return Hash(commit) && (File.Exists(Path.Combine(own, Kept + commit)) || At(own) == commit || File.Exists(Packed(own)) && File.ReadLines(Packed(own)).Any(l => l.EndsWith(' ' + Kept + commit, StringComparison.Ordinal)));
+    }
+
+    /// <summary>Gives the commit that's in the folder right now a name that stays, in the project and in each one inside it. What has a name isn't tidied away.</summary>
+    static void Name(string own)
+    {
+        if (At(own) is not { } commit) return;
+        foreach (string repository in Repositories(own))
+            if (At(repository) is { } at) Files.Write(Path.Combine(repository, Kept + commit), at + "\n");
+    }
+
+    public void Hold(IReadOnlyCollection<string> commits, string keep)
+    {
+        string own = Own(keep);
+        if (At(own) is not { } now) return;
+        if (commits.Contains(now)) Name(own); // Versions before 0.10.0 didn't.
+        foreach (string repository in Repositories(own))
+        {
+            string names = Path.Combine(repository, Kept);
+            if (Directory.Exists(names)) foreach (string name in Directory.GetFiles(names)) if (!commits.Contains(Path.GetFileName(name))) File.Delete(name);
+            if (!File.Exists(Packed(repository))) continue;
+            string[] lines = File.ReadAllLines(Packed(repository)), rest = [.. lines.Where(l => l.IndexOf(' ' + Kept, StringComparison.Ordinal) is var at && (at < 0 || commits.Contains(l[(at + 1 + Kept.Length)..])))];
+            if (rest.Length < lines.Length) Files.Write(Packed(repository), string.Join('\n', rest) + "\n");
+        }
+    }
+
+    public bool Again(string link, string commit, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        Git(say, cancel);
+        say(new(Lang.Source.FromHere));
+        string own = Own(keep);
+        Open(folder, own);
+        if (Run(folder, own, log, Patience, cancel, [.. Links, "checkout", "--force", "--detach", commit]) != 0 || !Rest(folder, own, Lang.Source.FromHere, false, say, log, cancel)) return false;
+        Pretend(folder, commit);
+        Name(own);
+        return true;
+    }
+
+    /// <summary>Goes on in a source folder that's there already.</summary>
+    static void Open(string folder, string own)
+    {
+        Reclaim(folder, own);
+        foreach (string stale in Directory.GetFiles(own, "*.lock", SearchOption.AllDirectories)) File.Delete(stale);
+    }
+
     public string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         Git(say, cancel);
         string title = Versions.IsCode(release) ? Lang.Source.DownloadingCode : Lang.Source.DownloadingOf(Versions.Pretty(release));
         say(new(title));
-        TimeSpan patience = TimeSpan.FromMinutes(30);
         (string there, string tag) = Names(release);
-        string own = Own(keep);
+        string own = Own(keep), before = own + ".old", host = new Uri(link).Host;
         string? unusable = null;
         void Watch(string line)
         {
@@ -256,23 +336,31 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
             const string invalid = "error: invalid path ";
             if (line.StartsWith(invalid, StringComparison.Ordinal)) unusable = line[invalid.Length..].Trim();
         }
+        if (Directory.Exists(before)) Back(); // SourceBK ended while it was starting over.
         // Fetching into what's already there touches only the files that changed, which is what keeps updates quick.
-        if (!File.Exists(Path.Combine(own, "HEAD"))) Start();
-        else
-        {
-            Reclaim(folder, own);
-            foreach (string stale in Directory.GetFiles(own, "*.lock", SearchOption.AllDirectories)) File.Delete(stale);
-        }
+        if (File.Exists(Path.Combine(own, "HEAD"))) Open(folder, own); else Start();
         if (!Take())
         {
+            if (unusable != null) throw new Problem(Lang.Source.BadName(unusable));
+            // What's here may be the last copy there is. It only makes way for one that's whole.
+            if (!Answers()) throw new Problem(Lang.Source.CouldntDownload(host));
             log("Updating the source failed. Downloading it again.");
-            Start();
-            if (!Take()) throw new Problem(unusable != null ? Lang.Source.BadName(unusable) : Lang.Source.CouldntDownload(new Uri(link).Host));
+            bool good = false;
+            if (Directory.Exists(own)) Files.Retry(() => Directory.Move(own, before));
+            try { Start(); good = Take(); }
+            finally { if (good) Files.Delete(before); else if (Directory.Exists(before)) Back(); }
+            if (!good) throw new Problem(unusable != null ? Lang.Source.BadName(unusable) : Lang.Source.CouldntDownload(host));
         }
-        string commit = "";
-        Run(folder, own, line => commit = line.Trim(), patience, cancel, "rev-parse", "HEAD");
+        string commit = At(own) ?? throw new Problem(Lang.Source.CouldntDownload(host));
         Pretend(folder, commit);
+        Name(own);
         return commit;
+
+        void Back()
+        {
+            Files.Delete(own);
+            Files.Retry(() => Directory.Move(before, own));
+        }
 
         void Start()
         {
@@ -282,41 +370,51 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
             Directory.CreateDirectory(folder);
             foreach (string dir in Directory.GetDirectories(folder)) if (Files.IsLink(dir)) Directory.Delete(dir, false); else Files.Delete(dir);
             foreach (string file in Directory.GetFiles(folder)) File.Delete(file);
-            if (Run(folder, own, log, patience, cancel, "init", "--quiet") != 0) throw new Problem(Lang.Source.GitStart);
+            if (Run(folder, own, log, Patience, cancel, "init", "--quiet") != 0) throw new Problem(Lang.Source.GitStart);
+        }
+
+        bool Answers()
+        {
+            try { List(link, cancel, "--heads"); return true; }
+            catch (Problem) { return false; }
         }
 
         bool Take() =>
-            Run(folder, own, log, patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{there}:{tag}") == 0 && Same() &&
-            Run(folder, own, Watch, patience, cancel, [.. Links, "checkout", "--force", "--detach", tag]) == 0 && Rest();
+            Run(folder, own, log, Patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{there}:{tag}") == 0 && Same() &&
+            Run(folder, own, Watch, Patience, cancel, [.. Links, "checkout", "--force", "--detach", tag]) == 0 && Rest(folder, own, title, true, say, log, cancel);
 
         // A release is a name for one exact piece of code. Whoever gets into a project can make it mean another one.
         bool Same()
         {
             if (id == null || Versions.IsCode(release)) return true;
             string now = "";
-            if (Run(folder, own, line => now = line.Trim(), patience, cancel, "rev-parse", "--verify", tag) != 0 || now.Length == 0) return false;
+            if (Run(folder, own, line => now = line.Trim(), Patience, cancel, "rev-parse", "--verify", tag) != 0 || now.Length == 0) return false;
             if (now == id) return true;
             log($"{release} was {id} and is {now} now");
             throw new Unanswered(new() { Release = release, Moved = now }, Lang.Build.Moved(Versions.Pretty(release)));
         }
+    }
 
-        // Many projects are made of dozens of smaller repositories. Git gets those one after another, so ask for several at once.
-        bool Rest()
+    /// <summary>
+    /// The projects inside a project. Many are made of dozens of them. Git gets those one after another, so it's asked for
+    /// several at once. Without "online", it takes what's here first, and only goes online for what's missing.
+    /// </summary>
+    bool Rest(string folder, string own, string title, bool online, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        if (!File.Exists(Path.Combine(folder, ".gitmodules"))) return true;
+        string[] update = ["submodule", "update", "--init", "--recursive", "--force", "--depth", "1"];
+        if (Run(folder, own, log, Patience, cancel, "submodule", "sync", "--recursive", "--quiet") != 0 || Run(folder, own, log, Patience, cancel, "submodule", "init", "--quiet") != 0) return false;
+        if (!online && Run(folder, own, log, Patience, cancel, [.. update, "--no-fetch"]) == 0) return true;
+        List<string> parts = [];
+        Run(folder, own, line => { int space = line.IndexOf(' '); if (space > 0) parts.Add(line[(space + 1)..].Trim()); }, Patience, cancel, "config", "--file", ".gitmodules", "--get-regexp", @"\.path$");
+        int done = 0;
+        say(new(title, Lang.Source.Parts(0, parts.Count), 0));
+        Parallel.ForEach(parts, new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = cancel }, part =>
         {
-            if (!File.Exists(Path.Combine(folder, ".gitmodules"))) return true;
-            string[] update = ["submodule", "update", "--init", "--recursive", "--force", "--depth", "1"];
-            if (Run(folder, own, log, patience, cancel, "submodule", "sync", "--recursive", "--quiet") != 0 || Run(folder, own, log, patience, cancel, "submodule", "init", "--quiet") != 0) return false;
-            List<string> parts = [];
-            Run(folder, own, line => { int space = line.IndexOf(' '); if (space > 0) parts.Add(line[(space + 1)..].Trim()); }, patience, cancel, "config", "--file", ".gitmodules", "--get-regexp", @"\.path$");
-            int done = 0;
-            say(new(title, Lang.Source.Parts(0, parts.Count), 0));
-            Parallel.ForEach(parts, new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = cancel }, part =>
-            {
-                if (Run(folder, own, log, patience, cancel, [.. update, "--", part]) != 0) log($"Will retry {part}");
-                int now = Interlocked.Increment(ref done);
-                say(new(title, Lang.Source.Parts(now, parts.Count), now * 100 / parts.Count));
-            });
-            return Run(folder, own, log, patience, cancel, update) == 0; // Has nothing left to do unless one of those failed.
-        }
+            if (Run(folder, own, log, Patience, cancel, [.. update, "--", part]) != 0) log($"Will retry {part}");
+            int now = Interlocked.Increment(ref done);
+            say(new(title, Lang.Source.Parts(now, parts.Count), now * 100 / parts.Count));
+        });
+        return Run(folder, own, log, Patience, cancel, update) == 0; // Has nothing left to do unless one of those failed.
     }
 }

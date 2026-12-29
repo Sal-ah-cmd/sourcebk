@@ -24,7 +24,7 @@ sealed class VersionsPage(string id) : Page
     public override Control Body()
     {
         if (Library.Find(id) is not { } entry) return Ui.Text(Lang.Common.NotHere);
-        if (trouble != null) return Ui.Note(Ui.Text(trouble));
+        if (trouble != null) return Without(entry);
         if (releases == null) return Ui.Quiet(Lang.Program.LookingForVersions);
         // Of a zip or a folder there's only what it is now, and the version before if that's still on this PC.
         List<string> shown = [.. releases.Where(r => betas || !Versions.IsBeta(r) || r == entry.Installed?.Version)];
@@ -56,6 +56,25 @@ sealed class VersionsPage(string id) : Page
         string? why = Address.Folder(source) ? Lang.Picking.OneFolder : !git ? Lang.Picking.OneFile : !tagged ? Lang.Picking.NoReleases : null;
         return Ui.Column(16, stays, why == null ? null : Ui.Quiet(why), choices.Count > 0 ? Ui.Rows(choices) : null, git ? Ui.Flow(Ui.Button(Lang.Picking.Other, () => Shell.Open(new PickPage(id)))) : null, Ui.Rows(rows),
             !all && shown.Count > Few ? Ui.Button(Lang.Picking.ShowAll(shown.Count), () => { all = true; Redraw(); }) : null);
+    }
+
+    /// <summary>The project can't be reached. What's left are the versions that are on this PC.</summary>
+    StackPanel Without(Entry entry)
+    {
+        List<Control> rows = [];
+        foreach (string release in Library.OnThisPc(entry))
+        {
+            bool here = entry.Installed?.Version == release, before = entry.Previous?.Version == release;
+            Button go = Ui.Button(here ? Lang.Preferences.BuildAgain : before ? Lang.Picking.GoBack : Lang.Picking.Build, () =>
+            {
+                if (!here) Library.Change(entry, c => c with { Version = release });
+                Done();
+                Shell.Work.Start(entry, release, here);
+            });
+            Avalonia.Automation.AutomationProperties.SetName(go, $"{go.Content}, {Versions.Pretty(release)}");
+            rows.Add(Ui.Sides(Ui.Beside(new Border { MinWidth = 90, Child = Ui.Text(Versions.Pretty(release), bold: true) }, Ui.Quiet(here ? Lang.Picking.InstalledKept : before ? Lang.Picking.Before : Lang.Picking.Waiting, "Small")), go));
+        }
+        return Ui.Column(16, Ui.Note(Ui.Text(trouble!)), rows.Count == 0 ? null : Ui.Heading(Lang.Picking.OnThisPc), rows.Count == 0 ? null : Ui.Rows(rows));
     }
 
     async void Follow(Entry entry, bool code)

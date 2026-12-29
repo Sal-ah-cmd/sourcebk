@@ -208,6 +208,7 @@ sealed class AddPage(string start = "") : Page
                 Ui.Text(Lang.Add.NotTriedAbout)),
             pick is not { Kind: not Picked.Release } || Library.TakesCode(found) ? null : Ui.Note(Ui.Text(Lang.Picking.Unfit)),
             there ? null : Rows.Unplug(Shell, drives, Watch),
+            there ? null : Rows.AppControl(Shell),
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary, "Small"))), Ui.Fields([.. fields]))),
             Ui.Quiet(there ? Lang.Add.There(found.Name) : Shell.Work.Busy ? Lang.Add.Busy : After(found, newest)));
     }

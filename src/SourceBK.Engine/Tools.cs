@@ -89,7 +89,7 @@ public sealed class Toolbox(Home home, string system)
             if (tool.Special == "visual-studio") { if (VisualStudio.Find() == null) needed.Add((tool.Name, tool.Size ?? "", true)); }
             else if (tool.Special == "msys2") { if (Lacking(tool, wanted).Count > 0) needed.Add((tool.Name, tool.Size ?? "", false)); }
             else if (OnPath(tool) == null && Pick(tool, wanted, system) is { } pick && !File.Exists(Path.Combine(Folder(key, pick.Version.Version), Prints)))
-                needed.Add((tool.Name, $"{pick.Get.Megabytes} MB", false));
+                needed.Add((tool.Name, $"{Math.Max(1, pick.Get.Megabytes)} MB", false));
         }
         return needed;
     }

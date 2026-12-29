@@ -171,6 +171,13 @@ public sealed record Choices
     public int? WaitDays { get; set; }
     public Dictionary<string, bool> Options { get; set; } = [];
     public string? Failed { get; set; }          // A release that didn't build isn't tried again by itself.
+    public string? Trust { get; set; }           // A release that goes in although it closed right after it was started for a try.
+    public string? Skip { get; set; }            // A release that the user went back from. It isn't offered again, the next one is.
+    public string? Calm { get; set; }            // A release that the user wants to keep although it keeps closing.
+    public int Closes { get; set; }              // How often the version in use has closed by itself lately, if that's new.
+    public List<DateTimeOffset> Closed { get; set; } = []; // When SourceBK saw that itself.
+    public DateTimeOffset? Since { get; set; }   // When the version in use went in.
+    public DateTimeOffset? Gone { get; set; }    // The project isn't where it was anymore, and this is when that was noticed.
     public string? Approved { get; set; }        // Fingerprint of the recipe the user has seen.
     public List<string> Shapes { get; set; } = []; // Of steps that SourceBK worked out: every way of building it the user has seen.
     public string? Origin { get; set; }          // The project and its owner, as its site knows them. If that changes, the user is asked.
@@ -209,6 +216,7 @@ public sealed record Question
     public string? Was { get; set; }       // Who it was before.
     public Recipe? Steps { get; set; }     // It's built in a way the user hasn't seen.
     public string? Scripts { get; set; }   // Its parts bring scripts of their own that weren't run, or not in this version.
+    public string? Trial { get; set; }     // It was built, but closes right after it starts, with this code. The one in use doesn't.
 
     /// <summary>Those parts by name, "sound-box@2.1.1".</summary>
     [JsonIgnore] public string Parts => Scripts == null ? "" : string.Join(", ", Scripts.Split(' ').Where(w => w.LastIndexOf('@') > 0)) is { Length: > 0 } names ? names : Scripts;
@@ -251,6 +259,7 @@ public record Head
     public Dictionary<string, string> Tools { get; set; } = [];
     public bool? Scanned { get; set; }           // Windows Defender looked through it and found nothing.
     public bool? Tried { get; set; }             // It did a small job before it went in. Only with a recipe that has one.
+    public string? Trial { get; set; }           // It was started once before it went in, and this is how that went. One of those in Trial.
     public List<string> Added { get; set; } = []; // Files that SourceBK put next to it, so that it can be carried around.
 }
 
@@ -278,6 +287,7 @@ public sealed record Settings
     public bool KeepBuildFiles { get; set; } = true;
     public string Theme { get; set; } = "system";
     public bool DesktopShortcuts { get; set; }
+    public bool OfferPrevious { get; set; } = true;
     public bool? Library { get; set; }           // The sidebar and its pages. Unset, it's as it was installed: Light goes without.
     public string Group { get; set; } = "category";
     public string Sort { get; set; } = "name";

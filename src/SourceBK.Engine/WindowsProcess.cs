@@ -77,12 +77,21 @@ sealed unsafe partial class WindowsProcess : IRunning
             char[] line = [.. command, '\0'], environment = Block(launch.Env), desktop = [.. place, '\0'];
             ProcessInformation started;
             bool ok;
+            int why;
             fixed (char* c = line, e = environment, d = desktop)
             {
                 if (screen != 0) info.Desktop = (nint)d;
-                ok = lesser != 0 ? CreateProcessAsUserW(lesser, exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started) : CreateProcessW(exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started);
+                lock (gate)
+                {
+                    // A program gets this from the one that starts it: if something is wrong, end with a code. Otherwise Windows
+                    // shows a message about it and waits for someone to press OK. Programs that the user opens don't get it.
+                    uint usual = SetErrorMode(0x8003);
+                    ok = lesser != 0 ? CreateProcessAsUserW(lesser, exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started) : CreateProcessW(exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started);
+                    why = Marshal.GetLastPInvokeError();
+                    SetErrorMode(usual);
+                }
             }
-            if (!ok) throw new Problem(Lang.Build.CouldntStart(exe, new Win32Exception(Marshal.GetLastPInvokeError()).Message));
+            if (!ok) throw new Problem(why == AppControl.Blocked ? Lang.Build.NotAllowed(Path.GetFileName(exe)) : Lang.Build.CouldntStart(exe, new Win32Exception(why).Message));
             CloseHandle(started.Thread);
 
             Thread[] readers = [Reader(outRead, heard), Reader(errRead, heard)];
@@ -151,6 +160,26 @@ sealed unsafe partial class WindowsProcess : IRunning
     {
         foreach (nint one in frozen.Values) { NtResumeProcess(one); CloseHandle(one); }
         frozen.Clear();
+    }
+
+    public IReadOnlyList<string> Windows()
+    {
+        List<string> titles = [];
+        if (screen == 0) return titles;
+        GCHandle list = GCHandle.Alloc(titles);
+        try { EnumDesktopWindows(screen, &Seen, GCHandle.ToIntPtr(list)); }
+        finally { list.Free(); }
+        return titles;
+
+        [UnmanagedCallersOnly]
+        static int Seen(nint window, nint list)
+        {
+            if (!IsWindowVisible(window)) return 1;
+            char* text = stackalloc char[200];
+            int length = GetWindowTextW(window, text, 200);
+            ((List<string>)GCHandle.FromIntPtr(list).Target!).Add(new(text, 0, Math.Max(0, length)));
+            return 1;
+        }
     }
 
     public int ExitCode => GetExitCodeProcess(process, out uint code) ? unchecked((int)code) : -1;
@@ -356,6 +385,10 @@ sealed unsafe partial class WindowsProcess : IRunning
         public ulong Reads, Writes, Others, ReadBytes, WriteBytes, OtherBytes; public nuint ProcessMemory, JobMemory, PeakProcess, PeakJob;
     }
 
+    [LibraryImport("kernel32.dll")] private static partial uint SetErrorMode(uint mode);
+    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool EnumDesktopWindows(nint screen, delegate* unmanaged<nint, nint, int> each, nint with);
+    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool IsWindowVisible(nint window);
+    [LibraryImport("user32.dll")] private static partial int GetWindowTextW(nint window, char* text, int size);
     [LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool CreateProcessW(string exe, char* line, nint process, nint thread, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint flags, char* env, string folder, StartupInfo* info, ProcessInformation* started);
     [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]

@@ -47,6 +47,12 @@ public static class SourceCheck
         return (site, string.Join('/', path[..^1]), name);
     }
 
+    /// <summary>How it's found out whether there's nothing at an address anymore. Tests put something else here.</summary>
+    internal static Func<string, CancellationToken, bool> Missing { get; set; } = Downloads.Missing;
+
+    /// <summary>True if a project's server says that it isn't there: deleted, moved or private. False if it can't be asked, for example without the internet.</summary>
+    public static bool Gone(string link, CancellationToken cancel) => link.StartsWith("https://", StringComparison.Ordinal) && Missing(link, cancel);
+
     /// <summary>True if this project's site can be asked about it.</summary>
     public static bool Asks(string link) => Parts(link) is { Name.Length: > 0, Site: "github.com" or "gitlab.com" or "codeberg.org" };
 

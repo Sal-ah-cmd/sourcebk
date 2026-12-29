@@ -38,6 +38,9 @@ public static partial class Versions
     /// </summary>
     public static bool Newer(string have, string found) => IsCode(have) || IsCode(found) ? !Same(have, found) : Compare(have, found) < 0;
 
+    /// <summary>True if "to" came out before "from".</summary>
+    public static bool Back(string from, string to) => IsCode(from) && IsCode(to) ? When(to) < When(from) : !IsCode(from) && !IsCode(to) && Compare(to, from) < 0;
+
     public static bool Same(string a, string b) => a == b || IsCode(a) && Id(a) == Id(b);
 
     /// <summary>

@@ -23,8 +23,10 @@ public abstract class LooseSource : ISource
         string list = Path.Combine(keep, "files.txt"); // Kept out of the build's reach, because it says what gets deleted.
         Files.Match(from, files, folder, File.Exists(list) ? File.ReadAllLines(list) : [], cancel);
         Files.Write(list, string.Join('\n', files));
-        came[folder] = [.. files.Select(f => f.Replace('\\', '/'))];
+        Came(folder, files);
     }
+
+    protected void Came(string folder, List<string> files) => came[folder] = [.. files.Select(f => f.Replace('\\', '/'))];
 
     /// <summary>Unpacks next to the source folder first. Then unchanged files keep their time, and a build goes on from the last one.</summary>
     protected string Unpacked(string archive, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
@@ -38,7 +40,39 @@ public abstract class LooseSource : ISource
             Put(top, files, folder, keep, cancel);
         }
         finally { Files.Delete(fresh); }
-        return "sha256:" + print;
+        return Sha + print;
+    }
+
+    // ---- What stays on this PC ----
+
+    const string Sha = "sha256:";
+
+    /// <summary>The archive that a version was built from, or where it would be. Null if that's no name of one.</summary>
+    protected static string? Kept(string link, string commit, string keep) =>
+        commit.StartsWith(Sha, StringComparison.Ordinal) && commit[Sha.Length..] is { Length: 64 } print && print.All(char.IsAsciiHexDigitLower) ? Path.Combine(keep, "kept", print, Archives.Name(link)) : null;
+
+    /// <summary>Puts an archive where it stays, under its fingerprint.</summary>
+    protected static void Store(string archive, string link, string commit, string keep)
+    {
+        string to = Kept(link, commit, keep)!;
+        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+        File.Move(archive, to, true);
+        Directory.SetLastWriteTimeUtc(Path.GetDirectoryName(to)!, DateTime.UtcNow);
+    }
+
+    public virtual bool Has(string link, string commit, string folder, string keep) => Kept(link, commit, keep) is { } file && File.Exists(file);
+
+    public virtual bool Again(string link, string commit, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel) =>
+        Kept(link, commit, keep) is { } file && File.Exists(file) && Files.Hash(file) == commit[Sha.Length..] && Unpacked(file, folder, keep, say, log, cancel) == commit;
+
+    /// <summary>Besides these, the last one stays, too. Its build may have failed, and then it's needed for the next try.</summary>
+    public void Hold(IReadOnlyCollection<string> commits, string keep)
+    {
+        // Versions before 0.10.0 only had the last archive of a file on this PC, and right in this folder.
+        foreach (string old in new[] { "source.zip", "source.tar", "source.tar.gz" }.Select(n => Path.Combine(keep, n)).Where(File.Exists)) Store(old, old, Sha + Files.Hash(old), keep);
+        string all = Path.Combine(keep, "kept");
+        if (!Directory.Exists(all)) return;
+        foreach (DirectoryInfo one in new DirectoryInfo(all).GetDirectories().OrderByDescending(d => d.LastWriteTimeUtc).Skip(1)) if (!commits.Contains(Sha + one.Name)) Files.Delete(one.FullName);
     }
 }
 
@@ -69,8 +103,9 @@ public sealed class DownloadSource(Home home) : LooseSource
 
     public override string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
-        string print = Unpacked(Get(link, release, say, cancel), folder, keep, say, log, cancel);
-        Files.Delete(home.Downloaded); // It has done its job.
+        string file = Get(link, release, say, cancel), print = Unpacked(file, folder, keep, say, log, cancel);
+        Store(file, link, print, keep); // The link may lead nowhere one day.
+        Files.Delete(home.Downloaded);
         return print;
     }
 }
@@ -150,21 +185,50 @@ public sealed class LocalSource(Home home) : LooseSource
             if (Address.Folder(link))
             {
                 say(new(Lang.Source.CopyingFolder));
+                File.Delete(Note(keep));
                 Put(place, What(place, cancel).ConvertAll(f => Path.GetRelativePath(place, f.FullName)), folder, keep, cancel);
-                return "folder:" + Versions.Id(release);
+                Files.Write(Note(keep), Versions.Id(release));
+                return Folder + Versions.Id(release);
             }
-            string own = Path.Combine(keep, Archives.Name(link));
+            string own = Path.Combine(keep, Archives.Name(link)), print;
             if (File.Exists(place))
             {
                 say(new(Lang.Source.CopyingFile));
-                using (FileStream input = new(place, FileMode.Open, FileAccess.Read, FileShare.ReadWrite), output = File.Create(own + ".new")) input.CopyTo(output);
-                File.Move(own + ".new", own, true);
+                using (FileStream input = new(place, FileMode.Open, FileAccess.Read, FileShare.ReadWrite), output = File.Create(own)) input.CopyTo(output);
+                print = Unpacked(own, folder, keep, say, log, cancel);
+                Store(own, link, print, keep);
+                Files.Write(Path.Combine(Path.GetDirectoryName(Kept(link, print, keep)!)!, "version.txt"), Versions.Id(release));
+                return print;
             }
-            else if (File.Exists(own)) log($"{place} isn't there anymore. Using the copy.");
-            else throw new Problem(Lang.Source.Gone(place));
-            return Unpacked(own, folder, keep, say, log, cancel);
+            string all = Path.Combine(keep, "kept");
+            string? there = !Directory.Exists(all) ? null : Directory.GetDirectories(all).FirstOrDefault(d => Path.Combine(d, "version.txt") is var version && File.Exists(version) && File.ReadAllText(version) == Versions.Id(release));
+            if (there == null || Files.Hash(Path.Combine(there, Archives.Name(link))) != Path.GetFileName(there)) throw new Problem(Lang.Source.Gone(place));
+            log($"{place} isn't there anymore. Using the copy.");
+            return Unpacked(Path.Combine(there, Archives.Name(link)), folder, keep, say, log, cancel);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem(Lang.Source.CouldntCopy(place, ex.Message)); }
+    }
+
+    // ---- What stays on this PC ----
+
+    // What's here now is what the user is working on, so that's what is built. Only without it, the copy is.
+    // Of a folder there's none but the one that was built in. It can be cleared, and then it's gone.
+
+    const string Folder = "folder:";
+    static string Note(string keep) => Path.Combine(keep, "folder.txt");
+
+    static List<string>? Copied(string commit, string folder, string keep) =>
+        File.Exists(Note(keep)) && Folder + File.ReadAllText(Note(keep)) == commit && File.ReadAllLines(Path.Combine(keep, "files.txt")) is var files && files.All(f => File.Exists(Path.Combine(folder, f))) ? [.. files] : null;
+
+    public override bool Has(string link, string commit, string folder, string keep) =>
+        Address.Folder(link) ? !Directory.Exists(Address.Place(link)) && Copied(commit, folder, keep) != null : !File.Exists(Address.Place(link)) && base.Has(link, commit, folder, keep);
+
+    public override bool Again(string link, string commit, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        if (!Address.Folder(link)) return base.Again(link, commit, folder, keep, say, log, cancel);
+        if (Copied(commit, folder, keep) is not { } files) return false;
+        Came(folder, files);
+        return true;
     }
 }
 

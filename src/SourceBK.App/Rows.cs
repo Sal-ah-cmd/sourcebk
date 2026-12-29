@@ -28,6 +28,10 @@ static class Rows
         return usage != null ? Ui.Note(Ui.Heading(title), Ui.Text(Lang.Storage.LowAbout(Ui.Size(usage.OfBuilds)))) : Ui.Note(Ui.Ends(Ui.Heading(title), Ui.Button(Lang.Storage.Look, () => shell.Open(new StoragePage()))));
     }
 
+    /// <summary>Says so if Windows would block what gets built. Null if it doesn't.</summary>
+    public static Control? AppControl(Shell shell) => SourceBK.AppControl.On ? Ui.Note(Ui.Heading(Lang.Check.AppControlTitle), Ui.Text(Lang.Check.AppControl), Ui.Text(Lang.Check.AppControlWhere), Ui.Flow(Ui.Button(Lang.Check.OpenSecurity, () => shell.Show("windowsdefender:"))))
+        : SourceBK.AppControl.Watching ? Ui.Quiet(Lang.Check.AppControlWatches, "Small") : null;
+
     /// <summary>What a running build stands still for, and how it can go on. Null while it runs.</summary>
     public static Control? Standing(Shell shell) => shell.Library.Held is not { Count: > 0 } drives ? null
         : Ui.Note(Ui.Heading(Lang.Check.Standing(drives)), Ui.Text(Lang.Check.StandingAbout(drives.Count)), Ui.Flow(Ui.Button(Lang.Check.GoOn, () => shell.Library.GoOn()), Allow(shell, drives, () => { })));

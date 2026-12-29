@@ -27,7 +27,7 @@ sealed class ProgramPage(string id) : Page
         if (Address.Local(entry.Recipe.Source) || entry.Choices.Checked is not { } last || DateTimeOffset.UtcNow - last > TimeSpan.FromMinutes(10)) Check(false);
     }
 
-    string State(Entry entry) => $"{entry.Installed?.Version} {entry.Installed?.Date} {entry.Waiting?.Version} {entry.Choices.Latest} {entry.Question?.Release} {Library.Busy && !Shell.Work.Busy}";
+    string State(Entry entry) => $"{entry.Installed?.Version} {entry.Installed?.Date} {entry.Waiting?.Version} {entry.Choices.Latest} {entry.Question?.Release} {entry.Choices.Gone} {entry.Choices.Closes} {Library.Busy && !Shell.Work.Busy}";
 
     public override void Refresh() => Check(true);
 
@@ -57,6 +57,23 @@ sealed class ProgramPage(string id) : Page
             Ui.Button(Lang.Backups.Leave, () => { Library.Change(entry, c => c with { Settled = Backups.List(entry.Folder).FirstOrDefault().Name }); before = null; Redraw(); })));
     }
 
+    /// <summary>Shown when the version in use keeps closing by itself, until the user has decided.</summary>
+    Border Shaky(Entry entry)
+    {
+        string before = Ui.Called(entry.Previous!.Version, false);
+        return Ui.Note(Ui.Heading(Lang.Program.KeepsClosing(Ui.Named(entry, entry.Installed!.Version), entry.Choices.Closes)), Ui.Text(Lang.Program.KeepsClosingAbout(before)), Ui.Flow(
+            Ui.Button(Lang.Program.BackTo(before), () => { string to = Library.GoBack(ref entry); Shell.Work.Start(entry, to); }, "main"),
+            Ui.Button(Lang.Program.KeepUsing, () => { Library.Change(entry, c => c with { Calm = entry.Installed!.Version }); Redraw(); })));
+    }
+
+    /// <summary>Shown while the project can't be found on the internet.</summary>
+    Border Gone(Entry entry)
+    {
+        bool kept = entry.Installed != null && Library.OnThisPc(entry).Contains(entry.Installed.Version);
+        return Ui.Note(Ui.Heading(Lang.Program.ProjectGone), Ui.Text(Lang.Program.ProjectGoneAbout(new Uri(entry.Recipe.Source).Host, entry.Installed == null ? null : entry.Recipe.Name, kept)), Ui.Flow(
+            !kept ? null : Ui.Button(Lang.Preferences.BuildAgain, () => Shell.Work.Start(entry, entry.Installed!.Version, true)), Ui.Button(Lang.Program.SeeProject, () => Shell.Show(entry.Recipe.Source))));
+    }
+
     async void Measure()
     {
         if (Library.Find(id, true) is not { } entry) return;
@@ -71,7 +88,7 @@ sealed class ProgramPage(string id) : Page
         remark = null;
         Redraw();
         try { entry = (await Task.Run(() => Library.Look(entry))).Entry; }
-        catch (Problem ex) { remark = ex.Message; }
+        catch (Problem ex) { remark = Library.Find(id)?.Choices.Gone == null ? ex.Message : null; } // The page has more to say about a project that's gone.
         checking = false;
         Redraw();
         if (byHand && remark == null && Library.Newer(entry) is { } release) Shell.Work.Start(entry, release);
@@ -124,7 +141,7 @@ sealed class ProgramPage(string id) : Page
             string what = Versions.IsCode(asked.Release) ? name : Ui.Named(entry, asked.Release);
             asks = true;
             bool others = asked.Scripts != null && entry.Choices.Scripts != null;
-            title = asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
+            title = asked.Trial != null ? Lang.Program.ClosesAtOnce(what) : asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
             about = have.Length > 0 ? Lang.Program.StillHave(have) : Lang.Program.NothingInstalled;
             if (asked.Steps != null) Main(Lang.Program.SeeDifferent, () => Shell.Open(new StepsPage(asked.Steps, false, entry)));
             if (have.Length > 0) Start();
@@ -141,6 +158,12 @@ sealed class ProgramPage(string id) : Page
                 Main(Lang.Program.BuildAnyway, () => Agree(entry, asked));
             }
             else if (asked.Steps != null) note = Ui.Note(Ui.Text(Lang.Program.OtherWayAbout));
+            else if (asked.Trial != null)
+            {
+                note = Ui.Note(Ui.Text(Lang.Program.ClosesAtOnceAbout(asked.Trial, have.Length > 0)));
+                Main(Lang.Program.UseAnyway, () => Agree(entry, asked));
+                Main(Lang.Program.ViewLog, Log);
+            }
             else
             {
                 note = Ui.Note(others || job?.Problem == null ? null : Ui.Text(job.Problem), Ui.Text(others ? Lang.Program.NewScripts(asked.Parts) : Lang.Program.Scripts(asked.Parts)), Ui.Quiet(Lang.Program.ScriptsAbout));
@@ -193,9 +216,10 @@ sealed class ProgramPage(string id) : Page
         {
             bool stays = entry.Choices.Version != null;
             bool code = Versions.IsCode(entry.Installed.Version);
-            title = found == null ? stays ? Lang.Program.Stays(name, have) : code ? Lang.Program.UpToDate(name) : Lang.Program.UpToDate(Ui.Named(entry, entry.Installed.Version))
+            bool back = found == null && !stays && entry.Choices.Skip is { } bad && bad == entry.Choices.Latest && bad != entry.Installed.Version;
+            title = back ? Lang.Program.WentBack(Ui.Named(entry, entry.Installed.Version)) : found == null ? stays ? Lang.Program.Stays(name, have) : code ? Lang.Program.UpToDate(name) : Lang.Program.UpToDate(Ui.Named(entry, entry.Installed.Version))
                 : !Versions.IsCode(found) ? Lang.Program.IsOut(Ui.Named(entry, found)) : Address.Folder(source) ? Lang.Program.FolderChanged(name) : !git ? Lang.Program.NewerFile(name) : Lang.Program.NewerCode(name);
-            about = checking ? Lang.Program.LookingForNew : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
+            about = checking ? Lang.Program.LookingForNew : back ? Lang.Program.Skipped(Ui.Called(entry.Choices.Skip!)) : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
             Start();
             if (found != null) buttons.Add(Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry, found)));
             else if (!stays) buttons.Add(Ui.Button(Address.Folder(source) ? Lang.Program.LookForChanges : Lang.Program.CheckForUpdates, () => Check(true)));
@@ -205,10 +229,14 @@ sealed class ProgramPage(string id) : Page
         detail = Ui.Quiet(about);
         if (Library.Busy && !busy) detail = Ui.Quiet(Lang.Program.BusyElsewhere);
         if (remark != null) note = Ui.Note(Ui.Text(remark));
-        if (note == null && before is { } old && entry.Installed != null && job is not ({ Running: true } or { InLine: true })) note = Older(entry, old);
+        bool idle = job is not ({ Running: true } or { InLine: true });
+        if (note == null && idle && Library.Shaky(entry)) note = Shaky(entry);
+        if (note == null && before is { } old && entry.Installed != null && idle) note = Older(entry, old);
+        if (note == null && idle && entry.Choices.Gone != null) note = Gone(entry);
+        if (note == null && idle && entry.Installed == null) note = Rows.AppControl(Shell);
         held = Library.Held;
         if (job is { Running: true }) { note = Rows.Standing(Shell) as Border ?? note; Tick(); }
-        bar.IsVisible = !asks && (job is not { Running: false } || note == null);
+        bar.IsVisible = !asks && !Library.Shaky(entry) && (job is not { Running: false } || note == null);
         if (tab) return Ui.Column(16, Ui.Column(4, Ui.Heading(title), detail), job is { Running: true } || entry.Waiting != null ? bar : null, note, buttons.Count > 0 ? Ui.Flow([.. buttons]) : null, Ui.Rule(), Ui.Fields(Facts(entry)), entry.Installed == null ? null : How(entry, entry.Installed));
         return Ui.Column(16, Ui.Beside(Images.For(entry, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage(id)))));
     }
@@ -266,6 +294,7 @@ sealed class ProgramPage(string id) : Page
         }
         if (built.Scanned is { } scanned) Done(scanned ? Lang.Tabs.Scanned : Lang.Tabs.NotScanned, scanned);
         if (built.Tried == true) Done(Lang.Tabs.Tried);
+        if (built.Trial is { } trial) Done(trial == Trial.Good ? Lang.Tabs.Started : Lang.Tabs.NotStarted, trial == Trial.Good);
         string tools = string.Join(", ", built.Tools.Select(t => $"{Toolbox.Catalog.GetValueOrDefault(t.Key)?.Name ?? t.Key} {t.Value}"));
         string? commit = built.Commit.Length >= 40 && built.Commit.All(char.IsAsciiHexDigit) ? built.Commit[..7] : null;
         WrapPanel line = Ui.Flow([.. done]);
