@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths: ["src/SourceBK.Engine/**", "src/SourceBK.Cli/**", "tests/SourceBK.Tests/**", "tools/**", ".github/workflows/build.yml"]
   workflow_dispatch:
+    inputs:
+      only: { description: "Only this group of tests", default: "" }
 
 permissions:
   contents: read
@@ -33,4 +35,4 @@ jobs:
         shell: pwsh
         run: tools/build.ps1
       - name: Test
-        run: dotnet run --project tests/SourceBK.Tests -c Release
+        run: dotnet run --project tests/SourceBK.Tests -c Release -- ${{ inputs.only }}

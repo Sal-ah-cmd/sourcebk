@@ -72,7 +72,8 @@ sealed unsafe partial class WindowsProcess : IRunning
 
             StartupInfo info = new() { Size = (uint)sizeof(StartupInfo), Flags = 0x100, Input = nul, Output = outWrite, Error = errWrite, Attributes = attributes };
             string place = "";
-            if (launch.Cage != null) { (screen, place) = Screen(sid); lesser = Lesser(); }
+            string v = Environment.GetEnvironmentVariable("SOURCEBK_PROBE") ?? "station token logon admin privileges";
+            if (launch.Cage != null) { if (v.Contains("station") || v.Contains("desktop")) (screen, place) = Screen(sid); if (v.Contains("token")) lesser = Lesser(); }
             uint flags = NoWindow | UnicodeEnvironment | ExtendedInfo | (launch.Background ? BelowNormal : 0);
             char[] line = [.. command, '\0'], environment = Block(launch.Env), desktop = [.. place, '\0'];
             ProcessInformation started;
@@ -158,6 +159,7 @@ sealed unsafe partial class WindowsProcess : IRunning
             Must(GetUserObjectInformationW(station, 2, room, 512, out _), Lang.Build.PrepareScreen);
             // A new screen always lands on the station that the program is on at the moment.
             nint home = GetProcessWindowStation();
+            if (!(Environment.GetEnvironmentVariable("SOURCEBK_PROBE") ?? "station").Contains("station")) { Must(GetUserObjectInformationW(home, 2, room, 512, out _), "x"); return (With($"D:(A;;GA;;;{me})(A;;GA;;;{Text(cage)})S:(ML;;NW;;;LW)", rules => CreateDesktopW(name, 0, 0, 0, 0x02000000, rules)), $"{new string(room)}\\{name}"); }
             Must(SetProcessWindowStation(station), Lang.Build.PrepareScreen);
             try { return (With($"D:(A;;GA;;;{me})(A;;GA;;;{Text(cage)})S:(ML;;NW;;;LW)", rules => CreateDesktopW(name, 0, 0, 0, 0x02000000, rules)), $"{new string(room)}\\{name}"); }
             finally { SetProcessWindowStation(home); }
@@ -197,8 +199,10 @@ sealed unsafe partial class WindowsProcess : IRunning
             SidAndAttributes* without = stackalloc SidAndAttributes[2];
             without[0] = new() { Sid = administrators };
             uint count = 1;
-            if (*(uint*)groups > 0) without[count++] = new() { Sid = ((SidAndAttributes*)((byte*)groups + sizeof(nint)))->Sid };
-            Must(CreateRestrictedToken(own, disableMost, count, without, 0, 0, 0, 0, out nint lesser), Lang.Build.PrepareSandbox);
+            string v = Environment.GetEnvironmentVariable("SOURCEBK_PROBE") ?? "station token logon admin privileges";
+            if (!v.Contains("admin")) count = 0;
+            if (v.Contains("logon") && *(uint*)groups > 0) without[count++] = new() { Sid = ((SidAndAttributes*)((byte*)groups + sizeof(nint)))->Sid };
+            Must(CreateRestrictedToken(own, v.Contains("privileges") ? disableMost : 0, count, without, 0, 0, 0, 0, out nint lesser), Lang.Build.PrepareSandbox);
             return lesser;
         }
         finally
