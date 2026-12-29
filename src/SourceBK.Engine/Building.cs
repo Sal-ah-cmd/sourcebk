@@ -41,6 +41,9 @@ public sealed class LocalBuild : IBuildPlace
     public IDisposable Enter(ProgramFolder program)
     {
         Directory.CreateDirectory(program.Work);
+        // What the last build left. From here on, SourceBK itself works in these folders again, without the cage.
+        if (OperatingSystem.IsWindows()) Files.Unlink(program.Work);
+        else foreach (string own in Parts(program)) if (Files.Linked(own)) File.Delete(own);
         string home = Path.GetFullPath(Path.Combine(program.Root, "..", "..")), tools = Path.Combine(home, "tools");
         if (!OperatingSystem.IsWindows()) return new Drives(home);
         // First of all, while the folder is empty: everything that lands in it later inherits this.
@@ -75,11 +78,15 @@ public sealed class LocalBuild : IBuildPlace
         else exe = Runner.Find(exe, room.Path) ?? throw new Problem(Lang.Build.NeedsTool(words[0]));
         if (OperatingSystem.IsWindows() && Path.GetFileNameWithoutExtension(exe).Equals("cmake", StringComparison.OrdinalIgnoreCase)) words.InsertRange(1, CagedCMake(words));
         line($"> {string.Join(' ', words.Select(w => w.Contains(' ') ? $"\"{w}\"" : w))}");
-        return Runner.Run(new(exe, words[1..], source, room.Env)
+        int code = Runner.Run(new(exe, words[1..], source, room.Env)
         {
             Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet, [room.Program.Work], room.Readable),
         }, line, cancel);
+        foreach (string own in Parts(room.Program)) if (Files.Linked(own)) throw new BuildProblem(Lang.Build.Swapped(Path.GetFileName(own)));
+        return code;
     }
+
+    static string[] Parts(ProgramFolder program) => [program.Source, program.Build, program.Out, program.Downloads, program.Sample, program.Temp];
 
     /// <summary>
     /// Microsoft's compiler writes a shared debug file through a helper program that it can't reach from inside a cage.
@@ -114,7 +121,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         string commit = source.Fetch(recipe.Source, release, choices.Ids.GetValueOrDefault(release), program.Source, program.Given, say, log, cancel);
         log($"Source is {(commit.Contains(':') ? commit : $"commit {commit}")}");
         Files.Write(CommitFile(program), commit);
-        IReadOnlyList<string> came = work != null || entry.Start == null ? source.Tracked(program.Source) : [];
+        IReadOnlyList<string> came = work != null || entry.Start == null ? source.Tracked(program.Source, program.Given) : [];
         if (work != null)
         {
             say(new(Lang.Build.WorkingOut(name)));
@@ -350,7 +357,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     string? Collect(ProgramFolder program, Recipe recipe, BuildEntry entry, BuildRoom room, Dictionary<string, bool> options, List<ReadyTool> ready, IReadOnlyList<string> came, Action<string> log)
     {
         // Whatever the steps put into {out} belongs to the program. "keep" adds things from elsewhere.
-        if (Directory.EnumerateFileSystemEntries(program.Out).Any()) Files.Copy(program.Out, program.Fresh);
+        if (Directory.EnumerateFileSystemEntries(program.Out).Any()) Files.Copy(program.Out, program.Fresh, program.Work);
         Directory.CreateDirectory(program.Fresh);
         string? start = entry.Start ?? (recipe.Type != null ? Look(program, recipe, came, log) : null);
         foreach (string line in entry.Keep)
@@ -358,12 +365,14 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             (string what, string name, string? part, bool optional) = Keep.Parse(line);
             if (part != null && !options.GetValueOrDefault(part)) continue;
             string from = Path.GetFullPath(Path.Combine(place.Seen(program, program.Source), Runner.Fill(what, room.Values)));
-            if (!Files.Inside(place.Seen(program, program.Work), from)) throw new Problem(Lang.Recipe.TakesOutside);
+            string work = place.Seen(program, program.Work);
+            if (!Files.Inside(work, from)) throw new Problem(Lang.Recipe.TakesOutside);
+            if (Path.Exists(from) && !Files.Stays(from, work)) throw new BuildProblem(Lang.Build.LeadsAway(what));
             string to = Path.GetFullPath(Path.Combine(program.Fresh, Runner.Fill(name, room.Values)));
             if (!Files.Inside(program.Fresh, to)) throw new Problem(Lang.Recipe.PutsOutside);
             Directory.CreateDirectory(Path.GetDirectoryName(to)!);
             if (File.Exists(from)) File.Copy(from, to, true);
-            else if (Directory.Exists(from)) Files.Copy(from, to);
+            else if (Directory.Exists(from)) Files.Copy(from, to, work);
             else if (optional) log($"There's no {what}. Going on without it.");
             else throw new BuildProblem(Lang.Build.NotMade(Path.GetFileName(from)));
         }
@@ -396,10 +405,10 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         {
             if (Finder.Best(folder, Files.List(folder).Where(f => folder == program.Build || !old.Contains(f.Replace('\\', '/'))), names, windows) is not { } found) continue;
             log($"The program is {found} in {(folder == program.Build ? "the build folder" : "the source folder")}");
-            foreach (string item in Finder.Around(folder, found, !found.Contains('/')))
+            foreach (string item in Finder.Around(folder, found, !found.Contains('/')).Where(i => Files.Stays(i, program.Work)))
             {
                 string to = Path.Combine(program.Fresh, Path.GetFileName(item));
-                if (File.Exists(item)) File.Copy(item, to, true); else Files.Copy(item, to);
+                if (File.Exists(item)) File.Copy(item, to, true); else Files.Copy(item, to, program.Work);
             }
             return Path.GetFileName(found);
         }
@@ -425,7 +434,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         while (Imports.Missing(exe, Environment.SystemDirectory) is { Count: > 0 } missing)
         {
             built ??= new[] { program.Build, program.Source }.SelectMany(f => Files.List(f).Where(n => n.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).Select(n => Path.Combine(f, n)))
-                .Where(Imports.For64).GroupBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+                .Where(f => Files.Stays(f, program.Work) && Imports.For64(f)).GroupBy(f => Path.GetFileName(f), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
             int before = missing.Count;
             foreach (string name in missing)
             {

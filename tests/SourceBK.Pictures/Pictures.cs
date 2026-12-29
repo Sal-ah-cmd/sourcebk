@@ -736,7 +736,7 @@ sealed class Made : ISource, IBuildPlace
         return "0000";
     }
 
-    public IReadOnlyList<string> Tracked(string folder) => Files.List(folder);
+    public IReadOnlyList<string> Tracked(string folder, string keep) => Files.List(folder);
     public IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
     {
         if (!link.Contains("strangers") && !Address.Local(link) && !Address.Archive(link)) return ["README.md"];

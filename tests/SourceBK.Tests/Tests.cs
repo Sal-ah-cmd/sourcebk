@@ -29,6 +29,11 @@ Group("sources", () =>
     Loose.Packed(Equal, Refused, Path.Combine(temp, "packed"));
     Loose.Local(Equal, Refused, Path.Combine(temp, "local"));
 });
+Group("hostile", () =>
+{
+    Hostile.Git(Equal, Path.Combine(temp, "hostile git"));
+    Hostile.Links(Equal, Path.Combine(temp, "hostile links"));
+});
 Group("themes", Themes);
 Group("files", FileWork);
 Group("library", LibraryWork);
@@ -686,11 +691,11 @@ sealed class Pretend : ISource, IBuildPlace
         return "0000";
     }
 
-    public IReadOnlyList<string> Tracked(string folder) => [.. Project.Keys];
+    public IReadOnlyList<string> Tracked(string folder, string keep) => [.. Project.Keys];
     public IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
     {
         Fetch(link, release, null, folder, folder, say, _ => { }, cancel);
-        return Tracked(folder);
+        return Tracked(folder, folder);
     }
 
     public string Name => "pretend";

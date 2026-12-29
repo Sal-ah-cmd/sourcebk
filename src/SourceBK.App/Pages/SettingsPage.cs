@@ -19,7 +19,7 @@ sealed class SettingsPage(string? id = null) : Page
         Dictionary<string, (long, long)> sizes = [];
         long tools = await Task.Run(() =>
         {
-            foreach (Entry entry in programs) sizes[entry.Id] = (Library.Space(entry), Files.Size(entry.Folder.Work));
+            foreach (Entry entry in programs) sizes[entry.Id] = (Library.Space(entry), Library.Building(entry.Folder));
             return Library.Tools.Installed().Sum(t => t.Bytes);
         });
         space.Clear();
@@ -103,7 +103,7 @@ sealed class SettingsPage(string? id = null) : Page
         foreach (Entry entry in Shell.Programs)
         {
             (long all, long leftovers) = space.GetValueOrDefault(entry.Id);
-            Button clear = Ui.Button(Lang.Preferences.ClearFiles, async () => { if (await Shell.Try(() => Files.Delete(entry.Folder.Work))) Measure(); });
+            Button clear = Ui.Button(Lang.Preferences.ClearFiles, async () => { if (await Shell.Try(() => Library.Clear(entry.Folder))) Measure(); });
             clear.IsEnabled = !busy && leftovers > 0;
             yield return Ui.Setting(entry.Recipe.Name, toolBytes == null ? Lang.Preferences.Measuring : Lang.Preferences.Size(Ui.Size(all), leftovers > 0 ? Ui.Size(leftovers) : null), clear);
         }

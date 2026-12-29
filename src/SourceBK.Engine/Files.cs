@@ -139,11 +139,17 @@ public static class Files
         {
             for (string at = dir; Inside(to, at) && at.Length > to.Length; at = Path.GetDirectoryName(at)!) if (File.Exists(at)) Gone(at);
         }
+    }
 
-        static void Unlink(string dir)
+    /// <summary>Takes every link out of a folder. What they lead to stays as it is.</summary>
+    public static void Unlink(string dir)
+    {
+        foreach (FileSystemInfo item in new DirectoryInfo(dir).GetFileSystemInfos())
         {
-            foreach (string file in Directory.GetFiles(dir)) if (IsLink(file)) File.Delete(file);
-            foreach (string sub in Directory.GetDirectories(dir)) if (IsLink(sub)) Directory.Delete(sub, false); else Unlink(sub);
+            bool folder = item is DirectoryInfo;
+            if ((item.Attributes & FileAttributes.ReparsePoint) == 0) { if (folder) Unlink(item.FullName); }
+            else if (folder && OperatingSystem.IsWindows()) Directory.Delete(item.FullName, false);
+            else if (folder || item.LinkTarget != null) File.Delete(item.FullName); // Windows marks some plain files in the same way.
         }
     }
 
@@ -158,11 +164,31 @@ public static class Files
         return true;
     }
 
-    public static void Copy(string from, string to)
+    /// <summary>
+    /// Copies a folder, without what linked folders in it lead to. "within" is for one that a stranger's build has filled:
+    /// then a linked file only counts if it leads to another one in there, and not to one of the user's.
+    /// </summary>
+    public static void Copy(string from, string to, string? within = null)
     {
         Directory.CreateDirectory(to);
-        foreach (string file in Directory.GetFiles(from)) File.Copy(file, Path.Combine(to, Path.GetFileName(file)), true);
-        foreach (string dir in Directory.GetDirectories(from)) if (!IsLink(dir)) Copy(dir, Path.Combine(to, Path.GetFileName(dir)));
+        foreach (string file in Directory.GetFiles(from)) if (within == null || Stays(file, within)) File.Copy(file, Path.Combine(to, Path.GetFileName(file)), true);
+        foreach (string dir in Directory.GetDirectories(from)) if (!IsLink(dir)) Copy(dir, Path.Combine(to, Path.GetFileName(dir)), within);
+    }
+
+    /// <summary>False for a file or folder that is a link out of "within", or that can only be reached through one.</summary>
+    public static bool Stays(string path, string within)
+    {
+        if (!Straight(within, path)) return false;
+        if (!Linked(path)) return true;
+        if (Directory.Exists(path)) return false;
+        return new FileInfo(path).ResolveLinkTarget(true) is { Exists: true } real && Inside(within, real.FullName) && Straight(within, real.FullName);
+    }
+
+    /// <summary>True for a link, also if it leads nowhere anymore. False if there's nothing.</summary>
+    public static bool Linked(string path)
+    {
+        try { return IsLink(path); }
+        catch (IOException) { return false; }
     }
 
     public static string Hash(string file)

@@ -1,11 +1,12 @@
 name: Installer
 
-# Makes the installer, then installs, opens, uses and uninstalls it like a user would.
-# "look" only makes pictures of the installer, "update" only lets SourceBK update itself.
+# Makes the installer, then installs, opens, uses and uninstalls it like a user would, and has it build a hostile project.
+# "look" only makes pictures of the installer, "update" only lets SourceBK update itself, "attack" only does the last part.
+# The installer is only kept if all of it went well.
 on:
   workflow_dispatch:
     inputs:
-      what: { type: choice, options: [all, look, update], default: all }
+      what: { type: choice, options: [all, look, update, attack], default: all }
 
 permissions:
   contents: read
@@ -50,8 +51,13 @@ jobs:
           inno/ISCC.exe "/DVersion=$version" @more installer/sourcebk.iss
           Get-Item publish/SourceBK-Setup.exe | Format-Table Name, Length
       - name: Try it
+        if: ${{ inputs.what != 'attack' }}
         shell: pwsh
         run: ${{ inputs.what == 'look' && 'installer/try.ps1 -Look' || 'installer/try.ps1' }}
+      - name: Attack it
+        if: ${{ inputs.what != 'look' }}
+        shell: pwsh
+        run: installer/attack.ps1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -62,7 +68,7 @@ jobs:
 
   # Can a copy that's installed get to the next version by itself?
   update:
-    if: ${{ inputs.what != 'look' }}
+    if: ${{ inputs.what == 'all' || inputs.what == 'update' }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -105,10 +111,13 @@ jobs:
           name: installer
           path: made
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: ${{ inputs.what != 'look' }}
+        if: ${{ inputs.what == 'all' }}
         with:
           name: shown-update
           path: made/shown
+      - name: Only what passed every trial goes out
+        if: ${{ inputs.what != 'all' || needs.make.result != 'success' || needs.update.result != 'success' }}
+        run: rm -f made/publish/SourceBK-Setup.exe
       - name: Put it on the installer branch
         env:
           GH_TOKEN: ${{ github.token }}

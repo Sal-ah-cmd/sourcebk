@@ -120,7 +120,11 @@ sealed unsafe partial class WindowsProcess : IRunning
     public void Dispose()
     {
         process.Dispose();
-        CloseHandle(job); // Ends whatever is still running in it.
+        // Ends whatever is still running in it, and waits for that. What comes next works in the same folders without the cage.
+        TerminateJobObject(job, 1);
+        uint* about = stackalloc uint[12];
+        for (int i = 0; i < 500 && QueryInformationJobObject(job, 1, about, 48, 0) && about[10] > 0; i++) Thread.Sleep(10);
+        CloseHandle(job);
     }
 
     // ---- The cage ----
@@ -254,6 +258,7 @@ sealed unsafe partial class WindowsProcess : IRunning
     [LibraryImport("kernel32.dll", SetLastError = true)] private static partial nint CreateJobObjectW(nint attributes, nint name);
     [LibraryImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool SetInformationJobObject(nint job, int kind, void* info, int size);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool QueryInformationJobObject(nint job, int kind, void* info, uint size, nint returned);
     [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool TerminateJobObject(nint job, uint code);
     [LibraryImport("userenv.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial int CreateAppContainerProfile(string name, string display, string description, nint capabilities, uint count, out nint sid);

@@ -39,6 +39,7 @@ public sealed record ProgramFolder(string Root)
     public string Previous => Path.Combine(Root, "previous");
     public string Fresh => Path.Combine(Root, "new");             // Built and checked, waiting for the program to close.
     public string Given => Path.Combine(Root, "given");           // Our own copy of a zip, and which files came with the source.
+    public string Git => Path.Combine(Given, "git");              // What git knows about the source. Never in "work".
     public string Own => Path.Combine(Root, "own");               // What the user made of it, such as another icon.
     public string Backups => Path.Combine(Root, "backups");       // Snapshots of the user's own settings, taken before updates.
     public string Work => Path.Combine(Root, "work");             // All a build may write to.

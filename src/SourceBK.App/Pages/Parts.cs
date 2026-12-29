@@ -158,7 +158,7 @@ sealed class FilesPart(string id, bool remove) : Page
     async void Measure()
     {
         if (Library.Find(id, true) is not { } entry) return;
-        build = await Task.Run(() => Files.Size(entry.Folder.Work));
+        build = await Task.Run(() => Library.Building(entry.Folder));
         Redraw();
     }
 
@@ -189,7 +189,7 @@ sealed class FilesPart(string id, bool remove) : Page
     {
         if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
         List<Control> rows = [Ui.Setting(Lang.Tabs.Folder, entry.Folder.App, Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(entry.Installed == null ? entry.Folder.Root : entry.Folder.App)))];
-        Button clear = Ui.Button(Lang.Preferences.ClearFiles, async () => { if (await Shell.Try(() => Files.Delete(entry.Folder.Work))) Measure(); });
+        Button clear = Ui.Button(Lang.Preferences.ClearFiles, async () => { if (await Shell.Try(() => Library.Clear(entry.Folder))) Measure(); });
         clear.IsEnabled = !Shell.Work.Busy && build > 0;
         rows.Add(Ui.Setting(Lang.Tabs.Clear, build == null ? Lang.Preferences.Measuring : $"{Ui.Size(build.Value)}. {Lang.Tabs.ClearAbout}", clear));
         if (entry.Installed != null)

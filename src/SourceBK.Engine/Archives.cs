@@ -15,7 +15,7 @@ public abstract class LooseSource : ISource
     public abstract string Newest(string link, IEnumerable<string> known, CancellationToken cancel);
     public abstract string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel);
     public abstract IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel);
-    public IReadOnlyList<string> Tracked(string folder) => came.GetValueOrDefault(folder) ?? throw new Problem(Lang.Source.FetchFirst);
+    public IReadOnlyList<string> Tracked(string folder, string keep) => came.GetValueOrDefault(folder) ?? throw new Problem(Lang.Source.FetchFirst);
 
     /// <summary>Brings the source folder in line with "from", touching only what's different, and remembers which files came with it.</summary>
     protected void Put(string from, List<string> files, string folder, string keep, CancellationToken cancel)

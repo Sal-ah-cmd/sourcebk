@@ -24,18 +24,18 @@ public interface ISource
     string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel);
 
     /// <summary>The files that came with a fetched release, without anything a build added since.</summary>
-    IReadOnlyList<string> Tracked(string folder);
+    IReadOnlyList<string> Tracked(string folder, string keep);
 
     /// <summary>Lists a release's files, and puts only the wanted ones into an empty folder. Quick, even for a huge project.</summary>
     IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel);
 }
 
-public sealed class GitSource(Toolbox tools) : ISource
+public sealed class GitSource(Toolbox tools, string? use = null) : ISource
 {
     const string Here = "refs/sourcebk/code"; // What a commit without a tag is called on this PC.
 
     static readonly Dictionary<string, string> Wanted = new() { ["git"] = "2+" };
-    string? git;
+    string? git = use;
 
     public bool Handles(string link) => link.StartsWith("https://", StringComparison.Ordinal);
 
@@ -48,7 +48,9 @@ public sealed class GitSource(Toolbox tools) : ISource
     // A link in a project could point anywhere on this PC. As on most PCs with Windows, it becomes a plain text file.
     static string[] Links => OperatingSystem.IsWindows() ? ["-c", "core.symlinks=false"] : [];
 
-    int Run(string folder, Action<string>? line, TimeSpan patience, CancellationToken cancel, params string[] args)
+    int Run(string folder, Action<string>? line, TimeSpan patience, CancellationToken cancel, params string[] args) => Run(folder, null, line, patience, cancel, args);
+
+    int Run(string folder, string? own, Action<string>? line, TimeSpan patience, CancellationToken cancel, params string[] args)
     {
         Dictionary<string, string> env = Surroundings.Everything();
         env["GIT_TERMINAL_PROMPT"] = "0"; // Never stop to ask for a login behind a hidden window.
@@ -56,7 +58,7 @@ public sealed class GitSource(Toolbox tools) : ISource
         env["GIT_HTTP_LOW_SPEED_LIMIT"] = "100"; // Give up on a connection that has gone quiet for a minute.
         env["GIT_HTTP_LOW_SPEED_TIME"] = "60";
         env["GIT_LFS_SKIP_SMUDGE"] = "1";
-        return Runner.Run(new(git!, [.. Safe, .. args], folder, env) { Background = true, Patience = patience }, line, cancel);
+        return Runner.Run(new(git!, [.. Safe, .. own == null ? (string[])[] : [$"--git-dir={own}", $"--work-tree={folder}"], .. args], folder, env) { Background = true, Patience = patience }, line, cancel);
     }
 
     public Dictionary<string, string> Releases(string link, CancellationToken cancel)
@@ -140,11 +142,52 @@ public sealed class GitSource(Toolbox tools) : ISource
     /// <summary>What to ask git for, and what it's called here afterwards.</summary>
     static (string There, string Here) Names(string release) => Versions.IsCode(release) ? (Versions.Id(release), Here) : ($"refs/tags/{release}", $"refs/tags/{release}");
 
-    public IReadOnlyList<string> Tracked(string folder)
+    /// <summary>
+    /// Where git keeps what it knows about a source: next to the folder a build may write to, never in it. Git runs without
+    /// the sandbox and obeys what's written there, down to commands it should start. A build could leave some of those behind
+    /// for the next update.
+    /// </summary>
+    static string Own(string keep) => Path.Combine(keep, "git");
+
+    /// <summary>
+    /// Takes the source folder back from the last build: nothing in it that looks like git's is trusted, and no link in it is
+    /// followed. The parts of a project that are projects themselves each need a file that says where git keeps theirs. Those
+    /// are written again from what git has.
+    /// </summary>
+    internal static void Reclaim(string folder, string own)
+    {
+        Directory.CreateDirectory(folder);
+        Files.Unlink(folder);
+        Clear(folder);
+        string parts = Path.Combine(own, "modules");
+        if (!Directory.Exists(parts)) return;
+        foreach (string config in Directory.GetFiles(parts, "config", SearchOption.AllDirectories))
+        {
+            string part = Path.GetDirectoryName(config)!;
+            if (!File.Exists(Path.Combine(part, "HEAD")) || File.ReadLines(config).Select(l => l.Trim()).FirstOrDefault(l => l.StartsWith("worktree = ", StringComparison.Ordinal)) is not { } line) continue;
+            string at = Path.GetFullPath(Path.Combine(part, line[11..].Trim('"')));
+            if (Files.Inside(folder, at) && at.Length > folder.Length && Directory.Exists(at)) File.WriteAllText(Path.Combine(at, ".git"), $"gitdir: {Path.GetRelativePath(at, part).Replace('\\', '/')}\n");
+        }
+
+        static void Clear(string dir)
+        {
+            foreach (string file in Directory.GetFiles(dir)) if (Path.GetFileName(file).Equals(".git", StringComparison.OrdinalIgnoreCase)) { File.SetAttributes(file, FileAttributes.Normal); File.Delete(file); }
+            foreach (string sub in Directory.GetDirectories(dir)) if (Path.GetFileName(sub).Equals(".git", StringComparison.OrdinalIgnoreCase)) Files.Delete(sub); else Clear(sub);
+        }
+    }
+
+    /// <summary>Some projects only build where there's a ".git", or read the commit from it. This one has nothing else in it, and git never looks at it.</summary>
+    static void Pretend(string folder, string commit)
+    {
+        foreach (string name in new[] { "objects", "refs" }) Directory.CreateDirectory(Path.Combine(folder, ".git", name));
+        File.WriteAllText(Path.Combine(folder, ".git", "HEAD"), commit + "\n");
+    }
+
+    public IReadOnlyList<string> Tracked(string folder, string keep)
     {
         Git(_ => { }, default);
         List<string> files = [];
-        if (Run(folder, files.Add, TimeSpan.FromMinutes(5), default, "-c", "core.quotePath=false", "ls-files") != 0) throw new Problem(Lang.Source.GitList);
+        if (Run(folder, Own(keep), files.Add, TimeSpan.FromMinutes(5), default, "-c", "core.quotePath=false", "ls-files") != 0) throw new Problem(Lang.Source.GitList);
         // Git names a project inside the project only by its folder. Nothing in there is what's being built, so everything counts.
         return [.. files.SelectMany(f => Path.Combine(folder, f) is var at && Directory.Exists(at) && !Files.IsLink(at) ? Files.List(at).Where(i => !i.StartsWith(".git", StringComparison.Ordinal)).Select(i => $"{f}/{i.Replace('\\', '/')}") : [f])];
     }
@@ -189,6 +232,7 @@ public sealed class GitSource(Toolbox tools) : ISource
         say(new(title));
         TimeSpan patience = TimeSpan.FromMinutes(30);
         (string there, string tag) = Names(release);
+        string own = Own(keep);
         string? unusable = null;
         void Watch(string line)
         {
@@ -197,8 +241,12 @@ public sealed class GitSource(Toolbox tools) : ISource
             if (line.StartsWith(invalid, StringComparison.Ordinal)) unusable = line[invalid.Length..].Trim();
         }
         // Fetching into what's already there touches only the files that changed, which is what keeps updates quick.
-        if (!Directory.Exists(Path.Combine(folder, ".git"))) Start();
-        else foreach (string stale in Directory.GetFiles(Path.Combine(folder, ".git"), "*.lock", SearchOption.AllDirectories)) File.Delete(stale);
+        if (!File.Exists(Path.Combine(own, "HEAD"))) Start();
+        else
+        {
+            Reclaim(folder, own);
+            foreach (string stale in Directory.GetFiles(own, "*.lock", SearchOption.AllDirectories)) File.Delete(stale);
+        }
         if (!Take())
         {
             log("Updating the source failed. Downloading it again.");
@@ -206,28 +254,31 @@ public sealed class GitSource(Toolbox tools) : ISource
             if (!Take()) throw new Problem(unusable != null ? Lang.Source.BadName(unusable) : Lang.Source.CouldntDownload(new Uri(link).Host));
         }
         string commit = "";
-        Run(folder, line => commit = line.Trim(), patience, cancel, "rev-parse", "HEAD");
+        Run(folder, own, line => commit = line.Trim(), patience, cancel, "rev-parse", "HEAD");
+        Pretend(folder, commit);
         return commit;
 
         void Start()
         {
+            Files.Delete(own);
+            Directory.CreateDirectory(keep);
             // The folder itself stays: the sandbox's permission hangs on it.
             Directory.CreateDirectory(folder);
             foreach (string dir in Directory.GetDirectories(folder)) if (Files.IsLink(dir)) Directory.Delete(dir, false); else Files.Delete(dir);
             foreach (string file in Directory.GetFiles(folder)) File.Delete(file);
-            if (Run(folder, log, patience, cancel, "init", "--quiet", ".") != 0) throw new Problem(Lang.Source.GitStart);
+            if (Run(folder, own, log, patience, cancel, "init", "--quiet") != 0) throw new Problem(Lang.Source.GitStart);
         }
 
         bool Take() =>
-            Run(folder, log, patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{there}:{tag}") == 0 && Same() &&
-            Run(folder, Watch, patience, cancel, [.. Links, "checkout", "--force", "--detach", tag]) == 0 && Rest();
+            Run(folder, own, log, patience, cancel, "fetch", "--depth", "1", "--force", "--no-tags", "--", link, $"{there}:{tag}") == 0 && Same() &&
+            Run(folder, own, Watch, patience, cancel, [.. Links, "checkout", "--force", "--detach", tag]) == 0 && Rest();
 
         // A release is a name for one exact piece of code. Whoever gets into a project can make it mean another one.
         bool Same()
         {
             if (id == null || Versions.IsCode(release)) return true;
             string now = "";
-            if (Run(folder, line => now = line.Trim(), patience, cancel, "rev-parse", "--verify", tag) != 0 || now.Length == 0) return false;
+            if (Run(folder, own, line => now = line.Trim(), patience, cancel, "rev-parse", "--verify", tag) != 0 || now.Length == 0) return false;
             if (now == id) return true;
             log($"{release} was {id} and is {now} now");
             throw new Unanswered(new() { Release = release, Moved = now }, Lang.Build.Moved(Versions.Pretty(release)));
@@ -238,18 +289,18 @@ public sealed class GitSource(Toolbox tools) : ISource
         {
             if (!File.Exists(Path.Combine(folder, ".gitmodules"))) return true;
             string[] update = ["submodule", "update", "--init", "--recursive", "--force", "--depth", "1"];
-            if (Run(folder, log, patience, cancel, "submodule", "sync", "--recursive", "--quiet") != 0 || Run(folder, log, patience, cancel, "submodule", "init", "--quiet") != 0) return false;
+            if (Run(folder, own, log, patience, cancel, "submodule", "sync", "--recursive", "--quiet") != 0 || Run(folder, own, log, patience, cancel, "submodule", "init", "--quiet") != 0) return false;
             List<string> parts = [];
-            Run(folder, line => { int space = line.IndexOf(' '); if (space > 0) parts.Add(line[(space + 1)..].Trim()); }, patience, cancel, "config", "--file", ".gitmodules", "--get-regexp", @"\.path$");
+            Run(folder, own, line => { int space = line.IndexOf(' '); if (space > 0) parts.Add(line[(space + 1)..].Trim()); }, patience, cancel, "config", "--file", ".gitmodules", "--get-regexp", @"\.path$");
             int done = 0;
             say(new(title, Lang.Source.Parts(0, parts.Count), 0));
             Parallel.ForEach(parts, new ParallelOptions { MaxDegreeOfParallelism = 8, CancellationToken = cancel }, part =>
             {
-                if (Run(folder, log, patience, cancel, [.. update, "--", part]) != 0) log($"Will retry {part}");
+                if (Run(folder, own, log, patience, cancel, [.. update, "--", part]) != 0) log($"Will retry {part}");
                 int now = Interlocked.Increment(ref done);
                 say(new(title, Lang.Source.Parts(now, parts.Count), now * 100 / parts.Count));
             });
-            return Run(folder, log, patience, cancel, update) == 0; // Has nothing left to do unless one of those failed.
+            return Run(folder, own, log, patience, cancel, update) == 0; // Has nothing left to do unless one of those failed.
         }
     }
 }

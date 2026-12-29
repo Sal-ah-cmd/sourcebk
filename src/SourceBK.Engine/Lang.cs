@@ -540,6 +540,8 @@ public static class Lang
         public static string WrongDownload(string name) => $"The download of {name} isn't the file it should be, so nothing was built.";
         public static string PartsFailed(string step) => $"Downloading the project's parts failed at: {step}";
         public static string NotMade(string file) => $"The build finished without making {file}.";
+        public static string Swapped(string folder) => $"This project swapped its folder \"{folder}\" for a link to another place on this PC. Honest builds don't do that, so SourceBK stopped it. What the link leads to wasn't touched.";
+        public static string LeadsAway(string what) => $"This project made {what} a link to another place on this PC, so nothing was taken from there.";
         public static string NotIncluded(IEnumerable<string> missing) => $"The build used something that's installed on this PC but not part of the program, so it wouldn't start: {All(missing)}. The recipe has to leave that out or bring it along.";
         public static string FailedTest(string name) => $"{name} was built but failed its test, so it wasn't installed.";
         public static string Defender(string name) => $"Windows Defender objects to {name}, so it wasn't installed. The log names the file.";

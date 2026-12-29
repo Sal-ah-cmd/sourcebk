@@ -254,7 +254,7 @@ public sealed class Library
             Write(ex is Problem ? ex.Message : ex.ToString());
             throw;
         }
-        finally { if (!Settings.KeepBuildFiles) Files.Delete(entry.Folder.Work); }
+        finally { if (!Settings.KeepBuildFiles) Clear(entry.Folder); }
     }
 
     /// <summary>
@@ -510,6 +510,16 @@ public sealed class Library
     }
 
     public long Space(Entry entry) => Files.Size(entry.Folder.Root);
+
+    /// <summary>What a program's source and build files take up.</summary>
+    public static long Building(ProgramFolder program) => Files.Size(program.Work) + Files.Size(program.Git);
+
+    /// <summary>Deletes a program's source and build files. The next version then takes longer.</summary>
+    public static void Clear(ProgramFolder program)
+    {
+        Files.Delete(program.Work);
+        Files.Delete(program.Git);
+    }
 }
 
 /// <summary>
