@@ -84,14 +84,8 @@ sealed class PickPage(string id) : Page
         return Ui.Note(Ui.Heading(title), about.Length > 0 ? Ui.Text(about) : null,
             pick.Belongs == true ? null : Ui.Text(pick.Belongs == false ? Lang.Picking.Strange : Lang.Picking.Unknown, "Problem"),
             pick.Kind == Picked.Release || Library.TakesCode(entry.Recipe) ? null : Ui.Quiet(Lang.Picking.Unfit),
-            Ui.Flow(go, entry.Installed == null ? null : Ui.Button(Lang.Installing.KeepBoth, () => Shell.Open(new BesidePage(id, pick))), Page(source, pick) is { } page ? Ui.Button(Lang.Check.Page, () => Shell.Show(page)) : null));
+            Ui.Flow(go, entry.Installed == null ? null : Ui.Button(Lang.Installing.KeepBoth, () => Shell.Open(new BesidePage(id, pick))), pick.Kind == Picked.Release ? null : Ui.Button(Lang.Check.Page, () => Shell.Show(Address.Page(source, pick.Release)))));
     }
-
-    /// <summary>Where its site shows this commit. Only for sites where that's known.</summary>
-    static string? Page(string source, Pick pick) => pick.Kind == Picked.Release ? null : new Uri(source).Host switch
-    {
-        "github.com" or "codeberg.org" => $"{source}/commit/{Versions.Id(pick.Release)}", "gitlab.com" => $"{source}/-/commit/{Versions.Id(pick.Release)}", _ => source,
-    };
 
     void Take(Entry entry, Pick pick)
     {

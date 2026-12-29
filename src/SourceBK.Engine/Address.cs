@@ -81,6 +81,12 @@ public static partial class Address
     /// <summary>The address as people know it.</summary>
     public static string Show(string link) => Local(link) ? Place(link) : link;
 
+    /// <summary>Where a project's site shows one piece of its code. The project itself, if that isn't known.</summary>
+    public static string Page(string link, string code) => new Uri(link).Host switch
+    {
+        "github.com" or "codeberg.org" => $"{link}/commit/{Versions.Id(code)}", var host when host.StartsWith("gitlab.", StringComparison.Ordinal) => $"{link}/-/commit/{Versions.Id(code)}", _ => link,
+    };
+
     /// <summary>Where to read what's new in a project, or null. A zip or a folder has no such page.</summary>
     public static string? News(string link, bool code)
     {

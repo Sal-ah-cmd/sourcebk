@@ -143,7 +143,7 @@ sealed class AddPage(string start = "") : Page
     List<string> Odd() => pick == null || pick.Belongs == true ? stands : [.. stands, pick.Belongs == false ? Lang.Picking.Strange : Lang.Picking.Unknown];
 
     Control? Stands() => Odd() is not { Count: > 0 } odd || recipe == null && address == null ? null
-        : Ui.Note([Ui.Heading(Lang.Check.Heading), .. odd.Select(s => Ui.Text(s)), Ui.Quiet(Lang.Check.About, "Small"), Ui.Flow(Ui.Button(Lang.Check.Page, () => Shell.Show(recipe?.Source ?? address!)))]);
+        : Ui.Note([Ui.Heading(Lang.Check.Heading), .. odd.Select(s => Ui.Text(s)), Ui.Quiet(Lang.Check.About, "Small"), Ui.Flow(Ui.Button(Lang.Check.Page, () => Shell.Show(pick is { Kind: not Picked.Release } one ? Address.Page(recipe?.Source ?? address!, one.Release) : recipe?.Source ?? address!)))]);
 
     static readonly Dictionary<string, string> Git = new() { ["git"] = "2+" };
 
@@ -202,7 +202,7 @@ sealed class AddPage(string start = "") : Page
         if (once.Length > 0) fields.Add((Lang.Add.AlsoGets, Ui.Text(Lang.Add.Once(once))));
         if (big is { } b) fields.Add((Lang.Add.Needs, Ui.Text(Lang.Add.WindowsAsks(b.Name, b.Size), "Problem")));
         if (found.License.Length > 0) fields.Add((Lang.Add.License, Ui.Text(found.License)));
-        if (!there) fields.Add((Lang.Installing.How, Ui.Column(4, Ui.Choice<string?>([(Lang.Installing.Normal, null), (Lang.Installing.Portable, Installs.Portable), (Lang.Installing.Try, Installs.Try), (Lang.Installing.Zip, Installs.Zip)], how, to => { how = to; Draw(); }), Ui.Quiet(Lang.Installing.About(how), "Small"))));
+        if (!there) fields.Insert(2, (Lang.Installing.How, Ui.Column(4, Ui.Choice<string?>([(Lang.Installing.Normal, null), (Lang.Installing.Portable, Installs.Portable), (Lang.Installing.Try, Installs.Try), (Lang.Installing.Zip, Installs.Zip)], how, to => { how = to; Draw(); }), Ui.Quiet(Lang.Installing.About(how), "Small"))));
         return Ui.Column(16,
             found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
@@ -267,7 +267,7 @@ sealed class AddPage(string start = "") : Page
         Entry? there = Library.Find(found.Id, true);
         if (there?.Installed != null && pick is { } other) go = Ui.Button(Lang.Installing.KeepBoth, () => Shell.Open(new BesidePage(there.Id, other)), "main"); // It's a link to another version of it.
         go.IsEnabled = releases != null && asked && (there == null || there.Installed != null && pick != null);
-        return Ui.Sides(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found))), go);
+        return Ui.Sides(Ui.Flow(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found)))), go);
     }
 
     /// <summary>A project's last release can be years old, while its code goes on.</summary>
