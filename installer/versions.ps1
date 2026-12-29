@@ -9,7 +9,7 @@ function Link($name) { (New-Object -ComObject WScript.Shell).CreateShortcut("$me
 function Running($folder) { @(Get-Process | Where-Object { $_.Path -like "$folder\*" }) }
 function Stop-In($folder) { Running $folder | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
 # Everything about files in the user's profile that has a program's name in it
-function Profile($like) { @(Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match $like -and $_.FullName -notlike "$home2\*" -and $_.FullName -notlike "$menu\*" -and $_.FullName -notlike '*\Recent\*' } | ForEach-Object { "$($_.FullName) $($_.LastWriteTimeUtc.Ticks)" } | Sort-Object) }
+function Profile($like) { @(Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match $like -and $_.FullName -notlike "$home2\*" -and $_.FullName -notlike "$app\*" -and $_.FullName -notlike "$menu\*" -and $_.FullName -notlike '*\Recent\*' } | ForEach-Object { "$($_.FullName) $($_.LastWriteTimeUtc.Ticks)" } | Sort-Object) }
 # What's new or different in the second list. Nothing, if they're the same.
 function Different($before, $now) { @($now | Where-Object { @($before) -notcontains $_ }) }
 function WaitRunning($folder, $seconds = 30) { for ($i = 0; $i -lt $seconds; $i++) { if ((Running $folder).Count) { return $true }; Start-Sleep 1 }; $false }

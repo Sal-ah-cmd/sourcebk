@@ -403,7 +403,7 @@ public static class Lang
             Again = "Build again", AgainAbout = "For example after changing something above.", AgainPlain = "Compiles this version once more.", BuildAgain = "Build it again", UninstallAbout = "Asks first what to delete and what to keep.",
             StillBuilding = "Something is being built. Try again when it's done.";
         public static string Uninstall(string name) => $"Uninstall {name}";
-        public static string Removed(string name, string? left) => $"{name} was removed.{(left == null ? "" : $" Files you had saved in its folder are still in {left}")}";
+        public static string Removed(string name, string? left) => $"{name} was removed.{(left == null ? "" : $" What you or the program saved in its folder is still in {left}")}";
     }
 
     public static class Themes
@@ -811,7 +811,7 @@ public static class Lang
         public static string Installed(string name) => $"{name} is installed.";
         public static string Current(string name) => $"{name} is up to date.";
         public static string Ready(string name, string program) => $"{name} is ready. It goes in once {program} is closed.";
-        public static string Removed(string name, string? left) => $"Removed {name}.{(left == null ? "" : $" Files you had saved in its folder are still in {left}")}";
+        public static string Removed(string name, string? left) => $"Removed {name}.{(left == null ? "" : $" What you or the program saved in its folder is still in {left}")}";
         public static string Ended(int code) => $"It ended with code {code} (0x{code:X8})";
 
         // What it asks about
