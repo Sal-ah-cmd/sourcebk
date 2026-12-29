@@ -81,6 +81,30 @@ jobs:
           $picture = [System.Drawing.Bitmap]::new($size.Width, $size.Height)
           [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($size.Location, [System.Drawing.Point]::Empty, $size.Size)
           $picture.Save("$pwd/shown/$env:PROGRAM.png")
+      # If SourceBK says that it can move a program's settings, they have to be where it says.
+      - name: Make it portable
+        shell: pwsh
+        run: |
+          $folder = "$env:SOURCEBK_HOME\programs\$env:PROGRAM\app"
+          function Stop-It { $all = Get-Process | Where-Object { $_.Path -like "$folder\*" }; $all | ForEach-Object { [void]$_.CloseMainWindow() }; Start-Sleep 5; $all | Where-Object { -not $_.HasExited } | Stop-Process -Force; Start-Sleep 1 }
+          function Profile { Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match $env:PROGRAM } | ForEach-Object { "$($_.FullName) $($_.LastWriteTimeUtc.Ticks)" } }
+          Stop-It
+          $before = @(Profile)
+          "In the profile until now: $($before.Count) files, such as $($before | Select-Object -First 3)"
+          cli/sourcebk.exe install $env:PROGRAM portable
+          $script = Get-ChildItem "$folder\Start *.cmd" -ErrorAction SilentlyContinue
+          if (-not $script) { 'It keeps its settings in the profile.'; exit 0 }
+          "Came along: $((Get-ChildItem "$folder\settings" -Recurse -File -ErrorAction SilentlyContinue).Name -join ', ')"
+          if (Test-Path "$folder\settings") { Remove-Item -Recurse -Force "$folder\settings" }
+          Start-Process $script.FullName
+          Start-Sleep 20
+          Stop-It
+          $own = @(Get-ChildItem "$folder\settings" -Recurse -File -ErrorAction SilentlyContinue)
+          "In its folder now: $($own.FullName -join ', ')"
+          $new = @(Profile | Where-Object { $before -notcontains $_ })
+          "New in the profile: $($new -join ', ')"
+          if ($own.Count -eq 0 -or $new.Count -gt 0) { 'FAIL its settings are not where they should be'; exit 1 }
+          'ok its settings are in its folder'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
