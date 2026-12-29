@@ -47,7 +47,7 @@ Click("‹  Back");
 Check("versions to choose from", Find<ComboBox>("Version").ItemsSource!.Cast<string>().First() == "0.6.8.3, the newest");
 Find<TextBox>("Link to the source code").Text = "https://github.com/tildearrow/furnace/tree/dev";
 Wait(1.5);
-Click<RadioButton>("Portable");
+Press("Portable");
 Picture("add, a branch", 800);
 Check("a link to a branch is that branch", Find<ComboBox>("Version").SelectedItem as string == Lang.Add.OfBranch("dev", Versions.Pretty(made.Heads["dev"])) && Has(Lang.Picking.Unfit) && Has(Lang.Installing.PortableAbout));
 Choose("Version", "0.6.7");
@@ -616,7 +616,7 @@ Check("it says that its settings are its own", Has(Lang.Installing.Named(null, L
 // Ways to install it
 Click("Files");
 Wait(0.5);
-Click<RadioButton>("Portable");
+Press("Portable");
 Wait(1);
 Picture("program, files of a portable one", 760);
 Check("portable, with a script to start it", library.Find(twin.Id)!.Choices.Install == Installs.Portable && File.Exists(Path.Combine(twin.Folder.App, Carry.Script(twin.Recipe.Name))));
@@ -638,7 +638,7 @@ shell.Go(Tab.Library);
 Keys(Avalonia.Input.PhysicalKey.N, true);
 Find<TextBox>("Link to the source code").Text = "https://github.com/strangers/tiled";
 Wait(1.5);
-Click<RadioButton>("Just to try");
+Press("Just to try");
 Click("Try it");
 Done();
 Entry tried = library.Programs().Single(p => p.Choices.Install == Installs.Try);
@@ -833,9 +833,9 @@ T Find<T>(string name) where T : Control
     throw new InvalidOperationException($"There's no \"{name}\" here. There is: {string.Join(" | ", shell.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text))}");
 }
 
-void Click<T>(string name) where T : Avalonia.Controls.Primitives.ToggleButton
+void Press(string name)
 {
-    T part = Find<T>(name);
+    RadioButton part = Find<RadioButton>(name);
     if (!part.IsEffectivelyEnabled) throw new InvalidOperationException($"\"{name}\" is switched off.");
     part.IsChecked = true;
     Wait(0.3);
