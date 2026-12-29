@@ -9,13 +9,18 @@ namespace SourceBK;
 
 /// <summary>
 /// Windows: starts programs directly, so that the cage and the leash are in place before their first instruction runs.
-/// The cage is an AppContainer: no internet, and no file outside Windows, Program Files and the folders it was given.
+/// The cage is an AppContainer: no internet, and no file outside Windows, Program Files and the folders it was given. It's
+/// of the stricter kind, which doesn't belong to "all app packages". Windows lets that group into every drive whose files
+/// have no permissions, such as most USB sticks.
 /// The leash is a job: when SourceBK ends, however it ends, Windows ends everything it had started.
 /// </summary>
 sealed unsafe partial class WindowsProcess : IRunning
 {
     const uint NoWindow = 0x08000000, UnicodeEnvironment = 0x400, ExtendedInfo = 0x80000, BelowNormal = 0x4000;
-    const nuint HandleList = 0x20002, SecurityCapabilities = 0x20009, JobList = 0x2000D;
+    const nuint HandleList = 0x20002, SecurityCapabilities = 0x20009, JobList = 0x2000D, PackagesPolicy = 0x2000F;
+
+    /// <summary>What the stricter kind has to ask for by name: to read the parts of the registry that every program may read.</summary>
+    static readonly string[] Needs = [.. new[] { "registryRead" }.Concat((Environment.GetEnvironmentVariable("SOURCEBK_CAPS") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries)).Select(Capability)];
 
     readonly SafeProcessHandle process;
     readonly nint job, screen;
@@ -52,32 +57,22 @@ sealed unsafe partial class WindowsProcess : IRunning
             Must(UpdateProcThreadAttribute(attributes, 0, JobList, &job, (nuint)sizeof(nint), 0, 0), Lang.Build.PrepareLeash);
 
             Capabilities capabilities = default;
-            SidAndAttributes* internet = stackalloc SidAndAttributes[8];
-            string probe = Environment.GetEnvironmentVariable("SOURCEBK_PROBE") ?? "";
-            uint less = 1;
+            SidAndAttributes* allowed = stackalloc SidAndAttributes[Needs.Length + 1];
+            uint leaveOut = 1; // PROCESS_CREATION_ALL_APPLICATION_PACKAGES_OPT_OUT
             if (launch.Cage is { } cage)
             {
                 sid = Container(cage.Name);
                 capabilities.AppContainer = sid;
                 // Windows points TEMP inside a cage to this folder and leaves making it to others. Compilers fail without it.
                 if (launch.Env.TryGetValue("LOCALAPPDATA", out string? local)) Directory.CreateDirectory(Path.Combine(local, "Packages", cage.Name, "AC", "Temp"));
-                if (cage.Internet)
+                capabilities.List = allowed;
+                foreach (string need in cage.Internet ? [.. Needs, "S-1-15-3-1"] : Needs) // internetClient: outgoing only.
                 {
-                    Must(ConvertStringSidToSidW("S-1-15-3-1", out nint client), Lang.Build.AllowInternet); // internetClient: outgoing only.
-                    free.Add(client);
-                    internet[0] = new() { Sid = client, Attributes = 4 };
-                    capabilities.List = internet;
-                    capabilities.Count = 1;
+                    Must(ConvertStringSidToSidW(need, out nint one), Lang.Build.AllowInternet);
+                    free.Add(one);
+                    allowed[capabilities.Count++] = new() { Sid = one, Attributes = 4 };
                 }
-                if (probe.Contains("lpac")) Must(UpdateProcThreadAttribute(attributes, 0, 0x2000F, &less, 4, 0, 0), "probe");
-                if (probe.Contains("caps"))
-                    foreach (string cap in new[] { "S-1-15-3-1024-1065365936-1281604716-3511738428-1654721687-432734479-3232135806-4053264122-3456934681" })
-                    {
-                        Must(ConvertStringSidToSidW(cap, out nint one), "probe");
-                        free.Add(one);
-                        internet[capabilities.Count++] = new() { Sid = one, Attributes = 4 };
-                        capabilities.List = internet;
-                    }
+                Must(UpdateProcThreadAttribute(attributes, 0, PackagesPolicy, &leaveOut, sizeof(uint), 0, 0), Lang.Build.PrepareSandbox);
                 Must(UpdateProcThreadAttribute(attributes, 0, SecurityCapabilities, &capabilities, (nuint)sizeof(Capabilities), 0, 0), Lang.Build.PrepareSandbox);
             }
 
@@ -164,7 +159,7 @@ sealed unsafe partial class WindowsProcess : IRunning
         string me = WindowsIdentity.GetCurrent().User!.Value, name = $"SourceBK-{Environment.ProcessId}-{Interlocked.Increment(ref screens)}";
         lock (gate)
         {
-            if (station == 0) station = With($"D:(A;;GA;;;{me})(A;;GA;;;S-1-15-2-1)S:(ML;;NW;;;LW)", rules => CreateWindowStationW(null, 0, 0x02000000, rules));
+            if (station == 0) station = With($"D:(A;;GA;;;{me})(A;;GA;;;{Restricted})S:(ML;;NW;;;LW)", rules => CreateWindowStationW(null, 0, 0x02000000, rules));
             char* room = stackalloc char[256];
             Must(GetUserObjectInformationW(station, 2, room, 512, out _), Lang.Build.PrepareScreen);
             // A new screen always lands on the station that the program is on at the moment.
@@ -253,8 +248,14 @@ sealed unsafe partial class WindowsProcess : IRunning
         Allow(Identity(name), folder, write);
     }
 
+    const string Restricted = "S-1-15-2-2"; // Every AppContainer, also of the stricter kind.
+
     /// <summary>Lets every cage read a folder: the shared tools, which hold nothing private.</summary>
-    public static void AllowAll(string folder) => Allow(new SecurityIdentifier("S-1-15-2-1"), folder, false);
+    public static void AllowAll(string folder) => Allow(new SecurityIdentifier(Restricted), folder, false);
+
+    /// <summary>The identity that Windows makes of a permission's name.</summary>
+    internal static string Capability(string name) =>
+        $"S-1-15-3-1024-{string.Join('-', MemoryMarshal.Cast<byte, uint>(System.Security.Cryptography.SHA256.HashData(Encoding.Unicode.GetBytes(name.ToUpperInvariant()))).ToArray())}";
 
     static void Allow(SecurityIdentifier who, string folder, bool write)
     {
