@@ -416,7 +416,7 @@ Wait(0.5);
 Check("so is a shortcut on the desktop", library.Find("tiled")!.Choices.Desktop == true);
 Click("Overview");
 Wait(0.5);
-bool Sized(string size) => shell.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.StartsWith(size, StringComparison.Ordinal) == true && t.Text.Contains("source and build files"));
+bool Sized(string size) => shell.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.EndsWith($"its source and build files {size}.", StringComparison.Ordinal) == true);
 Check("it's small", Sized("less than 1 MB"));
 Write(Path.Combine(library.Find("tiled")!.Folder.Work, "large.bin"), new string('x', 5 << 20));
 library.Change(library.Find("tiled")!, c => c with { Betas = true }); // Something happened, as at the end of a build.
