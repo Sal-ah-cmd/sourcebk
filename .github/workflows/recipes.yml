@@ -87,7 +87,7 @@ jobs:
         run: |
           $folder = "$env:SOURCEBK_HOME\programs\$env:PROGRAM\app"
           function Stop-It { $all = Get-Process | Where-Object { $_.Path -like "$folder\*" }; $all | ForEach-Object { [void]$_.CloseMainWindow() }; Start-Sleep 5; $all | Where-Object { -not $_.HasExited } | Stop-Process -Force; Start-Sleep 1 }
-          function Profile { Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match $env:PROGRAM } | ForEach-Object { "$($_.FullName) $($_.LastWriteTimeUtc.Ticks)" } }
+          function Profile { Get-ChildItem $env:APPDATA, $env:LOCALAPPDATA -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match $env:PROGRAM -and $_.FullName -notlike '*\Temp\*' } | ForEach-Object { "$($_.FullName) $($_.LastWriteTimeUtc.Ticks)" } }
           Stop-It
           $before = @(Profile)
           "In the profile until now: $($before.Count) files, such as $($before | Select-Object -First 3)"

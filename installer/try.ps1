@@ -285,6 +285,14 @@ Press $window 'Hello there'
 Press $window 'Files'
 Press $window 'Uninstall Hello there'
 Check 'it asks what goes and what stays' ($null -ne (WaitFor $window 'Hello there''s own settings' 15))
+Check 'settings that another program uses, too, stay' ($null -ne (Says $window 'uses them, too, so they stay\.$' 10)) # The one from the zip.
+Close-Window $window
+& $sourcebk remove hello
+$window = Start-Process "$app\SourceBK.exe" -PassThru
+Press $window 'Hello there' 30
+Press $window 'Files'
+Press $window 'Uninstall Hello there'
+[void](WaitFor $window 'Hello there''s own settings' 15)
 Switch-On $window 'Hello there''s own settings'
 Start-Sleep 1
 Picture 'uninstall'
@@ -299,7 +307,7 @@ Check 'and is back when it is added again' ((Get-Content "$home2\programs\hello-
 & $sourcebk build hello-there
 Check 'with the icon in it' ((Color $built) -eq $worn -and (Link 'Hello there').IconLocation -like '*\own\icon-*.ico,0')
 & $sourcebk space
-foreach ($id in 'hello-there', 'hello', 'metroidvania-system', 'metroidvania-system-my-copy') { & $sourcebk remove $id }
+foreach ($id in 'hello-there', 'metroidvania-system', 'metroidvania-system-my-copy') { & $sourcebk remove $id }
 Check 'removing them leaves nothing' ((Get-ChildItem "$home2\programs").Name -join ' ' -eq 'blockbench pixelorama')
 Check 'and the folder is still there' (Test-Path "$mine\main.c")
 
