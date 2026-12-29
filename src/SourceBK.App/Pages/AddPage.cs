@@ -144,10 +144,10 @@ sealed class AddPage(string start = "") : Page
         if (big is { } b) fields.Add((Lang.Add.Needs, Ui.Text(Lang.Add.WindowsAsks(b.Name, b.Size), "Problem")));
         if (found.License.Length > 0) fields.Add((Lang.Add.License, Ui.Text(found.License)));
         return Ui.Column(16,
+            warnings.Count == 0 ? null : Ui.Note([Ui.Heading(Lang.Check.Heading), .. warnings.Select(w => (Control?)Ui.Text(w)), Ui.Quiet(Lang.Check.About, "Small")]),
             found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary, "Small"))), Ui.Fields([.. fields]))),
-            warnings.Count == 0 ? null : Ui.Note([Ui.Heading(Lang.Check.Heading), .. warnings.Select(w => (Control?)Ui.Text(w)), Ui.Quiet(Lang.Check.About, "Small")]),
             Ui.Quiet(there ? Lang.Add.There(found.Name) : Shell.Work.Busy ? Lang.Add.Busy : After(found.Source, newest)));
     }
 
