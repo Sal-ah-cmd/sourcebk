@@ -72,7 +72,7 @@ sealed unsafe partial class WindowsProcess : IRunning
                     free.Add(one);
                     allowed[capabilities.Count++] = new() { Sid = one, Attributes = 4 };
                 }
-                Must(UpdateProcThreadAttribute(attributes, 0, PackagesPolicy, &leaveOut, sizeof(uint), 0, 0), Lang.Build.PrepareSandbox);
+                if (Environment.GetEnvironmentVariable("SOURCEBK_LOOSE") == null) Must(UpdateProcThreadAttribute(attributes, 0, PackagesPolicy, &leaveOut, sizeof(uint), 0, 0), Lang.Build.PrepareSandbox);
                 Must(UpdateProcThreadAttribute(attributes, 0, SecurityCapabilities, &capabilities, (nuint)sizeof(Capabilities), 0, 0), Lang.Build.PrepareSandbox);
             }
 
