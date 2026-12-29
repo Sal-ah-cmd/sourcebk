@@ -31,7 +31,8 @@ sealed class UninstallPage(string id) : Page
     public override Control Body()
     {
         if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
-        string name = entry.Recipe.Name, Size(long? bytes) => bytes is { } known ? Ui.Size(known) : Lang.Preferences.Measuring;
+        string name = entry.Recipe.Name;
+        static string Size(long? bytes) => bytes is { } known ? Ui.Size(known) : Lang.Preferences.Measuring;
         List<Control> rows =
         [
             Row(Lang.Parting.Program, null, Size(facts?.Program), true, null),
