@@ -211,6 +211,12 @@ static class Staying
         library.ClearBuilds(library.Programs());
         project.Ran.Clear();
         equal("its parts do, once the build files are cleared", (Build("v1.0", true), project.Asked, project.Ran.Count(r => r.StartsWith("internet", StringComparison.Ordinal))), (Outcome.Installed, asked, 1));
+        // Part of what the last build left is gone. The build notices, and gets the parts again.
+        project.Needs = "fetch";
+        project.Ran.Clear();
+        Files.Delete(library.Home.Program("test").Build);
+        equal("parts that aren't whole are fetched again", (Build("v1.0", true), project.Ran.Count(r => r.StartsWith("internet", StringComparison.Ordinal))), (Outcome.Installed, 1));
+        project.Needs = null;
         project.Whole = false;
         equal("what's kept isn't whole, so it's downloaded again", (Build("v1.0", true), project.Asked), (Outcome.Installed, asked + 1));
         project.Whole = true;

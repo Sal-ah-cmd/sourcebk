@@ -735,6 +735,7 @@ sealed class Pretend : ISource, IBuildPlace
             Files.Write(Path.Combine(app, "resources.pak"), "x");
             return 0;
         }
+        if (words[0] == "make" && Needs != null && !Ran.Any(r => r.Contains(Needs))) return 1;
         File.WriteAllText(words[1], "program");
         return 0;
     }

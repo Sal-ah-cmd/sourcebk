@@ -228,12 +228,17 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             string? stopped = Steps(entry, room, name, say, line => { log(line); reason.Hear(line); if (!mended) Msys2.Lost(line, lost); }, cancel);
             if (stopped == null) break;
             if (!mended && tools.Mend(ready, lost, say, log, cancel)) { mended = true; attempt--; continue; }
-            if (attempt == 2) throw new BuildProblem(Lang.Build.Failed(name, Short(stopped), reason.Text, Lacking(program.Source, recipe.Source)));
+            bool fresh = false;
+            if (had)
+            {
+                had = false;
+                log("That was with the parts from last time. Getting them again.");
+                try { GetParts(); fresh = true; }
+                catch (Problem ex) { log(ex.Message); }
+            }
+            if (attempt == 2 && !fresh) throw new BuildProblem(Lang.Build.Failed(name, Short(stopped), reason.Text, Lacking(program.Source, recipe.Source)));
+            attempt = 1; // The next one starts clean.
             log("Building on top of the last version failed. Starting clean.");
-            if (!had) continue;
-            had = false;
-            try { GetParts(); }
-            catch (Problem ex) { log(ex.Message); } // Then it has to work with those from last time.
         }
 
         say(new(Lang.Build.Collecting(name)));
