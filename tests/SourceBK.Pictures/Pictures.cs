@@ -587,10 +587,10 @@ Wait(1);
 Check("and goes back to releases", library.Find("furnace")!.Choices is { Code: null, Branch: null });
 
 // Two versions side by side
-Click($"{Lang.Installing.KeepBoth}, 0.6.7");
+Click($"{Lang.Installing.KeepBoth}, 0.6.8.2");
 Wait(0.5);
 Picture("keep both, the same settings");
-Check("it warns if both would use the same settings", Has(Lang.Installing.SharedAbout("Furnace")) && Find<TextBox>(Lang.Installing.NameOfCopy).Text == "Furnace 0.6.7");
+Check("it warns if both would use the same settings", Has(Lang.Installing.SharedAbout("Furnace")) && Find<TextBox>(Lang.Installing.NameOfCopy).Text == "Furnace 0.6.8.2");
 Click(Lang.Common.Cancel);
 Recipe maker = library.Find("material-maker")!.Recipe;
 library.Add(maker with { Builds = new() { ["any"] = maker.Builds["any"] with { OwnSettings = new() { Set = new() { ["APPDATA"] = "{settings}" } } } } });
