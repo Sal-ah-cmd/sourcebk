@@ -505,8 +505,7 @@ public sealed class Library
             foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
     }
 
-    public long Space(Entry entry) => Size(entry.Folder.Root);
-    public static long Size(string folder) => !Directory.Exists(folder) ? 0 : Files.List(folder).Sum(f => new FileInfo(Path.Combine(folder, f)).Length);
+    public long Space(Entry entry) => Files.Size(entry.Folder.Root);
 }
 
 /// <summary>

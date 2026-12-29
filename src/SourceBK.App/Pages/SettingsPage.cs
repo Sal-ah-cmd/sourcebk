@@ -19,7 +19,7 @@ sealed class SettingsPage(string? id = null) : Page
         Dictionary<string, (long, long)> sizes = [];
         long tools = await Task.Run(() =>
         {
-            foreach (Entry entry in programs) sizes[entry.Id] = (Library.Space(entry), Library.Size(entry.Folder.Work));
+            foreach (Entry entry in programs) sizes[entry.Id] = (Library.Space(entry), Files.Size(entry.Folder.Work));
             return Library.Tools.Installed().Sum(t => t.Bytes);
         });
         space.Clear();

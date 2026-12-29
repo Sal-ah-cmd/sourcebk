@@ -63,6 +63,18 @@ public static class Files
         }
     }
 
+    /// <summary>What a folder takes up, linked folders left out. A build may be changing it meanwhile, so what disappears while looking isn't counted.</summary>
+    public static long Size(string folder)
+    {
+        long bytes = 0;
+        foreach (FileInfo file in new DirectoryInfo(folder) is { Exists: true } dir ? dir.EnumerateFiles("*", Everything) : [])
+            try { bytes += file.Length; }
+            catch (IOException) { }
+        return bytes;
+    }
+
+    static readonly EnumerationOptions Everything = new() { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+
     /// <summary>Deletes a folder with everything in it. A link inside is removed, what it points to stays.</summary>
     public static void Delete(string folder)
     {

@@ -331,7 +331,7 @@ public sealed class Toolbox(Home home, string system)
         if (!Directory.Exists(home.Tools)) yield break;
         foreach (string folder in Directory.GetDirectories(home.Tools))
             if (File.Exists(Path.Combine(folder, Prints)))
-                yield return (Path.GetFileName(folder), folder, new DirectoryInfo(folder).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length));
+                yield return (Path.GetFileName(folder), folder, Files.Size(folder));
     }
 }
 

@@ -220,6 +220,16 @@ void FileWork()
     List<string> links = [];
     Equal("lists files, not what's behind links", Files.List(folder, links).Count, 2);
     Equal("reports the link", Join(links), "link");
+    Equal("its size, without what's behind links", Files.Size(folder), 2L);
+    Equal("a folder that isn't there has none", Files.Size(folder + "-none"), 0L);
+    string busy = Path.Combine(temp, "busy");
+    for (int i = 0; i < 40; i++) for (int j = 0; j < 25; j++) Write(Path.Combine(busy, $"d{i}", $"{j}.txt"), "1234");
+    Equal("the size of many files", Files.Size(busy), 4000L);
+    Task clearing = Task.Run(() => { foreach (string dir in Directory.GetDirectories(busy)) Directory.Delete(dir, true); });
+    long least = 4000;
+    while (!clearing.IsCompleted) least = Math.Min(least, Files.Size(busy));
+    clearing.Wait();
+    Equal("also while a build deletes them", least is >= 0 and <= 4000 && Files.Size(busy) == 0, true);
     Files.Delete(folder);
     Equal("deletes read-only files", Directory.Exists(folder), false);
     Equal("never what a link points to", File.Exists(art), true);

@@ -37,7 +37,7 @@ sealed class ProgramPage(string id) : Page
     async void Measure()
     {
         if (Library.Find(id, true) is not { } entry) return;
-        space = await Task.Run(() => (Library.Space(entry), Library.Size(entry.Folder.App) + Library.Size(entry.Folder.Previous), Library.Size(entry.Folder.Work)));
+        space = await Task.Run(() => (Library.Space(entry), Files.Size(entry.Folder.App) + Files.Size(entry.Folder.Previous), Files.Size(entry.Folder.Work)));
         Redraw();
     }
 

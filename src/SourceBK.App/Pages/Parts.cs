@@ -158,7 +158,7 @@ sealed class FilesPart(string id, bool remove) : Page
     async void Measure()
     {
         if (Library.Find(id, true) is not { } entry) return;
-        build = await Task.Run(() => Library.Size(entry.Folder.Work));
+        build = await Task.Run(() => Files.Size(entry.Folder.Work));
         Redraw();
     }
 
