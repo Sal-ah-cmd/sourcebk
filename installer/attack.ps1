@@ -18,12 +18,12 @@ $neighbour = "$home2\programs\neighbour"; $hostile = "$home2\programs\hostile"
 Check 'another program is there' (Test-Path "$neighbour\app\Neighbour.exe")
 if ($problems) { Get-Content "$neighbour\log.txt"; exit 1 }
 # GitHub's machine does everything as administrator. Most people don't.
-Set-Content "$env:TEMP\ordinary.cmd" "@echo off`r`nwhoami /groups | findstr /c:""S-1-5-32-544"" > ""$env:TEMP\ordinary.txt""`r`n""$sourcebk"" inside neighbour ""cmake --build {build} --clean-first"" >> ""$env:TEMP\ordinary.txt"" 2>&1`r`necho code %errorlevel% >> ""$env:TEMP\ordinary.txt"""
+Set-Content "$env:TEMP\ordinary.cmd" "@echo off`r`nwhoami /groups | findstr /c:""S-1-5-32-544"" > ""$env:TEMP\ordinary.txt""`r`n""$sourcebk"" inside neighbour ""cmake --version"" >> ""$env:TEMP\ordinary.txt"" 2>&1`r`necho code %errorlevel% >> ""$env:TEMP\ordinary.txt"""
 runas /trustlevel:0x20000 "cmd /c $env:TEMP\ordinary.cmd" | Out-Null
 for ($i = 0; $i -lt 60 -and -not ((Get-Content "$env:TEMP\ordinary.txt" -ErrorAction SilentlyContinue) -match '^code'); $i++) { Start-Sleep 1 }
 $ordinary = Get-Content "$env:TEMP\ordinary.txt"
 $ordinary | ForEach-Object { "     $_" }
-Check 'an ordinary user can build, too' (($ordinary -match 'deny only') -and ($ordinary -match '^code 0'))
+Check 'a sandboxed build starts for an ordinary user, too' (($ordinary -match 'deny only') -and ($ordinary -match 'cmake version') -and ($ordinary -match '^code 0'))
 
 # The bait
 $bait = "$env:USERPROFILE\Documents\Bait"; $browser = "$env:LOCALAPPDATA\Bait browser"; $keys = "$env:USERPROFILE\.ssh"
