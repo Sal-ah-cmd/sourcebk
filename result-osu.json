@@ -1,0 +1,9 @@
+{
+  "Link": "https://github.com/ppy/osu",
+  "State": "not built",
+  "Minutes": 2.9,
+  "MB": 0,
+  "Start": "",
+  "Window": "",
+  "Said": "Error: Downloading the project's parts failed at: dotnet restore \"osu.Desktop/osu.Desktop.csproj\" -r win-x64 -m:1 -p:Configuration=Releas..."
+}

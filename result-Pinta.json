@@ -1,0 +1,9 @@
+{
+  "Link": "https://github.com/PintaProject/Pinta",
+  "State": "not built",
+  "Minutes": 2.0,
+  "MB": 0,
+  "Start": "",
+  "Window": "",
+  "Said": "Error: Downloading the project's parts failed at: dotnet restore \"Pinta/Pinta.csproj\" -r win-x64 -m:1 -p:Configuration=Release -p:SelfCon..."
+}

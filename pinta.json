@@ -1,0 +1,41 @@
+{
+  "recipe": 1,
+  "name": "Pinta",
+  "summary": "github.com/PintaProject/Pinta",
+  "kind": "app",
+  "source": "https://github.com/PintaProject/Pinta",
+  "type": ".NET",
+  "found": {
+    "args": "-p:MinGWFolder={msys2}/../clang64 -p:BuildTranslations=true",
+    "bin": "bin",
+    "project": "Pinta/Pinta.csproj"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "dotnet": "8.0^",
+        "msys2": "mingw-w64-clang-x86_64-libadwaita mingw-w64-clang-x86_64-webp-pixbuf-loader"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "dotnet restore \"Pinta/Pinta.csproj\" -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true -p:MinGWFolder={msys2}/../clang64 -p:BuildTranslations=true"
+      ],
+      "steps": [
+        "dotnet publish \"Pinta/Pinta.csproj\" -c Release -r win-x64 --self-contained true --no-restore -m:1 -o \"{out}/bin\" -p:MinGWFolder={msys2}/../clang64 -p:BuildTranslations=true"
+      ],
+      "keep": [
+        "try: {out}/bin/icons -> share/icons",
+        "try: {out}/bin/locale -> share/locale",
+        "installer/macos/hicolor.index.theme -> share/icons/hicolor/index.theme"
+      ]
+    }
+  }
+}

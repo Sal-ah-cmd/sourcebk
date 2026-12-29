@@ -1,0 +1,111 @@
+09:07:09 SourceBK building Blockbench 5.2.4 for windows-x64, 2026-12-29 09:07
+09:07:10 From https://github.com/JannisX11/blockbench
+09:07:10  * [new tag]         v5.2.4     -> v5.2.4
+09:07:10 HEAD is now at a9603c8 v5.2.4 [ci-build]
+09:07:10 Source is commit a9603c8f144de07ef2fad03102fe0ef648ff014e
+09:07:10 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+09:07:10 Worked out: npm run build-electron
+09:07:10 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signExecutable=false
+09:07:10 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+09:07:12 Using node 26.15.1
+09:07:12 Using git-answers 1
+09:07:13 electron any has the expected fingerprint ef0709cfa719739a
+09:07:14 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+09:07:14 npm warn Unknown env config "disturl". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:07:14 npm warn Unknown env config "runtime". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:07:14 npm warn Unknown env config "target". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:07:15 npm warn deprecated urix@0.1.0: Please see https://github.com/lydell/urix#deprecated
+09:07:15 npm warn deprecated source-map-url@0.4.1: See https://github.com/lydell/source-map-url#deprecated
+09:07:16 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+09:07:16 npm warn deprecated source-map-resolve@0.5.3: See https://github.com/lydell/source-map-resolve#deprecated
+09:07:16 npm warn deprecated resolve-url@0.2.1: https://github.com/lydell/resolve-url#deprecated
+09:07:17 npm warn deprecated consolidate@0.15.1: Please upgrade to consolidate v1.0.0+ as it has been modernized with several long-awaited fixes implemented. Maintenance is supported by Forward Email at https://forwardemail.net ; follow/watch https://github.com/ladjs/consolidate for updates and release changelog
+09:07:17 npm warn deprecated @babel/plugin-proposal-private-methods@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-private-methods instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-private-property-in-object@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-private-property-in-object instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-unicode-property-regex@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-unicode-property-regex instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-nullish-coalescing-operator@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-nullish-coalescing-operator instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-export-namespace-from@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-export-namespace-from instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-numeric-separator@7.16.7: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-numeric-separator instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-logical-assignment-operators@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-logical-assignment-operators instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-json-strings@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-json-strings instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-optional-catch-binding@7.16.7: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-catch-binding instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-class-properties@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-class-properties instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-class-static-block@7.18.0: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-class-static-block instead.
+09:07:17 npm warn deprecated @babel/plugin-proposal-dynamic-import@7.16.7: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-dynamic-import instead.
+09:07:18 npm warn deprecated @babel/plugin-proposal-optional-chaining@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-chaining instead.
+09:07:18 npm warn deprecated @babel/plugin-proposal-async-generator-functions@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-async-generator-functions instead.
+09:07:18 npm warn deprecated @babel/plugin-proposal-object-rest-spread@7.18.0: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-object-rest-spread instead.
+09:07:18 npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+09:07:20 npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:07:22 npm warn deprecated vue@2.7.16: Vue 2 has reached EOL and is no longer actively maintained. See https://v2.vuejs.org/eol/ for more details.
+09:07:27 
+09:07:27 added 782 packages in 13s
+09:07:27 Not run, because nobody has agreed to it: npm rebuild @parcel/watcher@2.5.1
+09:07:27 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js run build-electron
+09:07:27 npm warn Unknown env config "disturl". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:07:27 npm warn Unknown env config "runtime". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:07:27 npm warn Unknown env config "target". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:07:27 
+09:07:27 > Blockbench@5.2.4 build-electron
+09:07:27 > node ./build.js --target=electron
+09:07:27 
+09:07:28 
+09:07:28   dist\bundle.js       8.7mb
+09:07:28   dist\bundle.js.map  18.7mb
+09:07:28 
+09:07:28 Done in 719ms
+09:07:28 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signExecutable=false
+09:07:29   • electron-builder  version=26.15.7 os=10.0.26100
+09:07:29   • loaded configuration  file=package.json ("build" field)
+09:07:29   • executing @electron/rebuild  electronVersion=43.4.0 arch=x64 buildFromSource=false workspaceRoot=B:\source projectDir=./ appDir=./
+09:07:29   • installing native dependencies  arch=x64
+09:07:29   • completed installing native dependencies
+09:07:29   • packaging       platform=win32 arch=x64 electron=43.4.0 appOutDir=B:\build\app\win-unpacked
+09:07:29   • using custom unpacked Electron distribution  electronDist=B:/files/electron
+09:07:29   • copying unpacked Electron  source=B:\files\electron destination=B:\build\app\win-unpacked
+09:07:29   • searching for node modules  pm=npm searchDir=B:\source
+09:07:32   ⨯ Node module collector process exited with code 4294901760:
+09:07:32 Windows PowerShell terminated with the following error: 
+09:07:32 
+09:07:32  The type initializer for 'System.Management.Automation.Tracing.PSEtwLog' threw an exception.
+09:07:32 
+09:07:32   failedTask=build stackTrace=Error: Node module collector process exited with code 4294901760:
+09:07:32 Windows PowerShell terminated with the following error: 
+09:07:32 
+09:07:32  The type initializer for 'System.Management.Automation.Tracing.PSEtwLog' threw an exception.
+09:07:32 
+09:07:32 
+09:07:32     at settle (B:\source\node_modules\app-builder-lib\src\node-module-collector\nodeModulesCollector.ts:440:51)
+09:07:32     at ChildProcess.<anonymous> (B:\source\node_modules\app-builder-lib\src\node-module-collector\nodeModulesCollector.ts:454:9)
+09:07:32     at ChildProcess.emit (node:events:514:20)
+09:07:32     at maybeClose (node:internal/child_process:1157:16)
+09:07:32     at Process.ChildProcess._handle.onexit (node:internal/child_process:335:5)
+09:07:32 That step may fail. Going on without it.
+09:07:32 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signAndEditExecutable=false
+09:07:32   • electron-builder  version=26.15.7 os=10.0.26100
+09:07:32   • loaded configuration  file=package.json ("build" field)
+09:07:33   • executing @electron/rebuild  electronVersion=43.4.0 arch=x64 buildFromSource=false workspaceRoot=B:\source projectDir=./ appDir=./
+09:07:33   • installing native dependencies  arch=x64
+09:07:33   • completed installing native dependencies
+09:07:33   • packaging       platform=win32 arch=x64 electron=43.4.0 appOutDir=B:\build\app\win-unpacked
+09:07:33   • using custom unpacked Electron distribution  electronDist=B:/files/electron
+09:07:33   • copying unpacked Electron  source=B:\files\electron destination=B:\build\app\win-unpacked
+09:07:33   • searching for node modules  pm=npm searchDir=B:\source
+09:07:35   ⨯ Node module collector process exited with code 4294901760:
+09:07:35 Windows PowerShell terminated with the following error: 
+09:07:35 
+09:07:35  The type initializer for 'System.Management.Automation.Tracing.PSEtwLog' threw an exception.
+09:07:35 
+09:07:35   failedTask=build stackTrace=Error: Node module collector process exited with code 4294901760:
+09:07:35 Windows PowerShell terminated with the following error: 
+09:07:35 
+09:07:35  The type initializer for 'System.Management.Automation.Tracing.PSEtwLog' threw an exception.
+09:07:35 
+09:07:35 
+09:07:35     at settle (B:\source\node_modules\app-builder-lib\src\node-module-collector\nodeModulesCollector.ts:440:51)
+09:07:35     at ChildProcess.<anonymous> (B:\source\node_modules\app-builder-lib\src\node-module-collector\nodeModulesCollector.ts:454:9)
+09:07:35     at ChildProcess.emit (node:events:514:20)
+09:07:35     at maybeClose (node:internal/child_process:1157:16)
+09:07:35     at Process.ChildProcess._handle.onexit (node:internal/child_process:335:5)
+09:07:35 Blockbench 5.2.4 didn't build. It stopped at: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directorie...
+It says: ⨯ Node module collector process exited with code 4294901760:

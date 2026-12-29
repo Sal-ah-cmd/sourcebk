@@ -1,0 +1,39 @@
+09:07:13 SourceBK building Pinta 3.1.2 for windows-x64, 2026-12-29 09:07
+09:07:14 From https://github.com/PintaProject/Pinta
+09:07:14  * [new tag]         3.1.2      -> 3.1.2
+09:07:14 HEAD is now at b3df1e5 Add release notes for 3.1.2
+09:07:14 Source is commit b3df1e579f6b3dd23193d2f6877deced20d8063b
+09:07:14 Worked out: dotnet restore "Pinta/Pinta.csproj" -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true -p:MinGWFolder={msys2}/../clang64 -p:BuildTranslations=true
+09:07:14 Worked out: dotnet publish "Pinta/Pinta.csproj" -c Release -r win-x64 --self-contained true --no-restore -m:1 -o "{out}/bin" -p:MinGWFolder={msys2}/../clang64 -p:BuildTranslations=true
+09:08:23 Using dotnet 8.0.428
+09:08:23 Using msys2 20261216 7207616c
+09:08:23 Using git-answers 1
+09:08:23 > dotnet restore Pinta/Pinta.csproj -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true -p:MinGWFolder=T:/msys2-20261216/msys64/clang64/../clang64 -p:BuildTranslations=true
+09:08:23 An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+09:08:24   Determining projects to restore...
+09:08:30 B:\source\Pinta.Core\Pinta.Core.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:36 B:\source\Pinta.Gui.Addins\Pinta.Gui.Addins.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:42 B:\source\Pinta.Core\Pinta.Core.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:42 B:\source\Pinta.Gui.Addins\Pinta.Gui.Addins.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:42 B:\source\Pinta.Docking\Pinta.Docking.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:42   Failed to restore B:\source\Pinta.Core\Pinta.Core.csproj (in 17.15 sec).
+09:08:42   Failed to restore B:\source\Pinta.Gui.Addins\Pinta.Gui.Addins.csproj (in 17.15 sec).
+09:08:42   Failed to restore B:\source\Pinta.Docking\Pinta.Docking.csproj (in 17.15 sec).
+09:08:42 B:\source\Pinta\Pinta.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+09:08:42 B:\source\Pinta\Pinta.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+09:08:42   Failed to restore B:\source\Pinta\Pinta.csproj (in 3 ms).
+09:08:47 B:\source\Pinta\Pinta.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+09:08:47 B:\source\Pinta.Core\Pinta.Core.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:47 B:\source\Pinta.Gui.Addins\Pinta.Gui.Addins.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:47 B:\source\Pinta.Tools\Pinta.Tools.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:47 B:\source\Pinta.Effects\Pinta.Effects.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:47   Failed to restore B:\source\Pinta.Tools\Pinta.Tools.csproj (in 5.63 sec).
+09:08:47   Failed to restore B:\source\Pinta.Effects\Pinta.Effects.csproj (in 22.81 sec).
+09:08:53 B:\source\Pinta.Gui.Widgets\Pinta.Gui.Widgets.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:53 B:\source\Pinta.Gui.Addins\Pinta.Gui.Addins.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:08:53   Failed to restore B:\source\Pinta.Gui.Widgets\Pinta.Gui.Widgets.csproj (in 11.31 sec).
+09:08:59 B:\source\Pinta.Core\Pinta.Core.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:09:04 B:\source\Pinta.Core\Pinta.Core.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:09:10 B:\source\Pinta.Resources\Pinta.Resources.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json. [B:\source\Pinta\Pinta.csproj]
+09:09:10   Failed to restore B:\source\Pinta.Resources\Pinta.Resources.csproj (in 27.91 sec).
+09:09:10 Downloading the project's parts failed at: dotnet restore "Pinta/Pinta.csproj" -r win-x64 -m:1 -p:Configuration=Release -p:SelfCon...

@@ -1,0 +1,79 @@
+09:07:11 SourceBK building drawio-desktop 33.0.9 for windows-x64, 2026-12-29 09:07
+09:07:12 From https://github.com/jgraph/drawio-desktop
+09:07:12  * [new tag]         v33.0.9    -> v33.0.9
+09:07:12 HEAD is now at c61b0ce 33.0.9 release
+09:07:15 Cloning into 'D:/SourceBK home/programs/drawio-desktop/work/source/drawio'...
+09:07:22 Submodule path 'drawio': checked out 'cdf72adce764bcc945fab900b1213df3013418ec'
+09:07:25 Submodule path 'drawio': checked out 'cdf72adce764bcc945fab900b1213df3013418ec'
+09:07:25 Source is commit c61b0cea1f5635d448ef00fed366068d71b90c51
+09:07:25 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+09:07:25 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signExecutable=false
+09:07:25 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+09:07:26 Using node 26.15.1
+09:07:26 Using git-answers 1
+09:07:27 electron any has the expected fingerprint 995589212d0daceb
+09:07:28 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+09:07:28 npm warn Unknown env config "disturl". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:07:28 npm warn Unknown env config "runtime". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:07:28 npm warn Unknown env config "target". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:07:29 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+09:07:30 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+09:07:30 npm warn deprecated lodash.isequal@4.5.0: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
+09:07:30 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:07:30 npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+09:07:36 
+09:07:36 added 299 packages in 8s
+09:07:36 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signExecutable=false
+09:07:37   • electron-builder  version=26.18.0 os=10.0.26100
+09:07:37   • executing @electron/rebuild  electronVersion=45.8.2 arch=x64 buildFromSource=false workspaceRoot=B:\source projectDir=./ appDir=./
+09:07:37   • installing native dependencies  arch=x64
+09:07:37   • completed installing native dependencies
+09:07:37   • packaging       platform=win32 arch=x64 electron=45.8.2 appOutDir=B:\build\app\win-unpacked
+09:07:37   • using custom unpacked Electron distribution  electronDist=B:/files/electron
+09:07:37   • copying unpacked Electron  source=B:\files\electron destination=B:\build\app\win-unpacked
+09:07:38   • searching for node modules  pm=npm searchDir=B:\source
+09:07:40   • node module collection failed, trying next search directory/approach  pm=npm searchDir=B:\source error=Node module collector process exited with code 4294901760:
+09:07:40 Windows PowerShell terminated with the following error: 
+09:07:40 
+09:07:40  The type initializer for 'System.Management.Automation.Tracing.PSEtwLog' threw an exception.
+09:07:40 
+09:07:40 
+09:07:40   • searching for node modules  pm=traversal searchDir=B:\source
+09:07:40   • using manual traversal of node_modules to build dependency tree
+09:07:51   • updating asar integrity executable resource  executablePath=B:\build\app\win-unpacked\draw.io.exe
+09:07:51   ⨯ getaddrinfo EAI_FAIL github.com  failedTask=build stackTrace=RequestError: getaddrinfo EAI_FAIL github.com
+09:07:51     at ClientRequest.<anonymous> (B:\source\node_modules\got\dist\source\core\index.js:970:111)
+09:07:51     at ClientRequest.wrapper (node:events:639:12)
+09:07:51     at ClientRequest.emit (node:events:526:24)
+09:07:51     at ClientRequest.origin.emit (B:\source\node_modules\@szmarczak\http-timer\dist\source\index.js:43:20)
+09:07:51     at emitErrorEvent (node:internal/http/client:114:11)
+09:07:51     at TLSSocket.socketErrorListener (node:internal/http/client:774:5)
+09:07:51     at TLSSocket.emit (node:events:514:20)
+09:07:51     at emitErrorNT (node:internal/streams/destroy:170:8)
+09:07:51     at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+09:07:51     at processTicksAndRejections (node:internal/process/task_queues:90:21)
+09:07:51     at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26)
+09:08:21 That step may fail. Going on without it.
+09:08:21 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signAndEditExecutable=false
+09:08:22   • electron-builder  version=26.18.0 os=10.0.26100
+09:08:23   • executing @electron/rebuild  electronVersion=45.8.2 arch=x64 buildFromSource=false workspaceRoot=B:\source projectDir=./ appDir=./
+09:08:23   • installing native dependencies  arch=x64
+09:08:23   • completed installing native dependencies
+09:08:23   • packaging       platform=win32 arch=x64 electron=45.8.2 appOutDir=B:\build\app\win-unpacked
+09:08:23   • using custom unpacked Electron distribution  electronDist=B:/files/electron
+09:08:23   • copying unpacked Electron  source=B:\files\electron destination=B:\build\app\win-unpacked
+09:08:23   • searching for node modules  pm=npm searchDir=B:\source
+09:08:25   • node module collection failed, trying next search directory/approach  pm=npm searchDir=B:\source error=Node module collector process exited with code 4294901760:
+09:08:25 Windows PowerShell terminated with the following error: 
+09:08:25 
+09:08:25  The type initializer for 'System.Management.Automation.Tracing.PSEtwLog' threw an exception.
+09:08:25 
+09:08:25 
+09:08:25   • searching for node modules  pm=traversal searchDir=B:\source
+09:08:25   • using manual traversal of node_modules to build dependency tree
+09:08:36   • updating asar integrity executable resource  executablePath=B:\build\app\win-unpacked\draw.io.exe
+09:08:36   • executable resource editing and code signing skipped — signAndEditExecutable is false. To skip only code signing while keeping icon and metadata applied, use signExecutable: false instead.  exe=B:\build\app\win-unpacked\draw.io.exe
+09:08:36 The program is app/win-unpacked/draw.io.exe in the build folder
+09:10:04 Windows Defender found nothing.
+09:10:04 Finished in 172 seconds
+09:10:04 Installed 33.0.9
