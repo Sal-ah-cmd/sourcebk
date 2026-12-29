@@ -268,6 +268,8 @@ Start-Sleep 2
 $settings = "$env:APPDATA\Hello there"
 New-Item -ItemType Directory -Force $settings | Out-Null
 Set-Content "$settings\settings.ini" 'volume=5'
+& $sourcebk icon hello-there "$env:TEMP\mine.ico"
+$worn = Color $built
 $window = Start-Process "$app\SourceBK.exe" -PassThru
 Press $window 'Settings' 30
 Press $window 'Storage and tools' 60
@@ -295,7 +297,7 @@ Close-Window $window
 & $sourcebk add $mine
 Check 'and is back when it is added again' ((Get-Content "$home2\programs\hello-there\choices.json" -Raw) -match '--small' -and (Test-Path "$home2\programs\hello-there\own\icon-*.ico"))
 & $sourcebk build hello-there
-Check 'with the icon in it' ((Color $built) -eq '12 200 34')
+Check 'with the icon in it' ((Color $built) -eq $worn -and (Link 'Hello there').IconLocation -like '*\own\icon-*.ico,0')
 & $sourcebk space
 foreach ($id in 'hello-there', 'hello', 'metroidvania-system', 'metroidvania-system-my-copy') { & $sourcebk remove $id }
 Check 'removing them leaves nothing' ((Get-ChildItem "$home2\programs").Name -join ' ' -eq 'blockbench pixelorama')
