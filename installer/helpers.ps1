@@ -52,8 +52,17 @@ function PickFile($title, $file) {
     $edit = $dialog.FindFirst($all, [System.Windows.Automation.AndCondition]::new((Is $auto::NameProperty 'File name:'), (Is $auto::ControlTypeProperty ([System.Windows.Automation.ControlType]::Edit))))
     $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($file)
     Start-Sleep 1
-    $open = $dialog.FindFirst($all, (Is $auto::AutomationIdProperty '1'))
+    $open = $dialog.FindFirst($all, [System.Windows.Automation.AndCondition]::new((Is $auto::AutomationIdProperty '1'), (Is $auto::NameProperty 'Open'))) # A file in the list can have the same number.
     $open.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+# Waits for a text that isn't known to the letter.
+function Says($window, $like, $seconds) {
+    $end = (Get-Date).AddSeconds($seconds)
+    while ((Get-Date) -lt $end) {
+        $found = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle).FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -match $like } | Select-Object -First 1
+        if ($found) { return $found.Current.Name }
+        Start-Sleep -Milliseconds 500
+    }
 }
 function Close-Window($window) { [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000) }
 $app = "$env:LOCALAPPDATA\Programs\SourceBK"; $home2 = "$env:LOCALAPPDATA\SourceBK"; $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"

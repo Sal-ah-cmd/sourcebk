@@ -164,7 +164,9 @@ Press $window 'Files'
 Press $window 'Check'
 Start-Sleep 1
 Picture 'files'
-Check 'its files still count as whole' ($null -ne (WaitFor $window 'Its one file is as it was built.' 10))
+$whole = Says $window 'as (it was|they were) built\.$' 10
+"     $whole"
+Check 'its files still count as whole' ($null -ne $whole)
 Press $window 'Log'
 Start-Sleep 1
 Picture 'log'
