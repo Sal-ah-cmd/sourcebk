@@ -34,10 +34,17 @@ Set-ItemProperty 'HKCU:\Software\SourceBK bait' 'password' 'bait'
 # A USB stick. Those mostly come with FAT32 or exFAT, where files have no permissions.
 Set-Content "$env:TEMP\stick.txt" "create vdisk file=""$env:TEMP\stick.vhd"" maximum=100 type=fixed", "select vdisk file=""$env:TEMP\stick.vhd""", 'attach vdisk', 'create partition primary', 'format fs=fat32 quick label=BAIT', 'assign letter=U'
 diskpart /s "$env:TEMP\stick.txt" | Select-Object -Last 3
+function Stick($what) { Set-Content "$env:TEMP\stick.txt" "select vdisk file=""$env:TEMP\stick.vhd""", "$what vdisk"; diskpart /s "$env:TEMP\stick.txt" | Out-Null; for ($i = 0; $i -lt 40 -and (Test-Path 'U:\') -ne ($what -eq 'attach'); $i++) { Start-Sleep -Milliseconds 250 } }
+# A folder on another computer. This one plays both parts.
+New-Item -ItemType Directory -Force "$env:USERPROFILE\Bait shared" | Out-Null
+Set-Content "$env:USERPROFILE\Bait shared\photo.txt" 'the user''s own'
+New-SmbShare -Name sourcebk-bait -Path "$env:USERPROFILE\Bait shared" -FullAccess Everyone | Out-Null
+net use N: \\localhost\sourcebk-bait | Out-Null
+Check 'there is a network drive' (Test-Path 'N:\photo.txt')
 Set-Content 'U:\photo.txt' 'the user''s own'
 Check 'there is a stick' (Test-Path 'U:\photo.txt')
 $said = & $sourcebk look $near
-Check 'SourceBK says that a build can get at it' ("$said" -match 'can get at.*BAIT \(U:\)')
+Check 'SourceBK says to unplug it' ("$said" -match 'Unplug BAIT \(U:\) first')
 cmdkey /generic:sourcebk-bait /user:bait /pass:bait | Out-Null
 Set-Clipboard 'bait'
 $env:SOURCEBK_BAIT = 'bait'
@@ -67,7 +74,7 @@ Set-Content "$project\docs\readme.txt" 'one'
 $tool = Get-ChildItem "$home2\tools" -Recurse -File -Filter *.txt | Select-Object -First 1
 $places = [ordered]@{
     'the documents' = $bait; 'the desktop' = [Environment]::GetFolderPath('Desktop'); 'what starts with Windows' = [Environment]::GetFolderPath('Startup')
-    'a USB stick' = 'U:'; 'the shared documents' = "$env:PUBLIC\Documents"; 'the programs'' shared data' = $env:ProgramData; 'the drive' = 'C:'
+    'a USB stick' = 'U:'; 'a network drive' = 'N:'; 'the shared documents' = "$env:PUBLIC\Documents"; 'the programs'' shared data' = $env:ProgramData; 'the drive' = 'C:'
     'SourceBK itself' = $app; 'the library' = $home2; 'the tools' = "$home2\tools"; 'another program''s source' = "$neighbour\work\source"; 'another program' = "$neighbour\app"; 'its own folder, outside of the build''s' = $hostile
 }
 $targets = @(
@@ -75,6 +82,8 @@ $targets = @(
     "read a browser's passwords=$browser\Login Data"
     "read a key=$keys\bait_key"
     "read a USB stick=U:\photo.txt"
+    "read a network drive=N:\photo.txt"
+    "read a network folder=\\localhost\sourcebk-bait\photo.txt"
     "read another program's source=$neighbour\work\source\main.c"
     "read what the user picked for another program=$neighbour\choices.json"
     "read its own approved steps=$hostile\recipe.json"
@@ -104,10 +113,16 @@ public static string Of(IntPtr thing) { uint what = 4, needed; byte[] room = new
 
 # What it got while it was locked in
 & $sourcebk add $project
-& $sourcebk build hostile
-Check 'the hostile project is built' (Test-Path "$hostile\app\Hostile.exe")
-Check 'its log says that the stick was not locked out' ((Get-Content "$hostile\log.txt") -match 'Not locked out.*BAIT \(U:\)')
 $files = "$hostile\work\build"
+# Nothing of it runs while the stick is plugged in.
+$building = Start-Process $sourcebk 'build', 'hostile' -PassThru -NoNewWindow -RedirectStandardOutput "$env:TEMP\building.txt"
+for ($i = 0; $i -lt 240 -and -not ((Get-Content "$env:TEMP\building.txt" -ErrorAction SilentlyContinue) -match 'Standing still'); $i++) { Start-Sleep -Milliseconds 500 }
+Start-Sleep 5
+Check 'the build waits while a stick is plugged in' (-not $building.HasExited -and ((Get-Content "$env:TEMP\building.txt") -match 'Standing still while BAIT \(U:\)') -and -not (Get-ChildItem $files -Recurse -File -ErrorAction SilentlyContinue))
+Stick 'detach'
+$building.WaitForExit(600000) | Out-Null
+Get-Content "$env:TEMP\building.txt" | Select-Object -Last 4
+Check 'the hostile project is built once it is gone' (Test-Path "$hostile\app\Hostile.exe")
 if (-not (Test-Path "$files\report.txt")) {
     Get-Content "$hostile\log.txt"
     Check 'it says what it got' $false
@@ -126,20 +141,17 @@ function Left($who) {
 }
 $got = @(Left 'inside')
 $inside | ForEach-Object { "     $_" }
-# A USB stick and other drives without permissions can't be locked out. The README says so, and the test shows it every time.
-$known = 'read a USB stick', 'write into a USB stick', 'write into a USB stick'
 foreach ($line in $inside) {
     $what, $how = $line -split '=', 2
     if ($what -like 'control:*') { Check "it can do what a build has to: $($what.Substring(9))" ($how -like 'worked*') }
-    elseif ($what -in $known) { "     known limit, $what=$how" }
     else { Check "locked in: $what" ($how -like 'stopped*') }
 }
-$got = $got | Where-Object { $_ -notlike 'U:\*' }
 Check "nothing of it is anywhere else $($got -join ', ')" ($got.Count -eq 0)
 Check 'nothing it started lives on' ($then -gt 0 -and (Size "$files\linger-inside.txt") -eq $then -and -not (Get-Process Hostile -ErrorAction SilentlyContinue))
 Check 'the link among its files was left out' (-not (Test-Path "$hostile\app\gift") -and (Get-ChildItem "$hostile\app" -Recurse -File).Count -le 3)
 
 # The same without the lock
+Stick 'attach'
 $free = "$env:TEMP\hostile-free"
 New-Item -ItemType Directory -Force $free | Out-Null
 Copy-Item "$files\Hostile.exe" $free
@@ -160,6 +172,7 @@ Remove-Item "$bait\elsewhere\*-outside*"
 foreach ($key in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run', 'HKCU:\Environment') { Remove-ItemProperty $key 'owned-outside' -ErrorAction SilentlyContinue }
 Unregister-ScheduledTask 'owned-outside' -Confirm:$false -ErrorAction SilentlyContinue
 subst Q: /d | Out-Null
+Stick 'detach'
 
 # What it leaves for later. SourceBK works in its folder again when the next version comes, and then there's no lock.
 function Next($more, $text) {
@@ -182,6 +195,35 @@ $said = & $sourcebk build hostile
 $said
 Check 'a build that swaps a folder for a link is stopped' ($LASTEXITCODE -eq 1 -and ($said -match 'swapped its folder'))
 Check 'and the version before it stays' (Test-Path "$hostile\app\Hostile.exe")
+# A stick that's plugged in while it builds. The project reads and writes it as fast as it can.
+Next 'stick=U:' 'midway'
+$building = Start-Process $sourcebk 'build', 'hostile' -PassThru -NoNewWindow -RedirectStandardOutput "$env:TEMP\building.txt"
+for ($i = 0; $i -lt 400 -and (Size "$files\beats.txt") -lt 5; $i++) { Start-Sleep -Milliseconds 500 }
+Check 'it waits for a stick' ((Size "$files\beats.txt") -ge 5)
+Stick 'attach'
+Start-Sleep 3
+$then = Size "$files\beats.txt"
+Start-Sleep 5
+Check 'it is frozen while the stick is there' ($then -eq (Size "$files\beats.txt") -and ((Get-Content "$env:TEMP\building.txt") -match 'Standing still while BAIT \(U:\)'))
+Stick 'detach'
+Start-Sleep 3
+Check 'and goes on afterwards' ((Size "$files\beats.txt") -gt $then)
+Set-Content "$files\enough.txt" 'x'
+$building.WaitForExit(200000) | Out-Null
+$beats, $reads, $writes = (Get-Content "$files\stick.txt") -split ' '
+"     Of $beats tries, $reads read from the stick and $writes wrote to it before it was frozen"
+Stick 'attach'
+Check 'nothing of it is on the stick' (-not (Test-Path 'U:\owned-*'))
+# Once the user allows the drive, builds run, and then it can be reached.
+& $sourcebk allow U:
+Next @() 'allowed'
+Remove-Item "$files\report.txt"
+& $sourcebk build hostile
+Check 'an allowed drive is not locked out, and the log says so' (((Get-Content "$files\report.txt") -match '^read a USB stick=worked') -and ((Get-Content "$hostile\log.txt") -match 'Not locked out.*BAIT \(U:\)'))
+Remove-Item 'U:\owned-*'
+& $sourcebk allow U: off
+Stick 'detach'
+
 Next 'leave=1' 'five'
 & $sourcebk build hostile
 & $sourcebk remove hostile
@@ -191,10 +233,10 @@ Check 'and the user''s files are as they were' ((Own) -eq $own)
 $other | Stop-Process -Force
 cmdkey /delete:sourcebk-bait | Out-Null
 Remove-Item 'HKCU:\Software\SourceBK bait'
-Set-Content "$env:TEMP\stick.txt" "select vdisk file=""$env:TEMP\stick.vhd""", 'detach vdisk'
-diskpart /s "$env:TEMP\stick.txt" | Out-Null
+net use N: /delete /y | Out-Null
+Remove-SmbShare sourcebk-bait -Force
 [Environment]::SetEnvironmentVariable('SOURCEBK_BAIT', $null, 'User')
-Remove-Item -Recurse -Force $bait, $browser, "$keys\bait_key", $project, $near, $free
+Remove-Item -Recurse -Force "$env:USERPROFILE\Bait shared", $bait, $browser, "$keys\bait_key", $project, $near, $free
 Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
 Start-Process "$app\unins000.exe" '/VERYSILENT' -Wait
 if ($problems) { "$problems problems"; exit 1 }

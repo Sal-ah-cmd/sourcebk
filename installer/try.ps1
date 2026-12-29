@@ -264,6 +264,39 @@ foreach ($link in 'https://github.com/KoBeWi/Metroidvania-System', 'https://gith
     if ($game) { $running | Stop-Process -Force -ErrorAction SilentlyContinue }
 }
 Start-Sleep 2
+# What takes up space, and uninstalling in the window
+$settings = "$env:APPDATA\Hello there"
+New-Item -ItemType Directory -Force $settings | Out-Null
+Set-Content "$settings\settings.ini" 'volume=5'
+$window = Start-Process "$app\SourceBK.exe" -PassThru
+Press $window 'Settings' 30
+Press $window 'Storage and tools' 60
+Check 'the storage page measures everything' ($null -ne (WaitFor $window 'Clear build files, Hello there' 120))
+Start-Sleep 1
+Picture 'storage'
+Check 'Visual Studio is named as Windows'' own' ($null -ne (Named $window 'Visual Studio''s C++ tools'))
+Press $window 'Clear build files, Hello there'
+Start-Sleep 3
+Check 'build files can be cleared' (-not (Test-Path "$home2\programs\hello-there\work"))
+Press $window 'Library'
+Press $window 'Hello there'
+Press $window 'Files'
+Press $window 'Uninstall Hello there'
+Check 'it asks what goes and what stays' ($null -ne (WaitFor $window 'Hello there''s own settings' 15))
+Switch-On $window 'Hello there''s own settings'
+Start-Sleep 1
+Picture 'uninstall'
+Press $window 'Uninstall'
+Start-Sleep 3
+Check 'the program is gone' (-not (Test-Path "$home2\programs\hello-there\app") -and -not (Test-Path "$menu\SourceBK\Hello there.lnk"))
+Check 'its settings are in the Recycle Bin' (-not (Test-Path $settings) -and ((New-Object -ComObject Shell.Application).Namespace(10).Items() | Where-Object Name -like 'Hello there*'))
+Check 'what the user picked for it is kept' (Test-Path "$home2\programs\hello-there\kept.json")
+Close-Window $window
+& $sourcebk add $mine
+Check 'and is back when it is added again' ((Get-Content "$home2\programs\hello-there\choices.json" -Raw) -match '--small' -and (Test-Path "$home2\programs\hello-there\own\icon-*.ico"))
+& $sourcebk build hello-there
+Check 'with the icon in it' ((Color $built) -eq '12 200 34')
+& $sourcebk space
 foreach ($id in 'hello-there', 'hello', 'metroidvania-system', 'metroidvania-system-my-copy') { & $sourcebk remove $id }
 Check 'removing them leaves nothing' ((Get-ChildItem "$home2\programs").Name -join ' ' -eq 'blockbench pixelorama')
 Check 'and the folder is still there' (Test-Path "$mine\main.c")

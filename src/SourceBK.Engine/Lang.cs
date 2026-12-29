@@ -405,7 +405,8 @@ public static class Lang
         public static string Idle(int programs, int tools) =>
             $"{(programs == 0 ? "" : $"Build files of {(programs == 1 ? "a program" : $"{programs} programs")} you haven't updated in 2 months{(tools == 0 ? "" : ", and ")}")}{(tools == 0 ? "" : $"{(tools == 1 ? "a tool" : $"{tools} tools")} that nothing uses")}.{(programs == 0 ? "" : $" {(programs == 1 ? "Its" : "Their")} next update takes longer.")}";
         public static string UsedBy(List<string> names) => names.Count > 3 ? $"Used by {names.Count} programs" : $"Used by {string.Join(", ", names)}";
-        public static string Share(string program, string? source, string? build) => $"{program}{(source == null ? "" : $", {source} of source")}{(build == null ? "" : $", {build} of build files")}";
+        public static string Share(string program, string? source, string? build) =>
+            $"{program}{(source == null && build == null ? "" : ", plus ")}{(source == null ? "" : $"{source} of source")}{(source != null && build != null ? " and " : "")}{(build == null ? "" : $"{build} of build files")}";
         public static string Low(string free, string drive) => $"Only {free} left on {drive}";
         public static string LowAbout(string builds) => $"Builds can fail without room. SourceBK's build files take up {builds}, and they can be made again.";
         public static string Over(string over) => $"Without any build files, it's still {over} more than you allowed. SourceBK doesn't remove anything else by itself.";
@@ -419,6 +420,7 @@ public static class Lang
         public const string About = "What's ticked is deleted.", Program = "The program and the version before", Shortcuts = "Its shortcuts and file types", Builds = "Source and build files",
             Choices = "Your choices and your icon", OnlyChoices = "Your choices", ChoicesAbout = "Kept, they're back if you add it again.", Saved = "Saved copies of its settings", Bin = "Goes to the Recycle Bin.", Cancel = "Cancel", Always = "Always";
         public static string Title(string name) => $"Uninstall {name}?";
+        public const string KeptChoices = " What you picked for it is kept, in case you add it again.";
         public static string Settings(string name) => $"{name}'s own settings";
         public static string Own(int files) => files == 1 ? "1 file you saved in its folder" : $"{files} files you saved in its folder";
         public static string Copies(int count) => count == 1 ? "1 copy" : $"{count} copies";

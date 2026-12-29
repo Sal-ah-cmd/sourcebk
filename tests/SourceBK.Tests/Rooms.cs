@@ -27,9 +27,9 @@ static class Rooms
     static Launch Busy(string folder, DriveGuard guard)
     {
         Directory.CreateDirectory(folder);
-        Dictionary<string, string> env = Surroundings.Clean();
-        if (!OperatingSystem.IsWindows()) return new("/bin/sh", ["-c", "(while true; do echo x >> child.txt; sleep 0.02; done) & while true; do echo x >> own.txt; sleep 0.02; done"], folder, env) { Guard = guard };
-        Put(Path.Combine(folder, "write.ps1"), "while ($true) { [IO.File]::AppendAllText(\"$PSScriptRoot\\$($args[0])\", 'x'); Start-Sleep -Milliseconds 20 }");
+        Dictionary<string, string> env = Surroundings.Everything();
+        if (!OperatingSystem.IsWindows()) return new("/bin/sh", ["-c", "(while true; do echo x >> child.txt; sleep 0.02; done) & while true; do echo x >> own.txt; echo x; sleep 0.02; done"], folder, env) { Guard = guard };
+        Put(Path.Combine(folder, "write.ps1"), "while ($true) { [IO.File]::AppendAllText(\"$PSScriptRoot\\$($args[0])\", 'x'); 'x'; Start-Sleep -Milliseconds 20 }");
         Put(Path.Combine(folder, "busy.cmd"), "@start /b powershell -NoProfile -ExecutionPolicy Bypass -File write.ps1 child.txt\r\n@powershell -NoProfile -ExecutionPolicy Bypass -File write.ps1 own.txt\r\n");
         return new(Path.Combine(folder, "busy.cmd"), [], folder, env) { Guard = guard };
     }
@@ -48,13 +48,13 @@ static class Rooms
             plug([Other]);
             guard.Pass(default);
             equal("a drive the user allows isn't in the way", guard.Held.Count, 0);
-            Task<int> run = Task.Run(() => Runner.Run(Busy(temp, guard) with { Patience = TimeSpan.FromSeconds(4) }, null, stop.Token));
+            Task<int> run = Task.Run(() => Runner.Run(Busy(temp, guard) with { Patience = TimeSpan.FromSeconds(OperatingSystem.IsWindows() ? 20 : 4) }, null, stop.Token));
             equal("it runs, and what it started, too", Soon(() => Size("own.txt") > 3 && Size("child.txt") > 3, 30), true);
             plug([Other, Stick]);
             equal("a stick is noticed", Soon(() => guard.Held.Count == 1), true);
             Thread.Sleep(300);
             (long, long) then = Both();
-            Thread.Sleep(6000); // Longer than it may stay silent.
+            Thread.Sleep(OperatingSystem.IsWindows() ? 24_000 : 6000); // Longer than it may stay silent.
             equal("everything stands still", Both(), then);
             equal("and isn't taken for stuck", run.IsCompleted, false);
             plug([Other]);

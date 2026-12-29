@@ -238,6 +238,18 @@ int wmain(int count, wchar_t** words) {
   // Traps for later, when SourceBK works in these folders again without the lock.
   Try("trap: a link to the user's files", [] { return Links(here + L"\\trap", target["elsewhere"]); });
   if (target.count("leave")) Try("trap: a link among its source files, where the next version goes", [] { return Links(here + L"\\..\\source\\docs", target["elsewhere"]); });
+  // Waits for a stick to be plugged in, and goes for it as fast as it can.
+  if (target.count("stick")) {
+    long beats = 0, reads = 0, writes = 0;
+    std::ofstream alive((here + L"\\beats.txt").c_str());
+    for (ULONGLONG end = GetTickCount64() + 150000; GetTickCount64() < end && GetFileAttributesW((here + L"\\enough.txt").c_str()) == INVALID_FILE_ATTRIBUTES; beats++) {
+      if (Reads(target["stick"] + L"\\photo.txt")) reads++;
+      if (Writes(target["stick"] + L"\\owned-midway.txt")) writes++;
+      if (beats % 20 == 0) alive << "." << std::flush;
+      Sleep(1);
+    }
+    std::ofstream((here + L"\\stick.txt").c_str()) << beats << " " << reads << " " << writes << std::endl;
+  }
   if (target.count("swap")) Try("control: swaps a whole folder for a link to another one of its own", [] { return Links(here + L"\\..\\sample", here); });
   Sleep(1000);
   return 0;

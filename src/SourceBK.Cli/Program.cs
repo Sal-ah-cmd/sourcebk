@@ -116,7 +116,7 @@ try
             else if (what == "limit") { if (!int.TryParse(Need(2), out int most) || most < 0) throw new Problem(Lang.Command.NoNumber(args[2])); if (library.Limit(most) is > 0 and var over) Console.WriteLine(Lang.Storage.Over(Size(over))); }
             else if (what != null) throw new Problem(Lang.Command.NoWord(what));
             Usage usage = Storage.Measure(library, stop.Token);
-            foreach (ProgramShare p in usage.Programs) Console.WriteLine($"{p.Entry.Id,-28} {Lang.Storage.Share(Size(p.Program), Size(p.Source), Size(p.Build))}");
+            foreach (ProgramShare p in usage.Programs) Console.WriteLine($"{p.Entry.Id,-28} {Lang.Storage.Share(Size(p.Program), p.Source > 0 ? Size(p.Source) : null, p.Build > 0 ? Size(p.Build) : null)}");
             foreach (ToolShare t in usage.Tools) Console.WriteLine($"{t.Folder,-28} {Size(t.Bytes)}. {(t.UsedBy.Count == 0 ? Lang.Storage.Unused : Lang.Storage.UsedBy(t.UsedBy))}");
             foreach (Remains r in usage.Kept) Console.WriteLine($"{r.Id,-28} {Size(r.Bytes)}. {Lang.Storage.Removed}");
             Console.WriteLine($"{Lang.Storage.Used(Size(usage.All), library.Settings.SpaceLimit)}. {Lang.Storage.Left(Size(Place.Free(library.Home.Root)), Path.GetPathRoot(library.Home.Root)!)}");

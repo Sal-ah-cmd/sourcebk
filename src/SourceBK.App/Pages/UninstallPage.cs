@@ -79,6 +79,6 @@ sealed class UninstallPage(string id) : Page
         Shell.Work.Clear(id);
         InBackground.Sync(Library);
         Shell.Home();
-        Shell.Say(Lang.Preferences.Removed(entry.Recipe.Name, left), true);
+        Shell.Say(Lang.Preferences.Removed(entry.Recipe.Name, left) + (what.Choices ? "" : Lang.Parting.KeptChoices), true);
     }
 }
