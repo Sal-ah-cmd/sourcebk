@@ -843,7 +843,7 @@ Check("the library says that it's gone", Has(Lang.Programs.Gone("5.1")));
 made.Away = false;
 
 // The project goes on somewhere else
-const string fork = "https://example.com/keepers/krita";
+const string fork = "https://example.com/strangers/krita";
 made.Own[fork] = ["v5.3", "v5.2", "v5.1"];
 made.Away = true;
 library.Change(library.Find("krita")!, c => c with { Gone = DateTimeOffset.UtcNow, Skip = null });

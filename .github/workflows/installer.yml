@@ -1,13 +1,13 @@
 name: Installer
 
 # Makes the installer, then installs, opens, uses and uninstalls it like a user would, and has it build a hostile project.
-# "look" only makes pictures of the installer, "update" only lets SourceBK update itself, and "attack", "versions" and "staying"
-# only do that part.
+# "look" only makes pictures of the installer, "update" only lets SourceBK update itself, and "attack", "versions", "staying" and
+# "moving" only do that part.
 # The installer is only kept if all of it went well.
 on:
   workflow_dispatch:
     inputs:
-      what: { type: choice, options: [all, look, update, attack, versions, staying], default: all }
+      what: { type: choice, options: [all, look, update, attack, versions, staying, moving], default: all }
 
 permissions:
   contents: read
@@ -63,6 +63,10 @@ jobs:
         if: ${{ inputs.what == 'all' || inputs.what == 'staying' }}
         shell: pwsh
         run: installer/staying.ps1
+      - name: Move things
+        if: ${{ inputs.what == 'all' || inputs.what == 'moving' }}
+        shell: pwsh
+        run: installer/moving.ps1
       - name: Attack it
         if: ${{ inputs.what == 'all' || inputs.what == 'attack' }}
         shell: pwsh

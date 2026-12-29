@@ -80,6 +80,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
         if (recipe?.For(Library.System) == null) recipe = null;
         going = address = null;
         same = false;
+        if (into != null) Shell.Say(null); // What was said about another address.
         (code, named, pick) = (false, false, null);
         string? wrong = null;
         if (recipe == null) try { address = Address.Read(text); } catch (Problem ex) { wrong = ex.Message; }
@@ -346,7 +347,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
     Control Unknown()
     {
         if (going != null) return Ui.Quiet(Lang.Add.Going(going));
-        if (trouble != null) return Ui.Note(Ui.Heading(Lang.Add.Cant), Ui.Text(trouble), address != null && !Address.Local(address) ? Ui.Text(Lang.Add.CantAbout) : null, address != null && !Address.Local(address) && !Address.Archive(address) ? Ui.Flow(Other()) : null);
+        if (trouble != null) return Ui.Note(Ui.Heading(Lang.Add.Cant), Ui.Text(trouble), anew ? Anew() : null, address != null && !Address.Local(address) ? Ui.Text(Lang.Add.CantAbout) : null, address != null && !Address.Local(address) && !Address.Archive(address) ? Ui.Flow(Other()) : null);
         if (address is not { } link) return Ui.Note(Ui.Heading(Lang.Add.NoLink), Ui.Text(Lang.Add.NoLinkAbout));
         return Ui.Note(Ui.Heading(Lang.Add.Unknown), Ui.Text(Lang.Add.UnknownAbout(First(link))), Ui.Flow(Ui.Button(Lang.Add.LookAtIt, () => WorkOut(link, looking.Token), "main")));
     }
