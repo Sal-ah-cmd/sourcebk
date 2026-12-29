@@ -1,0 +1,6 @@
+07:43:00 SourceBK building Pixelorama 1.2.5 for windows-x64, 2026-12-29 07:43
+07:43:00 From https://github.com/Orama-Interactive/Pixelorama
+07:43:00  * [new tag]         v1.2.5     -> v1.2.5
+07:43:01 HEAD is now at 06c1a93 Release Pixelorama v1.2.5-stable
+07:43:01 Source is commit 06c1a93b7d6c78f7220e115719665585592fcaef
+07:43:01 1.2.5 would be built in another way than what you've seen, so it wasn't.

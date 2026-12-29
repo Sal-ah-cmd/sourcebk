@@ -1,0 +1,43 @@
+{
+  "recipe": 1,
+  "name": "Pixelorama",
+  "summary": "github.com/Orama-Interactive/Pixelorama",
+  "kind": "app",
+  "source": "https://github.com/Orama-Interactive/Pixelorama",
+  "type": "Godot",
+  "found": {
+    "folder": ".",
+    "preset": "Windows Desktop",
+    "repo": "Pixelorama"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [
+        "windows",
+        "linux"
+      ],
+      "tools": {
+        "godot": "4.8",
+        "godot-templates": "4.8"
+      },
+      "files": {},
+      "set": {},
+      "write": {
+        "instead: export_presets.cfg": "[preset.0]\n\nname=\"Windows Desktop\"\nplatform=\"Windows Desktop\"\nrunnable=true\nexport_filter=\"all_resources\"\ninclude_filter=\"\"\nexclude_filter=\"\"\nexport_path=\"\"\n\n[preset.0.options]\n\nbinary_format/embed_pck=false\nbinary_format/architecture=\"x86_64\"\ntexture_format/s3tc_bptc=true\n"
+      },
+      "get": [],
+      "steps": [
+        "{godot} --headless --path \".\" --import",
+        "{godot} --headless --path \".\" --export-release \"Windows Desktop\" \"{out}/Pixelorama.exe\""
+      ],
+      "keep": [],
+      "start": "Pixelorama.exe"
+    }
+  }
+}

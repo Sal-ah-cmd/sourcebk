@@ -1,0 +1,32 @@
+07:42:59 SourceBK building osu 2026.1208.0 for windows-x64, 2026-12-29 07:42
+07:43:01 From https://github.com/ppy/osu
+07:43:01  * [new tag]         2026.1208.0 -> 2026.1208.0
+07:43:02 HEAD is now at 863f82c Add transitions from/to extended screens on new results (#39273)
+07:43:02 Source is commit 863f82cb7260ee63426c454ce7fe72a7bcf12e8f
+07:43:03 Worked out: dotnet restore "osu.Desktop/osu.Desktop.csproj" -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true
+07:43:03 Worked out: dotnet publish "osu.Desktop/osu.Desktop.csproj" -c Release -r win-x64 --self-contained true --no-restore -m:1 -o "{out}/."
+07:43:08 Using dotnet 10.0.405
+07:43:08 Using git-answers 1
+07:43:08 > dotnet restore osu.Desktop/osu.Desktop.csproj -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true
+07:43:09 An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+07:43:09   Determining projects to restore...
+07:43:19   Restored B:\source\osu.Game\osu.Game.csproj (in 8.42 sec).
+07:43:19   Restored B:\source\osu.Game.Rulesets.Catch\osu.Game.Rulesets.Catch.csproj (in 8.42 sec).
+07:43:19   Restored B:\source\osu.Game.Rulesets.Osu\osu.Game.Rulesets.Osu.csproj (in 8.42 sec).
+07:43:19   Restored B:\source\osu.Game.Tournament\osu.Game.Tournament.csproj (in 8.42 sec).
+07:43:19   Restored B:\source\osu.Game.Rulesets.Taiko\osu.Game.Rulesets.Taiko.csproj (in 78 ms).
+07:43:19   Restored B:\source\osu.Game.Rulesets.Mania\osu.Game.Rulesets.Mania.csproj (in 82 ms).
+07:43:19   Restored B:\source\osu.Desktop\osu.Desktop.csproj (in 373 ms).
+07:43:19 > dotnet publish osu.Desktop/osu.Desktop.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o B:/out/.
+07:44:24   osu.Game -> B:\source\osu.Game\bin\Release\net10.0\osu.Game.dll
+07:44:29   osu.Game.Tournament -> B:\source\osu.Game.Tournament\bin\Release\net10.0\osu.Game.Tournament.dll
+07:44:37   osu.Game.Rulesets.Osu -> B:\source\osu.Game.Rulesets.Osu\bin\Release\net10.0\osu.Game.Rulesets.Osu.dll
+07:44:42   osu.Game.Rulesets.Catch -> B:\source\osu.Game.Rulesets.Catch\bin\Release\net10.0\osu.Game.Rulesets.Catch.dll
+07:44:47   osu.Game.Rulesets.Mania -> B:\source\osu.Game.Rulesets.Mania\bin\Release\net10.0\osu.Game.Rulesets.Mania.dll
+07:44:52   osu.Game.Rulesets.Taiko -> B:\source\osu.Game.Rulesets.Taiko\bin\Release\net10.0\osu.Game.Rulesets.Taiko.dll
+07:44:56   osu.Desktop -> B:\source\osu.Desktop\bin\Release\net10.0\win-x64\osu!.dll
+07:44:56   osu.Desktop -> B:\out\
+07:44:56 The program is osu!.exe
+07:45:10 Windows Defender found nothing.
+07:45:11 Finished in 131 seconds
+07:45:11 Installed 2026.1208.0

@@ -1,0 +1,6 @@
+07:42:59 SourceBK building Material Maker 1.8 for windows-x64, 2026-12-29 07:42
+07:43:01 From https://github.com/RodZill4/material-maker
+07:43:01  * [new tag]         1.8        -> 1.8
+07:43:02 HEAD is now at 7d6daae Merge branch 'master' of https://github.com/RodZill4/material-maker
+07:43:02 Source is commit 7d6daae3c74c09720afe4138ce09699ab3591ce1
+07:43:02 1.8 would be built in another way than what you've seen, so it wasn't.
