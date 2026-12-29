@@ -69,7 +69,11 @@ public static class Lang
             AfterCode = "It updates to newer code by itself, once a week at most.", AfterRelease = "It updates by itself.";
         /// <summary>Only of the tested recipes does SourceBK know that their source is the official one.</summary>
         public static string Copy(bool known, string then) => $"You get your own copy, built from {(known ? "the official" : "this")} source. {then}";
-        public const string UseReleases = "Use its releases", UseCode = "Use its newest code";
+        public static string OfBranch(string name, string date) => $"The branch {name}, from {date}";
+        public static string OfCommit(string name, string date) => $"The commit {name}, from {date}";
+        public static string InBranch(string branch) => $"New code in the branch {branch} goes in by itself, once a week at most.";
+        public const string Stays = "It stays on this version until you pick another one.", OrLink = "To get a branch or a commit, paste the link of its page.", TryNext = "Once it's built, open it from its page here.";
+        public const string UseReleases = "Use its releases", UseCode = "Use its newest code", TheCode = "Its newest code";
 
         // What can't be built, or not yet
         public static string Going(string what) => $"There's no recipe for this. {what}...";
@@ -157,6 +161,8 @@ public static class Lang
         public static string IsOut(string have, string version) => $"{have}, {version} is out";
         public static string UpToDate(string have) => $"{have}, up to date";
         public static string NeedsYou(string version) => $"{version} waits for your answer";
+        public static string ToTry(string have) => $"{have}, here to try";
+        public static string AsZip(string have) => $"{have}, packed as a zip";
     }
 
     /// <summary>The library page, where programs are sorted by what they are and how they're doing.</summary>
@@ -273,7 +279,7 @@ public static class Lang
 
         // Launch
         public const string Options = "Start options", OptionsAbout = "What the program is started with, such as --fullscreen. Its own help says what it knows.", StartIn = "Start in", ChooseFolder = "Choose a folder", Documents = "Use your documents",
-            Shortcuts = "Shortcuts", Menu = "Start menu", MenuAbout = "Always there, in the folder SourceBK.", Always = "Always", Desktop = "Desktop", DesktopAbout = "A shortcut on your desktop.",
+            Shortcuts = "Shortcuts", Menu = "Start menu", MenuAbout = "Always there, in the folder SourceBK.", Always = "Always", NoShortcuts = "It has no shortcuts and opens no files by itself, because of how it's installed. You can change that under Files.", Desktop = "Desktop", DesktopAbout = "A shortcut on your desktop.",
             Types = "File types", TypesNone = "This program doesn't say which files it opens.", Opens = "Opens with this program.", OpensOther = "Another program opens these. To change that, right-click such a file and pick \"Open with\".", OpensNot = "SourceBK leaves these alone.";
 
         // Files
@@ -343,6 +349,29 @@ public static class Lang
         public const string Betas = "Show betas", BetasAbout = "Early versions, which may still have problems.", Code = "Newest code instead of releases", CodeAbout = "What the makers are working on right now. It can be broken.";
         public const string OneFolder = "SourceBK builds the folder as it is right now.", OneFile = "There's one version, the file as it is right now.", NoReleases = "This project has no releases, so SourceBK follows its newest code.";
         public static string ShowAll(int count) => $"Show all {count}";
+
+        // Another branch or one commit
+        public const string Other = "A branch or commit", OtherAbout = "Type a branch's name or a commit, or paste the link of its page.", Box = "Branch, commit or link", Branches = "Its branches", MainOne = "Usually the main one",
+            FollowBranch = "Follow this branch", BuildCommit = "Build this commit", BuildRelease = "Build this version", Use = "Look at it", BackToReleases = "Back to releases", BackToMain = "Back to the main branch";
+        public static string OtherTitle(string? name) => $"A branch or commit of {name}";
+        public static string TheBranch(string name) => $"The branch {name}";
+        public static string TheCommit(string name) => $"The commit {name}";
+        public static string TheRelease(string name) => $"Version {name}";
+        /// <summary>The same in the middle of a sentence. Without a kind, it's the newest code.</summary>
+        public static string Within(Picked? kind, string name) => kind switch { Picked.Branch => $"the branch {name}", Picked.Commit => $"the commit {name}", Picked.Release => $"version {name}", _ => "the newest code" };
+        public static string CodeFrom(string date) => $"Its code is from {date}.";
+        public static string Followed(string name, string branch) => $"{name} follows the branch {branch}.";
+        public const string BranchAbout = "New code in it goes in by itself, once a week at most. A branch can be unfinished or broken.", CommitAbout = "It stays on this commit until you pick something else.",
+            Unfit = "The recipe was made for this program's releases, so it may not fit this code. If it doesn't build, you keep what you have.";
+        public const string Strange = "This commit isn't in the project's main branch. It can be from another branch of it, or from a stranger's copy: GitHub shows those under the project's own address, too. Look at its page before you go on.",
+            Unknown = "SourceBK couldn't find out whether this commit is in the project's own history. Look at its page before you go on.";
+
+        // What can't be picked
+        public const string Nothing = "Type the name of a version, a branch or a commit.", NoRequests = "That's a pull request, a change that isn't in the project yet. SourceBK can't add those yet. A link to one of its commits works.",
+            WholeProject = "That's a link to the project itself. Paste the link of a branch, a commit or a release.", OtherProject = "That's a link to another project.", NoVersions = "A zip or a folder has only one version, the way it is right now.",
+            WholeId = "SourceBK can only look up short commit ids on GitHub, GitLab and Codeberg. Paste the whole id, 40 letters and digits.";
+        public static string NotThere(string name) => $"SourceBK couldn't find a version, branch or commit called {name} in this project.";
+        public static string NoCommit(string name) => $"The project's server didn't give out a commit {name}.";
     }
 
     public static class Preferences
@@ -476,6 +505,44 @@ public static class Lang
         public static string Gone(string folder) => $"Your library is in {folder}, and that isn't there right now.";
     }
 
+    /// <summary>Normal, portable, only to try, or a zip. And two versions side by side.</summary>
+    public static class Installing
+    {
+        public const string How = "Install", Normal = "Normal", Portable = "Portable", Try = "Just to try", Zip = "Zip file";
+        public const string OwnSettings = "Its settings are kept next to it, apart from other versions.";
+        public const string NormalAbout = "With shortcuts, and it opens its kinds of files.", PortableAbout = "One folder that you can copy to a stick or another PC. No shortcuts and nothing else in Windows.",
+            TryAbout = "No shortcuts. Once you close it, SourceBK removes it again.", ZipAbout = "Builds it and puts a zip into your Downloads folder, for another PC of yours.";
+        public static string About(string? how) => how switch { Installs.Portable => PortableAbout, Installs.Try => TryAbout, Installs.Zip => ZipAbout, _ => NormalAbout };
+        public static string Name(string? how) => how switch { Installs.Portable => Portable, Installs.Try => Try, Installs.Zip => Zip, _ => Normal };
+
+        /// <summary>How it's installed, and where its settings are if that's not where they'd usually be.</summary>
+        public static string Named(string? how, string settings) => settings.Length > 0 ? $"{Name(how)}. {settings}" : Name(how);
+
+        // On its page, once it's there
+        public static string ToTry(string name) => $"{name} is here to try";
+        public const string ToTryAbout = "SourceBK removes it once you've opened and closed it. What it saved goes to the Recycle Bin.", KeepIt = "Keep it";
+        public static string Gone(string name) => $"{name} is gone again. What it saved is in the Recycle Bin.";
+        public static string IsPacked(string name) => $"{name} is packed";
+        public static string PackedAt(string file) => $"The zip is {file}";
+        public const string ShowZip = "Show the zip", SaveZip = "Save as a zip", InstallToo = "Install it here, too";
+        public static string SaveZipAbout(string license) => $"The program without your settings, for another PC of yours.{(license.Length == 0 ? "" : $" License: {license.TrimEnd('.')}.")}";
+        public const string OwnFolder = "Its settings are in its folder.", SharedFolder = "Its settings stay in your Windows profile, because SourceBK doesn't know how to move them.";
+        public static string StartWith(string script) => $"On another PC, start it with \"{script}\", so that it finds its settings.";
+        public static string CouldntPack(string why) => $"The zip couldn't be made: {why}";
+        public const string BackToNormal = "Its settings from before are used again. The ones in its folder stay there.";
+
+        // Two versions
+        public const string KeepBoth = "Keep both", Code = "newest code", Beta = "beta", NameOfCopy = "Name", NameAbout = "For its shortcut and in your library.", BuildNext = "Build it";
+        public static string Beside(string name) => $"Another {name}, next to the one you have";
+        public static string BesideAbout(string version) => $"It gets {version}, with its own shortcut. The one you have stays as it is.";
+        public const string Settings = "Settings", TakeThem = "Begin with a copy of your settings", TakeAbout = "Otherwise it starts like new.", ApartAbout = "Each version keeps its own, so one can't spoil the other's.";
+        public static string SharedAbout(string name) => $"Both would use the same settings. A newer version can change them so that an older one can't read them anymore. SourceBK saves {name}'s settings before each update, and you can bring them back under Files.";
+        public static string Taken(string name) => $"There's already a program called {name}, or something very close to it. Pick another name.";
+        public const string BadName = "This name can't be used. It needs at least one letter or digit, and can have up to 60.";
+        public static string SharedWith(IReadOnlyList<string> names) => $"{string.Join(" and ", names)} {(names.Count == 1 ? "uses" : "use")} them, too, so they stay.";
+        public static string FromCopy(string name) => $"Copied the source from {name}, so only what's different has to be downloaded";
+    }
+
     /// <summary>What the user makes of a program.</summary>
     public static class Own
     {
@@ -538,6 +605,7 @@ public static class Lang
         public static string CouldntCopy(string place, string why) => $"SourceBK couldn't copy {place}. {why}";
 
         // Git
+        public static string NoBranch(string name) => $"The project doesn't have a branch called {name} anymore.";
         public const string NoCode = "There's no code in this project yet.", GitList = "Git couldn't list the project's files.", GitStart = "Git couldn't start here. The log has the details.";
         public static string NoVersions(string host) => $"{host} didn't show any versions. Check that the link is right, that the project is public, and that you're online.";
         public static string CouldntLook(string host, IEnumerable<string> said) => $"Couldn't look at the project on {host}{(said.Any() ? $": {string.Join(' ', said)}" : ".")}";
@@ -581,6 +649,7 @@ public static class Lang
             TakesOutside = "The recipe tries to take files from outside its own folder.", PutsOutside = "The recipe tries to put files outside its own folder.";
         public static string BadKey(string key) => $"\"{key}\" can't be used as a name in a recipe.";
         public static string BadType(string extension) => $"\"{extension}\" isn't a file type.";
+        public const string BadSettings = "This recipe changes more than the place for the program's settings.";
         public static string NoStepsFor(string system) => $"This recipe has no build steps for {system}.";
         public static string PathOutside(string path) => $"\"{path}\" points outside the program's own folder.";
         public static string Mistake(long line) => $"This file isn't readable: line {line} has a mistake.";
@@ -682,14 +751,19 @@ public static class Lang
     public static class Command
     {
         public const string Help = """
-            sourcebk add <source> [code]               Adds a program to the library. With "code", its newest code
-                                                       instead of its releases.
+            sourcebk add <source> [version]            Adds a program to the library. The version can be "code" for its
+                                                       newest code, a branch, a commit, or the link of one. "portable",
+                                                       "try" or "zip" after it says how to install it.
             sourcebk steps <source>                    Shows how a program would be built
                                                        A source is a link to a project, a link to a zip or tar.gz, a zip,
                                                        tar.gz or folder on this PC, a name, or a recipe file.
             sourcebk look <source>                     Shows what stands out about where a program comes from
-            sourcebk build <program> [version]         Builds and installs it. The version "code" follows the newest code
-                                                       instead of releases.
+            sourcebk build <program> [version]         Builds and installs it. The version "code" or a branch follows its
+                                                       newest code from now on, and "releases" its releases again.
+            sourcebk beside <program> <version> [name] Builds another version next to the one that's there
+            sourcebk branches <program>                Shows the branches of its project
+            sourcebk install <program> <how>           Makes it "portable", or "normal" again
+            sourcebk zip <program> [folder]            Packs it for another PC, into your downloads or that folder
             sourcebk update [program]                  Looks for new versions and builds them
             sourcebk list                              Shows the library
             sourcebk versions <program>                Shows every version that can be built
@@ -729,10 +803,8 @@ public static class Lang
         public static string NotAllowed(string drive) => $"{drive}: nothing is built while it's plugged in";
         public const string NoDrives = "Windows can lock the files on every drive that's plugged in.";
         public static string OtherKeeper(string? was, string? now) => $"It was kept by {was} before, and is kept by {now} now.";
-        public static string OnlyReleases(string name) => $"{name}'s recipe is only for certain releases.";
         public static string WorkedOut(string? type, string source) => $"There's no recipe for this. SourceBK worked the steps out by itself and took it for {type}. That may be wrong. To see them: sourcebk steps {(source.Contains(' ') ? $"\"{source}\"" : source)}";
         public static string Added(string name, string id) => $"Added {name}. Build it with: sourcebk build {id}";
-        public static string NoVersion(string version) => $"There's no version {version}.";
         public static string NoEarlier(string name) => $"There's no earlier {name} to go back to.";
         public static string NoProgram(string id) => $"There's no {id} in the library.";
         public static string UpToDate(string version) => $"{version} is up to date";

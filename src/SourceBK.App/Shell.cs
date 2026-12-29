@@ -68,7 +68,7 @@ sealed class Shell : Window
     Tab here;
     List<Entry> programs = [];
     int stamp;
-    bool leaving, wide, told;
+    bool leaving, wide, told, sweeping;
     DateTime looked, left;
     TextBox? first;
 
@@ -180,11 +180,25 @@ sealed class Shell : Window
         page.Tick();
         if (!Still && DateTime.Now - looked < TimeSpan.FromSeconds(3)) return;
         looked = DateTime.Now;
+        if (!sweeping && programs.Exists(p => p.Choices is { Install: Installs.Try, Opened: not null })) Sweep();
         // The background check may have done something meanwhile.
         if (Library.Stamp() == stamp) return;
         _ = Programs;
         page.Changed();
         Count();
+    }
+
+    /// <summary>Programs that were only there to try go once they've been closed.</summary>
+    async void Sweep()
+    {
+        sweeping = true;
+        List<(string Id, string Name)> gone = await Task.Run(Library.Sweep);
+        sweeping = false;
+        if (gone.Count == 0) return;
+        foreach ((string id, _) in gone) Work.Clear(id);
+        if (pages.Any(p => p is TabsPage tabs && gone.Exists(g => g.Id == tabs.Id) || p is ProgramPage page && gone.Exists(g => g.Id == page.Id))) Home();
+        InBackground.Sync(Library);
+        Say(Lang.Installing.Gone(string.Join(", ", gone.Select(g => g.Name))), true);
     }
 
     /// <summary>The window was closed during a build, and now that build is over.</summary>

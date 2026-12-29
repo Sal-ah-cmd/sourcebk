@@ -12,7 +12,7 @@ public abstract class LooseSource : ISource
 
     public abstract bool Handles(string link);
     public Dictionary<string, string> Releases(string link, CancellationToken cancel) => [];
-    public abstract string Newest(string link, IEnumerable<string> known, CancellationToken cancel);
+    public abstract string Newest(string link, string? branch, IEnumerable<string> known, CancellationToken cancel);
     public abstract string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel);
     public abstract IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel);
     public IReadOnlyList<string> Tracked(string folder, string keep) => came.GetValueOrDefault(folder) ?? throw new Problem(Lang.Source.FetchFirst);
@@ -47,7 +47,7 @@ public sealed class DownloadSource(Home home) : LooseSource
 {
     public override bool Handles(string link) => link.StartsWith("https://", StringComparison.Ordinal) && Address.Archive(link);
 
-    public override string Newest(string link, IEnumerable<string> known, CancellationToken cancel)
+    public override string Newest(string link, string? branch, IEnumerable<string> known, CancellationToken cancel)
     {
         (DateTimeOffset? changed, string print) = Downloads.About(link, cancel) ?? throw new Problem(Lang.Source.LeadsToPage);
         return known.FirstOrDefault(k => Versions.Id(k) == print) ?? Versions.Code(changed ?? DateTimeOffset.UtcNow, print);
@@ -83,7 +83,7 @@ public sealed class LocalSource(Home home) : LooseSource
 {
     public override bool Handles(string link) => Address.Local(link);
 
-    public override string Newest(string link, IEnumerable<string> known, CancellationToken cancel)
+    public override string Newest(string link, string? branch, IEnumerable<string> known, CancellationToken cancel)
     {
         string place = Address.Place(link);
         if (!Address.Folder(link))

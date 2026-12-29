@@ -31,7 +31,7 @@ sealed class BackupsPage(string id) : Page
         [
             Ui.Setting(Lang.Backups.Do, null, Ui.Switch(Lang.Backups.Do, !entry.Choices.NoBackups, on => Library.Change(entry, c => c with { NoBackups = !on }))),
             Ui.Setting(Lang.Backups.Where, places == null ? Lang.Common.Looking : $"{(places.Count > 0 ? string.Join('\n', places) : entry.Choices.SettingsAt ?? Lang.Backups.NotFound)}{(entry.Installed == null ? "" : $"\n{Lang.Backups.Next}")}",
-                Ui.Row(8, entry.Choices.SettingsAt == null ? null : Ui.Button(Lang.Backups.Find, () => At(entry, null)), Ui.Button(Lang.Backups.ChooseFolder, () => Pick(entry)))),
+                entry.Choices.Own != null ? Ui.Text("") : Ui.Row(8, entry.Choices.SettingsAt == null ? null : Ui.Button(Lang.Backups.Find, () => At(entry, null)), Ui.Button(Lang.Backups.ChooseFolder, () => Pick(entry)))),
         ];
         return Ui.Column(16, Ui.Quiet(Lang.Backups.About), Ui.Rows(rows), Ui.Sides(Ui.Heading(Lang.Backups.Saved), now),
             saved.Count == 0 ? Ui.Quiet(Lang.Backups.Nothing) : Ui.Rows(saved.Select(Row)));

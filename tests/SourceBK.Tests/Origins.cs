@@ -10,7 +10,7 @@ static class Origins
         $$"""{"id":{{id}},"full_name":"{{name}}","owner":{"login":"{{name.Split('/')[0]}}","id":{{owner}}},"created_at":"{{made}}","stargazers_count":{{stars}},"fork":{{(copy == null ? "false" : "true")}}{{(copy == null ? "" : $$""","parent":{"full_name":"{{copy}}"}""")}}}""";
 
     /// <summary>Answers from a list instead of from the internet. Anything else can't be reached.</summary>
-    static void With(Dictionary<string, string> answers, Action check)
+    internal static void With(Dictionary<string, string> answers, Action check)
     {
         Func<string, CancellationToken, byte[]> real = SourceCheck.Get;
         SourceCheck.Get = (url, _) => answers.TryGetValue(url, out string? answer) ? Encoding.UTF8.GetBytes(answer) : throw new Problem($"nothing at {url}");

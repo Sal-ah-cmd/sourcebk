@@ -24,6 +24,9 @@ public sealed class Home
         return Directory.Exists(here) || !Directory.Exists(above) ? here : Path.GetFullPath(above);
     }
 
+    /// <summary>The window's program file, also when it's the command that asks.</summary>
+    public static string Window => Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Shipped("types")))!, "SourceBK.exe");
+
     public ProgramFolder Program(string id) => new(Path.Combine(Programs, id));
 }
 

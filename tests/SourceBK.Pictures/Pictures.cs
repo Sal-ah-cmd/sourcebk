@@ -20,7 +20,7 @@ AutomationPeer? reader = null;
 Made made = new();
 string settings = Path.Combine(temp, "settings of all");
 Backups.Homes = [("{appdata}", settings)];
-SourceCheck.Get = (url, _) => System.Text.Encoding.UTF8.GetBytes(url.Contains("/search/") ? """{"items":[{"full_name":"mapeditor/tiled","stargazers_count":12400}]}""" : url.Contains("/releases/") ? throw new Problem("not here")
+SourceCheck.Get = (url, _) => System.Text.Encoding.UTF8.GetBytes(url.Contains("/compare/") ? url.Contains("66666") ? """{"status":"diverged"}""" : """{"status":"behind"}""" : url.Contains("branches-where-head") ? "[]" : url.Contains("/search/") ? """{"items":[{"full_name":"mapeditor/tiled","stargazers_count":12400}]}""" : url.Contains("/releases/") ? throw new Problem("not here")
     : url.Contains("strangers/tiled") ? About("strangers/tiled", DateTimeOffset.UtcNow.AddDays(-4), 2) : About(url[(url.IndexOf("/repos/", StringComparison.Ordinal) + 7)..], new(2016, 5, 1, 0, 0, 0, TimeSpan.Zero), 900));
 static string About(string name, DateTimeOffset since, int stars) => $$"""{"id":1,"full_name":"{{name}}","owner":{"login":"{{name.Split('/')[0]}}","id":2},"created_at":"{{since:yyyy-MM-ddTHH:mm:ssZ}}","stargazers_count":{{stars}}}""";
 Library library = new(new Home(Path.Combine(temp, "home")), null, made, made);
@@ -44,6 +44,21 @@ Check("and stays there while someone types", Find<TextBox>("Link to the source c
 Click("See the steps");
 Picture("steps");
 Click("‹  Back");
+Check("versions to choose from", Find<ComboBox>("Version").ItemsSource!.Cast<string>().First() == "0.6.8.3, the newest");
+Find<TextBox>("Link to the source code").Text = "https://github.com/tildearrow/furnace/tree/dev";
+Wait(1.5);
+Click<RadioButton>("Portable");
+Picture("add, a branch", 800);
+Check("a link to a branch is that branch", Find<ComboBox>("Version").SelectedItem as string == Lang.Add.OfBranch("dev", Versions.Pretty(made.Heads["dev"])) && Has(Lang.Picking.Unfit) && Has(Lang.Installing.PortableAbout));
+Choose("Version", "0.6.7");
+Check("another version is one choice away", Has(Lang.Add.Copy(true, Lang.Add.Stays)));
+Find<TextBox>("Link to the source code").Text = $"https://github.com/tildearrow/furnace/commit/{new string('6', 40)}";
+Wait(1.5);
+Picture("add, a stranger's commit", 900);
+Check("a commit that could be a stranger's is said to be", Has(Lang.Picking.Strange));
+Find<TextBox>("Link to the source code").Text = "https://github.com/tildearrow/furnace/pull/12";
+Wait(1.5);
+Check("a pull request can't be built yet, and it says so", Has(Lang.Picking.NoRequests));
 Find<TextBox>("Link to the source code").Text = "https://github.com/someone/tile-painter";
 Wait(1.5);
 Picture("can't build this one");
@@ -542,6 +557,100 @@ Find<Avalonia.Controls.Primitives.ToggleButton>("Library with a sidebar").IsChec
 Wait(0.3);
 Check("and on again", Said("Settings") == "selected");
 
+// Branches and commits
+shell.Go(Tab.Library);
+shell.Open(shell.PageOf("furnace", Part.Versions));
+Wait(1);
+Picture("program, versions, to keep both", 900);
+Click(Lang.Picking.Other);
+Wait(0.5);
+Picture("a branch or commit");
+Check("its branches are there", Has("dev") && Has("master") && Has(Lang.Picking.MainOne));
+Find<TextBox>(Lang.Picking.Box).Text = new string('6', 40);
+Wait(1.5);
+Picture("a branch or commit, a stranger's", 800);
+Check("a stranger's commit is said to be one", Has(Lang.Picking.TheCommit("6666666")) && Has(Lang.Picking.Strange) && Has(Lang.Picking.Unfit));
+Find<TextBox>(Lang.Picking.Box).Text = "nope";
+Wait(1.5);
+Check("one that isn't there", Has(Lang.Picking.NotThere("nope")));
+Click($"{Lang.Picking.Use}, dev");
+Wait(0.5);
+Click(Lang.Picking.FollowBranch);
+Done();
+Check("it follows the branch", library.Find("furnace")!.Choices is { Code: true, Branch: "dev", Version: null } && library.Find("furnace")!.Installed!.Version == made.Heads["dev"] && Has("How this version was built"));
+Click("Versions");
+Wait(1);
+Picture("program, follows a branch", 900);
+Check("and says so", Has(Lang.Picking.Followed("Furnace", "dev")));
+Click(Lang.Picking.BackToReleases);
+Wait(1);
+Check("and goes back to releases", library.Find("furnace")!.Choices is { Code: null, Branch: null });
+
+// Two versions side by side
+Click($"{Lang.Installing.KeepBoth}, 0.6.7");
+Wait(0.5);
+Picture("keep both, the same settings");
+Check("it warns if both would use the same settings", Has(Lang.Installing.SharedAbout("Furnace")) && Find<TextBox>(Lang.Installing.NameOfCopy).Text == "Furnace 0.6.7");
+Click(Lang.Common.Cancel);
+Recipe maker = library.Find("material-maker")!.Recipe;
+library.Add(maker with { Builds = new() { ["any"] = maker.Builds["any"] with { OwnSettings = new() { Set = new() { ["APPDATA"] = "{settings}" } } } } });
+Write(Path.Combine(settings, "Material Maker", "maker.ini"), "size=512");
+shell.Go(Tab.Library);
+shell.Open(shell.PageOf("material-maker", Part.Versions));
+Wait(1);
+Click($"{Lang.Installing.KeepBoth}, 1.4");
+Wait(0.5);
+Picture("keep both");
+Find<TextBox>(Lang.Installing.NameOfCopy).Text = "Tiled";
+Click(Lang.Installing.BuildNext);
+Wait(0.5);
+Check("a name that's taken is refused", Has(Lang.Installing.Taken("Tiled")));
+Find<TextBox>(Lang.Installing.NameOfCopy).Text = "Material Maker, the new one";
+Click(Lang.Installing.BuildNext);
+Done();
+Entry twin = library.Find("material-maker-the-new-one")!;
+Check("both are there", twin.Installed?.Version == "v1.4" && library.Find("material-maker")!.Installed!.Version == "v1.3" && File.ReadAllText(Path.Combine(Apart.At(twin), "Material Maker", "maker.ini")) == "size=512");
+Picture("program, next to another version", 760);
+Check("it says that its settings are its own", Has(Lang.Installing.Named(null, Lang.Installing.OwnSettings)));
+
+// Ways to install it
+Click("Files");
+Wait(0.5);
+Click<RadioButton>("Portable");
+Wait(1);
+Picture("program, files of a portable one", 760);
+Check("portable, with a script to start it", library.Find(twin.Id)!.Choices.Install == Installs.Portable && File.Exists(Path.Combine(twin.Folder.App, Carry.Script(twin.Recipe.Name))));
+Click(Lang.Installing.SaveZip);
+Wait(1);
+string zip = library.Find(twin.Id)!.Choices.Packed ?? "";
+Check("packed", File.Exists(zip) && Has(Lang.Installing.PackedAt(zip)));
+Click("Launch");
+Check("a portable one has no shortcuts", Has(Lang.Tabs.NoShortcuts));
+library.Install(library.Find(twin.Id)!, Installs.Zip);
+shell.Go(Tab.Library);
+shell.Open(shell.PageOf(twin.Id));
+Picture("program, packed");
+Check("where the zip is", Has(Lang.Installing.PackedAt(zip)) && Has(Lang.Installing.InstallToo));
+File.Delete(zip);
+library.Remove(library.Find(twin.Id)!, new() { Settings = true });
+library.Add(maker);
+shell.Go(Tab.Library);
+Keys(Avalonia.Input.PhysicalKey.N, true);
+Find<TextBox>("Link to the source code").Text = "https://github.com/strangers/tiled";
+Wait(1.5);
+Click<RadioButton>("Just to try");
+Click("Try it");
+Done();
+Entry tried = library.Programs().Single(p => p.Choices.Install == Installs.Try);
+Picture("program, to try");
+Check("only there to try", Has(Lang.Installing.KeepIt) && Has(Lang.Installing.ToTryAbout));
+library.Change(tried, c => c with { Opened = DateTimeOffset.UtcNow.AddMinutes(-1) });
+Wait(3.1);
+shell.Beat();
+Wait(1.5);
+Picture("gone after it was tried");
+Check("gone once it was closed", library.Find(tried.Id) == null && Has(Lang.Installing.Gone(tried.Recipe.Name)) && Has("Category"));
+
 // Space
 Entry goxel = library.Find("goxel")!;
 Write(Path.Combine(goxel.Folder.Work, "build", "a.obj"), new string('x', 24 << 20));
@@ -724,6 +833,14 @@ T Find<T>(string name) where T : Control
     throw new InvalidOperationException($"There's no \"{name}\" here. There is: {string.Join(" | ", shell.GetVisualDescendants().OfType<TextBlock>().Select(t => t.Text))}");
 }
 
+void Click<T>(string name) where T : Avalonia.Controls.Primitives.ToggleButton
+{
+    T part = Find<T>(name);
+    if (!part.IsEffectivelyEnabled) throw new InvalidOperationException($"\"{name}\" is switched off.");
+    part.IsChecked = true;
+    Wait(0.3);
+}
+
 void Click(string name)
 {
     Button button = Find<Button>(name);
@@ -849,7 +966,11 @@ sealed class Made : ISource, IBuildPlace
     public Dictionary<string, List<string>> Own { get; } = []; // Projects with releases of their own.
     public Dictionary<string, string> Releases(string link, CancellationToken cancel) =>
         (Own.TryGetValue(link, out List<string>? own) ? own : Address.Local(link) || Address.Archive(link) || link.Contains("untagged") ? [] : link.Contains("aseprite") ? ["v1.3.18.7", "v1.3.18.6", "v1.3.18-beta3", "v1.3.17"] : (List<string>)[.. Tags]).ToDictionary(t => t, t => Ids.GetValueOrDefault(t, "1111"));
-    public string Newest(string link, IEnumerable<string> known, CancellationToken cancel) => Code;
+    public string Newest(string link, string? branch, IEnumerable<string> known, CancellationToken cancel) => branch == null ? Code : Heads.GetValueOrDefault(branch) ?? throw new Problem(Lang.Source.NoBranch(branch));
+    public Dictionary<string, string> Heads { get; } = new() { ["master"] = Versions.Code(new(2026, 12, 20, 9, 30, 0, TimeSpan.Zero), "8c5903ddf96717a94d1b4f227d1b968ad4f3fcb1"), ["dev"] = Versions.Code(new(2026, 12, 27, 8, 15, 0, TimeSpan.Zero), new('5', 40)), ["wavetable-editor"] = Versions.Code(new(2026, 11, 2, 8, 15, 0, TimeSpan.Zero), new('4', 40)) };
+    public Dictionary<string, string> Branches(string link, CancellationToken cancel) => Heads.ToDictionary(h => h.Key, h => Versions.Id(h.Value));
+    public string? Commit(string link, string id, CancellationToken cancel) => id[0] == '9' ? null : Versions.Code(new(2026, 12, 24, 20, 4, 0, TimeSpan.Zero), id);
+    public bool KeepsOld => true;
     public string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         foreach (string dir in new[] { "papers", "demos", "instruments", "wavetables" })

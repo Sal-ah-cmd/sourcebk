@@ -91,7 +91,7 @@ public sealed class Library
 
     /// <summary>A newer version than the one that's here, or null. There's none for a program that was told to stay on its version.</summary>
     public static string? Newer(Entry entry) =>
-        entry.Choices.Version == null && entry.Choices.Latest is { } latest && (entry.Waiting ?? entry.Installed)?.Version is { } have && Versions.Newer(have, latest) ? latest : null;
+        entry.Choices.Version == null && entry.Choices.Install != Installs.Try && entry.Choices.Latest is { } latest && (entry.Waiting ?? entry.Installed)?.Version is { } have && Versions.Newer(have, latest) ? latest : null;
 
     Entry Now(Entry entry) => Find(entry.Id) ?? throw new Problem(Lang.Library.Gone(entry.Recipe.Name));
 
@@ -144,11 +144,14 @@ public sealed class Library
         ISource source = builder.SourceOf(recipe);
         Dictionary<string, string> ids = source.Releases(recipe.Source, cancel);
         List<string> releases = Versions.Buildable(ids.Keys, recipe.Versions);
-        if (releases.Count > 0 && choices?.Code != true) return (releases, ids);
-        if (!TakesCode(recipe)) throw new Problem(Lang.Library.NoReleases(recipe.Name));
+        if (choices?.Code != true)
+        {
+            if (releases.Count > 0) return (releases, ids);
+            if (!TakesCode(recipe)) throw new Problem(Lang.Library.NoReleases(recipe.Name));
+        }
         Dictionary<string, DateTimeOffset> seen = choices?.Seen ?? [];
         List<string> old = [.. (had ?? []).OfType<string>().Concat(seen.Keys.OrderByDescending(k => seen[k])).Where(Versions.IsCode).Distinct()];
-        string newest = source.Newest(recipe.Source, old, cancel);
+        string newest = source.Newest(recipe.Source, choices?.Code == true ? choices.Branch : null, old, cancel);
         if (source.KeepsOld) releases.InsertRange(0, old.Where(o => !Versions.Same(o, newest)).OrderByDescending(Versions.When));
         return ([newest, .. releases], ids);
     }
@@ -157,11 +160,50 @@ public sealed class Library
     public string? Changed(Recipe recipe, string release, CancellationToken cancel) =>
         SourceCheck.Asks(recipe.Source) && Versions.IsRelease(release) ? SourceCheck.Moved(recipe.Source, release, builder.SourceOf(recipe).Releases(recipe.Source, cancel).GetValueOrDefault(release), cancel) : null;
 
-    /// <summary>A recipe that names the versions it's for can't be used for just any code.</summary>
+    /// <summary>A recipe that names the versions it's for isn't used for other code by itself. Someone can still ask for that. Then it may not fit.</summary>
     public static bool TakesCode(Recipe recipe) => string.IsNullOrWhiteSpace(recipe.Versions);
 
+    /// <summary>Its branches by name, the most usual names of a main one first.</summary>
+    public List<string> Branches(Recipe recipe, CancellationToken cancel = default)
+    {
+        string[] first = ["main", "master", "trunk", "develop", "dev", "beta"];
+        return [.. builder.SourceOf(recipe).Branches(recipe.Source, cancel).Keys.OrderBy(b => Array.IndexOf(first, b) is >= 0 and int at ? at : first.Length).ThenBy(b => b, StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>Finds the version that someone typed or pasted a link to. Throws a Problem if there's none like it.</summary>
+    public Pick Pick(Recipe recipe, string text, CancellationToken cancel)
+    {
+        string link = recipe.Source;
+        ISource source = builder.SourceOf(recipe);
+        if (!source.KeepsOld) throw new Problem(Lang.Picking.NoVersions);
+        (string kind, string name) = Picking.Read(text, link);
+        // A link to a page of a file has the file's own path after the branch, and only the project knows where one ends.
+        static string? Fits(IEnumerable<string> there, string name, bool pages) => there.FirstOrDefault(t => t == name) ?? (pages ? there.Where(t => name.StartsWith(t + "/", StringComparison.Ordinal)).MaxBy(t => t.Length) : null);
+        if (kind != "commit")
+        {
+            Dictionary<string, string> tags = source.Releases(link, cancel);
+            string? tag = Fits(tags.Keys, name, kind == "pages") ?? tags.Keys.FirstOrDefault(t => Versions.IsRelease(t) && Versions.Pretty(t) == name);
+            string? branch = kind == "release" ? null : Fits(source.Branches(link, cancel).Keys, name, kind == "pages");
+            if (branch != null && !(tag?.Length >= branch.Length)) return new(Picked.Branch, branch, source.Newest(link, branch, [], cancel));
+            // Not every tag is a version. Others are taken for the piece of code they stand for.
+            if (tag != null) return Versions.IsRelease(tag) ? new(Picked.Release, Versions.Pretty(tag), tag) : new(Picked.Commit, tag, source.Commit(link, tags[tag], cancel) ?? throw new Problem(Lang.Picking.NoCommit(tag)));
+            if (kind == "pages") name = name.Split('/')[0]; // Or it's of one commit.
+        }
+        if (!Picking.IsHash(name)) throw new Problem(Lang.Picking.NotThere(name));
+        name = name.ToLowerInvariant();
+        string id = name.Length is 40 or 64 ? name : SourceCheck.Whole(link, name, cancel) ?? throw new Problem(SourceCheck.Asks(link) ? Lang.Picking.NotThere(name) : Lang.Picking.WholeId);
+        return new(Picked.Commit, id[..7], source.Commit(link, id, cancel) ?? throw new Problem(Lang.Picking.NoCommit(id[..7]))) { Belongs = SourceCheck.Belongs(link, id, cancel) };
+    }
+
+    /// <summary>A branch is followed from now on. A release or a commit stays.</summary>
+    public Entry Stay(Entry entry, Pick pick) => pick.Kind == Picked.Branch ? Follow(entry, true, pick.Name) : Change(entry, c => c with { Version = pick.Release, Failed = null });
+
+    /// <summary>Follows the releases, the newest code, or that of one branch. What's known of other code says nothing about this one.</summary>
+    public Entry Follow(Entry entry, bool code, string? branch = null) =>
+        Change(entry, c => c with { Code = code ? true : null, Branch = code ? branch : null, Version = null, Latest = null, Checked = null, Failed = null, Seen = c.Seen.Where(s => !Versions.IsCode(s.Key)).ToDictionary() });
+
     /// <summary>What's on this PC is the user's own work. It's only built again when they say so.</summary>
-    public bool Auto(Entry entry) => entry.Choices.Auto ?? (!Address.Local(entry.Recipe.Source) && Settings.Auto);
+    public bool Auto(Entry entry) => entry.Choices.Install != Installs.Try && (entry.Choices.Auto ?? (entry.Choices.Install != Installs.Zip && !Address.Local(entry.Recipe.Source) && Settings.Auto));
 
     /// <summary>How long something new waits before it's built by itself, so that problems with it, or a hijacked project, come out first.</summary>
     public int WaitDays(Entry entry) => Address.Local(entry.Recipe.Source) ? 0 : entry.Choices.WaitDays ?? Settings.WaitDays;
@@ -192,7 +234,7 @@ public sealed class Library
     /// <summary>What an automatic check should build, or null. Follows the user's choice, the waiting period and earlier failures.</summary>
     public string? Due(Entry entry, List<string> releases, bool byHand)
     {
-        if (entry.Choices.Version != null) return null; // Picked on purpose, so it stays.
+        if (entry.Choices.Version != null || entry.Choices.Install == Installs.Try && entry.Installed != null) return null; // Picked on purpose, so it stays. Or gone soon.
         string? next = byHand ? Versions.Latest(releases, entry.Choices.Betas)
             : Versions.Ripe(releases, entry.Choices.Betas, entry.Choices.Seen, WaitDays(entry), DateTimeOffset.UtcNow);
         if (next == null || !byHand && entry.Choices.Failed == next) return null;
@@ -259,8 +301,9 @@ public sealed class Library
                 }
                 else
                 {
-                    if (gone) release = builder.SourceOf(entry.Recipe).Newest(entry.Recipe.Source, [release], cancel);
+                    if (gone) release = builder.SourceOf(entry.Recipe).Newest(entry.Recipe.Source, null, [release], cancel);
                     entry = Kept(entry, release, Write, cancel);
+                    Share(entry, Write);
                     if (OpenDrives.Now().Where(d => Settings.Drives.ContainsKey(d.Id)).ToList() is { Count: > 0 } open) Write(Lang.Check.NotLocked(OpenDrive.Names(open)));
                     Power.StayAwake(true);
                     using DriveGuard watch = Watch(!background, line => { Write(line); say(new(line)); });
@@ -330,13 +373,14 @@ public sealed class Library
 
     /// <summary>
     /// Looks at a project that has no recipe and works out how it could be built. Gets only the few files that say so.
-    /// The result hasn't been tried by anyone, and it can be wrong. "code" looks at the newest code instead of the last release.
+    /// The result hasn't been tried by anyone, and it can be wrong. "code" looks at the newest code instead of the last release,
+    /// and "wanted" at one exact version.
     /// </summary>
-    public (Recipe Recipe, List<string> Releases) WorkOut(string link, Action<Progress> say, CancellationToken cancel, bool code = false)
+    public (Recipe Recipe, List<string> Releases) WorkOut(string link, Action<Progress> say, CancellationToken cancel, bool code = false, string? wanted = null)
     {
         Recipe ask = new() { Name = Lang.Library.ThisProject, Source = link };
         List<string> releases = Releases(ask, cancel, new() { Code = code });
-        string release = Versions.Latest(releases, false) ?? releases[0];
+        string release = wanted ?? Versions.Latest(releases, false) ?? releases[0];
         string folder = Path.Combine(Home.Root, "look");
         Files.Delete(folder);
         Directory.CreateDirectory(folder);
@@ -430,7 +474,10 @@ public sealed class Library
         try
         {
             SaveSettings(entry, entry.Installed == null || Versions.Newer(entry.Installed.Version, entry.Waiting.Version) ? Saved.Update : Saved.Back, log);
-            if (entry.Installed != null) Keep.CopyOwn(f.App, entry.Installed, f.Fresh, entry.Waiting);
+            // Files of the user's come along, also those that stayed when it was uninstalled before.
+            if (Directory.Exists(f.App)) Keep.CopyOwn(f.App, entry.Installed ?? new(), f.Fresh, entry.Waiting);
+            if (entry is { Installed: null, Choices: { TakeSettings: true, Own: { } own } } && !Directory.Exists(Path.Combine(f.Fresh, Apart.Folder))) Take(entry, own, Path.Combine(f.Fresh, Apart.Folder), log);
+            Carry.Dress(f.Fresh, entry.Recipe.Name, entry.Choices);
             // The user's icon goes in before anyone sees this version. Without it, it's still the program they wanted.
             try { Own.Dress(f.Fresh, entry.Waiting, f, entry.Choices); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { if (log != null) log($"The icon couldn't go in: {ex.Message}"); }
@@ -449,6 +496,9 @@ public sealed class Library
         entry = Now(entry);
         foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
         log?.Invoke($"Installed {Versions.Pretty(entry.Installed!.Version)}");
+        if (entry.Choices.Install != Installs.Zip) return Outcome.Installed;
+        string zip = Packed(entry, null);
+        if (log != null) log($"Packed it into {zip}");
         return Outcome.Installed;
     }
 
@@ -494,15 +544,159 @@ public sealed class Library
         if (!Directory.Exists(f.App) && Directory.Exists(f.Previous)) Files.Retry(() => Directory.Move(f.Previous, f.App));
     }
 
-    /// <summary>Starts a program the way Explorer would, in the user's documents folder.</summary>
-    public void Open(Entry entry)
+    /// <summary>Starts a program the way Explorer would, in the user's documents folder, with a file of theirs if there's one.</summary>
+    public void Open(Entry entry, string? file = null)
     {
         if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name));
         if (!Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices)) Dress(entry); // It was open when its icon was changed.
-        ProcessStartInfo info = new(entry.Exe) { UseShellExecute = true, WorkingDirectory = StartIn(entry), Arguments = entry.Choices.Arguments ?? "" };
+        List<(string Name, string Value)> told = [.. Apart.Variables(entry)];
+        ProcessStartInfo info = new(entry.Exe) { UseShellExecute = told.Count == 0, WorkingDirectory = StartIn(entry), Arguments = $"{Apart.Arguments(entry)}{(file == null ? "" : $" \"{file}\"")}".Trim() };
+        foreach ((string name, string value) in told) info.Environment[name] = value;
+        if (entry.Choices.Own != null) Directory.CreateDirectory(Apart.At(entry));
+        // Settings that weren't there before a program was tried go again with it.
+        bool none = entry.Choices is { Install: Installs.Try, Own: null, Opened: null } && SourceBK.Backups.Usual(entry).Count == 0;
         try { using Process? _ = Process.Start(info); }
         catch (global::System.ComponentModel.Win32Exception ex) { throw new Problem(Lang.Library.CouldntOpen(entry.Recipe.Name, ex.Message)); }
-        Change(entry, c => c with { Opened = DateTimeOffset.UtcNow });
+        Change(entry, c => c with { Opened = DateTimeOffset.UtcNow, NoSettings = c.NoSettings || none });
+    }
+
+    // ---- How it's installed ----
+
+    /// <summary>
+    /// Makes a program portable, or a normal one again, and right away if it's there already. Its settings go into its folder
+    /// if it can be told so, beginning with a copy of what it had.
+    /// </summary>
+    public Entry Install(Entry entry, string? how)
+    {
+        using FileStream only = OnlyOne();
+        entry = Now(entry);
+        if (entry.Choices.Install == how) return entry;
+        if (entry.Installed != null && Running(entry)) throw new Problem(Lang.Library.CloseFirst(entry.Recipe.Name));
+        // One that was only there to try keeps the settings it has by now.
+        OwnSettings? own = entry.Choices.CopyOf != null || how is Installs.Portable or Installs.Try || how == null && entry.Choices.Install == Installs.Try ? entry.Choices.Own ?? (how == null ? null : Apart.Way(entry.Recipe, System)) : null;
+        bool take = own != null && entry.Choices.Own == null && !Directory.Exists(Apart.At(entry)) && how != Installs.Try;
+        if (take && entry.Installed != null) Take(entry, own!, Apart.At(entry), null);
+        entry = Change(entry, c => c with { Install = how, Own = own, TakeSettings = take && c.Install == null && !Directory.Exists(entry.Folder.App), NoSettings = false });
+        if (entry.Installed == null) return entry;
+        Carry.Dress(entry.Folder.App, entry.Recipe.Name, entry.Choices);
+        entry = Now(entry);
+        foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
+        return entry;
+    }
+
+    /// <summary>Copies the settings that a program, or the one it's another version of, has right now.</summary>
+    void Take(Entry entry, OwnSettings own, string to, Action<string>? log)
+    {
+        Entry from = entry.Choices.CopyOf is { } first && Find(IdOf(first)) is { } there ? there : entry;
+        int count = Apart.Take(from.Choices.Own != null ? SourceBK.Backups.Places(from) : SourceBK.Backups.Usual(from), own, to);
+        log?.Invoke($"Copied {count} files with settings");
+        if (entry.Choices.TakeSettings) Change(entry, c => c with { TakeSettings = false });
+    }
+
+    static string IdOf(string name) => new Recipe { Name = name }.Id;
+
+    /// <summary>What another version of a program would be called, next to the one that's there.</summary>
+    public string NameBeside(Entry entry, string which)
+    {
+        string name = entry.Choices.CopyOf ?? entry.Recipe.Name, plain = which.Length > 0 && char.IsAsciiDigit(which[0]) ? $"{name} {which}" : $"{name} ({which})";
+        for (int i = 1; ; i++) if ((i == 1 ? plain : $"{plain} {i}") is var tried && Find(IdOf(tried)) == null) return tried;
+    }
+
+    /// <summary>
+    /// Adds another version of a program next to the one that's there. It's built the same way and from the same source, which
+    /// the user has seen already. From then on it's a program of its own.
+    /// </summary>
+    public Entry Beside(Entry entry, string name, bool take, Func<Choices, Choices> pick)
+    {
+        entry = Now(entry);
+        Recipe recipe = entry.Recipe with { Name = name.Trim() };
+        if (recipe.Id.Length is 0 or > 60 || recipe.Name.Length > 60 || recipe.Name.Any(char.IsControl)) throw new Problem(Lang.Installing.BadName);
+        if (Find(recipe.Id) != null) throw new Problem(Lang.Installing.Taken(recipe.Name));
+        ProgramFolder folder = Home.Program(recipe.Id);
+        if (File.Exists(folder.Kept)) File.Delete(folder.Kept); // What was picked for one that had this name before.
+        Choices had = entry.Choices;
+        OwnSettings? own = had.Own ?? Apart.Way(entry.Recipe, System);
+        Entry made = Add(recipe);
+        if (Own.Icon(entry) is { } icon)
+        {
+            Directory.CreateDirectory(folder.Own);
+            File.Copy(icon, Path.Combine(folder.Own, Path.GetFileName(icon)), true);
+        }
+        return Change(made, c => pick(c with
+        {
+            CopyOf = had.CopyOf ?? entry.Recipe.Name, Own = own, TakeSettings = take && own != null, SettingsAt = had.SettingsAt, NoBackups = had.NoBackups,
+            Options = new(had.Options), Shapes = [.. had.Shapes.Union(c.Shapes)], Scripts = had.Scripts, Origin = had.Origin, Keeper = had.Keeper, Ids = new(had.Ids),
+            Auto = had.Auto, WaitDays = had.WaitDays, Betas = had.Betas, Icon = had.Icon, IconInside = had.IconInside, Arguments = had.Arguments, StartIn = had.StartIn,
+            NotOpens = [.. entry.Recipe.Opens], // A double click still opens the one that did before.
+        }));
+    }
+
+    /// <summary>The source of a program that's here twice doesn't have to be downloaded twice.</summary>
+    void Share(Entry entry, Action<string> log)
+    {
+        if (entry.Choices.CopyOf is not { } first || Directory.Exists(entry.Folder.Given) || Find(IdOf(first), true) is not { } there || there.Recipe.Source != entry.Recipe.Source || !Directory.Exists(there.Folder.Given)) return;
+        string part = entry.Folder.Given + ".part";
+        try
+        {
+            Files.Delete(part);
+            Files.Copy(there.Folder.Given, part);
+            Directory.Move(part, entry.Folder.Given);
+            log(Lang.Installing.FromCopy(first));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log(ex.Message); Files.Delete(part); } // Then it's downloaded.
+    }
+
+    /// <summary>Other programs that use the same settings, by name.</summary>
+    public List<string> Sharing(Entry entry)
+    {
+        if (entry.Choices.Own != null || SourceBK.Backups.Places(entry) is not { Count: > 0 } places) return [];
+        return [.. Programs().Where(p => p.Id != entry.Id && p.Installed != null && p.Choices.Own == null && SourceBK.Backups.Places(p).Intersect(places, Files.Names).Any()).Select(p => p.Recipe.Name)];
+    }
+
+    /// <summary>Puts the program into a zip for another PC: into this folder, or else the downloads. Returns where it is.</summary>
+    public string Pack(Entry entry, string? folder = null)
+    {
+        using FileStream only = OnlyOne();
+        return Packed(Now(entry), folder);
+    }
+
+    string Packed(Entry entry, string? folder)
+    {
+        string file = Carry.Zip(Now(entry), folder ?? Place.Downloads);
+        Change(entry, c => c with { Packed = file });
+        return file;
+    }
+
+    /// <summary>
+    /// Removes the programs that were only there to be tried, once they were opened and closed again. What they saved goes to
+    /// the Recycle Bin. Returns their names.
+    /// </summary>
+    public List<(string Id, string Name)> Sweep()
+    {
+        List<(string, string)> gone = [];
+        foreach (Entry entry in Programs().Where(p => p.Choices is { Install: Installs.Try, Opened: { } opened } && DateTimeOffset.UtcNow - opened > Settled))
+        {
+            if (InUse(entry.Folder.App)) continue;
+            try { Remove(entry, new() { Settings = entry.Choices.Own != null || entry.Choices.NoSettings, Own = true }); }
+            catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { continue; } // Next time, then.
+            gone.Add((entry.Id, entry.Recipe.Name));
+        }
+        return gone;
+    }
+
+    /// <summary>A program that was just started may not be seen yet.</summary>
+    internal static TimeSpan Settled { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>True if anything runs from this folder, whatever it's called.</summary>
+    static bool InUse(string folder)
+    {
+        foreach (Process process in Process.GetProcesses())
+            using (process)
+            {
+                try { if (process.Id > 4 && process.MainModule?.FileName is { } file && Files.Inside(folder, file)) return true; }
+                catch (Exception ex) when (ex is global::System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException) { }
+            }
+        return false;
     }
 
     /// <summary>The folder a program is started in: the one the user chose, or their documents.</summary>
@@ -585,13 +779,13 @@ public sealed class Library
         if (Running(entry)) throw new Problem(Lang.Library.CloseFirst(entry.Recipe.Name));
         // What's the user's goes first, into the Recycle Bin. If that doesn't work, everything is still there.
         List<string> theirs = [];
-        if (what.Settings) theirs.AddRange(SourceBK.Backups.Places(entry));
-        if (what.Own && entry.Installed != null) theirs.AddRange(Keep.Others(entry.Folder.App, entry.Installed).Select(f => Path.Combine(entry.Folder.App, f)));
+        if (what.Settings && Sharing(entry).Count == 0) theirs.AddRange(SourceBK.Backups.Places(entry));
+        if (what.Own) theirs.AddRange(Theirs(entry).Select(f => Path.Combine(entry.Folder.App, f)));
         Files.Recycle(theirs);
         if (!what.Choices)
         {
             // Not what only made sense for this copy: what's out, and which version didn't build.
-            Choices picked = entry.Choices with { Failed = null, Checked = null, Latest = null, Seen = [], Settled = null, Opened = null };
+            Choices picked = entry.Choices with { Failed = null, Checked = null, Latest = null, Seen = [], Settled = null, Opened = null, Install = null, Own = null, Packed = null };
             Files.Write(entry.Folder.Kept, Json.Text(new Kept { Name = entry.Recipe.Name, Source = entry.Recipe.Source, Date = DateTimeOffset.UtcNow, Choices = picked }));
         }
         foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Remove(entry);
@@ -608,8 +802,9 @@ public sealed class Library
         return empty ? null : f.App;
     }
 
-    /// <summary>Files in a program's folder that didn't come with it, but from the user or the program itself.</summary>
-    public static List<string> Theirs(Entry entry) => entry.Installed == null ? [] : Keep.Others(entry.Folder.App, entry.Installed);
+    /// <summary>Files in a program's folder that didn't come with it, but from the user or the program itself. Without its settings, if those are in there.</summary>
+    public static List<string> Theirs(Entry entry) => entry.Installed == null ? []
+        : entry.Choices.Own == null ? Keep.Others(entry.Folder.App, entry.Installed) : [.. Keep.Others(entry.Folder.App, entry.Installed).Where(f => !f.StartsWith(Apart.Folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))];
 
     /// <summary>Deletes what was kept of removed programs, but not files of the user's. For when SourceBK itself goes.</summary>
     public void DropKept()

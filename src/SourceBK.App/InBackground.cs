@@ -69,13 +69,32 @@ static class InBackground
         catch (Elsewhere ex) { home = new(Place.Usual); Log(ex.Message); return false; }
     }
 
+    /// <summary>What a shortcut calls for a program that has to be told where its settings are.</summary>
+    public static int Open(string id, string? file)
+    {
+        try
+        {
+            Library library = new(Here);
+            Entry entry = library.Find(id) ?? throw new Problem(Lang.Library.Gone(id));
+            if (entry.Waiting != null) library.Swap(entry);
+            library.Open(library.Find(id)!, file);
+            return 0;
+        }
+        catch (Problem ex) { Notice.Show("SourceBK", ex.Message, TimeSpan.FromSeconds(10)); return 1; }
+    }
+
     /// <summary>What the uninstaller calls. The programs stay and go on working, unless the user wants them gone too.</summary>
     public static int Goodbye(bool everything)
     {
         Schedule.Remove();
-        if (!everything) return 0;
-        if (!Reachable()) return 1;
+        if (!Reachable()) return everything ? 1 : 0;
         Library library = new(Here);
+        if (!everything)
+        {
+            Apart.Alone = true; // Their shortcuts have to do without SourceBK from now on.
+            library.Shortcuts();
+            return 0;
+        }
         foreach (Entry entry in library.Programs())
             try { library.Remove(entry); }
             catch (Problem ex) { Log($"{entry.Recipe.Name} stays: {ex.Message}"); } // Still open, for example.

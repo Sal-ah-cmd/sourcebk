@@ -31,7 +31,8 @@
         "{godot} --headless --path \"<folder>\" --export-release \"<preset>\" \"{out}/<repo>.exe\""
       ],
       "pack": "<home>",
-      "start": "<repo>.exe"
+      "start": "<repo>.exe",
+      "own settings": { "set": { "APPDATA": "{settings}" } }
     }
   }
 }

@@ -10,8 +10,14 @@ public interface ISource
     /// <summary>Which releases are there, and what does each one point to? None, for a zip or a folder.</summary>
     Dictionary<string, string> Releases(string link, CancellationToken cancel);
 
-    /// <summary>The code as it is right now, named by Versions.Code. "known" is what it was before.</summary>
-    string Newest(string link, IEnumerable<string> known, CancellationToken cancel);
+    /// <summary>Its branches, and the commit that each one is at. None, for a zip or a folder.</summary>
+    Dictionary<string, string> Branches(string link, CancellationToken cancel) => [];
+
+    /// <summary>The code as it is right now, named by Versions.Code. "branch" is null for the main one, and "known" is what it was before.</summary>
+    string Newest(string link, string? branch, IEnumerable<string> known, CancellationToken cancel);
+
+    /// <summary>One exact commit, named by Versions.Code. Null if the project's server doesn't have it.</summary>
+    string? Commit(string link, string id, CancellationToken cancel) => null;
 
     /// <summary>True if code that isn't the newest anymore can still be had.</summary>
     bool KeepsOld => false;
@@ -61,21 +67,27 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
         return Runner.Run(new(git!, [.. Safe, .. own == null ? (string[])[] : [$"--git-dir={own}", $"--work-tree={folder}"], .. args], folder, env) { Background = true, Patience = patience }, line, cancel);
     }
 
-    public Dictionary<string, string> Releases(string link, CancellationToken cancel)
-    {
-        // Behind a sign-in or an unusual server, git itself knows more ways in.
-        List<string> names = Names(Ask(link, ["command=ls-refs\n", "", "ref-prefix refs/tags/\n"], cancel)) ?? List(link, cancel, "--tags", "--refs");
-        return names.Select(n => n.Split(' ')).Where(n => n.Length > 1 && n[1].StartsWith("refs/tags/", StringComparison.Ordinal)).GroupBy(n => n[1][10..]).ToDictionary(n => n.Key, n => n.First()[0]);
-    }
+    public Dictionary<string, string> Releases(string link, CancellationToken cancel) => Have(link, "refs/tags/", "--tags", cancel);
+    public Dictionary<string, string> Branches(string link, CancellationToken cancel) => Have(link, "refs/heads/", "--heads", cancel);
+
+    /// <summary>Everything a server has under one prefix. Behind a sign-in or an unusual server, git itself knows more ways in.</summary>
+    Dictionary<string, string> Have(string link, string prefix, string which, CancellationToken cancel) =>
+        (Names(Ask(link, ["command=ls-refs\n", "", $"ref-prefix {prefix}\n"], cancel)) ?? List(link, cancel, which, "--refs"))
+            .Select(n => n.Split(' ')).Where(n => n.Length > 1 && n[1].StartsWith(prefix, StringComparison.Ordinal)).GroupBy(n => n[1][prefix.Length..]).ToDictionary(n => n.Key, n => n.First()[0]);
 
     public bool KeepsOld => true;
 
-    public string Newest(string link, IEnumerable<string> known, CancellationToken cancel)
+    public string Newest(string link, string? branch, IEnumerable<string> known, CancellationToken cancel)
     {
-        List<string> names = Names(Ask(link, ["command=ls-refs\n", "", "ref-prefix HEAD\n"], cancel)) ?? List(link, cancel);
-        string commit = names.Select(n => n.Split(' ')).FirstOrDefault(n => n.Length > 1 && n[1] == "HEAD")?[0] ?? throw new Problem(Lang.Source.NoCode);
+        string wanted = branch == null ? "HEAD" : $"refs/heads/{branch}";
+        if (wanted.Any(char.IsControl)) throw new Problem(Lang.Source.NoBranch(branch!));
+        List<string> names = Names(Ask(link, ["command=ls-refs\n", "", $"ref-prefix {wanted}\n"], cancel)) ?? List(link, cancel);
+        string commit = names.Select(n => n.Split(' ')).FirstOrDefault(n => n.Length > 1 && n[1] == wanted)?[0] ?? throw new Problem(branch == null ? Lang.Source.NoCode : Lang.Source.NoBranch(branch));
         return known.FirstOrDefault(k => Versions.Id(k) == commit) ?? Versions.Code(Born(link, commit, cancel) ?? DateTimeOffset.UtcNow, commit);
     }
+
+    /// <summary>The server only sends it if it has it, so its date also says that it's there.</summary>
+    public string? Commit(string link, string id, CancellationToken cancel) => Born(link, id, cancel) is { } born ? Versions.Code(born, id) : null;
 
     /// <summary>When a commit was made, or a release was tagged.</summary>
     public static DateTimeOffset? Born(string link, string id, CancellationToken cancel) =>

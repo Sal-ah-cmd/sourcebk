@@ -16,6 +16,7 @@ sealed class ProgramPage(string id) : Page
     (long All, long Program, long Build)? space;
     (string Name, Saved About)? before; // After going back a version: its settings from back then.
 
+    public string Id => id;
     public override string Title => Library.Find(id)?.Recipe.Name ?? "";
 
     public override void Opened()
@@ -172,6 +173,22 @@ sealed class ProgramPage(string id) : Page
             about = entry.Choices.Latest is { } latest ? Versions.IsCode(latest) ? Lang.Program.SourceFrom(Versions.Pretty(latest)) : Lang.Program.NewestIs(Versions.Pretty(latest)) : checking ? Lang.Program.LookingForVersions : "";
             Main(Lang.Common.BuildIt, () => Shell.Work.Start(entry), !checking);
         }
+        else if (entry.Choices.Install == Installs.Try)
+        {
+            title = Lang.Installing.ToTry(Ui.Named(entry, entry.Installed.Version));
+            about = Lang.Installing.ToTryAbout;
+            Start();
+            buttons.Add(Ui.Button(Lang.Installing.KeepIt, () => Install(entry, null)));
+        }
+        else if (entry.Choices.Install == Installs.Zip && found == null && !checking)
+        {
+            title = Lang.Installing.IsPacked($"{name} {have}");
+            about = entry.Choices.Packed is { } zip && File.Exists(zip) ? Lang.Installing.PackedAt(zip) : Lang.Installing.ZipAbout;
+            if (entry.Choices.Packed is { } file && File.Exists(file)) buttons.Add(Ui.Button(Lang.Installing.ShowZip, () => Shell.Show(Path.GetDirectoryName(file)!), tab ? "" : "main"));
+            else buttons.Add(Ui.Button(Lang.Installing.SaveZip, async () => { if (await Shell.Try(() => Library.Pack(entry))) Redraw(); }, tab ? "" : "main"));
+            buttons.Add(Ui.Button(Lang.Installing.InstallToo, () => Install(entry, null)));
+            buttons.Add(Ui.Button(Lang.Program.CheckForUpdates, () => Check(true)));
+        }
         else
         {
             bool stays = entry.Choices.Version != null;
@@ -200,7 +217,9 @@ sealed class ProgramPage(string id) : Page
     (string, Control)[] Facts(Entry entry)
     {
         string source = entry.Recipe.Source;
-        List<(string, Control)> facts = [(Lang.Tabs.Updates, Updates(entry))];
+        List<(string, Control)> facts = entry.Choices.Install == Installs.Try ? [] : [(Lang.Tabs.Updates, Updates(entry))];
+        string own = entry.Choices.Own != null ? entry.Choices.Install == Installs.Portable ? Lang.Installing.OwnFolder : Lang.Installing.OwnSettings : entry.Choices.Install == Installs.Portable ? Lang.Installing.SharedFolder : "";
+        if (entry.Choices.Install != null || own.Length > 0) facts.Add((Lang.Installing.How, Ui.Text(Lang.Installing.Named(entry.Choices.Install, own))));
         if (entry.Previous is { } before) facts.Add((Lang.Tabs.Before, Ui.Row(12, Ui.Text(Ui.Called(before.Version)), Ui.Button(Lang.Tabs.GoBack, () =>
         {
             entry = Library.Change(entry, c => c with { Version = Versions.Same(before.Version, c.Latest ?? "") ? null : before.Version });
@@ -264,6 +283,12 @@ sealed class ProgramPage(string id) : Page
                 Ui.Column(2, Ui.Text(Lang.Program.Auto, bold: true), Ui.Quiet(on ? Lang.Program.AutoOn(hours) : Address.Local(entry.Recipe.Source) ? Lang.Program.OnlyByHand : Lang.Program.AutoOff(hours), "Small"))),
             Ui.Row(16, Address.Local(entry.Recipe.Source) ? Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(Address.Folder(entry.Recipe.Source) ? Address.Place(entry.Recipe.Source) : Path.GetDirectoryName(Address.Place(entry.Recipe.Source))!), "link")
                 : Address.News(entry.Recipe.Source, Versions.IsCode(entry.Choices.Latest ?? "")) is { } news ? Ui.Button(Lang.Program.WhatsNew, () => Shell.Show(news), "link") : null, Ui.Button(Lang.Program.ViewLog, Log, "link"), Ui.Button(Lang.Add.Title, () => Shell.Open(new AddPage()), "link")));
+    }
+
+    async void Install(Entry entry, string? how)
+    {
+        await Shell.Try(() => Library.Install(entry, how));
+        Redraw();
     }
 
     async void Agree(Entry entry, Question asked)

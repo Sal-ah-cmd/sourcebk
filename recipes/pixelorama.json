@@ -30,7 +30,8 @@
       "keep": [
         "pixelorama_data"
       ],
-      "start": "Pixelorama.exe"
+      "start": "Pixelorama.exe",
+      "own settings": { "set": { "APPDATA": "{settings}" } }
     }
   }
 }

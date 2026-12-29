@@ -37,7 +37,9 @@ public sealed class LocalBuild : IBuildPlace
 {
     public string Name => OperatingSystem.IsWindows() ? "AppContainer" : "bubblewrap";
 
-    static string Cage(ProgramFolder program) => $"SourceBK.{program.Id}";
+    /// <summary>Windows takes up to 64 characters. A longer name is cut, with something at the end that keeps it apart from others.</summary>
+    internal static string Cage(ProgramFolder program) =>
+        $"SourceBK.{program.Id}" is { Length: <= 64 } name ? name : $"SourceBK.{program.Id[..40]}.{Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(program.Id)))[..12]}";
 
     Drives? drives;
 
@@ -182,7 +184,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
 
         say(new(Lang.Build.Collecting(name)));
         Files.Delete(program.Fresh);
-        string? start = Collect(program, recipe, entry, room, options, ready, came, log);
+        string? start = Collect(program, choices.CopyOf == null ? recipe : recipe with { Name = choices.CopyOf }, entry, room, options, ready, came, log); // The copy's name says nothing about its files.
         Test(program, recipe, entry, room, name, say, log, cancel);
         bool scanned = Scan(program.Fresh, name, say, log, cancel);
 

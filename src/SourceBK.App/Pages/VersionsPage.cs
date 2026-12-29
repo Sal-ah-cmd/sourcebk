@@ -38,25 +38,29 @@ sealed class VersionsPage(string id) : Page
             string about = here ? Lang.Picking.Installed : before ? Lang.Picking.Before : entry.Waiting?.Version == release ? Lang.Picking.Waiting : Versions.IsBeta(release) ? Lang.Picking.Beta : release == shown[0] ? Lang.Picking.Newest : "";
             if (git && Versions.IsCode(release)) about = Lang.Picking.Commit(about, Versions.Id(release)[..7]);
             Button? pick = here ? null : Ui.Button(before ? Lang.Picking.GoBack : Lang.Picking.Build, () => Pick(entry, release));
-            rows.Add(Ui.Sides(Ui.Row(16, new Border { MinWidth = 90, Child = Ui.Text(Versions.Pretty(release), bold: true) }, Ui.Quiet(about, "Small")), pick));
+            Button? both = here || entry.Installed == null || !git ? null : Ui.Button(Lang.Installing.KeepBoth, () => Shell.Open(new BesidePage(id, Versions.IsCode(release) ? new(Picked.Commit, Versions.Id(release)[..7], release) : new(Picked.Release, Versions.Pretty(release), release))), "link");
+            if (pick != null) Avalonia.Automation.AutomationProperties.SetName(pick, $"{pick.Content}, {Versions.Pretty(release)}");
+            if (both != null) Avalonia.Automation.AutomationProperties.SetName(both, $"{both.Content}, {Versions.Pretty(release)}");
+            rows.Add(Ui.Sides(Ui.Beside(new Border { MinWidth = 90, Child = Ui.Text(Versions.Pretty(release), bold: true) }, Ui.Quiet(about, "Small")), both == null ? pick : Ui.Row(12, both, pick)));
         }
         Control? stays = entry.Choices.Version is { } picked ? Ui.Note(Ui.Sides(Ui.Text(Lang.Picking.Stays(entry.Recipe.Name, Versions.Pretty(picked))), Ui.Button(Lang.Picking.Follow, () =>
         {
             Library.Change(entry, c => c with { Version = null });
             Redraw();
         }))) : null;
+        if (stays == null && code && entry.Choices.Branch is { } branch) stays = Ui.Note(Ui.Sides(Ui.Text(Lang.Picking.Followed(entry.Recipe.Name, branch)), Ui.Button(tagged ? Lang.Picking.BackToReleases : Lang.Picking.BackToMain, () => Follow(entry, false))));
         List<Control> choices = [];
         if (tagged) choices.Add(Ui.Setting(Lang.Picking.Betas, Lang.Picking.BetasAbout, Ui.Switch(Lang.Picking.Betas, betas, on => { betas = on; Redraw(); })));
         if (Host != null && tagged && Rows.Betas(Library, entry, Lang.Tabs.Betas, Lang.Tabs.BetasAbout) is { } follow) choices.Add(follow);
-        if (git && Library.TakesCode(entry.Recipe) && (tagged || code)) choices.Add(Ui.Setting(Lang.Picking.Code, Lang.Picking.CodeAbout, Ui.Switch(Lang.Picking.Code, code, on => Follow(entry, on))));
+        if (git && entry.Choices.Branch == null && (Library.TakesCode(entry.Recipe) && tagged || code)) choices.Add(Ui.Setting(Lang.Picking.Code, Lang.Picking.CodeAbout, Ui.Switch(Lang.Picking.Code, code, on => Follow(entry, on))));
         string? why = Address.Folder(source) ? Lang.Picking.OneFolder : !git ? Lang.Picking.OneFile : !tagged ? Lang.Picking.NoReleases : null;
-        return Ui.Column(16, stays, why == null ? null : Ui.Quiet(why), choices.Count > 0 ? Ui.Rows(choices) : null, Ui.Rows(rows),
+        return Ui.Column(16, stays, why == null ? null : Ui.Quiet(why), choices.Count > 0 ? Ui.Rows(choices) : null, git ? Ui.Flow(Ui.Button(Lang.Picking.Other, () => Shell.Open(new PickPage(id)))) : null, Ui.Rows(rows),
             !all && shown.Count > Few ? Ui.Button(Lang.Picking.ShowAll(shown.Count), () => { all = true; Redraw(); }) : null);
     }
 
     async void Follow(Entry entry, bool code)
     {
-        Library.Change(entry, c => c with { Code = code ? true : null, Version = null });
+        Library.Follow(entry, code);
         releases = null;
         Redraw();
         try { releases = (await Task.Run(() => Library.Look(Library.Find(id)!))).Releases; }

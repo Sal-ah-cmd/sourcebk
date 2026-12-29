@@ -13,6 +13,9 @@ sealed class AddPage(string start = "") : Page
     string typed = "";
     string? address; // What was typed, as a link to build from.
     bool code;       // Its newest code, not its last release.
+    bool named;      // The link is one to a branch, a commit or a release.
+    Pick? pick;      // That one, or a version that was picked here.
+    string? how;     // How to install it, one of Installs.
     Recipe? recipe;
     List<string>? releases;
     string? trouble;
@@ -70,21 +73,29 @@ sealed class AddPage(string start = "") : Page
         recipe = RecipeBook.Bundled.For(text);
         if (recipe?.For(Library.System) == null) recipe = null;
         going = address = null;
-        code = false;
+        (code, named, pick) = (false, false, null);
         string? wrong = null;
         if (recipe == null) try { address = Address.Read(text); } catch (Problem ex) { wrong = ex.Message; }
+        if (recipe != null || address is { } link0 && !Address.Local(link0) && !Address.Archive(link0)) try { named = Picking.In(text) != null; } catch (Problem ex) { (wrong, recipe, address) = (ex.Message, null, null); }
         if (!now) try { await Task.Delay(recipe == null ? 700 : 50, stop); } catch (TaskCanceledException) { return; }
-        if (recipe != before || recipe == null) { releases = null; trouble = null; }
+        if (recipe != before || recipe == null || named) { releases = null; trouble = null; }
         trouble ??= wrong;
         Inspect(recipe?.Source ?? address, stop);
         // Looking at a project can need a download first, and those only start with a button.
         if (address is { } link && First(link) == null) { WorkOut(link, stop); return; }
         Draw();
         if (recipe is not { } found || releases != null) return;
-        try { releases = await Task.Run(() => Library.Releases(found, stop), stop); }
+        try { (releases, pick) = await Task.Run(() => (Library.Releases(found, stop), named ? Library.Pick(found, text, stop) : null), stop); }
         catch (OperationCanceledException) { return; }
         catch (Problem ex) { trouble = ex.Message; }
+        Usual();
         if (!stop.IsCancellationRequested) Draw();
+    }
+
+    /// <summary>A link to the newest release means the program as such, which goes on to the next one.</summary>
+    void Usual()
+    {
+        if (pick is { Kind: Picked.Release } && releases != null && pick.Release == Versions.Latest(releases, false)) pick = null;
     }
 
     /// <summary>Looks at where the program comes from, while everything else goes on. Building it waits for that, but not for long.</summary>
@@ -127,10 +138,12 @@ sealed class AddPage(string start = "") : Page
         Draw();
     }
 
-    string? Newest() => releases == null ? null : Versions.Latest(releases, false) ?? releases[0];
+    string? Newest() => pick?.Release ?? (releases == null ? null : Versions.Latest(releases, false) ?? releases[0]);
 
-    Control? Stands() => stands.Count == 0 || recipe == null && address == null ? null
-        : Ui.Note([Ui.Heading(Lang.Check.Heading), .. stands.Select(s => Ui.Text(s)), Ui.Quiet(Lang.Check.About, "Small"), Ui.Flow(Ui.Button(Lang.Check.Page, () => Shell.Show(recipe?.Source ?? address!)))]);
+    List<string> Odd() => pick == null || pick.Belongs == true ? stands : [.. stands, pick.Belongs == false ? Lang.Picking.Strange : Lang.Picking.Unknown];
+
+    Control? Stands() => Odd() is not { Count: > 0 } odd || recipe == null && address == null ? null
+        : Ui.Note([Ui.Heading(Lang.Check.Heading), .. odd.Select(s => Ui.Text(s)), Ui.Quiet(Lang.Check.About, "Small"), Ui.Flow(Ui.Button(Lang.Check.Page, () => Shell.Show(recipe?.Source ?? address!)))]);
 
     static readonly Dictionary<string, string> Git = new() { ["git"] = "2+" };
 
@@ -145,9 +158,16 @@ sealed class AddPage(string start = "") : Page
         Draw();
         try
         {
-            (Recipe found, List<string> all) = await Task.Run(() => Library.WorkOut(link, p => going = p.Text, stop, code), stop);
+            string text = typed;
+            Pick? one = pick;
+            (Recipe found, List<string> all) = await Task.Run(() =>
+            {
+                if (named) one = Library.Pick(new() { Name = "x", Source = link }, text, stop);
+                return Library.WorkOut(link, p => going = p.Text, stop, code, one?.Release);
+            }, stop);
             if (stop.IsCancellationRequested) return;
-            (recipe, releases) = (found, all);
+            (recipe, releases, pick, named) = (found, all, one, false);
+            Usual();
         }
         catch (OperationCanceledException) { return; }
         catch (Problem ex) { if (stop.IsCancellationRequested) return; trouble = ex.Message; }
@@ -174,7 +194,7 @@ sealed class AddPage(string start = "") : Page
         List<(string, Control)> fields =
         [
             (Lang.Add.Recipe, found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text(Lang.Add.HasRecipe, "Good", bold: true)) : Ui.Text(Lang.Add.NoRecipe(found.Type))),
-            (newest != null && Versions.IsCode(newest) ? Lang.Add.Source : Lang.Add.Version, newest != null ? Ui.Text(Kind(found.Source, newest) + (address != null && Versions.IsCode(newest) && !Address.Local(address) && !Address.Archive(address) && !releases!.Exists(Versions.IsRelease) ? Lang.Add.NoReleases : "")) : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet(Lang.Common.Looking)),
+            (newest != null && Versions.IsCode(newest) && pick == null && !code ? Lang.Add.Source : Lang.Add.Version, newest != null && Offer(found, there) is { } offer ? offer : newest != null ? Ui.Text(Kind(found.Source, newest) + (address != null && Versions.IsCode(newest) && !Address.Local(address) && !Address.Archive(address) && !releases!.Exists(Versions.IsRelease) ? Lang.Add.NoReleases : "")) : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet(Lang.Common.Looking)),
             .. Address.Local(found.Source) ? [] : new (string, Control)[] { (Lang.Check.Name, asked || origin != null ? Ui.Text(SourceCheck.About(found.Source, origin)) : Ui.Quiet(Lang.Common.Looking)) },
             (Lang.Add.BuildsOn, Ui.Text(build.Get.Count == 0 ? Lang.Add.Offline : Lang.Add.PartlyOnline)),
         ];
@@ -182,12 +202,47 @@ sealed class AddPage(string start = "") : Page
         if (once.Length > 0) fields.Add((Lang.Add.AlsoGets, Ui.Text(Lang.Add.Once(once))));
         if (big is { } b) fields.Add((Lang.Add.Needs, Ui.Text(Lang.Add.WindowsAsks(b.Name, b.Size), "Problem")));
         if (found.License.Length > 0) fields.Add((Lang.Add.License, Ui.Text(found.License)));
+        if (!there) fields.Add((Lang.Installing.How, Ui.Column(4, Ui.Choice<string?>([(Lang.Installing.Normal, null), (Lang.Installing.Portable, Installs.Portable), (Lang.Installing.Try, Installs.Try), (Lang.Installing.Zip, Installs.Zip)], how, to => { how = to; Draw(); }), Ui.Quiet(Lang.Installing.About(how), "Small"))));
         return Ui.Column(16,
             found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
+            pick is not { Kind: not Picked.Release } || Library.TakesCode(found) ? null : Ui.Note(Ui.Text(Lang.Picking.Unfit)),
             there ? null : Rows.Unplug(Shell, drives, Watch),
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary, "Small"))), Ui.Fields([.. fields]))),
             Ui.Quiet(there ? Lang.Add.There(found.Name) : Shell.Work.Busy ? Lang.Add.Busy : After(found, newest)));
+    }
+
+    /// <summary>The versions to choose from, the newest first. Null if there's only the one.</summary>
+    Control? Offer(Recipe found, bool there)
+    {
+        bool tagged = releases?.Exists(Versions.IsRelease) == true;
+        if (there || !tagged && pick == null || releases == null || Address.Local(found.Source) || Address.Archive(found.Source)) return null;
+        string? first = tagged ? Versions.Latest(releases.Where(Versions.IsRelease), false) ?? releases.Find(Versions.IsRelease) : null;
+        List<(string Name, (Pick? Pick, bool Code) Value)> options = [];
+        if (pick is { Kind: not Picked.Release }) options.Add(((pick.Kind == Picked.Branch ? Lang.Add.OfBranch : (Func<string, string, string>)Lang.Add.OfCommit)(pick.Name, Versions.Pretty(pick.Release)), (pick, false)));
+        else if (pick != null && !releases.Contains(pick.Release)) options.Add((Versions.Pretty(pick.Release), (pick, false)));
+        if (first != null) options.Add((Lang.Add.Newest(Versions.Pretty(first)), (null, false)));
+        options.AddRange(releases.Where(r => Versions.IsRelease(r) && r != first).Select(r => (Versions.IsBeta(r) ? $"{Versions.Pretty(r)}, {Lang.Picking.Beta.ToLowerInvariant()}" : Versions.Pretty(r), ((Pick?)new Pick(Picked.Release, Versions.Pretty(r), r), false))));
+        if (Library.TakesCode(found) || code) options.Insert(Math.Min(options.Count, first == null || pick is { Kind: not Picked.Release } ? 2 : 1), (Lang.Add.TheCode, (null, true)));
+        ComboBox box = Ui.Small(Lang.Add.Version, options, (pick, code), value =>
+        {
+            (pick, code) = value;
+            // Steps that were worked out are only right for the version they were worked out for.
+            if (address is { } link) WorkOut(link, looking.Token); else Again(found);
+        });
+        box.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+        return Ui.Column(4, box, Ui.Quiet(Lang.Add.OrLink, "Small"));
+    }
+
+    /// <summary>With a recipe, only the list of versions can be another one.</summary>
+    async void Again(Recipe found)
+    {
+        CancellationToken stop = looking.Token;
+        bool on = code;
+        try { releases = await Task.Run(() => Library.Releases(found, stop, new() { Code = on }), stop); }
+        catch (OperationCanceledException) { return; }
+        catch (Problem ex) { trouble = ex.Message; }
+        if (!stop.IsCancellationRequested) Draw();
     }
 
     static string Kind(string source, string newest) => !Versions.IsCode(newest) ? Lang.Add.Newest(Versions.Pretty(newest))
@@ -195,9 +250,11 @@ sealed class AddPage(string start = "") : Page
         : Lang.Add.NewestCode(Versions.Pretty(newest));
 
     /// <summary>What to expect once it's built.</summary>
-    static string After(Recipe recipe, string? newest)
+    string After(Recipe recipe, string? newest)
     {
         string source = recipe.Source;
+        if (how == Installs.Try) return Lang.Add.TryNext;
+        if (pick != null) return Lang.Add.Copy(recipe.Type == null, pick.Kind == Picked.Branch ? Lang.Add.InBranch(pick.Name) : Lang.Add.Stays);
         if (Address.Local(source)) return Address.Folder(source) ? Lang.Add.AfterFolder : Lang.Add.AfterFile;
         return Address.Archive(source) ? Lang.Add.AfterLink : Lang.Add.Copy(recipe.Type == null, newest != null && Versions.IsCode(newest) ? Lang.Add.AfterCode : Lang.Add.AfterRelease);
     }
@@ -207,8 +264,10 @@ sealed class AddPage(string start = "") : Page
     {
         if (recipe is not { } found) return null;
         Button go = Ui.Button(found.Type == null ? Lang.Common.BuildIt : Lang.Common.TryIt, Build, "main");
-        go.IsEnabled = releases != null && asked && Library.Find(found.Id) == null;
-        return Ui.Sides(Ui.Flow(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found))), found.Type != null && releases?.Exists(Versions.IsRelease) == true && Library.Find(found.Id) == null ? Other() : null), go);
+        Entry? there = Library.Find(found.Id, true);
+        if (there?.Installed != null && pick is { } other) go = Ui.Button(Lang.Installing.KeepBoth, () => Shell.Open(new BesidePage(there.Id, other)), "main"); // It's a link to another version of it.
+        go.IsEnabled = releases != null && asked && (there == null || there.Installed != null && pick != null);
+        return Ui.Sides(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found))), go);
     }
 
     /// <summary>A project's last release can be years old, while its code goes on.</summary>
@@ -222,7 +281,10 @@ sealed class AddPage(string start = "") : Page
         {
             entry = Library.Add(chosen);
             if (origin is { } from) entry = Library.Change(entry, c => c with { Origin = from.Id, Keeper = from.Keeper });
-            entry = Library.Look(code ? Library.Change(entry, c => c with { Code = true }) : entry).Entry;
+            if (code) entry = Library.Follow(entry, true);
+            if (pick != null) entry = Library.Stay(entry, pick);
+            if (how != null) entry = Library.Install(entry, how);
+            entry = Library.Look(entry).Entry;
         })) return; // Looking marks what's out already, so later releases get their waiting time.
         InBackground.Sync(Library);
         Shell.Work.Start(entry!, release);

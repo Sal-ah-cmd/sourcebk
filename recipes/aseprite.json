@@ -61,6 +61,7 @@
         "{build}/bin/icudtl.dat"
       ],
       "start": "aseprite.exe",
+      "own settings": { "set": { "ASEPRITE_USER_FOLDER": "{settings}" } },
       "check": {
         "run": "{out}/aseprite.exe --batch {sample}/picture.png --save-as {sample}/test.aseprite",
         "makes": "test.aseprite"
@@ -102,6 +103,7 @@
         "{build}/bin/icudtl.dat"
       ],
       "start": "aseprite",
+      "own settings": { "set": { "ASEPRITE_USER_FOLDER": "{settings}" } },
       "check": {
         "run": "{out}/aseprite --batch {sample}/picture.png --save-as {sample}/test.aseprite",
         "makes": "test.aseprite"

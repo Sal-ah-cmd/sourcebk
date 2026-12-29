@@ -29,7 +29,7 @@ public static partial class Backups
 {
     const int Most = 5, MostFiles = 20_000;
     const long EachMost = 20L << 20, AllMost = 100L << 20;
-    const string Stamp = "yyyyMMdd-HHmmss", Note = "backup.json", Beside = "app";
+    const string Stamp = "yyyyMMdd-HHmmss", Note = "backup.json", Beside = "app", OwnFolder = "{program}/settings";
 
     // Made again by the program itself, and often much larger than its settings.
     [System.Text.RegularExpressions.GeneratedRegex(@"cache|^(temp|tmp|logs?|crash(pad|es)?|crash ?reports?|blob_storage|gpu|shaders?|service worker|updates?|updater)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
@@ -61,8 +61,15 @@ public static partial class Backups
     /// </summary>
     public static List<string> Places(Entry entry)
     {
+        if (entry.Choices.Own != null) return Directory.Exists(Apart.At(entry)) ? [Apart.At(entry)] : [];
+        return Usual(entry);
+    }
+
+    /// <summary>Where they'd be without any help from SourceBK.</summary>
+    public static List<string> Usual(Entry entry)
+    {
         if (entry.Choices.SettingsAt is { } chosen) return Directory.Exists(chosen) ? [chosen] : [];
-        HashSet<string> names = [.. new[] { entry.Recipe.Name, Path.GetFileNameWithoutExtension((entry.Installed ?? entry.Waiting)?.Start), Address.Name(entry.Recipe.Source) }.Select(Plain).Where(n => n.Length > 1)];
+        HashSet<string> names = [.. new[] { entry.Choices.CopyOf ?? entry.Recipe.Name, Path.GetFileNameWithoutExtension((entry.Installed ?? entry.Waiting)?.Start), Address.Name(entry.Recipe.Source) }.Select(Plain).Where(n => n.Length > 1)];
         string library = Path.GetFullPath(Path.Combine(entry.Folder.Root, "..", ".."));
         List<string> found = [];
         foreach ((string home, string folder) in Homes)
@@ -106,7 +113,7 @@ public static partial class Backups
     }
 
     /// <summary>A folder's files without what passes, such as caches, and without following links.</summary>
-    static List<FileInfo> Settings(string folder, out int left)
+    internal static List<FileInfo> Settings(string folder, out int left)
     {
         List<FileInfo> files = [];
         int skipped = 0;
@@ -133,7 +140,7 @@ public static partial class Backups
     {
         string app = entry.Folder.App;
         if (entry.Installed is not { Brief: false } built || !Directory.Exists(app)) yield break;
-        foreach (string file in Keep.Others(app, built)) if (!Code.Contains(Path.GetExtension(file))) yield return new(Path.Combine(app, file));
+        foreach (string file in Library.Theirs(entry)) if (!Code.Contains(Path.GetExtension(file))) yield return new(Path.Combine(app, file));
         foreach ((string file, string print) in built.Files)
             if (new FileInfo(Path.Combine(app, file)) is { Exists: true, Length: < 1 << 20 } came && !Code.Contains(came.Extension) && Files.Hash(came.FullName) != print) yield return came;
     }
@@ -182,7 +189,7 @@ public static partial class Backups
             }
             about = new()
             {
-                Version = entry.Installed?.Version ?? "", Why = why, Date = DateTimeOffset.UtcNow, Places = places.ConvertAll(Short), Files = prints.Count, Bytes = total, LeftOut = left,
+                Version = entry.Installed?.Version ?? "", Why = why, Date = DateTimeOffset.UtcNow, Places = places.ConvertAll(p => Short(p, entry)), Files = prints.Count, Bytes = total, LeftOut = left,
                 Print = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', prints.Select(p => $"{p.Value} {p.Key}"))))),
             };
             using StreamWriter note = new(zip.CreateEntry(Note).Open());
@@ -200,10 +207,10 @@ public static partial class Backups
     static string Name(string key, string folder, FileInfo file) => $"{key}/{Path.GetRelativePath(folder, file.FullName).Replace('\\', '/')}";
 
     /// <summary>A folder written so that it's found again if the user's folder is called something else one day.</summary>
-    static string Short(string folder) =>
+    static string Short(string folder, Entry entry) => folder == Apart.At(entry) ? OwnFolder :
         Homes.FirstOrDefault(h => h.Folder.Length > 0 && Files.Inside(h.Folder, folder)) is { Name: { } name } home ? $"{name}/{Path.GetRelativePath(home.Folder, folder).Replace('\\', '/')}" : folder;
 
-    static string Long(string place) => Homes.FirstOrDefault(h => place.StartsWith(h.Name + "/", StringComparison.Ordinal)) is { Name: { } name } home ? Path.GetFullPath(Path.Combine(home.Folder, place[(name.Length + 1)..])) : place;
+    static string Long(string place, Entry entry) => place == OwnFolder ? Apart.At(entry) : Homes.FirstOrDefault(h => place.StartsWith(h.Name + "/", StringComparison.Ordinal)) is { Name: { } name } home ? Path.GetFullPath(Path.Combine(home.Folder, place[(name.Length + 1)..])) : place;
 
     /// <summary>Only the last few are kept. "but" are ones that are needed right now.</summary>
     public static void Tidy(ProgramFolder folder, params string?[] but)
@@ -260,7 +267,7 @@ public static partial class Backups
             {
                 string[] parts = item.FullName.Split('/', 2);
                 if (item.FullName == Note || parts.Length < 2 || parts[1].Length == 0) continue;
-                string folder = parts[0] == Beside ? entry.Folder.App : int.TryParse(parts[0], out int place) && place >= 0 && place < about.Places.Count ? Long(about.Places[place]) : throw new Problem(Lang.Backups.Damaged);
+                string folder = parts[0] == Beside ? entry.Folder.App : int.TryParse(parts[0], out int place) && place >= 0 && place < about.Places.Count ? Long(about.Places[place], entry) : throw new Problem(Lang.Backups.Damaged);
                 string to = Path.GetFullPath(Path.Combine(folder, parts[1]));
                 if (!Files.Inside(folder, to) || to.Length <= folder.Length) throw new Problem(Lang.Backups.Damaged);
                 if (!Files.Straight(folder, to) || Files.Linked(to)) continue; // Leads somewhere else by now.

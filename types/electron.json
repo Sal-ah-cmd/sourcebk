@@ -51,6 +51,7 @@
           "sums": "https://github.com/electron/electron/releases/download/v<electron>/SHASUMS256.txt"
         }
       },
+      "own settings": { "start": "--user-data-dir={settings}" },
       "set": {
         "ELECTRON_SKIP_BINARY_DOWNLOAD": "1", "CSC_IDENTITY_AUTO_DISCOVERY": "false",
         "npm_config_runtime": "electron", "npm_config_target": "<electron>", "npm_config_disturl": "https://electronjs.org/headers"

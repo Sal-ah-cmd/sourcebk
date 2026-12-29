@@ -58,6 +58,7 @@ public sealed partial record Recipe
         foreach ((string system, BuildEntry build) in recipe.Builds)
         {
             if (build.Steps.Count == 0) throw new Problem(Lang.Recipe.NoStepsFor(system));
+            if (build.OwnSettings is { Fine: false }) throw new Problem(Lang.Recipe.BadSettings);
             foreach (string path in recipe.Read.Values.Concat(build.Keep.Select(SourceBK.Keep.Parse).SelectMany(k => new[] { k.From, k.To })).Concat(build.Write?.Keys.Select(k => k.Replace("instead: ", "")) ?? []).Concat(build.Get.Concat(build.Steps).Append(build.Scripts ?? "").Select(s => s.Folder)))
                 if (Path.IsPathRooted(path) || path.Split('/', '\\').Contains("..")) throw new Problem(Lang.Recipe.PathOutside(path));
             foreach (Download file in build.Files.Values)
@@ -116,6 +117,7 @@ public sealed record BuildEntry
     public string? Pack { get; set; }                            // Project types only: where the project's own script puts the program.
     public Check? Check { get; set; }
     [JsonPropertyName("goes to")] public string? GoesTo { get; set; }
+    [JsonPropertyName("own settings")] public OwnSettings? OwnSettings { get; set; } // How the program can be told to keep its settings elsewhere.
 }
 
 /// <summary>
@@ -164,6 +166,7 @@ public sealed record Choices
     public string? Version { get; set; }         // Set when a version was picked on purpose. It then stays.
     public bool Betas { get; set; }
     public bool? Code { get; set; }              // The newest code instead of releases.
+    public string? Branch { get; set; }          // Of this branch, not of the main one. Only together with Code.
     public bool? Auto { get; set; }
     public int? WaitDays { get; set; }
     public Dictionary<string, bool> Options { get; set; } = [];
@@ -173,6 +176,12 @@ public sealed record Choices
     public string? Origin { get; set; }          // The project and its owner, as its site knows them. If that changes, the user is asked.
     public string? Keeper { get; set; }          // The owner's name back then.
     public string? Scripts { get; set; }         // The step with its parts' own scripts that the user has agreed to.
+    public string? Install { get; set; }         // One of Installs. Unset, it's installed like any program.
+    public string? CopyOf { get; set; }          // The name of the program that this is another version of, side by side.
+    public OwnSettings? Own { get; set; }        // Its settings are kept next to it, and this is how it's told. Unset, they're in the user's profile.
+    public bool TakeSettings { get; set; }       // The first version begins with a copy of the settings there are.
+    public bool NoSettings { get; set; }         // Only for a program that's tried: it had none before.
+    public string? Packed { get; set; }          // The last zip that was made of it.
     public string? Icon { get; set; }            // The user's own icon, by its fingerprint.
     public bool? IconInside { get; set; }        // Also in the program file itself. Unset is yes.
     public string? Arguments { get; set; }       // What it's started with.
@@ -242,6 +251,7 @@ public record Head
     public Dictionary<string, string> Tools { get; set; } = [];
     public bool? Scanned { get; set; }           // Windows Defender looked through it and found nothing.
     public bool? Tried { get; set; }             // It did a small job before it went in. Only with a recipe that has one.
+    public List<string> Added { get; set; } = []; // Files that SourceBK put next to it, so that it can be carried around.
 }
 
 /// <summary>The same, with every file that belongs to it. That can be thousands, so a list of programs goes without them.</summary>

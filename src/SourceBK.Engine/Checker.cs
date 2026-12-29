@@ -11,6 +11,7 @@ public static class Checker
         List<News> news = [];
         Settings settings = library.Settings;
         if (settings.WaitForFullScreen && Power.FullScreen) { log("Something is running in full screen. Trying again next time."); return news; }
+        foreach ((_, string name) in library.Sweep()) log($"{name}: it was only there to try, and is gone again");
         foreach (Entry program in library.Programs())
         {
             cancel.ThrowIfCancellationRequested();

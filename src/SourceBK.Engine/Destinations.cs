@@ -30,7 +30,7 @@ public sealed class ProgramDestination(Home home) : IDestination
 
     static void OnDesktop(Entry entry, bool wanted)
     {
-        string mark = Mark(entry), desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), now = $"{entry.Exe}|{entry.Choices.Arguments}|{Library.StartIn(entry)}|{Own.Icon(entry)}";
+        string mark = Mark(entry), desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), now = $"{Apart.Starts(entry).File}|{Apart.Starts(entry).Arguments}|{Library.StartIn(entry)}|{Own.Icon(entry)}";
         string[] made = File.Exists(mark) ? File.ReadAllLines(mark) : [];
         if (!wanted)
         {
@@ -52,7 +52,11 @@ public sealed class ProgramDestination(Home home) : IDestination
         Files.Write(mark, $"{name}\n{now}");
     }
 
-    static void Link(Entry entry, string file) => WindowsShell.Shortcut(file, entry.Exe!, entry.Choices.Arguments ?? "", Library.StartIn(entry), Lang.Common.BuiltBy(entry.Recipe.Name), Own.Icon(entry));
+    static void Link(Entry entry, string file)
+    {
+        (string target, string arguments) = Apart.Starts(entry);
+        WindowsShell.Shortcut(file, target, arguments, Library.StartIn(entry), Lang.Common.BuiltBy(entry.Recipe.Name), Own.Icon(entry) ?? (target == entry.Exe ? null : entry.Exe));
+    }
 
     public void Refresh() => WindowsShell.Refresh();
 
@@ -61,6 +65,11 @@ public sealed class ProgramDestination(Home home) : IDestination
     public void Place(Entry entry, Settings settings)
     {
         if (entry.Exe == null) return;
+        if (entry.Choices.Install != null)
+        {
+            if (File.Exists(Shortcut(entry)) || File.Exists(Mark(entry))) Remove(entry); // It was installed the usual way before.
+            return;
+        }
         Directory.CreateDirectory(Menu);
         Link(entry, Shortcut(entry));
         OnDesktop(entry, entry.Choices.Desktop ?? settings.DesktopShortcuts);
@@ -69,7 +78,8 @@ public sealed class ProgramDestination(Home home) : IDestination
         List<string> opens = [.. entry.Recipe.Opens.Except(entry.Choices.NotOpens)];
         if (opens.Count > 0)
         {
-            Set(Type(entry) + @"\shell\open\command", $"\"{entry.Exe}\" \"%1\"");
+            (string opener, string with) = Apart.Starts(entry);
+            Set(Type(entry) + @"\shell\open\command", $"\"{opener}\" {(opener == entry.Exe ? entry.Choices.Own?.Start == null ? "" : Apart.Told(entry) + " " : with.Length > 0 ? with + " " : "")}\"%1\"");
             Set(Type(entry), Lang.Common.FileType(entry.Recipe.Name));
             Set(Type(entry) + @"\DefaultIcon", $"\"{Own.Icon(entry) ?? entry.Exe}\",0");
             foreach (string extension in opens)

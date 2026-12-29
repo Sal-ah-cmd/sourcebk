@@ -57,6 +57,16 @@ Group("icons", () =>
     Faces.Programs(Equal, Path.Combine(temp, "icons"));
     Faces.Kept(Equal, Path.Combine(temp, "kept icons"));
 });
+Group("picking", () =>
+{
+    Picks.Links(Equal);
+    Picks.Finding(Equal, Path.Combine(temp, "picking"));
+});
+Group("installing", () =>
+{
+    Picks.Twice(Equal, Path.Combine(temp, "twice"));
+    Picks.Installing(Equal, Path.Combine(temp, "installing"));
+});
 Group("texts", () => Asking.Texts(Equal));
 Group("signing", Signing);
 Group("running", Running);
@@ -639,7 +649,10 @@ sealed class Pretend : ISource, IBuildPlace
     public bool Handles(string link) => true;
     public Dictionary<string, string> Ids { get; } = [];
     public Dictionary<string, string> Releases(string link, CancellationToken cancel) => Tags.ToDictionary(t => t, t => Ids.GetValueOrDefault(t, "1111"));
-    public string Newest(string link, IEnumerable<string> known, CancellationToken cancel) => Code ?? throw new Problem("There's no code.");
+    public Dictionary<string, string> Heads { get; } = []; // Branches, and the name of their newest code.
+    public Dictionary<string, string> Branches(string link, CancellationToken cancel) => Heads.ToDictionary(h => h.Key, h => Versions.Id(h.Value));
+    public string? Commit(string link, string id, CancellationToken cancel) => Heads.Values.Append(Code).FirstOrDefault(c => c != null && Versions.Id(c) == id);
+    public string Newest(string link, string? branch, IEnumerable<string> known, CancellationToken cancel) => (branch == null ? Code : Heads.GetValueOrDefault(branch)) ?? throw new Problem(branch == null ? "There's no code." : Lang.Source.NoBranch(branch));
     public bool KeepsOld => true;
     public string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {

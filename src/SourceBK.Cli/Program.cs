@@ -11,12 +11,20 @@ try
     {
         case "add":
         {
-            bool code = args.ElementAtOrDefault(2) == "code";
-            Entry entry = library.Add(Load(Need(1), code));
+            List<string> words = [.. args.Skip(2)];
+            string? how = words.Find(Installs.All.Contains);
+            words.RemoveAll(w => Installs.All.Contains(w));
+            bool code = words.Remove("code");
+            // Which version can also be in the link itself.
+            string? which = words.FirstOrDefault() ?? (Need(1).Contains("://") && Picking.In(args[1]) != null ? args[1] : null);
+            Pick? pick = which == null ? null : Pick(new() { Name = "x", Source = Address.Read(Need(1)) is { } link && !Address.Local(link) ? link : throw new Problem(Lang.Picking.NoVersions) }, which);
+            Entry entry = library.Add(Load(Need(1), code, pick?.Release));
             Origin? origin = Look(entry.Recipe.Source);
             if (origin != null) entry = library.Change(entry, c => c with { Origin = origin.Id, Keeper = origin.Keeper });
-            if (code && !Library.TakesCode(entry.Recipe)) throw new Problem(Lang.Command.OnlyReleases(entry.Recipe.Name));
-            if (code) entry = library.Change(entry, c => c with { Code = true });
+            if (code) entry = library.Follow(entry, true);
+            if (pick != null) entry = library.Stay(entry, pick);
+            if (how != null) entry = library.Install(entry, how);
+            if ((code || pick is { Kind: not Picked.Release }) && !Library.TakesCode(entry.Recipe)) Console.WriteLine(Lang.Command.Warning(Lang.Picking.Unfit));
             if (entry.Recipe.Type != null) Console.WriteLine(Lang.Command.WorkedOut(entry.Recipe.Type, args[1]));
             Console.WriteLine(Lang.Command.Added(entry.Recipe.Name, entry.Id));
             return 0;
@@ -31,17 +39,46 @@ try
         {
             Entry entry = Get(Need(1));
             string? wanted = args.ElementAtOrDefault(2);
-            if (wanted == "code")
+            if (wanted is "code" or "releases")
             {
-                if (!Library.TakesCode(entry.Recipe)) throw new Problem(Lang.Command.OnlyReleases(entry.Recipe.Name));
-                entry = library.Change(entry, c => c with { Code = true });
+                entry = library.Follow(entry, wanted == "code");
                 wanted = null;
             }
+            if (wanted == null && entry.Choices.Version != null && entry.Installed == null) wanted = entry.Choices.Version; // It was added for that one.
             (entry, List<string> releases) = library.Look(entry, stop.Token);
-            string release = wanted == null ? Versions.Latest(releases, entry.Choices.Betas) ?? releases[0]
-                : releases.FirstOrDefault(r => r == wanted || Versions.Pretty(r) == wanted || wanted.Length >= 7 && Versions.Id(r).StartsWith(wanted, StringComparison.Ordinal)) ?? throw new Problem(Lang.Command.NoVersion(wanted));
-            return Build(library.Change(entry, c => c with { Version = wanted == null ? null : release }), release);
+            string? release = wanted == null ? Versions.Latest(releases, entry.Choices.Betas) ?? releases[0]
+                : releases.Append(entry.Choices.Version).FirstOrDefault(r => r != null && (r == wanted || Versions.Pretty(r) == wanted || wanted.Length >= 7 && Versions.Id(r).StartsWith(wanted, StringComparison.Ordinal)));
+            if (release != null) return Build(library.Change(entry, c => c with { Version = wanted == null ? null : release }), release);
+            Pick pick = Pick(entry.Recipe, wanted!);
+            if (pick.Kind != Picked.Release && !Library.TakesCode(entry.Recipe)) Console.WriteLine(Lang.Command.Warning(Lang.Picking.Unfit));
+            return Build(library.Stay(entry, pick), pick.Release);
         }
+        case "beside":
+        {
+            Entry entry = Get(Need(1));
+            Pick? pick = Need(2) == "code" ? null : Pick(entry.Recipe, args[2]);
+            string name = args.ElementAtOrDefault(3) ?? library.NameBeside(entry, pick?.Name ?? Lang.Installing.Code);
+            Entry made = library.Beside(entry, name, true, c => c);
+            made = pick == null ? library.Follow(made, true) : library.Stay(made, pick);
+            Console.WriteLine(made.Choices.Own != null ? Lang.Installing.ApartAbout : Lang.Command.Warning(Lang.Installing.SharedAbout(entry.Recipe.Name)));
+            (made, List<string> releases) = library.Look(made, stop.Token);
+            return Build(made, pick?.Release ?? releases[0]);
+        }
+        case "branches":
+            foreach (string branch in library.Branches(Get(Need(1)).Recipe, stop.Token)) Console.WriteLine(branch);
+            return 0;
+        case "install":
+        {
+            string how = Need(2);
+            Entry entry = library.Install(Get(Need(1)), how switch { "normal" => null, Installs.Portable => how, _ => throw new Problem(Lang.Command.NoWord(how)) });
+            Console.WriteLine($"{entry.Recipe.Name}: {Lang.Installing.About(entry.Choices.Install)}");
+            if (entry.Choices.Install != null) Console.WriteLine(entry.Choices.Own != null ? $"{Lang.Installing.OwnFolder} {Lang.Installing.StartWith(Carry.Script(entry.Recipe.Name))}" : Lang.Installing.SharedFolder);
+            if (entry.Installed != null) Console.WriteLine(entry.Folder.App);
+            return 0;
+        }
+        case "zip":
+            Console.WriteLine(Lang.Installing.PackedAt(library.Pack(Get(Need(1)), args.ElementAtOrDefault(2) is { } to ? Path.GetFullPath(to) : null)));
+            return 0;
         case "agree":
         {
             Entry entry = Get(Need(1));
@@ -230,9 +267,18 @@ static string Secret(string question)
     return typed.ToString();
 }
 
-Recipe Load(string from, bool code = false) => File.Exists(from) && from.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && Path.GetFileName(from) != "package.json" ? Recipe.Parse(File.ReadAllText(from))
+// Finds a version by its name or link, and says so if it could be from a stranger.
+Pick Pick(Recipe recipe, string which)
+{
+    Pick found = library.Pick(recipe, which, stop.Token);
+    Console.WriteLine($"{(found.Kind == Picked.Branch ? Lang.Picking.TheBranch(found.Name) : found.Kind == Picked.Commit ? Lang.Picking.TheCommit(found.Name) : Lang.Picking.TheRelease(found.Name))}{(Versions.IsCode(found.Release) ? $". {Lang.Picking.CodeFrom(Versions.Pretty(found.Release))}" : "")}");
+    if (found.Belongs != true) Console.WriteLine(Lang.Command.Warning(found.Belongs == false ? Lang.Picking.Strange : Lang.Picking.Unknown));
+    return found;
+}
+
+Recipe Load(string from, bool code = false, string? wanted = null) => File.Exists(from) && from.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && Path.GetFileName(from) != "package.json" ? Recipe.Parse(File.ReadAllText(from))
     : (Environment.GetEnvironmentVariable("SOURCEBK_NO_RECIPES") == null ? RecipeBook.Bundled.For(from) : null)
-    ?? library.WorkOut((Path.Exists(from) ? Address.For(from) : Address.Read(from)) ?? throw new Problem(Lang.Command.NoRecipe), p => Console.Error.WriteLine(p.Text), stop.Token, code).Recipe;
+    ?? library.WorkOut((Path.Exists(from) ? Address.For(from) : Address.Read(from)) ?? throw new Problem(Lang.Command.NoRecipe), p => Console.Error.WriteLine(p.Text), stop.Token, code, wanted).Recipe;
 
 void Asked(Entry entry)
 {

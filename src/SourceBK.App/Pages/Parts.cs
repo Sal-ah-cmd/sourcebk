@@ -131,10 +131,10 @@ sealed class LaunchPart : Page
             return (Control)Ui.Setting(type, about, Ui.Switch(type, on, value => Change(c => c with { NotOpens = value ? [.. c.NotOpens.Where(t => t != type)] : [.. c.NotOpens, type] }, true)));
         })];
         return Ui.Column(16, Ui.Rows([text, folder]),
-            Ui.Heading(Lang.Tabs.Shortcuts), Ui.Rows([
+            Ui.Heading(Lang.Tabs.Shortcuts), now.Install != null ? Ui.Quiet(Lang.Tabs.NoShortcuts) : Ui.Rows([
                 Ui.Setting(Lang.Tabs.Menu, Lang.Tabs.MenuAbout, Ui.Quiet(Lang.Tabs.Always)),
                 Ui.Setting(Lang.Tabs.Desktop, Lang.Tabs.DesktopAbout, Ui.Switch(Lang.Tabs.Desktop, now.Desktop ?? Library.Settings.DesktopShortcuts, on => Change(c => c with { Desktop = on })))]),
-            Ui.Heading(Lang.Tabs.Types), types.Count > 0 ? Ui.Rows(types) : Ui.Quiet(Lang.Tabs.TypesNone));
+            now.Install != null ? null : Ui.Heading(Lang.Tabs.Types), now.Install != null ? null : types.Count > 0 ? Ui.Rows(types) : Ui.Quiet(Lang.Tabs.TypesNone));
     }
 
     async void Pick()
@@ -151,7 +151,30 @@ sealed class FilesPart(string id) : Page
     DateTimeOffset? last;
     bool checking;
     string? result;
-    bool damaged;
+    bool damaged, working;
+
+    async void Install(Entry entry, string? how)
+    {
+        if (working || entry.Choices.Install == how) return;
+        working = true;
+        Redraw();
+        if (await Shell.Try(() => Library.Install(entry, how)) && how == null && entry.Choices.Own != null && Library.Find(id, true)?.Choices.Own == null) Shell.Say(Lang.Installing.BackToNormal, true);
+        working = false;
+        Redraw();
+    }
+
+    async void Zip(Entry entry)
+    {
+        working = true;
+        Redraw();
+        string? file = null;
+        bool done = await Shell.Try(() => file = Library.Pack(entry));
+        working = false;
+        Redraw();
+        if (!done) return;
+        Shell.Say(Lang.Installing.PackedAt(file!), true);
+        if (!Shell.Still) Shell.Show(Path.GetDirectoryName(file)!);
+    }
 
     public override void Opened() => Measure();
     public override void Changed() => Measure();
@@ -189,6 +212,14 @@ sealed class FilesPart(string id) : Page
         rows.Add(Ui.Setting(Lang.Tabs.Clear, build == null ? Lang.Preferences.Measuring : $"{Ui.Size(build.Value)}. {Lang.Tabs.ClearAbout}", clear));
         if (entry.Installed != null)
         {
+            Choices now = entry.Choices;
+            string how = Lang.Installing.About(now.Install) + (now.Install != Installs.Portable ? "" : now.Own == null ? $" {Lang.Installing.SharedFolder}" : $" {Lang.Installing.OwnFolder} {Lang.Installing.StartWith(Carry.Script(entry.Recipe.Name))}");
+            Control pick = Ui.Choice<string?>([(Lang.Installing.Normal, null), (Lang.Installing.Portable, Installs.Portable)], now.Install, to => Install(entry, to));
+            pick.IsEnabled = !working && !Shell.Work.Busy;
+            rows.Add(Ui.Setting(Lang.Installing.How, how, pick));
+            Button zip = Ui.Button(Lang.Installing.SaveZip, () => Zip(entry));
+            zip.IsEnabled = !working && !Shell.Work.Busy;
+            rows.Add(Ui.Setting(Lang.Installing.Zip, Lang.Installing.SaveZipAbout(entry.Recipe.License), zip));
             Button check = Ui.Button(Lang.Tabs.CheckNow, Check);
             check.IsEnabled = !checking;
             rows.Add(Ui.Setting(Lang.Tabs.Check, checking ? Lang.Tabs.Checking : Lang.Tabs.CheckAbout, check));

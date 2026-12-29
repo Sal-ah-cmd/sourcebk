@@ -163,6 +163,50 @@ public static class SourceCheck
         catch (Exception ex) when (ex is Problem or JsonException or InvalidOperationException) { return null; }
     }
 
+    /// <summary>The whole id of a commit that someone only gave the start of. Null if its site can't be asked or doesn't know one.</summary>
+    public static string? Whole(string link, string id, CancellationToken cancel)
+    {
+        if (!Asks(link) || Parts(link) is not { } parts || !Picking.IsHash(id)) return null;
+        return Answer(parts.Site switch
+        {
+            "github.com" => $"https://api.github.com/repos/{parts.Owner}/{parts.Name}/commits/{id}?per_page=1&page=2", // Without the changed files, which can be thousands.
+            "gitlab.com" => $"https://gitlab.com/api/v4/projects/{Uri.EscapeDataString($"{parts.Owner}/{parts.Name}")}/repository/commits/{id}",
+            _ => $"https://codeberg.org/api/v1/repos/{parts.Owner}/{parts.Name}/git/commits/{id}?stat=false&verification=false&files=false",
+        }, about => Text(about, parts.Site == "gitlab.com" ? "id" : "sha") is { } all && all.StartsWith(id, StringComparison.OrdinalIgnoreCase) && all.Length is 40 or 64 ? all : null, cancel);
+    }
+
+    /// <summary>
+    /// GitHub shows commits from anyone's copy of a project under the address of the project itself. So a link to a commit can
+    /// look right and still lead to a stranger's code. True if this one is in the project's own history, false if that can't
+    /// be seen there, null if nobody could say.
+    /// </summary>
+    public static bool? Belongs(string link, string id, CancellationToken cancel)
+    {
+        if (Parts(link) is not { Name.Length: > 0 } parts) return null;
+        if (parts.Site == "gitlab.com")
+            return Answer<bool?>($"https://gitlab.com/api/v4/projects/{Uri.EscapeDataString($"{parts.Owner}/{parts.Name}")}/repository/commits/{id}/refs?type=all&per_page=1", all => all.ValueKind == JsonValueKind.Array ? all.GetArrayLength() > 0 : null, cancel);
+        if (parts.Site != "github.com") return null;
+        string project = $"https://api.github.com/repos/{parts.Owner}/{parts.Name}";
+        // "Behind" is everything that the main branch already has in it.
+        string? state = Answer($"{project}/compare/HEAD...{id}?per_page=1&page=2", about => Text(about, "status"), cancel);
+        if (state is "behind" or "identical") return true;
+        bool? newest = Answer<bool?>($"{project}/commits/{id}/branches-where-head", all => all.ValueKind == JsonValueKind.Array ? all.GetArrayLength() > 0 : null, cancel);
+        return newest == true ? true : state == null && newest == null ? null : false;
+    }
+
+    static T? Answer<T>(string url, Func<JsonElement, T?> read, CancellationToken cancel)
+    {
+        using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(Patience);
+        try
+        {
+            using JsonDocument answer = JsonDocument.Parse(Get(url, limit.Token));
+            return read(answer.RootElement);
+        }
+        catch (OperationCanceledException) { cancel.ThrowIfCancellationRequested(); return default; }
+        catch (Exception ex) when (ex is Problem or JsonException or InvalidOperationException) { return default; }
+    }
+
     /// <summary>When the code behind a release was made. Tests put something else here.</summary>
     internal static Func<string, string, CancellationToken, DateTimeOffset?> Made { get; set; } = GitSource.Born;
 
