@@ -72,9 +72,7 @@ sealed unsafe partial class WindowsProcess : IRunning
 
             StartupInfo info = new() { Size = (uint)sizeof(StartupInfo), Flags = 0x100, Input = nul, Output = outWrite, Error = errWrite, Attributes = attributes };
             string place = "";
-            string probe = Environment.GetEnvironmentVariable("SOURCEBK_PROBE") ?? "";
-            if (launch.Cage != null && !probe.Contains("noscreen")) (screen, place) = Screen(sid);
-            if (launch.Cage != null && !probe.Contains("nolesser")) lesser = Lesser();
+            if (launch.Cage != null) { (screen, place) = Screen(sid); lesser = Lesser(); }
             uint flags = NoWindow | UnicodeEnvironment | ExtendedInfo | (launch.Background ? BelowNormal : 0);
             char[] line = [.. command, '\0'], environment = Block(launch.Env), desktop = [.. place, '\0'];
             ProcessInformation started;
@@ -126,6 +124,35 @@ sealed unsafe partial class WindowsProcess : IRunning
     }
 
     public void Kill() => TerminateJobObject(job, 1);
+
+    readonly Dictionary<nint, nint> frozen = []; // Process numbers, and the handles to wake them with.
+
+    /// <summary>Windows can't stop a job as a whole, only one program after the other. New ones may start meanwhile, so it looks until there are none.</summary>
+    public void Freeze()
+    {
+        nint* list = stackalloc nint[1 + 1024];
+        for (int round = 0, found = 1; found > 0 && round < 50; round++)
+        {
+            found = 0;
+            if (!QueryInformationJobObject(job, 3, list, (1 + 1024) * (uint)sizeof(nint), 0)) return; // Two numbers, then the ids.
+            for (int i = 0; i < ((uint*)list)[1]; i++)
+            {
+                nint id = list[1 + i];
+                if (frozen.ContainsKey(id) || OpenProcess(0x0800 | 0x1000, false, (uint)id) is var one && one == 0) continue; // To stop it, and to ask about it.
+                if (!IsProcessInJob(one, job, out bool ours) || !ours) { CloseHandle(one); continue; } // Ended, and its number is another program's now.
+                NtSuspendProcess(one);
+                frozen[id] = one;
+                found++;
+            }
+        }
+    }
+
+    public void Thaw()
+    {
+        foreach (nint one in frozen.Values) { NtResumeProcess(one); CloseHandle(one); }
+        frozen.Clear();
+    }
+
     public int ExitCode => GetExitCodeProcess(process, out uint code) ? unchecked((int)code) : -1;
 
     public void Dispose()
@@ -133,6 +160,7 @@ sealed unsafe partial class WindowsProcess : IRunning
         process.Dispose();
         // Ends whatever is still running in it, and waits for that. What comes next works in the same folders without the cage.
         TerminateJobObject(job, 1);
+        Thaw();
         uint* about = stackalloc uint[12];
         for (int i = 0; i < 500 && QueryInformationJobObject(job, 1, about, 48, 0) && about[10] > 0; i++) Thread.Sleep(10);
         CloseHandle(job);
@@ -351,6 +379,10 @@ sealed unsafe partial class WindowsProcess : IRunning
     private static partial bool SetInformationJobObject(nint job, int kind, void* info, int size);
     [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool QueryInformationJobObject(nint job, int kind, void* info, uint size, nint returned);
     [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool TerminateJobObject(nint job, uint code);
+    [LibraryImport("kernel32.dll")] private static partial nint OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint id);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool IsProcessInJob(nint process, nint job, [MarshalAs(UnmanagedType.Bool)] out bool result);
+    [LibraryImport("ntdll.dll")] private static partial int NtSuspendProcess(nint process);
+    [LibraryImport("ntdll.dll")] private static partial int NtResumeProcess(nint process);
     [LibraryImport("userenv.dll", StringMarshalling = StringMarshalling.Utf16)]
     private static partial int CreateAppContainerProfile(string name, string display, string description, nint capabilities, uint count, out nint sid);
     [LibraryImport("userenv.dll", StringMarshalling = StringMarshalling.Utf16)] private static partial int DeriveAppContainerSidFromAppContainerName(string name, out nint sid);

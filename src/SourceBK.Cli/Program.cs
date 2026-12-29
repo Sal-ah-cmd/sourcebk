@@ -103,8 +103,35 @@ try
         case "remove":
         {
             Entry entry = Get(Need(1));
-            string? left = library.Remove(entry);
+            bool keep = args.ElementAtOrDefault(2) == "keep";
+            string? left = library.Remove(entry, new() { Choices = !keep, Saved = !keep });
             Console.WriteLine(Lang.Command.Removed(entry.Recipe.Name, left));
+            return 0;
+        }
+        case "space":
+        {
+            string? what = args.ElementAtOrDefault(1);
+            if (what == "clear") library.ClearBuilds(args.ElementAtOrDefault(2) is { } one ? [Get(one)] : library.Programs());
+            else if (what == "remove") library.RemoveTools([Need(2)]);
+            else if (what == "limit") { if (!int.TryParse(Need(2), out int most) || most < 0) throw new Problem(Lang.Command.NoNumber(args[2])); if (library.Limit(most) is > 0 and var over) Console.WriteLine(Lang.Storage.Over(Size(over))); }
+            else if (what != null) throw new Problem(Lang.Command.NoWord(what));
+            Usage usage = Storage.Measure(library, stop.Token);
+            foreach (ProgramShare p in usage.Programs) Console.WriteLine($"{p.Entry.Id,-28} {Lang.Storage.Share(Size(p.Program), Size(p.Source), Size(p.Build))}");
+            foreach (ToolShare t in usage.Tools) Console.WriteLine($"{t.Folder,-28} {Size(t.Bytes)}. {(t.UsedBy.Count == 0 ? Lang.Storage.Unused : Lang.Storage.UsedBy(t.UsedBy))}");
+            foreach (Remains r in usage.Kept) Console.WriteLine($"{r.Id,-28} {Size(r.Bytes)}. {Lang.Storage.Removed}");
+            Console.WriteLine($"{Lang.Storage.Used(Size(usage.All), library.Settings.SpaceLimit)}. {Lang.Storage.Left(Size(Place.Free(library.Home.Root)), Path.GetPathRoot(library.Home.Root)!)}");
+            return 0;
+        }
+        case "allow":
+        {
+            if (args.Length > 1)
+            {
+                string which = args[1].TrimEnd('\\', ':');
+                OpenDrive drive = OpenDrives.Now().FirstOrDefault(d => d.Letter.TrimEnd(':').Equals(which, StringComparison.OrdinalIgnoreCase)) ?? throw new Problem(Lang.Command.NoDrive(args[1]));
+                library.Allow(drive, args.ElementAtOrDefault(2) != "off");
+            }
+            foreach (OpenDrive drive in OpenDrives.Now()) Console.WriteLine(library.Settings.Drives.ContainsKey(drive.Id) ? Lang.Command.Allowed(drive.Name) : Lang.Command.NotAllowed(drive.Name));
+            if (OpenDrives.Now().Count == 0) Console.WriteLine(Lang.Command.NoDrives);
             return 0;
         }
         case "recipes":
@@ -178,7 +205,7 @@ string Need(int at) => args.ElementAtOrDefault(at) ?? throw new Problem(Lang.Com
 
 Origin? Look(string link)
 {
-    if (OpenDrives.Now() is { Count: > 0 } open) Console.WriteLine(Lang.Command.Warning($"{Lang.Check.Open(open)}. {Lang.Check.OpenAbout(open.Count)}"));
+    if (library.InTheWay() is { Count: > 0 } drives) Console.WriteLine(Lang.Command.Warning($"{Lang.Check.Unplug(drives)}. {Lang.Check.UnplugAbout(drives.Count)}"));
     if (Address.Local(link)) return null;
     Origin? origin = SourceCheck.Ask(link, stop.Token);
     if (origin != null) origin = SourceCheck.Compare(link, origin, DateTimeOffset.UtcNow, stop.Token);
@@ -188,6 +215,8 @@ Origin? Look(string link)
 }
 
 Entry Get(string id) => library.Find(id.ToLowerInvariant()) ?? throw new Problem(Lang.Command.NoProgram(id));
+
+static string Size(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.0} GB" : $"{(bytes + (1 << 20) - 1) >> 20} MB";
 
 static string Secret(string question)
 {

@@ -12,6 +12,9 @@ public sealed record Cage(string Name, bool Internet, IReadOnlyList<string> Writ
 public sealed record Launch(string Exe, IReadOnlyList<string> Args, string Folder, IReadOnlyDictionary<string, string> Env)
 {
     public Cage? Cage { get; init; }
+
+    /// <summary>Freezes it while a drive is plugged in that the cage can't keep it from.</summary>
+    public DriveGuard? Guard { get; init; }
     public bool Background { get; init; }
 
     /// <summary>How long it may stay silent before it counts as stuck. A stuck step would hold up everything after it.</summary>
@@ -37,9 +40,11 @@ public static partial class Runner
         TimeSpan step = TimeSpan.FromMilliseconds(Math.Min(10_000, launch.Patience.TotalMilliseconds / 4));
         int limit = (int)(launch.Patience / step);
         using IRunning running = OperatingSystem.IsWindows() ? WindowsProcess.Start(launch, Heard) : LinuxProcess.Start(launch, Heard);
+        using IDisposable? minded = launch.Guard?.Mind(running);
         using CancellationTokenRegistration stop = cancel.Register(running.Kill);
         while (!running.Wait(step))
         {
+            if (launch.Guard is { Held.Count: > 0 }) { Interlocked.Exchange(ref quiet, 0); continue; } // It's silent because it's frozen.
             if (Interlocked.Increment(ref quiet) < limit) continue;
             running.Kill();
             running.Wait(TimeSpan.FromSeconds(10));
@@ -118,11 +123,15 @@ interface IRunning : IDisposable
 {
     bool Wait(TimeSpan time);
     void Kill();
+
+    /// <summary>Stops it and everything it has started where they are, until it's thawed. Doing it twice changes nothing.</summary>
+    void Freeze();
+    void Thaw();
     int ExitCode { get; }
 }
 
 /// <summary>Linux: bubblewrap builds the cage from namespaces.</summary>
-sealed class LinuxProcess : IRunning
+sealed partial class LinuxProcess : IRunning
 {
     readonly Process process;
 
@@ -183,6 +192,25 @@ sealed class LinuxProcess : IRunning
         catch (InvalidOperationException) { } // Already gone.
         catch (Win32Exception) { }
     }
+
+    bool frozen;
+    public void Freeze() { if (!frozen) Signal(19); frozen = true; }
+    public void Thaw() { if (frozen) Signal(18); frozen = false; }
+
+    /// <summary>Tells it and everything below it to stop, or to go on.</summary>
+    void Signal(int what)
+    {
+        if (process.HasExited) return;
+        Dictionary<int, int> parents = [];
+        foreach (string folder in Directory.GetDirectories("/proc"))
+            try { if (int.TryParse(Path.GetFileName(folder), out int id) && File.ReadAllText(Path.Combine(folder, "stat")) is var stat) parents[id] = int.Parse(stat[(stat.LastIndexOf(')') + 2)..].Split(' ')[1]); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // Ended meanwhile.
+        List<int> all = [process.Id];
+        for (int i = 0; i < all.Count; i++) all.AddRange(parents.Where(p => p.Value == all[i]).Select(p => p.Key));
+        foreach (int id in all) kill(id, what);
+    }
+
+    [System.Runtime.InteropServices.LibraryImport("libc")] private static partial int kill(int process, int signal);
 
     public int ExitCode => process.ExitCode;
     public void Dispose() => process.Dispose();

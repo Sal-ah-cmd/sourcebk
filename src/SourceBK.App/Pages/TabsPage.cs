@@ -6,7 +6,7 @@ namespace SourceBK;
 enum Part { Overview, Versions, Build, Customize, Launch, Files, Log }
 
 /// <summary>Everything about one program: its name and what to do with it on top, and seven tabs below.</summary>
-sealed class TabsPage(string id, Part start = Part.Overview, bool remove = false) : Page
+sealed class TabsPage(string id, Part start = Part.Overview) : Page
 {
     readonly Dictionary<Part, Page> parts = [];
     Part here = start;
@@ -21,7 +21,7 @@ sealed class TabsPage(string id, Part start = Part.Overview, bool remove = false
             parts[here] = page = here switch
             {
                 Part.Overview => new ProgramPage(id), Part.Versions => new VersionsPage(id), Part.Build => new BuildPart(id), Part.Customize => new CustomizePart(id),
-                Part.Launch => new LaunchPart(id), Part.Files => new FilesPart(id, remove), _ => new LogPart(id),
+                Part.Launch => new LaunchPart(id), Part.Files => new FilesPart(id), _ => new LogPart(id),
             };
             (page.Shell, page.Host) = (Shell, this);
             return page;
@@ -73,7 +73,7 @@ sealed class TabsPage(string id, Part start = Part.Overview, bool remove = false
             strip.Children.Add(tab);
         }
         return Ui.Column(16,
-            Ui.Sides(Ui.Beside(Images.For(entry, 60), names), Ui.Row(8, open, Rows.Menu(Shell, one, Go, () => { parts[Part.Files] = new FilesPart(id, true) { Shell = Shell, Host = this }; Go(Part.Files); }, true))),
+            Ui.Sides(Ui.Beside(Images.For(entry, 60), names), Ui.Row(8, open, Rows.Menu(Shell, one, Go, true))),
             Ui.Column(0, strip, Ui.Rule()),
             Now.Body());
     }

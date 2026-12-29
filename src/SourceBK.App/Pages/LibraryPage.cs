@@ -67,11 +67,11 @@ sealed class LibraryPage : Page
         filter = filter with { Kind = Still(filter.Kind, kinds), Category = Still(filter.Category, categories), Tag = Still(filter.Tag, tags), Status = filter.Status is { } s && states.Contains(s) ? s : null };
         Fill();
         Control top = Ui.Ends(Ui.Title(Lang.Pages.Library), Ui.Row(8, all.Count > 1 ? search : null, add));
-        if (all.Count == 1) return Ui.Column(16, top, shown);
+        if (all.Count == 1) return Ui.Column(16, top, Rows.Low(Shell), shown);
 
         Control Pick<T>(string name, List<(string, T)> options, T picked, Action<T> pick) => Ui.Small(name, options, picked, value => { pick(value); Fill(); });
         void Keep(Func<Settings, Settings> change) => Library.Settings = change(Library.Settings);
-        return Ui.Column(16, top,
+        return Ui.Column(16, top, Rows.Low(Shell),
             kinds.Count < 2 ? null : Ui.Flow([.. kinds.Select(k => ((string?)k.Name, Lang.Shelf.Kinds(k.Name), k.Count)).Prepend((null, Lang.Shelf.All, all.Count)).Select(k => Chip(k.Item1, $"{k.Item2} {k.Item3}"))]),
             Ui.Ends(
                 Ui.Flow(
@@ -178,7 +178,7 @@ sealed class LibraryPage : Page
         };
     }
 
-    Button More(Shelved one) => Rows.Menu(Shell, one, part => Shell.Open(Shell.PageOf(one.Entry.Id, part)), () => Shell.Open(Shell.PageOf(one.Entry.Id, Part.Files, true)));
+    Button More(Shelved one) => Rows.Menu(Shell, one, part => Shell.Open(Shell.PageOf(one.Entry.Id, part)));
 
     /// <summary>Going through every folder takes a moment, so it's only done when someone sorts by size.</summary>
     async void Measure()

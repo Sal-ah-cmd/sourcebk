@@ -101,6 +101,11 @@ public sealed class Library
         ProgramFolder folder = Home.Program(recipe.Id);
         if (Find(recipe.Id) is { } there && there.Recipe.Source != recipe.Source)
             throw new Problem(Lang.Library.Taken(there.Recipe.Name));
+        if (!File.Exists(folder.Choices) && KeptFor(recipe) is { } kept)
+        {
+            Files.Write(folder.Choices, Json.Text(kept.Choices));
+            File.Delete(folder.Kept);
+        }
         Files.Write(folder.Recipe, Json.Text(recipe));
         Entry entry = Find(recipe.Id)!;
         string shape = recipe.Shape(System);
@@ -196,6 +201,31 @@ public sealed class Library
         return Versions.Newer(have.Version, next) ? next : null;
     }
 
+    // ---- Drives that Windows can't lock ----
+
+    DriveGuard? guard;
+
+    DriveGuard Watch(bool waits, Action<string> log) => guard = place.Guard = new(Settings.Drives.Keys, waits, log);
+
+    /// <summary>The drives that the build of this SourceBK stands still for right now.</summary>
+    public IReadOnlyList<OpenDrive> Held => guard?.Held ?? [];
+
+    /// <summary>The drives that a build would stand still for.</summary>
+    public IReadOnlyList<OpenDrive> InTheWay() => [.. OpenDrives.Now().Where(d => !Settings.Drives.ContainsKey(d.Id))];
+
+    /// <summary>The user lets the build go on, although it could get at what's on these drives.</summary>
+    public void GoOn() => guard?.GoOn();
+
+    /// <summary>The user doesn't mind builds getting at this drive, also in the future. Or does again.</summary>
+    public void Allow(OpenDrive drive, bool on = true)
+    {
+        Dictionary<string, string> drives = new(Settings.Drives);
+        if (on) drives[drive.Id] = drive.Name; else drives.Remove(drive.Id);
+        Settings = Settings with { Drives = drives };
+        if (on && Held.All(d => drives.ContainsKey(d.Id))) guard?.GoOn();
+        Interlocked.Increment(ref changes);
+    }
+
     // ---- Building ----
 
     /// <summary>Builds one release and installs it, or leaves it waiting while the program is open.</summary>
@@ -231,10 +261,11 @@ public sealed class Library
                 {
                     if (gone) release = builder.SourceOf(entry.Recipe).Newest(entry.Recipe.Source, [release], cancel);
                     entry = Kept(entry, release, Write, cancel);
-                    if (OpenDrives.Now() is { Count: > 0 } open) Write(Lang.Check.NotLocked(open));
+                    if (OpenDrives.Now().Where(d => Settings.Drives.ContainsKey(d.Id)).ToList() is { Count: > 0 } open) Write(Lang.Check.NotLocked(OpenDrive.Names(open)));
                     Power.StayAwake(true);
+                    using DriveGuard watch = Watch(!background, Write);
                     try { builder.Build(entry.Folder, entry.Recipe, release, entry.Choices, background ? Settings.Processor : "full", say, Write, cancel, entry.Recipe.Type == null ? null : files => { (entry, Recipe recipe) = Fresh(entry, release, files); return recipe; }); }
-                    finally { Power.StayAwake(false); }
+                    finally { Power.StayAwake(false); guard = place.Guard = null; }
                 }
             }
             Change(entry, c => c with { Failed = null });
@@ -260,7 +291,12 @@ public sealed class Library
             Write(ex is Problem ? ex.Message : ex.ToString());
             throw;
         }
-        finally { if (!Settings.KeepBuildFiles) Clear(entry.Folder); }
+        finally
+        {
+            if (!Settings.KeepBuildFiles) Clear(entry.Folder);
+            try { if (Storage.Fit(this, (long)Settings.SpaceLimit << 30, Write) is > 0 and var over) Write(Lang.Storage.StillOver(over)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Write(ex.Message); } // The build itself went as it went.
+        }
     }
 
     /// <summary>
@@ -331,7 +367,9 @@ public sealed class Library
     public int Inside(Entry entry, string command, Action<string> log, CancellationToken cancel)
     {
         using FileStream only = OnlyOne();
-        return builder.Inside(entry.Folder, entry.Recipe, entry.Installed?.Version ?? entry.Choices.Latest ?? "0", entry.Choices, command, log, cancel);
+        using DriveGuard watch = Watch(true, log);
+        try { return builder.Inside(entry.Folder, entry.Recipe, entry.Installed?.Version ?? entry.Choices.Latest ?? "0", entry.Choices, command, log, cancel); }
+        finally { guard = place.Guard = null; }
     }
 
     /// <summary>A build only counts as the same if the recipe and the chosen parts are the same too.</summary>
@@ -538,22 +576,109 @@ public sealed class Library
         return (changed, missing, Keep.Others(app, built).Count, same);
     }
 
-    /// <summary>Removes a program. Returns the folder with the user's own files if there were any in it, otherwise null.</summary>
-    public string? Remove(Entry entry)
+    /// <summary>Removes a program, and what else the user wants gone. Returns the folder with the user's own files if there are still any in it, otherwise null.</summary>
+    public string? Remove(Entry entry, Parting? what = null)
     {
+        what ??= new();
         using FileStream only = OnlyOne();
         entry = Now(entry);
         if (Running(entry)) throw new Problem(Lang.Library.CloseFirst(entry.Recipe.Name));
+        // What's the user's goes first, into the Recycle Bin. If that doesn't work, everything is still there.
+        List<string> theirs = [];
+        if (what.Settings) theirs.AddRange(SourceBK.Backups.Places(entry));
+        if (what.Own && entry.Installed != null) theirs.AddRange(Keep.Others(entry.Folder.App, entry.Installed).Select(f => Path.Combine(entry.Folder.App, f)));
+        Files.Recycle(theirs);
+        if (!what.Choices)
+        {
+            // Not what only made sense for this copy: what's out, and which version didn't build.
+            Choices picked = entry.Choices with { Failed = null, Checked = null, Latest = null, Seen = [], Settled = null, Opened = null };
+            Files.Write(entry.Folder.Kept, Json.Text(new Kept { Name = entry.Recipe.Name, Source = entry.Recipe.Source, Date = DateTimeOffset.UtcNow, Choices = picked }));
+        }
         foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Remove(entry);
         Interlocked.Increment(ref changes);
         ProgramFolder f = entry.Folder;
         bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed);
-        foreach (string folder in new[] { f.Fresh, f.Previous, f.Work, f.Given, f.Own, f.Backups }) Files.Delete(folder);
-        place.Forget(f);
+        foreach (string folder in new[] { f.Fresh, f.Previous }) Files.Delete(folder);
+        if (what.Build) foreach (string folder in new[] { f.Work, f.Given }) Files.Delete(folder);
+        if (what.Choices) { Files.Delete(f.Own); File.Delete(f.Kept); }
+        if (what.Saved) Files.Delete(f.Backups);
+        if (what.Build) place.Forget(f);
         foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
-        if (!empty) return f.App;
-        Files.Delete(f.Root);
-        return null;
+        if (what is { Build: true, Choices: true, Saved: true } && empty) Files.Delete(f.Root);
+        return empty ? null : f.App;
+    }
+
+    /// <summary>Files in a program's folder that didn't come with it, but from the user or the program itself.</summary>
+    public static List<string> Theirs(Entry entry) => entry.Installed == null ? [] : Keep.Others(entry.Folder.App, entry.Installed);
+
+    /// <summary>Deletes what was kept of removed programs, but not files of the user's. For when SourceBK itself goes.</summary>
+    public void DropKept()
+    {
+        using FileStream only = OnlyOne();
+        foreach (Remains left in Remaining())
+        {
+            ProgramFolder f = Home.Program(left.Id);
+            foreach (string folder in new[] { f.Own, f.Backups, f.Work, f.Given }) Files.Delete(folder);
+            File.Delete(f.Kept);
+            if (!Directory.EnumerateFileSystemEntries(f.Root).Any()) Directory.Delete(f.Root);
+        }
+    }
+
+    /// <summary>What programs left that aren't here anymore: what the user wanted to keep, and files of theirs.</summary>
+    public List<Remains> Remaining()
+    {
+        List<Remains> all = [];
+        if (!Directory.Exists(Home.Programs)) return all;
+        foreach (string folder in Directory.GetDirectories(Home.Programs))
+        {
+            ProgramFolder f = Home.Program(Path.GetFileName(folder));
+            if (!File.Exists(f.Recipe)) all.Add(new(f.Id, KeptOf(f)?.Name ?? f.Id, folder, Files.Size(folder)));
+        }
+        return [.. all.Where(r => r.Bytes > 0)];
+    }
+
+    /// <summary>What the user had picked for this source before the program was removed, or null.</summary>
+    public Kept? KeptFor(Recipe recipe) => KeptOf(Home.Program(recipe.Id)) is { } kept && kept.Source == recipe.Source ? kept : null;
+
+    static Kept? KeptOf(ProgramFolder folder)
+    {
+        try { return File.Exists(folder.Kept) ? Json.Read(File.ReadAllText(folder.Kept), Json.Default.Kept) : null; }
+        catch (Problem) { return null; }
+    }
+
+    /// <summary>Puts what's left of a removed program into the Recycle Bin.</summary>
+    public void Forget(Remains left)
+    {
+        using FileStream only = OnlyOne();
+        if (File.Exists(Home.Program(left.Id).Recipe)) return; // It's back.
+        Files.Recycle([left.Folder]);
+        Interlocked.Increment(ref changes);
+    }
+
+    // ---- Space ----
+
+    /// <summary>Clears the build files of these programs. Their next version takes longer.</summary>
+    public void ClearBuilds(IEnumerable<Entry> programs)
+    {
+        using FileStream only = OnlyOne();
+        foreach (Entry entry in programs) Clear(entry.Folder);
+        Interlocked.Increment(ref changes);
+    }
+
+    /// <summary>Removes shared tools, by their folders' names. The next build that needs one downloads it again.</summary>
+    public void RemoveTools(IEnumerable<string> folders)
+    {
+        using FileStream only = OnlyOne();
+        foreach (string folder in folders) Tools.Remove(folder);
+    }
+
+    /// <summary>Sets how much room everything may take, and clears what's too much right away. Returns what's still too much.</summary>
+    public long Limit(int gigabytes)
+    {
+        Settings = Settings with { SpaceLimit = gigabytes };
+        if (gigabytes <= 0) return 0;
+        using FileStream only = OnlyOne();
+        return Storage.Fit(this, (long)gigabytes << 30, _ => { });
     }
 
     /// <summary>Adds or removes shortcuts after a setting changed.</summary>
@@ -565,15 +690,11 @@ public sealed class Library
 
     public long Space(Entry entry) => Files.Size(entry.Folder.Root);
 
-    /// <summary>What a program's source and build files take up.</summary>
-    public static long Building(ProgramFolder program) => Files.Size(program.Work) + Files.Size(program.Git);
+    /// <summary>What a program's build files take up.</summary>
+    public static long Building(ProgramFolder program) => Files.Size(program.Work);
 
-    /// <summary>Deletes a program's source and build files. The next version then takes longer.</summary>
-    public static void Clear(ProgramFolder program)
-    {
-        Files.Delete(program.Work);
-        Files.Delete(program.Git);
-    }
+    /// <summary>Deletes a program's build files. Its source stays, packed: git or our copy of the zip can lay it out again.</summary>
+    internal static void Clear(ProgramFolder program) => Files.Delete(program.Work);
 }
 
 /// <summary>

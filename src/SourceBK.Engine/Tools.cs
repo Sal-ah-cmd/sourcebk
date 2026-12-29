@@ -325,13 +325,39 @@ public sealed class Toolbox(Home home, string system)
         if (tool.Special == "visual-studio" && VisualStudio.Find() == null) throw new Problem(Lang.Tools.NotYet(tool.Name));
     }
 
-    /// <summary>Shared tools and their sizes, for the storage page.</summary>
-    public IEnumerable<(string Name, string Folder, long Bytes)> Installed()
+    /// <summary>Our own copies of tools and their sizes. The folder's name is what they're known by here.</summary>
+    public IEnumerable<(string Folder, string Name, string Version, long Bytes)> Installed()
     {
         if (!Directory.Exists(home.Tools)) yield break;
-        foreach (string folder in Directory.GetDirectories(home.Tools))
-            if (File.Exists(Path.Combine(folder, Prints)))
-                yield return (Path.GetFileName(folder), folder, Files.Size(folder));
+        foreach (string folder in Directory.GetDirectories(home.Tools).Order(StringComparer.OrdinalIgnoreCase))
+        {
+            if (!File.Exists(Path.Combine(folder, Prints))) continue;
+            string own = Path.GetFileName(folder);
+            // "godot-templates-4.8" also begins with "godot".
+            string? key = Catalog.Keys.Where(k => own.StartsWith(k + "-", StringComparison.Ordinal)).MaxBy(k => k.Length);
+            yield return (own, key == null ? own : key == "msvc" ? Lang.Tools.Compiler : Catalog[key].Name, key == null ? "" : own[(key.Length + 1)..], Files.Size(folder));
+        }
+    }
+
+    /// <summary>The copies that a build would use, by their folders' names. Tools that are installed on this PC aren't among them.</summary>
+    public IEnumerable<string> Uses(BuildEntry? build)
+    {
+        if (build == null) yield break;
+        if (OperatingSystem.IsWindows()) yield return $"git-answers-{Catalog["git-answers"].Versions[0].Version}";
+        foreach ((string key, string wanted) in build.Tools)
+        {
+            if (Catalog.GetValueOrDefault(key) is not { } tool) continue;
+            if (tool.Special == "visual-studio") { if (Directory.Exists(home.Tools)) foreach (string copy in Directory.GetDirectories(home.Tools, "msvc-*")) yield return Path.GetFileName(copy); }
+            else if (tool.Special == "msys2") yield return $"{key}-{tool.Versions[0].Version}";
+            else if (OnPath(tool) == null && Pick(tool, wanted, system) is { } pick) yield return $"{key}-{pick.Version.Version}";
+        }
+    }
+
+    /// <summary>Removes one copy. The next build that needs it downloads it again.</summary>
+    internal void Remove(string folder)
+    {
+        if (folder != Path.GetFileName(folder) || folder is "" or "." or "..") throw new Problem(Lang.Tools.Unknown(folder));
+        Files.Delete(Path.Combine(home.Tools, folder));
     }
 }
 

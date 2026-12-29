@@ -205,6 +205,26 @@ public sealed record Question
     [JsonIgnore] public string Parts => Scripts == null ? "" : string.Join(", ", Scripts.Split(' ').Where(w => w.LastIndexOf('@') > 0)) is { Length: > 0 } names ? names : Scripts;
 }
 
+/// <summary>What goes with a program when it's removed. The program itself always does, with its shortcuts and file types.</summary>
+public sealed record Parting
+{
+    public bool Build { get; init; } = true;     // Source and build files.
+    public bool Choices { get; init; } = true;   // What the user picked for it, and their icon.
+    public bool Saved { get; init; } = true;     // The backups of its settings.
+    public bool Settings { get; init; }          // Its settings themselves, in the user's own folders.
+    public bool Own { get; init; }               // Files the user has put into its folder.
+}
+
+/// <summary>What the user had picked for a program that was removed.</summary>
+public sealed record Kept
+{
+    public int Format { get; set; } = 1;
+    public string Name { get; set; } = "";
+    public string Source { get; set; } = "";
+    public DateTimeOffset Date { get; set; }
+    public Choices Choices { get; set; } = new();
+}
+
 /// <summary>What was built, and from what.</summary>
 public record Head
 {
@@ -252,6 +272,8 @@ public sealed record Settings
     public string Group { get; set; } = "category";
     public string Sort { get; set; } = "name";
     public string View { get; set; } = "list";
+    public Dictionary<string, string> Drives { get; set; } = []; // The ones that Windows can't lock and the user allows anyway: their ids, and what they were called.
+    public int SpaceLimit { get; set; }          // In GB. Zero is none.
     public string? KeyFile { get; set; }         // Only for whoever makes the releases: where the key is. Never what's in it.
 }
 
@@ -261,6 +283,7 @@ public sealed record Settings
 [JsonSerializable(typeof(ProjectType))]
 [JsonSerializable(typeof(Choices))]
 [JsonSerializable(typeof(Saved))]
+[JsonSerializable(typeof(Kept))]
 [JsonSerializable(typeof(Question))]
 [JsonSerializable(typeof(Changed))]
 [JsonSerializable(typeof(Head))]

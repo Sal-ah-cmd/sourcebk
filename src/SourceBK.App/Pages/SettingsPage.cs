@@ -5,10 +5,8 @@ namespace SourceBK;
 /// <summary>The settings for everything. In the light version, those of the program are above them.</summary>
 sealed class SettingsPage(string? id = null) : Page
 {
-    long? toolBytes;
+    long? all;
     DateTimeOffset? last;
-    readonly Dictionary<string, (long All, long Leftovers)> space = [];
-    bool sure;
 
     public override string Title => Lang.Common.Settings;
 
@@ -16,17 +14,11 @@ sealed class SettingsPage(string? id = null) : Page
 
     async void Measure()
     {
-        List<Entry> programs = Library.Programs();
-        Dictionary<string, (long, long)> sizes = [];
-        long tools = await Task.Run(() =>
+        all = await Task.Run(() =>
         {
             if (id != null) last = Backups.List(Library.Home.Program(id)).FirstOrDefault().About?.Date;
-            foreach (Entry entry in programs) sizes[entry.Id] = (Library.Space(entry), Library.Building(entry.Folder));
-            return Library.Tools.Installed().Sum(t => t.Bytes);
+            return Storage.Measure(Library).All;
         });
-        space.Clear();
-        foreach ((string key, (long, long) size) in sizes) space[key] = size;
-        toolBytes = tools;
         Redraw();
     }
 
@@ -76,6 +68,7 @@ sealed class SettingsPage(string? id = null) : Page
                 Ui.Column(2, Ui.Text(Lang.Preferences.Changes, bold: true), Ui.Quiet(Lang.Preferences.ChangesAbout)),
                 Ui.Column(2, Ui.Text(Lang.Preferences.BeforeInstall, bold: true), Ui.Quiet(Lang.Preferences.BeforeInstallAbout)),
                 Ui.Column(2, Ui.Text(Lang.Preferences.NotProtected, bold: true), Ui.Quiet(Lang.Preferences.NotProtectedAbout)))),
+            now.Drives.Count == 0 ? null : Ui.Rows(now.Drives.Select(d => Ui.Setting(d.Value, Lang.Preferences.Allowed, Ui.Button(Lang.Preferences.NotAnymore, () => { Library.Allow(new("", d.Value, d.Key), false); Redraw(); })))),
             Ui.Heading(Lang.Preferences.About),
             Ui.Card(Ui.Column(4, Ui.Text($"SourceBK {SelfUpdate.Version}"), Ui.Quiet(SelfUpdate.On ? Lang.Preferences.SelfOn : Lang.Preferences.SelfOff, "Small"))));
         return Ui.Column(12, [.. parts]);
@@ -97,23 +90,13 @@ sealed class SettingsPage(string? id = null) : Page
         yield return BackupsPage.Row(Shell, entry.Id, last);
         yield return Ui.Setting(Lang.Preferences.More, Lang.Preferences.MoreAbout, Ui.Button(Lang.Programs.Open, () => Shell.Open(new TabsPage(entry.Id, Part.Customize))));
         if (Rows.Again(entry, () => { Shell.Back(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } again) yield return again;
-        yield return Rows.Uninstall(Shell, entry, sure, on => { sure = on; Redraw(); });
+        yield return Rows.Uninstall(Shell, entry);
     }
 
     IEnumerable<Control> Space()
     {
-        bool busy = Shell.Work.Busy;
-        foreach (Entry entry in Shell.Programs)
-        {
-            (long all, long leftovers) = space.GetValueOrDefault(entry.Id);
-            Button clear = Ui.Button(Lang.Preferences.ClearFiles, async () => { if (await Shell.Try(() => Library.Clear(entry.Folder))) Measure(); });
-            clear.IsEnabled = !busy && leftovers > 0;
-            yield return Ui.Setting(entry.Recipe.Name, toolBytes == null ? Lang.Preferences.Measuring : Lang.Preferences.Size(Ui.Size(all), leftovers > 0 ? Ui.Size(leftovers) : null), clear);
-        }
-        Button tools = Ui.Button(Lang.Common.Remove, async () => { if (await Shell.Try(() => Files.Delete(Library.Home.Tools))) Measure(); });
-        tools.IsEnabled = !busy && toolBytes > 0;
-        yield return Ui.Setting(Lang.Preferences.Tools, toolBytes == null ? Lang.Preferences.Measuring : Lang.Preferences.ToolsSize(Ui.Size(toolBytes.Value)), tools);
-        bool empty = Shell.Programs.Count == 0 && !busy;
+        yield return Ui.Setting(Lang.Storage.Title, all is { } bytes ? Lang.Storage.Used(Ui.Size(bytes), Library.Settings.SpaceLimit) : Lang.Preferences.Measuring, Ui.Button(Lang.Storage.Open, () => Shell.Open(new StoragePage())));
+        bool empty = Shell.Programs.Count == 0 && !Shell.Work.Busy;
         yield return Ui.Setting(Lang.Preferences.Place, empty ? $"{Library.Home.Root}\n{Lang.Preferences.PlaceAbout}" : Library.Home.Root,
             Ui.Row(8, empty ? Ui.Button(Lang.Preferences.ChangePlace, () => Shell.Open(new SetupPage())) : null, Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(Library.Home.Root))));
     }

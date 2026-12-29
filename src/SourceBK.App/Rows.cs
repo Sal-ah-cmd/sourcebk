@@ -17,27 +17,29 @@ static class Rows
 
     public static Control? Again(Entry entry, Action go) => entry.Installed == null ? null : Ui.Setting(Lang.Preferences.Again, entry.Recipe.Options.Count > 0 ? Lang.Preferences.AgainAbout : Lang.Preferences.AgainPlain, Ui.Button(Lang.Preferences.BuildAgain, go));
 
-    /// <summary>Uninstalling takes two presses. The second one says what it's about.</summary>
-    public static Control Uninstall(Shell shell, Entry entry, bool sure, Action<bool> ask)
+    /// <summary>Leads to the window that asks what goes and what stays.</summary>
+    public static Control Uninstall(Shell shell, Entry entry) => Ui.Setting(Lang.Preferences.Uninstall(entry.Recipe.Name), Lang.Preferences.UninstallAbout, Ui.Button(Lang.Common.Uninstall, () => shell.Open(new UninstallPage(entry.Id))));
+
+    /// <summary>Says so if the drive with the library is almost full. Null if it isn't.</summary>
+    public static Control? Low(Shell shell, Usage? usage = null)
     {
-        string name = entry.Recipe.Name;
-        return !sure ? Ui.Setting(Lang.Preferences.Uninstall(name), Lang.Preferences.UninstallAbout, Ui.Button(Lang.Common.Uninstall, () => ask(true)))
-            : Ui.Sides(Ui.Text(Lang.Preferences.Sure(name), bold: true), Ui.Row(8, Ui.Button(Lang.Preferences.Keep, () => ask(false)), Ui.Button(Lang.Common.Uninstall, () => Remove(shell, entry), "main")));
+        if (Storage.Short(shell.Library.Home) is not { } free) return null;
+        string title = Lang.Storage.Low(Ui.Size(free), Storage.Drive(shell.Library.Home));
+        return usage != null ? Ui.Note(Ui.Heading(title), Ui.Text(Lang.Storage.LowAbout(Ui.Size(usage.OfBuilds)))) : Ui.Note(Ui.Ends(Ui.Heading(title), Ui.Button(Lang.Storage.Look, () => shell.Open(new StoragePage()))));
     }
 
-    static async void Remove(Shell shell, Entry entry)
-    {
-        string? left = null;
-        if (shell.Work.Busy) { shell.Say(Lang.Preferences.StillBuilding); return; }
-        if (!await shell.Try(() => left = shell.Library.Remove(entry))) return;
-        shell.Work.Clear(entry.Id);
-        InBackground.Sync(shell.Library);
-        shell.Home();
-        if (left != null) shell.Say(Lang.Preferences.Removed(entry.Recipe.Name, left));
-    }
+    /// <summary>What a running build stands still for, and how it can go on. Null while it runs.</summary>
+    public static Control? Standing(Shell shell) => shell.Library.Held is not { Count: > 0 } drives ? null
+        : Ui.Note(Ui.Heading(Lang.Check.Standing(drives)), Ui.Text(Lang.Check.StandingAbout(drives.Count)), Ui.Flow(Ui.Button(Lang.Check.GoOn, () => shell.Library.GoOn()), Allow(shell, drives, () => { })));
+
+    /// <summary>What to do about a drive before anything is built.</summary>
+    public static Control? Unplug(Shell shell, IReadOnlyList<OpenDrive> drives, Action then) => drives.Count == 0 ? null
+        : Ui.Note(Ui.Heading(Lang.Check.Unplug(drives)), Ui.Text(Lang.Check.UnplugAbout(drives.Count)), Ui.Flow(Allow(shell, drives, then)));
+
+    static Button Allow(Shell shell, IReadOnlyList<OpenDrive> drives, Action then) => Ui.Button(Lang.Check.AllowDrive(drives.Count), () => { foreach (OpenDrive drive in drives) shell.Library.Allow(drive); then(); });
 
     /// <summary>The "…" of a program, in the library and on its own page.</summary>
-    public static Button Menu(Shell shell, Shelved one, Action<Part> show, Action uninstall, bool page = false)
+    public static Button Menu(Shell shell, Shelved one, Action<Part> show, bool page = false)
     {
         Entry entry = one.Entry;
         List<(string, Action)?> items = [];
@@ -48,7 +50,7 @@ static class Rows
         if (Say.News(entry) is { } news) items.Add((Lang.Program.WhatsNew, () => shell.Show(news)));
         if (entry.Installed != null) items.Add((Lang.Common.OpenFolder, () => shell.Show(entry.Folder.App)));
         items.Add(null);
-        items.Add((Lang.Common.Uninstall, uninstall));
+        items.Add((Lang.Common.Uninstall, () => shell.Open(new UninstallPage(entry.Id))));
         return Ui.Menu(Lang.Shelf.More(entry.Recipe.Name), items);
     }
 

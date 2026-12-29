@@ -265,7 +265,7 @@ sealed class Shell : Window
     }
 
     /// <summary>A program's page: all of its tabs, or in the light version just how it's doing.</summary>
-    public Page PageOf(string id, Part part = Part.Overview, bool remove = false) => Full ? new TabsPage(id, part, remove) : new ProgramPage(id);
+    public Page PageOf(string id, Part part = Part.Overview) => Full ? new TabsPage(id, part) : new ProgramPage(id);
 
     void Count()
     {

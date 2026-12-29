@@ -80,8 +80,9 @@ static class InBackground
             try { library.Remove(entry); }
             catch (Problem ex) { Log($"{entry.Recipe.Name} stays: {ex.Message}"); } // Still open, for example.
         if (library.Programs().Count > 0) return 1;
-        foreach (string folder in new[] { Here.Tools, Here.Themes, Path.Combine(Here.Root, "update") }) Files.Delete(folder);
-        foreach (string file in new[] { Here.Settings, Path.Combine(Here.Root, "sourcebk.log") }) File.Delete(file);
+        library.DropKept();
+        foreach (string folder in new[] { Here.Tools, Here.Themes, Here.Downloaded, Path.Combine(Here.Root, "update") }) Files.Delete(folder);
+        foreach (string file in new[] { Here.Settings, Path.Combine(Here.Root, "low"), Path.Combine(Here.Root, "sourcebk.log") }) File.Delete(file);
         // Only goes if nothing of the user's is left in it.
         if (Directory.Exists(Here.Programs) && !Directory.EnumerateFileSystemEntries(Here.Programs).Any()) Directory.Delete(Here.Programs);
         if (!Directory.EnumerateFileSystemEntries(Here.Root).Any()) Directory.Delete(Here.Root);

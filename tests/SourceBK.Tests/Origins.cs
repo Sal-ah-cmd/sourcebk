@@ -29,9 +29,9 @@ static class Origins
     public static void Drives(Action<string, object?, object?> equal)
     {
         equal("drives with permissions", string.Join(' ', new[] { "NTFS", "ReFS", "FAT32", "exFAT", "FAT", "UDF" }.Where(OpenDrives.Locks)), "NTFS ReFS");
-        equal("one drive", Lang.Check.Open(["BAIT (U:)"]), "A build can get at BAIT (U:)");
-        equal("three drives", Lang.Check.Open(["A (U:)", "V:", "W:"]), "A build can get at A (U:), V: and W:");
-        equal("this PC's own drive isn't one", OpenDrives.Now().Any(d => d.Contains("C:")), false);
+        equal("one drive", Lang.Check.Unplug([new("U:", "BAIT", "1")]), "Unplug BAIT (U:) first");
+        equal("three drives", Lang.Check.Standing([new("U:", "A", "1"), new("V:", "", "2"), new("W:", "", "3")]), "Waiting until A (U:), V: and W: are unplugged");
+        equal("this PC's own drive isn't one", OpenDrives.Now().Any(d => d.Letter == "C:"), false);
     }
 
     public static void Warnings(Action<string, object?, object?> equal) => With(new()

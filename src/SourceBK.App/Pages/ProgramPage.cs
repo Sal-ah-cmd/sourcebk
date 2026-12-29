@@ -12,6 +12,7 @@ sealed class ProgramPage(string id) : Page
     bool checking;
     DateTime tried;
     string drawnAs = "";
+    IReadOnlyList<OpenDrive> held = [];
     (long All, long Program, long Build)? space;
     (string Name, Saved About)? before; // After going back a version: its settings from back then.
 
@@ -58,7 +59,7 @@ sealed class ProgramPage(string id) : Page
     async void Measure()
     {
         if (Library.Find(id, true) is not { } entry) return;
-        space = await Task.Run(() => (Library.Space(entry), Files.Size(entry.Folder.App) + Files.Size(entry.Folder.Previous), Library.Building(entry.Folder)));
+        space = await Task.Run(() => (Library.Space(entry), Files.Size(entry.Folder.App) + Files.Size(entry.Folder.Previous), Library.Building(entry.Folder) + Files.Size(entry.Folder.Given)));
         Redraw();
     }
 
@@ -188,7 +189,8 @@ sealed class ProgramPage(string id) : Page
         if (Library.Busy && !busy) detail = Ui.Quiet(Lang.Program.BusyElsewhere);
         if (remark != null) note = Ui.Note(Ui.Text(remark));
         if (note == null && before is { } old && entry.Installed != null && job is not ({ Running: true } or { InLine: true })) note = Older(entry, old);
-        if (job is { Running: true }) Tick();
+        held = Library.Held;
+        if (job is { Running: true }) { note = Rows.Standing(Shell) as Border ?? note; Tick(); }
         bar.IsVisible = !asks && (job is not { Running: false } || note == null);
         if (tab) return Ui.Column(16, Ui.Column(4, Ui.Heading(title), detail), job is { Running: true } || entry.Waiting != null ? bar : null, note, buttons.Count > 0 ? Ui.Flow([.. buttons]) : null, Ui.Rule(), Ui.Fields(Facts(entry)), entry.Installed == null ? null : How(entry, entry.Installed));
         return Ui.Column(16, Ui.Beside(Images.For(entry, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage(id)))));
@@ -291,6 +293,7 @@ sealed class ProgramPage(string id) : Page
     {
         if (drawn is { Running: true } job)
         {
+            if (!held.SequenceEqual(Library.Held)) { Redraw(); return; }
             Progress now = job.Latest;
             bar.Percent = now.Percent;
             string text = Say.Doing(now);

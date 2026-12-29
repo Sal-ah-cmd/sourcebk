@@ -145,11 +145,11 @@ sealed class LaunchPart : Page
 }
 
 /// <summary>Where a program's files are, whether they're whole, and getting rid of them.</summary>
-sealed class FilesPart(string id, bool remove) : Page
+sealed class FilesPart(string id) : Page
 {
     long? build;
     DateTimeOffset? last;
-    bool sure = remove, checking;
+    bool checking;
     string? result;
     bool damaged;
 
@@ -184,7 +184,7 @@ sealed class FilesPart(string id, bool remove) : Page
     {
         if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
         List<Control> rows = [Ui.Setting(Lang.Tabs.Folder, entry.Folder.App, Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(entry.Installed == null ? entry.Folder.Root : entry.Folder.App)))];
-        Button clear = Ui.Button(Lang.Preferences.ClearFiles, async () => { if (await Shell.Try(() => Library.Clear(entry.Folder))) Measure(); });
+        Button clear = Ui.Button(Lang.Preferences.ClearFiles, async () => { if (await Shell.Try(() => Library.ClearBuilds([entry]))) Measure(); });
         clear.IsEnabled = !Shell.Work.Busy && build > 0;
         rows.Add(Ui.Setting(Lang.Tabs.Clear, build == null ? Lang.Preferences.Measuring : $"{Ui.Size(build.Value)}. {Lang.Tabs.ClearAbout}", clear));
         if (entry.Installed != null)
@@ -196,7 +196,7 @@ sealed class FilesPart(string id, bool remove) : Page
         }
         return Ui.Column(16, Ui.Rows(rows),
             result == null ? null : Ui.Note(Ui.Text(result, damaged ? "Problem" : "Good"), !damaged ? null : Ui.Text(Lang.Tabs.Repair), !damaged ? null : Ui.Flow(Ui.Button(Lang.Preferences.BuildAgain, () => { result = null; Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }))),
-            Ui.Rows([Rows.Uninstall(Shell, entry, sure, on => { sure = on; Redraw(); })]));
+            Ui.Rows([Rows.Uninstall(Shell, entry)]));
     }
 }
 

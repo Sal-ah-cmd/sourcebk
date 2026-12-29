@@ -32,6 +32,7 @@ public static class Lang
         public const string Working = "Working";
         public static string Percent(double percent) => $"{percent:0} percent";
         public const string LessThanMegabyte = "less than 1 MB", Nothing = "nothing";
+        public static string Size(long bytes) => bytes >= 1L << 30 ? $"{(bytes / (double)(1L << 30)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)} GB" : bytes >= 1L << 20 ? $"{bytes >> 20} MB" : bytes > 0 ? LessThanMegabyte : Nothing;
         public static string BuiltBy(string name) => $"{name}, built by SourceBK";
         public static string FileType(string name) => $"{name} file";
     }
@@ -358,10 +359,9 @@ public static class Lang
 
         public const string Space = "Space", Measuring = "Measuring...", ClearFiles = "Clear build files", Tools = "Build tools";
         public const string Place = "Library folder", ChangePlace = "Choose another", PlaceAbout = "It can be changed as long as the library is empty.";
-        public static string Size(string all, string? leftovers) => leftovers == null ? all : $"{all}, including {leftovers} of build files";
-        public static string ToolsSize(string all) => $"{all}, shared by all programs. Downloaded again when needed.";
+        public const string Allowed = "Builds may run while it's plugged in, and could read and change what's there.", NotAnymore = "Not anymore";
 
-        public const string Safety = "Safety", WhileBuilding = "While building", WhileBuildingAbout = "Each program is locked into its own folder, without internet. It can't reach your files, your passwords or other programs.",
+        public const string Safety = "Safety", WhileBuilding = "While building", WhileBuildingAbout = "Each program is locked into its own folder, without internet. It can't reach your files, your passwords or other programs. While a drive is plugged in that Windows can't lock, such as most USB sticks, nothing is built.",
             Downloads = "What it downloads", DownloadsAbout = "Tools and extra files are only used if their fingerprint is the expected one. Tools are checked again before every build. Scripts that a project's parts bring along don't run unless you allow them.",
             Changes = "What changed", ChangesAbout = "If a new version would be built in another way, or a version was changed after it came out, SourceBK asks you first.",
             BeforeInstall = "Before it installs", BeforeInstallAbout = "The new version has to pass a small test and a Windows Defender scan. The version before stays, so you can go back.",
@@ -371,10 +371,9 @@ public static class Lang
 
         // One program
         public const string More = "More", MoreAbout = "Its icon, how it starts, its files and its log.", NextBuild = "Takes effect with the next build.", Betas = "Betas", BetasAbout = "Also follow early versions, which may still have problems.", How = "How it's built", HowAbout = "Everything that gets downloaded and run.",
-            Again = "Build again", AgainAbout = "For example after changing something above.", AgainPlain = "Compiles this version once more.", BuildAgain = "Build it again", UninstallAbout = "Your own files are kept, also those saved in its folder.", Keep = "Keep it",
+            Again = "Build again", AgainAbout = "For example after changing something above.", AgainPlain = "Compiles this version once more.", BuildAgain = "Build it again", UninstallAbout = "Asks first what to delete and what to keep.",
             StillBuilding = "Something is being built. Try again when it's done.";
         public static string Uninstall(string name) => $"Uninstall {name}";
-        public static string Sure(string name) => $"Remove {name} from this PC?";
         public static string Removed(string name, string? left) => $"{name} was removed.{(left == null ? "" : $" Files you had saved in its folder are still in {left}")}";
     }
 
@@ -390,6 +389,42 @@ public static class Lang
         public static string NoColor(string text) => $"\"{text}\" isn't a color.";
     }
 
+    // ---- Space on this PC ----
+
+    public static class Storage
+    {
+        public const string Title = "Storage and tools", Programs = "Programs", Source = "Source", Builds = "Build files", Tools = "Shared tools", Free = "Free up", Clean = "Clean up", Measuring = "Measuring what everything takes up...",
+            LimitName = "Space limit", LimitAbout = "When it's reached, SourceBK clears the build files that have gone unused the longest. Never programs, their source or anything of yours.", NoLimit = "No limit",
+            ToolsAbout = "Shared by all programs, and downloaded again when a build needs them.", Unused = "Not used by anything", RemoveUnused = "Remove unused tools", Remove = "Remove", Windows = "Remove in Windows",
+            Installed = "Installed in Windows, not by SourceBK alone", Removed = "From programs you removed", RemovedAbout = "What you wanted to keep, and files you saved in their folders.", Recycle = "Move to the Recycle Bin",
+            NoTools = "There are none yet.", ClearAll = "Clear all build files", Look = "See what takes up space", Open = "Open";
+        public static string Used(string all, int limit) => limit > 0 ? $"{all} used of the {limit} GB you allowed" : $"{all} used";
+        public static string Left(string free, string drive) => $"{free} free on {drive}";
+        public static string Limit(int gigabytes) => $"{gigabytes} GB";
+        public static string FreeUp(string much) => $"Free up {much}";
+        public static string Idle(int programs, int tools) =>
+            $"{(programs == 0 ? "" : $"Build files of {(programs == 1 ? "a program" : $"{programs} programs")} you haven't updated in 2 months{(tools == 0 ? "" : ", and ")}")}{(tools == 0 ? "" : $"{(tools == 1 ? "a tool" : $"{tools} tools")} that nothing uses")}.{(programs == 0 ? "" : $" {(programs == 1 ? "Its" : "Their")} next update takes longer.")}";
+        public static string UsedBy(List<string> names) => names.Count > 3 ? $"Used by {names.Count} programs" : $"Used by {string.Join(", ", names)}";
+        public static string Share(string program, string? source, string? build) => $"{program}{(source == null ? "" : $", {source} of source")}{(build == null ? "" : $", {build} of build files")}";
+        public static string Low(string free, string drive) => $"Only {free} left on {drive}";
+        public static string LowAbout(string builds) => $"Builds can fail without room. SourceBK's build files take up {builds}, and they can be made again.";
+        public static string Over(string over) => $"Without any build files, it's still {over} more than you allowed. SourceBK doesn't remove anything else by itself.";
+        public static string Cleared(string name, long bytes) => $"Cleared {Common.Size(bytes)} of {name}'s build files, to stay within the space limit";
+        public static string StillOver(long bytes) => $"Everything takes up {Common.Size(bytes)} more than the space limit, also without build files";
+        public static string NotRecycled(string what) => $"Windows couldn't move this to the Recycle Bin, so nothing was removed: {what}";
+    }
+
+    public static class Parting
+    {
+        public const string About = "What's ticked is deleted.", Program = "The program and the version before", Shortcuts = "Its shortcuts and file types", Builds = "Source and build files",
+            Choices = "Your choices and your icon", OnlyChoices = "Your choices", ChoicesAbout = "Kept, they're back if you add it again.", Saved = "Saved copies of its settings", Bin = "Goes to the Recycle Bin.", Cancel = "Cancel", Always = "Always";
+        public static string Title(string name) => $"Uninstall {name}?";
+        public static string Settings(string name) => $"{name}'s own settings";
+        public static string Own(int files) => files == 1 ? "1 file you saved in its folder" : $"{files} files you saved in its folder";
+        public static string Copies(int count) => count == 1 ? "1 copy" : $"{count} copies";
+        public const string Before = "From before", Back = "Your choices from when you had it are back.", BackIcon = "Your choices and your icon from when you had it are back.";
+    }
+
     // ---- Notifications ----
 
     public static class News
@@ -402,7 +437,10 @@ public static class Lang
         public static string Several(int count) => $"{count} programs have news";
         public static string NeedsYou(string name) => $"{name} waits for your answer";
         public const string OtherKeeper = "Someone else keeps this project now. Open SourceBK to decide.", Moved = "This version was changed after it came out. Open SourceBK to decide.", OtherSteps = "It would be built in another way than before. Open SourceBK to see what's different.";
+        public static string LowSpace(string free, string drive) => $"Only {free} left on {drive}";
+        public static string LowSpaceAbout(string builds) => $"SourceBK's build files take up {builds}. Open SourceBK to clear some.";
         public static string OnceClosed(string name) => $"It goes in once you close {name}.";
+        public static string DriveIn(string drives) => $"It's built once {drives} is unplugged. Windows can't lock the files there.";
         public static string StillHave(string version) => $"You still have {version}. The log says why.";
         public const string FromSource = "Built from its source on this PC.", WaitedForYou = "It was waiting for you to close the old one.", OnceOldClosed = "It goes in once you close the old one.",
             OpenToBuild = "Open SourceBK to build it.", OpenToSee = "Open SourceBK to see why.", LogSays = "The log says why.";
@@ -471,9 +509,15 @@ public static class Lang
         public static string NearName(string name, string home) => $"The name is almost the same as {name}, which is at {home}. Is it spelled right?";
         public static string Changed(string version, DateTimeOffset made, DateTimeOffset published) => $"{version} came out on {Day(published)}, but the code behind it is from {Day(made)}. Someone changed it after it came out.";
         static string Day(DateTimeOffset day) => day.ToString("MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
-        public static string Open(IReadOnlyList<string> drives) => $"A build can get at {(drives.Count == 1 ? drives[0] : $"{string.Join(", ", drives.SkipLast(1))} and {drives[^1]}")}";
-        public static string NotLocked(IReadOnlyList<string> drives) => $"Not locked out, because files there have no permissions: {string.Join(", ", drives)}";
-        public static string OpenAbout(int drives) => $"Windows can't lock files on {(drives == 1 ? "a drive like this" : "drives like these")}, so the project could read and change what's there while it's being built. Unplug {(drives == 1 ? "it" : "them")} first, unless you trust this project.";
+        /// <summary>Before a build: what to do about a drive that Windows can't lock.</summary>
+        public static string Unplug(IReadOnlyList<OpenDrive> drives) => $"Unplug {Names(drives)} first";
+        public static string UnplugAbout(int drives) => $"Windows can't lock the files on {(drives == 1 ? "a drive like this" : "drives like these")}, so SourceBK builds nothing while {(drives == 1 ? "it's" : "they're")} plugged in. If {(drives == 1 ? "it always is" : "they always are")}, you can allow {(drives == 1 ? "it" : "them")}. Builds could then read and change what's on {(drives == 1 ? "it" : "them")}.";
+        public static string Standing(IReadOnlyList<OpenDrive> drives) => $"Waiting until {Names(drives)} {(drives.Count == 1 ? "is" : "are")} unplugged";
+        public static string StandingAbout(int drives) => $"Windows can't lock the files on {(drives == 1 ? "a drive like this" : "drives like these")}, so the project could read and change what's there. The build stands still and goes on by itself.";
+        public static string AllowDrive(int drives) => drives == 1 ? "Always allow this drive" : "Always allow these drives";
+        public const string GoOn = "Go on anyway";
+        static string Names(IReadOnlyList<OpenDrive> drives) => drives.Count == 1 ? drives[0].Name : $"{string.Join(", ", drives.SkipLast(1).Select(d => d.Name))} and {drives[^1].Name}";
+        public static string NotLocked(string drives) => $"Not locked out, because you allowed it: {drives}";
     }
 
     // ---- Where source comes from ----
@@ -564,6 +608,9 @@ public static class Lang
         public static string Pieces(int done, int all) => $"{done:N0} of {all:N0} pieces";
 
         // What can go wrong
+        public const string BuildFirst = "There's no source here yet. Build it once first.", GoesOn = "Unplugged or allowed. Going on.";
+        public static string StandsStill(string drives) => $"Standing still while {drives} is plugged in. Windows can't lock the files there.";
+        public static string DriveIn(string drives) => $"Stopped because {drives} is plugged in. Windows can't lock the files there.";
         public static string NeedsFolder(string folder) => $"The build needs the folder {folder}, which isn't there.";
         public static string NeedsFile(string file) => $"The build needs {file}, which isn't there.";
         public static string NeedsTool(string tool) => $"The build needs {tool}, which none of its tools include.";
@@ -651,7 +698,13 @@ public static class Lang
                                                        its first one back.
             sourcebk settings <program>                Shows which of its settings are saved. "save" saves them now, and
                                                        "restore <backup>" puts them back.
-            sourcebk remove <program>                  Uninstalls it
+            sourcebk remove <program> [keep]           Uninstalls it. With "keep", your choices for it, your icon and the
+                                                       copies of its settings stay, in case you add it again.
+            sourcebk space                             Shows what everything takes up. "clear [program]" clears build files,
+                                                       "remove <tool>" removes a tool, and "limit <GB>" sets how much
+                                                       room SourceBK may take. 0 is no limit.
+            sourcebk allow [drive]                     Lets builds run while a drive is plugged in that Windows can't lock,
+                                                       such as most USB sticks. With "off" after it, not anymore.
             sourcebk recipes                           Shows the programs SourceBK has a recipe for
             sourcebk check                             What the background check does: builds what's new
             sourcebk inside <program> "<command>"      Runs a command in a program's sandbox, for working on a recipe
@@ -667,6 +720,12 @@ public static class Lang
             NotBuilt = "not built", NotInstalled = "isn't installed", UpdateReady = "update ready", NotHere = "(not on this computer yet)";
         public static string Error(string why) => $"Error: {why}";
         public static string Warning(string what) => $"Note: {what}";
+        public static string NoWord(string text) => $"\"{text}\" isn't one of the words that can go here.";
+        public static string NoNumber(string text) => $"\"{text}\" isn't a number of GB.";
+        public static string NoDrive(string letter) => $"Windows can lock the files on {letter}, or it isn't there.";
+        public static string Allowed(string drive) => $"{drive}: builds run while it's plugged in, and could read and change what's there";
+        public static string NotAllowed(string drive) => $"{drive}: nothing is built while it's plugged in";
+        public const string NoDrives = "Windows can lock the files on every drive that's plugged in.";
         public static string OtherKeeper(string? was, string? now) => $"It was kept by {was} before, and is kept by {now} now.";
         public static string OnlyReleases(string name) => $"{name}'s recipe is only for certain releases.";
         public static string WorkedOut(string? type, string source) => $"There's no recipe for this. SourceBK worked the steps out by itself and took it for {type}. That may be wrong. To see them: sourcebk steps {(source.Contains(' ') ? $"\"{source}\"" : source)}";

@@ -50,34 +50,3 @@ public sealed partial class Drives : IDisposable
     private static partial bool DefineDosDeviceW(uint flags, string name, string target);
     [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)] private static unsafe partial uint QueryDosDeviceW(string name, char* target, uint room);
 }
-
-/// <summary>
-/// The lock around a build is made of Windows' own file permissions. Files on most USB sticks have none, so a build can get
-/// at them. SourceBK can't change that, but it can say so while there's still time to unplug one.
-/// </summary>
-public static class OpenDrives
-{
-    /// <summary>How the drives are listed. Tests put something else here.</summary>
-    internal static Func<IReadOnlyList<string>> List { get; set; } = Here;
-
-    /// <summary>The drives of this PC that a build can reach, such as "PHOTOS (E:)".</summary>
-    public static IReadOnlyList<string> Now() => List();
-
-    static List<string> Here()
-    {
-        List<string> all = [];
-        if (!OperatingSystem.IsWindows()) return all;
-        foreach (DriveInfo drive in DriveInfo.GetDrives())
-        {
-            try
-            {
-                if (drive.DriveType is DriveType.Removable or DriveType.Fixed && drive.IsReady && !Locks(drive.DriveFormat)) all.Add(drive.VolumeLabel is { Length: > 0 } name ? $"{name} ({drive.Name[..2]})" : drive.Name[..2]);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // Unplugged a moment ago, or locked by BitLocker.
-        }
-        return all;
-    }
-
-    /// <summary>True for the file systems that know who may do what with a file.</summary>
-    internal static bool Locks(string format) => format is "NTFS" or "ReFS" or "CSVFS";
-}

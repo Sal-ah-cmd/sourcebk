@@ -20,6 +20,9 @@ public interface IBuildPlace
     string Seen(ProgramFolder program, string path);
 
     void Forget(ProgramFolder program);
+
+    /// <summary>Keeps what's built there away from drives that Windows can't lock. Only for a place on this PC.</summary>
+    DriveGuard? Guard { get => null; set { } }
 }
 
 /// <summary>Everything a step needs to know, whichever place it runs in.</summary>
@@ -37,6 +40,8 @@ public sealed class LocalBuild : IBuildPlace
     static string Cage(ProgramFolder program) => $"SourceBK.{program.Id}";
 
     Drives? drives;
+
+    public DriveGuard? Guard { get; set; }
 
     public IDisposable Enter(ProgramFolder program)
     {
@@ -69,7 +74,7 @@ public sealed class LocalBuild : IBuildPlace
         if (room.Commands.TryGetValue(words[0], out string? means)) words = [.. Runner.Fill(means, room.Values, room.Lists), .. words[1..]]; // "npm" is a script that Node.js runs.
         string source = Path.GetFullPath(Path.Combine(Seen(room.Program, room.Program.Source), Runner.Fill(step.Folder, room.Values))), exe = words[0];
         if (!Files.Inside(Seen(room.Program, room.Program.Work), source)) throw new Problem(Lang.Recipe.StepOutside);
-        if (!Directory.Exists(source)) throw new BuildProblem(Lang.Build.NeedsFolder(step.Folder));
+        if (!Directory.Exists(source)) throw new BuildProblem(step.Folder.Length == 0 ? Lang.Build.BuildFirst : Lang.Build.NeedsFolder(step.Folder));
         if (exe.Contains('/') || exe.Contains('\\'))
         {
             exe = Path.GetFullPath(Path.Combine(source, exe));
@@ -83,10 +88,12 @@ public sealed class LocalBuild : IBuildPlace
         // In a cage, the command prompt can't start a program by its full path on C:, because it wants to look at C: itself.
         // CMake writes such a call for what a project does right after linking, unless it's told to leave out the path.
         if (OperatingSystem.IsWindows() && Path.GetFileNameWithoutExtension(exe).Equals("cmake", StringComparison.OrdinalIgnoreCase)) env = new Dictionary<string, string>(room.Env, StringComparer.OrdinalIgnoreCase) { ["COMSPEC"] = "cmd.exe" };
+        Guard?.Pass(cancel);
         int code = Runner.Run(new(exe, words[1..], source, env)
         {
-            Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet, [room.Program.Work], room.Readable),
+            Guard = Guard, Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet, [room.Program.Work], room.Readable),
         }, line, cancel);
+        Guard?.Check();
         foreach (string own in Parts(room.Program)) if (Files.Linked(own)) throw new BuildProblem(Lang.Build.Swapped(Path.GetFileName(own)));
         return code;
     }

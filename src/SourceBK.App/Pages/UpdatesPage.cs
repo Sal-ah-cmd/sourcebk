@@ -6,6 +6,19 @@ namespace SourceBK;
 sealed class UpdatesPage : Page
 {
     string? going;
+    IReadOnlyList<OpenDrive> drives = [];
+
+    public override void Opened() => Watch();
+    public override void Changed() { Redraw(); Watch(); }
+
+    /// <summary>Updates in the background wait while a drive is plugged in that Windows can't lock.</summary>
+    async void Watch()
+    {
+        IReadOnlyList<OpenDrive> now = await Task.Run(Library.InTheWay);
+        if (now.SequenceEqual(drives)) return;
+        drives = now;
+        Redraw();
+    }
     List<string> trouble = [];
 
     public override void Refresh() => Check();
@@ -42,6 +55,7 @@ sealed class UpdatesPage : Page
         return Ui.Column(16,
             Ui.Ends(Ui.Column(2, Ui.Title(Lang.Pages.Updates), Ui.Quiet(about)), Ui.Row(8, check, ready.Count < 2 ? null : Ui.Button(Lang.Updates.All(ready.Count), () => { foreach (Shelved one in ready) Shell.Work.Start(one.Entry); }, "main"))),
             trouble.Count == 0 ? null : Ui.Note([Ui.Heading(Lang.Updates.Missed), .. trouble.Select(t => Ui.Text(t))]),
+            fresh.Count == 0 ? null : Rows.Unplug(Shell, drives, Watch),
             fresh.Count > 0 ? Ui.Rows(fresh.Select(Row)) : all.Count > 0 && going == null ? Ui.Note(Ui.Text(Lang.Updates.AllCurrent)) : null,
             stay.Count == 0 ? null : Ui.Heading(Lang.Updates.Staying),
             stay.Count == 0 ? null : Ui.Rows(stay.Select(Stays)));

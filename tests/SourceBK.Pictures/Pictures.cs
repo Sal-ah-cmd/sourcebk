@@ -52,18 +52,20 @@ Wait(1.5);
 Picture("a copy of a known project", 900);
 Check("it says what stands out about a copy", Has(Lang.Check.Heading) && Has(Lang.Check.New(4)) && Has(Lang.Check.Better("tiled", "mapeditor/tiled", 12400, 2)));
 Check("and it can still be built", Find<Button>("Try it").IsEffectivelyEnabled);
-Check("nothing about drives if all of them are locked", !Has("A build can get at", true));
-OpenDrives.List = () => ["PHOTOS (E:)"];
-Wait(3.2);
-shell.Beat();
-Wait(0.5);
-Check("a stick that's plugged in meanwhile is named", Has(Lang.Check.Open(["PHOTOS (E:)"])));
-Picture("a stick that can't be locked", 1150);
-OpenDrives.List = () => [];
-Wait(3.2);
-shell.Beat();
-Wait(0.5);
-Check("and not anymore once it's unplugged", !Has("A build can get at", true));
+OpenDrive stick = new("E:", "PHOTOS", "12345678");
+void Plug(params OpenDrive[] drives)
+{
+    OpenDrives.List = () => drives;
+    Wait(3.2);
+    shell.Beat();
+    Wait(0.5);
+}
+Check("nothing about drives if all of them are locked", !Has("Unplug", true));
+Plug(stick);
+Check("a stick that's plugged in meanwhile is named", Has(Lang.Check.Unplug([stick])));
+Picture("a stick, before building", 1180);
+Plug();
+Check("and not anymore once it's unplugged", !Has("Unplug", true));
 Find<TextBox>("Link to the source code").Text = "hello there";
 Wait(1);
 Picture("not a link");
@@ -336,8 +338,9 @@ Picture("library, a menu");
 menu.Items.OfType<MenuItem>().Last().RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
 menu.Hide();
 Wait(0.3);
-Picture("uninstall from the menu");
-Check("it asks before removing something", Has("Remove Tiled from this PC?") && library.Find("tiled") != null);
+Wait(0.5);
+Check("it asks before removing something", Has(Lang.Parting.Title("Tiled")) && library.Find("tiled") != null);
+Check("the user's choices aren't ticked", Find<CheckBox>(Lang.Parting.Builds).IsChecked == true && Find<CheckBox>(Lang.Parting.OnlyChoices).IsChecked == false && !Find<CheckBox>(Lang.Parting.Program).IsEffectivelyEnabled);
 Click("‹  Back");
 Check("back to the library", Has("Category"));
 
@@ -360,6 +363,14 @@ Check($"it gets in line: {Said("Building")}", Said("Building") == "2");
 Keys(Avalonia.Input.PhysicalKey.Digit4, true);
 shell.Beat();
 Picture("building page");
+Plug(stick);
+Picture("building page, a stick", 620);
+Check("a build stands still while a stick is plugged in", Has(Lang.Check.Standing([stick])) && Has(Lang.Check.GoOn));
+Click(Lang.Check.GoOn);
+Wait(1.5);
+shell.Beat();
+Check("until the user lets it go on", !Has(Lang.Check.Standing([stick])));
+Plug();
 Click("Take it out");
 Check("and out again", shell.Work.Next.Count == 0 && Said("Building") == "selected, 1");
 shell.Open(shell.PageOf("tiled"));
@@ -530,6 +541,64 @@ Check("the library can be switched off", !Has("Projects") && Has("Settings"));
 Find<Avalonia.Controls.Primitives.ToggleButton>("Library with a sidebar").IsChecked = true;
 Wait(0.3);
 Check("and on again", Said("Settings") == "selected");
+
+// Space
+Entry goxel = library.Find("goxel")!;
+Write(Path.Combine(goxel.Folder.Work, "build", "a.obj"), new string('x', 24 << 20));
+Write(Path.Combine(goxel.Folder.Given, "git", "pack"), new string('x', 3 << 20));
+Write(goxel.Folder.Log, "built");
+File.SetLastWriteTimeUtc(goxel.Folder.Log, DateTime.UtcNow.AddDays(-80));
+Write(Path.Combine(library.Find("tiled")!.Folder.Work, "build", "b.obj"), new string('x', 9 << 20));
+foreach ((string tool, int size) in new[] { ("godot-4.8", 14), ("godot-templates-4.8", 31) })
+{
+    Write(Path.Combine(library.Home.Tools, tool, "tool"), new string('x', size << 20));
+    Write(Path.Combine(library.Home.Tools, tool, ".fingerprints.json"), "{}");
+}
+Click("Settings");
+Click("Open"); // Storage and tools
+Wait(1);
+Picture("storage", 1500);
+Check("what takes up space", Has(Lang.Storage.Used(Lang.Common.Size(Storage.Measure(library).All), 0), true) && Has(Lang.Storage.Unused));
+Check("the tools have names", Has("Godot 4.8") && Has("Godot's export templates 4.8"));
+Click(Lang.Storage.Clean);
+Wait(1);
+Check("cleaned up: unused tools and old build files", !Has(Lang.Storage.Unused) && !Has(Lang.Storage.Clean) && Library.Building(library.Find("goxel")!.Folder) == 0 && Library.Building(library.Find("tiled")!.Folder) > 0);
+Choose(Lang.Storage.LimitName, "30 GB");
+Wait(1);
+Check("a limit", library.Settings.SpaceLimit == 30 && Has(Lang.Storage.Used(Lang.Common.Size(Storage.Measure(library).All), 30), true));
+Click($"{Lang.Preferences.ClearFiles}, Tiled");
+Wait(1);
+Check("one program's build files", Library.Building(library.Find("tiled")!.Folder) == 0);
+Storage.Room = _ => 3L << 30;
+shell.Back();
+shell.Go(Tab.Library);
+Picture("library, almost no space left", 760);
+Check("little space is said", Has(Lang.Storage.Low("3.0 GB", Storage.Drive(library.Home))));
+Click(Lang.Storage.Look);
+Wait(1);
+Picture("storage, almost no space left", 900);
+Storage.Room = Place.Free;
+
+// Uninstalling
+shell.Go(Tab.Library);
+shell.Open(new UninstallPage("tiled"));
+Wait(1);
+Picture("uninstall", 760);
+Check("where its settings are is said", Has(Lang.Parting.Settings("Tiled")) && Has(Path.Combine(settings, "Tiled"), true) && Find<CheckBox>(Lang.Parting.Settings("Tiled")).IsChecked == false);
+Find<CheckBox>(Lang.Parting.Saved).IsChecked = false;
+Click("Uninstall");
+Wait(1);
+Check("it's gone, and what wasn't ticked isn't", library.Find("tiled") == null && File.Exists(Path.Combine(settings, "Tiled", "tiled.ini")) && library.Remaining() is [{ Name: "Tiled" }] && Has("Library"));
+Picture("uninstalled", 760);
+Click("Settings");
+Click("Open");
+Wait(1);
+Picture("storage, from a removed program", 1300);
+Check("what's left of it is named", Has(Lang.Storage.Removed) && Has("Tiled"));
+Click($"{Lang.Storage.Recycle}, Tiled");
+Wait(1);
+Check("and can go, too", library.Remaining().Count == 0 && !Has(Lang.Storage.Removed));
+shell.Back();
 Keys(Avalonia.Input.PhysicalKey.N, true);
 Picture("add, with the library");
 shell.Go(Tab.Library);

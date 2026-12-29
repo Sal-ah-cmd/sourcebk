@@ -21,7 +21,7 @@ sealed class AddPage(string start = "") : Page
     List<string> stands = []; // What stands out about that.
     bool asked; // The site has answered, or it can't be asked.
     DateTime began, drivesAt;
-    IReadOnlyList<string> drives = []; // The ones that a build could get at.
+    IReadOnlyList<OpenDrive> drives = []; // The ones that nothing is built for while they're there.
     CancellationTokenSource looking = new();
     TextBox box = new();
 
@@ -113,7 +113,7 @@ sealed class AddPage(string start = "") : Page
     async void Watch()
     {
         drivesAt = DateTime.UtcNow;
-        IReadOnlyList<string> now = await Task.Run(OpenDrives.Now);
+        IReadOnlyList<OpenDrive> now = await Task.Run(Library.InTheWay);
         if (now.SequenceEqual(drives)) return;
         drives = now;
         Draw();
@@ -178,13 +178,14 @@ sealed class AddPage(string start = "") : Page
             .. Address.Local(found.Source) ? [] : new (string, Control)[] { (Lang.Check.Name, asked || origin != null ? Ui.Text(SourceCheck.About(found.Source, origin)) : Ui.Quiet(Lang.Common.Looking)) },
             (Lang.Add.BuildsOn, Ui.Text(build.Get.Count == 0 ? Lang.Add.Offline : Lang.Add.PartlyOnline)),
         ];
+        if (!there && Library.KeptFor(found) is { } kept) fields.Add((Lang.Parting.Before, Ui.Text(kept.Choices.Icon == null ? Lang.Parting.Back : Lang.Parting.BackIcon)));
         if (once.Length > 0) fields.Add((Lang.Add.AlsoGets, Ui.Text(Lang.Add.Once(once))));
         if (big is { } b) fields.Add((Lang.Add.Needs, Ui.Text(Lang.Add.WindowsAsks(b.Name, b.Size), "Problem")));
         if (found.License.Length > 0) fields.Add((Lang.Add.License, Ui.Text(found.License)));
         return Ui.Column(16,
             found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
-            drives.Count == 0 || there ? null : Ui.Note(Ui.Heading(Lang.Check.Open(drives)), Ui.Text(Lang.Check.OpenAbout(drives.Count))),
+            there ? null : Rows.Unplug(Shell, drives, Watch),
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary, "Small"))), Ui.Fields([.. fields]))),
             Ui.Quiet(there ? Lang.Add.There(found.Name) : Shell.Work.Busy ? Lang.Add.Busy : After(found, newest)));
     }

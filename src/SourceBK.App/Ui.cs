@@ -188,7 +188,7 @@ static class Ui
     /// <summary>How long something took.</summary>
     public static string Long(TimeSpan time) => time.TotalHours >= 1 ? Lang.Builds.Hours((int)time.TotalHours, time.Minutes) : time.TotalMinutes >= 1 ? Lang.Builds.Minutes((int)Math.Round(time.TotalMinutes)) : Lang.Builds.Seconds(Math.Max(1, (int)time.TotalSeconds));
 
-    public static string Size(long bytes) => bytes >= 1L << 30 ? $"{bytes / (double)(1L << 30):0.0} GB" : bytes >= 1L << 20 ? $"{bytes >> 20} MB" : bytes > 0 ? Lang.Common.LessThanMegabyte : Lang.Common.Nothing;
+    public static string Size(long bytes) => Lang.Common.Size(bytes);
 
     /// <summary>A version as it's called in a sentence, or at the start of one.</summary>
     public static string Called(string version, bool start = true) => !Versions.IsCode(version) ? Versions.Pretty(version) : Lang.Common.CodeOf(Versions.Pretty(version), start);

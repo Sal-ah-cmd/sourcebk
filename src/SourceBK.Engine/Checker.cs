@@ -30,6 +30,13 @@ public static class Checker
                     continue;
                 }
                 if (Power.OnBattery) { log($"{name}: {version} is out, but this PC runs on battery"); continue; }
+                if (library.InTheWay() is { Count: > 0 } drives)
+                {
+                    // Nobody is there to unplug it. It's said once per version, and tried again the next time.
+                    log($"{name}: {version} is out, but {OpenDrive.Names(drives)} is plugged in");
+                    if (release != known) news.Add(new(Lang.News.IsOut($"{name} {version}"), Lang.News.DriveIn(OpenDrive.Names(drives)), entry.Id));
+                    continue;
+                }
                 log($"{name}: building {version}");
                 Outcome outcome = library.Build(entry, release, true, _ => { }, null, cancel);
                 news.Add(outcome == Outcome.Waiting ? new(Lang.News.Ready($"{name} {version}"), Lang.News.OnceClosed(name), entry.Id) : new(Lang.News.Installed($"{name} {version}"), Lang.News.FromSource, entry.Id));
@@ -47,6 +54,12 @@ public static class Checker
             }
             catch (Problem ex) { log($"{name}: {ex.Message}"); } // Offline, busy and the like. Next time will do.
         }
+        try
+        {
+            if (Storage.Say(library.Home, DateTimeOffset.UtcNow) && Storage.Short(library.Home) is { } free)
+                news.Add(new(Lang.News.LowSpace(Lang.Common.Size(free), Storage.Drive(library.Home)), Lang.News.LowSpaceAbout(Lang.Common.Size(Storage.Measure(library, cancel).OfBuilds))));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log(ex.Message); }
         return news;
     }
 }

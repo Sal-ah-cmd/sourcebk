@@ -1,10 +1,11 @@
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace SourceBK;
 
 /// <summary>File work that has to survive antivirus, power cuts, read-only files and linked folders.</summary>
-public static class Files
+public static partial class Files
 {
     public static readonly StringComparer Names = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
 
@@ -74,6 +75,27 @@ public static class Files
     }
 
     static readonly EnumerationOptions Everything = new() { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
+
+    /// <summary>Puts files and folders of the user's into the Recycle Bin. Where there's none, Windows asks before it deletes them for good.</summary>
+    public static unsafe void Recycle(IReadOnlyList<string> paths)
+    {
+        List<string> there = [.. paths.Where(Path.Exists).Select(Path.GetFullPath)];
+        if (there.Count == 0) return;
+        if (!OperatingSystem.IsWindows()) { foreach (string path in there) if (File.Exists(path)) File.Delete(path); else Delete(path); return; }
+        const ushort undo = 0x40, noQuestions = 0x10, silent = 0x4, noErrors = 0x400, warnIfForGood = 0x4000;
+        int result;
+        bool stopped;
+        fixed (char* from = string.Join('\0', there) + "\0\0")
+        {
+            FileOperation what = new() { Do = 3, From = from, Flags = undo | noQuestions | silent | noErrors | warnIfForGood };
+            result = SHFileOperationW(&what);
+            stopped = what.Aborted != 0;
+        }
+        if (result != 0 || stopped) throw new Problem(Lang.Storage.NotRecycled(string.Join(", ", there)));
+    }
+
+    [StructLayout(LayoutKind.Sequential)] unsafe struct FileOperation { public nint Window; public uint Do; public char* From, To; public ushort Flags; public int Aborted; public nint Names; public char* Title; }
+    [LibraryImport("shell32.dll")] private static unsafe partial int SHFileOperationW(FileOperation* what);
 
     /// <summary>Deletes a folder with everything in it. A link inside is removed, what it points to stays.</summary>
     public static void Delete(string folder)

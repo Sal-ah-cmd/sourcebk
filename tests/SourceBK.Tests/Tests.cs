@@ -71,6 +71,16 @@ Group("origins", () =>
 });
 if (only == "real") Group("real", () => Origins.Real(Equal));
 Group("backups", () => Settling.Backed(Equal, Refused, Path.Combine(temp, "backups")));
+Group("drives", () =>
+{
+    Rooms.Guarded(Equal, Path.Combine(temp, "guarded"));
+    Rooms.InTheWay(Equal, Path.Combine(temp, "in the way"));
+});
+Group("space", () =>
+{
+    Rooms.Space(Equal, Refused, Path.Combine(temp, "space"));
+    Rooms.Leaving(Equal, Path.Combine(temp, "leaving"));
+});
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
 

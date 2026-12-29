@@ -9,6 +9,7 @@ sealed class BuildingPage : Page
     TextBlock detail = new();
     Job? drawn;
     bool elsewhere;
+    IReadOnlyList<OpenDrive> held = [];
 
     public override Control Body()
     {
@@ -20,8 +21,10 @@ sealed class BuildingPage : Page
         {
             bar = new();
             detail = Ui.Quiet("");
+            held = Library.Held;
             Tick();
             parts.Add(Ui.Card(Ui.Column(12, Ui.Sides(Ui.Beside(Images.For(job.Entry, 48), Ui.Column(2, Ui.Heading(job.Name), detail)), Ui.Button(Lang.Program.Stop, () => job.Stop.Cancel())), bar)));
+            parts.Add(Rows.Standing(Shell));
         }
         else parts.Add(elsewhere ? Ui.Note(Ui.Text(Lang.Program.BusyElsewhere)) : Ui.Note(Ui.Text(Lang.Builds.None), Ui.Quiet(Lang.Builds.NoneAbout)));
         if (work.Next.Count > 0)
@@ -49,6 +52,7 @@ sealed class BuildingPage : Page
             if (elsewhere != (Shell.Work.Now == null && Library.Busy)) Redraw();
             return;
         }
+        if (!held.SequenceEqual(Library.Held)) { Redraw(); return; }
         Progress now = drawn.Latest;
         bar.Percent = now.Percent;
         string text = Say.Doing(now);

@@ -68,6 +68,10 @@ static class Look
         Brush(raise.Mix(text, 0.11), "Press", "ThemeAccentBrush3", "ThemeAccentBrush2", "ThemeControlHighlightMidBrush");
         Brush(c["good"], "Good");
         Brush(c["problem"], "Problem", "ErrorBrush");
+        // The parts of the bar on the storage page. Build files have the main color, because those can be cleared.
+        Brush(dark ? new(0x7C, 0x8A, 0xE0) : new(0x3F, 0x4B, 0x9B), "SharePrograms");
+        Brush(dark ? new(0x4F, 0xA8, 0x93) : new(0x2E, 0x72, 0x64), "ShareSource");
+        Brush(dark ? new(0xC0, 0x8A, 0x55) : new(0x8B, 0x5A, 0x30), "ShareTools");
         double size = Now.TextSize!.Value / 100.0, room = Now.Spacing switch { "compact" => 0.75, "roomy" => 1.3, _ => 1 };
         all["Small"] = 12.5 * size;
         all["Normal"] = all["FontSizeNormal"] = 14 * size;
@@ -158,6 +162,19 @@ static class Look
         Add(x => x.OfType<ToggleButton>().Class("switch").Template().OfType<Border>().Name("knob"), (Border.BackgroundProperty, Of("Quiet")), (Border.HorizontalAlignmentProperty, HorizontalAlignment.Left));
         Add(x => x.OfType<ToggleButton>().Class("switch").Class(":checked").Template().OfType<Border>().Name("track"), (Border.BackgroundProperty, Of("Main")), (Border.BorderBrushProperty, Of("Main")));
         Add(x => x.OfType<ToggleButton>().Class("switch").Class(":checked").Template().OfType<Border>().Name("knob"), (Border.BackgroundProperty, Of("OnMain")), (Border.HorizontalAlignmentProperty, HorizontalAlignment.Right));
+
+        // A tick, for what goes and what stays.
+        FuncControlTemplate<CheckBox> box = new((_, _) => new Border
+        {
+            Name = "box", Width = 20, Height = 20, BorderThickness = new(1), [!Border.CornerRadiusProperty] = Of("CornerIn"),
+            Child = new Avalonia.Controls.Shapes.Path { Name = "mark", Data = Geometry.Parse("M 4,9.5 L 7.8,13 L 14,5.5"), StrokeThickness = 2, [!Avalonia.Controls.Shapes.Shape.StrokeProperty] = Of("OnMain") },
+        });
+        Add(x => x.OfType<CheckBox>(), (CheckBox.TemplateProperty, box), (CheckBox.VerticalAlignmentProperty, VerticalAlignment.Center));
+        Add(x => x.OfType<CheckBox>().Template().OfType<Border>().Name("box"), (Border.BackgroundProperty, Of("Raise")), (Border.BorderBrushProperty, Of("Quiet")));
+        Add(x => x.OfType<CheckBox>().Template().OfType<Avalonia.Controls.Shapes.Path>().Name("mark"), (Visual.IsVisibleProperty, false));
+        Add(x => x.OfType<CheckBox>().Class(":checked").Template().OfType<Border>().Name("box"), (Border.BackgroundProperty, Of("Main")), (Border.BorderBrushProperty, Of("Main")));
+        Add(x => x.OfType<CheckBox>().Class(":checked").Template().OfType<Avalonia.Controls.Shapes.Path>().Name("mark"), (Visual.IsVisibleProperty, true));
+        Add(x => x.OfType<CheckBox>().Class(":disabled"), (Visual.OpacityProperty, 0.45));
 
         // One of a few choices, side by side.
         FuncControlTemplate<RadioButton> part = new((_, _) => new ContentPresenter
