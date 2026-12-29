@@ -1,0 +1,47 @@
+{
+  "recipe": 1,
+  "name": "Pixelorama",
+  "summary": "github.com/Orama-Interactive/Pixelorama",
+  "kind": "app",
+  "source": "https://github.com/Orama-Interactive/Pixelorama",
+  "type": "Godot",
+  "found": {
+    "folder": ".",
+    "preset": "Windows Desktop 64-bit",
+    "repo": "Pixelorama"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [
+        "windows",
+        "linux"
+      ],
+      "tools": {
+        "godot": "4.8",
+        "godot-templates": "4.8"
+      },
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [
+        "{godot} --headless --path \".\" --import",
+        "{godot} --headless --path \".\" --export-release \"Windows Desktop 64-bit\" \"{out}/Pixelorama.exe\""
+      ],
+      "keep": [
+        "pixelorama_data"
+      ],
+      "start": "Pixelorama.exe",
+      "own settings": {
+        "set": {
+          "APPDATA": "{settings}"
+        }
+      }
+    }
+  }
+}
