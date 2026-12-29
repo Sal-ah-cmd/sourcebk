@@ -11,6 +11,7 @@ namespace SourceBK;
 sealed class AddPage(string start = "", string? into = null) : Page
 {
     bool anew; // Works the steps out from the new project's own files, although there are ones for the program.
+    bool same; // Uses the ones for the program.
     string typed = "";
     string? address; // What was typed, as a link to build from.
     bool code;       // Its newest code, not its last release.
@@ -78,18 +79,19 @@ sealed class AddPage(string start = "", string? into = null) : Page
         recipe = RecipeBook.Bundled.For(text);
         if (recipe?.For(Library.System) == null) recipe = null;
         going = address = null;
+        same = false;
         (code, named, pick) = (false, false, null);
         string? wrong = null;
         if (recipe == null) try { address = Address.Read(text); } catch (Problem ex) { wrong = ex.Message; }
         if (recipe != null || address is { } link0 && !Address.Local(link0) && !Address.Archive(link0)) try { named = Picking.In(text) != null; } catch (Problem ex) { (wrong, recipe, address) = (ex.Message, null, null); }
         if (!now) try { await Task.Delay(recipe == null ? 700 : 50, stop); } catch (TaskCanceledException) { return; }
         // The same steps as before are as good for a copy of the project, until someone says otherwise.
-        if (recipe == null && !anew && address is { } next && !Address.Local(next) && !Address.Archive(next) && For is { Recipe: { Type: null } steps }) recipe = steps with { Source = next };
+        if (recipe == null && !anew && address is { } next && !Address.Local(next) && !Address.Archive(next) && For is { Recipe: { Type: null } steps }) (recipe, same) = (steps with { Source = next }, true);
         if (recipe != before || recipe == null || named) { releases = null; trouble = null; }
         trouble ??= wrong;
         Inspect(recipe?.Source ?? address, stop);
         // Looking at a project can need a download first, and those only start with a button.
-        if (address is { } link && First(link) == null) { WorkOut(link, stop); return; }
+        if (!same && address is { } link && First(link) == null) { WorkOut(link, stop); return; }
         Draw();
         if (recipe is not { } found || releases != null) return;
         try { (releases, pick) = await Task.Run(() => (Library.Releases(found, stop), named ? Library.Pick(found, text, stop) : null), stop); }
@@ -251,7 +253,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
         {
             (pick, code) = value;
             // Steps that were worked out are only right for the version they were worked out for.
-            if (address is { } link) WorkOut(link, looking.Token); else Again(found);
+            if (!same && address is { } link) WorkOut(link, looking.Token); else Again(found);
         });
         box.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
         return Ui.Column(4, box, Ui.Quiet(Lang.Add.OrLink, "Small"));
