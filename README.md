@@ -48,14 +48,14 @@ Other kinds of archives, such as .7z and .tar.xz, have to be unpacked first. A G
 
 SourceBK looks at the project's own files: what kind of project it is, and how its build scripts on GitHub build it for Windows. It knows Godot 4, Electron with npm, .NET, CMake and SCons, the last two with Microsoft's compiler or with MSYS2. The result is marked "Not tried yet" and can be wrong. It's worked out again for every new version.
 
-Tried on GitHub's Windows machines in December 2026, with nothing but the link:
+Tried on GitHub's Windows machines in December 2026, with nothing but the link, and opened without any of the tools that those machines have:
 
 | Program | Uses | Result |
 |---|---|---|
 | Pixelorama 1.2.5 | Godot | Runs |
 | Material Maker 1.8 | Godot | Runs |
 | Blockbench 5.2.4 | Electron | Runs |
-| Pinta 3.1.2 | .NET with MSYS2 | Runs |
+| Pinta 3.1.2 | .NET with MSYS2 | Runs since 0.10.0. Before that, it only did on a PC that happened to have some of its libraries |
 | Goxel 0.15.1 | SCons with MSYS2 | Runs |
 | LibreSprite 1.3 | CMake with MSYS2 | Runs, but calls itself "1.2-dev (local build)" |
 | Furnace 0.6.8.3 | CMake | Runs, without the demo songs its recipe brings along |
