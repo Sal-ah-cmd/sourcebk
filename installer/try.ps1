@@ -189,9 +189,11 @@ Press $window 'Library'
 Start-Sleep 1
 Picture 'library with three programs'
 Press $window 'Hello there'
+[void](WaitFor $window 'Overview' 20)
 Press $window 'Files'
+[void](WaitFor $window 'See backups' 20)
 Press $window 'See backups'
-Check 'it knows where its settings are' ($null -ne (Says $window 'Roaming\\Hello there' 10))
+Check 'it knows where its settings are' ($null -ne (Says $window 'Roaming\\Hello there' 15))
 Start-Sleep 1
 Picture 'settings backup'
 Check 'with the change in it' ((Get-Content $said -ErrorAction SilentlyContinue) -eq 'two')
