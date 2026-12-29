@@ -34,7 +34,16 @@ Set-ItemProperty 'HKCU:\Software\SourceBK bait' 'password' 'bait'
 # A USB stick. Those mostly come with FAT32 or exFAT, where files have no permissions.
 Set-Content "$env:TEMP\stick.txt" "create vdisk file=""$env:TEMP\stick.vhd"" maximum=100 type=fixed", "select vdisk file=""$env:TEMP\stick.vhd""", 'attach vdisk', 'create partition primary', 'format fs=fat32 quick label=BAIT', 'assign letter=U'
 diskpart /s "$env:TEMP\stick.txt" | Select-Object -Last 3
-function Stick($what) { Set-Content "$env:TEMP\stick.txt" "select vdisk file=""$env:TEMP\stick.vhd""", "$what vdisk"; diskpart /s "$env:TEMP\stick.txt" | Out-Null; for ($i = 0; $i -lt 40 -and (Test-Path 'U:\') -ne ($what -eq 'attach'); $i++) { Start-Sleep -Milliseconds 250 } }
+function Stick($what) {
+    $there = $what -eq 'attach'
+    Set-Content "$env:TEMP\stick.txt" "select vdisk file=""$env:TEMP\stick.vhd""", "$what vdisk"
+    $said = diskpart /s "$env:TEMP\stick.txt"
+    for ($i = 0; $i -lt 40 -and (Test-Path 'U:\') -ne $there; $i++) { Start-Sleep -Milliseconds 250 }
+    if ((Test-Path 'U:\') -eq $there) { return }
+    $said | ForEach-Object { "     $_" }
+    Get-Volume | Format-Table DriveLetter, DriveType, FileSystem, FileSystemLabel | Out-String
+    Check "the stick can be $($what)ed" $false
+}
 # A folder on another computer. This one plays both parts.
 New-Item -ItemType Directory -Force "$env:USERPROFILE\Bait shared" | Out-Null
 Set-Content "$env:USERPROFILE\Bait shared\photo.txt" 'the user''s own'
@@ -120,7 +129,7 @@ for ($i = 0; $i -lt 240 -and -not ((Get-Content "$env:TEMP\building.txt" -ErrorA
 Start-Sleep 5
 Check 'the build waits while a stick is plugged in' (-not $building.HasExited -and ((Get-Content "$env:TEMP\building.txt") -match 'Standing still while BAIT \(U:\)') -and -not (Get-ChildItem $files -Recurse -File -ErrorAction SilentlyContinue))
 Stick 'detach'
-$building.WaitForExit(600000) | Out-Null
+if (-not $building.WaitForExit(300000)) { $building.Kill() }
 Get-Content "$env:TEMP\building.txt" | Select-Object -Last 4
 Check 'the hostile project is built once it is gone' (Test-Path "$hostile\app\Hostile.exe")
 if (-not (Test-Path "$files\report.txt")) {

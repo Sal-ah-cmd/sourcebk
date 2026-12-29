@@ -263,7 +263,7 @@ public sealed class Library
                     entry = Kept(entry, release, Write, cancel);
                     if (OpenDrives.Now().Where(d => Settings.Drives.ContainsKey(d.Id)).ToList() is { Count: > 0 } open) Write(Lang.Check.NotLocked(OpenDrive.Names(open)));
                     Power.StayAwake(true);
-                    using DriveGuard watch = Watch(!background, Write);
+                    using DriveGuard watch = Watch(!background, line => { Write(line); say(new(line)); });
                     try { builder.Build(entry.Folder, entry.Recipe, release, entry.Choices, background ? Settings.Processor : "full", say, Write, cancel, entry.Recipe.Type == null ? null : files => { (entry, Recipe recipe) = Fresh(entry, release, files); return recipe; }); }
                     finally { Power.StayAwake(false); guard = place.Guard = null; }
                 }
