@@ -1,0 +1,1143 @@
+13:15:41 SourceBK building LibreSprite 1.3 for windows-x64, 2026-12-29 13:15
+13:15:42 From https://github.com/LibreSprite/LibreSprite
+13:15:42  * [new tag]         v1.3       -> v1.3
+13:15:43 HEAD is now at cdb12a3 Don't use posix_spawnp on Android for opening folders
+13:15:45 Cloning into 'D:/SourceBK home/programs/libresprite/work/source/third_party/simpleini'...
+13:15:45 Cloning into 'D:/SourceBK home/programs/libresprite/work/source/src/flic'...
+13:15:47 From https://github.com/aseprite/simpleini
+13:15:47  * branch            c94997d4d64394833e4b9d21f4573c66600c9a9a -> FETCH_HEAD
+13:15:47 Submodule path 'third_party/simpleini': checked out 'c94997d4d64394833e4b9d21f4573c66600c9a9a'
+13:15:47 From https://github.com/aseprite/flic
+13:15:47  * branch            876ef60df5fec606f8eb0638ee893e4967db4673 -> FETCH_HEAD
+13:15:47 Submodule path 'src/flic': checked out '876ef60df5fec606f8eb0638ee893e4967db4673'
+13:15:47 Submodule path 'src/flic': checked out '876ef60df5fec606f8eb0638ee893e4967db4673'
+13:15:47 Submodule path 'third_party/simpleini': checked out 'c94997d4d64394833e4b9d21f4573c66600c9a9a'
+13:15:47 Source is commit cdb12a323ce5ec4fce3512bc6590a90228f15bb9
+13:15:48 Worked out: cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
+13:15:48 Worked out: cmake --build {build} --parallel {jobs}
+13:15:48 Worked out: try: cmake --install {build} --prefix {out}
+13:16:59 Using msys2 20261216 7939183b
+13:16:59 Using cmake 4.5.2
+13:16:59 Using ninja 1.13.2
+13:16:59 Using git-answers 1
+13:16:59 > cmake -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded> -DCMAKE_NINJA_CMCLDEPS_RC=0 -G Ninja -S . -B B:/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
+13:17:00 -- The C compiler identification is GNU 16.2.0
+13:17:00 -- The CXX compiler identification is GNU 16.2.0
+13:17:00 -- Detecting C compiler ABI info
+13:17:00 -- Detecting C compiler ABI info - done
+13:17:00 -- Check for working C compiler: T:/msys2-20261216/msys64/ucrt64/bin/cc.exe - skipped
+13:17:00 -- Detecting C compile features
+13:17:00 -- Detecting C compile features - done
+13:17:00 -- Detecting CXX compiler ABI info
+13:17:01 -- Detecting CXX compiler ABI info - done
+13:17:01 -- Check for working CXX compiler: T:/msys2-20261216/msys64/ucrt64/bin/c++.exe - skipped
+13:17:01 -- Detecting CXX compile features
+13:17:01 -- Detecting CXX compile features - done
+13:17:01 -- Found ZLIB: T:/msys2-20261216/msys64/ucrt64/lib/libz.dll.a (found version "1.4")
+13:17:01 -- Found LibArchive: T:/msys2-20261216/msys64/ucrt64/lib/libarchive.dll.a (found version "3.8.12")
+13:17:01 -- Found PNG: T:/msys2-20261216/msys64/ucrt64/lib/libpng.dll.a (found version "1.6.59")
+13:17:01 -- Enabling WEBP support
+13:17:01 -- Found Freetype: T:/msys2-20261216/msys64/ucrt64/lib/libfreetype.dll.a (found version "2.15.0")
+13:17:01 -- Found GIF: T:/msys2-20261216/msys64/ucrt64/lib/libgif.dll.a (found version "6.1.3")
+13:17:01 -- Found JPEG: T:/msys2-20261216/msys64/ucrt64/lib/libjpeg.dll.a (found version "80")
+13:17:01 -- Checking for modules 'libbrotlidec;libbrotlicommon'
+13:17:02 --   Found libbrotlidec, version 1.2.1
+13:17:02 --   Found libbrotlicommon, version 1.2.1
+13:17:02 -- Found Brotli (via pkg-config): T:/msys2-20261216/msys64/ucrt64/include (found version "1.2.1")
+13:17:02 -- Checking for module 'libidn2'
+13:17:02 --   Found libidn2, version 2.3.8
+13:17:02 -- Found Libidn2 (via pkg-config): T:/msys2-20261216/msys64/ucrt64/include (found version "2.3.8")
+13:17:02 -- Checking for module 'libpsl'
+13:17:02 --   Found libpsl, version 0.23.3
+13:17:02 -- Found Libpsl (via pkg-config): T:/msys2-20261216/msys64/ucrt64/include (found version "0.23.3")
+13:17:02 -- Checking for module 'libssh2'
+13:17:02 --   Found libssh2, version 1.11.1
+13:17:02 -- Found Libssh2 (via pkg-config): T:/msys2-20261216/msys64/ucrt64/include (found version "1.11.1")
+13:17:02 -- Checking for module 'libnghttp2'
+13:17:02 --   Found libnghttp2, version 1.72.0
+13:17:02 -- Found NGHTTP2 (via pkg-config): T:/msys2-20261216/msys64/ucrt64/include (found version "1.72.0")
+13:17:02 -- Checking for module 'libnghttp3'
+13:17:02 --   Found libnghttp3, version 1.20.0
+13:17:02 -- Found NGHTTP3 (via pkg-config): T:/msys2-20261216/msys64/ucrt64/include (found version "1.20.0")
+13:17:02 -- Checking for modules 'libngtcp2;libngtcp2_crypto_ossl'
+13:17:02 --   Found libngtcp2, version 1.27.0
+13:17:02 --   Found libngtcp2_crypto_ossl, version 1.27.0
+13:17:02 -- Found NGTCP2 (via pkg-config): T:/msys2-20261216/msys64/ucrt64/include (found version "1.27.0")
+13:17:02 -- Checking for module 'libzstd'
+13:17:02 --   Found libzstd, version 1.6.0
+13:17:02 -- Found Zstd (via pkg-config): T:/msys2-20261216/msys64/ucrt64/include (found version "1.6.0")
+13:17:02 -- Found CURL: T:/msys2-20261216/msys64/ucrt64/lib/cmake/CURL/CURLConfig.cmake (found version "8.24.0")
+13:17:02 -- Found PkgConfig: T:/msys2-20261216/msys64/ucrt64/bin/pkg-config.exe (found version "3.0.11")
+13:17:02 -- Checking for one of the modules 'sdl2'
+13:17:02 -- Checking for one of the modules 'SDL2_image'
+13:17:03 -- Looking for include file stdint.h
+13:17:03 -- Looking for include file stdint.h - found
+13:17:03 -- Looking for include file dlfcn.h
+13:17:03 -- Looking for include file dlfcn.h - not found
+13:17:03 -- Looking for sched_yield
+13:17:03 -- Looking for sched_yield - found
+13:17:03 -- Configuring done (4.0s)
+13:17:03 -- Generating done (0.2s)
+13:17:03 CMake Warning (unused-cli):
+13:17:03   Manually-specified variables were not used by the project:
+13:17:03 
+13:17:03     CMAKE_POLICY_DEFAULT_CMP0141
+13:17:03 
+13:17:03 
+13:17:03 -- Build files have been written to: B:/build
+13:17:03 > cmake --build B:/build --parallel 4
+13:17:04 [1/772] Building C object third_party/modp_b64/CMakeFiles/modp_b64.dir/modp_b64.c.obj
+13:17:04 [2/772] Building CXX object src/base/CMakeFiles/base-lib.dir/cfile.cpp.obj
+13:17:04 [3/772] Building CXX object third_party/observable/CMakeFiles/obs.dir/obs/connection.cpp.obj
+13:17:04 [4/772] Building CXX object src/base/CMakeFiles/base-lib.dir/base64.cpp.obj
+13:17:05 [5/772] Building CXX object src/base/CMakeFiles/base-lib.dir/debug.cpp.obj
+13:17:05 [6/772] Building CXX object src/base/CMakeFiles/base-lib.dir/convert_to.cpp.obj
+13:17:05 [7/772] Building CXX object src/base/CMakeFiles/base-lib.dir/errno_string.cpp.obj
+13:17:05 [8/772] Building CXX object src/base/CMakeFiles/base-lib.dir/chrono.cpp.obj
+13:17:06 [9/772] Building CXX object src/base/CMakeFiles/base-lib.dir/exception.cpp.obj
+13:17:07 [10/772] Building CXX object src/base/CMakeFiles/base-lib.dir/dll.cpp.obj
+13:17:08 [11/772] Building CXX object src/base/CMakeFiles/base-lib.dir/log.cpp.obj
+13:17:08 [12/772] Building CXX object src/base/CMakeFiles/base-lib.dir/file_handle.cpp.obj
+13:17:09 [13/772] Building CXX object src/base/CMakeFiles/base-lib.dir/launcher.cpp.obj
+13:17:09 [14/772] Building CXX object src/base/CMakeFiles/base-lib.dir/memory.cpp.obj
+13:17:09 [15/772] Building CXX object src/base/CMakeFiles/base-lib.dir/mem_utils.cpp.obj
+13:17:09 B:/source/src/base/mem_utils.cpp: In function 'std::string base::get_pretty_memory_size(size_t)':
+13:17:09 B:/source/src/base/mem_utils.cpp:23:35: warning: format '%lu' expects argument of type 'long unsigned int', but argument 4 has type 'size_t' {aka 'long long unsigned int'} [-Wformat=]
+13:17:09    23 |     snprintf(buf, sizeof(buf), "%lu bytes", memsize);
+13:17:09       |                                 ~~^         ~~~~~~~
+13:17:09       |                                   |         |
+13:17:09       |                                   |         size_t {aka long long unsigned int}
+13:17:09       |                                   long unsigned int
+13:17:09       |                                 %llu
+13:17:10 [16/772] Building CXX object src/base/CMakeFiles/base-lib.dir/fs.cpp.obj
+13:17:10 In file included from B:/source/src/base/fs.cpp:18:
+13:17:10 B:/source/src/base/fs_win32.h: In function 'std::string base::get_temp_path()':
+13:17:10 B:/source/src/base/fs_win32.h:127:9: warning: unused variable 'result' [-Wunused-variable]
+13:17:10   127 |   DWORD result = ::GetTempPathW(sizeof(buffer)/sizeof(WCHAR), buffer);
+13:17:10       |         ^~~~~~
+13:17:11 [17/772] Building CXX object src/base/CMakeFiles/base-lib.dir/path.cpp.obj
+13:17:11 [18/772] Building CXX object src/base/CMakeFiles/base-lib.dir/mutex.cpp.obj
+13:17:11 [19/772] Building CXX object src/base/CMakeFiles/base-lib.dir/memory_dump.cpp.obj
+13:17:11 [20/772] Building CXX object src/base/CMakeFiles/base-lib.dir/replace_string.cpp.obj
+13:17:12 [21/772] Building CXX object src/base/CMakeFiles/base-lib.dir/process.cpp.obj
+13:17:12 [22/772] Building CXX object src/base/CMakeFiles/base-lib.dir/serialization.cpp.obj
+13:17:12 [23/772] Building C object src/base/CMakeFiles/base-lib.dir/sha1_rfc3174.c.obj
+13:17:13 [24/772] Building CXX object src/base/CMakeFiles/base-lib.dir/program_options.cpp.obj
+13:17:13 [25/772] Building CXX object src/base/CMakeFiles/base-lib.dir/sha1.cpp.obj
+13:17:13 [26/772] Building CXX object src/base/CMakeFiles/base-lib.dir/split_string.cpp.obj
+13:17:15 [27/772] Building CXX object src/base/CMakeFiles/base-lib.dir/thread.cpp.obj
+13:17:15 [28/772] Building CXX object src/base/CMakeFiles/base-lib.dir/system_console.cpp.obj
+13:17:15 [29/772] Building CXX object src/base/CMakeFiles/base-lib.dir/string.cpp.obj
+13:17:16 [30/772] Building CXX object src/base/CMakeFiles/base-lib.dir/time.cpp.obj
+13:17:16 [31/772] Building CXX object src/base/CMakeFiles/base-lib.dir/trim_string.cpp.obj
+13:17:16 [32/772] Linking C static library lib\libmodp_b64.a
+13:17:16 [33/772] Linking CXX static library lib\libobs.a
+13:17:16 [34/772] Building CXX object src/base/CMakeFiles/base-lib.dir/version.cpp.obj
+13:17:17 [35/772] Building CXX object src/gen/CMakeFiles/gen.dir/gen.cpp.obj
+13:17:18 [36/772] Building CXX object src/base/CMakeFiles/base-lib.dir/win32_exception.cpp.obj
+13:17:18 [37/772] Building CXX object src/gen/CMakeFiles/gen.dir/skin_class.cpp.obj
+13:17:18 [38/772] Linking CXX static library lib\libbase-lib.a
+13:17:18 [39/772] Building CXX object src/gen/CMakeFiles/gen.dir/pref_types.cpp.obj
+13:17:19 [40/772] Building CXX object src/gen/CMakeFiles/gen.dir/ui_class.cpp.obj
+13:17:19 [41/772] Building CXX object src/gfx/CMakeFiles/gfx-lib.dir/hsv.cpp.obj
+13:17:19 [42/772] Building CXX object src/gfx/CMakeFiles/gfx-lib.dir/clip.cpp.obj
+13:17:19 [43/772] Linking CXX executable bin\gen.exe
+13:17:19 [44/772] Building CXX object src/gfx/CMakeFiles/gfx-lib.dir/rgb.cpp.obj
+13:17:19 [45/772] Building CXX object src/fixmath/CMakeFiles/fixmath-lib.dir/fixmath.cpp.obj
+13:17:19 [46/772] Building CXX object src/gfx/CMakeFiles/gfx-lib.dir/region.cpp.obj
+13:17:20 [47/772] Building CXX object src/gfx/CMakeFiles/gfx-lib.dir/packing_rects.cpp.obj
+13:17:20 [48/772] Linking CXX static library lib\libgfx-lib.a
+13:17:21 [49/772] Building CXX object src/she/CMakeFiles/she.dir/common/freetype_font.cpp.obj
+13:17:23 [50/772] Building CXX object src/she/CMakeFiles/she.dir/sdl2/sdl2_display.cpp.obj
+13:17:24 [51/772] Building CXX object src/she/CMakeFiles/she.dir/sdl2/sdl2_surface.cpp.obj
+13:17:24 [52/772] Building CXX object src/she/CMakeFiles/she.dir/win/native_dialogs.cpp.obj
+13:17:24 B:/source/src/she/win/native_dialogs.cpp: In member function 'virtual bool she::FileDialogWin32::show(she::Display*)':
+13:17:24 B:/source/src/she/win/native_dialogs.cpp:110:78: warning: format '%d' expects argument of type 'int', but argument 3 has type 'DWORD' {aka 'long unsigned int'} [-Wformat=]
+13:17:24   110 |         sprintf(&buf[0], "Error using GetOpen/SaveFileName Win32 API. Code: %d", err);
+13:17:24       |                                                                             ~^   ~~~
+13:17:24       |                                                                              |   |
+13:17:24       |                                                                              int DWORD {aka long unsigned int}
+13:17:24       |                                                                             %ld
+13:17:24 [53/772] Building CXX object src/clip/CMakeFiles/clip.dir/clip.cpp.obj
+13:17:24 [54/772] Generating advanced_mode.xml.h
+13:17:24 [55/772] Building CXX object src/clip/CMakeFiles/clip.dir/image.cpp.obj
+13:17:24 [56/772] Generating brush_slot_params.xml.h
+13:17:24 [57/772] Generating cel_properties.xml.h
+13:17:24 [58/772] Generating canvas_size.xml.h
+13:17:24 [59/772] Generating convolution_matrix.xml.h
+13:17:24 [60/772] Generating color_curve_point.xml.h
+13:17:24 [61/772] Generating duplicate_sprite.xml.h
+13:17:24 [62/772] Generating despeckle.xml.h
+13:17:25 [63/772] Generating export_sprite_sheet.xml.h
+13:17:25 [64/772] Generating file_selector.xml.h
+13:17:25 [65/772] Generating frame_properties.xml.h
+13:17:25 [66/772] Generating font_popup.xml.h
+13:17:25 [67/772] Generating gif_options.xml.h
+13:17:25 [68/772] Generating frame_tag_properties.xml.h
+13:17:25 [69/772] Generating grid_settings.xml.h
+13:17:25 [70/772] Generating goto_frame.xml.h
+13:17:25 [71/772] Generating import_sprite_sheet.xml.h
+13:17:25 [72/772] Generating home_view.xml.h
+13:17:25 [73/772] Generating keyboard_shortcuts.xml.h
+13:17:25 [74/772] Generating jpeg_options.xml.h
+13:17:25 [75/772] Generating main_window.xml.h
+13:17:25 [76/772] Generating layer_properties.xml.h
+13:17:25 [77/772] Generating modify_selection.xml.h
+13:17:25 [78/772] Generating new_folder_window.xml.h
+13:17:25 [79/772] Generating new_sprite.xml.h
+13:17:25 [80/772] Generating new_layer.xml.h
+13:17:25 [81/772] Generating palette_from_sprite.xml.h
+13:17:25 [82/772] Generating options.xml.h
+13:17:25 [83/772] Generating palette_size.xml.h
+13:17:25 [84/772] Generating palette_popup.xml.h
+13:17:25 [85/772] Generating paste_text.xml.h
+13:17:25 [86/772] Generating replace_color.xml.h
+13:17:25 [87/772] Generating select_accelerator.xml.h
+13:17:25 [88/772] Generating send_crash.xml.h
+13:17:25 [89/772] Generating sprite_properties.xml.h
+13:17:25 [90/772] Generating sprite_size.xml.h
+13:17:25 [91/772] Generating timeline_conf.xml.h
+13:17:25 [92/772] Generating undo_history.xml.h
+13:17:26 [93/772] Generating user_data.xml.h
+13:17:26 [94/772] Generating webp_options.xml.h
+13:17:26 [95/772] Generating pref.xml.h
+13:17:26 [96/772] Generating pref.xml.cpp
+13:17:26 [97/772] Generating skin.xml.h
+13:17:26 [98/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/algo.cpp.obj
+13:17:27 [99/772] Building CXX object src/she/CMakeFiles/she.dir/sdl2/she.cpp.obj
+13:17:27 [100/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/algorithm/flip_image.cpp.obj
+13:17:27 [101/772] Building CXX object src/clip/CMakeFiles/clip.dir/clip_win.cpp.obj
+13:17:27 B:/source/src/clip/clip_win.cpp:480:19: warning: multi-character character constant [-Wmultichar]
+13:17:27   480 |   bi->bV5CSType = LCS_WINDOWS_COLOR_SPACE;
+13:17:27       |                   ^~~~~~~~~~~~~~~~~~~~~~~
+13:17:27 In file included from B:/source/src/clip/clip_win.cpp:20:
+13:17:27 B:/source/src/clip/clip_win_wic.h: In function 'bool clip::win::write_png_on_stream(const clip::image&, IStream*)':
+13:17:27 B:/source/src/clip/clip_win_wic.h:125:20: warning: comparison of integer expressions of different signedness: 'int' and 'const long unsigned int' [-Wsign-compare]
+13:17:27   125 |     for (int y=0; y<spec.height; ++y) {
+13:17:27       |                   ~^~~~~~~~~~~~
+13:17:27 B:/source/src/clip/clip_win_wic.h:127:22: warning: comparison of integer expressions of different signedness: 'int' and 'const long unsigned int' [-Wsign-compare]
+13:17:27   127 |       for (int x=0; x<spec.width; ++x) {
+13:17:27       |                     ~^~~~~~~~~~~
+13:17:27 [102/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/algorithm/polygon.cpp.obj
+13:17:28 [103/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/algorithm/floodfill.cpp.obj
+13:17:29 [104/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/algorithm/resize_image.cpp.obj
+13:17:29 [105/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/algorithm/shift_image.cpp.obj
+13:17:30 [106/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/algorithm/rotsprite.cpp.obj
+13:17:30 [107/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/anidir.cpp.obj
+13:17:30 [108/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/algorithm/shrink_bounds.cpp.obj
+13:17:31 [109/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/algorithm/rotate.cpp.obj
+13:17:31 [110/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/blend_mode.cpp.obj
+13:17:31 [111/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/blend_funcs.cpp.obj
+13:17:31 [112/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/brush_type.cpp.obj
+13:17:32 [113/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/brush.cpp.obj
+13:17:32 [114/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/cel_data.cpp.obj
+13:17:32 [115/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/cel.cpp.obj
+13:17:33 [116/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/cel_data_io.cpp.obj
+13:17:33 [117/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/cel_io.cpp.obj
+13:17:34 [118/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/cels_range.cpp.obj
+13:17:34 [119/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/compressed_image.cpp.obj
+13:17:35 [120/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/context.cpp.obj
+13:17:35 [121/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/conversion_she.cpp.obj
+13:17:36 [122/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/document.cpp.obj
+13:17:36 [123/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/file/col_file.cpp.obj
+13:17:36 [124/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/documents.cpp.obj
+13:17:37 [125/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/file/gpl_file.cpp.obj
+13:17:37 [126/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/frame_tag_io.cpp.obj
+13:17:37 [127/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/frame_tag.cpp.obj
+13:17:37 [128/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/file/pal_file.cpp.obj
+13:17:38 [129/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/frame_tags.cpp.obj
+13:17:38 [130/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/handle_anidir.cpp.obj
+13:17:39 [131/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/image_impl.cpp.obj
+13:17:39 [132/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/image.cpp.obj
+13:17:39 [133/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/image_io.cpp.obj
+13:17:40 [134/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/images_collector.cpp.obj
+13:17:40 [135/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/layer_index.cpp.obj
+13:17:41 [136/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/layer.cpp.obj
+13:17:41 [137/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/layers_range.cpp.obj
+13:17:41 [138/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/layer_io.cpp.obj
+13:17:42 [139/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/mask.cpp.obj
+13:17:42 [140/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/mask_io.cpp.obj
+13:17:42 [141/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/mask_boundaries.cpp.obj
+13:17:42 [142/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/object.cpp.obj
+13:17:43 [143/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/palette_io.cpp.obj
+13:17:43 [144/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/palette.cpp.obj
+13:17:44 [145/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/remap.cpp.obj
+13:17:44 [146/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/rgbmap.cpp.obj
+13:17:44 [147/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/primitives.cpp.obj
+13:17:45 [148/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/site.cpp.obj
+13:17:46 [149/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/string_io.cpp.obj
+13:17:46 [150/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/sprites.cpp.obj
+13:17:47 [151/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/sprite.cpp.obj
+13:17:47 [152/772] Linking CXX static library lib\libfixmath-lib.a
+13:17:47 [153/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/subobjects_io.cpp.obj
+13:17:47 [154/772] Linking CXX static library lib\libshe.a
+13:17:47 [155/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/user_data_io.cpp.obj
+13:17:47 [156/772] Generating ../bin/data/convmatr.def
+13:17:47 [157/772] Generating ../bin/data/fonts/OFL.txt
+13:17:47 [158/772] Generating ../bin/data/fonts/allegro.pcx
+13:17:47 [159/772] Generating ../bin/data/fonts/anipro_fixed.pcx
+13:17:47 [160/772] Generating ../bin/data/fonts/anipro_variable.pcx
+13:17:47 [161/772] Generating ../bin/data/fonts/ase1.pcx
+13:17:47 [162/772] Generating ../bin/data/fonts/ase2.pcx
+13:17:47 [163/772] Generating ../bin/data/fonts/font-ar.ttf
+13:17:47 [164/772] Generating ../bin/data/fonts/font-jp.ttf
+13:17:47 [165/772] Generating ../bin/data/fonts/font-kr.ttf
+13:17:47 [166/772] Generating ../bin/data/fonts/font-zh.ttf
+13:17:48 [167/772] Generating ../bin/data/fonts/font.ttf
+13:17:48 [168/772] Generating ../bin/data/gui.xml
+13:17:48 [169/772] Generating ../bin/data/icons/ase.ico
+13:17:48 [170/772] Generating ../bin/data/icons/ase16.png
+13:17:48 [171/772] Generating ../bin/data/icons/ase32.png
+13:17:48 [172/772] Generating ../bin/data/icons/ase48.png
+13:17:48 [173/772] Generating ../bin/data/icons/ase64.png
+13:17:48 [174/772] Generating ../bin/data/icons/doc.ico
+13:17:48 [175/772] Generating ../bin/data/icons/doc16.png
+13:17:48 [176/772] Generating ../bin/data/icons/doc32.png
+13:17:48 [177/772] Generating ../bin/data/icons/doc48.png
+13:17:48 [178/772] Generating ../bin/data/icons/doc64.png
+13:17:48 [179/772] Generating ../bin/data/languages/ar.json
+13:17:48 [180/772] Generating ../bin/data/languages/de.json
+13:17:48 [181/772] Generating ../bin/data/languages/en.json
+13:17:48 [182/772] Generating ../bin/data/languages/es.json
+13:17:48 [183/772] Generating ../bin/data/languages/fr.json
+13:17:48 [184/772] Building CXX object src/doc/CMakeFiles/doc-lib.dir/sort_palette.cpp.obj
+13:17:48 [185/772] Generating ../bin/data/languages/hi.json
+13:17:48 [186/772] Generating ../bin/data/languages/id.json
+13:17:48 [187/772] Generating ../bin/data/languages/it.json
+13:17:48 [188/772] Generating ../bin/data/languages/jp.json
+13:17:48 [189/772] Generating ../bin/data/languages/kr.json
+13:17:48 [190/772] Generating ../bin/data/languages/pl.json
+13:17:48 [191/772] Generating ../bin/data/languages/pt.json
+13:17:48 [192/772] Generating ../bin/data/languages/ru.json
+13:17:48 [193/772] Generating ../bin/data/languages/zh.json
+13:17:48 [194/772] Generating ../bin/data/palettes/a64.gpl
+13:17:48 [195/772] Generating ../bin/data/palettes/aap-16.gpl
+13:17:48 [196/772] Generating ../bin/data/palettes/aap-64.gpl
+13:17:48 [197/772] Generating ../bin/data/palettes/aap-splendor128.gpl
+13:17:48 [198/772] Generating ../bin/data/palettes/apple-ii.gpl
+13:17:48 [199/772] Generating ../bin/data/palettes/arne-paldac.gpl
+13:17:48 [200/772] Generating ../bin/data/palettes/arne16.gpl
+13:17:48 [201/772] Generating ../bin/data/palettes/arne32.gpl
+13:17:48 [202/772] Generating ../bin/data/palettes/atari2600-ntsc.gpl
+13:17:48 [203/772] Generating ../bin/data/palettes/atari2600-pal.gpl
+13:17:48 [204/772] Generating ../bin/data/palettes/cg-arne.gpl
+13:17:48 [205/772] Generating ../bin/data/palettes/cga.gpl
+13:17:48 [206/772] Generating ../bin/data/palettes/commodore-plus4.gpl
+13:17:48 [207/772] Generating ../bin/data/palettes/commodore-vic20.gpl
+13:17:48 [208/772] Generating ../bin/data/palettes/commodore64.gpl
+13:17:48 [209/772] Generating ../bin/data/palettes/copper-tech.gpl
+13:17:48 [210/772] Generating ../bin/data/palettes/cpc-boy.gpl
+13:17:48 [211/772] Generating ../bin/data/palettes/db16.gpl
+13:17:48 [212/772] Generating ../bin/data/palettes/db32.gpl
+13:17:48 [213/772] Generating ../bin/data/palettes/eroge-copper.gpl
+13:17:48 [214/772] Generating ../bin/data/palettes/gameboy-color-type1.gpl
+13:17:48 [215/772] Generating ../bin/data/palettes/gameboy.gpl
+13:17:48 [216/772] Generating ../bin/data/palettes/jmp.gpl
+13:17:48 [217/772] Generating ../bin/data/palettes/google-ui.gpl
+13:17:48 [218/772] Generating ../bin/data/palettes/master-system.gpl
+13:17:48 [219/772] Generating ../bin/data/palettes/monokai.gpl
+13:17:48 [220/772] Generating ../bin/data/palettes/nes-ntsc.gpl
+13:17:48 [221/772] Generating ../bin/data/palettes/nes.gpl
+13:17:48 [222/772] Generating ../bin/data/palettes/pico-8.gpl
+13:17:48 [223/772] Generating ../bin/data/palettes/psygnork.gpl
+13:17:48 [224/772] Generating ../bin/data/palettes/smile-basic.gpl
+13:17:48 [225/772] Generating ../bin/data/palettes/solarized.gpl
+13:17:48 [226/772] Generating ../bin/data/palettes/teletext.gpl
+13:17:48 [227/772] Generating ../bin/data/palettes/vga-13h.gpl
+13:17:48 [228/772] Generating ../bin/data/palettes/web-safe-colors.gpl
+13:17:48 [229/772] Generating ../bin/data/palettes/x11.gpl
+13:17:48 [230/772] Generating ../bin/data/palettes/win16.gpl
+13:17:48 [231/772] Generating ../bin/data/palettes/zx-spectrum.gpl
+13:17:49 [232/772] Generating ../bin/data/scripts/Random.js
+13:17:49 [233/772] Generating ../bin/data/pref.xml
+13:17:49 [234/772] Generating ../bin/data/scripts/examples/Heightmap.js
+13:17:49 [235/772] Generating ../bin/data/scripts/examples/PerLineOscillation.js
+13:17:49 [236/772] Generating ../bin/data/scripts/examples/Voxel.js
+13:17:49 [237/772] Generating ../bin/data/scripts/examples/ai.js
+13:17:49 [238/772] Generating ../bin/data/scripts/examples/http.js
+13:17:49 [239/772] Generating ../bin/data/scripts/white_to_alpha.js
+13:17:49 [240/772] Generating ../bin/data/skins/classic/palette.png
+13:17:49 [241/772] Generating ../bin/data/skins/classic/skin.xml
+13:17:49 [242/772] Generating ../bin/data/skins/classic/sheet.png
+13:17:49 [243/772] Generating ../bin/data/skins/default/README.md
+13:17:49 [244/772] Generating ../bin/data/skins/default/sheet.png
+13:17:49 [245/772] Generating ../bin/data/skins/default/palette.png
+13:17:49 [246/772] Generating ../bin/data/skins/default/skin.xml
+13:17:49 [247/772] Generating ../bin/data/splash.ase
+13:17:49 [248/772] Generating ../bin/data/splash.png
+13:17:49 [249/772] Generating ../bin/data/widgets/advanced_mode.xml
+13:17:49 [250/772] Generating ../bin/data/widgets/brush_slot_params.xml
+13:17:49 [251/772] Generating ../bin/data/widgets/canvas_size.xml
+13:17:49 [252/772] Generating ../bin/data/widgets/cel_properties.xml
+13:17:49 [253/772] Generating ../bin/data/widgets/convolution_matrix.xml
+13:17:49 [254/772] Generating ../bin/data/widgets/despeckle.xml
+13:17:49 [255/772] Generating ../bin/data/widgets/color_curve_point.xml
+13:17:49 [256/772] Generating ../bin/data/widgets/duplicate_sprite.xml
+13:17:49 [257/772] Generating ../bin/data/widgets/file_selector.xml
+13:17:49 [258/772] Generating ../bin/data/widgets/export_sprite_sheet.xml
+13:17:49 [259/772] Generating ../bin/data/widgets/font_popup.xml
+13:17:49 [260/772] Generating ../bin/data/widgets/frame_tag_properties.xml
+13:17:49 [261/772] Generating ../bin/data/widgets/frame_properties.xml
+13:17:49 [262/772] Generating ../bin/data/widgets/gif_options.xml
+13:17:49 [263/772] Generating ../bin/data/widgets/goto_frame.xml
+13:17:49 [264/772] Generating ../bin/data/widgets/grid_settings.xml
+13:17:49 [265/772] Generating ../bin/data/widgets/home_view.xml
+13:17:49 [266/772] Generating ../bin/data/widgets/jpeg_options.xml
+13:17:49 [267/772] Generating ../bin/data/widgets/import_sprite_sheet.xml
+13:17:49 [268/772] Generating ../bin/data/widgets/keyboard_shortcuts.xml
+13:17:49 [269/772] Generating ../bin/data/widgets/main_window.xml
+13:17:49 [270/772] Generating ../bin/data/widgets/layer_properties.xml
+13:17:49 [271/772] Generating ../bin/data/widgets/modify_selection.xml
+13:17:49 [272/772] Generating ../bin/data/widgets/new_folder_window.xml
+13:17:49 [273/772] Generating ../bin/data/widgets/new_layer.xml
+13:17:49 [274/772] Generating ../bin/data/widgets/new_sprite.xml
+13:17:49 [275/772] Generating ../bin/data/widgets/options.xml
+13:17:49 [276/772] Generating ../bin/data/widgets/palette_from_sprite.xml
+13:17:49 [277/772] Generating ../bin/data/widgets/palette_popup.xml
+13:17:49 [278/772] Generating ../bin/data/widgets/palette_size.xml
+13:17:49 [279/772] Generating ../bin/data/widgets/paste_text.xml
+13:17:49 [280/772] Generating ../bin/data/widgets/replace_color.xml
+13:17:49 [281/772] Generating ../bin/data/widgets/select_accelerator.xml
+13:17:49 [282/772] Generating ../bin/data/widgets/send_crash.xml
+13:17:49 [283/772] Generating ../bin/data/widgets/sprite_properties.xml
+13:17:49 [284/772] Generating ../bin/data/widgets/sprite_size.xml
+13:17:49 [285/772] Generating ../bin/data/widgets/timeline_conf.xml
+13:17:49 [286/772] Generating ../bin/data/widgets/undo_history.xml
+13:17:49 [287/772] Generating ../bin/data/widgets/user_data.xml
+13:17:49 [288/772] Generating ../bin/data/widgets/webp_options.xml
+13:17:49 [289/772] Linking CXX static library lib\libclip.a
+13:17:50 [290/772] Building CXX object src/undo/CMakeFiles/undo.dir/undo_history.cpp.obj
+13:17:54 [291/772] Building CXX object src/app/CMakeFiles/app-lib.dir/app_menus.cpp.obj
+13:17:54 [292/772] Building CXX object src/app/CMakeFiles/app-lib.dir/app_brushes.cpp.obj
+13:17:55 [293/772] Building CXX object src/app/CMakeFiles/app-lib.dir/app_options.cpp.obj
+13:17:56 [294/772] Building CXX object src/app/CMakeFiles/app-lib.dir/app_render.cpp.obj
+13:17:56 [295/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd.cpp.obj
+13:17:57 [296/772] Building CXX object src/app/CMakeFiles/app-lib.dir/app.cpp.obj
+13:17:59 [297/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/add_frame_tag.cpp.obj
+13:17:59 [298/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/add_cel.cpp.obj
+13:17:59 [299/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/add_frame.cpp.obj
+13:18:00 [300/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/add_palette.cpp.obj
+13:18:01 [301/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/add_layer.cpp.obj
+13:18:01 [302/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/background_from_layer.cpp.obj
+13:18:02 [303/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/clear_cel.cpp.obj
+13:18:03 [304/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/clear_image.cpp.obj
+13:18:03 [305/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/clear_mask.cpp.obj
+13:18:04 [306/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/configure_background.cpp.obj
+13:18:04 [307/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/clear_rect.cpp.obj
+13:18:05 [308/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/copy_frame.cpp.obj
+13:18:06 [309/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/copy_rect.cpp.obj
+13:18:06 [310/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/copy_cel.cpp.obj
+13:18:07 [311/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/copy_region.cpp.obj
+13:18:07 [312/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/crop_cel.cpp.obj
+13:18:08 [313/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/deselect_mask.cpp.obj
+13:18:08 [314/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/flip_image.cpp.obj
+13:18:09 [315/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/flatten_layers.cpp.obj
+13:18:10 [316/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/flip_mask.cpp.obj
+13:18:10 [317/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/flip_masked_cel.cpp.obj
+13:18:10 [318/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/layer_from_background.cpp.obj
+13:18:12 [319/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/patch_cel.cpp.obj
+13:18:12 [320/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/move_cel.cpp.obj
+13:18:12 [321/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/move_layer.cpp.obj
+13:18:13 [322/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/remap_colors.cpp.obj
+13:18:13 [323/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/remove_cel.cpp.obj
+13:18:14 [324/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/remove_frame_tag.cpp.obj
+13:18:14 [325/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/remove_layer.cpp.obj
+13:18:15 [326/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/remove_frame.cpp.obj
+13:18:15 [327/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/remove_palette.cpp.obj
+13:18:16 [328/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/replace_image.cpp.obj
+13:18:16 [329/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/reselect_mask.cpp.obj
+13:18:17 [330/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_cel_data.cpp.obj
+13:18:18 [331/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_cel_frame.cpp.obj
+13:18:19 [332/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_cel_opacity.cpp.obj
+13:18:19 [333/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_cel_position.cpp.obj
+13:18:20 [334/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_frame_tag_anidir.cpp.obj
+13:18:20 [335/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_frame_tag_color.cpp.obj
+13:18:20 [336/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_frame_duration.cpp.obj
+13:18:21 [337/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_frame_tag_name.cpp.obj
+13:18:21 [338/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_frame_tag_range.cpp.obj
+13:18:22 [339/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_layer_flags.cpp.obj
+13:18:22 [340/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_layer_blend_mode.cpp.obj
+13:18:23 [341/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_layer_name.cpp.obj
+13:18:24 [342/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_layer_opacity.cpp.obj
+13:18:24 [343/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_mask.cpp.obj
+13:18:25 [344/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_mask_position.cpp.obj
+13:18:25 [345/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_palette.cpp.obj
+13:18:27 [346/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_sprite_size.cpp.obj
+13:18:27 [347/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_pixel_format.cpp.obj
+13:18:27 [348/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_total_frames.cpp.obj
+13:18:28 [349/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_user_data.cpp.obj
+13:18:29 [350/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/set_transparent_color.cpp.obj
+13:18:29 [351/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/shift_masked_cel.cpp.obj
+13:18:29 [352/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/trim_cel.cpp.obj
+13:18:30 [353/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/with_cel.cpp.obj
+13:18:30 [354/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/unlink_cel.cpp.obj
+13:18:31 [355/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/with_document.cpp.obj
+13:18:31 [356/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/with_frame_tag.cpp.obj
+13:18:31 [357/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/with_image.cpp.obj
+13:18:32 [358/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/with_layer.cpp.obj
+13:18:32 [359/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd/with_sprite.cpp.obj
+13:18:33 [360/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd_sequence.cpp.obj
+13:18:34 [361/772] Building CXX object src/app/CMakeFiles/app-lib.dir/color.cpp.obj
+13:18:34 [362/772] Building CXX object src/app/CMakeFiles/app-lib.dir/cmd_transaction.cpp.obj
+13:18:35 [363/772] Building CXX object src/app/CMakeFiles/app-lib.dir/color_picker.cpp.obj
+13:18:35 [364/772] Building CXX object src/app/CMakeFiles/app-lib.dir/color_utils.cpp.obj
+13:18:36 [365/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_about.cpp.obj
+13:18:38 [366/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_add_color.cpp.obj
+13:18:38 [367/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_advanced_mode.cpp.obj
+13:18:39 [368/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_alternate_timeline.cpp.obj
+13:18:40 [369/772] Building C object third_party/quickjs-amalgam/CMakeFiles/quickjs.dir/quickjs-amalgam.c.obj
+13:18:41 [370/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_alternate_touchbar.cpp.obj
+13:18:41 [371/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_alternate_toolbar.cpp.obj
+13:18:42 [372/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_background_from_layer.cpp.obj
+13:18:42 [373/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_cancel.cpp.obj
+13:18:44 [374/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_canvas_size.cpp.obj
+13:18:45 [375/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_change_brush.cpp.obj
+13:18:45 [376/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_cel_properties.cpp.obj
+13:18:45 [377/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_change_color.cpp.obj
+13:18:47 [378/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_change_pixel_format.cpp.obj
+13:18:47 [379/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_clear.cpp.obj
+13:18:48 [380/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_clear_cel.cpp.obj
+13:18:48 [381/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_close_file.cpp.obj
+13:18:49 [382/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_copy.cpp.obj
+13:18:50 [383/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_copy_merged.cpp.obj
+13:18:50 [384/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_copy_cel.cpp.obj
+13:18:50 [385/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_color_quantization.cpp.obj
+13:18:52 [386/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_crop.cpp.obj
+13:18:52 [387/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_cut.cpp.obj
+13:18:52 [388/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_deselect_mask.cpp.obj
+13:18:52 [389/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_developer_console.cpp.obj
+13:18:54 [390/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_discard_brush.cpp.obj
+13:18:55 [391/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_duplicate_layer.cpp.obj
+13:18:55 [392/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_duplicate_view.cpp.obj
+13:18:55 [393/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_duplicate_sprite.cpp.obj
+13:18:57 [394/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_exit.cpp.obj
+13:18:58 [395/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_flatten_layers.cpp.obj
+13:18:58 [396/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_eyedropper.cpp.obj
+13:19:00 [397/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_frame_tag_properties.cpp.obj
+13:19:01 [398/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_flip.cpp.obj
+13:19:01 [399/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_frame_properties.cpp.obj
+13:19:01 [400/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_export_sprite_sheet.cpp.obj
+13:19:03 [401/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_goto_layer.cpp.obj
+13:19:03 [402/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_goto_tab.cpp.obj
+13:19:04 [403/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_goto_frame.cpp.obj
+13:19:04 [404/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_fullscreen_preview.cpp.obj
+13:19:06 [405/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_home.cpp.obj
+13:19:06 [406/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_grid.cpp.obj
+13:19:06 [407/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_install_script.cpp.obj
+13:19:08 [408/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_launch.cpp.obj
+13:19:08 [409/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_invert_mask.cpp.obj
+13:19:08 [410/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_import_sprite_sheet.cpp.obj
+13:19:10 [411/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_layer_from_background.cpp.obj
+13:19:10 [412/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_layer_visibility.cpp.obj
+13:19:12 [413/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_keyboard_shortcuts.cpp.obj
+13:19:12 [414/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_layer_properties.cpp.obj
+13:19:13 [415/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_load_mask.cpp.obj
+13:19:13 [416/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_link_cels.cpp.obj
+13:19:14 [417/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_mask_all.cpp.obj
+13:19:14 [418/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_load_palette.cpp.obj
+13:19:15 [419/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_mask_content.cpp.obj
+13:19:16 [420/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_mask_by_color.cpp.obj
+13:19:16 [421/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_merge_down_layer.cpp.obj
+13:19:18 [422/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_modify_selection.cpp.obj
+13:19:18 [423/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_move_cel.cpp.obj
+13:19:19 [424/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_move_mask.cpp.obj
+13:19:20 [425/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_new_brush.cpp.obj
+13:19:21 [426/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_new_frame.cpp.obj
+13:19:21 [427/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_new_file.cpp.obj
+13:19:22 [428/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_new_frame_tag.cpp.obj
+13:19:23 [429/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_new_layer.cpp.obj
+13:19:23 [430/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_new_sprite_from_selection.cpp.obj
+13:19:24 [431/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_new_layer_set.cpp.obj
+13:19:25 [432/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_onionskin.cpp.obj
+13:19:26 [433/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_open_file.cpp.obj
+13:19:26 [434/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_open_in_folder.cpp.obj
+13:19:27 [435/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_open_with_app.cpp.obj
+13:19:27 [436/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_open_scripts_folder.cpp.obj
+13:19:29 [437/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_paste.cpp.obj
+13:19:30 [438/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_palette_size.cpp.obj
+13:19:30 [439/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_palette_editor.cpp.obj
+13:19:32 [440/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_options.cpp.obj
+13:19:32 [441/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_pixel_perfect_mode.cpp.obj
+13:19:33 [442/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_play_animation.cpp.obj
+13:19:33 [443/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_paste_text.cpp.obj
+13:19:34 [444/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_refresh.cpp.obj
+13:19:35 [445/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_remove_frame.cpp.obj
+13:19:36 [446/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_remove_frame_tag.cpp.obj
+13:19:36 [447/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_remove_layer.cpp.obj
+13:19:36 [448/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_repeat_last_export.cpp.obj
+13:19:37 [449/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_reselect_mask.cpp.obj
+13:19:38 [450/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_reverse_frames.cpp.obj
+13:19:38 [451/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_reset_symmetry.cpp.obj
+13:19:40 [452/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_run_script.cpp.obj
+13:19:40 [453/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_rotate.cpp.obj
+13:19:41 [454/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_rescan_scripts.cpp.obj
+13:19:42 [455/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_save_mask.cpp.obj
+13:19:42 [456/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_save_file.cpp.obj
+13:19:43 [457/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_save_palette.cpp.obj
+13:19:44 [458/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_scroll.cpp.obj
+13:19:45 [459/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_scroll_center.cpp.obj
+13:19:45 [460/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_set_color_selector.cpp.obj
+13:19:45 [461/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_select_tile.cpp.obj
+13:19:47 [462/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_set_ink_type.cpp.obj
+13:19:47 [463/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_set_palette.cpp.obj
+13:19:48 [464/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_set_palette_entry_size.cpp.obj
+13:19:48 [465/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_set_loop_section.cpp.obj
+13:19:50 [466/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_share.cpp.obj
+13:19:50 [467/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_set_same_ink.cpp.obj
+13:19:51 [468/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_show.cpp.obj
+13:19:51 [469/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_sprite_properties.cpp.obj
+13:19:53 [470/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_switch_colors.cpp.obj
+13:19:53 [471/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_symmetry_mode.cpp.obj
+13:19:54 [472/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_tiled_mode.cpp.obj
+13:19:54 [473/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_sprite_size.cpp.obj
+13:19:55 [474/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_timeline.cpp.obj
+13:19:56 [475/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_toggle_fullscreen.cpp.obj
+13:19:56 [476/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_toggle_preview.cpp.obj
+13:19:56 [477/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_toggle_touchbar.cpp.obj
+13:19:59 [478/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_undo.cpp.obj
+13:19:59 [479/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_unlink_cel.cpp.obj
+13:19:59 [480/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_undo_history.cpp.obj
+13:19:59 [481/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/cmd_zoom.cpp.obj
+13:20:00 [482/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/command.cpp.obj
+13:20:01 [483/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/commands.cpp.obj
+13:20:02 [484/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/cmd_color_curve.cpp.obj
+13:20:02 [485/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/cmd_convolution_matrix.cpp.obj
+13:20:03 [486/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/cmd_despeckle.cpp.obj
+13:20:04 [487/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/cmd_invert_color.cpp.obj
+13:20:04 [488/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/convolution_matrix_stock.cpp.obj
+13:20:05 [489/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/cmd_replace_color.cpp.obj
+13:20:05 [490/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/color_curve_editor.cpp.obj
+13:20:06 [491/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/filter_preview.cpp.obj
+13:20:07 [492/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/filter_manager_impl.cpp.obj
+13:20:08 [493/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/filter_target_buttons.cpp.obj
+13:20:08 [494/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/filter_window.cpp.obj
+13:20:09 [495/772] Building CXX object src/app/CMakeFiles/app-lib.dir/commands/filters/filter_worker.cpp.obj
+13:20:10 [496/772] Building CXX object src/app/CMakeFiles/app-lib.dir/console.cpp.obj
+13:20:10 [497/772] Building CXX object src/app/CMakeFiles/app-lib.dir/context.cpp.obj
+13:20:11 [498/772] Building CXX object src/app/CMakeFiles/app-lib.dir/context_flags.cpp.obj
+13:20:12 [499/772] Building CXX object src/app/CMakeFiles/app-lib.dir/document_range.cpp.obj
+13:20:13 [500/772] Building CXX object src/app/CMakeFiles/app-lib.dir/document_api.cpp.obj
+13:20:13 [501/772] Building CXX object src/app/CMakeFiles/app-lib.dir/document.cpp.obj
+13:20:14 [502/772] Building CXX object src/app/CMakeFiles/app-lib.dir/document_exporter.cpp.obj
+13:20:14 [503/772] Building CXX object src/app/CMakeFiles/app-lib.dir/document_range_ops.cpp.obj
+13:20:14 [504/772] Building CXX object src/app/CMakeFiles/app-lib.dir/extra_cel.cpp.obj
+13:20:15 [505/772] Building CXX object src/app/CMakeFiles/app-lib.dir/document_undo.cpp.obj
+13:20:16 [506/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/file_format.cpp.obj
+13:20:16 [507/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/file_formats_manager.cpp.obj
+13:20:17 [508/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/split_filename.cpp.obj
+13:20:18 [509/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/palette_file.cpp.obj
+13:20:19 [510/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/file.cpp.obj
+13:20:19 B:/source/src/app/file/file.cpp: In static member function 'static app::FileOp* app::FileOp::createSaveDocumentOperation(const app::Context*, const app::Document*, const char*, const char*)':
+13:20:19 B:/source/src/app/file/file.cpp:307:27: warning: comparison of integer expressions of different signedness: 'int' and 'unsigned int' [-Wsign-compare]
+13:20:19   307 |         if (oneAlpha && c == transparentColor) {
+13:20:19       |                         ~~^~~~~~~~~~~~~~~~~~~
+13:20:20 [511/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/bmp_format.cpp.obj
+13:20:21 [512/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/ase_format.cpp.obj
+13:20:22 [513/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/fli_format.cpp.obj
+13:20:24 [514/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/ico_format.cpp.obj
+13:20:25 [515/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/gif_format.cpp.obj
+13:20:25 [516/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/extension_format.cpp.obj
+13:20:27 [517/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/pcx_format.cpp.obj
+13:20:27 [518/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/jpeg_format.cpp.obj
+13:20:28 [519/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/png_format.cpp.obj
+13:20:29 [520/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/pixly_format.cpp.obj
+13:20:30 [521/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/qoi_format.cpp.obj
+13:20:30 [522/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/she_format.cpp.obj
+13:20:31 [523/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/tga_format.cpp.obj
+13:20:32 [524/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file/webp_format.cpp.obj
+13:20:33 [525/772] Building CXX object src/app/CMakeFiles/app-lib.dir/filename_formatter.cpp.obj
+13:20:33 [526/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file_selector.cpp.obj
+13:20:34 [527/772] Building CXX object src/app/CMakeFiles/app-lib.dir/flatten.cpp.obj
+13:20:34 [528/772] Building CXX object src/app/CMakeFiles/app-lib.dir/gui_xml.cpp.obj
+13:20:34 [529/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ini_file.cpp.obj
+13:20:34 [530/772] Building CXX object src/app/CMakeFiles/app-lib.dir/file_system.cpp.obj
+13:20:34 B:/source/src/app/file_system.cpp:119:15: warning: 'bool app::is_sfgaof_folder(SFGAOF)' declared 'static' but never defined [-Wunused-function]
+13:20:34   119 |   static bool is_sfgaof_folder(SFGAOF attrib);
+13:20:34       |               ^~~~~~~~~~~~~~~~
+13:20:36 [531/772] Building CXX object src/app/CMakeFiles/app-lib.dir/launcher.cpp.obj
+13:20:36 [532/772] Building CXX object src/app/CMakeFiles/app-lib.dir/loop_tag.cpp.obj
+13:20:36 [533/772] Building CXX object src/app/CMakeFiles/app-lib.dir/log.cpp.obj
+13:20:36 [534/772] Building CXX object src/app/CMakeFiles/app-lib.dir/job.cpp.obj
+13:20:36 [535/772] Building CXX object src/app/CMakeFiles/app-lib.dir/modules/editors.cpp.obj
+13:20:36 [536/772] Building CXX object src/app/CMakeFiles/app-lib.dir/modules.cpp.obj
+13:20:39 [537/772] Building CXX object src/app/CMakeFiles/app-lib.dir/modules/gfx.cpp.obj
+13:20:39 [538/772] Building CXX object src/app/CMakeFiles/app-lib.dir/modules/i18n.cpp.obj
+13:20:39 [539/772] Building CXX object src/app/CMakeFiles/app-lib.dir/modules/palettes.cpp.obj
+13:20:40 [540/772] Building CXX object src/app/CMakeFiles/app-lib.dir/modules/gui.cpp.obj
+13:20:41 [541/772] Building CXX object src/app/CMakeFiles/app-lib.dir/project.cpp.obj
+13:20:42 [542/772] Building CXX object src/app/CMakeFiles/app-lib.dir/recent_files.cpp.obj
+13:20:43 [543/772] Building CXX object src/app/CMakeFiles/app-lib.dir/recent_files_menu.cpp.obj
+13:20:43 [544/772] Building CXX object src/app/CMakeFiles/app-lib.dir/res/palettes_loader_delegate.cpp.obj
+13:20:45 [545/772] Building CXX object src/app/CMakeFiles/app-lib.dir/res/resources_loader.cpp.obj
+13:20:47 [546/772] Building CXX object src/app/CMakeFiles/app-lib.dir/pref/preferences.cpp.obj
+13:20:47 [547/772] Building CXX object src/app/CMakeFiles/app-lib.dir/resource_finder.cpp.obj
+13:20:49 [548/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/script_menu.cpp.obj
+13:20:52 [549/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/app_scripting.cpp.obj
+13:20:54 [550/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/cel_script.cpp.obj
+13:20:54 [551/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/button_script.cpp.obj
+13:20:55 [552/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/app_script.cpp.obj
+13:20:55 [553/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/colormode_script.cpp.obj
+13:20:59 [554/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/console_script.cpp.obj
+13:20:59 [555/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/command_script.cpp.obj
+13:21:00 [556/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/document_script.cpp.obj
+13:21:04 [557/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/dialog_script.cpp.obj
+13:21:06 [558/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/entry_script.cpp.obj
+13:21:06 [559/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/image_script.cpp.obj
+13:21:07 [560/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/imageview_script.cpp.obj
+13:21:11 [561/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/intentry_script.cpp.obj
+13:21:12 [562/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/layer_script.cpp.obj
+13:21:13 [563/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/label_script.cpp.obj
+13:21:13 [564/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/pixelcolor_script.cpp.obj
+13:21:16 [565/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/palette_script.cpp.obj
+13:21:19 [566/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/palettelistbox_script.cpp.obj
+13:21:21 [567/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/storage_script.cpp.obj
+13:21:21 [568/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/sprite_script.cpp.obj
+13:21:23 [569/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/selection_script.cpp.obj
+13:21:23 [570/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/storage_internal.cpp.obj
+13:21:24 [571/772] Building CXX object src/app/CMakeFiles/app-lib.dir/send_crash.cpp.obj
+13:21:24 [572/772] Building CXX object src/app/CMakeFiles/app-lib.dir/shade.cpp.obj
+13:21:24 [573/772] Building CXX object src/app/CMakeFiles/app-lib.dir/snap_to_grid.cpp.obj
+13:21:26 [574/772] Building CXX object src/app/CMakeFiles/app-lib.dir/shell.cpp.obj
+13:21:27 [575/772] Building CXX object src/app/CMakeFiles/app-lib.dir/tools/ink_type.cpp.obj
+13:21:28 [576/772] Building CXX object src/app/CMakeFiles/app-lib.dir/thumbnail_generator.cpp.obj
+13:21:29 [577/772] Building CXX object src/app/CMakeFiles/app-lib.dir/tools/intertwine.cpp.obj
+13:21:29 [578/772] Building CXX object src/app/CMakeFiles/app-lib.dir/tools/active_tool.cpp.obj
+13:21:29 [579/772] Building CXX object src/app/CMakeFiles/app-lib.dir/tools/pick_ink.cpp.obj
+13:21:30 [580/772] Building CXX object src/app/CMakeFiles/app-lib.dir/tools/stroke.cpp.obj
+13:21:30 [581/772] Building CXX object src/app/CMakeFiles/app-lib.dir/tools/point_shape.cpp.obj
+13:21:31 [582/772] Building CXX object src/app/CMakeFiles/app-lib.dir/script/api/timer_script.cpp.obj
+13:21:33 [583/772] Building CXX object src/app/CMakeFiles/app-lib.dir/tools/tool_loop_manager.cpp.obj
+13:21:33 [584/772] Building CXX object src/app/CMakeFiles/app-lib.dir/transaction.cpp.obj
+13:21:34 [585/772] Building CXX object src/app/CMakeFiles/app-lib.dir/transformation.cpp.obj
+13:21:34 [586/772] Building CXX object src/app/CMakeFiles/app-lib.dir/tools/symmetry.cpp.obj
+13:21:36 [587/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/ani_controls.cpp.obj
+13:21:36 [588/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/app_menuitem.cpp.obj
+13:21:39 [589/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/button_set.cpp.obj
+13:21:39 [590/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/brush_popup.cpp.obj
+13:21:40 [591/772] Building CXX object src/app/CMakeFiles/app-lib.dir/tools/tool_box.cpp.obj
+13:21:43 [592/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/touch_bar.cpp.obj
+13:21:43 [593/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/color_button.cpp.obj
+13:21:43 [594/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/color_popup.cpp.obj
+13:21:44 [595/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/color_bar.cpp.obj
+13:21:45 [596/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/color_selector.cpp.obj
+13:21:46 [597/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/color_spectrum.cpp.obj
+13:21:46 [598/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/color_sliders.cpp.obj
+13:21:46 [599/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/color_tint_shade_tone.cpp.obj
+13:21:49 [600/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/color_wheel.cpp.obj
+13:21:50 [601/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/configure_timeline_popup.cpp.obj
+13:21:52 [602/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/devconsole_view.cpp.obj
+13:21:53 [603/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/drop_down_button.cpp.obj
+13:21:53 [604/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/document_view.cpp.obj
+13:21:55 [605/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/brush_preview.cpp.obj
+13:21:56 [606/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/drawing_state.cpp.obj
+13:21:56 [607/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/context_bar.cpp.obj
+13:21:57 [608/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/editor_states_history.cpp.obj
+13:21:58 [609/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/editor_observers.cpp.obj
+13:21:59 [610/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/editor_view.cpp.obj
+13:22:00 [611/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/editor.cpp.obj
+13:22:01 [612/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/moving_cel_state.cpp.obj
+13:22:02 [613/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/moving_pixels_state.cpp.obj
+13:22:02 [614/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/navigate_state.cpp.obj
+13:22:02 [615/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/moving_symmetry_state.cpp.obj
+13:22:03 [616/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/pivot_helpers.cpp.obj
+13:22:05 [617/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/scrolling_state.cpp.obj
+13:22:05 [618/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/play_state.cpp.obj
+13:22:06 [619/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/select_box_state.cpp.obj
+13:22:06 [620/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/pixels_movement.cpp.obj
+13:22:08 [621/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/state_with_wheel_behavior.cpp.obj
+13:22:09 [622/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/transform_handles.cpp.obj
+13:22:10 [623/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/standby_state.cpp.obj
+13:22:10 [624/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/tool_loop_impl.cpp.obj
+13:22:10 [625/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/editor/zooming_state.cpp.obj
+13:22:12 [626/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/file_list_view.cpp.obj
+13:22:13 [627/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/file_list.cpp.obj
+13:22:14 [628/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/frame_tag_window.cpp.obj
+13:22:15 [629/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/hex_color_entry.cpp.obj
+13:22:17 [630/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/home_view.cpp.obj
+13:22:17 [631/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/icon_button.cpp.obj
+13:22:18 [632/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/font_popup.cpp.obj
+13:22:18 [633/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/file_selector.cpp.obj
+13:22:19 [634/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/input_chain.cpp.obj
+13:22:20 [635/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/main_menu_bar.cpp.obj
+13:22:21 [636/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/keyboard_shortcuts.cpp.obj
+13:22:22 [637/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/notifications.cpp.obj
+13:22:23 [638/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/palette_popup.cpp.obj
+13:22:23 [639/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/main_window.cpp.obj
+13:22:25 [640/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/palette_listbox.cpp.obj
+13:22:26 [641/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/popup_window_pin.cpp.obj
+13:22:26 [642/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/palette_view.cpp.obj
+13:22:28 [643/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/preview_editor.cpp.obj
+13:22:28 [644/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/search_entry.cpp.obj
+13:22:28 [645/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/recent_listbox.cpp.obj
+13:22:29 [646/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/skin/skin_part.cpp.obj
+13:22:29 [647/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/select_accelerator.cpp.obj
+13:22:30 [648/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/skin/skin_property.cpp.obj
+13:22:30 [649/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/skin/skin_slider_property.cpp.obj
+13:22:30 [650/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/skin/button_icon_impl.cpp.obj
+13:22:30 [651/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/skin/skin_style_property.cpp.obj
+13:22:32 [652/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/skin/style_sheet.cpp.obj
+13:22:33 [653/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/skin/style.cpp.obj
+13:22:35 [654/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/styled_button.cpp.obj
+13:22:36 [655/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/status_bar.cpp.obj
+13:22:36 [656/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/tabs.cpp.obj
+13:22:39 [657/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/user_data_popup.cpp.obj
+13:22:40 [658/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/toolbar.cpp.obj
+13:22:42 [659/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/timeline.cpp.obj
+13:22:42 [660/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/workspace.cpp.obj
+13:22:42 [661/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/skin/skin_theme.cpp.obj
+13:22:43 [662/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/workspace_panel.cpp.obj
+13:22:44 [663/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/workspace_tabs.cpp.obj
+13:22:44 [664/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/autocrop.cpp.obj
+13:22:45 [665/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/zoom_entry.cpp.obj
+13:22:46 [666/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui_context.cpp.obj
+13:22:47 [667/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/create_cel_copy.cpp.obj
+13:22:47 [668/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/clipboard_native.cpp.obj
+13:22:47 [669/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/filetoks.cpp.obj
+13:22:49 [670/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/clipboard.cpp.obj
+13:22:49 [671/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/msk_file.cpp.obj
+13:22:49 [672/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/freetype_utils.cpp.obj
+13:22:50 [673/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/expand_cel_canvas.cpp.obj
+13:22:51 [674/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/pic_file.cpp.obj
+13:22:51 [675/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/new_image_from_mask.cpp.obj
+13:22:52 [676/772] Building CXX object src/app/CMakeFiles/app-lib.dir/util/range_utils.cpp.obj
+13:22:53 [677/772] Building CXX object src/app/CMakeFiles/app-lib.dir/xml_document.cpp.obj
+13:22:54 [678/772] Building CXX object src/app/CMakeFiles/app-lib.dir/crash/data_recovery.cpp.obj
+13:22:55 [679/772] Building CXX object src/app/CMakeFiles/app-lib.dir/widget_loader.cpp.obj
+13:22:56 [680/772] Building CXX object src/app/CMakeFiles/app-lib.dir/crash/backup_observer.cpp.obj
+13:22:59 [681/772] Building CXX object src/app/CMakeFiles/app-lib.dir/crash/session.cpp.obj
+13:23:00 [682/772] Building CXX object src/app/CMakeFiles/app-lib.dir/crash/read_document.cpp.obj
+13:23:00 [683/772] Building CXX object src/app/CMakeFiles/app-lib.dir/crash/write_document.cpp.obj
+13:23:01 [684/772] Building CXX object src/app/CMakeFiles/app-lib.dir/ui/data_recovery_view.cpp.obj
+13:23:02 [685/772] Building CXX object src/css/CMakeFiles/css-lib.dir/query.cpp.obj
+13:23:02 [686/772] Building CXX object src/css/CMakeFiles/css-lib.dir/compound_style.cpp.obj
+13:23:03 [687/772] Building CXX object src/css/CMakeFiles/css-lib.dir/rule.cpp.obj
+13:23:05 [688/772] Building CXX object src/css/CMakeFiles/css-lib.dir/style.cpp.obj
+13:23:05 [689/772] Building CXX object src/css/CMakeFiles/css-lib.dir/sheet.cpp.obj
+13:23:05 [690/772] Linking CXX static library lib\libdoc-lib.a
+13:23:06 [691/772] Building CXX object src/css/CMakeFiles/css-lib.dir/value.cpp.obj
+13:23:06 [692/772] Building CXX object src/cfg/CMakeFiles/cfg-lib.dir/cfg.cpp.obj
+13:23:06 In file included from B:/source/src/cfg/cfg.cpp:18:
+13:23:06 B:/source/third_party/simpleini/SimpleIni.h: In instantiation of 'void CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::GetAllSections(TNamesDepend&) const [with SI_CHAR = char; SI_STRLESS = SI_NoCase<char>; SI_CONVERTER = SI_ConvertA<char>; TNamesDepend = std::__cxx11::list<CSimpleIniTempl<char, SI_NoCase<char>, SI_ConvertA<char> >::Entry, std::allocator<CSimpleIniTempl<char, SI_NoCase<char>, SI_ConvertA<char> >::Entry> >]':
+13:23:06 B:/source/third_party/simpleini/SimpleIni.h:2417:5:   required from 'SI_Error CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::Save(OutputWriter&, bool) const [with SI_CHAR = char; SI_STRLESS = SI_NoCase<char>; SI_CONVERTER = SI_ConvertA<char>]'
+13:23:06  2417 |     GetAllSections(oSections);
+13:23:06       |     ^~~~~~~~~~~~~~
+13:23:06 B:/source/third_party/simpleini/SimpleIni.h:748:20:   required from 'SI_Error CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::Save(std::string&, bool) const [with SI_CHAR = char; SI_STRLESS = SI_NoCase<char>; SI_CONVERTER = SI_ConvertA<char>; std::string = std::__cxx11::basic_string<char>]'
+13:23:06   748 |         return Save(writer, a_bAddSignature);
+13:23:06       |                ~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+13:23:06 B:/source/src/cfg/cfg.cpp:184:30:   required from here
+13:23:06   184 |     SI_Error err = m_ini.Save(data);
+13:23:06       |                    ~~~~~~~~~~^~~~~~
+13:23:06 B:/source/third_party/simpleini/SimpleIni.h:2308:14: warning: variable 'n' set but not used [-Wunused-but-set-variable=]
+13:23:06  2308 |     for (int n = 0; i != m_data.end(); ++i, ++n ) {
+13:23:06       |              ^
+13:23:06 B:/source/third_party/simpleini/SimpleIni.h: In instantiation of 'bool CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::GetAllKeys(const SI_CHAR*, TNamesDepend&) const [with SI_CHAR = char; SI_STRLESS = SI_NoCase<char>; SI_CONVERTER = SI_ConvertA<char>; TNamesDepend = std::__cxx11::list<CSimpleIniTempl<char, SI_NoCase<char>, SI_ConvertA<char> >::Entry, std::allocator<CSimpleIniTempl<char, SI_NoCase<char>, SI_ConvertA<char> >::Entry> >]':
+13:23:06 B:/source/third_party/simpleini/SimpleIni.h:2469:9:   required from 'SI_Error CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::Save(OutputWriter&, bool) const [with SI_CHAR = char; SI_STRLESS = SI_NoCase<char>; SI_CONVERTER = SI_ConvertA<char>]'
+13:23:06  2469 |         GetAllKeys(iSection->pItem, oKeys);
+13:23:06       |         ^~~~~~~~~~
+13:23:06 B:/source/third_party/simpleini/SimpleIni.h:748:20:   required from 'SI_Error CSimpleIniTempl<SI_CHAR, SI_STRLESS, SI_CONVERTER>::Save(std::string&, bool) const [with SI_CHAR = char; SI_STRLESS = SI_NoCase<char>; SI_CONVERTER = SI_ConvertA<char>; std::string = std::__cxx11::basic_string<char>]'
+13:23:06   748 |         return Save(writer, a_bAddSignature);
+13:23:06       |                ~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+13:23:06 B:/source/src/cfg/cfg.cpp:184:30:   required from here
+13:23:06   184 |     SI_Error err = m_ini.Save(data);
+13:23:06       |                    ~~~~~~~~~~^~~~~~
+13:23:06 B:/source/third_party/simpleini/SimpleIni.h:2334:14: warning: variable 'n' set but not used [-Wunused-but-set-variable=]
+13:23:06  2334 |     for (int n = 0; iKeyVal != section.end(); ++iKeyVal, ++n ) {
+13:23:06       |              ^
+13:23:06 [693/772] Building CXX object src/filters/CMakeFiles/filters-lib.dir/color_curve.cpp.obj
+13:23:07 [694/772] Building CXX object src/filters/CMakeFiles/filters-lib.dir/convolution_matrix.cpp.obj
+13:23:08 [695/772] Building CXX object src/filters/CMakeFiles/filters-lib.dir/color_curve_filter.cpp.obj
+13:23:09 [696/772] Building CXX object src/filters/CMakeFiles/filters-lib.dir/convolution_matrix_filter.cpp.obj
+13:23:09 [697/772] Building CXX object src/filters/CMakeFiles/filters-lib.dir/invert_color_filter.cpp.obj
+13:23:10 [698/772] Building CXX object src/flic/CMakeFiles/flic-lib.dir/decoder.cpp.obj
+13:23:11 [699/772] Building CXX object src/filters/CMakeFiles/filters-lib.dir/median_filter.cpp.obj
+13:23:11 [700/772] Building CXX object src/filters/CMakeFiles/filters-lib.dir/replace_color_filter.cpp.obj
+13:23:11 [701/772] Building CXX object src/flic/CMakeFiles/flic-lib.dir/stdio.cpp.obj
+13:23:11 [702/772] Building CXX object src/flic/CMakeFiles/flic-lib.dir/encoder.cpp.obj
+13:23:12 [703/772] Building CXX object src/net/CMakeFiles/net-lib.dir/http_response.cpp.obj
+13:23:14 [704/772] Building CXX object src/app/CMakeFiles/app-lib.dir/pref.xml.cpp.obj
+13:23:14 [705/772] Building CXX object src/render/CMakeFiles/render-lib.dir/get_sprite_pixel.cpp.obj
+13:23:15 [706/772] Building CXX object src/net/CMakeFiles/net-lib.dir/http_request.cpp.obj
+13:23:15 [707/772] Building CXX object src/render/CMakeFiles/render-lib.dir/zoom.cpp.obj
+13:23:17 [708/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/accelerator.cpp.obj
+13:23:17 [709/772] Building CXX object src/render/CMakeFiles/render-lib.dir/quantization.cpp.obj
+13:23:18 [710/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/alert.cpp.obj
+13:23:18 B:/source/src/ui/alert.cpp: In member function 'void ui::Alert::processString(char*, std::vector<ui::Widget*>&, std::vector<ui::Widget*>&)':
+13:23:18 B:/source/src/ui/alert.cpp:174:58: warning: format '%lu' expects argument of type 'long unsigned int', but argument 4 has type 'std::vector<ui::Widget*>::size_type' {aka 'long long unsigned int'} [-Wformat=]
+13:23:18   174 |           snprintf(buttonId, sizeof(buttonId), "button-%lu", buttons.size());
+13:23:18       |                                                        ~~^   ~~~~~~~~~~~~~~
+13:23:18       |                                                          |               |
+13:23:18       |                                                          |               std::vector<ui::Widget*>::size_type {aka long long unsigned int}
+13:23:18       |                                                          long unsigned int
+13:23:18       |                                                        %llu
+13:23:19 [711/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/box.cpp.obj
+13:23:20 [712/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/cursor.cpp.obj
+13:23:20 [713/772] Building CXX object src/render/CMakeFiles/render-lib.dir/render.cpp.obj
+13:23:21 [714/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/button.cpp.obj
+13:23:22 [715/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/custom_label.cpp.obj
+13:23:23 [716/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/combobox.cpp.obj
+13:23:24 [717/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/graphics.cpp.obj
+13:23:24 [718/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/grid.cpp.obj
+13:23:24 [719/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/image_view.cpp.obj
+13:23:26 [720/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/entry.cpp.obj
+13:23:26 [721/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/label.cpp.obj
+13:23:27 [722/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/intern.cpp.obj
+13:23:28 [723/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/int_entry.cpp.obj
+13:23:29 [724/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/link_label.cpp.obj
+13:23:29 [725/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/listitem.cpp.obj
+13:23:30 [726/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/listbox.cpp.obj
+13:23:32 [727/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/message.cpp.obj
+13:23:32 [728/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/message_loop.cpp.obj
+13:23:34 [729/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/move_region.cpp.obj
+13:23:34 [730/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/menu.cpp.obj
+13:23:34 [731/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/overlay.cpp.obj
+13:23:34 [732/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/manager.cpp.obj
+13:23:35 [733/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/overlay_manager.cpp.obj
+13:23:35 [734/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/paint_event.cpp.obj
+13:23:36 [735/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/panel.cpp.obj
+13:23:36 [736/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/register_message.cpp.obj
+13:23:36 [737/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/property.cpp.obj
+13:23:37 [738/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/popup_window.cpp.obj
+13:23:37 [739/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/resize_event.cpp.obj
+13:23:38 [740/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/scroll_helper.cpp.obj
+13:23:38 [741/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/scroll_bar.cpp.obj
+13:23:39 [742/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/separator.cpp.obj
+13:23:39 [743/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/size_hint_event.cpp.obj
+13:23:40 [744/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/splitter.cpp.obj
+13:23:41 [745/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/textbox.cpp.obj
+13:23:41 [746/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/system.cpp.obj
+13:23:41 [747/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/slider.cpp.obj
+13:23:42 [748/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/theme.cpp.obj
+13:23:44 [749/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/view.cpp.obj
+13:23:44 [750/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/viewport.cpp.obj
+13:23:45 [751/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/timer.cpp.obj
+13:23:45 [752/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/tooltips.cpp.obj
+13:23:45 [753/772] Linking C static library lib\libquickjs.a
+13:23:48 [754/772] Building CXX object third_party/delta/CMakeFiles/delta.dir/JSON.cpp.obj
+13:23:49 [755/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/window.cpp.obj
+13:23:49 [756/772] Building RC object src/CMakeFiles/libresprite.dir/main/resources_win32.rc.obj
+13:23:49 [757/772] Linking CXX static library lib\libundo.a
+13:23:49 [758/772] Building CXX object src/ui/CMakeFiles/ui-lib.dir/widget.cpp.obj
+13:23:49 [759/772] Linking CXX static library lib\libcfg-lib.a
+13:23:49 [760/772] Linking CXX static library lib\libcss-lib.a
+13:23:50 [761/772] Linking CXX static library lib\libfilters-lib.a
+13:23:50 [762/772] Linking CXX static library lib\libflic-lib.a
+13:23:50 [763/772] Linking CXX static library lib\libnet-lib.a
+13:23:50 [764/772] Linking CXX static library lib\libapp-lib.a
+13:23:50 [765/772] Linking CXX static library lib\librender-lib.a
+13:23:50 [766/772] Linking CXX static library lib\libui-lib.a
+13:23:50 [767/772] Building C object third_party/simpleini/CMakeFiles/simpleini.dir/ConvertUTF.c.obj
+13:23:50 [768/772] Linking C static library lib\libsimpleini.a
+13:23:51 [769/772] Building CXX object src/CMakeFiles/libresprite.dir/main/main.cpp.obj
+13:23:52 [770/772] Building CXX object third_party/delta/CMakeFiles/delta.dir/QuickJSInterpreter.cpp.obj
+13:23:52 [771/772] Linking CXX static library lib\libdelta.a
+13:23:53 [772/772] Linking CXX executable bin\libresprite.exe
+13:23:53 > cmake --install B:/build --prefix B:/out
+13:23:53 -- Install configuration: "Release"
+13:23:53 -- Installing: B:/out/bin/libresprite.exe
+13:23:53 -- Installing: B:/out/share/libresprite/data
+13:23:53 -- Installing: B:/out/share/libresprite/data/convmatr.def
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/allegro.pcx
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/anipro_fixed.pcx
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/anipro_variable.pcx
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/ase1.pcx
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/ase2.pcx
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/font-ar.ttf
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/font-jp.ttf
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/font-kr.ttf
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/font-zh.ttf
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/font.ttf
+13:23:53 -- Installing: B:/out/share/libresprite/data/fonts/OFL.txt
+13:23:53 -- Installing: B:/out/share/libresprite/data/gui.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons/ase.ico
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons/ase16.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons/ase32.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons/ase48.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons/ase64.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons/doc.ico
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons/doc16.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons/doc32.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons/doc48.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/icons/doc64.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/ar.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/de.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/en.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/es.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/fr.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/hi.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/id.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/it.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/jp.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/kr.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/pl.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/pt.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/ru.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/languages/zh.json
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/a64.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/aap-16.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/aap-64.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/aap-splendor128.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/apple-ii.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/arne-paldac.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/arne16.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/arne32.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/atari2600-ntsc.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/atari2600-pal.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/cg-arne.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/cga.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/commodore-plus4.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/commodore-vic20.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/commodore64.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/copper-tech.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/cpc-boy.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/db16.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/db32.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/eroge-copper.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/gameboy-color-type1.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/gameboy.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/google-ui.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/jmp.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/master-system.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/monokai.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/nes-ntsc.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/nes.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/pico-8.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/psygnork.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/smile-basic.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/solarized.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/teletext.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/vga-13h.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/web-safe-colors.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/win16.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/x11.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/palettes/zx-spectrum.gpl
+13:23:53 -- Installing: B:/out/share/libresprite/data/pref.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/scripts
+13:23:53 -- Installing: B:/out/share/libresprite/data/scripts/examples
+13:23:53 -- Installing: B:/out/share/libresprite/data/scripts/examples/ai.js
+13:23:53 -- Installing: B:/out/share/libresprite/data/scripts/examples/Heightmap.js
+13:23:53 -- Installing: B:/out/share/libresprite/data/scripts/examples/http.js
+13:23:53 -- Installing: B:/out/share/libresprite/data/scripts/examples/PerLineOscillation.js
+13:23:53 -- Installing: B:/out/share/libresprite/data/scripts/examples/Voxel.js
+13:23:53 -- Installing: B:/out/share/libresprite/data/scripts/Random.js
+13:23:53 -- Installing: B:/out/share/libresprite/data/scripts/white_to_alpha.js
+13:23:53 -- Installing: B:/out/share/libresprite/data/skins
+13:23:53 -- Installing: B:/out/share/libresprite/data/skins/classic
+13:23:53 -- Installing: B:/out/share/libresprite/data/skins/classic/palette.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/skins/classic/sheet.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/skins/classic/skin.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/skins/default
+13:23:53 -- Installing: B:/out/share/libresprite/data/skins/default/palette.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/skins/default/README.md
+13:23:53 -- Installing: B:/out/share/libresprite/data/skins/default/sheet.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/skins/default/skin.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/splash.ase
+13:23:53 -- Installing: B:/out/share/libresprite/data/splash.png
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/advanced_mode.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/brush_slot_params.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/canvas_size.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/cel_properties.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/color_curve_point.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/convolution_matrix.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/despeckle.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/duplicate_sprite.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/export_sprite_sheet.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/file_selector.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/font_popup.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/frame_properties.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/frame_tag_properties.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/gif_options.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/goto_frame.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/grid_settings.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/home_view.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/import_sprite_sheet.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/jpeg_options.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/keyboard_shortcuts.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/layer_properties.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/main_window.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/modify_selection.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/new_folder_window.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/new_layer.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/new_sprite.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/options.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/palette_from_sprite.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/palette_popup.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/palette_size.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/paste_text.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/replace_color.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/select_accelerator.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/send_crash.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/sprite_properties.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/sprite_size.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/timeline_conf.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/undo_history.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/user_data.xml
+13:23:53 -- Installing: B:/out/share/libresprite/data/widgets/webp_options.xml
+13:23:54 The installed copy is sorted the way Linux does it. Taking the one from the build folder.
+13:23:54 The program is bin/libresprite.exe in the build folder
+13:23:54 Bringing libarchive-13.dll along
+13:23:54 Bringing libcurl-4.dll along
+13:23:54 Bringing libfreetype-6.dll along
+13:23:54 Bringing libgcc_s_seh-1.dll along
+13:23:54 Bringing libgif-7.dll along
+13:23:54 Bringing libjpeg-8.dll along
+13:23:54 Bringing libpixman-1-0.dll along
+13:23:54 Bringing libpng16-16.dll along
+13:23:54 Bringing libwinpthread-1.dll along
+13:23:54 Bringing SDL2.dll along
+13:23:54 Bringing SDL2_image.dll along
+13:23:54 Bringing libstdc++-6.dll along
+13:23:54 Bringing libtinyxml2.dll along
+13:23:54 Bringing libwebp-7.dll along
+13:23:54 Bringing libwebpdecoder-3.dll along
+13:23:54 Bringing libz-1.dll along
+13:23:54 Bringing libb2-1.dll along
+13:23:54 Bringing libbz2-1.dll along
+13:23:54 Bringing libiconv-2.dll along
+13:23:54 Bringing liblz4.dll along
+13:23:54 Bringing liblzma-5.dll along
+13:23:54 Bringing libzstd.dll along
+13:23:54 Bringing libbrotlidec.dll along
+13:23:54 Bringing libidn2-0.dll along
+13:23:54 Bringing libnghttp2-14.dll along
+13:23:54 Bringing libnghttp3-9.dll along
+13:23:54 Bringing libngtcp2-16.dll along
+13:23:54 Bringing libngtcp2_crypto_ossl-0.dll along
+13:23:54 Bringing libpsl-5.dll along
+13:23:54 Bringing libssh2-1.dll along
+13:23:54 Bringing libcrypto-4-x64.dll along
+13:23:54 Bringing libssl-4-x64.dll along
+13:23:54 Bringing libharfbuzz-0.dll along
+13:23:54 Bringing zlib1.dll along
+13:23:54 Bringing libavif-16.dll along
+13:23:54 Bringing libjxl.dll along
+13:23:54 Bringing libtiff-6.dll along
+13:23:54 Bringing libwebpdemux-2.dll along
+13:23:54 Bringing libsharpyuv-0.dll along
+13:23:54 Bringing libbrotlicommon.dll along
+13:23:54 Bringing libintl-8.dll along
+13:23:54 Bringing libunistring-5.dll along
+13:23:54 Bringing libglib-2.0-0.dll along
+13:23:54 Bringing libgraphite2.dll along
+13:23:54 Bringing libaom.dll along
+13:23:54 Bringing libdav1d-7.dll along
+13:23:54 Bringing librav1e.dll along
+13:23:54 Bringing libSvtAv1Enc-4.dll along
+13:23:54 Bringing libyuv.dll along
+13:23:54 Bringing libbrotlienc.dll along
+13:23:54 Bringing libhwy.dll along
+13:23:54 Bringing libjxl_cms.dll along
+13:23:54 Bringing libdeflate.dll along
+13:23:54 Bringing libjbig-0.dll along
+13:23:54 Bringing libLerc.dll along
+13:23:54 Bringing libpcre2-8-0.dll along
+13:23:54 Bringing liblcms2-2.dll along
+13:23:54 Bringing SDL3.dll along
+13:23:58 Bringing vulkan-1.dll along
+13:24:00 Windows Defender found nothing.
+13:24:00 Finished in 499 seconds
+13:24:00 Installed 1.3
