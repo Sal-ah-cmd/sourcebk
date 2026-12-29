@@ -20,9 +20,16 @@ function WaitFor($window, $name, $seconds) {
     while ((Get-Date) -lt $end) { $window.Refresh(); if ($found = Named $window $name) { return $found }; Start-Sleep -Milliseconds 300 }
 }
 function Press($window, $name, $seconds = 10) {
-    $button = WaitFor $window $name $seconds
+    # The text next to a button can say the same as the button.
+    $both = [System.Windows.Automation.AndCondition]::new([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name), [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::IsInvokePatternAvailableProperty, $true))
+    $end = (Get-Date).AddSeconds($seconds)
+    $button = $null
+    while ((Get-Date) -lt $end -and -not ($button -and $button.Current.IsEnabled)) {
+        $window.Refresh()
+        if ($window.MainWindowHandle -ne 0) { $button = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $both) }
+        if (-not ($button -and $button.Current.IsEnabled)) { Start-Sleep -Milliseconds 300 }
+    }
     if (-not $button) { Check "there's a ""$name"" to press" $false; return }
-    while (-not $button.Current.IsEnabled -and $seconds-- -gt 0) { Start-Sleep 1; $button = Named $window $name }
     $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 # Turns a switch on or off.
