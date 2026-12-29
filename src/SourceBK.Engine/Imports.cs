@@ -37,6 +37,10 @@ public static partial class Imports
         return missing;
     }
 
+    /// <summary>What one library asks for that's neither next to it, nor next to the program, nor part of Windows.</summary>
+    public static List<string> Lacking(string file, string beside, string system) =>
+        [.. Of(File.ReadAllBytes(file)).Distinct(StringComparer.OrdinalIgnoreCase).Where(n => !n.StartsWith("api-ms-", StringComparison.OrdinalIgnoreCase) && !n.StartsWith("ext-ms-", StringComparison.OrdinalIgnoreCase) && !new[] { Path.GetDirectoryName(file)!, beside, system }.Any(f => File.Exists(Path.Combine(f, n))))];
+
     /// <summary>True for a library that 64-bit programs can use. Projects often carry one for each kind of processor.</summary>
     public static bool For64(string file)
     {

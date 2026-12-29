@@ -445,6 +445,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         if (!File.Exists(exe)) throw new BuildProblem(Lang.Build.NotMade(start));
         if (!system.StartsWith("windows", StringComparison.Ordinal) || !OperatingSystem.IsWindows()) return start;
         Bring(program, exe, ready, log);
+        Complete(program.Fresh, exe, [.. ready.Where(t => t.Root != null && t.Folder.Length > 0).Select(t => t.Folder)], Environment.SystemDirectory, log);
         if (Imports.Missing(exe, Environment.SystemDirectory) is { Count: > 0 } missing)
             throw new BuildProblem(Lang.Build.NotIncluded(missing));
         return start;
@@ -512,6 +513,30 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         while (brought.TryDequeue(out string? library))
             foreach (string name in Imports.Mentioned(File.ReadAllBytes(library)))
                 if (Path.Combine(Path.GetDirectoryName(library)!, name) is var near && File.Exists(near)) Take(near);
+    }
+
+    /// <summary>
+    /// Some programs only load their libraries once they run, so nothing in the program itself says what those need. Projects
+    /// then keep a list of what to copy, and that gets old: the libraries go on, and one day need another one. This brings
+    /// what's missing from the tools they came from.
+    /// </summary>
+    internal static void Complete(string folder, string exe, List<string> tools, string system, Action<string> log)
+    {
+        if (tools.Count == 0) return;
+        string beside = Path.GetDirectoryName(exe)!;
+        Queue<string> open = new(Files.List(folder).Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).Select(f => Path.Combine(folder, f)));
+        while (open.TryDequeue(out string? library))
+        {
+            if (!Imports.For64(library)) continue;
+            foreach (string name in Imports.Lacking(library, beside, system))
+            {
+                if (Path.GetFileName(name) != name || tools.Select(t => Path.Combine(t, name)).FirstOrDefault(File.Exists) is not { } from) continue; // Not every one is needed. Some are for other PCs.
+                string to = Path.Combine(beside, name);
+                log($"{Path.GetFileName(library)} needs {name}. Bringing it along");
+                File.Copy(from, to);
+                open.Enqueue(to);
+            }
+        }
     }
 
     /// <summary>Has the new version do a small job before it replaces the one that works. In the sandbox, like the build.</summary>
