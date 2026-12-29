@@ -636,7 +636,7 @@ library.Remove(library.Find(twin.Id)!, new() { Settings = true });
 library.Add(maker);
 shell.Go(Tab.Library);
 Keys(Avalonia.Input.PhysicalKey.N, true);
-Find<TextBox>("Link to the source code").Text = "https://github.com/strangers/tiled";
+Find<TextBox>("Link to the source code").Text = "https://github.com/strangers/storm-lab";
 Wait(1.5);
 Press("Just to try");
 Click("Try it");
