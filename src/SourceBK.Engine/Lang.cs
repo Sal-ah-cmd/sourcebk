@@ -412,7 +412,7 @@ public static class Lang
         public static string Over(string over) => $"Without any build files, it's still {over} more than you allowed. SourceBK doesn't remove anything else by itself.";
         public static string Cleared(string name, long bytes) => $"Cleared {Common.Size(bytes)} of {name}'s build files, to stay within the space limit";
         public static string StillOver(long bytes) => $"Everything takes up {Common.Size(bytes)} more than the space limit, also without build files";
-        public static string NotRecycled(string what) => $"Windows couldn't move this to the Recycle Bin, so nothing was removed: {what}";
+        public static string NotRecycled(string what) => $"Windows couldn't move all of this to the Recycle Bin. Nothing else was removed: {what}";
     }
 
     public static class Parting

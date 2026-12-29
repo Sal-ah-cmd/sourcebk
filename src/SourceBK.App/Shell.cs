@@ -68,7 +68,7 @@ sealed class Shell : Window
     Tab here;
     List<Entry> programs = [];
     int stamp;
-    bool leaving, wide;
+    bool leaving, wide, told;
     DateTime looked, left;
     TextBox? first;
 
@@ -175,6 +175,8 @@ sealed class Shell : Window
     public void Beat()
     {
         if (!pages.TryPeek(out Page? page)) return;
+        if (Library.Held.Count == 0) told = false;
+        else if (!IsVisible && !told) Tell();
         page.Tick();
         if (!Still && DateTime.Now - looked < TimeSpan.FromSeconds(3)) return;
         looked = DateTime.Now;
@@ -197,6 +199,14 @@ sealed class Shell : Window
             if (await Task.Run(() => Notice.Show(title, text, TimeSpan.FromSeconds(20)))) Return();
         }
         if (leaving && !Work.Busy) Close();
+    }
+
+    /// <summary>The window is closed, and its build stands still because of a drive. Nobody would know why it doesn't end.</summary>
+    async void Tell()
+    {
+        told = true;
+        IReadOnlyList<OpenDrive> drives = Library.Held;
+        if (Library.Settings.Notify && await Task.Run(() => Notice.Show(Lang.Check.Standing(drives), Lang.Check.StandingAbout(drives.Count), TimeSpan.FromSeconds(20)))) Return();
     }
 
     /// <summary>Back from hiding, or to the front.</summary>

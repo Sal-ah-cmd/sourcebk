@@ -15,6 +15,8 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - A program's settings are saved before each update and can be put back. After going back a version, SourceBK offers the settings from back then.
 - Updates: everything that's newer than what you have, in one place.
 - Building: one program at a time, and the others wait in line.
+- Storage and tools, in the settings: what every program and tool takes up, clearing build files, removing single tools, and a space limit. When the limit is reached, the build files that have gone unused the longest are cleared, and never anything else. SourceBK says so when its drive has less than 5 GB left.
+- Uninstalling asks what goes and what stays. What you picked for a program and your icon can be kept for when you add it again. A program's own settings and files you saved in its folder only go if you tick them, and then to the Recycle Bin.
 - The first start asks where everything should go and offers the tested recipes. It can be any folder on a drive of this PC that uses NTFS, and only you get into it.
 - Light goes without all that and shows just the one program. A switch in the settings brings the library in.
 - Builds three programs from tested recipes: Aseprite, Furnace and Pixelorama.
@@ -64,6 +66,8 @@ Of four Godot projects without releases that it had never seen, Metroidvania Sys
 
 It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vcpkg, Qt, Rust, Go and Python.
 
+Build scripts that write to `NUL` fail. Windows doesn't let anything in its sandbox open that. None of the programs above need it.
+
 ## What protects you
 
 - Every build is locked into its own folder by Windows (an AppContainer). It can't read your files or another program's.
@@ -82,11 +86,12 @@ It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vc
 - New releases wait three days before they go in by themselves.
 - Zips are opened with care: nothing in one can end up outside its folder or be written through a link. A folder of yours is only read, and the build works on a copy that it can't leave.
 - If you pick another folder for the library, it's closed to other people who use the PC, because Windows would let them change files there. OneDrive's folders, network drives and USB sticks are refused.
-- A build can read and write other drives that have no permissions of their own: USB sticks and other drives formatted as FAT32 or exFAT. The lock is made of Windows' own file permissions, and those drives carry none. The attack test shows this every time. SourceBK names such a drive before you add something, and in the log of every build. Unplug it while something you don't trust is building. Whether a build can reach network drives hasn't been tested.
+- Nothing is built while a drive is plugged in that Windows can't lock: USB sticks and other drives formatted as FAT32 or exFAT. The lock is made of Windows' own file permissions, and files on those drives have none. SourceBK names the drive and waits until it's unplugged. If one is plugged in while something is building, the build is frozen within a fraction of a second and goes on afterwards. In that moment, a project that waits for it could still read or write a little. Updates in the background wait for the next check. You can let one build go on, or allow a drive for good, and then builds can reach it.
+- Builds can't reach network drives and folders shared by other computers. That's tested, too.
 - If that folder isn't there, for example because its drive isn't connected, SourceBK says so. It never starts over by itself.
 - A recipe from someone else can't name a folder on your PC as its source. Only you can pick one.
 
-What it can't do: once installed, a program runs with your rights, like any other, and a build can reach drives without permissions of their own (see above). Only build projects you trust. If a version turns out to have been hostile, uninstall the program and add it again instead of only updating it: what it left in its build folder could end up in the next version. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
+What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. If a version turns out to have been hostile, uninstall the program and add it again instead of only updating it: what it left in its build folder could end up in the next version. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
 
 ## Your own icon
 
