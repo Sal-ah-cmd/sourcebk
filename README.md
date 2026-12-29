@@ -25,6 +25,8 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Pick any version, a branch or one exact commit, go back to the one before in seconds, or stay on one. "A branch or commit" takes a name or the link of its page. So does the box for adding a program.
 - Two versions side by side: "Keep both" next to a version builds it as a program of its own, with its own name and shortcut.
 - Four ways to install: normal, portable, just to try, or as a zip for another PC. See below.
+- A new version is started once in the sandbox before it replaces the one you have, and one that keeps closing by itself is noticed. See below.
+- What you have can be built again without the internet, also when its project is gone. See below.
 - Checks for new versions every few hours through Windows' own scheduler. Nothing runs in between.
 - Light, dark and your own themes.
 - The installer has three types: Light, Full and Custom.
@@ -79,7 +81,8 @@ Build scripts that write to `NUL` fail. Windows doesn't let anything in its sand
 - SourceBK remembers what each release pointed to when it first saw it. If that changes, the release isn't built until you say so.
 - Steps are never handed to a command prompt. They're split into words and started directly.
 - Tools are only used if their SHA-256 is the one written down in SourceBK, and are checked again before every build. Libraries from MSYS2 are checked by their makers' signature, and Electron by the SHA-256 its makers publish.
-- A new version has to pass a Defender scan before it replaces the old one, and a small test if its recipe has one. The old one stays.
+- A new version has to pass a Defender scan before it replaces the old one, then a small test if its recipe has one, and it's started once in the sandbox. The old one stays.
+- If you go back to an older version and it has to be built again, that starts clean. Nothing that the newer one left behind gets into it.
 - What git knows about a project lies outside the folder a build may write to, and links that a build leaves behind are removed before SourceBK works in that folder again. Up to 0.6.0 that wasn't so: a hostile project could leave commands behind that ran without the lock at its next update. If you use an older version, update.
 - When you add something from GitHub, GitLab or Codeberg, SourceBK asks that site about it. It tells you if the project is less than 30 days old, is somebody's copy, has moved, has a name that most people know from another project, or has a release that was changed after it came out. For other sites, it only looks at the link. If it couldn't ask, it says so. Small projects' names are looked up on GitHub for that, names from your own servers never.
 - Before a new version is built, it asks again who the project belongs to. If that's someone else now, nothing of it is downloaded until you say so.
@@ -110,6 +113,16 @@ A second version and a portable program keep their settings in a folder called `
 A recipe can say how with `"own settings"`: `{ "start": "--user-data-dir={settings}" }` or `{ "set": { "APPDATA": "{settings}" } }`. Nothing else is allowed there.
 
 A zip for another PC is for your own PCs. If you give it to someone else, the program's license applies. Aseprite's doesn't allow it.
+
+## When things go wrong
+
+**A new version doesn't start.** Every new version is started once before it goes in: in the sandbox, without internet, on a screen that nobody sees, and with an empty folder for its settings. It's watched until it has shown a window for three seconds, or for ten seconds without one. If it crashes or ends with an error, it gets a second try. If the version you have does better in the same place, the new one isn't installed, and SourceBK asks you. "Use it anyway" installs it. If both do badly, it says nothing, because some programs don't like the sandbox. If a library is missing, the version you have doesn't matter, because then it can't start anywhere. A program that plays music when it starts can be heard for that moment. This only shows that a program starts. It doesn't show that it works, or that it's safe.
+
+**A new version keeps closing.** Windows writes down each crash, also of programs that were started from the Start menu. SourceBK looks there every minute while its window is open, and with every check in the background. After the second crash within seven days it offers the version before, unless that one crashed as often. If you go back, the bad version isn't offered again, but the next one is. Programs that catch their own crashes don't show up in Windows' log. SourceBK only notices those if you opened them from its window and that's still open. A program that hangs isn't noticed.
+
+**The project is gone.** The source of the version you have and of the one before stays on this PC, and clearing build files doesn't touch it. `sourcebk build <program> again` and "Build it again" use that and download nothing. If the project's server says that there's nothing at its address anymore, SourceBK tells you once, and says so on the program's page. There's nothing to update from then. A project that gets parts from npm or NuGet needs the internet again for those once its build files were cleared. Of a folder on your PC, there's only the copy that was built in, and clearing build files removes it.
+
+**Windows blocks it.** Smart App Control, a part of Windows 11, blocks programs without a signature, and that's everything you build. If it's on, SourceBK says so before the first build. It never changes the setting.
 
 ## Your own icon
 

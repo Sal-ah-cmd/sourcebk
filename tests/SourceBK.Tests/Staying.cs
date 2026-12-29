@@ -380,7 +380,7 @@ static class Staying
             using (place.Enter(program))
             {
                 Directory.CreateDirectory(settings);
-                Tried? Start(string from) { Files.Delete(program.Out); Directory.CreateDirectory(program.Out); string to = Path.Combine(program.Out, Path.GetFileName(from)); File.Copy(from, to); return place.Start(program, to, settings, log.Add, default); }
+                Tried? Start(string from) { Files.Delete(program.Out); Directory.CreateDirectory(program.Out); string to = Path.Combine(program.Out, Path.GetFileName(from)); File.Copy(from, to); if (Path.Combine(system, "en-US", Path.GetFileName(from) + ".mui") is var words && File.Exists(words)) { Directory.CreateDirectory(Path.Combine(program.Out, "en-US")); File.Copy(words, Path.Combine(program.Out, "en-US", Path.GetFileName(words))); } return place.Start(program, to, settings, log.Add, default); }
                 equal("a program that ends", Start(Path.Combine(system, "hostname.exe"))?.Code, 0);
                 Stopwatch clock = Stopwatch.StartNew();
                 Tried? shown = Start(Path.Combine(system, "charmap.exe"));
