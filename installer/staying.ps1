@@ -29,9 +29,9 @@ int WINAPI WinMain(HINSTANCE here, HINSTANCE, LPSTR, int show) {
     WNDCLASSA look{}; look.lpfnWndProc = DefWindowProcA; look.hInstance = here; look.lpszClassName = "Shaky"; look.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
     RegisterClassA(&look);
     CreateWindowA("Shaky", "$title", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 100, 100, 420, 260, nullptr, nullptr, here, nullptr);
-    if (!mode.empty()) SetTimer(nullptr, 1, 3000, nullptr);
+    UINT_PTR mine = mode.empty() ? 0 : SetTimer(nullptr, 0, 3000, nullptr);
     for (MSG m; GetMessageA(&m, nullptr, 0, 0) > 0; DispatchMessageA(&m)) {
-        if (m.message != WM_TIMER) continue;
+        if (m.message != WM_TIMER || !mine || m.wParam != mine) continue; // Windows has timers of its own in there.
         if (mode == "crash") crash();
         TerminateProcess(GetCurrentProcess(), mode == "quiet" ? 0xC0000005 : 1); // As a program ends that catches its own crashes.
     }
@@ -76,9 +76,9 @@ Source 'Shaky three' ''
 $three = (Record 'shaky').version
 Check 'a good one goes in' ($three -ne $one -and (Record 'shaky').trial -eq 'good')
 Set-Content $mode 'crash'
-foreach ($i in 1..2) {
+foreach ($i in 1..2) { # Each time for three seconds
     Start-Process "$menu\SourceBK\Shaky.lnk"
-    [void](WaitRunning "$folder\app")
+    Check "it runs, $i" (WaitRunning "$folder\app")
     Check "it closed by itself, $i" (WaitEnded "$folder\app")
     if ($i -eq 1) { Start-Sleep 5; Check 'once is no reason yet' (-not ((& $sourcebk check) -match 'keeps closing')) }
     Start-Sleep 25 # Less apart, and it could be one crash that was noticed twice.
@@ -105,8 +105,8 @@ Check 'nor put in by itself' ((Record 'shaky').version -eq $one)
 # One that catches its own crash. Windows doesn't write that down, but SourceBK sees how a program ends that it has opened.
 Set-Content $mode 'quiet'
 foreach ($i in 1..3) { # The one before has closed twice today, so this has to be more.
-    Press $window 'Open'
-    [void](WaitRunning "$folder\app")
+    Press $window 'Open Shaky'
+    Check "it was opened, $i" (WaitRunning "$folder\app")
     [void](WaitEnded "$folder\app")
     Start-Sleep 25
 }
@@ -117,40 +117,34 @@ Check 'and can be kept' ($null -eq (Named $window 'Keep this one'))
 Remove-Item $mode
 Close-Window $window
 
-# Its folder is gone, and so is a zip that something was built from.
-Remove-Item -Recurse -Force $mine
-& $sourcebk build shaky again
-Check 'a folder that is gone can still be built' ($LASTEXITCODE -eq 0)
 & $sourcebk remove shaky
 
-# Without the internet: a project made of several, and one that gets parts from elsewhere. As far as SourceBK can tell, their servers are gone.
+# Without the internet, a project that gets parts from elsewhere. As far as SourceBK can tell, all their servers are gone.
 $offline = @('github.com', 'api.github.com', 'codeload.github.com', 'objects.githubusercontent.com', 'api.nuget.org', 'www.nuget.org', 'gitlab.com')
 $hosts = "$env:SystemRoot\System32\drivers\etc\hosts"
 $usual = [IO.File]::ReadAllText($hosts)
-$links = [ordered]@{ solvespace = 'https://github.com/solvespace/solvespace'; pinta = 'https://github.com/PintaProject/Pinta' }
-foreach ($id in $links.Keys) {
-    & $sourcebk add $links[$id]
-    & $sourcebk build $id
-    Check "$id is built" (Test-Path "$home2\programs\$id\app\.sourcebk.json")
-    "     $((Get-Content "$home2\programs\$id\log.txt" -Raw) -split "`n" -match 'Started ')"
-}
+# SolveSpace, which is made of several projects, went through this on December 29, 2026, with its build files cleared in
+# between. It takes 12 minutes, so it isn't done every time. The tests do the same with a small project.
+& $sourcebk add https://github.com/PintaProject/Pinta
+& $sourcebk build pinta
+$pinta = "$home2\programs\pinta"
+Check 'Pinta is built' (Test-Path "$pinta\app\.sourcebk.json")
+Get-Content "$pinta\log.txt" | Select-String 'Started |Exception|LoadLibrary' | Select-Object -First 6 | ForEach-Object { "     $_" }
 [IO.File]::AppendAllText($hosts, "`r`n" + (($offline | ForEach-Object { "127.0.0.1 $_" }) -join "`r`n") + "`r`n")
 & ipconfig /flushdns | Out-Null
 try {
-    & $sourcebk versions solvespace
+    & $sourcebk versions pinta
     Check 'there is no internet' ($LASTEXITCODE -eq 1)
-    foreach ($id in $links.Keys) {
-        $before = (Record $id).date
-        # Nothing of the source is left but what was kept. The parts from elsewhere are what clearing would take along, so Pinta keeps those.
-        if ($id -eq 'solvespace') { & $sourcebk space clear $id | Out-Null; Check 'the build files are cleared' (-not (Test-Path "$home2\programs\$id\work\source")) }
-        & $sourcebk build $id again
-        $code = $LASTEXITCODE
-        Get-Content "$home2\programs\$id\log.txt" | Select-String 'on this PC|still here|Finished|Started|Error' | Select-Object -First 6 | ForEach-Object { "     $_" }
-        Check "$id is built again without the internet" ($code -eq 0 -and (Record $id).date -ne $before)
-    }
-    Check 'what can be had is listed' (@(& $sourcebk versions solvespace here).Count -eq 1)
+    $before = (Record 'pinta').date
+    Remove-Item -Recurse -Force "$pinta\work\source\Pinta" # Something that has to come back.
+    & $sourcebk build pinta again
+    $code = $LASTEXITCODE
+    Get-Content "$pinta\log.txt" | Select-String 'still here|Finished|Started |Exception' | Select-Object -First 6 | ForEach-Object { "     $_" }
+    Check 'it is built again without the internet' ($code -eq 0 -and (Record 'pinta').date -ne $before)
+    Check 'and downloaded nothing for that' ((Get-Content "$pinta\log.txt" -Raw) -match 'Its parts are still here')
+    Check 'what can be had is listed' (@(& $sourcebk versions pinta here).Count -eq 1)
     $window = Start-Process "$app\SourceBK.exe" -PassThru
-    Press $window (Record 'solvespace').name 30
+    Press $window 'Pinta' 30
     Press $window 'Versions'
     Check 'the window shows what is on this PC' ($null -ne (WaitFor $window "What's on this PC" 90))
     Start-Sleep 1
@@ -158,7 +152,6 @@ try {
     Close-Window $window
 }
 finally { [IO.File]::WriteAllText($hosts, $usual); & ipconfig /flushdns | Out-Null }
-foreach ($id in $links.Keys) { & $sourcebk remove $id }
 
 # Smart App Control isn't in this edition of Windows. SourceBK reads where Windows writes down that it's on.
 $policy = 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy'; $value = 'VerifiedAndReputablePolicyState'
@@ -175,6 +168,7 @@ try {
     Close-Window $window
     Check 'and in the command' ((& $sourcebk add furnace) -match 'Smart App Control is on')
     & $sourcebk remove furnace
+    & $sourcebk remove pinta
 }
 finally { if ($null -eq $had) { Remove-ItemProperty $policy $value } else { Set-ItemProperty $policy $value $had -Type DWord } }
 

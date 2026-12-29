@@ -174,10 +174,13 @@ sealed unsafe partial class WindowsProcess : IRunning
         [UnmanagedCallersOnly]
         static int Seen(nint window, nint list)
         {
-            if (!IsWindowVisible(window)) return 1;
+            // Nothing counts as visible on a screen that nobody sees. So it's by what a window that's meant for people has: a title
+            // bar, a title and some size. Programs also have windows for themselves, which are tiny or have no title.
+            int* at = stackalloc int[4];
+            if ((GetWindowLongW(window, -16) & 0x00C00000) != 0x00C00000 || !GetWindowRect(window, at) || at[2] - at[0] < 60 || at[3] - at[1] < 40) return 1;
             char* text = stackalloc char[200];
             int length = GetWindowTextW(window, text, 200);
-            ((List<string>)GCHandle.FromIntPtr(list).Target!).Add(new(text, 0, Math.Max(0, length)));
+            if (length > 0) ((List<string>)GCHandle.FromIntPtr(list).Target!).Add(new(text, 0, length));
             return 1;
         }
     }
@@ -387,7 +390,8 @@ sealed unsafe partial class WindowsProcess : IRunning
 
     [LibraryImport("kernel32.dll")] private static partial uint SetErrorMode(uint mode);
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool EnumDesktopWindows(nint screen, delegate* unmanaged<nint, nint, int> each, nint with);
-    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool IsWindowVisible(nint window);
+    [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetWindowRect(nint window, int* at);
+    [LibraryImport("user32.dll")] private static partial int GetWindowLongW(nint window, int which);
     [LibraryImport("user32.dll")] private static partial int GetWindowTextW(nint window, char* text, int size);
     [LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool CreateProcessW(string exe, char* line, nint process, nint thread, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint flags, char* env, string folder, StartupInfo* info, ProcessInformation* started);

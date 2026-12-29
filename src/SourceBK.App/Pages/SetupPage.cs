@@ -38,6 +38,7 @@ sealed class SetupPage : Page
                 Ui.Beside(new Tile(recipe, 40), Ui.Column(2, Ui.Text(recipe.Name, bold: true), Ui.Quiet($"{recipe.Summary}. {recipe.License}", "Small"))),
                 Ui.Row(16, Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(recipe)), "link"), Ui.Switch(recipe.Name, picked.Contains(recipe.Id), on => { if (on) picked.Add(recipe.Id); else picked.Remove(recipe.Id); Look(); }))));
         return Ui.Column(16, Ui.Column(4, Ui.Title(Lang.Setup.Title), Ui.Quiet(Lang.Setup.About)),
+            Rows.AppControl(Shell),
             Ui.Column(8, Ui.Heading(Lang.Setup.Folder), Ui.Sides(box, Ui.Button(Lang.Add.Folder, Pick)), room),
             Ui.Column(8, Ui.Heading(Lang.Setup.First), rows.Count > 0 ? Ui.Rows(rows) : Ui.Quiet(Lang.Setup.NoRecipes), gets));
     }
