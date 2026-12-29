@@ -171,7 +171,9 @@ sealed class ProgramPage(string id) : Page
         }))));
         facts.Add((Lang.Tabs.Space, space is { } s ? Ui.Text(Lang.Tabs.Sizes(Ui.Size(s.All), Ui.Size(s.Program), Ui.Size(s.Build))) : Ui.Quiet(Lang.Preferences.Measuring)));
         string shown = Address.Show(source).Replace("https://", "");
-        facts.Add((Lang.Tabs.Source, Ui.Column(2, Ui.Button(shown, () => Shell.Show(Address.Local(source) ? Address.Folder(source) ? Address.Place(source) : Path.GetDirectoryName(Address.Place(source))! : source), "link"), Directory.Exists(entry.Folder.Source) ? Ui.Quiet(Lang.Tabs.KeptHere, "Small") : null)));
+        Button link = Ui.Button(shown, () => Shell.Show(Address.Local(source) ? Address.Folder(source) ? Address.Place(source) : Path.GetDirectoryName(Address.Place(source))! : source), "link");
+        link.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+        facts.Add((Lang.Tabs.Source, Ui.Column(2, link, Directory.Exists(entry.Folder.Source) ? Ui.Quiet(Lang.Tabs.KeptHere, "Small") : null)));
         facts.Add((Lang.Tabs.License, entry.Recipe.License.Length > 0 ? Ui.Text(entry.Recipe.License) : Ui.Quiet(Lang.Tabs.NoLicense)));
         return [.. facts];
     }

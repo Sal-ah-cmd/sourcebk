@@ -237,6 +237,18 @@ shell.Height = 420;
 Look.Apply(Application.Current!, Theme.Light with { TextSize = 140 });
 Picture("small window, large text");
 
+// The light version has the rest one step away
+Look.Apply(Application.Current!, Theme.Light);
+shell.Width = 760;
+shell.Height = 480;
+shell.Home();
+Click("Aseprite");
+Click("Settings");
+Wait(0.5);
+Click("Open");
+Picture("light, more about a program");
+Check("light can change an icon, too", Has("Choose a picture") && !Has("Projects"));
+
 // With the library: programs in every state there is
 shell.Work.Clear();
 library.Settings = library.Settings with { Library = true, Theme = "light" };
@@ -407,12 +419,12 @@ Wait(0.5);
 Click("Check");
 Wait(0.5);
 Picture("program, files");
-Check("its files are whole", Has("All 1 files are as they were built.") || Has("All 1 file", true));
+Check("its files are whole", Has("Its one file is as it was built."));
 File.AppendAllText(library.Find("tiled")!.Exe!, "x");
 Click("Check");
 Wait(0.5);
 Picture("program, damaged files");
-Check("a changed one is found", Has("1 file was changed. furnace") && Has(Lang.Tabs.Repair));
+Check("a changed one is found", Has("1 file was changed: furnace") && Has(Lang.Tabs.Repair));
 Click("Log");
 Picture("program, log");
 Check("the log can be read here", shell.GetVisualDescendants().OfType<SelectableTextBlock>().Any(t => t.Text?.Contains("Finished in") == true));

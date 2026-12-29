@@ -133,6 +133,41 @@ Press $window 'Open Hello there'
 Start-Sleep 3
 Check 'the program from the folder runs' ((Get-Content $said -ErrorAction SilentlyContinue) -eq 'one')
 Check 'the folder is as it was' ((Prints) -eq $before)
+
+# The user's own icon, picked in the window: a PNG that isn't square
+$art = "$env:TEMP\my icon.png"
+$drawn = [System.Drawing.Bitmap]::new(300, 200)
+$brush = [System.Drawing.Graphics]::FromImage($drawn)
+$brush.Clear([System.Drawing.Color]::FromArgb(255, 12, 200, 34))
+$drawn.Save($art, [System.Drawing.Imaging.ImageFormat]::Png)
+$brush.Dispose(); $drawn.Dispose()
+$built = "$home2\programs\hello-there\app\HelloThere.exe"
+$first = (Get-FileHash $built).Hash
+function Color($file) { $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($file); $picture = $icon.ToBitmap(); $c = $picture.GetPixel(16, 16); $picture.Dispose(); $icon.Dispose(); "$($c.R) $($c.G) $($c.B)" }
+function Link($name) { (New-Object -ComObject WScript.Shell).CreateShortcut("$menu\SourceBK\$name.lnk") }
+Press $window 'Customize'
+Press $window 'Choose a picture'
+Start-Sleep 3
+[System.Windows.Forms.SendKeys]::SendWait('"' + $art + '"{ENTER}')
+Check 'a picture can be picked as the icon' ($null -ne (WaitFor $window 'Use the original' 15))
+Start-Sleep 1
+Picture 'own icon'
+Check 'Windows shows it on the program file' ((Color $built) -eq '12 200 34')
+Check 'and on the shortcut' ((Link 'Hello there').IconLocation -like '*\own\icon-*.ico,0')
+Press $window 'Launch'
+Fill $window 'Start options' '--small'
+Start-Sleep 2
+Picture 'start options'
+Check 'what a program is started with is in its shortcut' ((Link 'Hello there').Arguments -eq '--small')
+Press $window 'Files'
+Press $window 'Check'
+Start-Sleep 1
+Picture 'files'
+Check 'its files still count as whole' ($null -ne (WaitFor $window 'Its one file is as it was built.' 10))
+Press $window 'Log'
+Start-Sleep 1
+Picture 'log'
+Press $window 'Overview'
 Hello 'two'
 Press $window 'Look for changes'
 Start-Sleep 2
@@ -143,6 +178,7 @@ Press $window 'Library'
 Start-Sleep 1
 Picture 'library with three programs'
 Check 'with the change in it' ((Get-Content $said -ErrorAction SilentlyContinue) -eq 'two')
+Check 'the icon came along with the update' ((Color $built) -eq '12 200 34' -and (Get-FileHash $built).Hash -ne $first)
 $log = Get-Content "$home2\programs\hello-there\log.txt"
 Check 'only what changed was compiled' (($log -match 'Building C object.*main\.c').Count -eq 1 -and ($log -match 'Building C object.*other\.c').Count -eq 0)
 [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
@@ -160,6 +196,29 @@ Check 'and the old one stays' ((Get-Content $said) -eq 'two')
 & "$home2\programs\hello-there\app\HelloThere.exe" | Out-Null
 Start-Sleep 2
 Check 'and then it is built' ((Get-Content $said) -eq 'three')
+& $sourcebk icon hello-there original
+Check 'the original icon comes back' ((Color $built) -ne '12 200 34' -and (Link 'Hello there').IconLocation -notlike '*own*')
+& $built | Out-Null
+Start-Sleep 2
+Check 'and it is the program that was built' ((Get-Content $said) -eq 'three' -and -not (Test-Path "$home2\programs\hello-there\app\.sourcebk.originals"))
+# A large program from another compiler
+$png = [IO.File]::ReadAllBytes($art)
+$ico = [byte[]](0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 32, 0) + [BitConverter]::GetBytes([int]$png.Length) + [BitConverter]::GetBytes(22) + $png
+[IO.File]::WriteAllBytes("$env:TEMP\mine.ico", $ico)
+& $sourcebk icon pixelorama "$env:TEMP\mine.ico"
+$running = Start-Process "$home2\programs\pixelorama\app\Pixelorama.exe" -PassThru
+Start-Sleep 12
+Picture 'Pixelorama with another icon'
+Check 'Pixelorama opens with another icon in it' (-not $running.HasExited)
+$running | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep 1
+& $sourcebk icon blockbench "$env:TEMP\mine.ico"
+$running = Start-Process "$home2\programs\blockbench\app\Blockbench.exe" -PassThru
+Start-Sleep 12
+Check 'Blockbench, too' (@(Get-Process Blockbench -ErrorAction SilentlyContinue).Count -gt 0)
+Get-Process Blockbench -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep 1
+& $sourcebk icon pixelorama original
 & $sourcebk inside hello-there 'cmake -E cat main.c' | Out-Null
 $copy = $LASTEXITCODE
 & $sourcebk inside hello-there "cmake -E cat `"$($mine.Replace('\', '/'))/main.c`""

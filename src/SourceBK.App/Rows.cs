@@ -15,7 +15,7 @@ static class Rows
     public static Control? Betas(Library library, Entry entry, string name, string about) => Address.Local(entry.Recipe.Source) || Address.Archive(entry.Recipe.Source) ? null
         : Ui.Setting(name, about, Ui.Switch(name, entry.Choices.Betas, on => library.Change(entry, c => c with { Betas = on, Checked = null })));
 
-    public static Control? Again(Entry entry, Action go) => entry.Installed == null ? null : Ui.Setting(Lang.Preferences.Again, Lang.Preferences.AgainAbout, Ui.Button(Lang.Preferences.BuildAgain, go));
+    public static Control? Again(Entry entry, Action go) => entry.Installed == null ? null : Ui.Setting(Lang.Preferences.Again, entry.Recipe.Options.Count > 0 ? Lang.Preferences.AgainAbout : Lang.Preferences.AgainPlain, Ui.Button(Lang.Preferences.BuildAgain, go));
 
     /// <summary>Uninstalling takes two presses. The second one says what it's about.</summary>
     public static Control Uninstall(Shell shell, Entry entry, bool sure, Action<bool> ask)

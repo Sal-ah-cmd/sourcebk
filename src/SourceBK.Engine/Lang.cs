@@ -272,8 +272,8 @@ public static class Lang
 
         // Files
         public const string Folder = "Its folder", Clear = "Source and build files", ClearAbout = "Without them, the next update takes longer.", Check = "Check its files", CheckAbout = "Compares every file with what was built.", CheckNow = "Check", Checking = "Checking...";
-        public static string Whole(int count, int own) => $"All {count:N0} files are as they were built.{(own == 0 ? "" : own == 1 ? " One more is yours or the program's own." : $" {own:N0} more are yours or the program's own.")}";
-        public static string Damaged(int changed, int missing, string names) => $"{(changed == 0 ? "" : changed == 1 ? "1 file was changed. " : $"{changed:N0} files were changed. ")}{(missing == 0 ? "" : missing == 1 ? "1 file is missing. " : $"{missing:N0} files are missing. ")}{names}";
+        public static string Whole(int count, int own) => $"{(count == 1 ? "Its one file is as it was built." : $"All {count:N0} files are as they were built.")}{(own == 0 ? "" : own == 1 ? " One more is yours or the program's own." : $" {own:N0} more are yours or the program's own.")}";
+        public static string Damaged(int changed, int missing, string names) => $"{(changed == 0 ? "" : changed == 1 ? "1 file was changed" : $"{changed:N0} files were changed")}{(changed > 0 && missing > 0 ? ", " : "")}{(missing == 0 ? "" : missing == 1 ? "1 file is missing" : $"{missing:N0} files are missing")}: {names}";
         public const string Repair = "Building it again puts them back.";
 
         // Log
@@ -341,7 +341,7 @@ public static class Lang
 
         // One program
         public const string More = "More", MoreAbout = "Its icon, how it starts, its files and its log.", NextBuild = "Takes effect with the next build.", Betas = "Betas", BetasAbout = "Also follow early versions, which may still have problems.", How = "How it's built", HowAbout = "Everything that gets downloaded and run.",
-            Again = "Build again", AgainAbout = "For example after changing something above.", BuildAgain = "Build it again", UninstallAbout = "Your own files are kept, also those saved in its folder.", Keep = "Keep it",
+            Again = "Build again", AgainAbout = "For example after changing something above.", AgainPlain = "Compiles this version once more.", BuildAgain = "Build it again", UninstallAbout = "Your own files are kept, also those saved in its folder.", Keep = "Keep it",
             StillBuilding = "Something is being built. Try again when it's done.";
         public static string Uninstall(string name) => $"Uninstall {name}";
         public static string Sure(string name) => $"Remove {name} from this PC?";

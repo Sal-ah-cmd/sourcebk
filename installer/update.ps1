@@ -52,6 +52,19 @@ server.serve_forever()
 $server = Start-Process python 'trial/serve.py' -PassThru -WindowStyle Hidden
 Start-Sleep 3
 
+# One command for a release: the three files, ready to be dragged onto GitHub's page
+Set-Content trial/test.key $key.ExportEncryptedPkcs8PrivateKeyPem('a long password', [System.Security.Cryptography.PbeParameters]::new('Aes256Cbc', 'SHA256', 100000))
+Set-Content trial/other.key $other.ExportEncryptedPkcs8PrivateKeyPem('a long password', [System.Security.Cryptography.PbeParameters]::new('Aes256Cbc', 'SHA256', 100000))
+New-Item -ItemType Directory -Force "$HOME\Downloads" | Out-Null
+Copy-Item trial/0.0.2.exe "$HOME\Downloads\SourceBK-Setup (1).exe"
+$place = "$HOME\Downloads\SourceBK 0.0.2"
+'a long password' | publish/command/sourcebk.exe release "$HOME\Downloads\SourceBK-Setup (1).exe" trial/other.key
+Check 'a release with another key is refused' ($LASTEXITCODE -eq 1 -and -not (Test-Path $place))
+Copy-Item trial/test.key "$HOME\sourcebk.key"
+'a long password' | publish/command/sourcebk.exe release
+Check 'a release takes one command' ($LASTEXITCODE -eq 0 -and ((Get-ChildItem $place).Name -join ' ') -eq 'SourceBK-Setup.exe sourcebk.json sourcebk.json.sig')
+Remove-Item "$HOME\sourcebk.key"
+
 function Offer($version, $signer, [switch]$Swapped) {
     Copy-Item trial/0.0.2.exe trial/web/SourceBK-Setup.exe -Force
     $manifest = [Text.Encoding]::UTF8.GetBytes((@{ format = 1; version = $version; installer = 'SourceBK-Setup.exe'; sha256 = (Get-FileHash trial/web/SourceBK-Setup.exe).Hash.ToLower() } | ConvertTo-Json))
@@ -97,6 +110,7 @@ Check 'without opening a window' (-not (Get-Process SourceBK -ErrorAction Silent
 Check 'and it is still the light version' (Test-Path "$app\light")
 Check 'what is the user''s stays' ((Get-Content $theme) -eq 'mine')
 
+Copy-Item "$place\*" trial/web -Force # What that command made is what gets installed now.
 Old
 $window = Start-Process "$app\SourceBK.exe" -PassThru
 Check 'the window says that there is a newer one' ($null -ne (WaitFor $window 'SourceBK 0.0.2 is out.' 30))
