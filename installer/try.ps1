@@ -149,11 +149,7 @@ function Color($file) { $icon = [System.Drawing.Icon]::ExtractAssociatedIcon($fi
 function Link($name) { (New-Object -ComObject WScript.Shell).CreateShortcut("$menu\SourceBK\$name.lnk") }
 Press $window 'Customize'
 Press $window 'Choose a picture'
-Start-Sleep 6
-Set-Clipboard $art # Typed letter by letter, the dialog misses some.
-[System.Windows.Forms.SendKeys]::SendWait('^a^v')
-Start-Sleep 1
-[System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+PickFile 'Pick a picture for the icon' $art
 Check 'a picture can be picked as the icon' ($null -ne (WaitFor $window 'Use the original' 15))
 Start-Sleep 1
 Picture 'own icon'

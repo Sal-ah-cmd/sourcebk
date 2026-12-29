@@ -42,5 +42,18 @@ function Fill($window, $name, $text) {
     $box = $all | Where-Object { $_.Current.ControlType -eq [System.Windows.Automation.ControlType]::Edit } | Select-Object -First 1
     $box.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($text)
 }
+# Picks a file in one of Windows' own dialogs, by what the dialog says about its parts.
+function PickFile($title, $file) {
+    $auto = [System.Windows.Automation.AutomationElement]; $all = [System.Windows.Automation.TreeScope]::Descendants
+    function Is($what, $value) { [System.Windows.Automation.PropertyCondition]::new($what, $value) }
+    for ($i = 0; $i -lt 30 -and -not $dialog; $i++) { Start-Sleep 1; $dialog = $auto::RootElement.FindFirst($all, (Is $auto::NameProperty $title)) }
+    if (-not $dialog) { Check "there's a window ""$title""" $false; return }
+    Start-Sleep 2
+    $edit = $dialog.FindFirst($all, [System.Windows.Automation.AndCondition]::new((Is $auto::NameProperty 'File name:'), (Is $auto::ControlTypeProperty ([System.Windows.Automation.ControlType]::Edit))))
+    $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($file)
+    Start-Sleep 1
+    $open = $dialog.FindFirst($all, (Is $auto::AutomationIdProperty '1'))
+    $open.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
 function Close-Window($window) { [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000) }
 $app = "$env:LOCALAPPDATA\Programs\SourceBK"; $home2 = "$env:LOCALAPPDATA\SourceBK"; $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
