@@ -1,13 +1,13 @@
 name: Installer
 
 # Makes the installer, then installs, opens, uses and uninstalls it like a user would, and has it build a hostile project.
-# "look" only makes pictures of the installer, "update" only lets SourceBK update itself, and "attack" and "versions" only
-# do that part.
+# "look" only makes pictures of the installer, "update" only lets SourceBK update itself, and "attack", "versions" and "staying"
+# only do that part.
 # The installer is only kept if all of it went well.
 on:
   workflow_dispatch:
     inputs:
-      what: { type: choice, options: [all, look, update, attack, versions], default: all }
+      what: { type: choice, options: [all, look, update, attack, versions, staying], default: all }
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
   make:
     if: ${{ inputs.what != 'update' }}
     runs-on: windows-latest
-    timeout-minutes: 70
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -59,6 +59,10 @@ jobs:
         if: ${{ inputs.what == 'all' || inputs.what == 'versions' }}
         shell: pwsh
         run: installer/versions.ps1
+      - name: When things go wrong
+        if: ${{ inputs.what == 'all' || inputs.what == 'staying' }}
+        shell: pwsh
+        run: installer/staying.ps1
       - name: Attack it
         if: ${{ inputs.what == 'all' || inputs.what == 'attack' }}
         shell: pwsh

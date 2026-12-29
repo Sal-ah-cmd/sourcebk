@@ -26,6 +26,7 @@ try
             if (how != null) entry = library.Install(entry, how);
             if ((code || pick is { Kind: not Picked.Release }) && !Library.TakesCode(entry.Recipe)) Console.WriteLine(Lang.Command.Warning(Lang.Picking.Unfit));
             if (entry.Recipe.Type != null) Console.WriteLine(Lang.Command.WorkedOut(entry.Recipe.Type, args[1]));
+            if (AppControl.About is { } blocks) Console.WriteLine(Lang.Command.Warning(blocks));
             Console.WriteLine(Lang.Command.Added(entry.Recipe.Name, entry.Id));
             return 0;
         }
@@ -40,7 +41,6 @@ try
             Entry entry = Get(Need(1));
             string? wanted = args.ElementAtOrDefault(2);
             if (wanted == "again") return Build(entry, entry.Installed?.Version ?? throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name)), true);
-            if (entry.Installed == null && AppControl.About is { } blocks) Console.WriteLine(Lang.Command.Warning(blocks));
             if (wanted is "code" or "releases")
             {
                 entry = library.Follow(entry, wanted == "code");

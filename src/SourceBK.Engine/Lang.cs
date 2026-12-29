@@ -241,7 +241,7 @@ public static class Lang
 
         // The project is gone
         public const string ProjectGone = "Its project is gone from the internet";
-        public static string ProjectGoneAbout(string host, string? name, bool kept) => $"{host} says there's nothing at its address anymore. It was deleted, moved or made private.{(name == null ? "" : $" {name} stays and goes on working, but there won't be any updates, also not against security holes.")}{(kept ? " Its source is kept on this PC, so you can still build it." : "")}";
+        public static string ProjectGoneAbout(string host, string? name, bool kept) => $"{host} says there's nothing at its address anymore. It was deleted, moved or made private.{(name == null ? "" : $" {name} stays and goes on working, but there won't be any updates, not even for security holes.")}{(kept ? " Its source is kept on this PC, so you can still build it." : "")}";
 
         // Waiting for the program to close
         public static string NewerReady(string name) => $"The newer {name} is ready";

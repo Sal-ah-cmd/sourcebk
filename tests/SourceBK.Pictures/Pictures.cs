@@ -798,6 +798,8 @@ Done();
 Picture("program, used anyway", 860);
 Check("but the user can have it", library.Find("krita")!.Installed!.Version == "v5.2" && Has(Lang.Tabs.NotStarted));
 
+made.Starts = _ => new(null, []);
+
 // One that keeps closing
 library.Change(library.Find("krita")!, c => c with { Closes = 3 });
 Wait(3.1);
