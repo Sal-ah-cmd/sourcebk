@@ -29,7 +29,7 @@ sealed class MovePage(string id) : Page
     {
         if (now is not { } at) return;
         where.Text = at.Detail;
-        bar.Value = at.Percent ?? 0;
+        bar.Value = at.Percent;
     }
 
     /// <summary>While it moves, only Tick changes something.</summary>
