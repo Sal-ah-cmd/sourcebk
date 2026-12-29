@@ -143,8 +143,10 @@ static class Faces
             string said = Put(File.ReadAllBytes(real), first);
             if (said is "signed" or "extra") continue;
             equal($"{name} takes it", (said, Shows(first)), ("done", true));
-            System.Diagnostics.FileVersionInfo was = System.Diagnostics.FileVersionInfo.GetVersionInfo(real), is_ = System.Diagnostics.FileVersionInfo.GetVersionInfo(file);
-            equal($"and Windows still reads the rest of {name}", (is_.FileVersion, is_.OriginalFilename), (was.FileVersion, was.OriginalFilename));
+            string plain = Path.Combine(temp, "plain.exe"); // A copy, too: next to the real one there are texts in other languages.
+            File.Copy(real, plain, true);
+            System.Diagnostics.FileVersionInfo was = System.Diagnostics.FileVersionInfo.GetVersionInfo(plain), now2 = System.Diagnostics.FileVersionInfo.GetVersionInfo(file);
+            equal($"and Windows still reads the rest of {name}", (now2.FileVersion, now2.OriginalFilename), (was.FileVersion, was.OriginalFilename));
         }
     }
 

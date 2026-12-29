@@ -9,6 +9,8 @@ You paste a link, or pick a zip or a folder. SourceBK gets the tools, builds the
 Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Settings. Projects and Plugins only say what's planned so far.
 
 - Library: search, filters for category, tag, kind and status, groups, sorting, and three ways to show it. Every program has a menu.
+- A program's page has seven tabs: how it's doing, its versions, how it's built, your own icon, how it starts, its files and its log.
+- Your own icon: drop in a picture, and it shows in the library, on the shortcuts and in the program file. It stays through updates and going back, and the original is one press away. See below for where it can't go in.
 - Updates: everything that's newer than what you have, in one place.
 - Building: one program at a time, and the others wait in line.
 - The first start asks where everything should go and offers the tested recipes. It can be any folder on a drive of this PC that uses NTFS, and only you get into it.
@@ -78,6 +80,14 @@ It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vc
 
 What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
 
+## Your own icon
+
+SourceBK makes all the sizes Windows uses from one picture (PNG, JPG, WEBP, BMP or ICO, not SVG yet). It adds them to the program file as a new part at its end and leaves the rest of the file as it was built. The original file is kept next to it, in `.sourcebk.originals`, and comes back byte for byte.
+
+Some program files stay as they are: those their makers signed, and those that carry data of their own at the end. Then only the shortcuts and the library show your icon, and SourceBK says why. A program can also check its own file and refuse to start. For that there's a switch, "Also in the program itself".
+
+`sourcebk icon <program> <file.ico>` does the same from a terminal, and `sourcebk icon <program> original` undoes it.
+
 ## A recipe
 
 A recipe is a text file in `recipes/` that says how one program is built.
@@ -122,7 +132,7 @@ The files in `types/` describe the kinds of projects SourceBK recognizes. Each i
 SourceBK keeps itself current from the newest release here. It only takes one that's signed with the key whose public half is in `SelfUpdate.cs`. The other half isn't on GitHub.
 
 1. Run the Installer workflow. It also tries out updating, with a key that's made for that run only.
-2. `sourcebk sign SourceBK-Setup.exe 0.5.0 sourcebk.key`
-3. Upload `SourceBK-Setup.exe`, `sourcebk.json` and `sourcebk.json.sig` together as the release `v0.5.0`. Without the last two, copies stay on the version they have.
+2. Download the installer and run `sourcebk release`. It takes the newest installer in your downloads, signs it, checks that the signature fits the key that's built in, puts the three files into a folder and opens GitHub's page for a new release with the version filled in.
+3. Drag the three files into that page and publish it. Without `sourcebk.json` and `sourcebk.json.sig`, copies stay on the version they have.
 
 A fork needs its own key, made once with `sourcebk key sourcebk.key`, and its own address in `SelfUpdate.cs`.
