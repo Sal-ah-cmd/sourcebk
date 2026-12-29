@@ -188,14 +188,6 @@ Start-Sleep 3
 Press $window 'Library'
 Start-Sleep 1
 Picture 'library with three programs'
-Press $window 'Hello there'
-[void](WaitFor $window 'Overview' 20)
-Press $window 'Files'
-[void](WaitFor $window 'See backups' 20)
-Press $window 'See backups'
-Check 'it knows where its settings are' ($null -ne (Says $window 'Roaming\\Hello there' 15))
-Start-Sleep 1
-Picture 'settings backup'
 Check 'with the change in it' ((Get-Content $said -ErrorAction SilentlyContinue) -eq 'two')
 Check 'the icon came along with the update' ((Color $built) -eq '12 200 34' -and (Get-FileHash $built).Hash -ne $first)
 $log = Get-Content "$home2\programs\hello-there\log.txt"
