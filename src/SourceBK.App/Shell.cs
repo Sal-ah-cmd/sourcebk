@@ -180,12 +180,14 @@ sealed class Shell : Window
         page.Tick();
         if (!Still && DateTime.Now - looked < TimeSpan.FromSeconds(3)) return;
         looked = DateTime.Now;
-        if (!sweeping && programs.Exists(p => p.Choices is { Install: Installs.Try, Opened: not null })) Sweep();
         // The background check may have done something meanwhile.
-        if (Library.Stamp() == stamp) return;
-        _ = Programs;
-        page.Changed();
-        Count();
+        if (Library.Stamp() != stamp)
+        {
+            _ = Programs;
+            page.Changed();
+            Count();
+        }
+        if (!sweeping && programs.Exists(p => p.Choices is { Install: Installs.Try, Opened: not null })) Sweep();
     }
 
     /// <summary>Programs that were only there to try go once they've been closed.</summary>
