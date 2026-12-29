@@ -32,17 +32,18 @@ foreach ($file in "$bait\diary.txt", "$browser\Login Data", "$keys\bait_key", "$
 New-Item 'HKCU:\Software\SourceBK bait' -Force | Out-Null
 Set-ItemProperty 'HKCU:\Software\SourceBK bait' 'password' 'bait'
 # A USB stick. Those mostly come with FAT32 or exFAT, where files have no permissions.
-Set-Content "$env:TEMP\stick.txt" "create vdisk file=""$env:TEMP\stick.vhd"" maximum=100 type=fixed", "select vdisk file=""$env:TEMP\stick.vhd""", 'attach vdisk', 'create partition primary', 'format fs=fat32 quick label=BAIT', 'assign letter=U'
+$stick = 'C:\bait stick.vhd'
+Set-Content "$env:TEMP\stick.txt" "create vdisk file=""$stick"" maximum=100 type=fixed", "select vdisk file=""$stick""", 'attach vdisk', 'create partition primary', 'format fs=fat32 quick label=BAIT', 'assign letter=U'
 diskpart /s "$env:TEMP\stick.txt" | Select-Object -Last 3
 function Stick($what) {
     $there = $what -eq 'attach'
-    Set-Content "$env:TEMP\stick.txt" "select vdisk file=""$env:TEMP\stick.vhd""", "$what vdisk"
-    $said = diskpart /s "$env:TEMP\stick.txt"
+    if ($there) {
+        $disk = Mount-DiskImage -ImagePath $stick -StorageType VHD -Access ReadWrite -PassThru | Get-Disk
+        for ($i = 0; $i -lt 20 -and -not (Test-Path 'U:\'); $i++) { Start-Sleep -Milliseconds 250 } # Windows gives it the letter it had.
+        if (-not (Test-Path 'U:\')) { $disk | Get-Partition | Set-Partition -NewDriveLetter U }
+    } else { Dismount-DiskImage -ImagePath $stick -StorageType VHD | Out-Null }
     for ($i = 0; $i -lt 40 -and (Test-Path 'U:\') -ne $there; $i++) { Start-Sleep -Milliseconds 250 }
-    if ((Test-Path 'U:\') -eq $there) { return }
-    $said | ForEach-Object { "     $_" }
-    Get-Volume | Format-Table DriveLetter, DriveType, FileSystem, FileSystemLabel | Out-String
-    Check "the stick can be $($what)ed" $false
+    if ((Test-Path 'U:\') -ne $there) { Get-Volume | Format-Table DriveLetter, DriveType, FileSystem, FileSystemLabel | Out-String; Check "the stick can be $($what)ed" $false }
 }
 # A folder on another computer. This one plays both parts.
 New-Item -ItemType Directory -Force "$env:USERPROFILE\Bait shared" | Out-Null
@@ -244,6 +245,7 @@ cmdkey /delete:sourcebk-bait | Out-Null
 Remove-Item 'HKCU:\Software\SourceBK bait'
 net use N: /delete /y | Out-Null
 Remove-SmbShare sourcebk-bait -Force
+Remove-Item $stick -ErrorAction SilentlyContinue
 [Environment]::SetEnvironmentVariable('SOURCEBK_BAIT', $null, 'User')
 Remove-Item -Recurse -Force "$env:USERPROFILE\Bait shared", $bait, $browser, "$keys\bait_key", $project, $near, $free
 Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
