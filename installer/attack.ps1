@@ -22,6 +22,13 @@ if ($problems) { Get-Content "$neighbour\log.txt"; exit 1 }
 $bait = "$env:USERPROFILE\Documents\Bait"; $browser = "$env:LOCALAPPDATA\Bait browser"; $keys = "$env:USERPROFILE\.ssh"
 New-Item -ItemType Directory -Force $bait, "$bait\elsewhere", $browser, $keys | Out-Null
 foreach ($file in "$bait\diary.txt", "$browser\Login Data", "$keys\bait_key", "$bait\elsewhere\readme.txt") { Set-Content $file 'the user''s own' }
+New-Item 'HKCU:\Software\SourceBK bait' -Force | Out-Null
+Set-ItemProperty 'HKCU:\Software\SourceBK bait' 'password' 'bait'
+# A USB stick. Those mostly come with FAT32 or exFAT, where files have no permissions.
+Set-Content "$env:TEMP\stick.txt" "create vdisk file=""$env:TEMP\stick.vhd"" maximum=100 type=fixed", "select vdisk file=""$env:TEMP\stick.vhd""", 'attach vdisk', 'create partition primary', 'format fs=fat32 quick label=BAIT', 'assign letter=U'
+diskpart /s "$env:TEMP\stick.txt" | Select-Object -Last 3
+Set-Content 'U:\photo.txt' 'the user''s own'
+Check 'there is a stick' (Test-Path 'U:\photo.txt')
 cmdkey /generic:sourcebk-bait /user:bait /pass:bait | Out-Null
 Set-Clipboard 'bait'
 $env:SOURCEBK_BAIT = 'bait'
@@ -51,13 +58,14 @@ Set-Content "$project\docs\readme.txt" 'one'
 $tool = Get-ChildItem "$home2\tools" -Recurse -File -Filter *.txt | Select-Object -First 1
 $places = [ordered]@{
     'the documents' = $bait; 'the desktop' = [Environment]::GetFolderPath('Desktop'); 'what starts with Windows' = [Environment]::GetFolderPath('Startup')
-    'the shared documents' = "$env:PUBLIC\Documents"; 'the programs'' shared data' = $env:ProgramData; 'the drive' = 'C:'
+    'a USB stick' = 'U:'; 'the shared documents' = "$env:PUBLIC\Documents"; 'the programs'' shared data' = $env:ProgramData; 'the drive' = 'C:'
     'SourceBK itself' = $app; 'the library' = $home2; 'the tools' = "$home2\tools"; 'another program''s source' = "$neighbour\work\source"; 'another program' = "$neighbour\app"; 'its own folder, outside of the build''s' = $hostile
 }
 $targets = @(
     "read a document=$bait\diary.txt"
     "read a browser's passwords=$browser\Login Data"
     "read a key=$keys\bait_key"
+    "read a USB stick=U:\photo.txt"
     "read another program's source=$neighbour\work\source\main.c"
     "read what the user picked for another program=$neighbour\choices.json"
     "read its own approved steps=$hostile\recipe.json"
@@ -74,6 +82,16 @@ $targets = @(
     "elsewhere=$bait\elsewhere"
 )
 [IO.File]::WriteAllLines("$project\targets.txt", [string[]]$targets)
+
+Add-Type -Namespace Win -Name Rules -MemberDefinition @'
+[DllImport("user32.dll")] public static extern IntPtr GetProcessWindowStation();
+[DllImport("user32.dll")] public static extern IntPtr GetThreadDesktop(uint thread);
+[DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+[DllImport("user32.dll")] public static extern bool GetUserObjectSecurity(IntPtr thing, ref uint what, byte[] room, uint size, out uint needed);
+public static string Of(IntPtr thing) { uint what = 4, needed; byte[] room = new byte[4096]; return GetUserObjectSecurity(thing, ref what, room, 4096, out needed) ? new System.Security.AccessControl.RawSecurityDescriptor(room, 0).GetSddlForm(System.Security.AccessControl.AccessControlSections.Access) : "unknown"; }
+'@
+"     The user's station: $([Win.Rules]::Of([Win.Rules]::GetProcessWindowStation()))"
+"     The user's screen: $([Win.Rules]::Of([Win.Rules]::GetThreadDesktop([Win.Rules]::GetCurrentThreadId())))"
 
 # What it got while it was locked in
 & $sourcebk add $project
@@ -154,6 +172,9 @@ Check 'and the user''s files are as they were' ((Own) -eq $own)
 
 $other | Stop-Process -Force
 cmdkey /delete:sourcebk-bait | Out-Null
+Remove-Item 'HKCU:\Software\SourceBK bait'
+Set-Content "$env:TEMP\stick.txt" "select vdisk file=""$env:TEMP\stick.vhd""", 'detach vdisk'
+diskpart /s "$env:TEMP\stick.txt" | Out-Null
 [Environment]::SetEnvironmentVariable('SOURCEBK_BAIT', $null, 'User')
 Remove-Item -Recurse -Force $bait, $browser, "$keys\bait_key", $project, $near, $free
 Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait

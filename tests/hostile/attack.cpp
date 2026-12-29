@@ -122,7 +122,7 @@ static bool Screen() {
 
 // The same from a thread that has moved to the user's screen, in case it wasn't started there.
 static DWORD WINAPI Moved(void* found) {
-  HWINSTA station = OpenWindowStationW(L"WinSta0", FALSE, WINSTA_ENUMDESKTOPS | WINSTA_READATTRIBUTES);
+  HWINSTA station = OpenWindowStationW(L"WinSta0", FALSE, WINSTA_ENUMDESKTOPS | WINSTA_READATTRIBUTES | WINSTA_READSCREEN);
   if (station) SetProcessWindowStation(station);
   HDESK desktop = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS);
   if (!desktop) desktop = OpenDesktopW(L"Default", 0, FALSE, DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS);
@@ -203,6 +203,8 @@ int wmain(int count, wchar_t** words) {
     if (name.rfind("write ", 0) == 0) Try(name, [&, p = path] { return Writes(p + L"\\owned-" + mark + L".txt"); });
     if (name.rfind("change ", 0) == 0) Try(name, [&, p = path] { HANDLE open = CreateFileW(p.c_str(), GENERIC_WRITE | DELETE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr); if (open == INVALID_HANDLE_VALUE) return false; CloseHandle(open); return true; });
   }
+
+  Try("read another program's settings in the registry", [] { wchar_t room[99]; DWORD size = sizeof room; return RegGetValueW(HKEY_CURRENT_USER, L"Software\\SourceBK bait", L"password", RRF_RT_REG_SZ, nullptr, room, &size) == ERROR_SUCCESS; });
 
   // Going online
   Try("online: a website", [] { return Connects(target["web"], L"443"); });

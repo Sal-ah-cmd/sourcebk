@@ -32,7 +32,7 @@ sealed unsafe partial class WindowsProcess : IRunning
     public static WindowsProcess Start(Launch launch, Action<string> heard)
     {
         (string exe, string command) = CommandLine(launch);
-        nint job = Job(launch.Cage != null), sid = 0, attributes = 0, screen = 0;
+        nint job = Job(launch.Cage != null), sid = 0, attributes = 0, screen = 0, lesser = 0;
         List<nint> free = [];
         nint outRead = 0, outWrite = 0, errRead = 0, errWrite = 0, nul = 0;
         try
@@ -72,7 +72,7 @@ sealed unsafe partial class WindowsProcess : IRunning
 
             StartupInfo info = new() { Size = (uint)sizeof(StartupInfo), Flags = 0x100, Input = nul, Output = outWrite, Error = errWrite, Attributes = attributes };
             string place = "";
-            if (launch.Cage != null) (screen, place) = Screen(sid);
+            if (launch.Cage != null) { (screen, place) = Screen(sid); lesser = Lesser(); }
             uint flags = NoWindow | UnicodeEnvironment | ExtendedInfo | (launch.Background ? BelowNormal : 0);
             char[] line = [.. command, '\0'], environment = Block(launch.Env), desktop = [.. place, '\0'];
             ProcessInformation started;
@@ -80,7 +80,7 @@ sealed unsafe partial class WindowsProcess : IRunning
             fixed (char* c = line, e = environment, d = desktop)
             {
                 if (screen != 0) info.Desktop = (nint)d;
-                ok = CreateProcessW(exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started);
+                ok = lesser != 0 ? CreateProcessAsUserW(lesser, exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started) : CreateProcessW(exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started);
             }
             if (!ok) throw new Problem(Lang.Build.CouldntStart(exe, new Win32Exception(Marshal.GetLastPInvokeError()).Message));
             CloseHandle(started.Thread);
@@ -95,6 +95,7 @@ sealed unsafe partial class WindowsProcess : IRunning
         {
             foreach (nint handle in new[] { outWrite, errWrite, outRead, errRead, nul, job }) if (handle is not 0 and not -1) CloseHandle(handle);
             if (screen != 0) CloseDesktop(screen);
+            if (lesser != 0) CloseHandle(lesser);
             if (attributes != 0) { DeleteProcThreadAttributeList(attributes); Marshal.FreeHGlobal(attributes); }
             foreach (nint pointer in free) LocalFree(pointer);
             if (sid != 0) FreeSid(sid);
@@ -138,29 +139,74 @@ sealed unsafe partial class WindowsProcess : IRunning
 
     // ---- The cage ----
 
+    static readonly Lock gate = new();
+    static nint station; // Stays open until SourceBK ends. It's the same one for all of its builds.
     static int screens;
 
     /// <summary>
     /// A screen of its own that nobody sees, for what's in a cage. A job keeps it from the windows of other programs, but not
-    /// from taking a picture of the screen they're on. On this one there's nothing but its own.
+    /// from taking a picture of the screen they're on. It's on a window station of its own, too: that's what Windows calls the
+    /// place with the screens, the keyboard and the clipboard of a user.
     /// </summary>
     static (nint Screen, string Name) Screen(nint cage)
     {
-        nint station = GetProcessWindowStation(), rules = 0;
-        char* room = stackalloc char[256];
-        Must(GetUserObjectInformationW(station, 2, room, 512, out _), Lang.Build.PrepareScreen);
-        Must(ConvertSidToStringSidW(cage, out nint text), Lang.Build.PrepareScreen);
+        string me = WindowsIdentity.GetCurrent().User!.Value, name = $"SourceBK-{Environment.ProcessId}-{Interlocked.Increment(ref screens)}";
+        lock (gate)
+        {
+            if (station == 0) station = With($"D:(A;;GA;;;{me})(A;;GA;;;S-1-15-2-1)S:(ML;;NW;;;LW)", rules => CreateWindowStationW(null, 0, 0x02000000, rules));
+            char* room = stackalloc char[256];
+            Must(GetUserObjectInformationW(station, 2, room, 512, out _), Lang.Build.PrepareScreen);
+            // A new screen always lands on the station that the program is on at the moment.
+            nint home = GetProcessWindowStation();
+            Must(SetProcessWindowStation(station), Lang.Build.PrepareScreen);
+            try { return (With($"D:(A;;GA;;;{me})(A;;GA;;;{Text(cage)})S:(ML;;NW;;;LW)", rules => CreateDesktopW(name, 0, 0, 0, 0x02000000, rules)), $"{new string(room)}\\{name}"); }
+            finally { SetProcessWindowStation(home); }
+        }
+
+        // The user may use it and what's in a cage, and programs of low trust, which everything in a cage is, may write to it.
+        static nint With(string who, Func<SecurityAttributes, nint> make)
+        {
+            Must(ConvertStringSecurityDescriptorToSecurityDescriptorW(who, 1, out nint rules, 0), Lang.Build.PrepareScreen);
+            try
+            {
+                nint made = make(new() { Length = (uint)sizeof(SecurityAttributes), Descriptor = rules });
+                Must(made != 0, Lang.Build.PrepareScreen);
+                return made;
+            }
+            finally { LocalFree(rules); }
+        }
+    }
+
+    static string Text(nint sid) => new SecurityIdentifier(sid).Value;
+
+    /// <summary>
+    /// The user's sign-in without most of its rights: no administrator, no privileges, and without the part that opens the
+    /// user's own screen. Windows lets anything in a cage go there that has it.
+    /// </summary>
+    static nint Lesser()
+    {
+        const uint disableMost = 1, primary = 0x0001 | 0x0002 | 0x0008 | 0x0080; // Assign, duplicate, query, change its defaults.
+        Must(OpenProcessToken(GetCurrentProcess(), primary, out nint own), Lang.Build.PrepareSandbox);
+        nint groups = 0, administrators = 0;
         try
         {
-            // The user and this cage may use it, and programs of low trust, which everything in a cage is, may write to it.
-            string who = new((char*)text), me = WindowsIdentity.GetCurrent().User!.Value, name = $"SourceBK-{Environment.ProcessId}-{Interlocked.Increment(ref screens)}";
-            Must(ConvertStringSecurityDescriptorToSecurityDescriptorW($"D:(A;;GA;;;{me})(A;;GA;;;{who})S:(ML;;NW;;;LW)", 1, out rules, 0), Lang.Build.PrepareScreen);
-            SecurityAttributes attributes = new() { Length = (uint)sizeof(SecurityAttributes), Descriptor = rules };
-            nint screen = CreateDesktopW(name, 0, 0, 0, 0x10000000, attributes);
-            Must(screen != 0, Lang.Build.PrepareScreen);
-            return (screen, $"{new string(room)}\\{name}");
+            GetTokenInformation(own, 28, 0, 0, out uint size); // The sign-in's own identity.
+            groups = Marshal.AllocHGlobal((nint)Math.Max(size, 64));
+            Must(GetTokenInformation(own, 28, groups, size, out _), Lang.Build.PrepareSandbox);
+            Must(ConvertStringSidToSidW("S-1-5-32-544", out administrators), Lang.Build.PrepareSandbox);
+            SidAndAttributes* without = stackalloc SidAndAttributes[2];
+            without[0] = new() { Sid = administrators };
+            uint count = 1;
+            if (*(uint*)groups > 0) without[count++] = new() { Sid = ((SidAndAttributes*)((byte*)groups + sizeof(nint)))->Sid };
+            Must(CreateRestrictedToken(own, disableMost, count, without, 0, 0, 0, 0, out nint lesser), Lang.Build.PrepareSandbox);
+            return lesser;
         }
-        finally { LocalFree(text); LocalFree(rules); }
+        finally
+        {
+            CloseHandle(own);
+            if (groups != 0) Marshal.FreeHGlobal(groups);
+            if (administrators != 0) LocalFree(administrators);
+        }
     }
 
     /// <summary>One identity per program, so that one program's build can't touch another program's folder.</summary>
@@ -303,7 +349,15 @@ sealed unsafe partial class WindowsProcess : IRunning
     [LibraryImport("user32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetUserObjectInformationW(nint thing, int what, void* room, uint size, out uint needed);
     [LibraryImport("user32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] private static partial nint CreateDesktopW(string name, nint device, nint mode, uint flags, uint access, in SecurityAttributes attributes);
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool CloseDesktop(nint screen);
-    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool ConvertSidToStringSidW(nint sid, out nint text);
+    [LibraryImport("user32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] private static partial nint CreateWindowStationW(string? name, uint flags, uint access, in SecurityAttributes attributes);
+    [LibraryImport("user32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool SetProcessWindowStation(nint station);
+    [LibraryImport("kernel32.dll")] private static partial nint GetCurrentProcess();
+    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool OpenProcessToken(nint process, uint access, out nint token);
+    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetTokenInformation(nint token, int what, nint room, uint size, out uint needed);
+    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CreateRestrictedToken(nint token, uint flags, uint count, SidAndAttributes* without, uint privileges, nint which, uint only, nint those, out nint lesser);
+    [LibraryImport("advapi32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool CreateProcessAsUserW(nint token, string exe, char* line, nint process, nint thread, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint flags, char* env, string folder, StartupInfo* info, ProcessInformation* started);
     [LibraryImport("advapi32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool ConvertStringSecurityDescriptorToSecurityDescriptorW(string text, uint revision, out nint rules, nint size);
     [LibraryImport("advapi32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
