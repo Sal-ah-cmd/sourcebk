@@ -12,8 +12,10 @@ function Picture($name) {
 # Presses buttons the way a screen reader does, by their name.
 function Named($window, $name) {
     if ($window.MainWindowHandle -eq 0) { return $null } # Not there yet.
-    $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle)
-    $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name))
+    try {
+        $root = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle)
+        return $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name))
+    } catch { return $null } # The tree can change mid-read; the caller polls and tries again.
 }
 function WaitFor($window, $name, $seconds) {
     $end = (Get-Date).AddSeconds($seconds)
@@ -26,7 +28,8 @@ function Press($window, $name, $seconds = 10) {
     $button = $null
     while ((Get-Date) -lt $end -and -not ($button -and $button.Current.IsEnabled)) {
         $window.Refresh()
-        if ($window.MainWindowHandle -ne 0) { $button = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $both) }
+        try { if ($window.MainWindowHandle -ne 0) { $button = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $both) } }
+        catch { $button = $null } # The tree can change mid-read; keep polling.
         if (-not ($button -and $button.Current.IsEnabled)) { Start-Sleep -Milliseconds 300 }
     }
     if (-not $button) { Check "there's a ""$name"" to press" $false; return }
@@ -66,8 +69,10 @@ function PickFile($title, $file) {
 function Says($window, $like, $seconds) {
     $end = (Get-Date).AddSeconds($seconds)
     while ((Get-Date) -lt $end) {
-        $found = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle).FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -match $like } | Select-Object -First 1
-        if ($found) { return $found.Current.Name }
+        try {
+            $found = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle).FindAll([System.Windows.Automation.TreeScope]::Descendants, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -match $like } | Select-Object -First 1
+            if ($found) { return $found.Current.Name }
+        } catch { Start-Sleep -Milliseconds 200 } # The tree can change mid-read; try again.
         Start-Sleep -Milliseconds 500
     }
 }
