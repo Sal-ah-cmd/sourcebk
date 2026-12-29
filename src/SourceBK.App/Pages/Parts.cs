@@ -1,10 +1,8 @@
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
-using Avalonia.Threading;
 
 namespace SourceBK;
 
@@ -81,21 +79,26 @@ sealed class LaunchPart : Page
 {
     readonly string id;
     readonly TextBox options = new() { MinWidth = 240 };
-    readonly DispatcherTimer later = new() { Interval = TimeSpan.FromMilliseconds(700) };
-    bool filling;
+    CancellationTokenSource typing = new();
+    string? saved;
 
     public LaunchPart(string id)
     {
         this.id = id;
         AutomationProperties.SetName(options, Lang.Tabs.Options);
-        // Saved a moment after the last letter, so that every shortcut isn't written again for each of them.
-        options.TextChanged += (_, _) => { if (filling) return; later.Stop(); later.Start(); };
-        later.Tick += (_, _) =>
-        {
-            later.Stop();
-            string? said = options.Text?.Trim() is { Length: > 0 and < 1000 } text && !text.Any(char.IsControl) ? text : null;
-            Change(c => c with { Arguments = said });
-        };
+        options.TextChanged += (_, _) => Typed();
+    }
+
+    /// <summary>Saved a moment after the last letter, so that every shortcut isn't written again for each of them.</summary>
+    async void Typed()
+    {
+        string? said = options.Text?.Trim() is { Length: > 0 and < 1000 } text && !text.Any(char.IsControl) ? text : null;
+        if (said == saved) return;
+        typing.Cancel();
+        CancellationToken stop = (typing = new()).Token;
+        try { await Task.Delay(600, stop); } catch (TaskCanceledException) { return; }
+        saved = said;
+        Change(c => c with { Arguments = said });
     }
 
     async void Change(Func<Choices, Choices> change, bool redraw = false)
@@ -107,9 +110,8 @@ sealed class LaunchPart : Page
 
     public override void Opened()
     {
-        filling = true;
-        options.Text = Library.Find(id, true)?.Choices.Arguments ?? "";
-        filling = false;
+        saved = Library.Find(id, true)?.Choices.Arguments;
+        options.Text = saved ?? "";
     }
 
     /// <summary>Nothing on here changes by itself, and someone may be typing.</summary>
