@@ -1,0 +1,47 @@
+{
+  "recipe": 1,
+  "name": "Material Maker",
+  "summary": "An open source, extensible procedural material authoring tool",
+  "kind": "app",
+  "source": "https://github.com/RodZill4/material-maker",
+  "type": "Godot",
+  "found": {
+    "folder": ".",
+    "preset": "Windows",
+    "repo": "material-maker"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [
+        "windows",
+        "linux"
+      ],
+      "tools": {
+        "godot": "4.7",
+        "godot-templates": "4.7"
+      },
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [
+        "{godot} --headless --path \".\" --import",
+        "{godot} --headless --path \".\" --export-release \"Windows\" \"{out}/material-maker.exe\""
+      ],
+      "keep": [
+        "addons/material_maker/nodes",
+        "material_maker/environments",
+        "material_maker/examples",
+        "material_maker/library",
+        "material_maker/meshes",
+        "material_maker/misc/export"
+      ],
+      "start": "material-maker.exe"
+    }
+  }
+}

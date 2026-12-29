@@ -1,0 +1,1014 @@
+09:45:21 SourceBK building solvespace 3.3 for windows-x64, 2026-12-29 09:45
+09:45:22 From https://github.com/solvespace/solvespace
+09:45:22  * [new tag]         v3.3       -> v3.3
+09:45:22 HEAD is now at 30e1c3a Update CHANGELOG with more 3.3 enhancements
+09:45:25 Cloning into 'D:/SourceBK home/programs/solvespace/work/source/extlib/cairo'...
+09:45:25 Cloning into 'D:/SourceBK home/programs/solvespace/work/source/extlib/pixman'...
+09:45:25 Cloning into 'D:/SourceBK home/programs/solvespace/work/source/extlib/angle'...
+09:45:26 Cloning into 'D:/SourceBK home/programs/solvespace/work/source/extlib/mimalloc'...
+09:45:26 Cloning into 'D:/SourceBK home/programs/solvespace/work/source/extlib/freetype'...
+09:45:26 Cloning into 'D:/SourceBK home/programs/solvespace/work/source/extlib/libpng'...
+09:45:26 Cloning into 'D:/SourceBK home/programs/solvespace/work/source/extlib/libdxfrw'...
+09:45:26 Cloning into 'D:/SourceBK home/programs/solvespace/work/source/extlib/zlib'...
+09:45:27 Submodule path 'extlib/libdxfrw': checked out '8359399ff3eb96aec14fb160c9a5bc4796b60717'
+09:45:28 Cloning into 'D:/SourceBK home/programs/solvespace/work/source/extlib/eigen'...
+09:45:28 From https://github.com/solvespace/pixman
+09:45:28  * branch            6564d88d8b872514f8bb7692337b5b1f96d18e98 -> FETCH_HEAD
+09:45:28 Submodule path 'extlib/pixman': checked out '6564d88d8b872514f8bb7692337b5b1f96d18e98'
+09:45:28 From https://github.com/microsoft/mimalloc
+09:45:28  * branch            f81bf1b31af819a31195e08f9546dc80f8931587 -> FETCH_HEAD
+09:45:28 Submodule path 'extlib/mimalloc': checked out 'f81bf1b31af819a31195e08f9546dc80f8931587'
+09:45:28 From https://github.com/freetype/freetype
+09:45:28  * branch            42608f77f20749dd6ddc9e0536788eaad70ea4b5 -> FETCH_HEAD
+09:45:29 From https://github.com/madler/zlib
+09:45:29  * branch            51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf -> FETCH_HEAD
+09:45:29 From https://github.com/solvespace/angle
+09:45:29  * branch            3500f85f2a0da4c1baefc224d14f5f9a9545ddda -> FETCH_HEAD
+09:45:29 From https://github.com/glennrp/libpng
+09:45:29  * branch            2b978915d82377df13fcbb1fb56660195ded868a -> FETCH_HEAD
+09:45:29 From https://github.com/solvespace/cairo
+09:45:29  * branch            e4cd47fcde357b50a99064d3a65dcf41a0b4dd02 -> FETCH_HEAD
+09:45:29 Submodule path 'extlib/freetype': checked out '42608f77f20749dd6ddc9e0536788eaad70ea4b5'
+09:45:30 Submodule 'dlg' (https://github.com/nyorain/dlg.git) registered for path 'extlib/freetype/subprojects/dlg'
+09:45:30 Cloning into 'D:/SourceBK home/programs/solvespace/work/source/extlib/freetype/subprojects/dlg'...
+09:45:30 Submodule path 'extlib/zlib': checked out '51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf'
+09:45:30 Submodule path 'extlib/libpng': checked out '2b978915d82377df13fcbb1fb56660195ded868a'
+09:45:30 Submodule path 'extlib/angle': checked out '3500f85f2a0da4c1baefc224d14f5f9a9545ddda'
+09:45:31 Submodule path 'extlib/cairo': checked out 'e4cd47fcde357b50a99064d3a65dcf41a0b4dd02'
+09:45:32 From https://github.com/nyorain/dlg
+09:45:32  * branch            72dfcc858c040c54a6a0b88fcb7e70ee186d3167 -> FETCH_HEAD
+09:45:32 Submodule path 'extlib/freetype/subprojects/dlg': checked out '72dfcc858c040c54a6a0b88fcb7e70ee186d3167'
+09:45:32 From https://gitlab.com/libeigen/eigen
+09:45:32  * branch            3147391d946bb4b6c68edd901f2add6ac1f31f8c -> FETCH_HEAD
+09:45:33 Submodule path 'extlib/eigen': checked out '3147391d946bb4b6c68edd901f2add6ac1f31f8c'
+09:45:34 Submodule path 'extlib/angle': checked out '3500f85f2a0da4c1baefc224d14f5f9a9545ddda'
+09:45:35 Submodule path 'extlib/cairo': checked out 'e4cd47fcde357b50a99064d3a65dcf41a0b4dd02'
+09:45:35 Submodule path 'extlib/eigen': checked out '3147391d946bb4b6c68edd901f2add6ac1f31f8c'
+09:45:35 Submodule path 'extlib/freetype': checked out '42608f77f20749dd6ddc9e0536788eaad70ea4b5'
+09:45:35 Submodule path 'extlib/freetype/subprojects/dlg': checked out '72dfcc858c040c54a6a0b88fcb7e70ee186d3167'
+09:45:36 Submodule path 'extlib/libdxfrw': checked out '8359399ff3eb96aec14fb160c9a5bc4796b60717'
+09:45:36 Submodule path 'extlib/libpng': checked out '2b978915d82377df13fcbb1fb56660195ded868a'
+09:45:36 Submodule path 'extlib/mimalloc': checked out 'f81bf1b31af819a31195e08f9546dc80f8931587'
+09:45:36 Submodule path 'extlib/pixman': checked out '6564d88d8b872514f8bb7692337b5b1f96d18e98'
+09:45:36 Submodule path 'extlib/zlib': checked out '51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf'
+09:45:36 Source is commit 30e1c3ac0beb77fe3e098315b1bb662840ddc99a
+09:45:36 Worked out: cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
+09:45:36 Worked out: cmake --build {build} --parallel {jobs}
+09:45:36 Worked out: try: cmake --install {build} --prefix {out}
+09:46:14 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+09:46:14 Using cmake 4.5.2
+09:46:14 Using ninja 1.13.2
+09:46:14 Using git-answers 1
+09:46:14 > cmake -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded> -DCMAKE_NINJA_CMCLDEPS_RC=0 -G Ninja -S . -B B:/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
+09:46:16 -- The C compiler identification is MSVC 19.52.37032.0
+09:46:16 -- The CXX compiler identification is MSVC 19.52.37032.0
+09:46:16 -- The ASM compiler identification is MSVC
+09:46:16 CMake Warning (policy) at T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/CMakeDetermineASMCompiler.cmake:237 (cmake_policy):
+09:46:16   Policy CMP0194 is not set: MSVC is not an assembler for language ASM.  Run
+09:46:16   "cmake --help-policy CMP0194" for policy details.  Use the cmake_policy
+09:46:16   command to set the policy and suppress this warning.
+09:46:16 Call Stack (most recent call first):
+09:46:16   CMakeLists.txt:44 (project)
+09:46:16 This warning is for project developers.  Use -Wno-author or -Wno-policy to
+09:46:16 suppress it.
+09:46:16 
+09:46:16 -- Found assembler: T:/msvc-14.52.37025/cl.exe
+09:46:16 -- Detecting C compiler ABI info
+09:46:17 -- Detecting C compiler ABI info - done
+09:46:17 -- Check for working C compiler: T:/msvc-14.52.37025/cl.exe - skipped
+09:46:17 -- Detecting C compile features
+09:46:17 -- Detecting C compile features - done
+09:46:17 -- Detecting CXX compiler ABI info
+09:46:17 -- Detecting CXX compiler ABI info - done
+09:46:17 -- Check for working CXX compiler: T:/msvc-14.52.37025/cl.exe - skipped
+09:46:17 -- Detecting CXX compile features
+09:46:17 -- Detecting CXX compile features - done
+09:46:17 -- Performing Test HAS_FILE_PREFIX_MAP
+09:46:17 -- Performing Test HAS_FILE_PREFIX_MAP - Failed
+09:46:17 -- Using in-tree libdxfrw
+09:46:17 -- Using in-tree mimalloc
+09:46:17 -- 
+09:46:17 -- Architecture: x64
+09:46:17 -- Use the C++ compiler to compile (MI_USE_CXX=ON)
+09:46:17 -- 
+09:46:17 -- Library name     : mimalloc
+09:46:17 -- Version          : 2.2.2
+09:46:17 -- Build type       : release
+09:46:17 -- C++ Compiler     : T:/msvc-14.52.37025/cl.exe
+09:46:17 -- Compiler flags   : /Zc:__cplusplus
+09:46:17 -- Compiler defines : MI_CMAKE_BUILD_TYPE=release
+09:46:17 -- Link libraries   : psapi;shell32;user32;advapi32;bcrypt
+09:46:17 -- Build targets    : static
+09:46:17 -- 
+09:46:18 -- Could NOT find Eigen3 (missing: Eigen3_DIR)
+09:46:18 -- Using in-tree Eigen
+09:46:18 -- Looking for sys/types.h
+09:46:18 -- Looking for sys/types.h - found
+09:46:18 -- Looking for stdint.h
+09:46:19 -- Looking for stdint.h - found
+09:46:19 -- Looking for stddef.h
+09:46:19 -- Looking for stddef.h - found
+09:46:19 -- Check size of off64_t
+09:46:19 -- Check size of off64_t - failed
+09:46:19 -- Looking for fseeko
+09:46:19 -- Looking for fseeko - not found
+09:46:19 -- Looking for unistd.h
+09:46:19 -- Looking for unistd.h - not found
+09:46:19 -- Renaming
+09:46:19 --     B:/source/extlib/zlib/zconf.h
+09:46:19 -- to 'zconf.h.included' because this file is included with zlib
+09:46:19 -- but CMake generates it automatically in the build directory.
+09:46:19 -- Found ZLIB: zlibstatic (found version "1.3.1")
+09:46:19 -- Using in-tree libpng
+09:46:19 -- Building for target architecture: amd64
+09:46:19 -- Found ZLIB: zlibstatic (found version "1.3.1")
+09:46:19 -- Performing Test HAVE_LD_VERSION_SCRIPT
+09:46:19 -- Performing Test HAVE_LD_VERSION_SCRIPT - Failed
+09:46:19 -- Performing Test HAVE_SOLARIS_LD_VERSION_SCRIPT
+09:46:20 -- Performing Test HAVE_SOLARIS_LD_VERSION_SCRIPT - Failed
+09:46:20 -- Could not find an AWK-compatible program
+09:46:20 -- Using standard libconf header: B:/source/extlib/libpng/scripts/pnglibconf.h.prebuilt
+09:46:20 -- Found PNG: png_static (found version "1.6.50")
+09:46:20 -- Using in-tree freetype
+09:46:20 CMake Warning (deprecated) at extlib/freetype/CMakeLists.txt:113 (cmake_minimum_required):
+09:46:20   Compatibility with CMake < 3.10 will be removed from a future version of
+09:46:20   CMake.
+09:46:20 
+09:46:20   Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+09:46:20   to tell CMake that the project requires at least <min> but has been updated
+09:46:20   to work with policies introduced by <max> or earlier.
+09:46:20 This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+09:46:20 to suppress it.
+09:46:20 
+09:46:20 -- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+09:46:20 -- Found Freetype: freetype
+09:46:20 -- Using in-tree pixman
+09:46:20 CMake Warning (author) at extlib/pixman/CMakeLists.txt:299:
+09:46:20   Syntax Warning in cmake code at column 17
+09:46:20 
+09:46:20   Argument not separated from preceding token by whitespace.
+09:46:20 This warning is for project developers.  Use -Wno-author to suppress it.
+09:46:20 
+09:46:20 CMake Warning (author) at extlib/pixman/CMakeLists.txt:299:
+09:46:20   Syntax Warning in cmake code at column 45
+09:46:20 
+09:46:20   Argument not separated from preceding token by whitespace.
+09:46:20 This warning is for project developers.  Use -Wno-author to suppress it.
+09:46:20 
+09:46:20 CMake Warning (author) at extlib/pixman/CMakeLists.txt:302:
+09:46:20   Syntax Warning in cmake code at column 17
+09:46:20 
+09:46:20   Argument not separated from preceding token by whitespace.
+09:46:20 This warning is for project developers.  Use -Wno-author to suppress it.
+09:46:20 
+09:46:20 CMake Warning (author) at extlib/pixman/CMakeLists.txt:302:
+09:46:20   Syntax Warning in cmake code at column 50
+09:46:20 
+09:46:20   Argument not separated from preceding token by whitespace.
+09:46:20 This warning is for project developers.  Use -Wno-author to suppress it.
+09:46:20 
+09:46:20 -- Building pixman version 0.46.4
+09:46:20 -- Performing Test USE_INLINE_inline
+09:46:20 -- Performing Test USE_INLINE_inline - Success
+09:46:20 -- Looking for getisax
+09:46:20 -- Looking for getisax - not found
+09:46:20 -- Check size of long
+09:46:20 -- Check size of long - done
+09:46:20 CMake Warning (policy) at extlib/pixman/CMakeLists.txt:316 (check_c_source_compiles):
+09:46:20   Policy CMP0219 is not set: Macro invocations preserve backslashes in
+09:46:20   arguments.  Run "cmake --help-policy CMP0219" for policy details.  Use the
+09:46:20   cmake_policy command to set the policy and suppress this warning.
+09:46:20 
+09:46:20   Command "CHECK_C_SOURCE_COMPILES" called with arguments containing
+09:46:20   backslashes.
+09:46:20 
+09:46:20   Since the policy is not set, backslashes in the arguments:
+09:46:20 
+09:46:20    "int main () {
+09:46:20       /* Most modern architectures have a NOP instruction, so this is a fairly generic test. */
+09:46:20       asm volatile ( "\\tnop\\n" : : : "cc", "memory" );
+09:46:20       return 0;
+09:46:20 
+09:46:20   }"
+09:46:20 
+09:46:20   will be interpreted as escape sequences for compatibility.
+09:46:20 
+09:46:20   Set the policy to NEW to instead pass
+09:46:20 
+09:46:20    "int main () {
+09:46:20       /* Most modern architectures have a NOP instruction, so this is a fairly generic test. */
+09:46:20       asm volatile ( "\\\\tnop\\\\n" : : : "cc", "memory" );
+09:46:20       return 0;
+09:46:20 
+09:46:20   }"
+09:46:20 
+09:46:20   so that argument parsing will preserve the original values.
+09:46:20 This warning is for project developers.  Use -Wno-author or -Wno-policy to
+09:46:20 suppress it.
+09:46:20 
+09:46:20 -- Performing Test USE_GCC_INLINE_ASM
+09:46:20 -- Performing Test USE_GCC_INLINE_ASM - Failed
+09:46:20 -- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+09:46:20 -- Looking for posix_memalign
+09:46:21 -- Looking for posix_memalign - not found
+09:46:21 -- Looking for sigaction
+09:46:21 -- Looking for sigaction - not found
+09:46:21 -- Looking for alarm
+09:46:21 -- Looking for alarm - not found
+09:46:21 -- Looking for sys/mman.h
+09:46:21 -- Looking for sys/mman.h - not found
+09:46:21 -- Looking for mmap
+09:46:21 -- Looking for mmap - not found
+09:46:21 -- Looking for mprotect
+09:46:22 -- Looking for mprotect - not found
+09:46:22 -- Looking for getpagesize
+09:46:22 -- Looking for getpagesize - not found
+09:46:22 -- Looking for fenv.h
+09:46:22 -- Looking for fenv.h - found
+09:46:22 -- Looking for feenableexcept
+09:46:22 -- Looking for feenableexcept - not found
+09:46:22 -- Looking for FE_DIVBYZERO
+09:46:22 -- Looking for FE_DIVBYZERO - found
+09:46:22 -- Looking for gettimeofday
+09:46:23 -- Looking for gettimeofday - not found
+09:46:23 -- Performing Test HAVE_SQRTF
+09:46:23 -- Performing Test HAVE_SQRTF - Success
+09:46:23 -- Performing Test HAVE_TLS___thread
+09:46:23 -- Performing Test HAVE_TLS___thread - Failed
+09:46:23 -- Performing Test HAVE_TLS___declspec(thread)
+09:46:23 -- Performing Test HAVE_TLS___declspec(thread) - Success
+09:46:23 -- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+09:46:23 -- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+09:46:23 -- Looking for pthread_create in pthreads
+09:46:23 -- Looking for pthread_create in pthreads - not found
+09:46:23 -- Looking for pthread_create in pthread
+09:46:23 -- Looking for pthread_create in pthread - not found
+09:46:23 -- Found Threads: TRUE
+09:46:23 -- Performing Test TOOLCHAIN_SUPPORTS_ATTRIBUTE_CONSTRUCTOR
+09:46:23 -- Performing Test TOOLCHAIN_SUPPORTS_ATTRIBUTE_CONSTRUCTOR - Failed
+09:46:23 -- Performing Test HAVE_FLOAT128
+09:46:24 -- Performing Test HAVE_FLOAT128 - Failed
+09:46:24 -- Performing Test HAVE_BUILTIN_CLZ
+09:46:24 -- Performing Test HAVE_BUILTIN_CLZ - Failed
+09:46:24 -- Performing Test HAVE_GCC_VECTOR_EXTENSIONS
+09:46:24 -- Performing Test HAVE_GCC_VECTOR_EXTENSIONS - Failed
+09:46:24 -- Using in-tree cairo
+09:46:24 -- Building cairo version 1.18.4
+09:46:24 -- Check size of void *
+09:46:24 -- Check size of void * - done
+09:46:24 -- Check size of int
+09:46:24 -- Check size of int - done
+09:46:24 -- Check size of long long
+09:46:24 -- Check size of long long - done
+09:46:24 -- Check size of size_t
+09:46:25 -- Check size of size_t - done
+09:46:25 -- Looking for inttypes.h
+09:46:25 -- Looking for inttypes.h - found
+09:46:25 -- Looking for sys/int_types.h
+09:46:25 -- Looking for sys/int_types.h - not found
+09:46:25 -- Check size of uint64_t
+09:46:25 -- Check size of uint64_t - done
+09:46:25 -- Check size of uint128_t
+09:46:25 -- Check size of uint128_t - failed
+09:46:25 -- Check size of __uint128_t
+09:46:25 -- Check size of __uint128_t - failed
+09:46:25 -- Using in-tree ANGLE
+09:46:25 CMake Warning (deprecated) at extlib/angle/CMakeLists.txt:1 (cmake_minimum_required):
+09:46:25   Compatibility with CMake < 3.10 will be removed from a future version of
+09:46:25   CMake.
+09:46:25 
+09:46:25   Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+09:46:25   to tell CMake that the project requires at least <min> but has been updated
+09:46:25   to work with policies introduced by <max> or earlier.
+09:46:25 This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+09:46:25 to suppress it.
+09:46:25 
+09:46:25 CMake Warning (deprecated) at extlib/angle/CMakeLists.txt:2 (cmake_policy):
+09:46:25   Compatibility with CMake < 3.10 will be removed from a future version of
+09:46:25   CMake.
+09:46:25 
+09:46:25   Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+09:46:25   to tell CMake that the project requires at least <min> but has been updated
+09:46:25   to work with policies introduced by <max> or earlier.
+09:46:25 This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+09:46:25 to suppress it.
+09:46:25 
+09:46:25 CMake Warning at CMakeLists.txt:447 (message):
+09:46:25   Gettext not found, translations will not be updated
+09:46:25 
+09:46:25 
+09:46:25 -- Configuring done (11.4s)
+09:46:26 -- Generating done (0.2s)
+09:46:26 -- Build files have been written to: B:/build
+09:46:26 > cmake --build B:/build --parallel 4
+09:46:27 [1/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\DirectiveHandlerBase.cpp.obj
+09:46:27 [2/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\DiagnosticsBase.cpp.obj
+09:46:27 [3/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\Lexer.cpp.obj
+09:46:27 [4/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\Input.cpp.obj
+09:46:28 [5/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\ExpressionParser.cpp.obj
+09:46:29 [6/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\DirectiveParser.cpp.obj
+09:46:29 [7/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\Macro.cpp.obj
+09:46:30 [8/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\Preprocessor.cpp.obj
+09:46:31 [9/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\MacroExpander.cpp.obj
+09:46:31 [10/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\Token.cpp.obj
+09:46:32 [11/663] Building CXX object extlib\angle\CMakeFiles\angle_preprocessor.dir\src\compiler\preprocessor\Tokenizer.cpp.obj
+09:46:32 [12/663] Building CXX object extlib\angle\CMakeFiles\angle_common.dir\src\common\Float16ToFloat32.cpp.obj
+09:46:33 [13/663] Building CXX object extlib\angle\CMakeFiles\angle_common.dir\src\common\MemoryBuffer.cpp.obj
+09:46:33 [14/663] Building CXX object extlib\angle\CMakeFiles\angle_common.dir\src\common\angleutils.cpp.obj
+09:46:33 [15/663] Building CXX object extlib\angle\CMakeFiles\angle_common.dir\src\common\debug.cpp.obj
+09:46:33 [16/663] Building CXX object extlib\angle\CMakeFiles\angle_common.dir\src\common\tls.cpp.obj
+09:46:33 [17/663] Linking CXX static library bin\angle_preprocessor.lib
+09:46:34 [18/663] Building CXX object extlib\angle\CMakeFiles\angle_common.dir\src\common\mathutil.cpp.obj
+09:46:35 [19/663] Building CXX object extlib\angle\CMakeFiles\angle_common.dir\src\common\utilities.cpp.obj
+09:46:36 [20/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\Cache.cpp.obj
+09:46:36 [21/663] Building CXX object extlib\angle\CMakeFiles\angle_common.dir\src\common\string_utils.cpp.obj
+09:46:36 [22/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\BuiltInFunctionEmulator.cpp.obj
+09:46:36 [23/663] Linking CXX static library bin\angle_common.lib
+09:46:38 [24/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\CodeGen.cpp.obj
+09:46:38 [25/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\Diagnostics.cpp.obj
+09:46:38 [26/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\CallDAG.cpp.obj
+09:46:40 [27/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\FlagStd140Structs.cpp.obj
+09:46:41 [28/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\DirectiveHandler.cpp.obj
+09:46:41 [29/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\Compiler.cpp.obj
+09:46:42 [30/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\EmulatePrecision.cpp.obj
+09:46:42 [31/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ForLoopUnroll.cpp.obj
+09:46:43 [32/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\InitializeParseContext.cpp.obj
+09:46:43 [33/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\InfoSink.cpp.obj
+09:46:43 [34/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\InitializeDll.cpp.obj
+09:46:45 [35/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\Initialize.cpp.obj
+09:46:45 [36/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\InitializeVariables.cpp.obj
+09:46:47 [37/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\IntermTraverse.cpp.obj
+09:46:47 [38/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\LoopInfo.cpp.obj
+09:46:48 [39/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\Intermediate.cpp.obj
+09:46:48 [40/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\Operator.cpp.obj
+09:46:48 [41/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\IntermNode.cpp.obj
+09:46:49 [42/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\PoolAlloc.cpp.obj
+09:46:50 [43/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\PruneEmptyDeclarations.cpp.obj
+09:46:50 [44/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\RecordConstantPrecision.cpp.obj
+09:46:52 [45/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ParseContext.cpp.obj
+09:46:52 [46/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\RegenerateStructNames.cpp.obj
+09:46:52 [47/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\RemovePow.cpp.obj
+09:46:53 [48/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\RewriteDoWhile.cpp.obj
+09:46:55 [49/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\SearchSymbol.cpp.obj
+09:46:55 [50/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ScalarizeVecAndMatConstructorArgs.cpp.obj
+09:46:55 [51/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\SymbolTable.cpp.obj
+09:46:57 [52/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\Types.cpp.obj
+09:46:57 [53/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\UnfoldShortCircuitAST.cpp.obj
+09:46:57 [54/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ValidateGlobalInitializer.cpp.obj
+09:46:58 [55/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ValidateLimitations.cpp.obj
+09:46:58 [56/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ValidateMaxParameters.cpp.obj
+09:47:00 [57/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ValidateOutputs.cpp.obj
+09:47:00 [58/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ValidateSwitch.cpp.obj
+09:47:02 [59/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\VariablePacker.cpp.obj
+09:47:02 [60/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\blocklayout.cpp.obj
+09:47:02 [61/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\VariableInfo.cpp.obj
+09:47:03 [62/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\depgraph\DependencyGraph.cpp.obj
+09:47:04 [63/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\depgraph\DependencyGraphTraverse.cpp.obj
+09:47:04 [64/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\depgraph\DependencyGraphOutput.cpp.obj
+09:47:05 [65/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\depgraph\DependencyGraphBuilder.cpp.obj
+09:47:07 [66/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\intermOut.cpp.obj
+09:47:08 [67/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\timing\RestrictFragmentShaderTiming.cpp.obj
+09:47:08 [68/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\glslang_lex.cpp.obj
+09:47:09 [69/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\glslang_tab.cpp.obj
+09:47:09 [70/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\timing\RestrictVertexShaderTiming.cpp.obj
+09:47:10 [71/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\third_party\compiler\ArrayBoundsClamper.cpp.obj
+09:47:11 [72/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\OutputESSL.cpp.obj
+09:47:11 [73/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\util.cpp.obj
+09:47:12 [74/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\TranslatorESSL.cpp.obj
+09:47:12 [75/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\BuiltInFunctionEmulatorGLSL.cpp.obj
+09:47:13 [76/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ExtensionGLSL.cpp.obj
+09:47:14 [77/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\OutputGLSL.cpp.obj
+09:47:16 [78/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\VersionGLSL.cpp.obj
+09:47:16 [79/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\OutputGLSLBase.cpp.obj
+09:47:16 [80/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\TranslatorGLSL.cpp.obj
+09:47:16 [81/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ArrayReturnValueToOutParameter.cpp.obj
+09:47:17 [82/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\blocklayoutHLSL.cpp.obj
+09:47:18 [83/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\BuiltInFunctionEmulatorHLSL.cpp.obj
+09:47:18 [84/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\ASTMetadataHLSL.cpp.obj
+09:47:21 [85/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\RemoveSwitchFallThrough.cpp.obj
+09:47:22 [86/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\RewriteElseBlocks.cpp.obj
+09:47:22 [87/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\RemoveDynamicIndexing.cpp.obj
+09:47:24 [88/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\OutputHLSL.cpp.obj
+09:47:24 [89/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\SeparateDeclarations.cpp.obj
+09:47:24 [90/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\SeparateArrayInitialization.cpp.obj
+09:47:25 [91/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\SeparateExpressionsReturningArrays.cpp.obj
+09:47:26 [92/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\UnfoldShortCircuitToIf.cpp.obj
+09:47:27 [93/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\TranslatorHLSL.cpp.obj
+09:47:27 [94/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\adler32.c.obj
+09:47:27 [95/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\compress.c.obj
+09:47:27 [96/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\crc32.c.obj
+09:47:27 [97/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\StructureHLSL.cpp.obj
+09:47:28 [98/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\gzclose.c.obj
+09:47:28 [99/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\deflate.c.obj
+09:47:28 [100/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\gzlib.c.obj
+09:47:29 [101/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\gzread.c.obj
+09:47:29 [102/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\gzwrite.c.obj
+09:47:29 [103/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\UniformHLSL.cpp.obj
+09:47:29 [104/663] Building CXX object extlib\angle\CMakeFiles\angle_translator_lib.dir\src\compiler\translator\UtilsHLSL.cpp.obj
+09:47:29 [105/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\infback.c.obj
+09:47:29 [106/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\inftrees.c.obj
+09:47:29 [107/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\inffast.c.obj
+09:47:29 [108/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\uncompr.c.obj
+09:47:29 [109/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\inflate.c.obj
+09:47:29 [110/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\zutil.c.obj
+09:47:29 [111/663] Building C object extlib\zlib\CMakeFiles\zlibstatic.dir\trees.c.obj
+09:47:30 [112/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman.c.obj
+09:47:31 [113/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-bits-image.c.obj
+09:47:31 [114/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-combine32.c.obj
+09:47:31 [115/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-access.c.obj
+09:47:31 [116/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-access-accessors.c.obj
+09:47:32 [117/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-conical-gradient.c.obj
+09:47:32 [118/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-filter.c.obj
+09:47:32 [119/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-x86.c.obj
+09:47:32 [120/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-arm.c.obj
+09:47:32 [121/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-mips.c.obj
+09:47:32 [122/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-ppc.c.obj
+09:47:32 [123/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-edge.c.obj
+09:47:32 [124/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-edge-accessors.c.obj
+09:47:33 [125/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-glyph.c.obj
+09:47:33 [126/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-general.c.obj
+09:47:34 [127/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-gradient-walker.c.obj
+09:47:34 [128/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-image.c.obj
+09:47:35 [129/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-implementation.c.obj
+09:47:35 [130/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-linear-gradient.c.obj
+09:47:35 [131/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-fast-path.c.obj
+09:47:36 [132/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-noop.c.obj
+09:47:36 [133/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-matrix.c.obj
+09:47:36 [134/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-radial-gradient.c.obj
+09:47:36 [135/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-combine-float.c.obj
+09:47:37 [136/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-region16.c.obj
+09:47:37 [137/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-riscv.c.obj
+09:47:37 [138/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-region32.c.obj
+09:47:37 [139/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-solid-fill.c.obj
+09:47:37 [140/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-timer.c.obj
+09:47:37 [141/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-region64f.c.obj
+09:47:37 [142/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-trap.c.obj
+09:47:37 [143/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-ssse3.c.obj
+09:47:37 [144/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-utils.c.obj
+09:47:38 [145/663] Linking CXX static library bin\angle_translator_lib.lib
+09:47:40 [146/663] Building CXX object extlib\angle\CMakeFiles\angle_translator.dir\src\compiler\translator\ShaderVars.cpp.obj
+09:47:40 [147/663] Building CXX object extlib\angle\CMakeFiles\angle_translator.dir\src\compiler\translator\ShaderLang.cpp.obj
+09:47:41 [148/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\drw_dbg.cpp.obj
+09:47:41 [149/663] Building C object extlib\pixman\pixman\CMakeFiles\pixman.dir\pixman-sse2.c.obj
+09:47:43 [150/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\dwgbuffer.cpp.obj
+09:47:44 [151/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\drw_textcodec.cpp.obj
+09:47:46 [152/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\dwgreader15.cpp.obj
+09:47:47 [153/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\dwgreader18.cpp.obj
+09:47:48 [154/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\dwgreader24.cpp.obj
+09:47:49 [155/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\dwgreader27.cpp.obj
+09:47:49 [156/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\dwgreader21.cpp.obj
+09:47:51 [157/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\dwgutil.cpp.obj
+09:47:52 [158/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\dxfwriter.cpp.obj
+09:47:53 [159/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\dxfreader.cpp.obj
+09:47:53 [160/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\rscodec.cpp.obj
+09:47:56 [161/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\drw_classes.cpp.obj
+09:47:57 [162/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\intern\dwgreader.cpp.obj
+09:48:02 [163/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\drw_objects.cpp.obj
+09:48:03 [164/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\drw_entities.cpp.obj
+09:48:05 [165/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\alloc.c.obj
+09:48:07 [166/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\drw_header.cpp.obj
+09:48:07 [167/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\alloc-aligned.c.obj
+09:48:08 [168/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\libdxfrw.cpp.obj
+09:48:08 [169/663] Building CXX object extlib\libdxfrw\CMakeFiles\dxfrw.dir\libdwgr.cpp.obj
+09:48:08 [170/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\alloc-posix.c.obj
+09:48:09 [171/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\arena.c.obj
+09:48:09 [172/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\bitmap.c.obj
+09:48:09 [173/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\heap.c.obj
+09:48:09 [174/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\init.c.obj
+09:48:10 [175/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\options.c.obj
+09:48:10 [176/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\libc.c.obj
+09:48:11 [177/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\os.c.obj
+09:48:11 [178/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\page.c.obj
+09:48:11 [179/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\random.c.obj
+09:48:11 [180/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\segment.c.obj
+09:48:12 [181/663] Linking C static library bin\zlibstatic.lib
+09:48:12 [182/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\segment-map.c.obj
+09:48:12 [183/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\stats.c.obj
+09:48:13 [184/663] Building CXX object extlib\mimalloc\CMakeFiles\mimalloc-static.dir\src\prim\prim.c.obj
+09:48:21 [185/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngget.c.obj
+09:48:21 [186/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngmem.c.obj
+09:48:21 [187/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngerror.c.obj
+09:48:21 [188/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\png.c.obj
+09:48:22 [189/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngrio.c.obj
+09:48:22 [190/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngpread.c.obj
+09:48:22 [191/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngread.c.obj
+09:48:23 [192/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngtrans.c.obj
+09:48:23 [193/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngset.c.obj
+09:48:23 [194/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngrtran.c.obj
+09:48:23 [195/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngrutil.c.obj
+09:48:23 [196/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngwio.c.obj
+09:48:24 [197/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngwrite.c.obj
+09:48:24 [198/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngwtran.c.obj
+09:48:24 [199/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\pngwutil.c.obj
+09:48:24 [200/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\intel\intel_init.c.obj
+09:48:24 [201/663] Building C object extlib\libpng\CMakeFiles\png_static.dir\intel\filter_sse2_intrinsics.c.obj
+09:48:25 [202/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftbbox.c.obj
+09:48:25 [203/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\autofit\autofit.c.obj
+09:48:25 [204/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftbdf.c.obj
+09:48:25 [205/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftbitmap.c.obj
+09:48:25 [206/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftcid.c.obj
+09:48:25 [207/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftfstype.c.obj
+09:48:25 [208/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftgasp.c.obj
+09:48:25 [209/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftglyph.c.obj
+09:48:26 [210/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftgxval.c.obj
+09:48:26 [211/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftinit.c.obj
+09:48:26 [212/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftbase.c.obj
+09:48:26 [213/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftmm.c.obj
+09:48:26 [214/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftotval.c.obj
+09:48:26 [215/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftpatent.c.obj
+09:48:26 [216/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftpfr.c.obj
+09:48:26 [217/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftsynth.c.obj
+09:48:26 [218/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\fttype1.c.obj
+09:48:26 [219/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftwinfnt.c.obj
+09:48:26 [220/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\bzip2\ftbzip2.c.obj
+09:48:27 [221/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftstroke.c.obj
+09:48:27 [222/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\cache\ftcache.c.obj
+09:48:27 [223/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\bdf\bdf.c.obj
+09:48:27 [224/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\cid\type1cid.c.obj
+09:48:27 [225/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\gzip\ftgzip.c.obj
+09:48:28 [226/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\cff\cff.c.obj
+09:48:28 [227/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\lzw\ftlzw.c.obj
+09:48:28 [228/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\pcf\pcf.c.obj
+09:48:28 [229/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\pfr\pfr.c.obj
+09:48:28 [230/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\pshinter\pshinter.c.obj
+09:48:29 [231/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\psnames\psnames.c.obj
+09:48:29 [232/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\raster\raster.c.obj
+09:48:30 [233/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\sdf\sdf.c.obj
+09:48:30 [234/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\smooth\smooth.c.obj
+09:48:30 [235/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\sfnt\sfnt.c.obj
+09:48:30 [236/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\svg\svg.c.obj
+09:48:31 [237/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\type42\type42.c.obj
+09:48:31 [238/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\type1\type1.c.obj
+09:48:32 [239/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\winfonts\winfnt.c.obj
+09:48:32 [240/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\builds\windows\ftsystem.c.obj
+09:48:32 [241/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\builds\windows\ftdebug.c.obj
+09:48:32 [242/663] Building RC object extlib\freetype\CMakeFiles\freetype.dir\src\base\ftver.rc.res
+09:48:32 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:48:32 
+09:48:32 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:48:32 
+09:48:32 
+09:48:32 [243/663] Linking C static library bin\pixman-1.lib
+09:48:32 [244/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\truetype\truetype.c.obj
+09:48:32 [245/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-arc.c.obj
+09:48:32 [246/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-analysis-surface.c.obj
+09:48:33 [247/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-array.c.obj
+09:48:33 [248/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-atomic.c.obj
+09:48:33 [249/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-base64-stream.c.obj
+09:48:33 [250/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-base85-stream.c.obj
+09:48:33 [251/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-bentley-ottmann.c.obj
+09:48:34 [252/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-bentley-ottmann-rectangular.c.obj
+09:48:34 [253/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-bentley-ottmann-rectilinear.c.obj
+09:48:34 [254/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-boxes.c.obj
+09:48:34 [255/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-botor-scan-converter.c.obj
+09:48:35 [256/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-boxes-intersect.c.obj
+09:48:35 [257/663] Building C object extlib\freetype\CMakeFiles\freetype.dir\src\psaux\psaux.c.obj
+09:48:35 [258/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo.c.obj
+09:48:35 [259/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-cache.c.obj
+09:48:35 [260/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-clip.c.obj
+09:48:35 [261/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-clip-boxes.c.obj
+09:48:36 [262/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-clip-polygon.c.obj
+09:48:36 [263/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-clip-region.c.obj
+09:48:36 [264/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-clip-surface.c.obj
+09:48:36 [265/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-color.c.obj
+09:48:36 [266/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-composite-rectangles.c.obj
+09:48:36 [267/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-compositor.c.obj
+09:48:36 [268/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-contour.c.obj
+09:48:36 [269/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-damage.c.obj
+09:48:37 [270/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-debug.c.obj
+09:48:37 [271/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-default-context.c.obj
+09:48:37 [272/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-error.c.obj
+09:48:37 [273/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-device.c.obj
+09:48:37 [274/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-fixed.c.obj
+09:48:37 [275/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-fallback-compositor.c.obj
+09:48:38 [276/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-font-face.c.obj
+09:48:38 [277/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-font-face-twin-data.c.obj
+09:48:38 [278/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-font-options.c.obj
+09:48:38 [279/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-font-face-twin.c.obj
+09:48:38 [280/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-freelist.c.obj
+09:48:38 [281/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-freed-pool.c.obj
+09:48:38 [282/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-hash.c.obj
+09:48:39 [283/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-gstate.c.obj
+09:48:39 [284/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-hull.c.obj
+09:48:39 [285/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-image-info.c.obj
+09:48:39 [286/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-image-compositor.c.obj
+09:48:39 [287/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-image-surface.c.obj
+09:48:39 [288/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-image-source.c.obj
+09:48:40 [289/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-line.c.obj
+09:48:40 [290/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-lzw.c.obj
+09:48:40 [291/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-matrix.c.obj
+09:48:40 [292/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-mask-compositor.c.obj
+09:48:40 [293/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-mempool.c.obj
+09:48:40 [294/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-misc.c.obj
+09:48:41 [295/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-mesh-pattern-rasterizer.c.obj
+09:48:41 [296/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-mono-scan-converter.c.obj
+09:48:41 [297/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-mutex.c.obj
+09:48:41 [298/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-no-compositor.c.obj
+09:48:41 [299/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-observer.c.obj
+09:48:41 [300/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-output-stream.c.obj
+09:48:41 [301/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-path-bounds.c.obj
+09:48:41 [302/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-paginated-surface.c.obj
+09:48:42 [303/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-path.c.obj
+09:48:42 [304/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-path-fill.c.obj
+09:48:42 [305/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-path-in-fill.c.obj
+09:48:42 [306/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-path-fixed.c.obj
+09:48:42 [307/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-path-stroke.c.obj
+09:48:43 [308/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-path-stroke-boxes.c.obj
+09:48:43 [309/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-path-stroke-polygon.c.obj
+09:48:43 [310/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-path-stroke-traps.c.obj
+09:48:43 [311/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-path-stroke-tristrip.c.obj
+09:48:44 [312/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-pen.c.obj
+09:48:44 [313/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-pattern.c.obj
+09:48:44 [314/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-polygon.c.obj
+09:48:44 [315/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-polygon-intersect.c.obj
+09:48:44 [316/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-raster-source-pattern.c.obj
+09:48:44 [317/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-polygon-reduce.c.obj
+09:48:44 [318/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-rectangle.c.obj
+09:48:45 [319/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-recording-surface.c.obj
+09:48:45 [320/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-region.c.obj
+09:48:45 [321/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-rtree.c.obj
+09:48:45 [322/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-rectangular-scan-converter.c.obj
+09:48:45 [323/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-scaled-font.c.obj
+09:48:46 [324/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-shape-mask-compositor.c.obj
+09:48:46 [325/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-slope.c.obj
+09:48:46 [326/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-spans.c.obj
+09:48:46 [327/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-spans-compositor.c.obj
+09:48:46 [328/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-spline.c.obj
+09:48:46 [329/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-stroke-dash.c.obj
+09:48:46 [330/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-stroke-style.c.obj
+09:48:47 [331/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-surface-clipper.c.obj
+09:48:47 [332/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-surface-fallback.c.obj
+09:48:47 [333/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-surface.c.obj
+09:48:47 [334/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-surface-observer.c.obj
+09:48:47 [335/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-surface-offset.c.obj
+09:48:47 [336/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-surface-snapshot.c.obj
+09:48:48 [337/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-surface-subsurface.c.obj
+09:48:48 [338/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-time.c.obj
+09:48:48 [339/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-surface-wrapper.c.obj
+09:48:48 [340/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-tor-scan-converter.c.obj
+09:48:49 [341/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-tor22-scan-converter.c.obj
+09:48:49 [342/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-toy-font-face.c.obj
+09:48:49 [343/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-clip-tor-scan-converter.c.obj
+09:48:49 [344/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-traps.c.obj
+09:48:49 [345/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-tristrip.c.obj
+09:48:49 [346/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-traps-compositor.c.obj
+09:48:50 [347/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-unicode.c.obj
+09:48:50 [348/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-user-font.c.obj
+09:48:50 [349/663] Linking CXX static library bin\angle_translator.lib
+09:48:50 [350/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-version.c.obj
+09:48:50 [351/663] Building C object extlib\cairo\src\CMakeFiles\cairo.dir\cairo-wideint.c.obj
+09:48:51 [352/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\AttributeMap.cpp.obj
+09:48:51 [353/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\common\event_tracer.cpp.obj
+09:48:52 [354/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Buffer.cpp.obj
+09:48:53 [355/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Compiler.cpp.obj
+09:48:54 [356/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Caps.cpp.obj
+09:48:54 [357/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Config.cpp.obj
+09:48:55 [358/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Data.cpp.obj
+09:48:56 [359/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Debug.cpp.obj
+09:48:57 [360/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Device.cpp.obj
+09:48:58 [361/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Error.cpp.obj
+09:48:59 [362/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Context.cpp.obj
+09:49:01 [363/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Fence.cpp.obj
+09:49:01 [364/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Display.cpp.obj
+09:49:01 [365/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\FramebufferAttachment.cpp.obj
+09:49:01 [366/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Framebuffer.cpp.obj
+09:49:03 [367/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\HandleAllocator.cpp.obj
+09:49:03 [368/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\ImageIndex.cpp.obj
+09:49:03 [369/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\IndexRangeCache.cpp.obj
+09:49:04 [370/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Image.cpp.obj
+09:49:05 [371/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Platform.cpp.obj
+09:49:05 [372/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Query.cpp.obj
+09:49:06 [373/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Renderbuffer.cpp.obj
+09:49:08 [374/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Sampler.cpp.obj
+09:49:10 [375/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\ResourceManager.cpp.obj
+09:49:10 [376/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Shader.cpp.obj
+09:49:11 [377/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Program.cpp.obj
+09:49:13 [378/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\State.cpp.obj
+09:49:13 [379/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Surface.cpp.obj
+09:49:13 [380/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Stream.cpp.obj
+09:49:14 [381/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Texture.cpp.obj
+09:49:15 [382/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\Uniform.cpp.obj
+09:49:15 [383/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\VertexArray.cpp.obj
+09:49:15 [384/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\TransformFeedback.cpp.obj
+09:49:16 [385/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\VertexAttribute.cpp.obj
+09:49:17 [386/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\angletypes.cpp.obj
+09:49:17 [387/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\DeviceImpl.cpp.obj
+09:49:18 [388/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\queryconversions.cpp.obj
+09:49:19 [389/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\DisplayImpl.cpp.obj
+09:49:19 [390/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\Renderer.cpp.obj
+09:49:20 [391/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\SurfaceImpl.cpp.obj
+09:49:20 [392/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\formatutils.cpp.obj
+09:49:22 [393/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\validationEGL.cpp.obj
+09:49:22 [394/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\third_party\murmurhash\MurmurHash3.cpp.obj
+09:49:22 [395/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\validationES.cpp.obj
+09:49:22 [396/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\validationES2.cpp.obj
+09:49:24 [397/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\validationES3.cpp.obj
+09:49:24 [398/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\DebugAnnotator9.cpp.obj
+09:49:25 [399/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\Buffer9.cpp.obj
+09:49:25 [400/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\Blit9.cpp.obj
+09:49:26 [401/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\Fence9.cpp.obj
+09:49:27 [402/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\Framebuffer9.cpp.obj
+09:49:27 [403/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\Image9.cpp.obj
+09:49:29 [404/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\IndexBuffer9.cpp.obj
+09:49:30 [405/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\Query9.cpp.obj
+09:49:30 [406/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\formatutils9.cpp.obj
+09:49:32 [407/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\ShaderExecutable9.cpp.obj
+09:49:32 [408/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\renderer9_utils.cpp.obj
+09:49:32 [409/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\RenderTarget9.cpp.obj
+09:49:32 [410/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\Renderer9.cpp.obj
+09:49:35 [411/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\StateManager9.cpp.obj
+09:49:35 [412/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\SwapChain9.cpp.obj
+09:49:35 [413/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\TextureStorage9.cpp.obj
+09:49:35 [414/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\VertexBuffer9.cpp.obj
+09:49:37 [415/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d9\VertexDeclarationCache.cpp.obj
+09:49:38 [416/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\Blit11.cpp.obj
+09:49:39 [417/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\Buffer11.cpp.obj
+09:49:39 [418/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\Clear11.cpp.obj
+09:49:39 [419/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\DebugAnnotator11.cpp.obj
+09:49:41 [420/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\dxgi_support_table.cpp.obj
+09:49:41 [421/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\Fence11.cpp.obj
+09:49:42 [422/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\Framebuffer11.cpp.obj
+09:49:44 [423/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\formatutils11.cpp.obj
+09:49:44 [424/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\Image11.cpp.obj
+09:49:44 [425/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\IndexBuffer11.cpp.obj
+09:49:46 [426/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\InputLayoutCache.cpp.obj
+09:49:47 [427/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\Query11.cpp.obj
+09:49:47 [428/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\PixelTransfer11.cpp.obj
+09:49:51 [429/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\load_functions_table_autogen.cpp.obj
+09:49:52 [430/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\renderer11_utils.cpp.obj
+09:49:52 [431/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\RenderStateCache.cpp.obj
+09:49:53 [432/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\Renderer11.cpp.obj
+09:49:54 [433/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\RenderTarget11.cpp.obj
+09:49:55 [434/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\ShaderExecutable11.cpp.obj
+09:49:55 [435/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\Stream11.cpp.obj
+09:49:56 [436/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\StateManager11.cpp.obj
+09:49:57 [437/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\SwapChain11.cpp.obj
+09:49:57 [438/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\Trim11.cpp.obj
+09:49:59 [439/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\TextureStorage11.cpp.obj
+09:50:01 [440/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\VertexArray11.cpp.obj
+09:50:01 [441/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\VertexBuffer11.cpp.obj
+09:50:02 [442/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\win32\NativeWindow.cpp.obj
+09:50:02 [443/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\third_party\systeminfo\SystemInfo.cpp.obj
+09:50:03 [444/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\d3d11\texture_format_table_autogen.cpp.obj
+09:50:04 [445/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\BufferD3D.cpp.obj
+09:50:04 [446/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\copyimage.cpp.obj
+09:50:04 [447/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\CompilerD3D.cpp.obj
+09:50:05 [448/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\DeviceD3D.cpp.obj
+09:50:06 [449/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\EGLImageD3D.cpp.obj
+09:50:07 [450/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\DisplayD3D.cpp.obj
+09:50:08 [451/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\formatutilsD3D.cpp.obj
+09:50:08 [452/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\DynamicHLSL.cpp.obj
+09:50:09 [453/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\FramebufferD3D.cpp.obj
+09:50:10 [454/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\ImageD3D.cpp.obj
+09:50:10 [455/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\HLSLCompiler.cpp.obj
+09:50:10 [456/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\IndexBuffer.cpp.obj
+09:50:12 [457/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\loadimage.cpp.obj
+09:50:12 [458/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\loadimageSSE2.cpp.obj
+09:50:12 [459/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\IndexDataManager.cpp.obj
+09:50:12 [460/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\loadimage_etc.cpp.obj
+09:50:14 [461/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\RenderbufferD3D.cpp.obj
+09:50:14 [462/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\RenderTargetD3D.cpp.obj
+09:50:16 [463/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\RendererD3D.cpp.obj
+09:50:16 [464/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\ShaderExecutableD3D.cpp.obj
+09:50:18 [465/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\ShaderD3D.cpp.obj
+09:50:18 [466/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\SurfaceD3D.cpp.obj
+09:50:19 [467/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\ProgramD3D.cpp.obj
+09:50:20 [468/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\TextureD3D.cpp.obj
+09:50:20 [469/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\TransformFeedbackD3D.cpp.obj
+09:50:22 [470/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\VertexBuffer.cpp.obj
+09:50:22 [471/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\VaryingPacking.cpp.obj
+09:50:22 [472/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\BlitGL.cpp.obj
+09:50:23 [473/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\d3d\VertexDataManager.cpp.obj
+09:50:24 [474/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\CompilerGL.cpp.obj
+09:50:24 [475/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\FenceNVGL.cpp.obj
+09:50:24 [476/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\BufferGL.cpp.obj
+09:50:25 [477/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\DisplayGL.cpp.obj
+09:50:26 [478/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\FenceSyncGL.cpp.obj
+09:50:26 [479/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\FramebufferGL.cpp.obj
+09:50:29 [480/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\QueryGL.cpp.obj
+09:50:29 [481/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\RenderbufferGL.cpp.obj
+09:50:29 [482/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\ProgramGL.cpp.obj
+09:50:31 [483/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\SamplerGL.cpp.obj
+09:50:32 [484/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\RendererGL.cpp.obj
+09:50:32 [485/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\ShaderGL.cpp.obj
+09:50:34 [486/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\SurfaceGL.cpp.obj
+09:50:34 [487/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\TextureGL.cpp.obj
+09:50:35 [488/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\StateManagerGL.cpp.obj
+09:50:36 [489/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\TransformFeedbackGL.cpp.obj
+09:50:36 [490/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\FunctionsGL.cpp.obj
+09:50:37 [491/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\VertexArrayGL.cpp.obj
+09:50:39 [492/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\wgl\DXGISwapChainWindowSurfaceWGL.cpp.obj
+09:50:39 [493/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\wgl\DisplayWGL.cpp.obj
+09:50:39 [494/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\renderergl_utils.cpp.obj
+09:50:40 [495/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\formatutilsgl.cpp.obj
+09:50:41 [496/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\wgl\PbufferSurfaceWGL.cpp.obj
+09:50:41 [497/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\wgl\WindowSurfaceWGL.cpp.obj
+09:50:41 [498/663] Linking CXX static library bin\mimalloc.lib
+09:50:41 [499/663] Linking CXX static library bin\dxfrw.lib
+09:50:41 [500/663] Linking C static library bin\libpng16_static.lib
+09:50:41 [501/663] Linking C static library bin\freetype.lib
+09:50:41 [502/663] Linking C static library bin\cairo.lib
+09:50:42 [503/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\wgl\wgl_utils.cpp.obj
+09:50:42 [504/663] Building CXX object extlib\angle\CMakeFiles\ANGLE.dir\src\libANGLE\renderer\gl\wgl\FunctionsWGL.cpp.obj
+09:50:42 [505/663] Linking CXX static library bin\ANGLE.lib
+09:50:44 [506/663] Building CXX object extlib\angle\CMakeFiles\GLESv2.dir\src\libGLESv2\entry_points_egl_ext.cpp.obj
+09:50:45 [507/663] Building CXX object extlib\angle\CMakeFiles\GLESv2.dir\src\libGLESv2\entry_points_gles_2_0.cpp.obj
+09:50:45 [508/663] Building CXX object extlib\angle\CMakeFiles\GLESv2.dir\src\libGLESv2\entry_points_gles_2_0_ext.cpp.obj
+09:50:46 [509/663] Building CXX object extlib\angle\CMakeFiles\GLESv2.dir\src\libGLESv2\libGLESv2.cpp.obj
+09:50:46 [510/663] Building RC object extlib\angle\CMakeFiles\GLESv2.dir\src\libGLESv2\libGLESv2.rc.res
+09:50:46 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:50:46 
+09:50:46 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:50:46 
+09:50:46 
+09:50:47 [511/663] Building CXX object extlib\angle\CMakeFiles\GLESv2.dir\src\libGLESv2\entry_points_gles_3_0.cpp.obj
+09:50:47 [512/663] Building CXX object extlib\angle\CMakeFiles\GLESv2.dir\src\libGLESv2\entry_points_egl.cpp.obj
+09:50:47 [513/663] Building CXX object extlib\angle\CMakeFiles\GLESv2.dir\src\libGLESv2\global_state.cpp.obj
+09:50:49 [514/663] Building CXX object src\CMakeFiles\solvespace-core.dir\bsp.cpp.obj
+09:50:50 [515/663] Building CXX object src\CMakeFiles\solvespace-core.dir\clipboard.cpp.obj
+09:50:50 [516/663] Building CXX object src\CMakeFiles\solvespace-core.dir\confscreen.cpp.obj
+09:50:51 [517/663] Building CXX object src\CMakeFiles\solvespace-core.dir\constraint.cpp.obj
+09:50:53 [518/663] Building CXX object src\CMakeFiles\solvespace-core.dir\describescreen.cpp.obj
+09:50:54 [519/663] Building CXX object src\CMakeFiles\solvespace-core.dir\draw.cpp.obj
+09:50:55 [520/663] Building CXX object src\CMakeFiles\solvespace-core.dir\drawentity.cpp.obj
+09:50:56 [521/663] Building CXX object src\CMakeFiles\solvespace-core.dir\drawconstraint.cpp.obj
+09:50:58 [522/663] Building CXX object src\CMakeFiles\solvespace-core.dir\export.cpp.obj
+09:50:58 [523/663] Building CXX object src\CMakeFiles\solvespace-core.dir\exportstep.cpp.obj
+09:51:03 [524/663] Building CXX object src\CMakeFiles\solvespace-core.dir\file.cpp.obj
+09:51:04 [525/663] Building CXX object src\CMakeFiles\solvespace-core.dir\generate.cpp.obj
+09:51:04 [526/663] Building CXX object src\CMakeFiles\solvespace-core.dir\exportvector.cpp.obj
+09:51:06 [527/663] Building CXX object src\CMakeFiles\solvespace-core.dir\graphicswin.cpp.obj
+09:51:08 [528/663] Building CXX object src\CMakeFiles\solvespace-core.dir\groupmesh.cpp.obj
+09:51:09 [529/663] Building CXX object src\CMakeFiles\solvespace-core.dir\group.cpp.obj
+09:51:11 [530/663] Building CXX object src\CMakeFiles\solvespace-core.dir\importidf.cpp.obj
+09:51:12 [531/663] Building CXX object src\CMakeFiles\solvespace-core.dir\importdxf.cpp.obj
+09:51:13 [532/663] Building CXX object src\CMakeFiles\solvespace-core.dir\importmesh.cpp.obj
+09:51:13 [533/663] Building CXX object src\CMakeFiles\solvespace-core.dir\mesh.cpp.obj
+09:51:15 [534/663] Building CXX object src\CMakeFiles\solvespace-core.dir\modify.cpp.obj
+09:51:17 [535/663] Building CXX object src\CMakeFiles\solvespace-core.dir\polyline.cpp.obj
+09:51:17 [536/663] Building CXX object src\CMakeFiles\solvespace-core.dir\mouse.cpp.obj
+09:51:18 [537/663] Building CXX object src\CMakeFiles\solvespace-core.dir\polygon.cpp.obj
+09:51:22 [538/663] Building CXX object src\CMakeFiles\solvespace-core.dir\request.cpp.obj
+09:51:22 [539/663] Building CXX object src\CMakeFiles\solvespace-core.dir\style.cpp.obj
+09:51:22 [540/663] Building CXX object src\CMakeFiles\solvespace-core.dir\textscreens.cpp.obj
+09:51:23 [541/663] Building CXX object src\CMakeFiles\solvespace-core.dir\resource.cpp.obj
+09:51:26 [542/663] Building CXX object src\CMakeFiles\solvespace-core.dir\ttf.cpp.obj
+09:51:26 [543/663] Building CXX object src\CMakeFiles\solvespace-core.dir\toolbar.cpp.obj
+09:51:26 [544/663] Building CXX object src\CMakeFiles\solvespace-core.dir\textwin.cpp.obj
+09:51:29 [545/663] Building CXX object src\CMakeFiles\solvespace-core.dir\undoredo.cpp.obj
+09:51:29 [546/663] Building CXX object src\CMakeFiles\solvespace-core.dir\platform\platform.cpp.obj
+09:51:29 [547/663] Building CXX object src\CMakeFiles\solvespace-core.dir\view.cpp.obj
+09:51:31 [548/663] Building CXX object src\CMakeFiles\solvespace-core.dir\platform\gui.cpp.obj
+09:51:32 [549/663] Building CXX object src\CMakeFiles\solvespace-core.dir\render\render.cpp.obj
+09:51:33 [550/663] Building CXX object src\CMakeFiles\solvespace-core.dir\render\render2d.cpp.obj
+09:51:33 [551/663] Building CXX object src\CMakeFiles\solvespace-core.dir\srf\boolean.cpp.obj
+09:51:34 [552/663] Building CXX object src\CMakeFiles\solvespace-core.dir\srf\curve.cpp.obj
+09:51:36 [553/663] Building CXX object src\CMakeFiles\solvespace-core.dir\srf\merge.cpp.obj
+09:51:37 [554/663] Building CXX object src\CMakeFiles\solvespace-core.dir\srf\ratpoly.cpp.obj
+09:51:37 [555/663] Building CXX object src\CMakeFiles\solvespace-core.dir\srf\raycast.cpp.obj
+09:51:39 [556/663] Building CXX object src\CMakeFiles\solvespace-core.dir\srf\shell.cpp.obj
+09:51:39 [557/663] Building CXX object src\CMakeFiles\solvespace-core.dir\srf\surface.cpp.obj
+09:51:40 [558/663] Building CXX object src\CMakeFiles\solvespace-core.dir\srf\surfinter.cpp.obj
+09:51:41 [559/663] Building CXX object src\CMakeFiles\solvespace-core.dir\srf\triangulate.cpp.obj
+09:51:42 [560/663] Building CXX object src\CMakeFiles\solvespace-core.dir\entity.cpp.obj
+09:51:42 [561/663] Building CXX object src\CMakeFiles\solvespace-core.dir\platform\platformbase.cpp.obj
+09:51:43 [562/663] Building CXX object src\CMakeFiles\solvespace-core.dir\constrainteq.cpp.obj
+09:51:43 [563/663] Linking CXX static library bin\GLESv2.lib
+09:51:44 [564/663] Building CXX object extlib\angle\CMakeFiles\EGL.dir\src\libEGL\libEGL.cpp.obj
+09:51:44 [565/663] Building RC object extlib\angle\CMakeFiles\EGL.dir\src\libEGL\libEGL.rc.res
+09:51:44 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:51:44 
+09:51:44 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:51:44 
+09:51:44 
+09:51:44 [566/663] Building CXX object src\CMakeFiles\solvespace-core.dir\expr.cpp.obj
+09:51:46 [567/663] Building CXX object src\CMakeFiles\solvespace-core.dir\util.cpp.obj
+09:51:47 [568/663] Building CXX object src\CMakeFiles\solvespace-headless.dir\platform\guinone.cpp.obj
+09:51:50 [569/663] Building CXX object src\CMakeFiles\solvespace-headless.dir\render\rendercairo.cpp.obj
+09:51:51 [570/663] Building CXX object src\CMakeFiles\solvespace-headless.dir\solvespace.cpp.obj
+09:51:55 [571/663] Building CXX object src\slvs\CMakeFiles\slvs.dir\lib.cpp.obj
+09:51:56 [572/663] Building CXX object src\slvs\CMakeFiles\slvs.dir\__\constrainteq.cpp.obj
+09:51:57 [573/663] Building CXX object src\slvs\CMakeFiles\slvs.dir\__\entity.cpp.obj
+09:51:57 [574/663] Building CXX object src\CMakeFiles\solvespace-core.dir\system.cpp.obj
+09:51:57 [575/663] Linking CXX static library bin\solvespace-core.lib
+09:51:58 [576/663] Building CXX object src\slvs\CMakeFiles\slvs.dir\__\platform\platformbase.cpp.obj
+09:51:58 [577/663] Linking CXX static library bin\EGL.lib
+09:51:59 [578/663] Building C object exposed\CMakeFiles\CDemo.dir\CDemo.c.obj
+09:52:00 [579/663] Building CXX object src\slvs\CMakeFiles\slvs.dir\__\expr.cpp.obj
+09:52:00 [580/663] Building RC object src\CMakeFiles\solvespace.dir\__\res\resources.rc.res
+09:52:00 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:52:00 
+09:52:00 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:52:00 
+09:52:00 
+09:52:02 [581/663] Building CXX object src\slvs\CMakeFiles\slvs.dir\__\util.cpp.obj
+09:52:04 [582/663] Building CXX object src\CMakeFiles\solvespace.dir\platform\entrygui.cpp.obj
+09:52:08 [583/663] Building CXX object src\CMakeFiles\solvespace.dir\render\gl3shader.cpp.obj
+09:52:09 [584/663] Building CXX object src\CMakeFiles\solvespace.dir\solvespace.cpp.obj
+09:52:12 [585/663] Linking CXX static library bin\solvespace-headless.lib
+09:52:14 [586/663] Building CXX object src\CMakeFiles\solvespace.dir\render\rendergl3.cpp.obj
+09:52:15 [587/663] Building RC object src\CMakeFiles\solvespace-cli.dir\__\res\resources.rc.res
+09:52:15 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:52:15 
+09:52:15 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:52:15 
+09:52:15 
+09:52:17 [588/663] Building CXX object src\CMakeFiles\solvespace.dir\platform\guiwin.cpp.obj
+09:52:17 [589/663] Building CXX object src\slvs\CMakeFiles\slvs.dir\__\system.cpp.obj
+09:52:19 [590/663] Linking CXX shared library bin\slvs.dll
+09:52:19 [591/663] Building CXX object src\CMakeFiles\solvespace-cli.dir\platform\entrycli.cpp.obj
+09:52:21 [592/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\analysis\contour_area\test.cpp.obj
+09:52:22 [593/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\core\locale\test.cpp.obj
+09:52:22 [594/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\core\expr\test.cpp.obj
+09:52:25 [595/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\harness.cpp.obj
+09:52:25 [596/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\core\path\test.cpp.obj
+09:52:26 [597/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\core\solver\test.cpp.obj
+09:52:26 [598/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\core\prune\test.cpp.obj
+09:52:26 [599/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\points_coincident\test.cpp.obj
+09:52:26 [600/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\pt_pt_distance\test.cpp.obj
+09:52:27 [601/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\pt_plane_distance\test.cpp.obj
+09:52:27 [602/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\proj_pt_distance\test.cpp.obj
+09:52:27 [603/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\pt_line_distance\test.cpp.obj
+09:52:28 [604/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\pt_face_distance\test.cpp.obj
+09:52:28 [605/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\pt_on_face\test.cpp.obj
+09:52:29 [606/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\pt_in_plane\test.cpp.obj
+09:52:29 [607/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\pt_on_line\test.cpp.obj
+09:52:29 [608/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\equal_length_lines\test.cpp.obj
+09:52:30 [609/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\eq_len_pt_line_d\test.cpp.obj
+09:52:30 [610/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\length_ratio\test.cpp.obj
+09:52:30 [611/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\eq_pt_ln_distances\test.cpp.obj
+09:52:30 [612/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\equal_angle\test.cpp.obj
+09:52:31 [613/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\length_difference\test.cpp.obj
+09:52:31 [614/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\equal_line_arc_len\test.cpp.obj
+09:52:31 [615/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\symmetric\test.cpp.obj
+09:52:31 [616/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\symmetric_horiz\test.cpp.obj
+09:52:32 [617/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\symmetric_vert\test.cpp.obj
+09:52:32 [618/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\symmetric_line\test.cpp.obj
+09:52:33 [619/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\horizontal\test.cpp.obj
+09:52:33 [620/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\at_midpoint\test.cpp.obj
+09:52:34 [621/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\vertical\test.cpp.obj
+09:52:34 [622/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\diameter\test.cpp.obj
+09:52:34 [623/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\same_orientation\test.cpp.obj
+09:52:35 [624/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\parallel\test.cpp.obj
+09:52:35 [625/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\angle\test.cpp.obj
+09:52:36 [626/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\perpendicular\test.cpp.obj
+09:52:37 [627/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\arc_line_tangent\test.cpp.obj
+09:52:37 [628/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\pt_on_circle\test.cpp.obj
+09:52:37 [629/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\cubic_line_tangent\test.cpp.obj
+09:52:37 [630/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\curve_curve_tangent\test.cpp.obj
+09:52:38 [631/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\comment\test.cpp.obj
+09:52:38 [632/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\where_dragged\test.cpp.obj
+09:52:38 [633/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\equal_radius\test.cpp.obj
+09:52:39 [634/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\request\arc_of_circle\test.cpp.obj
+09:52:39 [635/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\request\cubic\test.cpp.obj
+09:52:41 [636/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\request\datum_point\test.cpp.obj
+09:52:41 [637/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\request\cubic_periodic\test.cpp.obj
+09:52:41 [638/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\constraint\large_dimensions\test.cpp.obj
+09:52:42 [639/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\request\circle\test.cpp.obj
+09:52:42 [640/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\request\image\test.cpp.obj
+09:52:42 [641/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\request\line_segment\test.cpp.obj
+09:52:42 [642/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\request\ttf_text\test.cpp.obj
+09:52:43 [643/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\request\workplane\test.cpp.obj
+09:52:45 [644/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\group\boolean_coplanar_union\test.cpp.obj
+09:52:45 [645/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\group\boolean_knife_edge\test.cpp.obj
+09:52:46 [646/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\group\boolean_tangent_crossing\test.cpp.obj
+09:52:47 [647/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\group\link\test.cpp.obj
+09:52:47 [648/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\group\boolean_tangent_edge\test.cpp.obj
+09:52:48 [649/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\group\translate_nd\test.cpp.obj
+09:52:48 [650/663] Building RC object test\CMakeFiles\solvespace-testsuite.dir\__\res\resources.rc.res
+09:52:48 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:52:48 
+09:52:48 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:52:48 
+09:52:48 
+09:52:49 [651/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\group\boolean_tangent_fillet\test.cpp.obj
+09:52:49 [652/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\group\boolean_tangent_spline\test.cpp.obj
+09:52:49 [653/663] Building RC object test\CMakeFiles\solvespace-debugtool.dir\__\res\resources.rc.res
+09:52:49 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:52:49 
+09:52:49 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:52:49 
+09:52:49 
+09:52:49 [654/663] Building RC object bench\CMakeFiles\solvespace-benchmark.dir\__\res\resources.rc.res
+09:52:49 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:52:49 
+09:52:49 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:52:49 
+09:52:49 
+09:52:50 [655/663] Linking C executable bin\CDemo.exe
+09:52:50 [656/663] Building CXX object test\CMakeFiles\solvespace-testsuite.dir\group\translate_asy\test.cpp.obj
+09:52:51 [657/663] Building CXX object test\CMakeFiles\solvespace-debugtool.dir\debugtool.cpp.obj
+09:52:52 [658/663] Building CXX object bench\CMakeFiles\solvespace-benchmark.dir\harness.cpp.obj
+09:52:56 [659/663] Linking CXX executable bin\solvespace-cli.exe
+09:52:56 [660/663] Linking CXX executable bin\solvespace-testsuite.exe
+09:52:56 [661/663] Linking CXX executable bin\solvespace-debugtool.exe
+09:52:56 [662/663] Linking CXX executable bin\solvespace.exe
+09:52:57 [663/663] Linking CXX executable bin\solvespace-benchmark.exe
+09:52:57 > cmake --install B:/build --prefix B:/out
+09:52:57 -- Install configuration: "Release"
+09:52:57 -- Installing: B:/out/lib/slvs.lib
+09:52:57 -- Installing: B:/out/include/slvs.h
+09:52:57 The program is bin/solvespace.exe in the build folder
+09:52:58 Windows Defender found nothing.
+09:52:58 Finished in 456 seconds
+09:52:58 Installed 3.3

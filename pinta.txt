@@ -1,0 +1,57 @@
+09:45:22 SourceBK building Pinta 3.1.2 for windows-x64, 2026-12-29 09:45
+09:45:23 From https://github.com/PintaProject/Pinta
+09:45:23  * [new tag]         3.1.2      -> 3.1.2
+09:45:24 HEAD is now at b3df1e5 Add release notes for 3.1.2
+09:45:24 Source is commit b3df1e579f6b3dd23193d2f6877deced20d8063b
+09:45:24 Worked out: dotnet restore "Pinta/Pinta.csproj" -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true -p:MinGWFolder={msys2}/../clang64 -p:BuildTranslations=true
+09:45:24 Worked out: dotnet publish "Pinta/Pinta.csproj" -c Release -r win-x64 --self-contained true --no-restore -m:1 -o "{out}/bin" -p:MinGWFolder={msys2}/../clang64 -p:BuildTranslations=true
+09:46:35 Using dotnet 8.0.428
+09:46:35 Using msys2 20261216 7207616c
+09:46:35 Using git-answers 1
+09:46:35 > dotnet restore Pinta/Pinta.csproj -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true -p:MinGWFolder=T:/msys2-20261216/msys64/clang64/../clang64 -p:BuildTranslations=true
+09:46:35 An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+09:46:36   Determining projects to restore...
+09:46:40   Restored B:\source\Pinta.Docking\Pinta.Docking.csproj (in 3.12 sec).
+09:46:40   Restored B:\source\Pinta.Effects\Pinta.Effects.csproj (in 3.18 sec).
+09:46:40   Restored B:\source\Pinta.Core\Pinta.Core.csproj (in 3.19 sec).
+09:46:40   Restored B:\source\Pinta.Resources\Pinta.Resources.csproj (in 4 ms).
+09:46:40   Restored B:\source\Pinta.Tools\Pinta.Tools.csproj (in 6 ms).
+09:46:40   Restored B:\source\Pinta.Gui.Widgets\Pinta.Gui.Widgets.csproj (in 10 ms).
+09:46:44 B:\source\Pinta\Pinta.csproj : warning NU1903: Package 'Tmds.DBus' 0.22.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-xrw6-gwf8-vvr9
+09:46:44   Restored B:\source\Pinta.Gui.Addins\Pinta.Gui.Addins.csproj (in 7.78 sec).
+09:46:44   Restored B:\source\Pinta\Pinta.csproj (in 4.6 sec).
+09:46:44 > dotnet publish Pinta/Pinta.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o B:/out/bin -p:MinGWFolder=T:/msys2-20261216/msys64/clang64/../clang64 -p:BuildTranslations=true
+09:46:45 B:\source\Pinta\Pinta.csproj : warning NU1903: Package 'Tmds.DBus' 0.22.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-xrw6-gwf8-vvr9
+09:46:47   Pinta.Resources -> B:\source\Pinta.Resources\bin\Release\net8.0\Pinta.Resources.dll
+09:46:50   Pinta.Core -> B:\source\Pinta.Core\bin\Release\net8.0\Pinta.Core.dll
+09:46:52   Pinta.Docking -> B:\source\Pinta.Docking\bin\Release\net8.0\Pinta.Docking.dll
+09:46:54   Pinta.Gui.Addins -> B:\source\Pinta.Gui.Addins\bin\Release\net8.0\Pinta.Gui.Addins.dll
+09:46:56   Pinta.Gui.Widgets -> B:\source\Pinta.Gui.Widgets\bin\Release\net8.0\Pinta.Gui.Widgets.dll
+09:46:58   Pinta.Tools -> B:\source\Pinta.Tools\bin\Release\net8.0\Pinta.Tools.dll
+09:47:00   Pinta.Effects -> B:\source\Pinta.Effects\bin\Release\net8.0\Pinta.Effects.dll
+09:47:03 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libappstream-5.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+09:47:03 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libcurl-4.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+09:47:03 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libfyaml-0.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+09:47:03 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libnghttp2-14.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+09:47:03 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libnghttp3-9.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+09:47:03 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libngtcp2-16.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+09:47:03 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libngtcp2_crypto_ossl-0.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+09:47:03 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libpsl-5.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+09:47:03 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libssh2-1.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+09:47:03 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libxmlb-2.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+09:47:55 The build asked for libappstream-5.dll, libcurl-4.dll, libfyaml-0.dll, libnghttp2-14.dll, libnghttp3-9.dll, libngtcp2-16.dll, libngtcp2_crypto_ossl-0.dll, libpsl-5.dll, libssh2-1.dll, libxmlb-2.dll. That's in appstream, curl, libfyaml, nghttp2, nghttp3, ngtcp2, libpsl, libssh2, libxmlb
+09:48:11 > dotnet publish Pinta/Pinta.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o B:/out/bin -p:MinGWFolder=T:/msys2-20261216/msys64/clang64/../clang64 -p:BuildTranslations=true
+09:48:12 B:\source\Pinta\Pinta.csproj : warning NU1903: Package 'Tmds.DBus' 0.22.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-xrw6-gwf8-vvr9
+09:48:12   Pinta.Resources -> B:\source\Pinta.Resources\bin\Release\net8.0\Pinta.Resources.dll
+09:48:12   Pinta.Core -> B:\source\Pinta.Core\bin\Release\net8.0\Pinta.Core.dll
+09:48:12   Pinta.Docking -> B:\source\Pinta.Docking\bin\Release\net8.0\Pinta.Docking.dll
+09:48:12   Pinta.Gui.Addins -> B:\source\Pinta.Gui.Addins\bin\Release\net8.0\Pinta.Gui.Addins.dll
+09:48:13   Pinta.Gui.Widgets -> B:\source\Pinta.Gui.Widgets\bin\Release\net8.0\Pinta.Gui.Widgets.dll
+09:48:13   Pinta.Tools -> B:\source\Pinta.Tools\bin\Release\net8.0\Pinta.Tools.dll
+09:48:13   Pinta.Effects -> B:\source\Pinta.Effects\bin\Release\net8.0\Pinta.Effects.dll
+09:48:13   Pinta -> B:\source\build\bin\win-x64\Pinta.dll
+09:48:18   Pinta -> B:\out\bin\
+09:48:20 The program is bin/Pinta.exe
+09:48:28 Windows Defender found nothing.
+09:48:28 Finished in 185 seconds
+09:48:28 Installed 3.1.2
