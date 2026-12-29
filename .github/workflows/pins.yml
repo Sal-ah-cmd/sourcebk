@@ -1,13 +1,35 @@
 name: Pins
 
 # Prints the newest .NET SDKs and Node.js with their fingerprints, for tools.json.
-on: workflow_dispatch
+# "known" looks whether the projects in known.json still are where it says, and what the source check says about others.
+on:
+  workflow_dispatch:
+    inputs:
+      what: { type: choice, options: [tools, known], default: tools }
+      sources: { description: "More links to look at", default: "" }
 
 permissions:
   contents: read
 
 jobs:
+  known:
+    if: ${{ inputs.what == 'known' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet run --project tests/SourceBK.Tests -c Release -- real
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCES: ${{ inputs.sources }}
+
   look:
+    if: ${{ inputs.what != 'known' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

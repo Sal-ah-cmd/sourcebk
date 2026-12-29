@@ -23,14 +23,14 @@ public static class Downloads
     }
 
     /// <summary>A small file, straight into memory.</summary>
-    public static byte[] Small(string url, CancellationToken cancel)
+    public static byte[] Small(string url, CancellationToken cancel, int most = 64 << 10)
     {
         try
         {
             using HttpResponseMessage answer = Client.Send(new(HttpMethod.Get, url), HttpCompletionOption.ResponseHeadersRead, cancel);
             answer.EnsureSuccessStatusCode();
             using Stream stream = answer.Content.ReadAsStream(cancel);
-            byte[] room = new byte[64 << 10];
+            byte[] room = new byte[most];
             int got = stream.ReadAtLeast(room, room.Length, false);
             return got < room.Length ? room[..got] : throw new Problem(Lang.Download.TooLarge(url));
         }

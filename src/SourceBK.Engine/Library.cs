@@ -113,7 +113,7 @@ public sealed class Library
         entry = Now(entry);
         if (entry.Question is not { } asked) return entry;
         if (asked.Steps != null) entry = Add(asked.Steps);
-        entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Ids = asked.Moved == null ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Failed = null });
+        entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Ids = asked.Moved == null ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Origin = asked.Origin ?? c.Origin, Keeper = asked.Origin == null ? c.Keeper : asked.Keeper, Failed = null });
         File.Delete(entry.Folder.Question);
         Interlocked.Increment(ref changes);
         return Now(entry);
@@ -147,6 +147,10 @@ public sealed class Library
         if (source.KeepsOld) releases.InsertRange(0, old.Where(o => !Versions.Same(o, newest)).OrderByDescending(Versions.When));
         return ([newest, .. releases], ids);
     }
+
+    /// <summary>Says so if a release was changed after it came out, or null. Only a project's own site knows when that was.</summary>
+    public string? Changed(Recipe recipe, string release, CancellationToken cancel) =>
+        SourceCheck.Asks(recipe.Source) && Versions.IsRelease(release) ? SourceCheck.Moved(recipe.Source, release, builder.SourceOf(recipe).Releases(recipe.Source, cancel).GetValueOrDefault(release), cancel) : null;
 
     /// <summary>A recipe that names the versions it's for can't be used for just any code.</summary>
     public static bool TakesCode(Recipe recipe) => string.IsNullOrWhiteSpace(recipe.Versions);
@@ -226,6 +230,7 @@ public sealed class Library
                 else
                 {
                     if (gone) release = builder.SourceOf(entry.Recipe).Newest(entry.Recipe.Source, [release], cancel);
+                    entry = Kept(entry, release, Write, cancel);
                     Power.StayAwake(true);
                     try { builder.Build(entry.Folder, entry.Recipe, release, entry.Choices, background ? Settings.Processor : "full", say, Write, cancel, entry.Recipe.Type == null ? null : files => { (entry, Recipe recipe) = Fresh(entry, release, files); return recipe; }); }
                     finally { Power.StayAwake(false); }
@@ -255,6 +260,21 @@ public sealed class Library
             throw;
         }
         finally { if (!Settings.KeepBuildFiles) Clear(entry.Folder); }
+    }
+
+    /// <summary>
+    /// A project can end up with someone else: handed over, sold, or because its old name was free and somebody took it.
+    /// Everyone who had it then gets that one's next version. So before a new version is built, its site is asked whether
+    /// it's still the same project with the same owner.
+    /// </summary>
+    Entry Kept(Entry entry, string release, Action<string> log, CancellationToken cancel)
+    {
+        if (!SourceCheck.Asks(entry.Recipe.Source)) return entry;
+        if (SourceCheck.Ask(entry.Recipe.Source, cancel) is not { } now) { log("Its site didn't say who keeps this project."); return entry; }
+        if (entry.Choices.Origin == null) return Change(entry, c => c with { Origin = now.Id, Keeper = now.Keeper });
+        if (entry.Choices.Origin == now.Id) return entry;
+        log($"The project was {entry.Choices.Origin} ({entry.Choices.Keeper}) and is {now.Id} ({now.Keeper}) now");
+        throw new Unanswered(new() { Release = release, Origin = now.Id, Keeper = now.Keeper, Was = entry.Choices.Keeper }, Lang.Build.OtherKeeper(Versions.Pretty(release), entry.Choices.Keeper, now.Keeper));
     }
 
     /// <summary>
@@ -401,9 +421,9 @@ public sealed class Library
         {
             if (Backups.Save(entry, why) == null) return;
             Backups.Tidy(entry.Folder);
-            log?.Invoke($"Saved the settings: {Backups.List(entry.Folder)[0].About.Files} files");
+            if (log != null) log($"Saved the settings: {Backups.List(entry.Folder)[0].About.Files} files");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { log?.Invoke($"The settings couldn't be saved: {ex.Message}"); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { if (log != null) log($"The settings couldn't be saved: {ex.Message}"); }
     }
 
     /// <summary>Saves a program's settings because the user wants that. False if nothing has changed since the last time.</summary>

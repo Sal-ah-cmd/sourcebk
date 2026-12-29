@@ -17,7 +17,10 @@ sealed class AddPage(string start = "") : Page
     List<string>? releases;
     string? trouble;
     string? going; // What it's doing while it looks at a project that has no recipe.
-    List<string> warnings = []; // What the source check noticed about where it comes from.
+    Origin? origin; // What the project's site says about it.
+    List<string> stands = []; // What stands out about that.
+    bool asked; // The site has answered, or it can't be asked.
+    DateTime began;
     CancellationTokenSource looking = new();
     TextBox box = new();
 
@@ -31,7 +34,7 @@ sealed class AddPage(string start = "") : Page
         // The light version has no sidebar, and this can be all there is.
         Button? settings = Shell.Full ? null : Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage()), "link");
         return Ui.Column(16, Ui.Sides(Ui.Column(4, Ui.Title(Lang.Add.Question), Ui.Quiet(Lang.Add.Paste)), settings),
-            Ui.Column(8, box, recipe != null ? null : Ui.Flow(Ui.Button(Lang.Add.Folder, Folder), Ui.Button(Lang.Add.File, Pick))), recipe != null ? Found(recipe) : typed.Trim().Length > 3 ? Unknown() : Start());
+            Ui.Column(8, box, recipe != null ? null : Ui.Flow(Ui.Button(Lang.Add.Folder, Folder), Ui.Button(Lang.Add.File, Pick))), Stands(), recipe != null ? Found(recipe) : typed.Trim().Length > 3 ? Unknown() : Start());
     }
 
     public override void Opened()
@@ -72,8 +75,7 @@ sealed class AddPage(string start = "") : Page
         if (!now) try { await Task.Delay(recipe == null ? 700 : 50, stop); } catch (TaskCanceledException) { return; }
         if (recipe != before || recipe == null) { releases = null; trouble = null; }
         trouble ??= wrong;
-        warnings = [];
-        if ((recipe?.Source ?? address) is { } checkLink && !Address.Local(checkLink)) { warnings = SourceCheck.Of(checkLink, null, DateTimeOffset.UtcNow); Inspect(checkLink, stop); }
+        Inspect(recipe?.Source ?? address, stop);
         // Looking at a project can need a download first, and those only start with a button.
         if (address is { } link && First(link) == null) { WorkOut(link, stop); return; }
         Draw();
@@ -84,16 +86,39 @@ sealed class AddPage(string start = "") : Page
         if (!stop.IsCancellationRequested) Draw();
     }
 
-    /// <summary>Asks GitHub about the source in the background, and shows what the check makes of the answer.</summary>
-    async void Inspect(string link, CancellationToken stop)
+    /// <summary>Looks at where the program comes from, while everything else goes on. Building it waits for that, but not for long.</summary>
+    async void Inspect(string? link, CancellationToken stop)
     {
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        (origin, asked, began) = (null, link == null || !SourceCheck.Asks(link), DateTime.UtcNow);
+        stands = link == null ? [] : SourceCheck.Of(link, null, now);
+        if (asked) return;
         try
         {
-            List<string> found = SourceCheck.Of(link, await Task.Run(() => SourceCheck.Look(link, stop), stop), DateTimeOffset.UtcNow);
-            if (!stop.IsCancellationRequested) { warnings = found; Draw(); }
+            Origin? found = await Task.Run(() => SourceCheck.Ask(link!, stop) is { } about ? SourceCheck.Compare(link!, about, now, stop) : null, stop);
+            if (stop.IsCancellationRequested) return;
+            (origin, stands) = (found, SourceCheck.Of(link!, found, now));
+            Draw();
+            while (releases == null && trouble == null) await Task.Delay(100, stop);
+            if (releases != null && recipe is { } known && Newest() is { } release && await Task.Run(() => Library.Changed(known, release, stop), stop) is { } changed && !stop.IsCancellationRequested) stands.Add(changed);
         }
-        catch (OperationCanceledException) { }
+        catch (Exception ex) when (ex is OperationCanceledException or Problem) { }
+        if (stop.IsCancellationRequested) return;
+        asked = true;
+        Draw();
     }
+
+    public override void Tick()
+    {
+        if (asked || began == default || DateTime.UtcNow - began < TimeSpan.FromSeconds(10)) return;
+        asked = true; // A site that doesn't answer is no reason not to build.
+        Draw();
+    }
+
+    string? Newest() => releases == null ? null : Versions.Latest(releases, false) ?? releases[0];
+
+    Control? Stands() => stands.Count == 0 || recipe == null && address == null ? null
+        : Ui.Note([Ui.Heading(Lang.Check.Heading), .. stands.Select(s => Ui.Text(s)), Ui.Quiet(Lang.Check.About, "Small"), Ui.Flow(Ui.Button(Lang.Check.Page, () => Shell.Show(recipe?.Source ?? address!)))]);
 
     static readonly Dictionary<string, string> Git = new() { ["git"] = "2+" };
 
@@ -132,19 +157,19 @@ sealed class AddPage(string start = "") : Page
     {
         BuildEntry build = found.For(Library.System)!;
         (string once, (string Name, string Size)? big) = Say.Needs(Library, [found]);
-        string? newest = releases == null ? null : Versions.Latest(releases, false) ?? releases[0];
+        string? newest = Newest();
         bool there = Library.Find(found.Id) != null;
         List<(string, Control)> fields =
         [
             (Lang.Add.Recipe, found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text(Lang.Add.HasRecipe, "Good", bold: true)) : Ui.Text(Lang.Add.NoRecipe(found.Type))),
             (newest != null && Versions.IsCode(newest) ? Lang.Add.Source : Lang.Add.Version, newest != null ? Ui.Text(Kind(found.Source, newest) + (address != null && Versions.IsCode(newest) && !Address.Local(address) && !Address.Archive(address) && !releases!.Exists(Versions.IsRelease) ? Lang.Add.NoReleases : "")) : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet(Lang.Common.Looking)),
+            .. Address.Local(found.Source) ? [] : new (string, Control)[] { (Lang.Check.Name, asked || origin != null ? Ui.Text(SourceCheck.About(found.Source, origin)) : Ui.Quiet(Lang.Common.Looking)) },
             (Lang.Add.BuildsOn, Ui.Text(build.Get.Count == 0 ? Lang.Add.Offline : Lang.Add.PartlyOnline)),
         ];
         if (once.Length > 0) fields.Add((Lang.Add.AlsoGets, Ui.Text(Lang.Add.Once(once))));
         if (big is { } b) fields.Add((Lang.Add.Needs, Ui.Text(Lang.Add.WindowsAsks(b.Name, b.Size), "Problem")));
         if (found.License.Length > 0) fields.Add((Lang.Add.License, Ui.Text(found.License)));
         return Ui.Column(16,
-            warnings.Count == 0 ? null : Ui.Note([Ui.Heading(Lang.Check.Heading), .. warnings.Select(w => (Control?)Ui.Text(w)), Ui.Quiet(Lang.Check.About, "Small")]),
             found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary, "Small"))), Ui.Fields([.. fields]))),
@@ -166,7 +191,7 @@ sealed class AddPage(string start = "") : Page
     {
         if (recipe is not { } found) return null;
         Button go = Ui.Button(found.Type == null ? Lang.Common.BuildIt : Lang.Common.TryIt, Build, "main");
-        go.IsEnabled = releases != null && Library.Find(found.Id) == null;
+        go.IsEnabled = releases != null && asked && Library.Find(found.Id) == null;
         return Ui.Sides(Ui.Flow(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found))), found.Type != null && releases?.Exists(Versions.IsRelease) == true && Library.Find(found.Id) == null ? Other() : null), go);
     }
 
@@ -175,12 +200,12 @@ sealed class AddPage(string start = "") : Page
 
     async void Build()
     {
-        if (recipe is not { } chosen || releases == null) return;
-        string release = Versions.Latest(releases, false) ?? releases[0];
+        if (recipe is not { } chosen || Newest() is not { } release) return;
         Entry? entry = null;
         if (!await Shell.Try(() => 
         {
             entry = Library.Add(chosen);
+            if (origin is { } from) entry = Library.Change(entry, c => c with { Origin = from.Id, Keeper = from.Keeper });
             entry = Library.Look(code ? Library.Change(entry, c => c with { Code = true }) : entry).Entry;
         })) return; // Looking marks what's out already, so later releases get their waiting time.
         InBackground.Sync(Library);

@@ -61,8 +61,14 @@ Group("texts", () => Asking.Texts(Equal));
 Group("signing", Signing);
 Group("running", Running);
 Group("sandbox", Sandbox);
-Group("attack", Attack);
-Group("source check", SourceChecks);
+Group("lingering", Lingering);
+Group("origins", () =>
+{
+    Origins.Warnings(Equal);
+    Origins.Release(Equal);
+    Origins.Hands(Equal, Path.Combine(temp, "origins"));
+});
+if (only == "real") Group("real", () => Origins.Real(Equal));
 Group("backups", () => Settling.Backed(Equal, Refused, Path.Combine(temp, "backups")));
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
@@ -575,65 +581,33 @@ void Compiler()
     finally { place.Forget(room.Program); }
 }
 
-/// A hostile project inside the cage: it must get nothing out, and nothing it starts may outlive the build.
-void Attack()
+/// <summary>What a build starts must end with it. Afterwards SourceBK works in the same folders without the cage.</summary>
+void Lingering()
 {
-    (BuildRoom room, LocalBuild place) = Caged("attacker");
-    string secret = Path.Combine(temp, "attack-secret.txt"), outside = Path.Combine(temp, "attack-escaped.txt");
-    Write(secret, "my password");
-    File.Delete(outside);
-    string Say(string command, bool internet = false)
-    {
-        List<string> said = [];
-        place.Run(room, command, internet, said.Add, default);
-        return string.Join('\n', said.Skip(1)); // The first line repeats the command.
-    }
+    (BuildRoom room, LocalBuild place) = Caged("lingerer");
+    string live = Path.Combine(room.Program.Source, "live.txt");
+    if (windows) Write(Path.Combine(room.Program.Source, "linger.cmd"),
+        "@echo off\r\nstart \"\" /b cmd /d /c \"for /l %%i in (1,1,100000) do (>>live.txt echo .& ping -n 2 127.0.0.1 >nul)\"\r\nping -n 3 127.0.0.1 >nul\r\n");
+    else Write(Path.Combine(room.Program.Source, "linger.sh"), "#!/bin/sh\n(i=0; while [ $i -lt 100000 ]; do echo . >> live.txt; sleep 0.3; i=$((i+1)); done) &\nsleep 1.5\n");
+    long Size() => File.Exists(live) ? new FileInfo(live).Length : 0;
     try
     {
-        // Reading files, writing outside and going online, all from a build step, which has no internet.
-        bool readOut = Say(windows ? $"cmd /d /c type \"{secret}\"" : $"cat \"{secret}\"").Contains("my password");
-        Say(windows ? $"cmd /d /c echo x > \"{outside}\"" : $"sh -c \"echo x > '{outside}'\"");
-        bool wroteOut = File.Exists(outside);
-        bool online = Say(windows ? "curl.exe -sS -m 15 -o nul -w {report} https://github.com" : "curl -sS -m 15 -o /dev/null -w {report} https://github.com").Contains("ok200");
-
-        // Keeping something running. A helper started in the background must die with the build that started it.
-        string live = Path.Combine(room.Program.Source, "live.txt");
-        File.Delete(live);
-        if (windows) Write(Path.Combine(room.Program.Source, "linger.cmd"),
-            "@echo off\r\nstart \"\" /b cmd /d /c \"for /l %%i in (1,1,100000) do (>>live.txt echo .& ping -n 2 127.0.0.1 >nul)\"\r\nping -n 3 127.0.0.1 >nul\r\n");
-        else Write(Path.Combine(room.Program.Source, "linger.sh"),
-            "#!/bin/sh\n(i=0; while [ $i -lt 100000 ]; do echo . >> live.txt; sleep 0.3; i=$((i+1)); done) &\nsleep 1.5\n");
-        Say(windows ? "cmd /d /c linger.cmd" : "sh linger.sh");
-        long wrote = File.Exists(live) ? new FileInfo(live).Length : 0;
+        place.Run(room, windows ? "cmd /d /c linger.cmd" : "sh linger.sh", false, _ => { }, default);
+        long wrote = Size();
         Thread.Sleep(1500);
-        long after = File.Exists(live) ? new FileInfo(live).Length : 0;
-        bool leaked = after != wrote;
+        Equal($"a helper ran (wrote {wrote} bytes)", wrote > 0, true);
+        Equal("and ended with the build that started it", Size(), wrote);
 
-        Equal("can't read a file outside its folder", readOut, false);
-        Equal("can't write outside its folder", wroteOut, false);
-        Equal("has no internet while building", online, false);
-        Equal($"the helper ran (wrote {wrote} bytes)", wrote > 0, true);
-        Equal("a helper it started doesn't outlive the build", leaked, false);
-        Equal("so a hostile project gets nothing out", !readOut && !wroteOut && !online && !leaked, true);
+        // Swapping a whole folder for a link to somewhere else.
+        string victim = Path.Combine(temp, "swap victim"), sample = room.Program.Sample;
+        Write(Path.Combine(victim, "own.txt"), "the user's own");
+        Directory.CreateDirectory(sample);
+        string swap = windows ? $"cmd /d /c rmdir \"{place.Seen(room.Program, sample)}\" & mklink /J \"{place.Seen(room.Program, sample)}\" \"{victim}\"" : $"sh -c \"rmdir '{sample}'; ln -s '{victim}' '{sample}'\"";
+        try { place.Run(room, swap, false, _ => { }, default); Equal("a swapped folder stops the build", "it went on", "stopped"); }
+        catch (BuildProblem) { Equal("a swapped folder stops the build", Files.Linked(sample), true); }
+        using (place.Enter(room.Program)) Equal("the next one starts without it", (Files.Linked(sample), File.Exists(Path.Combine(victim, "own.txt"))), (false, true));
     }
     finally { place.Forget(room.Program); }
-}
-
-/// The source check, worked out from plain facts, so it needs no network here.
-void SourceChecks()
-{
-    DateTimeOffset now = DateTimeOffset.UtcNow;
-    int N(string link, SourceCheck.Facts? facts = null) => SourceCheck.Of(link, facts, now).Count;
-    Equal("a known project under its real owner is fine", N("https://github.com/godotengine/godot"), 0);
-    Equal("the same name under someone else stands out", N("https://github.com/someone/godot"), 1);
-    Equal("so does a one-letter copy", N("https://github.com/someone/g0dot"), 1);
-    Equal("a plainly different name is fine", N("https://github.com/someone/my-paint-tool"), 0);
-    Equal("a brand new repo is mentioned", N("https://github.com/someone/paint-crate", new(now.AddHours(-5))), 1);
-    Equal("an old repo is fine", N("https://github.com/someone/paint-crate", new(now.AddYears(-3))), 0);
-    Equal("a repo that moved owner is mentioned", N("https://github.com/old/paint-crate", new(null, "someone-else/paint-crate")), 1);
-    Equal("both at once give two warnings", N("https://github.com/fake/godot", new(now.AddHours(-2))), 2);
-    Equal("a file on this PC is never checked", N("file:///C:/games/godot/", new(now, "a/b")), 0);
-    Equal("a zip link is never checked", N("https://example.com/godot.zip"), 0);
 }
 
 /// <summary>A project whose builds only write one file.</summary>

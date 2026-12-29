@@ -49,7 +49,8 @@ public sealed class LocalBuild : IBuildPlace
         // First of all, while the folder is empty: everything that lands in it later inherits this.
         WindowsProcess.Allow(Cage(program), program.Work, true);
         Profile.Furnish(program.Temp);
-        return drives = new(home, Directory.Exists(tools) ? [program.Work, tools] : [program.Work]);
+        Directory.CreateDirectory(tools); // Before there's anything in it: the first build of all needs its drive, too.
+        return drives = new(home, program.Work, tools);
     }
 
     public IDisposable Try(ProgramFolder program) => Profile.Glimpse(Cage(program));

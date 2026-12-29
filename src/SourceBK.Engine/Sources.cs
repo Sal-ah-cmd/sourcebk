@@ -74,8 +74,12 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
     {
         List<string> names = Names(Ask(link, ["command=ls-refs\n", "", "ref-prefix HEAD\n"], cancel)) ?? List(link, cancel);
         string commit = names.Select(n => n.Split(' ')).FirstOrDefault(n => n.Length > 1 && n[1] == "HEAD")?[0] ?? throw new Problem(Lang.Source.NoCode);
-        return known.FirstOrDefault(k => Versions.Id(k) == commit) ?? Versions.Code(Born(Ask(link, ["command=fetch\n", "", "no-progress\n", "deepen 1\n", "filter tree:0\n", $"want {commit}\n", "done\n"], cancel)) ?? DateTimeOffset.UtcNow, commit);
+        return known.FirstOrDefault(k => Versions.Id(k) == commit) ?? Versions.Code(Born(link, commit, cancel) ?? DateTimeOffset.UtcNow, commit);
     }
+
+    /// <summary>When a commit was made, or a release was tagged.</summary>
+    public static DateTimeOffset? Born(string link, string id, CancellationToken cancel) =>
+        Born(Ask(link, ["command=fetch\n", "", "no-progress\n", "deepen 1\n", "filter tree:0\n", $"want {id}\n", "done\n"], cancel));
 
     /// <summary>What a server has, asked through git itself, as "HASH name".</summary>
     List<string> List(string link, CancellationToken cancel, params string[] which)
@@ -125,7 +129,7 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
         int from = parts.FindIndex(p => p.AsSpan().SequenceEqual("packfile\n"u8));
         if (from < 0) return null;
         byte[] pack = [.. parts.Skip(from + 1).Where(p => p[0] == 1).SelectMany(p => p.Skip(1))]; // 1 is the pack, 2 is talk, 3 is trouble.
-        if (pack.Length < 14 || !pack.AsSpan(0, 4).SequenceEqual("PACK"u8) || (pack[12] >> 4 & 7) != 1) return null; // 1 is a commit.
+        if (pack.Length < 14 || !pack.AsSpan(0, 4).SequenceEqual("PACK"u8) || (pack[12] >> 4 & 7) is not (1 or 4)) return null; // 1 is a commit, 4 a tag with a text of its own.
         int at = 12;
         while (at < pack.Length && pack[at++] >= 128) { } // Its size.
         try
@@ -133,7 +137,7 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
             using System.IO.Compression.ZLibStream stream = new(new MemoryStream(pack, at, pack.Length - at), System.IO.Compression.CompressionMode.Decompress);
             byte[] room = new byte[64 << 10];
             string text = Encoding.UTF8.GetString(room, 0, stream.ReadAtLeast(room, room.Length, false));
-            string? line = text.Split('\n').TakeWhile(l => l.Length > 0).FirstOrDefault(l => l.StartsWith("committer ", StringComparison.Ordinal));
+            string? line = text.Split('\n').TakeWhile(l => l.Length > 0).FirstOrDefault(l => l.StartsWith("committer ", StringComparison.Ordinal) || l.StartsWith("tagger ", StringComparison.Ordinal));
             return line?.Split(' ') is { Length: > 3 } words && long.TryParse(words[^2], out long seconds) && seconds is > 0 and < 250_000_000_000 ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null;
         }
         catch (Exception ex) when (ex is InvalidDataException or IOException) { return null; }

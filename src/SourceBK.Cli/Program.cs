@@ -13,13 +13,17 @@ try
         {
             bool code = args.ElementAtOrDefault(2) == "code";
             Entry entry = library.Add(Load(Need(1), code));
+            Origin? origin = Look(entry.Recipe.Source);
+            if (origin != null) entry = library.Change(entry, c => c with { Origin = origin.Id, Keeper = origin.Keeper });
             if (code && !Library.TakesCode(entry.Recipe)) throw new Problem(Lang.Command.OnlyReleases(entry.Recipe.Name));
-            foreach (string warning in SourceCheck.Of(entry.Recipe.Source, SourceCheck.Look(entry.Recipe.Source, stop.Token), DateTimeOffset.UtcNow)) Console.WriteLine(Lang.Command.Warning(warning));
             if (code) entry = library.Change(entry, c => c with { Code = true });
             if (entry.Recipe.Type != null) Console.WriteLine(Lang.Command.WorkedOut(entry.Recipe.Type, args[1]));
             Console.WriteLine(Lang.Command.Added(entry.Recipe.Name, entry.Id));
             return 0;
         }
+        case "look":
+            Look(File.Exists(Need(1)) || Directory.Exists(Need(1)) ? Address.For(Need(1)) : RecipeBook.Bundled.For(Need(1))?.Source ?? Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe));
+            return 0;
         case "steps":
             Console.WriteLine(Json.Text(Load(Need(1))));
             return 0;
@@ -171,6 +175,17 @@ catch (OperationCanceledException) { Console.WriteLine(Lang.Command.Stopped); re
 catch (Problem ex) { Console.WriteLine(Lang.Command.Error(ex.Message)); return 1; }
 
 string Need(int at) => args.ElementAtOrDefault(at) ?? throw new Problem(Lang.Command.Missing);
+
+Origin? Look(string link)
+{
+    if (Address.Local(link)) return null;
+    Origin? origin = SourceCheck.Ask(link, stop.Token);
+    if (origin != null) origin = SourceCheck.Compare(link, origin, DateTimeOffset.UtcNow, stop.Token);
+    Console.WriteLine(SourceCheck.About(link, origin));
+    foreach (string what in SourceCheck.Of(link, origin, DateTimeOffset.UtcNow)) Console.WriteLine(Lang.Command.Warning(what));
+    return origin;
+}
+
 Entry Get(string id) => library.Find(id.ToLowerInvariant()) ?? throw new Problem(Lang.Command.NoProgram(id));
 
 static string Secret(string question)
@@ -192,6 +207,7 @@ Recipe Load(string from, bool code = false) => File.Exists(from) && from.EndsWit
 void Asked(Entry entry)
 {
     if (library.Find(entry.Id)?.Question is not { } question) return;
+    if (question.Origin != null) Console.WriteLine(Lang.Command.OtherKeeper(question.Was, question.Keeper));
     if (question.Moved != null) Console.WriteLine(Lang.Command.MovedTo(question.Moved));
     if (question.Scripts != null) Console.WriteLine(Lang.Command.Scripts(question.Scripts));
     if (question.Steps != null)

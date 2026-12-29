@@ -202,6 +202,10 @@ public static class Lang
         public static string Moved(string name) => $"{name} was changed after it came out";
         public static string OtherWay(string name) => $"{name} would be built in another way";
         public static string OtherScripts(string name) => $"{name} brings new scripts";
+        public static string OtherKeeper(string name) => $"{name} is in other hands";
+        public static string OtherKeeperAbout(string? was, string now) => was == now ? $"The address is the same and so is the name {now}, but it's another project than the one you added. That happens when a project is deleted and someone puts another one in its place."
+            : $"{was} kept this project when you added it. Now it's {now}. That's fine if it was handed over. But taking over a project that people already have is also how attacks start. Look at its page before you go on.";
+        public const string SeeProject = "Open its page";
         public const string MovedAbout = "There's something else behind this version now than when SourceBK first saw it. That can be a quick correction by its makers. It can also mean that someone took over the project. Look at what's new there before you go on.",
             OtherWayAbout = "It would run something you haven't seen yet, or download from another place. SourceBK hasn't run any of it.",
             ScriptsAbout = "If you allow them, they run locked in like the rest, but with internet. Attacks like to hide in scripts like these, so only allow parts you know.",
@@ -396,7 +400,7 @@ public static class Lang
         public static string CouldntUpdate(string name) => $"{name} couldn't be updated";
         public static string Several(int count) => $"{count} programs have news";
         public static string NeedsYou(string name) => $"{name} waits for your answer";
-        public const string Moved = "This version was changed after it came out. Open SourceBK to decide.", OtherSteps = "It would be built in another way than before. Open SourceBK to see what's different.";
+        public const string OtherKeeper = "Someone else keeps this project now. Open SourceBK to decide.", Moved = "This version was changed after it came out. Open SourceBK to decide.", OtherSteps = "It would be built in another way than before. Open SourceBK to see what's different.";
         public static string OnceClosed(string name) => $"It goes in once you close {name}.";
         public static string StillHave(string version) => $"You still have {version}. The log says why.";
         public const string FromSource = "Built from its source on this PC.", WaitedForYou = "It was waiting for you to close the old one.", OnceOldClosed = "It goes in once you close the old one.",
@@ -453,12 +457,19 @@ public static class Lang
 
     public static class Check
     {
-        public const string Heading = "Worth a look before you build", About = "None of this means the project is unsafe. It's only what stood out. Add sources you trust.";
-        public static string Owner(string full) => $"This project now lives at {full}, not where the link points. Someone may have taken the name over.";
-        public const string BrandNew = "This project was created in the last day. A fresh copy of a known project is a common trick.";
-        public static string Days(int days) => $"This project is only {days} days old. A fresh copy of a known project is a common trick.";
-        public static string SameName(string name, string owner) => $"There's a well-known \"{name}\" kept by {owner}. Make sure this is the one you mean, not a copy.";
-        public static string LikeName(string name, string owner) => $"The name is almost \"{name}\", the well-known one kept by {owner}. Make sure this isn't a copy.";
+        public const string Name = "Where it's from", Heading = "Look twice at where this comes from", About = "None of this has to mean something bad. If you're not sure, open its page and see whether it's the project you mean.",
+            Page = "Open its page", OnlyLink = "SourceBK can't ask this site about its projects, so only the link was checked.";
+        public static string NoAnswer(string site) => $"{site} didn't answer, so only the link was checked.";
+        public static string Kept(string keeper, DateTimeOffset? since) => $"Kept by {keeper}{(since is { } day ? $", there since {day.ToString("MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)}" : "")}.";
+        public static string Site(string site, string meant) => $"{site} looks like {meant}, but it's another site.";
+        public static string Moved(string was, string now) => $"{was} is {now} now. Projects do move, for example when others take over. If you didn't expect that, look at its page first.";
+        public static string New(int days) => $"This project was only made {(days == 0 ? "today" : days == 1 ? "yesterday" : $"{days} days ago")}. Fresh copies of known projects are a common trick.";
+        public static string Copy(string name, string first) => $"{name} is somebody's copy of {first}. That's fine if you want exactly this one. Otherwise take the original.";
+        public static string Better(string name, string better, int stars, int own) => $"Most people mean {better} when they say {name}. That one has {stars:N0} stars, and this one has {(own == 0 ? "none" : $"{own:N0}")}.";
+        public static string SameName(string name, string home) => $"The well-known {name} is at {home}, not here.";
+        public static string NearName(string name, string home) => $"The name is almost the same as {name}, which is at {home}. Is it spelled right?";
+        public static string Changed(string version, DateTimeOffset made, DateTimeOffset published) => $"{version} came out on {Day(published)}, but the code behind it is from {Day(made)}. Someone changed it after it came out.";
+        static string Day(DateTimeOffset day) => day.ToString("MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     // ---- Where source comes from ----
@@ -561,6 +572,7 @@ public static class Lang
         public static string WrongDownload(string name) => $"The download of {name} isn't the file it should be, so nothing was built.";
         public static string PartsFailed(string step) => $"Downloading the project's parts failed at: {step}";
         public static string NotMade(string file) => $"The build finished without making {file}.";
+        public static string OtherKeeper(string version, string? was, string now) => $"This project was kept by {was} and is kept by {now} now, so {version} wasn't built.";
         public static string Swapped(string folder) => $"This project swapped its folder \"{folder}\" for a link to another place on this PC. Honest builds don't do that, so SourceBK stopped it. What the link leads to wasn't touched.";
         public static string LeadsAway(string what) => $"This project made {what} a link to another place on this PC, so nothing was taken from there.";
         public static string NotIncluded(IEnumerable<string> missing) => $"The build used something that's installed on this PC but not part of the program, so it wouldn't start: {All(missing)}. The recipe has to leave that out or bring it along.";
@@ -622,6 +634,7 @@ public static class Lang
             sourcebk steps <source>                    Shows how a program would be built
                                                        A source is a link to a project, a link to a zip or tar.gz, a zip,
                                                        tar.gz or folder on this PC, a name, or a recipe file.
+            sourcebk look <source>                     Shows what stands out about where a program comes from
             sourcebk build <program> [version]         Builds and installs it. The version "code" follows the newest code
                                                        instead of releases.
             sourcebk update [program]                  Looks for new versions and builds them
@@ -649,7 +662,8 @@ public static class Lang
         public const string Missing = "Something is missing. Run sourcebk without anything to see how it works.", NoRecipe = "There's no recipe with that name, and it isn't a link to a project.", Stopped = "Stopped.",
             NotBuilt = "not built", NotInstalled = "isn't installed", UpdateReady = "update ready", NotHere = "(not on this computer yet)";
         public static string Error(string why) => $"Error: {why}";
-        public static string Warning(string what) => $"Heads up: {what}";
+        public static string Warning(string what) => $"Note: {what}";
+        public static string OtherKeeper(string? was, string? now) => $"It was kept by {was} before, and is kept by {now} now.";
         public static string OnlyReleases(string name) => $"{name}'s recipe is only for certain releases.";
         public static string WorkedOut(string? type, string source) => $"There's no recipe for this. SourceBK worked the steps out by itself and took it for {type}. That may be wrong. To see them: sourcebk steps {(source.Contains(' ') ? $"\"{source}\"" : source)}";
         public static string Added(string name, string id) => $"Added {name}. Build it with: sourcebk build {id}";

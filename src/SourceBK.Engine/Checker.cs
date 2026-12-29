@@ -38,7 +38,7 @@ public static class Checker
             catch (Unanswered ex)
             {
                 log($"{name}: {ex.Message}");
-                news.Add(new(Lang.News.NeedsYou($"{name} {Versions.Pretty(ex.Question.Release)}"), ex.Question.Moved != null ? Lang.News.Moved : Lang.News.OtherSteps, program.Id));
+                news.Add(new(Lang.News.NeedsYou($"{name} {Versions.Pretty(ex.Question.Release)}"), ex.Question.Moved != null ? Lang.News.Moved : ex.Question.Origin != null ? Lang.News.OtherKeeper : Lang.News.OtherSteps, program.Id));
             }
             catch (BuildProblem ex)
             {

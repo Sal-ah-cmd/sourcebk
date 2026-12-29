@@ -122,11 +122,17 @@ sealed class ProgramPage(string id) : Page
             string what = Versions.IsCode(asked.Release) ? name : Ui.Named(entry, asked.Release);
             asks = true;
             bool others = asked.Scripts != null && entry.Choices.Scripts != null;
-            title = asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
+            title = asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
             about = have.Length > 0 ? Lang.Program.StillHave(have) : Lang.Program.NothingInstalled;
             if (asked.Steps != null) Main(Lang.Program.SeeDifferent, () => Shell.Open(new StepsPage(asked.Steps, false, entry)));
             if (have.Length > 0) Start();
-            if (asked.Moved != null)
+            if (asked.Origin != null)
+            {
+                note = Ui.Note(Ui.Text(Lang.Program.OtherKeeperAbout(asked.Was, asked.Keeper ?? "")));
+                Main(Lang.Program.SeeProject, () => Shell.Show(source));
+                Main(Lang.Program.BuildAnyway, () => Agree(entry, asked));
+            }
+            else if (asked.Moved != null)
             {
                 note = Ui.Note(Ui.Text(Lang.Program.MovedAbout));
                 if (Address.News(source, false) is { } page) Main(Lang.Program.WhatsNew, () => Shell.Show(page));

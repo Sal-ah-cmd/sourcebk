@@ -7,6 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="tools.json" LogicalName="tools.json" />
+    <EmbeddedResource Include="known.json" LogicalName="known.json" />
     <InternalsVisibleTo Include="SourceBK.Tests" />
+    <InternalsVisibleTo Include="SourceBK.Pictures" />
   </ItemGroup>
 </Project>

@@ -170,6 +170,8 @@ public sealed record Choices
     public string? Failed { get; set; }          // A release that didn't build isn't tried again by itself.
     public string? Approved { get; set; }        // Fingerprint of the recipe the user has seen.
     public List<string> Shapes { get; set; } = []; // Of steps that SourceBK worked out: every way of building it the user has seen.
+    public string? Origin { get; set; }          // The project and its owner, as its site knows them. If that changes, the user is asked.
+    public string? Keeper { get; set; }          // The owner's name back then.
     public string? Scripts { get; set; }         // The step with its parts' own scripts that the user has agreed to.
     public string? Icon { get; set; }            // The user's own icon, by its fingerprint.
     public bool? IconInside { get; set; }        // Also in the program file itself. Unset is yes.
@@ -193,6 +195,9 @@ public sealed record Question
     public int Format { get; set; } = 1;
     public string Release { get; set; } = "";
     public string? Moved { get; set; }     // The release was changed after it came out. This is what it points to now.
+    public string? Origin { get; set; }    // The project belongs to someone else now, or it's another one under the same name.
+    public string? Keeper { get; set; }    // Who that is.
+    public string? Was { get; set; }       // Who it was before.
     public Recipe? Steps { get; set; }     // It's built in a way the user hasn't seen.
     public string? Scripts { get; set; }   // Its parts bring scripts of their own that weren't run, or not in this version.
 
@@ -266,6 +271,7 @@ public sealed record Settings
 [JsonSerializable(typeof(Dictionary<string, Tool>))]
 [JsonSerializable(typeof(SortedDictionary<string, string>))]
 [JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(Dictionary<string, List<string>>))]
 public sealed partial class Json : JsonSerializerContext
 {
     static Json? plain;

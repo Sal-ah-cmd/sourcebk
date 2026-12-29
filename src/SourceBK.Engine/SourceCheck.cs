@@ -2,122 +2,179 @@ using System.Text.Json;
 
 namespace SourceBK;
 
-/// <summary>
-/// A quick look at where a source comes from, before anything is built. It never says a project is safe, only points out
-/// signs worth a second look: a project that's only days old, a name that copies a known one, or an owner that has changed.
-/// The warnings are worked out from plain facts, so the decision stays testable without the network.
-/// </summary>
+/// <summary>What a site says about one of its projects. Whatever it didn't say is missing.</summary>
+public sealed record Origin
+{
+    public string Name { get; init; } = "";       // "godotengine/godot", as it's called today.
+    public string Keeper { get; init; } = "";     // Who it belongs to, for people.
+    public string Id { get; init; } = "";         // This very project and this very owner. Names can be taken over, these can't.
+    public DateTimeOffset? Since { get; init; }
+    public string? CopyOf { get; init; }          // Made on that site as a copy of this one.
+    public int Stars { get; init; }
+    public (string Name, int Stars)? Better { get; init; } // Another project of the same name that far more people know.
+}
+
+/// <summary>What stands out about where a program comes from, before anything of it is built. It can't tell that a project is safe, and never says so.</summary>
 public static class SourceCheck
 {
-    /// <summary>A project SourceBK knows by name, so that a copy kept by someone else stands out.</summary>
-    public sealed record Known(string Name, string Host, string Owner);
+    /// <summary>How the sites are asked. Tests put something else here.</summary>
+    internal static Func<string, CancellationToken, byte[]> Get { get; set; } = (url, cancel) => Downloads.Small(url, cancel, 2 << 20);
 
-    // A short list of well-known projects people might be led to a copy of. Not a safelist: being on it means nothing.
-    public static readonly IReadOnlyList<Known> Popular =
-    [
-        new("godot", "github.com", "godotengine"),
-        new("blender", "github.com", "blender"),
-        new("aseprite", "github.com", "aseprite"),
-        new("krita", "invent.kde.org", "graphics"),
-        new("gimp", "github.com", "GNOME"),
-        new("obs-studio", "github.com", "obsproject"),
-        new("vlc", "github.com", "videolan"),
-        new("audacity", "github.com", "audacity"),
-        new("inkscape", "github.com", "inkscape"),
-        new("ffmpeg", "github.com", "FFmpeg"),
-        new("pixelorama", "github.com", "Orama-Interactive"),
-        new("blockbench", "github.com", "JannisX11"),
-        new("tiled", "github.com", "mapeditor"),
-        new("lmms", "github.com", "LMMS"),
-        new("handbrake", "github.com", "HandBrake"),
-        new("shotcut", "github.com", "mltframework"),
-        new("darktable", "github.com", "darktable-org"),
-        new("musescore", "github.com", "musescore"),
-        new("opentoonz", "github.com", "opentoonz"),
-        new("synfig", "github.com", "synfig"),
-    ];
+    static readonly TimeSpan Patience = TimeSpan.FromSeconds(8);
 
-    /// <summary>What's known about where a link leads. Any part can be missing when it couldn't be found.</summary>
-    public sealed record Facts(DateTimeOffset? Created = null, string? FullName = null);
-
-    /// <summary>
-    /// What stands out about a link, given what's known about it. Pure: the same facts always give the same warnings, so
-    /// it's tested without the network. "newDays" is how new a project has to be to be worth mentioning.
-    /// </summary>
-    public static List<string> Of(string link, Facts? facts, DateTimeOffset now, int newDays = 30)
+    static readonly Lazy<Dictionary<string, List<string>>> Known = new(() =>
     {
-        List<string> warnings = [];
-        if (Address.Local(link) || Address.Archive(link)) return warnings;
-        (string? host, string? owner, string? repo) = Parts(link);
-        if (host == null || repo == null) return warnings;
+        using StreamReader reader = new(typeof(SourceCheck).Assembly.GetManifestResourceStream("known.json")!);
+        return Json.Read(reader.ReadToEnd(), Json.Default.DictionaryStringListString);
+    });
 
-        // The repo now lives somewhere other than where the link points. Someone took the name over, or it was moved.
-        if (facts?.FullName is { } full && owner != null && !full.Equals($"{owner}/{repo}", StringComparison.OrdinalIgnoreCase))
-            warnings.Add(Lang.Check.Owner(full));
+    /// <summary>The well-known projects a name is compared with. Being on it means nothing else.</summary>
+    internal static IReadOnlyDictionary<string, List<string>> Names => Known.Value;
 
-        // Only days old. A fresh copy of a known project is one of the oldest tricks.
-        if (facts?.Created is { } born && now - born < TimeSpan.FromDays(newDays))
-            warnings.Add((now - born).TotalDays < 1.5 ? Lang.Check.BrandNew : Lang.Check.Days((int)Math.Max(1, (now - born).TotalDays)));
+    static readonly string[] Sites = ["github.com", "gitlab.com", "codeberg.org", "bitbucket.org", "sourceforge.net", "sr.ht"];
 
-        // The same name as a well-known project, or one typo away, but not the one everybody means.
-        foreach (Known k in Popular)
-        {
-            bool same = repo.Equals(k.Name, StringComparison.OrdinalIgnoreCase);
-            if ((same || OneApart(repo, k.Name)) && !(host.Equals(k.Host, StringComparison.OrdinalIgnoreCase) && owner != null && owner.Equals(k.Owner, StringComparison.OrdinalIgnoreCase)))
-            {
-                warnings.Add(same ? Lang.Check.SameName(k.Name, k.Owner) : Lang.Check.LikeName(k.Name, k.Owner));
-                break;
-            }
-        }
-        return warnings;
+    /// <summary>Site, owner and name of a project, also if the link is one to a zip of it.</summary>
+    static (string Site, string Owner, string Name)? Parts(string link)
+    {
+        if (Address.Local(link) || !Uri.TryCreate(link, UriKind.Absolute, out Uri? uri) || uri.Scheme != "https") return null;
+        string site = uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
+        string[] path = uri.AbsolutePath.Trim('/').Split('/');
+        if (site is "github.com" or "codeberg.org") path = [.. path.Take(2)];
+        else if (Address.Archive(link) && !path.Contains("-")) return (site, "", ""); // A file somewhere. All there is to look at is the site.
+        else if (Array.IndexOf(path, "-") is > 0 and int at) path = path[..at];
+        if (path.Length < 2) return (site, "", "");
+        string name = path[^1].EndsWith(".git", StringComparison.OrdinalIgnoreCase) ? path[^1][..^4] : path[^1];
+        return (site, string.Join('/', path[..^1]), name);
     }
 
-    /// <summary>Host, owner and project from a link. Nulls where it isn't a plain https project link.</summary>
-    static (string? Host, string? Owner, string? Repo) Parts(string link)
-    {
-        if (!Uri.TryCreate(link, UriKind.Absolute, out Uri? uri) || uri.Scheme != "https") return (null, null, null);
-        string host = uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
-        string[] parts = uri.AbsolutePath.Trim('/').Split('/');
-        if (parts.Length < 2 || parts[0].Length == 0 || parts[1].Length == 0) return (host, null, null);
-        string repo = parts[1];
-        if (repo.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) repo = repo[..^4];
-        return (host, parts[0], repo);
-    }
+    /// <summary>True if this project's site can be asked about it.</summary>
+    public static bool Asks(string link) => Parts(link) is { Name.Length: > 0, Site: "github.com" or "gitlab.com" or "codeberg.org" };
 
-    /// <summary>True if two names differ by one typo: a letter changed, added or dropped. Same names are handled on their own.</summary>
-    static bool OneApart(string a, string b)
+    /// <summary>Asks the project's site about it. Null if it can't be asked or doesn't answer.</summary>
+    public static Origin? Ask(string link, CancellationToken cancel)
     {
-        a = a.ToLowerInvariant();
-        b = b.ToLowerInvariant();
-        if (a == b || a.Length < 4 || Math.Abs(a.Length - b.Length) > 1) return false;
-        if (a.Length == b.Length)
-        {
-            int off = 0;
-            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) off++;
-            return off == 1;
-        }
-        string longer = a.Length > b.Length ? a : b, shorter = a.Length > b.Length ? b : a;
-        for (int i = 0, j = 0, skips = 0; i < longer.Length; i++)
-        {
-            if (j < shorter.Length && longer[i] == shorter[j]) j++;
-            else if (++skips > 1) return false;
-        }
-        return true;
-    }
-
-    /// <summary>Asks GitHub about a repo, over its public API. Best-effort: null if it can't, or it isn't a GitHub repo.</summary>
-    public static Facts? Look(string link, CancellationToken cancel)
-    {
-        (string? host, string? owner, string? repo) = Parts(link);
-        if (host != "github.com" || owner == null || repo == null) return null;
+        if (!Asks(link) || Parts(link) is not { } parts) return null;
+        using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(Patience);
         try
         {
-            using JsonDocument doc = JsonDocument.Parse(Downloads.Small($"https://api.github.com/repos/{owner}/{repo}", cancel));
-            JsonElement root = doc.RootElement;
-            DateTimeOffset? created = root.TryGetProperty("created_at", out JsonElement c) && c.TryGetDateTimeOffset(out DateTimeOffset when) ? when : null;
-            string? full = root.TryGetProperty("full_name", out JsonElement f) ? f.GetString() : null;
-            return new(created, full);
+            string path = $"{parts.Owner}/{parts.Name}";
+            using JsonDocument answer = JsonDocument.Parse(Get(parts.Site switch
+            {
+                "github.com" => $"https://api.github.com/repos/{path}",
+                "gitlab.com" => $"https://gitlab.com/api/v4/projects/{Uri.EscapeDataString(path)}",
+                _ => $"https://codeberg.org/api/v1/repos/{path}",
+            }, limit.Token));
+            JsonElement about = answer.RootElement;
+            bool lab = parts.Site == "gitlab.com";
+            JsonElement? owner = Part(about, lab ? "namespace" : "owner");
+            string name = Text(about, lab ? "path_with_namespace" : "full_name") ?? path;
+            return new()
+            {
+                Name = name, Keeper = (owner is { } o ? Text(o, lab ? "full_path" : "login") : null) ?? name[..Math.Max(0, name.LastIndexOf('/'))],
+                Id = $"{parts.Site} {Text(about, "id")} {(owner is { } who ? Text(who, "id") : "")}",
+                Since = Text(about, "created_at") is { } since && DateTimeOffset.TryParse(since, System.Globalization.CultureInfo.InvariantCulture, out DateTimeOffset born) ? born : null,
+                CopyOf = Part(about, lab ? "forked_from_project" : "parent") is { } first ? Text(first, lab ? "path_with_namespace" : "full_name") : null,
+                Stars = int.TryParse(Text(about, lab ? "star_count" : parts.Site == "github.com" ? "stargazers_count" : "stars_count"), out int stars) ? stars : 0,
+            };
         }
-        catch (Exception ex) when (ex is Problem or JsonException or FormatException or InvalidOperationException) { return null; }
+        catch (OperationCanceledException) { cancel.ThrowIfCancellationRequested(); return null; }
+        catch (Exception ex) when (ex is Problem or JsonException or InvalidOperationException) { return null; }
+    }
+
+    /// <summary>
+    /// Asks GitHub whether far more people know another project of this name. Copies that are meant to be mistaken for it are
+    /// mostly new or have next to no stars, so an established project isn't bothered with it.
+    /// </summary>
+    public static Origin Compare(string link, Origin about, DateTimeOffset now, CancellationToken cancel)
+    {
+        if (Parts(link) is not { } parts || about.CopyOf != null || about.Stars >= 50 || about.Stars >= 10 && now - about.Since > TimeSpan.FromDays(365)) return about;
+        using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(Patience);
+        try
+        {
+            using JsonDocument answer = JsonDocument.Parse(Get($"https://api.github.com/search/repositories?q={Uri.EscapeDataString(parts.Name)}+in:name&sort=stars&order=desc&per_page=10", limit.Token));
+            if (Part(answer.RootElement, "items") is not { ValueKind: JsonValueKind.Array } items) return about;
+            foreach (JsonElement item in items.EnumerateArray())
+            {
+                if (Text(item, "full_name") is not { } name || !int.TryParse(Text(item, "stargazers_count"), out int stars) || !Same(name[(name.IndexOf('/') + 1)..], parts.Name)) continue;
+                return stars < 500 || stars < about.Stars * 10 || Same(name[..Math.Max(0, name.IndexOf('/'))], about.Keeper) ? about : about with { Better = (name, stars) };
+            }
+        }
+        catch (OperationCanceledException) { cancel.ThrowIfCancellationRequested(); }
+        catch (Exception ex) when (ex is Problem or JsonException or InvalidOperationException) { }
+        return about;
+    }
+
+    static JsonElement? Part(JsonElement from, string name) => from.ValueKind == JsonValueKind.Object && from.TryGetProperty(name, out JsonElement part) && part.ValueKind is not JsonValueKind.Null ? part : null;
+    static string? Text(JsonElement from, string name) => Part(from, name) is { } part ? part.ValueKind is JsonValueKind.String or JsonValueKind.Number ? part.ToString() : null : null;
+
+    static string Plain(string name) => new([.. name.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant)]);
+    static bool Same(string a, string b) => Plain(a) == Plain(b);
+
+    /// <summary>
+    /// What stands out, in words for the user. The same facts always give the same answer. Without any from the site, there's
+    /// still the link itself.
+    /// </summary>
+    public static List<string> Of(string link, Origin? about, DateTimeOffset now)
+    {
+        List<string> all = [];
+        if (Parts(link) is not { } parts) return all;
+        if (!Sites.Contains(parts.Site) && Sites.FirstOrDefault(s => Near(parts.Site, s) || parts.Site.StartsWith(s + ".", StringComparison.OrdinalIgnoreCase) || parts.Site.StartsWith(s.Split('.')[0] + "-", StringComparison.OrdinalIgnoreCase)) is { } meant) all.Add(Lang.Check.Site(parts.Site, meant));
+        if (parts.Name.Length == 0) return all;
+        string path = $"{parts.Owner}/{parts.Name}";
+        if (about != null)
+        {
+            // Another name with the same owner is only another name.
+            if (!about.Name.Equals(path, StringComparison.OrdinalIgnoreCase) && !about.Name.StartsWith(parts.Owner + "/", StringComparison.OrdinalIgnoreCase)) all.Add(Lang.Check.Moved(path, about.Name));
+            if (about.Since is { } since && now - since < TimeSpan.FromDays(30)) all.Add(Lang.Check.New(Math.Max(0, (int)(now - since).TotalDays)));
+            if (about.CopyOf is { } first) all.Add(Lang.Check.Copy(about.Name, first));
+            if (about.Better is { } better) all.Add(Lang.Check.Better(parts.Name, better.Name, better.Stars, about.Stars));
+        }
+        if (about is { CopyOf: null, Better: null, Stars: < 500 } or null)
+        {
+            (string name, List<string> homes) = Names.FirstOrDefault(k => Same(k.Key, parts.Name) || Near(parts.Name, k.Key));
+            string at = $"{parts.Site}/{parts.Owner}";
+            if (name != null && !homes.Contains(at, StringComparer.OrdinalIgnoreCase) && !homes.Contains($"{parts.Site}/{about?.Keeper}", StringComparer.OrdinalIgnoreCase))
+                all.Add(Same(name, parts.Name) ? Lang.Check.SameName(name, homes[0]) : Lang.Check.NearName(name, homes[0]));
+        }
+        return all;
+    }
+
+    /// <summary>One sentence on what's known about a source, also if nothing stands out.</summary>
+    public static string About(string link, Origin? about) => about != null ? Lang.Check.Kept(about.Keeper, about.Since) : Asks(link) ? Lang.Check.NoAnswer(Parts(link)!.Value.Site) : Lang.Check.OnlyLink;
+
+    /// <summary>
+    /// A release that was made to point to other code after it came out. That can be told by the times: the code behind it is
+    /// younger than the release itself. Null if there's nothing to say, or if that can't be found out.
+    /// </summary>
+    public static string? Moved(string link, string release, string? id, CancellationToken cancel)
+    {
+        if (id is not { Length: 40 } || !Versions.IsRelease(release) || Parts(link) is not { Site: "github.com", Name.Length: > 0 } parts) return null;
+        using CancellationTokenSource limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        limit.CancelAfter(Patience);
+        try
+        {
+            using JsonDocument answer = JsonDocument.Parse(Get($"https://api.github.com/repos/{parts.Owner}/{parts.Name}/releases/tags/{Uri.EscapeDataString(release)}", limit.Token));
+            if (Text(answer.RootElement, "published_at") is not { } text || !DateTimeOffset.TryParse(text, System.Globalization.CultureInfo.InvariantCulture, out DateTimeOffset published)) return null;
+            return Made(link, id, limit.Token) is { } made && made - published > TimeSpan.FromHours(12) ? Lang.Check.Changed(Versions.Pretty(release), made, published) : null;
+        }
+        catch (OperationCanceledException) { cancel.ThrowIfCancellationRequested(); return null; }
+        catch (Exception ex) when (ex is Problem or JsonException or InvalidOperationException) { return null; }
+    }
+
+    /// <summary>When the code behind a release was made. Tests put something else here.</summary>
+    internal static Func<string, string, CancellationToken, DateTimeOffset?> Made { get; set; } = GitSource.Born;
+
+    /// <summary>True if two names are one typo apart: a letter more, less, swapped or another. Short names are too often close by chance.</summary>
+    internal static bool Near(string a, string b)
+    {
+        (a, b) = (a.ToLowerInvariant(), b.ToLowerInvariant());
+        if (a == b || Math.Min(a.Length, b.Length) < 5 || Math.Abs(a.Length - b.Length) > 1) return false;
+        int start = 0, end = 0;
+        while (start < Math.Min(a.Length, b.Length) && a[start] == b[start]) start++;
+        while (end < Math.Min(a.Length, b.Length) - start && a[^(end + 1)] == b[^(end + 1)]) end++;
+        int left = a.Length - start - end, right = b.Length - start - end;
+        return left <= 1 && right <= 1 || left == 2 && right == 2 && a[start] == b[start + 1] && a[start + 1] == b[start];
     }
 }
