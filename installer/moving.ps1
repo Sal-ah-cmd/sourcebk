@@ -98,7 +98,7 @@ Picture 'moving, the drive is gone'
 # It comes back with another letter
 Part @("select vdisk file=""$disk""", 'attach vdisk')
 Start-Sleep 3
-Part @('select volume S', 'assign letter=T')
+Get-Volume -FileSystemLabel Second | Get-Partition | Set-Partition -NewDriveLetter T
 Start-Sleep 2
 Check 'the drive is back as T:' ((Test-Path 'T:\SourceBK programs\roomy\app\Roomy.exe') -and -not (Test-Path 'S:\'))
 Press $window 'Look again' 20
@@ -147,6 +147,11 @@ New-Item -ItemType Directory -Force "$settings\brushes" | Out-Null
 Set-Content "$settings\config.ini" 'volume=5'
 Set-Content "$settings\brushes\run me.bat" 'echo hello'
 & $sourcebk category pixelorama 'Games,For work' | Out-Null
+$said = & $sourcebk point pixelorama https://github.com/OverloadedOrama/Pixelorama # A real copy, by one of its makers.
+$said | ForEach-Object { "     $_" }
+Check 'a recipe is as good for a copy of the project' ($LASTEXITCODE -eq 0 -and ($said -match 'The same as before') -and ($said -match 'copy'))
+& $sourcebk point pixelorama back | Out-Null
+Check 'and that can be taken back' ((Get-Content "$home2\programs\pixelorama\recipe.json" -Raw) -match 'github.com/Orama-Interactive/Pixelorama"')
 $window = Start-Process "$app\SourceBK.exe" -PassThru
 Press $window 'Settings' 30
 Press $window 'Save your library' 20
@@ -163,7 +168,7 @@ Check 'the library is in one small file' ((Test-Path $file) -and (Get-Item $file
 Remove-Item $settings -Recurse -Force
 Remove-Item $home2 -Recurse -Force
 $window = Start-Process "$app\SourceBK.exe" -PassThru
-Press $window 'Bring one in' 40
+Press $window 'Do you have a library on another PC?' 40
 Press $window 'Choose the file' 20
 PickFile 'Bring in a library' $file
 Check 'the window shows what is in it' ($null -ne (Says $window 'Orama-Interactive/Pixelorama' 30) -and $null -ne (Says $window 'Only open a file that you made yourself' 5))
@@ -184,8 +189,7 @@ Picture 'moving, built again'
 Close-Window $window
 & $sourcebk remove pixelorama
 Part @("select vdisk file=""$disk""", 'detach vdisk')
-Start-Process "$app\unins000.exe" '/VERYSILENT' -Wait
-Remove-Item $home2 -Recurse -Force -ErrorAction SilentlyContinue
-
+Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
+if (Test-Path $home2) { Remove-Item -Recurse -Force $home2 }
 if ($problems) { "$problems problems"; exit 1 }
-'All good'
+exit 0

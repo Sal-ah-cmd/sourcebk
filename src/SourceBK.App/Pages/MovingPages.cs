@@ -47,17 +47,18 @@ sealed class MovePage(string id) : Page
         }
         string? far = entry.Folder.Far;
         List<Control> rows = [];
-        if (far != null) rows.Add(Ui.Setting(Lang.Moving.Here, $"{Library.Home.Root}\n{Lang.Moving.Free(Ui.Size(Place.Free(Library.Home.Root)))}", Button(entry, null, Lang.Moving.Back, Lang.Moving.Here)));
-        foreach (Drive drive in drives ?? []) rows.Add(Ui.Setting(Lang.Moving.Drive(drive.Root, drive.Name), Lang.Moving.Free(Ui.Size(drive.Free)), Button(entry, drive.Root, Lang.Moving.Move, Lang.Moving.Drive(drive.Root, drive.Name))));
+        if (far != null) rows.Add(Row(entry, null, Lang.Moving.Here, $"{Library.Home.Root}\n{Lang.Moving.Free(Ui.Size(Place.Free(Library.Home.Root)))}", Lang.Moving.Back));
+        foreach (Drive drive in drives ?? []) rows.Add(Row(entry, drive.Root, Lang.Moving.Drive(drive.Root, drive.Name), Lang.Moving.Free(Ui.Size(drive.Free)), Lang.Moving.Move));
         return Ui.Column(16, done == null ? null : Ui.Note(Ui.Text(done)), Ui.Text(far == null ? Lang.Moving.IsHere(name) : Lang.Moving.IsIn(name, far)), drives == null ? Ui.Quiet(Lang.Preferences.Measuring) : rows.Count == 0 ? Ui.Note(Ui.Text(Lang.Moving.None)) : Ui.Rows(rows), Ui.Quiet(Lang.Moving.About));
     }
 
-    Button Button(Entry entry, string? to, string text, string place)
+    Grid Row(Entry entry, string? to, string place, string about, string text)
     {
         Button go = Ui.Button(text, () => Go(entry, to));
-        AutomationProperties.SetName(go, $"{text}, {place}");
         go.IsEnabled = !entry.Folder.Away && !Shell.Work.Busy;
-        return go;
+        Grid row = Ui.Setting(place, about, go);
+        AutomationProperties.SetName(go, $"{text}, {place}"); // There's one like it for each drive.
+        return row;
     }
 
     async void Go(Entry entry, string? to)

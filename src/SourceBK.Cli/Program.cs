@@ -121,7 +121,7 @@ try
                 (entry, string? old) = library.PointBack(entry);
                 Console.WriteLine(Lang.Pointing.Back(entry.Recipe.Name));
                 if (old != null) return Build(entry, old.Length > 0 ? old : library.Look(entry, stop.Token).Releases[0]);
-                Console.WriteLine(Lang.Command.Current(Versions.Named(entry.Recipe.Name, entry.Installed!.Version)));
+                if (entry.Installed is { } now) Console.WriteLine(Lang.Command.Current(Versions.Named(entry.Recipe.Name, now.Version)));
                 return 0;
             }
             string link = Address.Read(args[2]) ?? throw new Problem(Lang.Command.NoRecipe);

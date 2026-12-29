@@ -61,7 +61,7 @@ public sealed partial class Library
             Files.Write(f.Recipe, Json.Text(before.Recipe with { Name = entry.Recipe.Name }));
             entry = Change(entry, c => About(c, before.Choices) with { Options = new(before.Choices.Options) });
             entry = Now(entry);
-            if (Ours(entry, entry.Installed)) return (entry, null);
+            if (entry.Installed == null || Ours(entry, entry.Installed)) return (entry, null);
             if (entry.Previous is { } last && Ours(entry, last))
             {
                 Keep.DropOwn(f.Previous, last);
