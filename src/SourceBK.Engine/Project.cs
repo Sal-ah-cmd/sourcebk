@@ -198,7 +198,13 @@ public sealed class TypeBook(string folder)
         !Directory.Exists(folder) ? [] : [.. Directory.GetFiles(folder, "*.json").Order(StringComparer.Ordinal).Select(f => Json.Read(File.ReadAllText(f), Json.Default.ProjectType)).OrderBy(t => t.Order)];
 
     /// <summary>The files a look at a project needs. Everything else can wait until it's really built.</summary>
-    public List<string> Wanted() => [.. All().SelectMany(t => t.Read.Values).SelectMany(r => r.In).Where(i => i[0] is not ('@' or '<')).Append("*.md").Append("LICENSE*").Append("COPYING*").Append("EULA*").Append(".github/workflows/*.yml").Append(".github/workflows/*.yaml").Distinct()];
+    public List<string> Wanted() => [.. All().SelectMany(t => t.Read.Values).SelectMany(r => r.In).Select(Anywhere).OfType<string>().Append("*.md").Append("LICENSE*").Append("COPYING*").Append("EULA*").Append(".github/workflows/*.yml").Append(".github/workflows/*.yaml").Distinct()];
+
+    /// <summary>
+    /// "&lt;folder&gt;/project.godot" is only known once the project has been looked at. So before that, it's wanted from any folder.
+    /// Null for what isn't a file of its own.
+    /// </summary>
+    static string? Anywhere(string file) => file[0] == '@' ? null : file[0] != '<' ? file : file.LastIndexOf(">/", StringComparison.Ordinal) is > 0 and int at ? $"**/{file[(at + 2)..]}" : null;
 
     /// <summary>Works out how to build a project from its own files. Not tried yet, and it may be wrong.</summary>
     public Recipe Work(Project project, string system)

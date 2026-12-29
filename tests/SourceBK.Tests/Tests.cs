@@ -644,6 +644,9 @@ sealed class Pretend : ISource, IBuildPlace
     public IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
     {
         Fetch(link, release, null, folder, folder, say, _ => { }, cancel);
+        // Like the real one: a list of everything, but only the files that were asked for.
+        List<System.Text.RegularExpressions.Regex> fits = wanted.Select(SourceBK.Project.Pattern).ToList();
+        foreach (string file in Project.Keys.Where(f => !fits.Any(p => p.IsMatch(f)))) File.Delete(Path.Combine(folder, file));
         return Tracked(folder, folder);
     }
 
