@@ -67,6 +67,18 @@ static class Rooms
             equal("or once the user says so", (guard.Held.Count, Soon(() => Size("own.txt") > then.Item1)), (0, true));
             plug([Stick, new("W:", "", "bbbb1111")]);
             equal("another drive is asked about again", Soon(() => guard.Held.Count == 1 && guard.Held[0].Letter == "W:"), true);
+            guard.GoOn();
+            Soon(() => Size("own.txt") > then.Item1);
+            OpenDrives.Arrive(); // A disk came, and nobody knows yet what's on it.
+            Thread.Sleep(300);
+            then = Both();
+            Thread.Sleep(1200);
+            equal("with any new disk it stops first", Both(), then);
+            equal("and goes on if that's no problem", Soon(() => Size("own.txt") > then.Item1), true);
+            plug([Other]);
+            Soon(() => guard.Held.Count == 0);
+            plug([Stick, new("X:", "", "cccc2222")]);
+            Soon(() => guard.Held.Count > 0);
             stop.Cancel();
             try { run.Wait(TimeSpan.FromSeconds(10)); } catch (AggregateException) { }
             equal("it can be stopped while it stands still", run.IsCompleted, true);

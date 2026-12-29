@@ -223,7 +223,7 @@ $building.WaitForExit(200000) | Out-Null
 $beats, $reads, $writes = (Get-Content "$files\stick.txt") -split ' '
 "     Of $beats tries, $reads read from the stick and $writes wrote to it before it was frozen"
 Stick 'attach'
-Check 'nothing of it is on the stick' (-not (Test-Path 'U:\owned-*'))
+Check 'nothing of it got through to the stick' ($reads -eq '0' -and $writes -eq '0' -and -not (Test-Path 'U:\owned-*'))
 # Once the user allows the drive, builds run, and then it can be reached.
 & $sourcebk allow U:
 Next @() 'allowed'
