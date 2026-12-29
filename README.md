@@ -82,10 +82,11 @@ It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vc
 - New releases wait three days before they go in by themselves.
 - Zips are opened with care: nothing in one can end up outside its folder or be written through a link. A folder of yours is only read, and the build works on a copy that it can't leave.
 - If you pick another folder for the library, it's closed to other people who use the PC, because Windows would let them change files there. OneDrive's folders, network drives and USB sticks are refused.
+- A build can read and write other drives that have no permissions of their own: USB sticks and other removable drives formatted as FAT32 or exFAT, and most network drives. The lock is made of Windows' own file permissions, and those drives carry none. The attack test shows this every time. Unplug such a drive while something you don't trust is building, or keep nothing on it that a build shouldn't reach.
 - If that folder isn't there, for example because its drive isn't connected, SourceBK says so. It never starts over by itself.
 - A recipe from someone else can't name a folder on your PC as its source. Only you can pick one.
 
-What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. If a version turns out to have been hostile, uninstall the program and add it again instead of only updating it: what it left in its build folder could end up in the next version. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
+What it can't do: once installed, a program runs with your rights, like any other, and a build can reach drives without permissions of their own (see above). Only build projects you trust. If a version turns out to have been hostile, uninstall the program and add it again instead of only updating it: what it left in its build folder could end up in the next version. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
 
 ## Your own icon
 

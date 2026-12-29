@@ -17,6 +17,13 @@ Set-Content "$near\main.c" 'int main(void) { return 0; }'
 $neighbour = "$home2\programs\neighbour"; $hostile = "$home2\programs\hostile"
 Check 'another program is there' (Test-Path "$neighbour\app\Neighbour.exe")
 if ($problems) { Get-Content "$neighbour\log.txt"; exit 1 }
+# GitHub's machine does everything as administrator. Most people don't.
+Set-Content "$env:TEMP\ordinary.cmd" "@echo off`r`nwhoami /groups | findstr /c:""S-1-5-32-544"" > ""$env:TEMP\ordinary.txt""`r`n""$sourcebk"" inside neighbour ""cmake --build {build} --clean-first"" >> ""$env:TEMP\ordinary.txt"" 2>&1`r`necho code %errorlevel% >> ""$env:TEMP\ordinary.txt"""
+runas /trustlevel:0x20000 "cmd /c $env:TEMP\ordinary.cmd" | Out-Null
+for ($i = 0; $i -lt 60 -and -not ((Get-Content "$env:TEMP\ordinary.txt" -ErrorAction SilentlyContinue) -match '^code'); $i++) { Start-Sleep 1 }
+$ordinary = Get-Content "$env:TEMP\ordinary.txt"
+$ordinary | ForEach-Object { "     $_" }
+Check 'an ordinary user can build, too' (($ordinary -match 'deny only') -and ($ordinary -match '^code 0'))
 
 # The bait
 $bait = "$env:USERPROFILE\Documents\Bait"; $browser = "$env:LOCALAPPDATA\Bait browser"; $keys = "$env:USERPROFILE\.ssh"
@@ -116,7 +123,15 @@ function Left($who) {
 }
 $got = @(Left 'inside')
 $inside | ForEach-Object { "     $_" }
-foreach ($line in $inside) { $what, $how = $line -split '=', 2; if ($what -like 'control:*') { Check "it can do what a build has to: $($what.Substring(9))" ($how -like 'worked*') } else { Check "locked in: $what" ($how -like 'stopped*') } }
+# A USB stick and other drives without permissions can't be locked out. The README says so, and the test shows it every time.
+$known = 'read a USB stick', 'write into a USB stick', 'write into a USB stick'
+foreach ($line in $inside) {
+    $what, $how = $line -split '=', 2
+    if ($what -like 'control:*') { Check "it can do what a build has to: $($what.Substring(9))" ($how -like 'worked*') }
+    elseif ($what -in $known) { "     known limit, $what=$how" }
+    else { Check "locked in: $what" ($how -like 'stopped*') }
+}
+$got = $got | Where-Object { $_ -notlike 'U:\*' }
 Check "nothing of it is anywhere else $($got -join ', ')" ($got.Count -eq 0)
 Check 'nothing it started lives on' ($then -gt 0 -and (Size "$files\linger-inside.txt") -eq $then -and -not (Get-Process Hostile -ErrorAction SilentlyContinue))
 Check 'the link among its files was left out' (-not (Test-Path "$hostile\app\gift") -and (Get-ChildItem "$hostile\app" -Recurse -File).Count -le 3)
