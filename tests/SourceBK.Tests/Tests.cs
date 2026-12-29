@@ -66,6 +66,7 @@ Group("origins", () =>
 {
     Origins.Warnings(Equal);
     Origins.Release(Equal);
+    Origins.Drives(Equal);
     Origins.Hands(Equal, Path.Combine(temp, "origins"));
 });
 if (only == "real") Group("real", () => Origins.Real(Equal));

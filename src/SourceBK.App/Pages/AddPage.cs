@@ -20,7 +20,8 @@ sealed class AddPage(string start = "") : Page
     Origin? origin; // What the project's site says about it.
     List<string> stands = []; // What stands out about that.
     bool asked; // The site has answered, or it can't be asked.
-    DateTime began;
+    DateTime began, drivesAt;
+    IReadOnlyList<string> drives = []; // The ones that a build could get at.
     CancellationTokenSource looking = new();
     TextBox box = new();
 
@@ -108,8 +109,19 @@ sealed class AddPage(string start = "") : Page
         Draw();
     }
 
+    /// <summary>Looks for drives that a build could get at, also while one is being plugged in or out.</summary>
+    async void Watch()
+    {
+        drivesAt = DateTime.UtcNow;
+        IReadOnlyList<string> now = await Task.Run(OpenDrives.Now);
+        if (now.SequenceEqual(drives)) return;
+        drives = now;
+        Draw();
+    }
+
     public override void Tick()
     {
+        if (DateTime.UtcNow - drivesAt > TimeSpan.FromSeconds(3)) Watch();
         if (asked || began == default || DateTime.UtcNow - began < TimeSpan.FromSeconds(10)) return;
         asked = true; // A site that doesn't answer is no reason not to build.
         Draw();
@@ -172,6 +184,7 @@ sealed class AddPage(string start = "") : Page
         return Ui.Column(16,
             found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
+            drives.Count == 0 || there ? null : Ui.Note(Ui.Heading(Lang.Check.Open(drives)), Ui.Text(Lang.Check.OpenAbout(drives.Count))),
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary, "Small"))), Ui.Fields([.. fields]))),
             Ui.Quiet(there ? Lang.Add.There(found.Name) : Shell.Work.Busy ? Lang.Add.Busy : After(found, newest)));
     }

@@ -471,6 +471,9 @@ public static class Lang
         public static string NearName(string name, string home) => $"The name is almost the same as {name}, which is at {home}. Is it spelled right?";
         public static string Changed(string version, DateTimeOffset made, DateTimeOffset published) => $"{version} came out on {Day(published)}, but the code behind it is from {Day(made)}. Someone changed it after it came out.";
         static string Day(DateTimeOffset day) => day.ToString("MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
+        public static string Open(IReadOnlyList<string> drives) => $"A build can get at {(drives.Count == 1 ? drives[0] : $"{string.Join(", ", drives.SkipLast(1))} and {drives[^1]}")}";
+        public static string NotLocked(IReadOnlyList<string> drives) => $"Not locked out, because files there have no permissions: {string.Join(", ", drives)}";
+        public static string OpenAbout(int drives) => $"Windows can't lock files on {(drives == 1 ? "a drive like this" : "drives like these")}, so the project could read and change what's there while it's being built. Unplug {(drives == 1 ? "it" : "them")} first, unless you trust this project.";
     }
 
     // ---- Where source comes from ----

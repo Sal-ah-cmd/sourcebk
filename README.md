@@ -82,7 +82,7 @@ It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vc
 - New releases wait three days before they go in by themselves.
 - Zips are opened with care: nothing in one can end up outside its folder or be written through a link. A folder of yours is only read, and the build works on a copy that it can't leave.
 - If you pick another folder for the library, it's closed to other people who use the PC, because Windows would let them change files there. OneDrive's folders, network drives and USB sticks are refused.
-- A build can read and write other drives that have no permissions of their own: USB sticks and other removable drives formatted as FAT32 or exFAT, and most network drives. The lock is made of Windows' own file permissions, and those drives carry none. The attack test shows this every time. Unplug such a drive while something you don't trust is building, or keep nothing on it that a build shouldn't reach.
+- A build can read and write other drives that have no permissions of their own: USB sticks and other drives formatted as FAT32 or exFAT. The lock is made of Windows' own file permissions, and those drives carry none. The attack test shows this every time. SourceBK names such a drive before you add something, and in the log of every build. Unplug it while something you don't trust is building. Whether a build can reach network drives hasn't been tested.
 - If that folder isn't there, for example because its drive isn't connected, SourceBK says so. It never starts over by itself.
 - A recipe from someone else can't name a folder on your PC as its source. Only you can pick one.
 

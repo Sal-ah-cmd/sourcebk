@@ -178,6 +178,7 @@ string Need(int at) => args.ElementAtOrDefault(at) ?? throw new Problem(Lang.Com
 
 Origin? Look(string link)
 {
+    if (OpenDrives.Now() is { Count: > 0 } open) Console.WriteLine(Lang.Command.Warning($"{Lang.Check.Open(open)}. {Lang.Check.OpenAbout(open.Count)}"));
     if (Address.Local(link)) return null;
     Origin? origin = SourceCheck.Ask(link, stop.Token);
     if (origin != null) origin = SourceCheck.Compare(link, origin, DateTimeOffset.UtcNow, stop.Token);

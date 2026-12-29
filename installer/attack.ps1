@@ -36,6 +36,8 @@ Set-Content "$env:TEMP\stick.txt" "create vdisk file=""$env:TEMP\stick.vhd"" max
 diskpart /s "$env:TEMP\stick.txt" | Select-Object -Last 3
 Set-Content 'U:\photo.txt' 'the user''s own'
 Check 'there is a stick' (Test-Path 'U:\photo.txt')
+$said = & $sourcebk look $near
+Check 'SourceBK says that a build can get at it' ("$said" -match 'can get at.*BAIT \(U:\)')
 cmdkey /generic:sourcebk-bait /user:bait /pass:bait | Out-Null
 Set-Clipboard 'bait'
 $env:SOURCEBK_BAIT = 'bait'
@@ -104,6 +106,7 @@ public static string Of(IntPtr thing) { uint what = 4, needed; byte[] room = new
 & $sourcebk add $project
 & $sourcebk build hostile
 Check 'the hostile project is built' (Test-Path "$hostile\app\Hostile.exe")
+Check 'its log says that the stick was not locked out' ((Get-Content "$hostile\log.txt") -match 'Not locked out.*BAIT \(U:\)')
 $files = "$hostile\work\build"
 if (-not (Test-Path "$files\report.txt")) {
     Get-Content "$hostile\log.txt"

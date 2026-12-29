@@ -231,6 +231,7 @@ public sealed class Library
                 {
                     if (gone) release = builder.SourceOf(entry.Recipe).Newest(entry.Recipe.Source, [release], cancel);
                     entry = Kept(entry, release, Write, cancel);
+                    if (OpenDrives.Now() is { Count: > 0 } open) Write(Lang.Check.NotLocked(open));
                     Power.StayAwake(true);
                     try { builder.Build(entry.Folder, entry.Recipe, release, entry.Choices, background ? Settings.Processor : "full", say, Write, cancel, entry.Recipe.Type == null ? null : files => { (entry, Recipe recipe) = Fresh(entry, release, files); return recipe; }); }
                     finally { Power.StayAwake(false); }
