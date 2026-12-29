@@ -589,7 +589,31 @@ void Click(string name)
     Button button = Find<Button>(name);
     if (!button.IsEffectivelyEnabled) throw new InvalidOperationException($"\"{name}\" is switched off.");
     button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+    Walk(); // A screen reader doesn't wait until a page is complete.
     Wait(0.3);
+    HashSet<string> heard = Walk();
+    foreach (Button there in shell.GetVisualDescendants().OfType<Button>())
+        if (there.IsEffectivelyVisible && (AutomationProperties.GetName(there) ?? there.Content as string) is { } label && !heard.Contains(label)) { Check($"after \"{name}\", a screen reader gets to \"{label}\"", false); return; }
+}
+
+/// Goes through the window the way Windows does it for a screen reader: to the first part inside, and from there to the next one beside it.
+HashSet<string> Walk()
+{
+    HashSet<string> heard = [];
+    void Into(AutomationPeer? at, int depth)
+    {
+        for (int i = 0; at != null && i < 2000 && depth < 60; i++)
+        {
+            heard.Add(at.GetName());
+            Into(at.GetChildren().FirstOrDefault(), depth + 1);
+            IReadOnlyList<AutomationPeer>? beside = at.GetParent()?.GetChildren();
+            int here = -1;
+            for (int k = 0; k < (beside?.Count ?? 0); k++) if (ReferenceEquals(beside![k], at)) here = k;
+            at = here >= 0 && here + 1 < beside!.Count ? beside[here + 1] : null;
+        }
+    }
+    Into(reader ??= ControlAutomationPeer.CreatePeerForElement(shell), 0);
+    return heard;
 }
 
 /// A program as if it had been built, or only added if there's no version.
