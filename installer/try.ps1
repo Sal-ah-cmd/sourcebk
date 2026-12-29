@@ -161,7 +161,7 @@ Start-Sleep 2
 Picture 'start options'
 Check 'what a program is started with is in its shortcut' ((Link 'Hello there').Arguments -eq '--small')
 Press $window 'Files'
-Press $window 'Check'
+Press $window 'Check its files'
 Start-Sleep 1
 Picture 'files'
 $whole = Says $window 'as (it was|they were) built\.$' 10
@@ -170,9 +170,10 @@ Check 'its files still count as whole' ($null -ne $whole)
 Press $window 'Log'
 Start-Sleep 1
 Picture 'log'
-Press $window 'Overview'
 Hello 'two'
-Press $window 'Look for changes'
+Press $window 'Library'
+Press $window 'Hello there'
+Press $window 'Update now' 30 # It has looked by itself.
 Start-Sleep 2
 Check 'it is built again after a change' ($null -ne (WaitFor $window 'Look for changes' 200))
 Press $window 'Open Hello there'
