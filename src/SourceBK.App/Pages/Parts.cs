@@ -153,6 +153,7 @@ sealed class FilesPart(string id, bool remove) : Page
     bool damaged;
 
     public override void Opened() => Measure();
+    public override void Changed() => Measure();
 
     async void Measure()
     {

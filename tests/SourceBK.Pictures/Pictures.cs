@@ -414,6 +414,15 @@ Check("start options are saved", library.Find("tiled")!.Choices.Arguments == "--
 Find<Avalonia.Controls.Primitives.ToggleButton>("Desktop").IsChecked = true;
 Wait(0.5);
 Check("so is a shortcut on the desktop", library.Find("tiled")!.Choices.Desktop == true);
+Click("Overview");
+Wait(0.5);
+bool Sized(string size) => shell.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsEffectivelyVisible && t.Text?.StartsWith(size, StringComparison.Ordinal) == true && t.Text.Contains("source and build files"));
+Check("it's small", Sized("less than 1 MB"));
+Write(Path.Combine(library.Find("tiled")!.Folder.Work, "large.bin"), new string('x', 5 << 20));
+library.Change(library.Find("tiled")!, c => c with { Betas = true }); // Something happened, as at the end of a build.
+shell.Beat();
+Wait(0.5);
+Check("its size is measured again after that", Sized("5 MB"));
 Click("Files");
 Wait(0.5);
 Click("Check");

@@ -27,6 +27,13 @@ sealed class ProgramPage(string id) : Page
 
     public override void Refresh() => Check(true);
 
+    /// <summary>A build that ended leaves more, or other, files behind.</summary>
+    public override void Changed()
+    {
+        Redraw();
+        if (Host != null) Measure();
+    }
+
     async void Measure()
     {
         if (Library.Find(id, true) is not { } entry) return;
