@@ -72,8 +72,7 @@ sealed unsafe partial class WindowsProcess : IRunning
 
             StartupInfo info = new() { Size = (uint)sizeof(StartupInfo), Flags = 0x100, Input = nul, Output = outWrite, Error = errWrite, Attributes = attributes };
             string place = "";
-            string v = Environment.GetEnvironmentVariable("SOURCEBK_PROBE") ?? "station token logon admin privileges";
-            if (launch.Cage != null) { if (v.Contains("station") || v.Contains("desktop")) (screen, place) = Screen(sid); if (v.Contains("token")) lesser = Lesser(); }
+            if (launch.Cage != null) { (screen, place) = Screen(sid); lesser = Lesser(); }
             uint flags = NoWindow | UnicodeEnvironment | ExtendedInfo | (launch.Background ? BelowNormal : 0);
             char[] line = [.. command, '\0'], environment = Block(launch.Env), desktop = [.. place, '\0'];
             ProcessInformation started;
@@ -159,7 +158,6 @@ sealed unsafe partial class WindowsProcess : IRunning
             Must(GetUserObjectInformationW(station, 2, room, 512, out _), Lang.Build.PrepareScreen);
             // A new screen always lands on the station that the program is on at the moment.
             nint home = GetProcessWindowStation();
-            if (!(Environment.GetEnvironmentVariable("SOURCEBK_PROBE") ?? "station").Contains("station")) { Must(GetUserObjectInformationW(home, 2, room, 512, out _), "x"); return (With($"D:(A;;GA;;;{me})(A;;GA;;;{Text(cage)})S:(ML;;NW;;;LW)", rules => CreateDesktopW(name, 0, 0, 0, 0x02000000, rules)), $"{new string(room)}\\{name}"); }
             Must(SetProcessWindowStation(station), Lang.Build.PrepareScreen);
             try { return (With($"D:(A;;GA;;;{me})(A;;GA;;;{Text(cage)})S:(ML;;NW;;;LW)", rules => CreateDesktopW(name, 0, 0, 0, 0x02000000, rules)), $"{new string(room)}\\{name}"); }
             finally { SetProcessWindowStation(home); }
@@ -189,7 +187,7 @@ sealed unsafe partial class WindowsProcess : IRunning
     {
         const uint disableMost = 1, primary = 0x0001 | 0x0002 | 0x0008 | 0x0080; // Assign, duplicate, query, change its defaults.
         Must(OpenProcessToken(GetCurrentProcess(), primary, out nint own), Lang.Build.PrepareSandbox);
-        nint groups = 0, administrators = 0;
+        nint groups = 0, administrators = 0, me = 0, rules = 0;
         try
         {
             GetTokenInformation(own, 28, 0, 0, out uint size); // The sign-in's own identity.
@@ -199,17 +197,24 @@ sealed unsafe partial class WindowsProcess : IRunning
             SidAndAttributes* without = stackalloc SidAndAttributes[2];
             without[0] = new() { Sid = administrators };
             uint count = 1;
-            string v = Environment.GetEnvironmentVariable("SOURCEBK_PROBE") ?? "station token logon admin privileges";
-            if (!v.Contains("admin")) count = 0;
-            if (v.Contains("logon") && *(uint*)groups > 0) without[count++] = new() { Sid = ((SidAndAttributes*)((byte*)groups + sizeof(nint)))->Sid };
-            Must(CreateRestrictedToken(own, v.Contains("privileges") ? disableMost : 0, count, without, 0, 0, 0, 0, out nint lesser), Lang.Build.PrepareSandbox);
+            if (*(uint*)groups > 0) without[count++] = new() { Sid = ((SidAndAttributes*)((byte*)groups + sizeof(nint)))->Sid };
+            Must(CreateRestrictedToken(own, disableMost, count, without, 0, 0, 0, 0, out nint lesser), Lang.Build.PrepareSandbox);
+            // If SourceBK itself runs as administrator, what it starts belongs to the administrators. Without that group, it couldn't even get at itself.
+            string user = WindowsIdentity.GetCurrent().User!.Value;
+            if (!ConvertStringSidToSidW(user, out me) || !SetTokenInformation(lesser, 4, &me, (uint)sizeof(nint)) ||
+                !ConvertStringSecurityDescriptorToSecurityDescriptorW($"D:(A;;GA;;;{user})(A;;GA;;;SY)", 1, out rules, 0) || !GetSecurityDescriptorDacl(rules, out _, out nint list, out _) || !SetTokenInformation(lesser, 6, &list, (uint)sizeof(nint)))
+            {
+                int why = Marshal.GetLastPInvokeError();
+                CloseHandle(lesser);
+                throw new Problem(Lang.Build.Windows(Lang.Build.PrepareSandbox, new Win32Exception(why).Message));
+            }
             return lesser;
         }
         finally
         {
             CloseHandle(own);
             if (groups != 0) Marshal.FreeHGlobal(groups);
-            if (administrators != 0) LocalFree(administrators);
+            foreach (nint pointer in new[] { administrators, me, rules }) if (pointer != 0) LocalFree(pointer);
         }
     }
 
@@ -358,6 +363,9 @@ sealed unsafe partial class WindowsProcess : IRunning
     [LibraryImport("kernel32.dll")] private static partial nint GetCurrentProcess();
     [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool OpenProcessToken(nint process, uint access, out nint token);
     [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetTokenInformation(nint token, int what, nint room, uint size, out uint needed);
+    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool SetTokenInformation(nint token, int what, void* value, uint size);
+    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetSecurityDescriptorDacl(nint rules, [MarshalAs(UnmanagedType.Bool)] out bool there, out nint list, [MarshalAs(UnmanagedType.Bool)] out bool usual);
     [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool CreateRestrictedToken(nint token, uint flags, uint count, SidAndAttributes* without, uint privileges, nint which, uint only, nint those, out nint lesser);
     [LibraryImport("advapi32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]

@@ -68,7 +68,6 @@ Group("origins", () =>
     Origins.Release(Equal);
     Origins.Hands(Equal, Path.Combine(temp, "origins"));
 });
-if (only == "probe") Group("probe", Probe);
 if (only == "real") Group("real", () => Origins.Real(Equal));
 Group("backups", () => Settling.Backed(Equal, Refused, Path.Combine(temp, "backups")));
 if (windows) Group("windows", Windows);
@@ -580,32 +579,6 @@ void Compiler()
         if (!said.Contains("built 2")) foreach (string line in said.TakeLast(60)) Console.WriteLine("     " + line);
     }
     finally { place.Forget(room.Program); }
-}
-
-void Probe()
-{
-    (BuildRoom room, LocalBuild place) = Caged("probe");
-    Write(Path.Combine(room.Program.Source, "look.ps1"), """
-        Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll", SetLastError = true)] public static extern IntPtr OpenInputDesktop(uint f, bool i, uint a); [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)] public static extern IntPtr OpenDesktopW(string n, uint f, bool i, uint a); [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)] public static extern IntPtr OpenWindowStationW(string n, bool i, uint a); [DllImport("user32.dll", SetLastError = true)] public static extern bool SetProcessWindowStation(IntPtr s);'
-        $s = [W.U]::OpenWindowStationW('WinSta0', $false, 0x203); "station $s $([Runtime.InteropServices.Marshal]::GetLastWin32Error())"
-        if ($s -ne 0) { "moved $([W.U]::SetProcessWindowStation($s))" }
-        $d = [W.U]::OpenInputDesktop(0, $false, 0x81); "input $d $([Runtime.InteropServices.Marshal]::GetLastWin32Error())"
-        $e = [W.U]::OpenDesktopW('Default', 0, $false, 0x81); "default $e $([Runtime.InteropServices.Marshal]::GetLastWin32Error())"
-        """);
-    foreach (string v in new[] { "nothing", "desktop", "station", "token", "token privileges", "token admin", "token admin privileges", "token logon", "desktop token logon", "station token logon", "station token admin privileges", "station token logon admin privileges" })
-    {
-        Environment.SetEnvironmentVariable("SOURCEBK_PROBE", v);
-        List<string> said = [];
-        try
-        {
-            int hi = place.Run(room, "cmd /d /c echo hi", false, said.Add, default);
-            Console.WriteLine($"{v,-40} cmd 0x{hi:X8} {string.Join('|', said.Skip(1))}");
-            said.Clear();
-            if (hi == 0) { int look = place.Run(room, "powershell -NoProfile -ExecutionPolicy Bypass -File look.ps1", false, said.Add, default); Console.WriteLine($"{"",-40} look 0x{look:X8} {string.Join('|', said.Skip(1))}"); }
-        }
-        catch (Problem ex) { Console.WriteLine($"{v,-40} {ex.Message}"); }
-    }
-    place.Forget(room.Program);
 }
 
 /// <summary>What a build starts must end with it. Afterwards SourceBK works in the same folders without the cage.</summary>
