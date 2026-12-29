@@ -17,6 +17,7 @@ sealed class AddPage(string start = "") : Page
     List<string>? releases;
     string? trouble;
     string? going; // What it's doing while it looks at a project that has no recipe.
+    List<string> warnings = []; // What the source check noticed about where it comes from.
     CancellationTokenSource looking = new();
     TextBox box = new();
 
@@ -71,6 +72,8 @@ sealed class AddPage(string start = "") : Page
         if (!now) try { await Task.Delay(recipe == null ? 700 : 50, stop); } catch (TaskCanceledException) { return; }
         if (recipe != before || recipe == null) { releases = null; trouble = null; }
         trouble ??= wrong;
+        warnings = [];
+        if ((recipe?.Source ?? address) is { } checkLink && !Address.Local(checkLink)) { warnings = SourceCheck.Of(checkLink, null, DateTimeOffset.UtcNow); Inspect(checkLink, stop); }
         // Looking at a project can need a download first, and those only start with a button.
         if (address is { } link && First(link) == null) { WorkOut(link, stop); return; }
         Draw();
@@ -79,6 +82,17 @@ sealed class AddPage(string start = "") : Page
         catch (OperationCanceledException) { return; }
         catch (Problem ex) { trouble = ex.Message; }
         if (!stop.IsCancellationRequested) Draw();
+    }
+
+    /// <summary>Asks GitHub about the source in the background, and shows what the check makes of the answer.</summary>
+    async void Inspect(string link, CancellationToken stop)
+    {
+        try
+        {
+            List<string> found = SourceCheck.Of(link, await Task.Run(() => SourceCheck.Look(link, stop), stop), DateTimeOffset.UtcNow);
+            if (!stop.IsCancellationRequested) { warnings = found; Draw(); }
+        }
+        catch (OperationCanceledException) { }
     }
 
     static readonly Dictionary<string, string> Git = new() { ["git"] = "2+" };
@@ -133,6 +147,7 @@ sealed class AddPage(string start = "") : Page
             found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary, "Small"))), Ui.Fields([.. fields]))),
+            warnings.Count == 0 ? null : Ui.Note([Ui.Heading(Lang.Check.Heading), .. warnings.Select(w => (Control?)Ui.Text(w)), Ui.Quiet(Lang.Check.About, "Small")]),
             Ui.Quiet(there ? Lang.Add.There(found.Name) : Shell.Work.Busy ? Lang.Add.Busy : After(found.Source, newest)));
     }
 

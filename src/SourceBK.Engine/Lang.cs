@@ -197,6 +197,7 @@ public static class Lang
         public static string StillHave(string version) => $"You still have {version}.";
         public const string NothingInstalled = "Nothing was installed.", TryAgain = "Try again", ViewLog = "View the log", NoLog = "There's no log yet.",
             OwnSteps = "There's no recipe for this program. SourceBK worked the steps out by itself, and they can be wrong. The log has the details.";
+        public static string NoBackup(string why) => $"The settings couldn't be backed up: {why}";
 
         // Waits for an answer
         public static string Moved(string name) => $"{name} was changed after it came out";
@@ -272,6 +273,9 @@ public static class Lang
 
         // Files
         public const string Folder = "Its folder", Clear = "Source and build files", ClearAbout = "Without them, the next update takes longer.", Check = "Check its files", CheckAbout = "Compares every file with what was built.", CheckNow = "Check", Checking = "Checking...";
+        public const string Backup = "Settings backup", Restore = "Restore", BackupNone = "Saved by itself before each update, so a bad one can't ruin them.", BackupGone = "That backup isn't there anymore.", BackupBad = "A file in the backup led outside the program's folder.", RestoreClose = "Close the program first, then restore its settings.";
+        public static string BackupHas(string when, int count) => $"Saved before each update. The newest is from {when}, with {(count == 1 ? "one file" : $"{count} files")}.";
+        public static string Restored(string when) => $"Put back the settings from {when}.";
         public static string Whole(int count, int own) => $"{(count == 1 ? "Its one file is as it was built." : $"All {count:N0} files are as they were built.")}{(own == 0 ? "" : own == 1 ? " One more is yours or the program's own." : $" {own:N0} more are yours or the program's own.")}";
         public static string Damaged(int changed, int missing, string names) => $"{(changed == 0 ? "" : changed == 1 ? "1 file was changed" : $"{changed:N0} files were changed")}{(changed > 0 && missing > 0 ? ", " : "")}{(missing == 0 ? "" : missing == 1 ? "1 file is missing" : $"{missing:N0} files are missing")}: {names}";
         public const string Repair = "Building it again puts them back.";
@@ -422,6 +426,18 @@ public static class Lang
             "full" => "There's no room for another icon in the program file.",
             _ => "SourceBK doesn't know this kind of program file.",
         };
+    }
+
+    // ---- The source check ----
+
+    public static class Check
+    {
+        public const string Heading = "Worth a look before you build", About = "None of this means the project is unsafe. It's only what stood out. Add sources you trust.";
+        public static string Owner(string full) => $"This project now lives at {full}, not where the link points. Someone may have taken the name over.";
+        public const string BrandNew = "This project was created in the last day. A fresh copy of a known project is a common trick.";
+        public static string Days(int days) => $"This project is only {days} days old. A fresh copy of a known project is a common trick.";
+        public static string SameName(string name, string owner) => $"There's a well-known \"{name}\" kept by {owner}. Make sure this is the one you mean, not a copy.";
+        public static string LikeName(string name, string owner) => $"The name is almost \"{name}\", the well-known one kept by {owner}. Make sure this isn't a copy.";
     }
 
     // ---- Where source comes from ----
@@ -608,6 +624,7 @@ public static class Lang
         public const string Missing = "Something is missing. Run sourcebk without anything to see how it works.", NoRecipe = "There's no recipe with that name, and it isn't a link to a project.", Stopped = "Stopped.",
             NotBuilt = "not built", NotInstalled = "isn't installed", UpdateReady = "update ready", NotHere = "(not on this computer yet)";
         public static string Error(string why) => $"Error: {why}";
+        public static string Warning(string what) => $"Heads up: {what}";
         public static string OnlyReleases(string name) => $"{name}'s recipe is only for certain releases.";
         public static string WorkedOut(string? type, string source) => $"There's no recipe for this. SourceBK worked the steps out by itself and took it for {type}. That may be wrong. To see them: sourcebk steps {(source.Contains(' ') ? $"\"{source}\"" : source)}";
         public static string Added(string name, string id) => $"Added {name}. Build it with: sourcebk build {id}";

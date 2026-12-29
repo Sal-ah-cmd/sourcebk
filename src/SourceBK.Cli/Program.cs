@@ -14,6 +14,7 @@ try
             bool code = args.ElementAtOrDefault(2) == "code";
             Entry entry = library.Add(Load(Need(1), code));
             if (code && !Library.TakesCode(entry.Recipe)) throw new Problem(Lang.Command.OnlyReleases(entry.Recipe.Name));
+            foreach (string warning in SourceCheck.Of(entry.Recipe.Source, SourceCheck.Look(entry.Recipe.Source, stop.Token), DateTimeOffset.UtcNow)) Console.WriteLine(Lang.Command.Warning(warning));
             if (code) entry = library.Change(entry, c => c with { Code = true });
             if (entry.Recipe.Type != null) Console.WriteLine(Lang.Command.WorkedOut(entry.Recipe.Type, args[1]));
             Console.WriteLine(Lang.Command.Added(entry.Recipe.Name, entry.Id));

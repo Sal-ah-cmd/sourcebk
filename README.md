@@ -11,6 +11,7 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Library: search, filters for category, tag, kind and status, groups, sorting, and three ways to show it. Every program has a menu.
 - A program's page has seven tabs: how it's doing, its versions, how it's built, your own icon, how it starts, its files and its log.
 - Your own icon: drop in a picture, and it shows in the library, on the shortcuts and in the program file. It stays through updates and going back, and the original is one press away. See below for where it can't go in.
+- A source check when you add something, and a backup of a program's settings before each update. See below.
 - Updates: everything that's newer than what you have, in one place.
 - Building: one program at a time, and the others wait in line.
 - The first start asks where everything should go and offers the tested recipes. It can be any folder on a drive of this PC that uses NTFS, and only you get into it.
@@ -72,6 +73,9 @@ It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vc
 - Steps are never handed to a command prompt. They're split into words and started directly.
 - Tools are only used if their SHA-256 is the one written down in SourceBK, and are checked again before every build. Libraries from MSYS2 are checked by their makers' signature, and Electron by the SHA-256 its makers publish.
 - A new version has to pass a Defender scan before it replaces the old one, and a small test if its recipe has one. The old one stays.
+- Before each update, a program's own settings in its folder are saved. If an update ruins them, you can put the last ones back from the program's Files tab. The last five are kept.
+- When you add something, a source check looks at where it comes from and warns if the project is only days old, if its name copies a well-known one kept by someone else, or if the repo has moved owner. It never says a project is safe, only what stood out.
+- Before every version of SourceBK goes out, a test builds a hostile project in the sandbox and checks it can't read your files, go online, write outside its folder, or leave anything running once the build ends.
 - New releases wait three days before they go in by themselves.
 - Zips are opened with care: nothing in one can end up outside its folder or be written through a link. A folder of yours is only read, and the build works on a copy that it can't leave.
 - If you pick another folder for the library, it's closed to other people who use the PC, because Windows would let them change files there. OneDrive's folders, network drives and USB sticks are refused.

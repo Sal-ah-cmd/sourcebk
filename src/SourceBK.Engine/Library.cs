@@ -370,7 +370,11 @@ public sealed class Library
         if (Running(entry)) return Outcome.Waiting;
         try
         {
-            if (entry.Installed != null) Keep.CopyOwn(f.App, entry.Installed, f.Fresh, entry.Waiting);
+            if (entry.Installed != null)
+            {
+                Keep.CopyOwn(f.App, entry.Installed, f.Fresh, entry.Waiting);
+                try { Backups.Save(f, entry.Installed); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { log?.Invoke(Lang.Program.NoBackup(ex.Message)); }
+            }
             // The user's icon goes in before anyone sees this version. Without it, it's still the program they wanted.
             try { Own.Dress(f.Fresh, entry.Waiting, f, entry.Choices); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Problem) { if (log != null) log($"The icon couldn't go in: {ex.Message}"); }
@@ -490,7 +494,7 @@ public sealed class Library
         Interlocked.Increment(ref changes);
         ProgramFolder f = entry.Folder;
         bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed);
-        foreach (string folder in new[] { f.Fresh, f.Previous, f.Work, f.Given, f.Own }) Files.Delete(folder);
+        foreach (string folder in new[] { f.Fresh, f.Previous, f.Work, f.Given, f.Own, f.Backups }) Files.Delete(folder);
         place.Forget(f);
         foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
         if (!empty) return f.App;

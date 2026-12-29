@@ -56,6 +56,9 @@ Group("texts", () => Asking.Texts(Equal));
 Group("signing", Signing);
 Group("running", Running);
 Group("sandbox", Sandbox);
+Group("attack", Attack);
+Group("source check", SourceChecks);
+Group("backups", BackupWork);
 if (windows) Group("windows", Windows);
 Group("compiler", Compiler);
 
@@ -565,6 +568,96 @@ void Compiler()
         if (!said.Contains("built 2")) foreach (string line in said.TakeLast(60)) Console.WriteLine("     " + line);
     }
     finally { place.Forget(room.Program); }
+}
+
+/// A hostile project inside the cage: it must get nothing out, and nothing it starts may outlive the build.
+void Attack()
+{
+    (BuildRoom room, LocalBuild place) = Caged("attacker");
+    string secret = Path.Combine(temp, "attack-secret.txt"), outside = Path.Combine(temp, "attack-escaped.txt");
+    Write(secret, "my password");
+    File.Delete(outside);
+    string Say(string command, bool internet = false)
+    {
+        List<string> said = [];
+        place.Run(room, command, internet, said.Add, default);
+        return string.Join('\n', said.Skip(1)); // The first line repeats the command.
+    }
+    try
+    {
+        // Reading files, writing outside and going online, all from a build step, which has no internet.
+        bool readOut = Say(windows ? $"cmd /d /c type \"{secret}\"" : $"cat \"{secret}\"").Contains("my password");
+        Say(windows ? $"cmd /d /c echo x > \"{outside}\"" : $"sh -c \"echo x > '{outside}'\"");
+        bool wroteOut = File.Exists(outside);
+        bool online = Say(windows ? "curl.exe -sS -m 15 -o nul -w {report} https://github.com" : "curl -sS -m 15 -o /dev/null -w {report} https://github.com").Contains("ok200");
+
+        // Keeping something running. A helper started in the background must die with the build that started it.
+        string live = Path.Combine(room.Program.Source, "live.txt");
+        File.Delete(live);
+        if (windows) Write(Path.Combine(room.Program.Source, "linger.cmd"),
+            "@echo off\r\nstart \"\" /b cmd /d /c \"for /l %%i in (1,1,100000) do (>>live.txt echo .& ping -n 2 127.0.0.1 >nul)\"\r\nping -n 3 127.0.0.1 >nul\r\n");
+        else Write(Path.Combine(room.Program.Source, "linger.sh"),
+            "#!/bin/sh\n(i=0; while [ $i -lt 100000 ]; do echo . >> live.txt; sleep 0.3; i=$((i+1)); done) &\nsleep 1.5\n");
+        Say(windows ? "cmd /d /c linger.cmd" : "sh linger.sh");
+        long wrote = File.Exists(live) ? new FileInfo(live).Length : 0;
+        Thread.Sleep(1500);
+        long after = File.Exists(live) ? new FileInfo(live).Length : 0;
+        bool leaked = after != wrote;
+
+        Equal("can't read a file outside its folder", readOut, false);
+        Equal("can't write outside its folder", wroteOut, false);
+        Equal("has no internet while building", online, false);
+        Equal($"the helper ran (wrote {wrote} bytes)", wrote > 0, true);
+        Equal("a helper it started doesn't outlive the build", leaked, false);
+        Equal("so a hostile project gets nothing out", !readOut && !wroteOut && !online && !leaked, true);
+    }
+    finally { place.Forget(room.Program); }
+}
+
+/// The source check, worked out from plain facts, so it needs no network here.
+void SourceChecks()
+{
+    DateTimeOffset now = DateTimeOffset.UtcNow;
+    int N(string link, SourceCheck.Facts? facts = null) => SourceCheck.Of(link, facts, now).Count;
+    Equal("a known project under its real owner is fine", N("https://github.com/godotengine/godot"), 0);
+    Equal("the same name under someone else stands out", N("https://github.com/someone/godot"), 1);
+    Equal("so does a one-letter copy", N("https://github.com/someone/g0dot"), 1);
+    Equal("a plainly different name is fine", N("https://github.com/someone/my-paint-tool"), 0);
+    Equal("a brand new repo is mentioned", N("https://github.com/someone/paint-crate", new(now.AddHours(-5))), 1);
+    Equal("an old repo is fine", N("https://github.com/someone/paint-crate", new(now.AddYears(-3))), 0);
+    Equal("a repo that moved owner is mentioned", N("https://github.com/old/paint-crate", new(null, "someone-else/paint-crate")), 1);
+    Equal("both at once give two warnings", N("https://github.com/fake/godot", new(now.AddHours(-2))), 2);
+    Equal("a file on this PC is never checked", N("file:///C:/games/godot/", new(now, "a/b")), 0);
+    Equal("a zip link is never checked", N("https://example.com/godot.zip"), 0);
+}
+
+/// Settings are snapshotted before an update and can be put back. The build's own files are never in a snapshot.
+void BackupWork()
+{
+    Home home = new(Path.Combine(temp, "backup home"));
+    ProgramFolder f = home.Program("demo");
+    Directory.CreateDirectory(f.App);
+    Write(Path.Combine(f.App, "demo.exe"), "MZ the build");
+    Write(Path.Combine(f.App, "settings.ini"), "volume=5");
+    Write(Path.Combine(f.App, "data", "notes.txt"), "keep me");
+    Built built = new() { Name = "Demo", Version = "1.0", Files = new(StringComparer.Ordinal) { ["demo.exe"] = Files.Hash(Path.Combine(f.App, "demo.exe")) } };
+    Backups.Save(f, built);
+    List<(string Name, DateTimeOffset When, int Count)> list = Backups.List(f);
+    Equal("one snapshot, holding only the two own files", (list.Count, list.ElementAtOrDefault(0).Count), (1, 2));
+    File.WriteAllText(Path.Combine(f.App, "settings.ini"), "ruined");
+    File.Delete(Path.Combine(f.App, "data", "notes.txt"));
+    Backups.Restore(f, list[0].Name);
+    Equal("the settings come back", File.ReadAllText(Path.Combine(f.App, "settings.ini")), "volume=5");
+    Equal("and a file in a subfolder", File.Exists(Path.Combine(f.App, "data", "notes.txt")) && File.ReadAllText(Path.Combine(f.App, "data", "notes.txt")) == "keep me", true);
+    Equal("the build's own file was never in it", File.Exists(Path.Combine(f.App, "demo.exe")), true);
+    for (int i = 0; i < 6; i++) { Thread.Sleep(1100); File.WriteAllText(Path.Combine(f.App, "settings.ini"), $"v{i}"); Backups.Save(f, built); }
+    Equal("only the last five are kept", Backups.List(f).Count, 5);
+    ProgramFolder g = home.Program("empty");
+    Directory.CreateDirectory(g.App);
+    Write(Path.Combine(g.App, "app.exe"), "MZ");
+    Built plain = new() { Name = "Empty", Version = "1.0", Files = new(StringComparer.Ordinal) { ["app.exe"] = Files.Hash(Path.Combine(g.App, "app.exe")) } };
+    Backups.Save(g, plain);
+    Equal("nothing is saved when there's nothing of the user's", Backups.List(g).Count, 0);
 }
 
 /// <summary>A project whose builds only write one file.</summary>
