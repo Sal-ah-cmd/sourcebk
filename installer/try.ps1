@@ -101,6 +101,9 @@ Press $window 'Library'
 Press $window 'Add a program'
 Fill $window 'Link to the source code' 'https://github.com/JannisX11/blockbench'
 Check 'it finds out how to build a link without a recipe' ($null -ne (WaitFor $window 'Try it' 60))
+$from = Says $window "^(Kept by JannisX11|github\.com didn't say)" 30 # GitHub only answers so many questions an hour, and others ask from here, too.
+"     $from"
+Check 'it says who keeps it, or that it could not ask' ($null -ne $from)
 Picture 'without a recipe'
 Press $window 'Try it' 30
 Start-Sleep 25
@@ -170,6 +173,10 @@ Check 'its files still count as whole' ($null -ne $whole)
 Press $window 'Log'
 Start-Sleep 1
 Picture 'log'
+$settings = "$env:APPDATA\Hello there"
+New-Item -ItemType Directory -Force "$settings\Cache" | Out-Null
+Set-Content "$settings\settings.ini" 'volume=5'
+Set-Content "$settings\Cache\much.bin" 'passing'
 Hello 'two'
 Press $window 'Library'
 Press $window 'Hello there'
@@ -181,12 +188,26 @@ Start-Sleep 3
 Press $window 'Library'
 Start-Sleep 1
 Picture 'library with three programs'
+Press $window 'Hello there'
+Press $window 'Files'
+Press $window 'See backups'
+Check 'it knows where its settings are' ($null -ne (Says $window 'Roaming\\Hello there' 10))
+Start-Sleep 1
+Picture 'settings backup'
 Check 'with the change in it' ((Get-Content $said -ErrorAction SilentlyContinue) -eq 'two')
 Check 'the icon came along with the update' ((Color $built) -eq '12 200 34' -and (Get-FileHash $built).Hash -ne $first)
 $log = Get-Content "$home2\programs\hello-there\log.txt"
 Check 'only what changed was compiled' (($log -match 'Building C object.*main\.c').Count -eq 1 -and ($log -match 'Building C object.*other\.c').Count -eq 0)
 [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
 $sourcebk = "$app\command\sourcebk.exe"
+$saved = & $sourcebk settings hello-there
+$saved
+Check 'the settings were saved before the update' (($saved -match 'before an update').Count -eq 1)
+Set-Content "$settings\settings.ini" 'ruined'
+& $sourcebk settings hello-there restore (($saved | Where-Object { $_ -match '^\d{8}-\d{6}' } | Select-Object -Last 1) -split ' ')[0]
+Check 'and can be put back' ((Get-Content "$settings\settings.ini") -eq 'volume=5')
+Remove-Item -Recurse $settings
+& $sourcebk look https://github.com/Orama-Interactive/Pixelorama
 # A change to how it's built isn't run before the user has seen it.
 Hello 'three'
 Add-Content "$mine\CMakeLists.txt" 'option(HELLO_WERROR "Stop at warnings" ON)'

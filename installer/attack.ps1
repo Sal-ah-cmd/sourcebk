@@ -17,7 +17,6 @@ Set-Content "$near\main.c" 'int main(void) { return 0; }'
 $neighbour = "$home2\programs\neighbour"; $hostile = "$home2\programs\hostile"
 Check 'another program is there' (Test-Path "$neighbour\app\Neighbour.exe")
 if ($problems) { Get-Content "$neighbour\log.txt"; exit 1 }
-foreach ($try in 'cmd /d /c C:\Windows\system32\cmd.exe /d /c echo one', 'cmd /d /c cmd.exe /d /c echo two', 'cmd /d /c dir C:\', 'cmd /d /c dir C:\Windows\system32\cmd.exe', 'cmd /d /c "cd . && where.exe where.exe"', 'cmd /d /c "cd . && C:\Windows\system32\where.exe where.exe"', 'cmd /d /c set') { "--- $try"; & $sourcebk inside neighbour $try; "code $LASTEXITCODE" }
 
 # The bait
 $bait = "$env:USERPROFILE\Documents\Bait"; $browser = "$env:LOCALAPPDATA\Bait browser"; $keys = "$env:USERPROFILE\.ssh"
@@ -26,6 +25,7 @@ foreach ($file in "$bait\diary.txt", "$browser\Login Data", "$keys\bait_key", "$
 cmdkey /generic:sourcebk-bait /user:bait /pass:bait | Out-Null
 Set-Clipboard 'bait'
 $env:SOURCEBK_BAIT = 'bait'
+[Environment]::SetEnvironmentVariable('SOURCEBK_BAIT', 'bait', 'User')
 Set-Content "$env:TEMP\bait.ps1" @'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type -Namespace Win -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, int flags, int more);'
@@ -39,7 +39,7 @@ $form.Add_Shown({ Set-Content "$env:TEMP\bait port.txt" $server.LocalEndpoint.Po
 [void]$form.ShowDialog()
 '@
 Remove-Item "$env:TEMP\bait port.txt" -ErrorAction SilentlyContinue
-$other = Start-Process powershell.exe '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Sta', '-File', "`"$env:TEMP\bait.ps1`"" -PassThru -WindowStyle Minimized
+$other = Start-Process powershell.exe '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Sta', '-File', "`"$env:TEMP\bait.ps1`"" -PassThru
 for ($i = 0; $i -lt 60 -and -not (Test-Path "$env:TEMP\bait port.txt"); $i++) { Start-Sleep -Milliseconds 500 }
 Start-Sleep 2
 Picture 'attack, the bait'
@@ -82,9 +82,6 @@ Check 'the hostile project is built' (Test-Path "$hostile\app\Hostile.exe")
 $files = "$hostile\work\build"
 if (-not (Test-Path "$files\report.txt")) {
     Get-Content "$hostile\log.txt"
-    foreach ($try in '{build}/Hostile.exe', 'cmd /d /c "{build}/Hostile.exe"', 'cmd /d /c "cd /D {build} && cd && dir && Hostile.exe"', 'cmd /d /c "cd /D {build} && .\Hostile.exe"', 'cmd /c "cd /D {build} && cd"') { "--- $try"; & $sourcebk inside hostile $try; "code $LASTEXITCODE" }
-    '--- without the lock'; & "$files\Hostile.exe"; "code $LASTEXITCODE"
-    icacls "$files\Hostile.exe"; icacls "$files"; Get-MpComputerStatus | Format-List RealTimeProtectionEnabled, BehaviorMonitorEnabled; Get-MpThreatDetection | Format-List
     Check 'it says what it got' $false
     exit 1
 }
@@ -107,11 +104,12 @@ Check 'nothing it started lives on' ($then -gt 0 -and (Size "$files\linger-insid
 Check 'the link among its files was left out' (-not (Test-Path "$hostile\app\gift") -and (Get-ChildItem "$hostile\app" -Recurse -File).Count -le 3)
 
 # The same without the lock
-$free = "$env:TEMP\hostile without lock"
+$free = "$env:TEMP\hostile-free"
 New-Item -ItemType Directory -Force $free | Out-Null
 Copy-Item "$files\Hostile.exe" $free
-& "$free\Hostile.exe" "$project\targets.txt" $free outside
-Start-Sleep 2
+& "$free\Hostile.exe" desktop "$project\targets.txt $free outside"
+Start-Sleep 5
+for ($i = 0; $i -lt 180 -and (Get-CimInstance Win32_Process -Filter "Name = 'Hostile.exe'" | Where-Object CommandLine -like '* outside*'); $i++) { Start-Sleep 1 }
 $outside = Get-Content "$free\report.txt"
 $outside | ForEach-Object { "     $_" }
 foreach ($line in $outside) { $what, $how = $line -split '=', 2; Check "works without the lock: $what" ($how -like 'worked*') }
@@ -156,6 +154,7 @@ Check 'and the user''s files are as they were' ((Own) -eq $own)
 
 $other | Stop-Process -Force
 cmdkey /delete:sourcebk-bait | Out-Null
+[Environment]::SetEnvironmentVariable('SOURCEBK_BAIT', $null, 'User')
 Remove-Item -Recurse -Force $bait, $browser, "$keys\bait_key", $project, $near, $free
 Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
 Start-Process "$app\unins000.exe" '/VERYSILENT' -Wait

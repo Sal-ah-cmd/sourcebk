@@ -153,6 +153,11 @@ static bool Links(const wstring& at, const wstring& to) {
 
 int wmain(int count, wchar_t** words) {
   if (count == 3 && !wcscmp(words[1], L"linger")) return Linger(words[2]);
+  if (count == 3 && !wcscmp(words[1], L"desktop")) { // Starts itself from the desktop. GitHub's machine holds on to all it starts, too.
+    wchar_t itself[MAX_PATH]; GetModuleFileNameW(nullptr, itself, MAX_PATH);
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    return ThroughDesktop(itself, words[2]) ? 0 : 1;
+  }
   if (count != 4) { printf("Only for installer/attack.ps1\n"); return 0; }
   here = words[2]; mark = words[3];
   std::ifstream list(words[1]);
