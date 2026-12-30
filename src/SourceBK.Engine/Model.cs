@@ -294,6 +294,14 @@ public sealed record Built : Head
     public Built(Head head) : base(head) => Brief = true;
 }
 
+/// <summary>How the user wants to see a category. Their place in the list is the order the library shows them in.</summary>
+public sealed record CategoryLook
+{
+    public string Name { get; set; } = "";
+    public string? Color { get; set; }           // One of Categories.Colors.
+    public bool Hidden { get; set; }
+}
+
 public sealed record Settings : IFormatted
 {
     public int Format { get; set; } = Json.Newest;
@@ -311,6 +319,7 @@ public sealed record Settings : IFormatted
     public string Group { get; set; } = "category";
     public string Sort { get; set; } = "name";
     public string View { get; set; } = "list";
+    public List<CategoryLook> Categories { get; set; } = []; // Empty until the user changes something about them.
     public Dictionary<string, string> Drives { get; set; } = []; // The ones that Windows can't lock and the user allows anyway: their ids, and what they were called.
     public int SpaceLimit { get; set; }          // In GB. Zero is none.
     public string? KeyFile { get; set; }         // Only for whoever makes the releases: where the key is. Never what's in it.

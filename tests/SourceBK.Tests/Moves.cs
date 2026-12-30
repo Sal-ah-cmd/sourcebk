@@ -335,6 +335,23 @@ static class Moves
         equal("the same as the project's follows the project", library.Find("one")!.Choices.Category, null);
         library.Tag(library.Find("one")!, []);
         equal("none at all is a choice, too", (library.Find("one")!.Tags.Count, library.Find("one")!.Choices.Tags == null), (0, false));
+        // Their order, their colors, and which ones show
+        library.Sort(library.Find("one")!, ["3D", "Work", "Games"]);
+        library.Sort(library.Find("two")!, ["Audio and music"]);
+        string Groups() => string.Join('|', Shelf.Arrange(library.Programs().Select(p => new Shelved(p, Shelf.Of(p))), new(), "category", "name", library.Settings.Categories).Select(g => g.Title));
+        equal("by name at first", Groups(), "3D|Audio and music");
+        library.Show("Audio and music", l => l with { Color = "blue" });
+        equal("a color changes no order", (string.Join('|', library.AllCategories().Take(4)), library.AllCategories()[^1]), ("Graphics and design|3D|Video and animation|Audio and music", "Work"));
+        library.Shift("Audio and music", true);
+        library.Shift("Audio and music", true);
+        library.Shift("Graphics and design", true);
+        equal("the user's order", (Groups(), string.Join('|', library.AllCategories().Take(3))), ("Audio and music|3D", "Graphics and design|Audio and music|3D"));
+        library.Show("3D", l => l with { Hidden = true });
+        equal("a hidden one makes way for the next", (Groups(), string.Join('|', Shelf.Categories(library.Programs().Select(p => new Shelved(p, Shelf.Of(p))), library.Settings.Categories).Select(c => c.Name))), ("Audio and music|Work", "Audio and music|Games|Work"));
+        library.Rename("Audio and music", "Sound", false);
+        equal("a new name keeps color and place", (Categories.Look(library.Settings.Categories, "Sound")?.Color, library.AllCategories().IndexOf("Sound"), Groups()), ("blue", 1, "Sound|Work"));
+        library.ResetCategories();
+        equal("all as at first", (Groups(), library.Settings.Categories.Count), ("3D|Sound", 0));
         library.Tag(library.Find("one")!, null);
         equal("and it can be taken back", string.Join('|', library.Find("one")!.Tags), "fun");
     }

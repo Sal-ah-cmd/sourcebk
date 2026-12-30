@@ -8,6 +8,20 @@ public static partial class Categories
     /// <summary>The ones SourceBK knows. The user can add any others.</summary>
     public static IReadOnlyList<string> Known => Lang.Shelf.Categories;
 
+    /// <summary>What a category can be marked with. In the middle between light and dark, so they show on both.</summary>
+    public static readonly IReadOnlyList<(string Name, string Value)> Colors =
+        [("red", "#D9534A"), ("orange", "#D9822B"), ("yellow", "#B8960C"), ("green", "#3E9B5F"), ("teal", "#2A9D9D"), ("blue", "#4A7BD9"), ("purple", "#8B62D1"), ("pink", "#CC5C9B")];
+
+    public static CategoryLook? Look(IReadOnlyList<CategoryLook> looks, string name) => looks.FirstOrDefault(l => l.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    public static bool Hidden(IReadOnlyList<CategoryLook> looks, string name) => Look(looks, name)?.Hidden == true;
+
+    /// <summary>The place of a category in the user's order. Those that aren't in it come after all others, by name.</summary>
+    public static int Place(IReadOnlyList<CategoryLook> looks, string name)
+    {
+        for (int i = 0; i < looks.Count; i++) if (looks[i].Name.Equals(name, StringComparison.OrdinalIgnoreCase)) return i;
+        return int.MaxValue;
+    }
+
     /// <summary>Files that say it, wherever they are in a project.</summary>
     internal static readonly string[] Files = ["**/*.desktop", "**/*.desktop.in", "**/*.desktop.in.in", "**/*.metainfo.xml", "**/*.metainfo.xml.in", "**/*.metainfo.xml.in.in", "**/*.appdata.xml", "**/*.appdata.xml.in", "**/*.appdata.xml.in.in"];
 
@@ -61,7 +75,37 @@ public static partial class Categories
 public sealed partial class Library
 {
     /// <summary>Every category there is: the known ones, and those that the user has added.</summary>
-    public List<string> AllCategories() => [.. SourceBK.Categories.Known.Concat(Programs().SelectMany(p => p.Category)).Distinct(StringComparer.OrdinalIgnoreCase)];
+    public List<string> AllCategories()
+    {
+        List<CategoryLook> looks = Settings.Categories;
+        // The order that sorts is stable: without one of the user's, it's SourceBK's own.
+        return [.. SourceBK.Categories.Known.Concat(Programs().SelectMany(p => p.Category)).Concat(looks.Select(l => l.Name)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(c => SourceBK.Categories.Place(looks, c))];
+    }
+
+    /// <summary>Changes how a category is shown. All of them are written down then, so that their order stays as it was on the screen.</summary>
+    public void Show(string name, Func<CategoryLook, CategoryLook> change)
+    {
+        List<CategoryLook> looks = Looks();
+        int at = SourceBK.Categories.Place(looks, name);
+        if (at < looks.Count) looks[at] = change(looks[at]);
+        Settings = Settings with { Categories = looks };
+    }
+
+    /// <summary>Moves a category up or down by one.</summary>
+    public void Shift(string name, bool up)
+    {
+        List<CategoryLook> looks = Looks();
+        int at = SourceBK.Categories.Place(looks, name), to = up ? at - 1 : at + 1;
+        if (at >= looks.Count || to < 0 || to >= looks.Count) return;
+        (looks[at], looks[to]) = (looks[to], looks[at]);
+        Settings = Settings with { Categories = looks };
+    }
+
+    /// <summary>Shows them all again, in the usual order and without colors.</summary>
+    public void ResetCategories() => Settings = Settings with { Categories = [] };
+
+    List<CategoryLook> Looks() => Settings.Categories is var looks ? [.. AllCategories().Select(c => SourceBK.Categories.Look(looks, c) ?? new() { Name = c })] : [];
+
     public List<string> AllTags() => [.. Programs().SelectMany(p => p.Tags).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>Says what a program is for. Null goes back to what the project says.</summary>
@@ -86,6 +130,10 @@ public sealed partial class Library
             List<string> now = [.. (tag ? entry.Tags : entry.Category).Select(n => n.Equals(from, StringComparison.OrdinalIgnoreCase) ? name : n)];
             _ = tag ? Tag(entry, now) : Sort(entry, now);
         }
+        // Its color and place go along, unless there's one of that name with its own.
+        List<CategoryLook> looks = Settings.Categories;
+        if (!tag && SourceBK.Categories.Look(looks, from) is { } look)
+            Settings = Settings with { Categories = [.. looks.Exists(l => l != look && l.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ? looks.Where(l => l != look) : looks.Select(l => l == look ? l with { Name = name } : l)] };
         return all.Count;
     }
 }

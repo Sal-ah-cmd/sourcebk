@@ -75,49 +75,6 @@ sealed class MovePage(string id) : Page
     }
 }
 
-/// <summary>Another name for a category or a tag, for all programs that have it.</summary>
-sealed class RenamePage : Page
-{
-    readonly string name;
-    readonly bool tag;
-    readonly TextBox box = new() { MinWidth = 240, MaxLength = 40 };
-
-    public RenamePage(string name, bool tag)
-    {
-        (this.name, this.tag) = (name, tag);
-        AutomationProperties.SetName(box, Lang.Sorting.Rename);
-        box.Text = name;
-    }
-
-    public override string Title => tag ? Lang.Sorting.RenameTag : Lang.Sorting.RenameThis;
-
-    public override void Opened()
-    {
-        Shell.Focus(box, name.Length);
-        box.SelectAll();
-    }
-
-    /// <summary>Nothing on here changes by itself, and someone is typing.</summary>
-    public override void Changed() { }
-
-    public override Control Body()
-    {
-        (box.Parent as Panel)?.Children.Remove(box);
-        Button go = Ui.Button(Lang.Sorting.Rename, Go, "main");
-        go.IsDefault = true;
-        return Ui.Column(16, Ui.Sides(box, go), Ui.Quiet(Lang.Sorting.Same));
-    }
-
-    async void Go()
-    {
-        int programs = 0;
-        string to = box.Text ?? "";
-        if (!await Shell.Try(() => programs = Library.Rename(name, to, tag))) return;
-        Shell.Go(Tab.Library);
-        Shell.Say(Lang.Sorting.Renamed(name, to.Trim(), programs), true);
-    }
-}
-
 /// <summary>Saves the library to one file, for another PC.</summary>
 sealed class SavePage : Page
 {

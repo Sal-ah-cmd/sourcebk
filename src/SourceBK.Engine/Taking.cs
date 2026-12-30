@@ -171,6 +171,7 @@ public static class Taking
                     {
                         CheckHours = Math.Clamp(s.CheckHours, 1, 168), WaitDays = Math.Clamp(s.WaitDays, 0, 30), Auto = s.Auto, Processor = s.Processor, WaitForFullScreen = s.WaitForFullScreen, Notify = s.Notify, OfferPrevious = s.OfferPrevious,
                         KeepBuildFiles = s.KeepBuildFiles, Theme = s.Theme, DesktopShortcuts = s.DesktopShortcuts, Group = s.Group, Sort = s.Sort, View = s.View,
+                        Categories = [.. s.Categories.Where(c => Categories.Tidy(c.Name, []) == c.Name).Take(100).Select(c => c with { Color = Categories.Colors.Any(o => o.Name == c.Color) ? c.Color : null })],
                     };
             }
         }

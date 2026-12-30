@@ -585,6 +585,12 @@ public static class Lang
     /// <summary>What the user makes of a program.</summary>
     public static class Sorting
     {
+        public const string All = "Categories", AllAbout = "The library shows them in this order. A hidden one isn't offered anymore. Its programs go into their next category, or into \"Everything else\".",
+            Change = "Order, colors and which ones show", Edit = "Change them", Up = "Up", Down = "Down", Color = "Color", NoColor = "No color", Reset = "As they were at first", InUse = "In use", NotUsed = "Not used yet";
+        public static string Used(int programs) => programs == 1 ? "1 program" : $"{programs} programs";
+        public static string For(string what, string name) => $"{what}, {name}";
+        public static string Shown(string name) => $"Show {name}";
+        public static string Named(string color) => char.ToUpperInvariant(color[0]) + color[1..];
         public const string Categories = "Categories", Tags = "Tags", About = "The library groups and filters by these.", Own = "Another category", NewTag = "A tag, such as pixel art", Add = "Add category", AddTag = "Add tag", Picked = "picked", Usual = "Use the project's own",
             Rename = "Rename", RenameThis = "Rename this category", RenameTag = "Rename this tag", Same = "If another one has that name already, the two become one.";
         public static string Renamed(string from, string to, int programs) => $"\"{from}\" is called \"{to}\" now, for {(programs == 1 ? "1 program" : $"{programs} programs")}.";

@@ -63,11 +63,17 @@ sealed class CustomizePart : Page
     {
         foreach (TextBox box in new[] { category, tag }) (box.Parent as Panel)?.Children.Remove(box);
         List<string> on = entry.Category, tags = entry.Tags;
+        List<CategoryLook> looks = Library.Settings.Categories;
         Button Chip(string name)
         {
             bool now = on.Contains(name, StringComparer.OrdinalIgnoreCase);
             Button chip = Ui.Button(name, () => { Library.Sort(entry, now ? on.Where(c => !c.Equals(name, StringComparison.OrdinalIgnoreCase)) : [.. on, name]); Redraw(); }, "chip");
             chip.Classes.Set("here", now);
+            if (CategoriesPage.Mark(looks, name, 10) is { } mark)
+            {
+                chip.Content = Ui.Row(8, mark, new TextBlock { Text = name });
+                AutomationProperties.SetName(chip, name);
+            }
             AutomationProperties.SetItemStatus(chip, now ? Lang.Sorting.Picked : "");
             return chip;
         }
@@ -78,7 +84,7 @@ sealed class CustomizePart : Page
             return word;
         }
         bool own = entry.Choices.Category != null || entry.Choices.Tags != null;
-        return Ui.Column(8, Ui.Heading(Lang.Sorting.Categories), Ui.Quiet(Lang.Sorting.About), Ui.Flow([.. Library.AllCategories().Select(Chip)]), Ui.Row(8, category, Ui.Button(Lang.Sorting.Add, AddCategory)),
+        return Ui.Column(8, Ui.Heading(Lang.Sorting.Categories), Ui.Quiet(Lang.Sorting.About), Ui.Flow([.. Library.AllCategories().Where(c => on.Contains(c, StringComparer.OrdinalIgnoreCase) || !Categories.Hidden(looks, c)).Select(Chip)]), Ui.Row(8, category, Ui.Button(Lang.Sorting.Add, AddCategory)), Ui.Button(Lang.Sorting.Change, () => Shell.Open(new CategoriesPage()), "link"),
             Ui.Heading(Lang.Sorting.Tags), tags.Count == 0 ? null : Ui.Flow([.. tags.Select(Word)]), Ui.Row(8, tag, Ui.Button(Lang.Sorting.AddTag, AddTag)),
             !own ? null : Ui.Flow(Ui.Button(Lang.Sorting.Usual, () => { Library.Tag(Library.Sort(entry, null), null); Redraw(); })));
     }

@@ -60,7 +60,7 @@ sealed class LibraryPage : Page
 
         // What isn't there anymore can't be picked anymore.
         var kinds = Shelf.Kinds(all);
-        var categories = Shelf.Categories(all);
+        var categories = Shelf.Categories(all, now.Categories);
         var tags = Shelf.Tags(all);
         List<Status> states = Shelf.States(all);
         static string? Still(string? picked, List<(string Name, int)> there) => there.Exists(t => t.Name == picked) ? picked : null;
@@ -97,14 +97,14 @@ sealed class LibraryPage : Page
     void Fill()
     {
         Settings now = Library.Settings;
-        var groups = Shelf.Arrange(now.Sort == "size" ? all.Select(s => s with { Bytes = sizes.GetValueOrDefault(s.Entry.Id) }) : all, filter, now.Group, now.Sort);
+        var groups = Shelf.Arrange(now.Sort == "size" ? all.Select(s => s with { Bytes = sizes.GetValueOrDefault(s.Entry.Id) }) : all, filter, now.Group, now.Sort, now.Categories);
         if (groups.Count == 0)
         {
             shown.Child = Ui.Note(Ui.Text(Lang.Shelf.NoMatch), Ui.Flow(Ui.Button(Lang.Shelf.ShowAll, () => { filter = new(); search.Text = ""; Redraw(); })));
             return;
         }
         (string Name, bool Tag)? one = filter.Category is { } c ? (c, false) : filter.Tag is { } t ? (t, true) : null;
-        shown.Child = Ui.Column(16, [one is not { } name ? null : Ui.Flow(Ui.Button(name.Tag ? Lang.Sorting.RenameTag : Lang.Sorting.RenameThis, () => Shell.Open(new RenamePage(name.Name, name.Tag)), "link")), .. groups.Select(g =>
+        shown.Child = Ui.Column(16, [one is not { } name ? null : Ui.Flow(Ui.Button(name.Tag ? Lang.Sorting.RenameTag : Lang.Sorting.RenameThis, () => Shell.Open(new RenamePage(name.Name, name.Tag)), "link"), name.Tag ? null : Ui.Button(Lang.Sorting.Edit, () => Shell.Open(new CategoriesPage()), "link")), .. groups.Select(g =>
         {
             Control programs = now.View switch
             {
@@ -112,7 +112,7 @@ sealed class LibraryPage : Page
                 "compact" => Ui.Rows(g.Programs.Select(p => Row(p, 22, true))),
                 _ => Ui.Rows(g.Programs.Select(p => Row(p, 40, false))),
             };
-            return g.Title.Length == 0 ? programs : Ui.Column(8, Ui.Text(g.Title, "Quiet", bold: true), programs);
+            return g.Title.Length == 0 ? programs : Ui.Column(8, Ui.Row(8, now.Group == "category" ? CategoriesPage.Mark(now.Categories, g.Title) : null, Ui.Text(g.Title, "Quiet", bold: true)), programs);
         })]);
     }
 
