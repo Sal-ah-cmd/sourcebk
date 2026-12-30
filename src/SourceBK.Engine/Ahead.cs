@@ -57,6 +57,7 @@ public sealed partial class Library
                 release = entry.Choices.Version ?? Versions.Latest(releases, entry.Choices.Betas) ?? releases[0];
             }
             if (Here(entry, release) != null || entry.Previous?.Version == release && Ours(entry, entry.Previous)) return release; // It needs no download.
+            if (!Address.Local(entry.Recipe.Source)) entry = Kept(entry, release, _ => { }, cancel); // Nothing is downloaded from someone who took the project over.
             if (entry.Choices.Makers)
             {
                 (MakersRelease from, MakersFile file) = Offered(entry, release, _ => { }, cancel);

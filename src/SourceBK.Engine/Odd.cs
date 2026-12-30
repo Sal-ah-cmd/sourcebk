@@ -44,7 +44,7 @@ public sealed partial class Library
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // The program is open and holds on to it.
         });
-        List<(string, Wrong)> all = [.. files.Select((f, i) => (f, found[i])).Where(f => f.Item2 != null && !(f.Item2 == Wrong.Missing && entry.Choices.Fine.ContainsKey(f.f))).Select(f => (f.f, f.Item2!.Value))];
+        List<(string, Wrong)> all = [.. files.Select((f, i) => (f, found[i])).Where(f => f.Item2 != null && !(f.Item2 == Wrong.Missing && entry.Choices.Fine.GetValueOrDefault(f.f) == "")).Select(f => (f.f, f.Item2!.Value))];
         // Windows looks for libraries in the folder of the program first. Putting one there is an old trick.
         HashSet<string> ours = new(built.Files.Keys, Files.Names);
         foreach (string folder in files.Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)).Select(f => f.Contains('/') ? f[..f.LastIndexOf('/')] : "").Distinct(Files.Names))

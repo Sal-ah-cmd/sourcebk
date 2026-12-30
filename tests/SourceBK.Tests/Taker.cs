@@ -170,6 +170,21 @@ static class Taker
             (entry, _) = library.Look(library.Find("demo")!);
             equal("a zip that leads out isn't unpacked", (Said(() => library.Build(entry, "v1.9", false, _ => { }, null, default)), Directory.GetFiles(temp, "trap.txt", SearchOption.AllDirectories).Length), (Lang.Source.LeadsOut, 0));
 
+            // Ahead of its turn
+            byte[] later = Zip(("demo.exe", "theirs 1.9.1"));
+            Say(Release("v1.9.1", false, ("demo-1.9.1-win64.zip", later, Print(later))));
+            had = downloads;
+            string origin = """{"id":7,"full_name":"a/demo","owner":{"login":"a","id":1}}""";
+            SourceCheck.Get = (_, _) => Encoding.UTF8.GetBytes(origin);
+            library.Change(library.Find("demo")!, c => c with { Origin = "github.com 7 1", Keeper = "a", Version = null });
+            origin = origin.Replace("\"id\":1", "\"id\":2");
+            equal("nothing is downloaded from someone who took it over, also not ahead", (Said(() => library.Ahead(library.Find("demo")!, null, _ => { }, default)).Length > 0, downloads - had), (true, 0));
+            origin = origin.Replace("\"id\":2", "\"id\":1");
+            equal("otherwise it's here before its turn", (library.Ahead(library.Find("demo")!, null, _ => { }, default), downloads - had, library.Find("demo")!.Installed!.Version), ("v1.9.1", 1, "v1.8"));
+            library.Build(library.Find("demo")!, "v1.9.1", false, _ => { }, null, default);
+            equal("and the build takes that one", (downloads - had, File.ReadAllText(library.Find("demo")!.Exe!), library.Find("demo")!.Installed!.Proven == true), (1, "theirs 1.9.1", true));
+            SourceCheck.Get = (_, _) => throw new Problem("There's no answer.");
+
             // Pointing, and another PC
             entry = library.Point(library.Find("demo")!, recipe with { Source = "https://github.com/b/demo" }, null);
             equal("another address is built here again", (entry.Choices.Makers, entry.Choices.Prints.Count, Library.PointedFrom(entry)), (false, 0, link));
