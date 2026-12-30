@@ -11,7 +11,8 @@ static class Lockers
     {
         bool windows = OperatingSystem.IsWindows();
         if (!windows && !File.Exists("/usr/bin/bwrap")) { Console.WriteLine("     skipped: there's no bubblewrap here"); return; }
-        string user = Path.Combine(temp, "user"), roaming = Path.Combine(user, "roaming"), art = Path.Combine(user, "Art"), diary = Path.Combine(user, "diary.txt"), beside = Path.Combine(user, "Letters", "letter.txt"), near = Path.Combine(user, "Letters", "other.txt");
+        // Tests have their folder where nothing can be picked: that's inside of AppData.
+        string user = windows ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "sourcebk test") : Path.Combine(temp, "user"), roaming = Path.Combine(user, "roaming"), art = Path.Combine(user, "Art"), diary = Path.Combine(user, "diary.txt"), beside = Path.Combine(user, "Letters", "letter.txt"), near = Path.Combine(user, "Letters", "other.txt");
         Put(Path.Combine(roaming, "Demo", "settings.ini"), "dark"); Put(Path.Combine(roaming, "Demo", "Cache", "x"), "passes");
         Put(Path.Combine(art, "cat.txt"), "a cat"); Put(diary, "secret"); Put(beside, "a letter"); Put(near, "another letter");
         IReadOnlyList<(string, string)> was = Backups.Homes;
@@ -29,8 +30,8 @@ static class Lockers
                 List<string> lines = [windows ? "@echo off" : "#!/bin/sh"];
                 foreach ((string name, string way, string path, string text) in tries)
                     lines.Add(windows
-                        ? way == "read" ? $"(findstr /r \"^\" \"{path}\" >nul 2>nul) && (echo {name}=yes>>\"%USERPROFILE%\\Documents\\report.txt\") || (echo {name}=no>>\"%USERPROFILE%\\Documents\\report.txt\")"
-                            : $"(echo {text}>\"{path}\") 2>nul && (echo {name}=yes>>\"%USERPROFILE%\\Documents\\report.txt\") || (echo {name}=no>>\"%USERPROFILE%\\Documents\\report.txt\")"
+                        ? way == "read" ? $"(type \"{path}\">\"%TEMP%\\said.txt\" 2>\"%TEMP%\\why.txt\") && (echo {name}=yes>>\"%USERPROFILE%\\Documents\\report.txt\") || (echo {name}=no>>\"%USERPROFILE%\\Documents\\report.txt\")"
+                            : $"(echo {text}>\"{path}\") 2>\"%TEMP%\\why.txt\" && (echo {name}=yes>>\"%USERPROFILE%\\Documents\\report.txt\") || (echo {name}=no>>\"%USERPROFILE%\\Documents\\report.txt\")"
                         : way == "read" ? $"cat \"{path}\" >/dev/null 2>&1 && echo {name}=yes >>\"$HOME/Documents/report.txt\" || echo {name}=no >>\"$HOME/Documents/report.txt\""
                             : $"(echo {text} >\"{path}\") 2>/dev/null && echo {name}=yes >>\"$HOME/Documents/report.txt\" || echo {name}=no >>\"$HOME/Documents/report.txt\"");
                 lines.Add(windows ? "echo done>>\"%USERPROFILE%\\Documents\\report.txt\"" : "echo done >>\"$HOME/Documents/report.txt\"");
@@ -113,6 +114,6 @@ static class Lockers
             equal("installed again, it finds them", Run(), "own=yes");
             equal("and they go if they're to go, but never what it had links to", (library.Remove(library.Find("demo")!, new() { Settings = true, Own = true }), Directory.Exists(f.Root), File.Exists(Path.Combine(art, "cat.txt")), File.Exists(beside)), (No, false, true, true));
         }
-        finally { Backups.Homes = was; new LocalBuild().Forget(f); }
+        finally { Backups.Homes = was; new LocalBuild().Forget(f); if (windows) Files.Delete(user); }
     }
 }

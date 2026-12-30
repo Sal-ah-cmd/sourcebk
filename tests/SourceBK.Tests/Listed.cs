@@ -64,7 +64,7 @@ static class Listed
             Publish(now.AddDays(2), first, other, Record("CVE-2026-3", "https://github.com/a/other", "One more", "v1.2"));
             byte[] good = list;
             list = [.. list, 0];
-            equal("one that isn't what it should be isn't taken", (Said1(() => Holes.Refresh(library, now.AddDays(3), _ => { }, default)), Holes.Made(library.Home)?.Day), (Lang.Holes.BadList, 10));
+            equal("one that isn't what it should be isn't taken", (Said1(() => Holes.Refresh(library, now.AddDays(3), _ => { }, default)), Holes.Made(library.Home)?.Day), (Lang.Holes.BadList, (int?)10));
             list = good;
             Asked();
 
