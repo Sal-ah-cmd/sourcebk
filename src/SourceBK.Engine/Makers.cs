@@ -164,7 +164,7 @@ public static partial class Makers
     }
 
     // A number of its own, or one with dots. Not the one in "x64", "win32", "qt6" or "64bit", because those tell files apart.
-    [GeneratedRegex(@"(?<![\d.])(?:(?<![A-Za-z\d.])v?\d+(?:\.\d+)*|(?<=[A-Za-z])\d+(?:\.\d+)+)(?!\d|\.\d|[-_ ]?bits?(?![a-z]))", RegexOptions.IgnoreCase)] private static partial Regex Version();
+    [GeneratedRegex(@"(?<!\d\.?)(?:(?<![A-Za-z])v?\d+(?:\.\d+)*|(?<=[A-Za-z])\d+(?:\.\d+)+)(?!\d|\.\d|[-_ ]?bits?(?![a-z]))", RegexOptions.IgnoreCase)] private static partial Regex Version();
 
     /// <summary>A file's name without its version. So the same one is found again in the next release.</summary>
     public static string Like(string name) => Version().Replace(name, "#");
