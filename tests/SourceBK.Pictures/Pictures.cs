@@ -1151,6 +1151,95 @@ shell.Open(shell.PageOf("pencil"));
 Click(Lang.Tabs.GoBack);
 Done();
 Check("going back leads to theirs", library.Find("pencil")!.Installed is { File: not null } && library.Find("pencil")!.Choices.Makers);
+
+// The user's own files in it
+string opened = "", splash = Path.Combine(temp, "to put in", "splash.txt");
+Editor.Start = file => opened = file;
+Write(splash, "another picture");
+shell.Open(shell.PageOf("pencil", Part.Customize));
+Click(Lang.Swaps.Pick);
+Picture("swap a file");
+Check("the program itself isn't among them", Has("splash.txt") && !Has("pencil", true));
+Find<TextBox>(Lang.Swaps.Search).Text = "nothing like that";
+Check("nothing fits that", Has(Lang.Swaps.None));
+Find<TextBox>(Lang.Swaps.Search).Text = "spl";
+Check("but this does", Has("splash.txt"));
+DropFile(splash);
+Wait(0.5);
+Picture("program, a swapped file", 1400);
+Check("the user's file is in", Has(Lang.Swaps.Done("splash.txt")) && Has(Lang.Swaps.Yours) && File.ReadAllText(Path.Combine(library.Find("pencil")!.Folder.App, "splash.txt")) == "another picture");
+Click($"{Lang.Swaps.Original}, splash.txt");
+Check("and out again", Has(Lang.Swaps.Back("splash.txt")) && File.ReadAllText(Path.Combine(library.Find("pencil")!.Folder.App, "splash.txt")) == "a picture");
+
+// Changes to its code
+library.Take(library.Find("pencil")!, false);
+shell.Work.Start(library.Look(library.Find("pencil")!).Entry);
+Done();
+shell.Open(shell.PageOf("pencil", Part.Build));
+Wait(0.5);
+Click(Lang.Edits.Pick);
+Wait(0.5);
+Picture("change a file");
+Click($"{Lang.Edits.Edit}, CMakeLists.txt");
+Check("it's opened in an editor", opened.EndsWith("CMakeLists.txt", StringComparison.Ordinal) && File.ReadAllText(opened).StartsWith("project(storm)", StringComparison.Ordinal) && Has(Lang.Edits.Same));
+File.WriteAllText(opened, "project(storm)\n# mine");
+shell.Open(shell.PageOf("pencil", Part.Build));
+Picture("program, a change to its code", 900);
+Check("the change waits for the next build", Has(Lang.Edits.Waits));
+shell.Open(shell.PageOf("pencil"));
+Check("that's said on the first page, too", Has(Lang.Edits.NotYet));
+Click(Lang.Edits.Build);
+Done();
+Check("and then it's in", !Library.Outdated(library.Find("pencil")!) && library.Find("pencil")!.Installed!.Edits != null && !Has(Lang.Edits.NotYet));
+made.Extra = "# theirs";
+made.Tags.Insert(0, "v0.9");
+library.Look(library.Find("pencil")!);
+shell.Work.Start(library.Find("pencil")!, "v0.9");
+Done();
+Picture("program, changes that don't fit");
+Check("changes that don't fit are asked about", Has(Lang.Edits.Heading1("pencil 0.9")) && Has("CMakeLists.txt"));
+opened = "";
+Click(Lang.Edits.Sort);
+Check("both versions are in one file", File.ReadAllText(opened) is var both && both.Contains("# mine") && both.Contains("# theirs") && Edits.Marked(opened) && Has(Lang.Edits.Sorting(1)));
+File.WriteAllText(opened, "project(storm)\n# ours");
+shell.Open(shell.PageOf("pencil"));
+Wait(0.5);
+Click(Lang.Program.UpdateNow);
+Done();
+Check("once that's sorted out, it's built", library.Find("pencil")!.Installed!.Version == "v0.9");
+made.Tags.Remove("v0.9");
+made.Extra = "";
+
+// Files that someone else has changed
+string exe = library.Find("pencil")!.Exe!;
+File.AppendAllText(exe, "a virus");
+shell.Home();
+Click(Lang.Programs.Open);
+Wait(0.7);
+Picture("program, changed files");
+Check("a program with a changed file isn't opened", Has(Lang.Odd.Title) && Has(Lang.Odd.Line(Path.GetFileName(exe), Wrong.Changed)));
+Click(Lang.Odd.Mend);
+Done();
+Check("the right one is back", !Has(Lang.Odd.Title) && !File.ReadAllText(exe).Contains("virus"));
+File.AppendAllText(exe, "an update of its own");
+library.LookOver(library.Find("pencil")!);
+shell.Open(shell.PageOf("pencil"));
+Click(Lang.Odd.Fine);
+Check("or the user knows about it", !Has(Lang.Odd.Title) && Library.Odd(library.Find("pencil")!).Count == 0);
+
+// The next one's download while one is being built
+made.Hold.Reset();
+Entry one = Put("First", "app", [], [], null, "v1.0"), two = Put("Second", "app", [], [], null, "v1.0");
+shell.Work.Start(one);
+shell.Work.Start(two);
+shell.Go(Tab.Building);
+Wait(2);
+Picture("building page, the next one is here");
+Check("the next one's download comes meanwhile", Has(Lang.Builds.Here));
+made.Hold.Set();
+Done();
+Check("and both get built", library.Find("first")!.Installed != null && library.Find("second")!.Installed != null);
+
 shell.Home();
 shell.Open(new AddPage("https://github.com/makers/brush"));
 Wait(1.5);

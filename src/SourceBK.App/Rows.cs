@@ -59,6 +59,15 @@ static class Rows
     }
 
     /// <summary>Starts a program. If a finished build waits for it, that goes in first.</summary>
-    public static async void Open(Shell shell, Entry entry) =>
-        await shell.Try(() => { if (entry.Waiting != null) shell.Library.Swap(entry); shell.Library.Open(shell.Library.Find(entry.Id)!); });
+    public static async void Open(Shell shell, Entry entry)
+    {
+        bool odd = false;
+        await shell.Try(() =>
+        {
+            if (entry.Waiting != null) shell.Library.Swap(entry);
+            try { shell.Library.Open(shell.Library.Find(entry.Id)!); }
+            catch (NotOurs) { odd = true; }
+        });
+        if (odd) { shell.Program(entry.Id); shell.Say(null); } // Its page says what's odd, and what to do about it.
+    }
 }

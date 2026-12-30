@@ -46,7 +46,7 @@ sealed class BuildingPage : Page
         string id = job.Entry.Id;
         if (job.Problem is { } problem) return Line(job, problem, "Problem", Ui.Button(Lang.Shelf.Fix, () => Shell.Open(Shell.PageOf(id))));
         string about = job.Result == Outcome.Waiting ? Lang.Program.OnceClosed(job.Entry.Recipe.Name) : Lang.Builds.Installed(Ui.When(job.Ended), Ui.Long(job.Ended - job.Began));
-        return Line(job, about, "Quiet", Ui.Button(Lang.Kind.OpenFor(Library.Find(id, true)?.Kind ?? Kinds.App), async () => await Shell.Try(() => { if (Library.Find(id) is { } entry) Library.Open(entry); })));
+        return Line(job, about, "Quiet", Ui.Button(Lang.Kind.OpenFor(Library.Find(id, true)?.Kind ?? Kinds.App), () => { if (Library.Find(id, true) is { } entry) Rows.Open(Shell, entry); }));
     }
 
     /// <summary>What the build has done so far, with how long each part took. Only what's different is touched.</summary>

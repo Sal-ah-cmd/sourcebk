@@ -59,7 +59,28 @@ sealed class BuildPart(string id) : Page
         List<Control> rows = [.. Rows.Options(Library, entry)];
         if (!entry.Choices.Makers && Rows.Again(entry, () => { Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } again) rows.Add(again);
         StepsPage steps = new(entry.Recipe) { Shell = Shell, Host = this };
-        return Ui.Column(16, whose, rows.Count > 0 ? Ui.Rows(rows) : null, steps.Body());
+        return Ui.Column(16, whose, rows.Count > 0 ? Ui.Rows(rows) : null, Changes(entry), steps.Body());
+    }
+
+    /// <summary>The user's own changes to the code, and whether they're in the program yet.</summary>
+    StackPanel Changes(Entry entry)
+    {
+        if (Address.Folder(entry.Recipe.Source)) return Ui.Column(8, Ui.Heading(Lang.Edits.Title), Ui.Quiet(Lang.Edits.OwnFolder(Address.Place(entry.Recipe.Source))));
+        List<Edit> all = Edits.All(entry.Folder);
+        bool waits = Library.Outdated(entry);
+        Control Line(Edit one)
+        {
+            Button open = Ui.Button(Lang.Edits.Open, () => Editor.Open(Shell, one.File)), show = Ui.Button(Lang.Edits.Folder, () => Shell.Show(Path.GetDirectoryName(one.File)!), "link"), undo = Ui.Button(Lang.Edits.Undo, async () =>
+            {
+                if (await Shell.Try(() => Library.Unedit(entry, one.Path))) { Redraw(); Shell.Say(Lang.Edits.Undone(one.Path), true); }
+            });
+            foreach (Button button in new[] { open, show, undo }) AutomationProperties.SetName(button, $"{button.Content}, {one.Path}");
+            return Ui.Sides(Ui.Column(2, Ui.Text(one.Path, bold: true), Ui.Quiet(one.Same ? Lang.Edits.Same : waits || entry.Installed == null ? Lang.Edits.Waits : Lang.Edits.In, "Small")), Ui.Row(8, show, Edits.Readable(one.File) ? open : null, undo));
+        }
+        Button pick = Ui.Button(Lang.Edits.Pick, () => Shell.Open(new FindFilePage(id, true)));
+        pick.IsEnabled = !Shell.Work.Busy;
+        return Ui.Column(8, Ui.Heading(Lang.Edits.Title), Ui.Quiet(Lang.Edits.About), all.Count == 0 ? null : Ui.Rows(all.Select(Line)),
+            Ui.Flow(!waits ? null : Ui.Button(Edits.Print(entry.Folder) == null ? Lang.Edits.BuildWithout : Lang.Edits.Build, () => { Done(); Shell.Work.Start(entry, entry.Installed!.Version); }, "main"), pick));
     }
 }
 
@@ -155,7 +176,23 @@ sealed class CustomizePart : Page
         string? note = !own ? null : entry.Installed == null ? Lang.Own.NotBuilt : !Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices) ? Lang.Own.Later : worn.Why != null && entry.Choices.IconInside != false ? Lang.Own.OnlyOutside(Lang.Own.Why(worn.Why)) : null;
         return Ui.Column(16, Ui.Heading(Lang.Own.Icon), icons, note == null ? null : Ui.Note(Ui.Text(note)),
             !own ? null : Ui.Rows([Ui.Setting(Lang.Own.Inside, Lang.Own.InsideAbout, Ui.Switch(Lang.Own.Inside, entry.Choices.IconInside != false, on => Wear(e => Library.Wear(e, c => c with { IconInside = on ? null : false }))))]),
-            Ui.Quiet(Lang.Own.Kept), Ui.Rows([Ui.Setting(Lang.Kind.Title, Lang.Kind.About, Ui.Dropdown([.. Kinds.All.Select(k => (Lang.Kind.One(k), k))], entry.Kind, Be))]), Sorting(entry));
+            Ui.Quiet(Lang.Own.Kept), Theirs(entry), Ui.Rows([Ui.Setting(Lang.Kind.Title, Lang.Kind.About, Ui.Dropdown([.. Kinds.All.Select(k => (Lang.Kind.One(k), k))], entry.Kind, Be))]), Sorting(entry));
+    }
+
+    /// <summary>The program's files that the user has put their own in place of.</summary>
+    StackPanel Theirs(Entry entry)
+    {
+        Swapped wanted = Swaps.Wanted(entry.Folder), has = Swaps.In(entry.Folder.App);
+        Control Line(string path)
+        {
+            Button back = Ui.Button(Lang.Swaps.Original, async () => { if (await Shell.Try(() => Library.Unreplace(entry, path))) { Redraw(); Shell.Say(Lang.Swaps.Back(path), true); } });
+            AutomationProperties.SetName(back, $"{Lang.Swaps.Original}, {path}");
+            string about = has.Files.GetValueOrDefault(path) == wanted.Files[path] ? Lang.Swaps.Yours : has.Missing.Contains(path) ? Lang.Swaps.Missing : Lang.Swaps.Later;
+            return Ui.Sides(Ui.Column(2, Ui.Text(path, bold: true), Ui.Quiet(about, "Small")), back);
+        }
+        Button pick = Ui.Button(Lang.Swaps.Pick, () => Shell.Open(new FindFilePage(id, false)));
+        pick.IsEnabled = entry.Installed != null;
+        return Ui.Column(8, Ui.Heading(Lang.Swaps.Title), Ui.Quiet(entry.Installed == null ? Lang.Swaps.NotThere : Lang.Swaps.About), wanted.Files.Count == 0 ? null : Ui.Rows(wanted.Files.Keys.Select(Line)), Ui.Flow(pick));
     }
 
     async void Be(string kind)

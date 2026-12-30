@@ -241,8 +241,57 @@ try
             return 0;
         }
         case "open":
-            library.Open(Get(Need(1)));
+        {
+            Entry entry = Get(Need(1));
+            try { library.Open(entry, sure: args.ElementAtOrDefault(2) == "anyway"); return 0; }
+            catch (NotOurs ex)
+            {
+                Console.WriteLine(Lang.Command.Error(ex.Message));
+                foreach ((string file, Wrong what) in ex.Files) Console.WriteLine(Lang.Odd.Line(file, what));
+                Console.WriteLine(Lang.Odd.About);
+                Console.WriteLine(Lang.Odd.Repair(entry.Id));
+                Console.WriteLine(Lang.Odd.Open(entry.Id));
+                return 1;
+            }
+        }
+        case "repair":
+        {
+            Entry entry = Get(Need(1));
+            foreach ((string file, Wrong what) in library.LookOver(entry)) Console.WriteLine(Lang.Odd.Line(file, what));
+            return Build(entry, library.Mend(entry), true);
+        }
+        case "swap":
+        {
+            Entry entry = Get(Need(1));
+            if (args.ElementAtOrDefault(3) is not { } with)
+            {
+                string? find = args.ElementAtOrDefault(2);
+                Swapped wanted = Swaps.Wanted(entry.Folder);
+                foreach (string file in find == null ? wanted.Files.Keys : entry.Installed?.Files.Keys.Where(f => f.Contains(find, StringComparison.OrdinalIgnoreCase)) ?? []) Console.WriteLine($"{file}{(wanted.Files.ContainsKey(file) ? $"  ({Lang.Swaps.Yours})" : "")}");
+                return 0;
+            }
+            string path = args[2].Replace('\\', '/');
+            entry = with == "original" ? library.Unreplace(entry, path) : library.Replace(entry, path, Path.GetFullPath(with));
+            Console.WriteLine(!Swaps.Fits(entry.Folder.App, entry.Installed, entry.Folder) ? Lang.Swaps.Later : with == "original" ? Lang.Swaps.Back(path) : Lang.Swaps.Done(path));
             return 0;
+        }
+        case "edit":
+        {
+            Entry entry = Get(Need(1));
+            if (args.ElementAtOrDefault(2) is not { } path)
+            {
+                foreach (Edit one in Edits.All(entry.Folder)) Console.WriteLine($"{one.Path}  {(one.Same ? Lang.Edits.Same : Library.Outdated(entry) ? Lang.Edits.Waits : Lang.Edits.In)}");
+                return 0;
+            }
+            if (path == "sort")
+            {
+                foreach (string file in library.Untangle(entry)) Console.WriteLine(file);
+                return 0;
+            }
+            if (args.ElementAtOrDefault(3) == "original") { library.Unedit(entry, path.Replace('\\', '/')); Console.WriteLine(Lang.Edits.Undone(path)); return 0; }
+            Console.WriteLine(Lang.Edits.File(library.Edit(entry, path, args.ElementAtOrDefault(3) is { } own ? Path.GetFullPath(own) : null, cancel: stop.Token)));
+            return 0;
+        }
         case "icon":
         {
             Entry entry = Get(Need(1));
@@ -418,6 +467,11 @@ void Asked(Entry entry)
     if (question.Trial != null) Console.WriteLine(Lang.Program.ClosesAtOnceAbout(question.Trial, entry.Installed != null));
     if (question.Moved != null) Console.WriteLine(Lang.Command.MovedTo(question.Moved));
     if (question.Scripts != null) Console.WriteLine(Lang.Command.Scripts(question.Scripts));
+    if (question.Edits is { } edits)
+    {
+        foreach (string file in edits) Console.WriteLine(Edits.Open(entry.Folder, file) ? file : $"{file} {Lang.Edits.Gone}");
+        Console.WriteLine(Lang.Edits.ToSort(entry.Id));
+    }
     if (question.Steps != null)
     {
         (List<string> fresh, List<string> gone) = entry.Recipe.Changes(question.Steps, library.System);

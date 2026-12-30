@@ -66,6 +66,7 @@ sealed class SettingsPage(string? id = null) : Page
             Ui.Heading(Lang.Taking.Title),
             Ui.Rows([Ui.Setting(Lang.Taking.Save, Lang.Taking.About, Ui.Button(Lang.Taking.Save, () => Shell.Open(new SavePage()))), Ui.Setting(Lang.Taking.Bring, Lang.Taking.BringAbout, Ui.Button(Lang.Taking.Choose, () => Shell.Open(new BringPage())))]),
             Ui.Heading(Lang.Preferences.Safety), Rows.AppControl(Shell),
+            Ui.Rows([Ui.Setting(Lang.Odd.Setting, Lang.Odd.SettingAbout, Ui.Switch(Lang.Odd.Setting, now.CheckFiles, on => Change(s => s with { CheckFiles = on })))]),
             Ui.Card(Ui.Column(12,
                 Ui.Column(2, Ui.Text(Lang.Preferences.WhileBuilding, bold: true), Ui.Quiet(Lang.Preferences.WhileBuildingAbout)),
                 Ui.Column(2, Ui.Text(Lang.Preferences.Downloads, bold: true), Ui.Quiet(Lang.Preferences.DownloadsAbout)),
@@ -90,7 +91,7 @@ sealed class SettingsPage(string? id = null) : Page
     {
         foreach (Control option in Rows.Options(Library, entry)) yield return option;
         if (Rows.Betas(Library, entry, Lang.Preferences.Betas, Lang.Preferences.BetasAbout) is { } betas) yield return betas;
-        yield return Ui.Setting(Lang.Preferences.How, Lang.Preferences.HowAbout, Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(entry.Recipe))));
+        if (entry.Recipe.For(Library.System) != null) yield return Ui.Setting(Lang.Preferences.How, Lang.Preferences.HowAbout, Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(entry.Recipe))));
         yield return BackupsPage.Row(Shell, entry.Id, last);
         yield return Ui.Setting(Lang.Preferences.More, Lang.Preferences.MoreAbout, Ui.Button(Lang.Programs.Open, () => Shell.Open(new TabsPage(entry.Id, Part.Customize))));
         if (Rows.Again(entry, () => { Shell.Back(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } again) yield return again;

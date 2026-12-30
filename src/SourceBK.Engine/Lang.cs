@@ -741,6 +741,9 @@ public static class Lang
             NotThere = "Build the program first. Then you can swap its files.", InCode = "A file that you don't find here is packed inside the program. Then swap it in the source code, under Build.";
         public static string NoFile(string path) => $"This version has no {path}.";
         public static string OtherKind(string path, string kind) => $"{path} can only be swapped for {(kind.Length == 0 ? "a file without an ending" : $"another {kind} file")}. The program expects that kind.";
+        public static string Kilobytes(long count) => $"{count:N0} KB";
+        public static string NoneOfThatName(string name) => $"The program has no file called {name}.";
+        public static string SeveralOfThatName(string name) => $"There are several files called {name}. Search for the right one and press its button.";
         public static string PickFor(string path) => $"Pick a file to put in place of {path}";
         public static string Sizes(string theirs, string yours) => $"The original is {theirs} pixels large, and yours is {yours}. If it looks wrong, use one of the same size.";
         public static string More(int count) => count == 1 ? "1 more file. Search for it to see it." : $"{count:N0} more files. Search to see them.";
@@ -772,12 +775,15 @@ public static class Lang
             Sort = "Sort it out", Without = "Build it without them", DontFitTitle = "changed the same places as you", Gone = "isn't in this version anymore",
             DontFitAbout = "You can sort it out: both versions are then in one file, with marks around them. Keep the lines you want, delete the rest and the marks, and save it. Or build this version without these changes.",
             Safe = "Your changes are yours alone. They stay on this PC, and nobody checks what they do.", Binary = "This isn't a text. You can only put another file in its place.";
+        public static string ToSort(string id) => $"To sort them out in your editor: sourcebk edit {id} sort\nThe other way builds it without them:";
+        public const string Paused = "Until then, it isn't updated by itself.", GoneAbout = "The project has moved or removed what you changed. You can build this version without that change, or stay on the one you have.", Kept = "Changes that are left out stay in the program's folder, under \"own\".";
         public static string DontFit(string version, IReadOnlyCollection<string> files) => $"Your changes to {All(files)} don't fit {version}, so it wasn't built.";
         public static string Heading1(string name) => $"{name} changed the same places as you";
         public static string Marked(string file) => $"There are still marks between two versions in {file}. Keep the lines you want, and delete the rest and the marks.";
         public static string OwnFolder(string folder) => $"This program is built from your own folder. Change its files there: {folder}";
         public static string Sorting(int count) => $"{(count == 1 ? "The file is" : $"{count} files are")} open. Look for the marks <<<<<<< and >>>>>>>, save, and build this version again.";
         public static string File(string file) => $"This is your copy: {file}";
+        public static string CouldntOpen(string file, string why) => $"The editor didn't open: {why} The file is {file}";
         public static string Undone(string path) => $"Your change to {path} is gone. The next build is without it.";
     }
 
@@ -1013,7 +1019,13 @@ public static class Lang
                                                        project says. "tags" does the same with its tags.
             sourcebk skip <program> [off]              Doesn't offer the version that's out now. The next one is offered
                                                        again. With "off", this one is, too.
-            sourcebk open <program>                    Opens it
+            sourcebk open <program> [anyway]           Opens it. If its files aren't what was installed, only with "anyway".
+            sourcebk repair <program>                  Puts files right that aren't what was installed
+            sourcebk swap <program> [file] [yours]     Puts your own file in place of one of the program's. "original" takes
+                                                       that back. Without your file, it shows which ones there are.
+            sourcebk edit <program> [file] [yours]     Gives you a file of its source code to change, or puts yours in its
+                                                       place. It goes in with the next build. "original" takes that back.
+                                                       "sort" instead of a file opens changes that don't fit a new version.
             sourcebk icon <program> <file.ico>         Gives it your own icon. With "original" instead of a file, it gets
                                                        its first one back.
             sourcebk settings <program>                Shows which of its settings are saved. "save" saves them now, and

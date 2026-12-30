@@ -29,7 +29,7 @@ sealed class ProgramPage(string id) : Page
         if (Address.Local(entry.Recipe.Source) || entry.Choices.Checked is not { } last || DateTimeOffset.UtcNow - last > TimeSpan.FromMinutes(10)) Check(false);
     }
 
-    string State(Entry entry) => $"{entry.Folder.Away} {entry.Recipe.Source} {entry.Installed?.Version} {entry.Installed?.Date} {entry.Waiting?.Version} {entry.Choices.Latest} {entry.Question?.Release} {entry.Choices.Gone} {entry.Choices.Closes} {Library.Busy && !Shell.Work.Busy}";
+    string State(Entry entry) => $"{entry.Folder.Away} {entry.Recipe.Source} {entry.Installed?.Version} {entry.Installed?.Date} {entry.Waiting?.Version} {entry.Choices.Latest} {entry.Question?.Release} {entry.Choices.Gone} {entry.Choices.Closes} {string.Join('|', entry.Choices.Odd)} {Library.Busy && !Shell.Work.Busy}";
 
     public override void Refresh() => Check(true);
 
@@ -175,7 +175,7 @@ sealed class ProgramPage(string id) : Page
             string what = Versions.IsCode(asked.Release) ? name : Ui.Named(entry, asked.Release);
             asks = true;
             bool others = asked.Scripts != null && entry.Choices.Scripts != null;
-            title = asked.Trial != null ? Lang.Program.ClosesAtOnce(what) : asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
+            title = asked.Trial != null ? Lang.Program.ClosesAtOnce(what) : asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : asked.Edits != null ? Lang.Edits.Heading1(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
             about = have.Length > 0 ? Lang.Program.StillHave(have) : Lang.Program.NothingInstalled;
             if (asked.Steps != null) Main(Lang.Program.SeeDifferent, () => Shell.Open(new StepsPage(asked.Steps, false, entry)));
             if (have.Length > 0) Start();
@@ -192,6 +192,13 @@ sealed class ProgramPage(string id) : Page
                 Main(Lang.Program.BuildAnyway, () => Agree(entry, asked));
             }
             else if (asked.Steps != null) note = Ui.Note(Ui.Text(Lang.Program.OtherWayAbout));
+            else if (asked.Edits is { } stuck)
+            {
+                bool open = stuck.All(f => Edits.Open(entry.Folder, f));
+                note = Ui.Note([.. stuck.Select(f => Ui.Text(Edits.Open(entry.Folder, f) ? f : $"{f} {Lang.Edits.Gone}")), Ui.Quiet(open ? Lang.Edits.DontFitAbout : Lang.Edits.GoneAbout)]);
+                if (open) Main(Lang.Edits.Sort, () => Untangle(entry));
+                Main(Lang.Edits.Without, () => Agree(entry, asked));
+            }
             else if (asked.Trial != null)
             {
                 note = Ui.Note(Ui.Text(Lang.Program.ClosesAtOnceAbout(asked.Trial, have.Length > 0)));
@@ -273,12 +280,14 @@ sealed class ProgramPage(string id) : Page
         if (remark != null) note = Ui.Note(Ui.Text(remark));
         bool idle = job is not ({ Running: true } or { InLine: true });
         if (note == null && idle && Library.Shaky(entry)) note = Shaky(entry);
+        if (idle && entry.Installed != null && entry.Choices.Odd.Count > 0) note = Odd(entry);
         if (note == null && before is { } old && entry.Installed != null && idle) note = Older(entry, old);
+        if (note == null && idle && Library.Outdated(entry)) note = Ui.Note(Ui.Text(Lang.Edits.NotYet), Ui.Quiet(Lang.Edits.Paused, "Small"), Ui.Flow(Ui.Button(Edits.Print(entry.Folder) == null ? Lang.Edits.BuildWithout : Lang.Edits.Build, () => Shell.Work.Start(entry, entry.Installed!.Version))));
         if (note == null && idle && entry.Choices.Gone != null) note = Gone(entry);
         if (note == null && idle && entry.Installed == null) note = Rows.AppControl(Shell);
         held = Library.Held;
         if (job is { Running: true }) { note = Rows.Standing(Shell) as Border ?? note; Tick(); }
-        bar.IsVisible = !asks && !Library.Shaky(entry) && (job is not { Running: false } || note == null);
+        bar.IsVisible = !asks && !Library.Shaky(entry) && entry.Choices.Odd.Count == 0 && (job is not { Running: false } || note == null);
         if (tab) return Ui.Column(16, Ui.Column(4, Ui.Heading(title), detail), job is { Running: true } || entry.Waiting != null ? bar : null, note, buttons.Count > 0 ? Ui.Flow([.. buttons]) : null, Ui.Rule(), Ui.Fields(Facts(entry)), entry.Installed == null ? null : How(entry, entry.Installed));
         return Ui.Column(16, Ui.Beside(Images.For(entry, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage(id)))));
     }
@@ -377,11 +386,30 @@ sealed class ProgramPage(string id) : Page
         if (await Shell.Try(() => entry = Library.Agree(entry))) Shell.Work.Start(entry, asked.Release);
     }
 
-    async void Launch()
+    void Launch()
     {
-        if (Library.Find(id) is not { } entry) return;
-        await Shell.Try(() => { if (entry.Waiting != null) Library.Swap(entry); Library.Open(Library.Find(id)!); });
+        if (Library.Find(id, true) is { } entry) Rows.Open(Shell, entry);
+    }
+
+    /// <summary>Shown while files of the program aren't what was installed, until the user has decided.</summary>
+    Border Odd(Entry entry)
+    {
+        static Wrong What(Entry entry, string file) => !File.Exists(Path.Combine(entry.Folder.App, file)) ? Wrong.Missing : entry.Installed!.Files.ContainsKey(file) ? Wrong.Changed : Wrong.New;
+        List<string> odd = entry.Choices.Odd;
+        return Ui.Note([Ui.Heading(Lang.Odd.Title), .. odd.Take(5).Select(f => Ui.Text(Lang.Odd.Line(f, What(entry, f)))), odd.Count > 5 ? Ui.Text(Lang.Odd.More(odd.Count - 5)) : null, Ui.Quiet(Lang.Odd.About), Ui.Flow(
+            Ui.Button(Lang.Odd.Mend, async () => { string? version = null; if (await Shell.Try(() => version = Library.Mend(entry))) Shell.Work.Start(Library.Find(id)!, version, true); }, "main"),
+            Ui.Button(Lang.Odd.Fine, async () => { await Shell.Try(() => Library.Fine(entry)); Redraw(); }))]);
+    }
+
+    /// <summary>Both versions of each file that doesn't fit go into one, and that's opened.</summary>
+    async void Untangle(Entry entry)
+    {
+        List<string> files = [];
+        if (!await Shell.Try(() => files = Library.Untangle(entry))) return;
+        Shell.Work.Clear(id);
+        foreach (string file in files) Editor.Open(Shell, file);
         Redraw();
+        Shell.Say(Lang.Edits.Sorting(files.Count), true);
     }
 
     void Log()
