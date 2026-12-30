@@ -106,7 +106,7 @@ static class Moves
             equal("the program is there now", (entry.Folder.Far, entry.Folder.App, entry.Exe, entry.Installed?.Version, entry.Previous?.Version), (far, Path.Combine(far, "app"), Path.Combine(far, "app", "demo.exe"), "v1.1", "v1.0"));
             equal("with all that's in it", (File.ReadAllText(Path.Combine(entry.Folder.App, "saves", "one.txt")), Files.Size(entry.Folder.App)), ("a save", before));
             if (!OperatingSystem.IsWindows()) equal("links lead where they did", new DirectoryInfo(Path.Combine(entry.Folder.App, "linked")).ResolveLinkTarget(false)?.FullName, outside);
-            equal("and gone from here", string.Join('|', Directory.GetFileSystemEntries(entry.Folder.Root).Select(Path.GetFileName).Order(StringComparer.Ordinal)), "choices.json|elsewhere.txt|log.txt|log.txt.old|recipe.json");
+            equal("and gone from here", string.Join('|', Directory.GetFileSystemEntries(entry.Folder.Root).Select(Path.GetFileName).Order(StringComparer.Ordinal)), "choices.json|elsewhere.txt|log.txt|log.txt.old|recipe.json|times.json");
             equal("it says how far it is", (said[^1].Percent == 100, said.Count > 1), (true, true));
             equal("its size counts", library.Space(entry) > before, true);
 
