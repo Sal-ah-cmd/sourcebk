@@ -1,0 +1,1896 @@
+09:38:39 SourceBK building Furnace 0.6.8.3 for windows-x64, 2026-12-30 09:38
+09:39:07 From https://github.com/tildearrow/furnace
+09:39:07  * [new tag]         v0.6.8.3   -> v0.6.8.3
+09:39:08 HEAD is now at f2619db A FUCKING POST-RELEASE PATCH
+09:39:10 Cloning into 'D:/SourceBK home/programs/furnace/work/source/extern/SDL'...
+09:39:10 Cloning into 'D:/SourceBK home/programs/furnace/work/source/extern/fmt'...
+09:39:10 Cloning into 'D:/SourceBK home/programs/furnace/work/source/extern/adpcm'...
+09:39:11 From https://github.com/superctr/adpcm
+09:39:11  * branch            ef7a217154badc3b99978ac481b268c8aab67bd8 -> FETCH_HEAD
+09:39:11 Submodule path 'extern/adpcm': checked out 'ef7a217154badc3b99978ac481b268c8aab67bd8'
+09:39:11 From https://github.com/fmtlib/fmt
+09:39:11  * branch            e57ca2e3685b160617d3d95fcd9e789c4e06ca88 -> FETCH_HEAD
+09:39:11 Submodule path 'extern/fmt': checked out 'e57ca2e3685b160617d3d95fcd9e789c4e06ca88'
+09:39:13 From https://github.com/tildearrow/SDL
+09:39:13  * branch            6371fd44c8a3cdfb3166b36d4798f5daeca2eeee -> FETCH_HEAD
+09:39:15 Submodule path 'extern/SDL': checked out '6371fd44c8a3cdfb3166b36d4798f5daeca2eeee'
+09:39:15 Submodule path 'extern/SDL': checked out '6371fd44c8a3cdfb3166b36d4798f5daeca2eeee'
+09:39:15 Submodule path 'extern/adpcm': checked out 'ef7a217154badc3b99978ac481b268c8aab67bd8'
+09:39:15 Submodule path 'extern/fmt': checked out 'e57ca2e3685b160617d3d95fcd9e789c4e06ca88'
+09:39:15 Source is commit f2619dbd988c92bf9c7173648d191648f60aecbf
+09:39:15 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+09:39:15 Using cmake 4.5.2
+09:39:15 Using ninja 1.13.2
+09:39:15 Using git-answers 1
+09:39:15 > cmake -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded> -DCMAKE_NINJA_CMCLDEPS_RC=0 -G Ninja -S . -B B:/build -DCMAKE_BUILD_TYPE=Release
+09:39:16 -- Git is available
+09:39:16 -- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+09:39:16 -- Failed to find Gettext libintl (missing: Intl_LIBRARY Intl_INCLUDE_DIR) 
+09:39:16 -- Using vendored FFTW
+09:39:16 -- Version: 10.1.0
+09:39:16 -- Build type: Release
+09:39:16 -- Using vendored fmt
+09:39:16 -- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+09:39:16 -- Using vendored FreeType
+09:39:16 CMake Warning (deprecated) at extern/libsndfile-modified/CMakeLists.txt:14 (cmake_policy):
+09:39:16   The OLD behavior for policy CMP0091 will be removed from a future version
+09:39:16   of CMake.
+09:39:16 
+09:39:16   The cmake-policies(7) manual explains that the OLD behaviors of all
+09:39:16   policies are deprecated and that a policy should be set to OLD only under
+09:39:16   specific short-term circumstances.  Projects should be ported to the NEW
+09:39:16   behavior and not rely on setting a policy to OLD.
+09:39:16 This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+09:39:16 to suppress it.
+09:39:16 
+09:39:16 -- Could NOT find Ogg (missing: OGG_LIBRARY OGG_INCLUDE_DIR) (Required is at least version "1.3")
+09:39:16 -- Could NOT find Vorbis (missing: Vorbis_Vorbis_LIBRARY Vorbis_Vorbis_INCLUDE_DIR Ogg_FOUND Enc) 
+09:39:16 -- Could NOT find FLAC (missing: FLAC_LIBRARY FLAC_INCLUDE_DIR Ogg_FOUND) 
+09:39:17 -- Could NOT find Opus (missing: OPUS_LIBRARY OPUS_INCLUDE_DIR OGG_FOUND) 
+09:39:17 -- Could NOT find mp3lame (missing: MP3LAME_LIBRARY MP3LAME_INCLUDE_DIR) 
+09:39:17 -- Could NOT find mpg123 (missing: mpg123_LIBRARY mpg123_INCLUDE_DIR) (Required is at least version "1.25.10")
+09:39:17 -- Could NOT find Speex (missing: SPEEX_LIBRARY SPEEX_INCLUDE_DIR) 
+09:39:17 -- Could NOT find SQLite3 (missing: SQLite3_LIBRARY SQLite3_INCLUDE_DIR) 
+09:39:17 -- The following features have been enabled:
+09:39:17 
+09:39:17  * ENABLE_CPACK, enable CPack support
+09:39:17  * ENABLE_PACKAGE_CONFIG, generate and install package config file
+09:39:17  * INSTALL_PKGCONFIG_MODULE, generate and install pkg-config module
+09:39:17 
+09:39:17 -- The following REQUIRED packages have been found:
+09:39:17 
+09:39:17  * Threads
+09:39:17 
+09:39:17 -- The following features have been disabled:
+09:39:17 
+09:39:17  * BUILD_SHARED_LIBS, build shared libraries
+09:39:17  * ENABLE_EXTERNAL_LIBS, enable FLAC, Vorbis, and Opus codecs
+09:39:17  * ENABLE_MPEG, enable MPEG audio (including mp3) codecs
+09:39:17  * ENABLE_EXPERIMENTAL, enable experimental code
+09:39:17  * BUILD_TESTING, build tests
+09:39:17  * BUILD_REGTEST, build regtest
+09:39:17  * ENABLE_CPU_CLIP, Enable tricky cpu specific clipper
+09:39:17  * ENABLE_BOW_DOCS, enable black-on-white html docs
+09:39:17  * INSTALL_MANPAGES, install man pages for programs
+09:39:17 
+09:39:17 -- The following OPTIONAL packages have not been found:
+09:39:17 
+09:39:17  * Speex, an audio codec tuned for speech, <www.speex.org/>
+09:39:17    Enables experemental Speex support
+09:39:17  * SQLite3, light weight SQL database engine., <www.sqlite.org/>
+09:39:17    Enables regtest
+09:39:17 
+09:39:17 -- The following RECOMMENDED packages have not been found:
+09:39:17 
+09:39:17  * Vorbis, open source lossy audio codec, <www.vorbis.com/>
+09:39:17    Enables Vorbis support
+09:39:17  * FLAC, Free Lossless Audio Codec Library, <www.xiph.org/flac/>
+09:39:17    Enables FLAC support
+09:39:17  * Opus, Standardized open source low-latency fullband codec, <www.opus-codec.org/>
+09:39:17    Enables experimental Opus support
+09:39:17  * mp3lame, High quality MPEG Audio Layer III (MP3) encoder, <https://lame.sourceforge.io/>
+09:39:17    Enables MPEG layer III (MP3) writing support
+09:39:17  * mpg123 (required version >= 1.25.10), MPEG Audio Layer I/II/III decoder, <https://www.mpg123.de/>
+09:39:17    Enables MPEG Audio reading support
+09:39:17 
+09:39:17 -- Using vendored libsndfile
+09:39:17 -- regex.h POSIX header NOT found and NOT available from TRE
+09:39:17 -- Could NOT find Regex (missing: TRE_INCLUDE_DIR TRE_LIBRARY) 
+09:39:17 CMake Warning at extern/portaudio-modified/cmake/modules/FindJACK.cmake:43 (find_package):
+09:39:17   By not providing "Findpthreads.cmake" in CMAKE_MODULE_PATH this project has
+09:39:17   asked CMake to find a package configuration file provided by "pthreads",
+09:39:17   but CMake did not find one.
+09:39:17 
+09:39:17   Could not find a package configuration file provided by "pthreads" with any
+09:39:17   of the following names:
+09:39:17 
+09:39:17     pthreads.cps
+09:39:17     pthreadsConfig.cmake
+09:39:17     pthreads-config.cmake
+09:39:17 
+09:39:17   Add the installation prefix of "pthreads" to CMAKE_PREFIX_PATH or set
+09:39:17   "pthreads_DIR" to a directory containing one of the above files.  If
+09:39:17   "pthreads" provides a separate development package or SDK, be sure it has
+09:39:17   been installed.
+09:39:17 Call Stack (most recent call first):
+09:39:17   extern/portaudio-modified/CMakeLists.txt:139 (find_package)
+09:39:17 
+09:39:17 
+09:39:17 -- Could NOT find JACK (missing: JACK_INCLUDEDIR PTHREADS_AVAILABLE Regex_FOUND) 
+09:39:17 -- Using vendored PortAudio
+09:39:17 -- Compiling with support for: winmm
+09:39:17 -- Using vendored RtMidi
+09:39:17 -- Using vendored zlib
+09:39:17 -- Could NOT find PkgConfig (missing: PKG_CONFIG_EXECUTABLE) 
+09:39:17 CMake Warning (deprecated) at extern/SDL/CMakeLists.txt:3290 (cmake_minimum_required):
+09:39:17   Compatibility with CMake < 3.10 will be removed from a future version of
+09:39:17   CMake.
+09:39:17 
+09:39:17   Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+09:39:17   to tell CMake that the project requires at least <min> but has been updated
+09:39:17   to work with policies introduced by <max> or earlier.
+09:39:17 This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+09:39:17 to suppress it.
+09:39:17 
+09:39:17 -- 
+09:39:17 -- SDL2 was configured with the following options:
+09:39:17 -- 
+09:39:17 -- Platform: Windows-10.0.26100
+09:39:17 -- 64-bit:   TRUE
+09:39:17 -- Compiler: T:/msvc-14.52.37025/cl.exe
+09:39:17 -- Revision: SDL-v0.6.8.3-0-gf2619db
+09:39:17 -- 
+09:39:17 -- Subsystems:
+09:39:17 --   Atomic:	ON
+09:39:17 --   Audio:	ON
+09:39:17 --   Video:	ON
+09:39:17 --   Render:	ON
+09:39:17 --   Events:	ON
+09:39:17 --   Joystick:	ON
+09:39:17 --   Haptic:	ON
+09:39:17 --   Hidapi:	ON
+09:39:17 --   Power:	ON
+09:39:17 --   Threads:	ON
+09:39:17 --   Timers:	ON
+09:39:17 --   File:	ON
+09:39:17 --   Loadso:	ON
+09:39:17 --   CPUinfo:	ON
+09:39:17 --   Filesystem:	ON
+09:39:17 --   Sensor:	ON
+09:39:17 --   Locale:	ON
+09:39:17 --   Misc:	ON
+09:39:17 -- 
+09:39:17 -- Options:
+09:39:17 --   SDL2_DISABLE_INSTALL        (Wanted: ON): OFF
+09:39:17 --   SDL2_DISABLE_SDL2MAIN       (Wanted: OFF): OFF
+09:39:17 --   SDL2_DISABLE_UNINSTALL      (Wanted: OFF): OFF
+09:39:17 --   SDL_3DNOW                   (Wanted: OFF): OFF
+09:39:17 --   SDL_ALSA                    (Wanted: OFF): OFF
+09:39:17 --   SDL_ALSA_SHARED             (Wanted: OFF): OFF
+09:39:17 --   SDL_ALTIVEC                 (Wanted: ON): OFF
+09:39:17 --   SDL_ARMNEON                 (Wanted: OFF): OFF
+09:39:17 --   SDL_ARMSIMD                 (Wanted: OFF): OFF
+09:39:17 --   SDL_ARTS                    (Wanted: OFF): OFF
+09:39:17 --   SDL_ARTS_SHARED             (Wanted: OFF): OFF
+09:39:17 --   SDL_ASAN                    (Wanted: OFF): OFF
+09:39:17 --   SDL_ASSEMBLY                (Wanted: ON): OFF
+09:39:17 --   SDL_ASSERTIONS              (Wanted: auto): auto
+09:39:17 --   SDL_BACKGROUNDING_SIGNAL    (Wanted: OFF): OFF
+09:39:17 --   SDL_CCACHE                  (Wanted: ON): OFF
+09:39:17 --   SDL_CLOCK_GETTIME           (Wanted: OFF): OFF
+09:39:17 --   SDL_COCOA                   (Wanted: OFF): OFF
+09:39:17 --   SDL_DBUS                    (Wanted: OFF): OFF
+09:39:17 --   SDL_DIRECTFB                (Wanted: OFF): OFF
+09:39:17 --   SDL_DIRECTFB_SHARED         (Wanted: OFF): OFF
+09:39:17 --   SDL_DIRECTX                 (Wanted: ON): ON
+09:39:17 --   SDL_DISKAUDIO               (Wanted: ON): ON
+09:39:17 --   SDL_DUMMYAUDIO              (Wanted: ON): ON
+09:39:17 --   SDL_DUMMYVIDEO              (Wanted: ON): ON
+09:39:17 --   SDL_ESD                     (Wanted: OFF): OFF
+09:39:17 --   SDL_ESD_SHARED              (Wanted: OFF): OFF
+09:39:17 --   SDL_FOREGROUNDING_SIGNAL    (Wanted: OFF): OFF
+09:39:17 --   SDL_FUSIONSOUND             (Wanted: OFF): OFF
+09:39:17 --   SDL_FUSIONSOUND_SHARED      (Wanted: OFF): OFF
+09:39:17 --   SDL_GCC_ATOMICS             (Wanted: OFF): OFF
+09:39:17 --   SDL_HIDAPI                  (Wanted: ON): ON
+09:39:17 --   SDL_HIDAPI_JOYSTICK         (Wanted: ON): ON
+09:39:17 --   SDL_HIDAPI_LIBUSB           (Wanted: OFF): OFF
+09:39:17 --   SDL_IBUS                    (Wanted: OFF): OFF
+09:39:17 --   SDL_INSTALL_TESTS           (Wanted: OFF): OFF
+09:39:17 --   SDL_JACK                    (Wanted: OFF): OFF
+09:39:17 --   SDL_JACK_SHARED             (Wanted: OFF): OFF
+09:39:17 --   SDL_KMSDRM                  (Wanted: OFF): OFF
+09:39:17 --   SDL_KMSDRM_SHARED           (Wanted: OFF): OFF
+09:39:17 --   SDL_LASX                    (Wanted: OFF): OFF
+09:39:17 --   SDL_LIBC                    (Wanted: ON): ON
+09:39:17 --   SDL_LIBICONV                (Wanted: OFF): OFF
+09:39:17 --   SDL_LIBSAMPLERATE           (Wanted: OFF): OFF
+09:39:17 --   SDL_LIBSAMPLERATE_SHARED    (Wanted: OFF): OFF
+09:39:17 --   SDL_LIBUDEV                 (Wanted: ON): OFF
+09:39:17 --   SDL_LSX                     (Wanted: OFF): OFF
+09:39:17 --   SDL_METAL                   (Wanted: OFF): OFF
+09:39:17 --   SDL_MMX                     (Wanted: ON): OFF
+09:39:17 --   SDL_NAS                     (Wanted: OFF): OFF
+09:39:17 --   SDL_NAS_SHARED              (Wanted: OFF): OFF
+09:39:17 --   SDL_OFFSCREEN               (Wanted: ON): ON
+09:39:17 --   SDL_OPENGL                  (Wanted: ON): ON
+09:39:17 --   SDL_OPENGLES                (Wanted: OFF): OFF
+09:39:17 --   SDL_OSS                     (Wanted: OFF): OFF
+09:39:17 --   SDL_PIPEWIRE                (Wanted: OFF): OFF
+09:39:17 --   SDL_PIPEWIRE_SHARED         (Wanted: OFF): OFF
+09:39:17 --   SDL_PTHREADS                (Wanted: OFF): OFF
+09:39:17 --   SDL_PTHREADS_SEM            (Wanted: OFF): OFF
+09:39:17 --   SDL_PULSEAUDIO              (Wanted: OFF): OFF
+09:39:17 --   SDL_PULSEAUDIO_SHARED       (Wanted: OFF): OFF
+09:39:17 --   SDL_RENDER_D3D              (Wanted: ON): ON
+09:39:17 --   SDL_RENDER_METAL            (Wanted: OFF): OFF
+09:39:17 --   SDL_RPATH                   (Wanted: OFF): OFF
+09:39:17 --   SDL_RPI                     (Wanted: OFF): OFF
+09:39:17 --   SDL_SNDIO                   (Wanted: OFF): OFF
+09:39:17 --   SDL_SNDIO_SHARED            (Wanted: OFF): OFF
+09:39:17 --   SDL_SSE                     (Wanted: ON): ON
+09:39:17 --   SDL_SSE2                    (Wanted: ON): ON
+09:39:17 --   SDL_SSE3                    (Wanted: ON): ON
+09:39:17 --   SDL_SSEMATH                 (Wanted: ON): OFF
+09:39:17 --   SDL_STATIC_PIC              (Wanted: OFF): OFF
+09:39:17 --   SDL_SYSTEM_ICONV            (Wanted: OFF): OFF
+09:39:17 --   SDL_TESTS                   (Wanted: OFF): OFF
+09:39:17 --   SDL_VENDOR_INFO             (Wanted: ): OFF
+09:39:17 --   SDL_VIRTUAL_JOYSTICK        (Wanted: ON): ON
+09:39:17 --   SDL_VIVANTE                 (Wanted: OFF): OFF
+09:39:17 --   SDL_VULKAN                  (Wanted: ON): ON
+09:39:17 --   SDL_WASAPI                  (Wanted: ON): ON
+09:39:17 --   SDL_WAYLAND                 (Wanted: OFF): OFF
+09:39:17 --   SDL_WAYLAND_LIBDECOR        (Wanted: OFF): OFF
+09:39:17 --   SDL_WAYLAND_LIBDECOR_SHARED (Wanted: OFF): OFF
+09:39:17 --   SDL_WAYLAND_QT_TOUCH        (Wanted: OFF): OFF
+09:39:17 --   SDL_WAYLAND_SHARED          (Wanted: OFF): OFF
+09:39:17 --   SDL_X11                     (Wanted: OFF): OFF
+09:39:17 --   SDL_X11_SHARED              (Wanted: OFF): OFF
+09:39:17 --   SDL_X11_XCURSOR             (Wanted: OFF): OFF
+09:39:17 --   SDL_X11_XDBE                (Wanted: OFF): OFF
+09:39:17 --   SDL_X11_XFIXES              (Wanted: OFF): OFF
+09:39:17 --   SDL_X11_XINPUT              (Wanted: OFF): OFF
+09:39:17 --   SDL_X11_XRANDR              (Wanted: OFF): OFF
+09:39:17 --   SDL_X11_XSCRNSAVER          (Wanted: OFF): OFF
+09:39:17 --   SDL_X11_XSHAPE              (Wanted: OFF): OFF
+09:39:17 --   SDL_XINPUT                  (Wanted: ON): ON
+09:39:17 -- 
+09:39:17 --  CFLAGS:        /DWIN32 /D_WINDOWS
+09:39:17 --  EXTRA_CFLAGS:  
+09:39:17 --  EXTRA_LDFLAGS:  
+09:39:17 --  EXTRA_LIBS:    kernel32;user32;gdi32;winmm;imm32;ole32;oleaut32;version;uuid;advapi32;setupapi;shell32;dinput8
+09:39:17 -- 
+09:39:17 --  Build Shared Library: OFF
+09:39:17 --  Build Static Library: ON
+09:39:17 --  Build Static Library with Position Independent Code: OFF
+09:39:17 -- 
+09:39:17 -- Using vendored SDL2
+09:39:17 -- Building without JACK support
+09:39:17 -- Building with PortAudio
+09:39:17 -- Building with RtMidi
+09:39:17 -- UI render backend: SDL_Renderer
+09:39:17 -- UI render backend: OpenGL 3.0/2.0
+09:39:17 -- UI render backend: OpenGL 1.1
+09:39:17 -- UI render backend: DirectX 11
+09:39:17 -- UI render backend: DirectX 9
+09:39:17 -- setlocale() found
+09:39:17 -- Using libintl (Momo)
+09:39:17 -- Using backward-cpp
+09:39:17 -- Building GUI
+09:39:17 -- Configuring done (1.4s)
+09:39:17 -- Generating done (0.1s)
+09:39:17 -- Build files have been written to: B:/build
+09:39:17 > cmake --build B:/build --parallel 4
+09:39:17 [1/1294] Generating include/SDL2/SDL.h
+09:39:17 [2/1294] Generating include/SDL2/SDL_atomic.h
+09:39:17 [3/1294] Generating include/SDL2/SDL_assert.h
+09:39:17 [4/1294] Generating include/SDL2/SDL_audio.h
+09:39:17 [5/1294] Generating include/SDL2/SDL_bits.h
+09:39:17 [6/1294] Generating include/SDL2/SDL_blendmode.h
+09:39:17 [7/1294] Generating include/SDL2/SDL_clipboard.h
+09:39:17 [8/1294] Generating include/SDL2/SDL_copying.h
+09:39:17 [9/1294] Generating include/SDL2/SDL_cpuinfo.h
+09:39:17 [10/1294] Generating include/SDL2/SDL_egl.h
+09:39:17 [11/1294] Generating include/SDL2/SDL_endian.h
+09:39:17 [12/1294] Generating include/SDL2/SDL_error.h
+09:39:17 [13/1294] Generating include/SDL2/SDL_events.h
+09:39:17 [14/1294] Generating include/SDL2/SDL_filesystem.h
+09:39:17 [15/1294] Generating include/SDL2/SDL_gamecontroller.h
+09:39:17 [16/1294] Generating include/SDL2/SDL_gesture.h
+09:39:17 [17/1294] Generating include/SDL2/SDL_guid.h
+09:39:17 [18/1294] Generating include/SDL2/SDL_haptic.h
+09:39:17 [19/1294] Generating include/SDL2/SDL_hints.h
+09:39:17 [20/1294] Generating include/SDL2/SDL_hidapi.h
+09:39:17 [21/1294] Generating include/SDL2/SDL_joystick.h
+09:39:17 [22/1294] Generating include/SDL2/SDL_keyboard.h
+09:39:17 [23/1294] Generating include/SDL2/SDL_keycode.h
+09:39:17 [24/1294] Generating include/SDL2/SDL_loadso.h
+09:39:17 [25/1294] Generating include/SDL2/SDL_locale.h
+09:39:17 [26/1294] Generating include/SDL2/SDL_log.h
+09:39:17 [27/1294] Generating include/SDL2/SDL_main.h
+09:39:17 [28/1294] Generating include/SDL2/SDL_messagebox.h
+09:39:17 [29/1294] Generating include/SDL2/SDL_metal.h
+09:39:17 [30/1294] Generating include/SDL2/SDL_misc.h
+09:39:17 [31/1294] Generating include/SDL2/SDL_mouse.h
+09:39:17 [32/1294] Generating include/SDL2/SDL_mutex.h
+09:39:17 [33/1294] Generating include/SDL2/SDL_name.h
+09:39:17 [34/1294] Generating include/SDL2/SDL_opengl.h
+09:39:17 [35/1294] Generating include/SDL2/SDL_opengl_glext.h
+09:39:17 [36/1294] Generating include/SDL2/SDL_opengles.h
+09:39:17 [37/1294] Generating include/SDL2/SDL_opengles2.h
+09:39:17 [38/1294] Generating include/SDL2/SDL_opengles2_gl2.h
+09:39:17 [39/1294] Generating include/SDL2/SDL_opengles2_gl2ext.h
+09:39:17 [40/1294] Generating include/SDL2/SDL_opengles2_gl2platform.h
+09:39:18 [41/1294] Generating include/SDL2/SDL_opengles2_khrplatform.h
+09:39:18 [42/1294] Generating include/SDL2/SDL_pixels.h
+09:39:18 [43/1294] Generating include/SDL2/SDL_platform.h
+09:39:18 [44/1294] Generating include/SDL2/SDL_power.h
+09:39:18 [45/1294] Generating include/SDL2/SDL_quit.h
+09:39:18 [46/1294] Generating include/SDL2/SDL_rect.h
+09:39:18 [47/1294] Generating include/SDL2/SDL_render.h
+09:39:18 [48/1294] Generating include/SDL2/SDL_rwops.h
+09:39:18 [49/1294] Generating include/SDL2/SDL_scancode.h
+09:39:18 [50/1294] Generating include/SDL2/SDL_sensor.h
+09:39:18 [51/1294] Generating include/SDL2/SDL_shape.h
+09:39:18 [52/1294] Generating include/SDL2/SDL_surface.h
+09:39:18 [53/1294] Generating include/SDL2/SDL_stdinc.h
+09:39:18 [54/1294] Generating include/SDL2/SDL_system.h
+09:39:18 [55/1294] Generating include/SDL2/SDL_syswm.h
+09:39:18 [56/1294] Generating include/SDL2/SDL_test.h
+09:39:18 [57/1294] Generating include/SDL2/SDL_test_assert.h
+09:39:18 [58/1294] Generating include/SDL2/SDL_test_common.h
+09:39:18 [59/1294] Generating include/SDL2/SDL_test_compare.h
+09:39:18 [60/1294] Generating include/SDL2/SDL_test_crc32.h
+09:39:18 [61/1294] Generating include/SDL2/SDL_test_font.h
+09:39:18 [62/1294] Generating include/SDL2/SDL_test_fuzzer.h
+09:39:18 [63/1294] Generating include/SDL2/SDL_test_harness.h
+09:39:18 [64/1294] Generating include/SDL2/SDL_test_images.h
+09:39:18 [65/1294] Generating include/SDL2/SDL_test_log.h
+09:39:18 [66/1294] Generating include/SDL2/SDL_test_md5.h
+09:39:18 [67/1294] Generating include/SDL2/SDL_test_memory.h
+09:39:18 [68/1294] Generating include/SDL2/SDL_test_random.h
+09:39:18 [69/1294] Generating include/SDL2/SDL_thread.h
+09:39:18 [70/1294] Generating include/SDL2/SDL_timer.h
+09:39:18 [71/1294] Generating include/SDL2/SDL_touch.h
+09:39:18 [72/1294] Generating include/SDL2/SDL_types.h
+09:39:18 [73/1294] Generating include/SDL2/SDL_version.h
+09:39:18 [74/1294] Generating include/SDL2/SDL_video.h
+09:39:18 [75/1294] Generating include/SDL2/SDL_vulkan.h
+09:39:18 [76/1294] Generating include/SDL2/begin_code.h
+09:39:18 [77/1294] Generating include/SDL2/close_code.h
+09:39:18 [78/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\configure.c.obj
+09:39:18 [79/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\execute-dft-c2r.c.obj
+09:39:18 [80/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\apiplan.c.obj
+09:39:18 [81/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\execute-dft-r2c.c.obj
+09:39:18 [82/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\execute-dft.c.obj
+09:39:18 [83/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\execute-r2r.c.obj
+09:39:18 [84/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\execute-split-dft-c2r.c.obj
+09:39:18 [85/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\execute-split-dft-r2c.c.obj
+09:39:18 [86/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\execute-split-dft.c.obj
+09:39:18 [87/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\execute.c.obj
+09:39:18 [88/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\export-wisdom-to-file.c.obj
+09:39:18 [89/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\export-wisdom-to-string.c.obj
+09:39:18 [90/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\export-wisdom.c.obj
+09:39:18 [91/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\flops.c.obj
+09:39:18 [92/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\f77api.c.obj
+09:39:18 [93/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\forget-wisdom.c.obj
+09:39:18 [94/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\import-system-wisdom.c.obj
+09:39:18 [95/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\import-wisdom-from-file.c.obj
+09:39:19 [96/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\import-wisdom-from-string.c.obj
+09:39:19 [97/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\import-wisdom.c.obj
+09:39:19 [98/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\malloc.c.obj
+09:39:19 [99/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\map-r2r-kind.c.obj
+09:39:19 [100/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\mkprinter-file.c.obj
+09:39:19 [101/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\mapflags.c.obj
+09:39:19 [102/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\mkprinter-str.c.obj
+09:39:19 [103/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\mktensor-iodims.c.obj
+09:39:19 [104/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\mktensor-iodims64.c.obj
+09:39:19 [105/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\mktensor-rowmajor.c.obj
+09:39:19 [106/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-1d.c.obj
+09:39:19 [107/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-2d.c.obj
+09:39:19 [108/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-3d.c.obj
+09:39:19 [109/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-c2r-1d.c.obj
+09:39:19 [110/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-c2r-2d.c.obj
+09:39:19 [111/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-c2r-3d.c.obj
+09:39:19 [112/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-c2r.c.obj
+09:39:19 [113/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-r2c-1d.c.obj
+09:39:19 [114/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-r2c-2d.c.obj
+09:39:19 [115/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-r2c-3d.c.obj
+09:39:19 [116/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft-r2c.c.obj
+09:39:19 [117/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-dft.c.obj
+09:39:19 [118/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru-dft-c2r.c.obj
+09:39:19 [119/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru-dft-r2c.c.obj
+09:39:19 [120/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru-dft.c.obj
+09:39:19 [121/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru-r2r.c.obj
+09:39:19 [122/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru-split-dft-c2r.c.obj
+09:39:19 [123/1294] Building CXX object CMakeFiles\furnace.dir\cmake_pch.cxx.obj
+09:39:19 [124/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru-split-dft.c.obj
+09:39:19 [125/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru-split-dft-r2c.c.obj
+09:39:19 [126/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru64-dft-c2r.c.obj
+09:39:19 [127/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru64-dft-r2c.c.obj
+09:39:19 [128/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru64-dft.c.obj
+09:39:19 [129/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru64-r2r.c.obj
+09:39:19 [130/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru64-split-dft-c2r.c.obj
+09:39:19 [131/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru64-split-dft-r2c.c.obj
+09:39:19 [132/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-guru64-split-dft.c.obj
+09:39:19 [133/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-many-dft-c2r.c.obj
+09:39:19 [134/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-many-dft-r2c.c.obj
+09:39:19 [135/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-many-dft.c.obj
+09:39:19 [136/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-many-r2r.c.obj
+09:39:19 [137/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-r2r-1d.c.obj
+09:39:19 [138/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-r2r-2d.c.obj
+09:39:19 [139/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-r2r-3d.c.obj
+09:39:20 [140/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\plan-r2r.c.obj
+09:39:20 [141/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\print-plan.c.obj
+09:39:20 [142/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\rdft2-pad.c.obj
+09:39:20 [143/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\the-planner.c.obj
+09:39:20 [144/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\api\version.c.obj
+09:39:20 [145/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\conf.c.obj
+09:39:20 [146/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\bluestein.c.obj
+09:39:20 [147/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\buffered.c.obj
+09:39:20 [148/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\ct.c.obj
+09:39:20 [149/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\dftw-directsq.c.obj
+09:39:20 [150/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\dftw-direct.c.obj
+09:39:20 [151/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\dftw-generic.c.obj
+09:39:20 [152/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\dftw-genericbuf.c.obj
+09:39:20 [153/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\generic.c.obj
+09:39:20 [154/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\direct.c.obj
+09:39:20 [155/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\indirect-transpose.c.obj
+09:39:20 [156/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\kdft-difsq.c.obj
+09:39:20 [157/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\kdft-dif.c.obj
+09:39:20 [158/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\indirect.c.obj
+09:39:20 [159/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\kdft-dit.c.obj
+09:39:20 [160/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\kdft.c.obj
+09:39:20 [161/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\nop.c.obj
+09:39:20 [162/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\plan.c.obj
+09:39:20 [163/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\problem.c.obj
+09:39:20 [164/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\solve.c.obj
+09:39:20 [165/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\rader.c.obj
+09:39:20 [166/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\rank-geq2.c.obj
+09:39:20 [167/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\zero.c.obj
+09:39:20 [168/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\n.c.obj
+09:39:20 [169/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\vrank-geq1.c.obj
+09:39:20 [170/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\t.c.obj
+09:39:20 [171/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\codlist.c.obj
+09:39:20 [172/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_10.c.obj
+09:39:20 [173/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_11.c.obj
+09:39:20 [174/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_12.c.obj
+09:39:20 [175/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_13.c.obj
+09:39:20 [176/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_14.c.obj
+09:39:20 [177/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_15.c.obj
+09:39:20 [178/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_16.c.obj
+09:39:20 [179/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_2.c.obj
+09:39:20 [180/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_20.c.obj
+09:39:21 [181/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_3.c.obj
+09:39:21 [182/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_25.c.obj
+09:39:21 [183/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_4.c.obj
+09:39:21 [184/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_5.c.obj
+09:39:21 [185/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_32.c.obj
+09:39:21 [186/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_6.c.obj
+09:39:21 [187/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_7.c.obj
+09:39:21 [188/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_8.c.obj
+09:39:21 [189/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_9.c.obj
+09:39:21 [190/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\q1_2.c.obj
+09:39:21 [191/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\q1_3.c.obj
+09:39:21 [192/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\q1_4.c.obj
+09:39:21 [193/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\q1_5.c.obj
+09:39:21 [194/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\n1_64.c.obj
+09:39:21 [195/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\q1_6.c.obj
+09:39:21 [196/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_10.c.obj
+09:39:21 [197/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_12.c.obj
+09:39:21 [198/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_15.c.obj
+09:39:21 [199/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_2.c.obj
+09:39:21 [200/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_16.c.obj
+09:39:21 [201/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_20.c.obj
+09:39:21 [202/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_3.c.obj
+09:39:21 [203/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_4.c.obj
+09:39:21 [204/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\q1_8.c.obj
+09:39:21 [205/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_25.c.obj
+09:39:21 [206/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_5.c.obj
+09:39:21 [207/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_6.c.obj
+09:39:21 [208/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_32.c.obj
+09:39:21 [209/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_7.c.obj
+09:39:21 [210/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_8.c.obj
+09:39:22 [211/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_9.c.obj
+09:39:22 [212/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t2_10.c.obj
+09:39:22 [213/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t2_16.c.obj
+09:39:22 [214/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t2_20.c.obj
+09:39:22 [215/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t2_4.c.obj
+09:39:22 [216/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t2_25.c.obj
+09:39:22 [217/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t2_32.c.obj
+09:39:22 [218/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t2_5.c.obj
+09:39:22 [219/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\align.c.obj
+09:39:22 [220/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t2_8.c.obj
+09:39:22 [221/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\alloc.c.obj
+09:39:22 [222/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\assert.c.obj
+09:39:22 [223/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\awake.c.obj
+09:39:22 [224/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\buffered.c.obj
+09:39:22 [225/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t1_64.c.obj
+09:39:22 [226/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\cpy1d.c.obj
+09:39:22 [227/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\cpy2d-pair.c.obj
+09:39:22 [228/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\cpy2d.c.obj
+09:39:22 [229/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\debug.c.obj
+09:39:22 [230/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\ct.c.obj
+09:39:22 [231/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\extract-reim.c.obj
+09:39:22 [232/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\hash.c.obj
+09:39:22 [233/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\iabs.c.obj
+09:39:22 [234/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\kalloc.c.obj
+09:39:22 [235/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\md5-1.c.obj
+09:39:22 [236/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\md5.c.obj
+09:39:22 [237/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\minmax.c.obj
+09:39:22 [238/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\ops.c.obj
+09:39:22 [239/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\pickdim.c.obj
+09:39:22 [240/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\plan.c.obj
+09:39:22 [241/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\dft\scalar\codelets\t2_64.c.obj
+09:39:23 [242/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\primes.c.obj
+09:39:23 [243/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\problem.c.obj
+09:39:23 [244/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\planner.c.obj
+09:39:23 [245/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\print.c.obj
+09:39:23 [246/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\rader.c.obj
+09:39:23 [247/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\solver.c.obj
+09:39:23 [248/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\solvtab.c.obj
+09:39:23 [249/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\scan.c.obj
+09:39:23 [250/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\stride.c.obj
+09:39:23 [251/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\tensor.c.obj
+09:39:23 [252/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\tensor1.c.obj
+09:39:23 [253/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\tensor2.c.obj
+09:39:23 [254/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\tensor3.c.obj
+09:39:23 [255/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\tensor4.c.obj
+09:39:23 [256/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\tensor5.c.obj
+09:39:23 [257/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\tensor8.c.obj
+09:39:23 [258/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\tensor7.c.obj
+09:39:23 [259/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\tensor9.c.obj
+09:39:23 [260/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\tile2d.c.obj
+09:39:23 [261/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\trig.c.obj
+09:39:23 [262/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\transpose.c.obj
+09:39:23 [263/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\timer.c.obj
+09:39:23 [264/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\kernel\twiddle.c.obj
+09:39:23 [265/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\conf.c.obj
+09:39:23 [266/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\buffered.c.obj
+09:39:23 [267/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\buffered2.c.obj
+09:39:23 [268/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\ct-hc2c.c.obj
+09:39:23 [269/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\dht-r2hc.c.obj
+09:39:23 [270/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\ct-hc2c-direct.c.obj
+09:39:23 [271/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\dft-r2hc.c.obj
+09:39:23 [272/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\direct-r2r.c.obj
+09:39:23 [273/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\direct-r2c.c.obj
+09:39:23 [274/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\direct2.c.obj
+09:39:23 [275/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\dht-rader.c.obj
+09:39:23 [276/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\generic.c.obj
+09:39:23 [277/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\hc2hc-direct.c.obj
+09:39:23 [278/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\hc2hc.c.obj
+09:39:23 [279/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\hc2hc-generic.c.obj
+09:39:23 [280/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\khc2c.c.obj
+09:39:23 [281/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\khc2hc.c.obj
+09:39:23 [282/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\indirect.c.obj
+09:39:23 [283/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\kr2c.c.obj
+09:39:24 [284/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\kr2r.c.obj
+09:39:24 [285/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\nop.c.obj
+09:39:24 [286/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\plan.c.obj
+09:39:24 [287/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\nop2.c.obj
+09:39:24 [288/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\plan2.c.obj
+09:39:24 [289/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\problem.c.obj
+09:39:24 [290/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\problem2.c.obj
+09:39:24 [291/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\rank-geq2-rdft2.c.obj
+09:39:24 [292/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\rank-geq2.c.obj
+09:39:24 [293/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\rank0.c.obj
+09:39:24 [294/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\rdft-dht.c.obj
+09:39:24 [295/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\rank0-rdft2.c.obj
+09:39:24 [296/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\rdft2-inplace-strides.c.obj
+09:39:24 [297/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\rdft2-strides.c.obj
+09:39:24 [298/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\rdft2-tensor-max-index.c.obj
+09:39:24 [299/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\rdft2-rdft.c.obj
+09:39:24 [300/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\solve.c.obj
+09:39:24 [301/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\solve2.c.obj
+09:39:24 [302/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\vrank-geq1-rdft2.c.obj
+09:39:24 [303/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\vrank-geq1.c.obj
+09:39:24 [304/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\hc2c.c.obj
+09:39:24 [305/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\vrank3-transpose.c.obj
+09:39:24 [306/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2c.c.obj
+09:39:24 [307/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\hfb.c.obj
+09:39:24 [308/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2r.c.obj
+09:39:24 [309/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\codlist.c.obj
+09:39:24 [310/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb2_16.c.obj
+09:39:24 [311/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb2_20.c.obj
+09:39:24 [312/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb2_4.c.obj
+09:39:24 [313/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb2_5.c.obj
+09:39:24 [314/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb2_25.c.obj
+09:39:24 [315/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb2_32.c.obj
+09:39:24 [316/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb2_8.c.obj
+09:39:24 [317/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_10.c.obj
+09:39:24 [318/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_12.c.obj
+09:39:25 [319/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_15.c.obj
+09:39:25 [320/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_2.c.obj
+09:39:25 [321/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_16.c.obj
+09:39:25 [322/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_3.c.obj
+09:39:25 [323/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_20.c.obj
+09:39:25 [324/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_4.c.obj
+09:39:25 [325/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_5.c.obj
+09:39:25 [326/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_25.c.obj
+09:39:25 [327/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_6.c.obj
+09:39:25 [328/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_32.c.obj
+09:39:25 [329/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_7.c.obj
+09:39:25 [330/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_8.c.obj
+09:39:25 [331/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_9.c.obj
+09:39:25 [332/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb2_16.c.obj
+09:39:25 [333/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb2_20.c.obj
+09:39:25 [334/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb2_4.c.obj
+09:39:25 [335/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb2_8.c.obj
+09:39:25 [336/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb2_32.c.obj
+09:39:25 [337/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb_10.c.obj
+09:39:25 [338/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb_12.c.obj
+09:39:25 [339/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb_2.c.obj
+09:39:25 [340/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb_16.c.obj
+09:39:25 [341/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb_4.c.obj
+09:39:25 [342/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb_20.c.obj
+09:39:25 [343/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb_6.c.obj
+09:39:25 [344/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb_8.c.obj
+09:39:25 [345/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hb_64.c.obj
+09:39:25 [346/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cb_32.c.obj
+09:39:26 [347/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft2_16.c.obj
+09:39:26 [348/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft2_4.c.obj
+09:39:26 [349/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft2_20.c.obj
+09:39:26 [350/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft2_8.c.obj
+09:39:26 [351/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft_10.c.obj
+09:39:26 [352/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft2_32.c.obj
+09:39:26 [353/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft_12.c.obj
+09:39:26 [354/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft_2.c.obj
+09:39:26 [355/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft_16.c.obj
+09:39:26 [356/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft_4.c.obj
+09:39:26 [357/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft_6.c.obj
+09:39:26 [358/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft_20.c.obj
+09:39:26 [359/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft_8.c.obj
+09:39:26 [360/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_10.c.obj
+09:39:26 [361/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_12.c.obj
+09:39:26 [362/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\hc2cbdft_32.c.obj
+09:39:26 [363/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_15.c.obj
+09:39:26 [364/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_16.c.obj
+09:39:26 [365/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_2.c.obj
+09:39:26 [366/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_3.c.obj
+09:39:26 [367/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_20.c.obj
+09:39:26 [368/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_25.c.obj
+09:39:26 [369/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_4.c.obj
+09:39:26 [370/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_5.c.obj
+09:39:26 [371/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_32.c.obj
+09:39:26 [372/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_6.c.obj
+09:39:26 [373/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_8.c.obj
+09:39:26 [374/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_7.c.obj
+09:39:26 [375/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_9.c.obj
+09:39:26 [376/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_10.c.obj
+09:39:26 [377/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_11.c.obj
+09:39:26 [378/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_12.c.obj
+09:39:26 [379/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cbIII_64.c.obj
+09:39:26 [380/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_13.c.obj
+09:39:26 [381/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_14.c.obj
+09:39:26 [382/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_15.c.obj
+09:39:26 [383/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_16.c.obj
+09:39:26 [384/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_2.c.obj
+09:39:27 [385/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_20.c.obj
+09:39:27 [386/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_25.c.obj
+09:39:27 [387/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_3.c.obj
+09:39:27 [388/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_32.c.obj
+09:39:27 [389/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_4.c.obj
+09:39:27 [390/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_5.c.obj
+09:39:27 [391/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_128.c.obj
+09:39:27 [392/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_6.c.obj
+09:39:27 [393/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_7.c.obj
+09:39:27 [394/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\codlist.c.obj
+09:39:27 [395/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_9.c.obj
+09:39:27 [396/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_64.c.obj
+09:39:27 [397/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cb\r2cb_8.c.obj
+09:39:27 [398/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf2_4.c.obj
+09:39:27 [399/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf2_16.c.obj
+09:39:27 [400/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf2_20.c.obj
+09:39:27 [401/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf2_8.c.obj
+09:39:27 [402/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf_10.c.obj
+09:39:27 [403/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf2_32.c.obj
+09:39:27 [404/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf_12.c.obj
+09:39:27 [405/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf_2.c.obj
+09:39:27 [406/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf_16.c.obj
+09:39:27 [407/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf_4.c.obj
+09:39:27 [408/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf_6.c.obj
+09:39:27 [409/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf_20.c.obj
+09:39:27 [410/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf_8.c.obj
+09:39:27 [411/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cf_32.c.obj
+09:39:27 [412/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft2_16.c.obj
+09:39:27 [413/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft2_4.c.obj
+09:39:27 [414/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft2_20.c.obj
+09:39:27 [415/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft2_8.c.obj
+09:39:27 [416/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft_10.c.obj
+09:39:27 [417/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft_12.c.obj
+09:39:27 [418/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft2_32.c.obj
+09:39:28 [419/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft_16.c.obj
+09:39:28 [420/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft_2.c.obj
+09:39:28 [421/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft_4.c.obj
+09:39:28 [422/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft_20.c.obj
+09:39:28 [423/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft_6.c.obj
+09:39:28 [424/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft_8.c.obj
+09:39:28 [425/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hc2cfdft_32.c.obj
+09:39:28 [426/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf2_16.c.obj
+09:39:28 [427/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf2_20.c.obj
+09:39:28 [428/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf2_4.c.obj
+09:39:28 [429/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf2_5.c.obj
+09:39:28 [430/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf2_25.c.obj
+09:39:28 [431/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf2_8.c.obj
+09:39:28 [432/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_10.c.obj
+09:39:28 [433/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_12.c.obj
+09:39:28 [434/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf2_32.c.obj
+09:39:28 [435/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_15.c.obj
+09:39:28 [436/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_2.c.obj
+09:39:28 [437/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_16.c.obj
+09:39:28 [438/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_20.c.obj
+09:39:28 [439/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_3.c.obj
+09:39:28 [440/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_4.c.obj
+09:39:28 [441/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_5.c.obj
+09:39:28 [442/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_25.c.obj
+09:39:28 [443/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_6.c.obj
+09:39:28 [444/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_32.c.obj
+09:39:28 [445/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_7.c.obj
+09:39:28 [446/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_8.c.obj
+09:39:28 [447/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_9.c.obj
+09:39:28 [448/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_10.c.obj
+09:39:28 [449/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_12.c.obj
+09:39:28 [450/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_15.c.obj
+09:39:28 [451/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_16.c.obj
+09:39:28 [452/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_2.c.obj
+09:39:29 [453/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_20.c.obj
+09:39:29 [454/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_3.c.obj
+09:39:29 [455/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_25.c.obj
+09:39:29 [456/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_4.c.obj
+09:39:29 [457/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_32.c.obj
+09:39:29 [458/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_5.c.obj
+09:39:29 [459/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_6.c.obj
+09:39:29 [460/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_7.c.obj
+09:39:29 [461/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_8.c.obj
+09:39:29 [462/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_9.c.obj
+09:39:29 [463/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cfII_64.c.obj
+09:39:29 [464/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_10.c.obj
+09:39:29 [465/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_11.c.obj
+09:39:29 [466/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_12.c.obj
+09:39:29 [467/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\hf_64.c.obj
+09:39:29 [468/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_13.c.obj
+09:39:29 [469/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_14.c.obj
+09:39:29 [470/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_15.c.obj
+09:39:29 [471/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_2.c.obj
+09:39:29 [472/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_16.c.obj
+09:39:29 [473/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_20.c.obj
+09:39:29 [474/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_3.c.obj
+09:39:29 [475/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_25.c.obj
+09:39:29 [476/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_32.c.obj
+09:39:29 [477/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_4.c.obj
+09:39:29 [478/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_5.c.obj
+09:39:29 [479/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_128.c.obj
+09:39:29 [480/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_6.c.obj
+09:39:29 [481/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_7.c.obj
+09:39:29 [482/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_9.c.obj
+09:39:29 [483/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_8.c.obj
+09:39:29 [484/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2r\codlist.c.obj
+09:39:29 [485/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2cf\r2cf_64.c.obj
+09:39:29 [486/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2r\e01_8.c.obj
+09:39:29 [487/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\reodft\conf.c.obj
+09:39:29 [488/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\rdft\scalar\r2r\e10_8.c.obj
+09:39:29 [489/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\reodft\redft00e-r2hc-pad.c.obj
+09:39:30 [490/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\reodft\redft00e-r2hc.c.obj
+09:39:30 [491/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\reodft\reodft010e-r2hc.c.obj
+09:39:30 [492/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\reodft\reodft00e-splitradix.c.obj
+09:39:30 [493/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\reodft\reodft11e-r2hc-odd.c.obj
+09:39:30 [494/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\reodft\reodft11e-r2hc.c.obj
+09:39:30 [495/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\reodft\rodft00e-r2hc-pad.c.obj
+09:39:30 [496/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\reodft\reodft11e-radix2.c.obj
+09:39:30 [497/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\simd-support\altivec.c.obj
+09:39:30 [498/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\simd-support\avx-128-fma.c.obj
+09:39:30 [499/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\reodft\rodft00e-r2hc.c.obj
+09:39:30 [500/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\simd-support\avx.c.obj
+09:39:30 [501/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\simd-support\avx2.c.obj
+09:39:30 [502/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\simd-support\avx512.c.obj
+09:39:30 [503/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\simd-support\kcvi.c.obj
+09:39:30 [504/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\simd-support\neon.c.obj
+09:39:30 [505/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\simd-support\sse2.c.obj
+09:39:30 [506/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\simd-support\taint.c.obj
+09:39:30 [507/1294] Building C object extern\fftw\CMakeFiles\fftw3.dir\simd-support\vsx.c.obj
+09:39:31 [508/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\autofit\autofit.c.obj
+09:39:31 [509/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftbase.c.obj
+09:39:31 [510/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftbbox.c.obj
+09:39:31 [511/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftbdf.c.obj
+09:39:31 [512/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftbitmap.c.obj
+09:39:31 [513/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftcid.c.obj
+09:39:31 [514/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftfstype.c.obj
+09:39:32 [515/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftgasp.c.obj
+09:39:32 [516/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftglyph.c.obj
+09:39:32 [517/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftgxval.c.obj
+09:39:32 [518/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftinit.c.obj
+09:39:32 [519/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftmm.c.obj
+09:39:33 [520/1294] Building CXX object extern\fmt\CMakeFiles\fmt.dir\src\os.cc.obj
+09:39:33 [521/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftotval.c.obj
+09:39:33 [522/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftpatent.c.obj
+09:39:33 [523/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftpfr.c.obj
+09:39:33 [524/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftsynth.c.obj
+09:39:33 [525/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\fttype1.c.obj
+09:39:34 [526/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftstroke.c.obj
+09:39:34 [527/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\base\ftwinfnt.c.obj
+09:39:34 [528/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\bzip2\ftbzip2.c.obj
+09:39:34 [529/1294] Building CXX object extern\fmt\CMakeFiles\fmt.dir\src\format.cc.obj
+09:39:34 [530/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\bdf\bdf.c.obj
+09:39:34 [531/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\cache\ftcache.c.obj
+09:39:35 [532/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\cid\type1cid.c.obj
+09:39:35 [533/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\cff\cff.c.obj
+09:39:35 [534/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\lzw\ftlzw.c.obj
+09:39:35 [535/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\pcf\pcf.c.obj
+09:39:35 [536/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\pfr\pfr.c.obj
+09:39:36 [537/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\pshinter\pshinter.c.obj
+09:39:36 [538/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\gzip\ftgzip.c.obj
+09:39:36 [539/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\psnames\psnames.c.obj
+09:39:36 [540/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\raster\raster.c.obj
+09:39:37 [541/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\sdf\sdf.c.obj
+09:39:37 [542/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\smooth\smooth.c.obj
+09:39:37 [543/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\svg\svg.c.obj
+09:39:37 [544/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\sfnt\sfnt.c.obj
+09:39:38 [545/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\type42\type42.c.obj
+09:39:38 [546/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\type1\type1.c.obj
+09:39:38 [547/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\winfonts\winfnt.c.obj
+09:39:38 [548/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\builds\windows\ftdebug.c.obj
+09:39:38 [549/1294] Building RC object extern\freetype\CMakeFiles\freetype.dir\src\base\ftver.rc.res
+09:39:38 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:39:38 
+09:39:38 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:39:38 
+09:39:38 
+09:39:38 [550/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\builds\windows\ftsystem.c.obj
+09:39:39 [551/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\file_io.c.obj
+09:39:39 [552/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\common.c.obj
+09:39:39 [553/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\truetype\truetype.c.obj
+09:39:39 [554/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\command.c.obj
+09:39:39 [555/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\alaw.c.obj
+09:39:39 [556/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ulaw.c.obj
+09:39:39 [557/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\pcm.c.obj
+09:39:40 [558/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\double64.c.obj
+09:39:40 [559/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\float32.c.obj
+09:39:40 [560/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ima_adpcm.c.obj
+09:39:40 [561/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ms_adpcm.c.obj
+09:39:40 [562/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\gsm610.c.obj
+09:39:40 [563/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\dwvw.c.obj
+09:39:40 [564/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\vox_adpcm.c.obj
+09:39:40 [565/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\interleave.c.obj
+09:39:40 [566/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\strings.c.obj
+09:39:40 [567/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\dither.c.obj
+09:39:40 [568/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\cart.c.obj
+09:39:40 [569/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\broadcast.c.obj
+09:39:41 [570/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ima_oki_adpcm.c.obj
+09:39:41 [571/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\audio_detect.c.obj
+09:39:41 [572/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\chunk.c.obj
+09:39:41 [573/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\alac.c.obj
+09:39:41 [574/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ogg.c.obj
+09:39:41 [575/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\chanmap.c.obj
+09:39:41 [576/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\id3.c.obj
+09:39:41 [577/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\sndfile.c.obj
+09:39:41 [578/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\aiff.c.obj
+09:39:42 [579/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\au.c.obj
+09:39:42 [580/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\avr.c.obj
+09:39:42 [581/1294] Building C object extern\freetype\CMakeFiles\freetype.dir\src\psaux\psaux.c.obj
+09:39:42 [582/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\dwd.c.obj
+09:39:42 [583/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\flac.c.obj
+09:39:42 [584/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\caf.c.obj
+09:39:42 [585/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\htk.c.obj
+09:39:42 [586/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\windows.c.obj
+09:39:42 [587/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\g72x.c.obj
+09:39:42 [588/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ircam.c.obj
+09:39:42 [589/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\macos.c.obj
+09:39:42 [590/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\mat4.c.obj
+09:39:42 [591/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\mat5.c.obj
+09:39:42 [592/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\nist.c.obj
+09:39:42 [593/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\raw.c.obj
+09:39:42 [594/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\paf.c.obj
+09:39:42 [595/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\pvf.c.obj
+09:39:42 [596/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\rx2.c.obj
+09:39:42 [597/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\sd2.c.obj
+09:39:43 [598/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\txw.c.obj
+09:39:43 [599/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\sds.c.obj
+09:39:43 [600/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\svx.c.obj
+09:39:43 [601/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\wve.c.obj
+09:39:43 [602/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\voc.c.obj
+09:39:43 [603/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\w64.c.obj
+09:39:43 [604/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\wavlike.c.obj
+09:39:43 [605/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\mpc2k.c.obj
+09:39:43 [606/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\xi.c.obj
+09:39:43 [607/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\wav.c.obj
+09:39:43 [608/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\rf64.c.obj
+09:39:43 [609/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ogg_vorbis.c.obj
+09:39:43 [610/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ogg_speex.c.obj
+09:39:43 [611/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ogg_pcm.c.obj
+09:39:43 [612/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ogg_opus.c.obj
+09:39:43 [613/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ogg_vcomment.c.obj
+09:39:43 [614/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\mpeg.c.obj
+09:39:43 [615/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\mpeg_decode.c.obj
+09:39:43 [616/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\mpeg_l3_encode.c.obj
+09:39:43 [617/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\add.c.obj
+09:39:43 [618/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\nms_adpcm.c.obj
+09:39:43 [619/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\code.c.obj
+09:39:44 [620/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\gsm_create.c.obj
+09:39:44 [621/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\decode.c.obj
+09:39:44 [622/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\gsm_destroy.c.obj
+09:39:44 [623/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\gsm_option.c.obj
+09:39:44 [624/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\gsm_decode.c.obj
+09:39:44 [625/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\gsm_encode.c.obj
+09:39:44 [626/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\preprocess.c.obj
+09:39:44 [627/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\long_term.c.obj
+09:39:44 [628/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\lpc.c.obj
+09:39:44 [629/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\rpe.c.obj
+09:39:44 [630/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\short_term.c.obj
+09:39:44 [631/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\GSM610\table.c.obj
+09:39:44 [632/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\G72x\g721.c.obj
+09:39:44 [633/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\G72x\g723_16.c.obj
+09:39:44 [634/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\G72x\g723_24.c.obj
+09:39:44 [635/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\G72x\g723_40.c.obj
+09:39:44 [636/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ALAC\ALACBitUtilities.c.obj
+09:39:44 [637/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\G72x\g72x.c.obj
+09:39:44 [638/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ALAC\ag_dec.c.obj
+09:39:44 [639/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ALAC\ag_enc.c.obj
+09:39:44 [640/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ALAC\matrix_dec.c.obj
+09:39:44 [641/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ALAC\matrix_enc.c.obj
+09:39:44 [642/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ALAC\dp_dec.c.obj
+09:39:44 [643/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ALAC\dp_enc.c.obj
+09:39:44 [644/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\common\pa_allocation.c.obj
+09:39:45 [645/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\common\pa_converters.c.obj
+09:39:45 [646/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\common\pa_cpuload.c.obj
+09:39:45 [647/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ALAC\alac_decoder.c.obj
+09:39:45 [648/1294] Building C object extern\libsndfile-modified\CMakeFiles\sndfile.dir\src\ALAC\alac_encoder.c.obj
+09:39:45 [649/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\common\pa_dither.c.obj
+09:39:45 [650/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\common\pa_debugprint.c.obj
+09:39:45 [651/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\common\pa_stream.c.obj
+09:39:45 [652/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\common\pa_front.c.obj
+09:39:45 [653/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\common\pa_ringbuffer.c.obj
+09:39:45 [654/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\os\win\pa_win_hostapis.c.obj
+09:39:45 [655/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\common\pa_trace.c.obj
+09:39:45 [656/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\common\pa_process.c.obj
+09:39:45 [657/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\os\win\pa_win_coinitialize.c.obj
+09:39:45 [658/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\os\win\pa_x86_plain_converters.c.obj
+09:39:45 [659/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\os\win\pa_win_util.c.obj
+09:39:45 [660/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\os\win\pa_win_version.c.obj
+09:39:45 [661/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\os\win\pa_win_waveformat.c.obj
+09:39:46 [662/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\hostapi\wmme\pa_win_wmme.c.obj
+09:39:46 [663/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\hostapi\dsound\pa_win_ds_dynlink.c.obj
+09:39:47 [664/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\hostapi\dsound\pa_win_ds.c.obj
+09:39:48 [665/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\os\win\pa_win_wdmks_utils.c.obj
+09:39:49 [666/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\hostapi\wdmks\pa_win_wdmks.c.obj
+09:39:49 [667/1294] Building C object extern\portaudio-modified\CMakeFiles\PortAudio.dir\src\hostapi\wasapi\pa_win_wasapi.c.obj
+09:39:50 [668/1294] Building CXX object extern\rtmidi\CMakeFiles\rtmidi.dir\RtMidi.cpp.obj
+09:39:50 [669/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\compress.c.obj
+09:39:50 [670/1294] Building CXX object extern\rtmidi\CMakeFiles\rtmidi.dir\rtmidi_c.cpp.obj
+09:39:50 [671/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\gzclose.c.obj
+09:39:50 [672/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\crc32.c.obj
+09:39:50 [673/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\adler32.c.obj
+09:39:50 [674/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\gzwrite.c.obj
+09:39:50 [675/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\gzlib.c.obj
+09:39:50 [676/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\gzread.c.obj
+09:39:50 [677/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\deflate.c.obj
+09:39:50 [678/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\inftrees.c.obj
+09:39:50 [679/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\inffast.c.obj
+09:39:50 [680/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\infback.c.obj
+09:39:51 [681/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\trees.c.obj
+09:39:51 [682/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\uncompr.c.obj
+09:39:51 [683/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\zutil.c.obj
+09:39:51 [684/1294] Building C object extern\zlib\CMakeFiles\zlibstatic.dir\inflate.c.obj
+09:39:51 [685/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\SDL_dataqueue.c.obj
+09:39:51 [686/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\SDL_error.c.obj
+09:39:51 [687/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\SDL_assert.c.obj
+09:39:51 [688/1294] Building C object extern\SDL\CMakeFiles\SDL2main.dir\src\main\windows\SDL_windows_main.c.obj
+09:39:51 [689/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\SDL.c.obj
+09:39:51 [690/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\SDL_guid.c.obj
+09:39:51 [691/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\SDL_list.c.obj
+09:39:51 [692/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\SDL_hints.c.obj
+09:39:52 [693/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\atomic\SDL_atomic.c.obj
+09:39:52 [694/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\SDL_utils.c.obj
+09:39:52 [695/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\SDL_log.c.obj
+09:39:52 [696/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\atomic\SDL_spinlock.c.obj
+09:39:52 [697/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\SDL_audiodev.c.obj
+09:39:52 [698/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\SDL_audio.c.obj
+09:39:52 [699/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\SDL_audiotypecvt.c.obj
+09:39:52 [700/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\SDL_audiocvt.c.obj
+09:39:52 [701/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\SDL_mixer.c.obj
+09:39:53 [702/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_clipboardevents.c.obj
+09:39:53 [703/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\cpuinfo\SDL_cpuinfo.c.obj
+09:39:53 [704/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\SDL_wave.c.obj
+09:39:53 [705/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_displayevents.c.obj
+09:39:53 [706/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_dropevents.c.obj
+09:39:53 [707/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_events.c.obj
+09:39:54 [708/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_keysym_to_scancode.c.obj
+09:39:54 [709/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_keyboard.c.obj
+09:39:54 [710/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_gesture.c.obj
+09:39:54 [711/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_scancode_tables.c.obj
+09:39:54 [712/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_quit.c.obj
+09:39:54 [713/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\dynapi\SDL_dynapi.c.obj
+09:39:54 [714/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_mouse.c.obj
+09:39:54 [715/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\imKStoUCS.c.obj
+09:39:54 [716/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_touch.c.obj
+09:39:55 [717/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\events\SDL_windowevents.c.obj
+09:39:55 [718/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\file\SDL_rwops.c.obj
+09:39:55 [719/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\haptic\SDL_haptic.c.obj
+09:39:55 [720/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\SDL_steam_virtual_gamepad.c.obj
+09:39:55 [721/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\hidapi\SDL_hidapi.c.obj
+09:39:55 [722/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\SDL_gamecontroller.c.obj
+09:39:55 [723/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\e_atan2.c.obj
+09:39:55 [724/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\controller_type.c.obj
+09:39:55 [725/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\SDL_joystick.c.obj
+09:39:56 [726/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\e_log.c.obj
+09:39:56 [727/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\e_exp.c.obj
+09:39:56 [728/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\e_fmod.c.obj
+09:39:56 [729/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\e_log10.c.obj
+09:39:56 [730/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\e_rem_pio2.c.obj
+09:39:56 [731/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\e_sqrt.c.obj
+09:39:56 [732/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\e_pow.c.obj
+09:39:56 [733/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\k_cos.c.obj
+09:39:56 [734/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\k_sin.c.obj
+09:39:56 [735/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\k_tan.c.obj
+09:39:56 [736/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\s_atan.c.obj
+09:39:56 [737/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\s_copysign.c.obj
+09:39:56 [738/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\k_rem_pio2.c.obj
+09:39:56 [739/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\s_cos.c.obj
+09:39:56 [740/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\s_fabs.c.obj
+09:39:56 [741/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\s_scalbn.c.obj
+09:39:56 [742/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\s_floor.c.obj
+09:39:56 [743/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\s_sin.c.obj
+09:39:56 [744/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\libm\s_tan.c.obj
+09:39:56 [745/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\misc\SDL_url.c.obj
+09:39:56 [746/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\locale\SDL_locale.c.obj
+09:39:56 [747/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\power\SDL_power.c.obj
+09:39:56 [748/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\SDL_d3dmath.c.obj
+09:39:57 [749/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\SDL_yuv_sw.c.obj
+09:39:57 [750/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\direct3d\SDL_shaders_d3d.c.obj
+09:39:57 [751/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\SDL_render.c.obj
+09:39:57 [752/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\direct3d\SDL_render_d3d.c.obj
+09:39:58 [753/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\direct3d11\SDL_shaders_d3d11.c.obj
+09:39:58 [754/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\direct3d11\SDL_render_d3d11.c.obj
+09:39:58 [755/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\direct3d12\SDL_shaders_d3d12.c.obj
+09:39:58 [756/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\direct3d12\SDL_render_d3d12.c.obj
+09:39:58 [757/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\opengles\SDL_render_gles.c.obj
+09:39:58 [758/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\opengl\SDL_shaders_gl.c.obj
+09:39:58 [759/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\opengl\SDL_render_gl.c.obj
+09:39:58 [760/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\opengles2\SDL_render_gles2.c.obj
+09:39:58 [761/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\opengles2\SDL_shaders_gles2.c.obj
+09:39:58 [762/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\ps2\SDL_render_ps2.c.obj
+09:39:58 [763/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\psp\SDL_render_psp.c.obj
+09:39:59 [764/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\software\SDL_blendpoint.c.obj
+09:39:59 [765/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\software\SDL_drawline.c.obj
+09:39:59 [766/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\software\SDL_blendfillrect.c.obj
+09:39:59 [767/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\software\SDL_drawpoint.c.obj
+09:39:59 [768/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\software\SDL_render_sw.c.obj
+09:40:00 [769/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\software\SDL_rotate.c.obj
+09:40:00 [770/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\software\SDL_blendline.c.obj
+09:40:00 [771/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\vitagxm\SDL_render_vita_gxm.c.obj
+09:40:00 [772/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\software\SDL_triangle.c.obj
+09:40:00 [773/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\vitagxm\SDL_render_vita_gxm_memory.c.obj
+09:40:00 [774/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\render\vitagxm\SDL_render_vita_gxm_tools.c.obj
+09:40:00 [775/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\stdlib\SDL_crc32.c.obj
+09:40:00 [776/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\stdlib\SDL_crc16.c.obj
+09:40:00 [777/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\sensor\SDL_sensor.c.obj
+09:40:00 [778/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\stdlib\SDL_malloc.c.obj
+09:40:00 [779/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\stdlib\SDL_getenv.c.obj
+09:40:00 [780/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\stdlib\SDL_iconv.c.obj
+09:40:00 [781/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\stdlib\SDL_mslibc.c.obj
+09:40:00 [782/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\stdlib\SDL_qsort.c.obj
+09:40:00 [783/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\stdlib\SDL_stdlib.c.obj
+09:40:00 [784/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\stdlib\SDL_strtokr.c.obj
+09:40:00 [785/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\thread\SDL_thread.c.obj
+09:40:00 [786/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\timer\SDL_timer.c.obj
+09:40:01 [787/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\stdlib\SDL_string.c.obj
+09:40:01 [788/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_blit.c.obj
+09:40:01 [789/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_blit_0.c.obj
+09:40:01 [790/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_blit_1.c.obj
+09:40:02 [791/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_RLEaccel.c.obj
+09:40:02 [792/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_blit_A.c.obj
+09:40:02 [793/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_blit_N.c.obj
+09:40:02 [794/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_blit_copy.c.obj
+09:40:02 [795/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_bmp.c.obj
+09:40:02 [796/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_blit_slow.c.obj
+09:40:02 [797/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_clipboard.c.obj
+09:40:02 [798/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_blit_auto.c.obj
+09:40:03 [799/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_egl.c.obj
+09:40:03 [800/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_rect.c.obj
+09:40:03 [801/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_fillrect.c.obj
+09:40:03 [802/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_pixels.c.obj
+09:40:03 [803/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_shape.c.obj
+09:40:03 [804/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_stretch.c.obj
+09:40:03 [805/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_surface.c.obj
+09:40:03 [806/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_vulkan_utils.c.obj
+09:40:04 [807/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\yuv2rgb\yuv_rgb_lsx.c.obj
+09:40:04 [808/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_video.c.obj
+09:40:04 [809/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\yuv2rgb\yuv_rgb_sse.c.obj
+09:40:04 [810/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\dummy\SDL_dummyaudio.c.obj
+09:40:04 [811/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\yuv2rgb\yuv_rgb_std.c.obj
+09:40:04 [812/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\disk\SDL_diskaudio.c.obj
+09:40:04 [813/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\virtual\SDL_virtualjoystick.c.obj
+09:40:04 [814/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\dummy\SDL_nullevents.c.obj
+09:40:05 [815/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\dummy\SDL_nullframebuffer.c.obj
+09:40:05 [816/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\dummy\SDL_nullvideo.c.obj
+09:40:05 [817/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\offscreen\SDL_offscreenopengles.c.obj
+09:40:05 [818/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\SDL_yuv.c.obj
+09:40:05 [819/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\offscreen\SDL_offscreenevents.c.obj
+09:40:05 [820/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\offscreen\SDL_offscreenframebuffer.c.obj
+09:40:05 [821/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\offscreen\SDL_offscreenvideo.c.obj
+09:40:05 [822/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\core\windows\SDL_hid.c.obj
+09:40:05 [823/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\offscreen\SDL_offscreenwindow.c.obj
+09:40:05 [824/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\core\windows\SDL_immdevice.c.obj
+09:40:05 [825/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\core\windows\SDL_xinput.c.obj
+09:40:05 [826/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\misc\windows\SDL_sysurl.c.obj
+09:40:05 [827/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\core\windows\SDL_windows.c.obj
+09:40:05 [828/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\winmm\SDL_winmm.c.obj
+09:40:06 [829/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\wasapi\SDL_wasapi.c.obj
+09:40:06 [830/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\directsound\SDL_directsound.c.obj
+09:40:06 [831/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\audio\wasapi\SDL_wasapi_win32.c.obj
+09:40:06 [832/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsclipboard.c.obj
+09:40:06 [833/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsframebuffer.c.obj
+09:40:06 [834/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowskeyboard.c.obj
+09:40:06 [835/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsevents.c.obj
+09:40:06 [836/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsmessagebox.c.obj
+09:40:07 [837/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsopengles.c.obj
+09:40:07 [838/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsmodes.c.obj
+09:40:07 [839/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsmouse.c.obj
+09:40:07 [840/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsopengl.c.obj
+09:40:07 [841/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsshape.c.obj
+09:40:07 [842/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsvideo.c.obj
+09:40:07 [843/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\thread\generic\SDL_syscond.c.obj
+09:40:07 [844/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowsvulkan.c.obj
+09:40:07 [845/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\thread\windows\SDL_syscond_cv.c.obj
+09:40:07 [846/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\thread\windows\SDL_sysmutex.c.obj
+09:40:08 [847/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\video\windows\SDL_windowswindow.c.obj
+09:40:08 [848/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\thread\windows\SDL_syssem.c.obj
+09:40:08 [849/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\thread\windows\SDL_systhread.c.obj
+09:40:08 [850/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\thread\windows\SDL_systls.c.obj
+09:40:08 [851/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\power\windows\SDL_syspower.c.obj
+09:40:08 [852/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\locale\windows\SDL_syslocale.c.obj
+09:40:08 [853/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\sensor\windows\SDL_windowssensor.c.obj
+09:40:08 [854/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\timer\windows\SDL_systimer.c.obj
+09:40:08 [855/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_combined.c.obj
+09:40:08 [856/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\loadso\windows\SDL_sysloadso.c.obj
+09:40:08 [857/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_gamecube.c.obj
+09:40:08 [858/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_luna.c.obj
+09:40:08 [859/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_ps3.c.obj
+09:40:08 [860/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\filesystem\windows\SDL_sysfilesystem.c.obj
+09:40:09 [861/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_ps4.c.obj
+09:40:09 [862/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_ps5.c.obj
+09:40:09 [863/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_rumble.c.obj
+09:40:09 [864/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_shield.c.obj
+09:40:09 [865/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_stadia.c.obj
+09:40:09 [866/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_steamdeck.c.obj
+09:40:09 [867/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_steam.c.obj
+09:40:09 [868/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_switch.c.obj
+09:40:09 [869/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_xbox360.c.obj
+09:40:09 [870/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_xbox360w.c.obj
+09:40:09 [871/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_wii.c.obj
+09:40:09 [872/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapi_xboxone.c.obj
+09:40:10 [873/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\windows\SDL_dinputjoystick.c.obj
+09:40:10 [874/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\hidapi\SDL_hidapijoystick.c.obj
+09:40:10 [875/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\windows\SDL_xinputjoystick.c.obj
+09:40:10 [876/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\windows\SDL_windowsjoystick.c.obj
+09:40:10 [877/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\haptic\windows\SDL_windowshaptic.c.obj
+09:40:10 [878/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\haptic\windows\SDL_dinputhaptic.c.obj
+09:40:11 [879/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\haptic\windows\SDL_xinputhaptic.c.obj
+09:40:11 [880/1294] Building CXX object CMakeFiles\furnace.dir\src\baseutils.cpp.obj
+09:40:12 [881/1294] Building CXX object CMakeFiles\furnace.dir\src\fileutils.cpp.obj
+09:40:12 [882/1294] Building CXX object CMakeFiles\furnace.dir\src\utfutils.cpp.obj
+09:40:12 [883/1294] Building C object CMakeFiles\furnace.dir\extern\itcompress\compression.c.obj
+09:40:12 [884/1294] Building CXX object CMakeFiles\furnace.dir\extern\SAASound\src\SAAAmp.cpp.obj
+09:40:13 [885/1294] Building CXX object CMakeFiles\furnace.dir\src\log.cpp.obj
+09:40:13 [886/1294] Building CXX object CMakeFiles\furnace.dir\extern\SAASound\src\SAADevice.cpp.obj
+09:40:13 [887/1294] Building CXX object CMakeFiles\furnace.dir\extern\SAASound\src\SAAEnv.cpp.obj
+09:40:13 [888/1294] Building CXX object CMakeFiles\furnace.dir\extern\SAASound\src\SAAFreq.cpp.obj
+09:40:13 [889/1294] Building CXX object CMakeFiles\furnace.dir\extern\SAASound\src\SAAImpl.cpp.obj
+09:40:13 [890/1294] Building CXX object CMakeFiles\furnace.dir\extern\SAASound\src\SAANoise.cpp.obj
+09:40:13 [891/1294] Building CXX object CMakeFiles\furnace.dir\extern\SAASound\src\SAASound.cpp.obj
+09:40:13 [892/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\core\vox\vox.cpp.obj
+09:40:13 [893/1294] Building CXX object CMakeFiles\furnace.dir\extern\SAASound\src\SAASndC.cpp.obj
+09:40:13 [894/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\es550x\es550x.cpp.obj
+09:40:13 [895/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\es550x\es550x_alu.cpp.obj
+09:40:13 [896/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\es550x\es550x_filter.cpp.obj
+09:40:14 [897/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\es550x\es5504.cpp.obj
+09:40:14 [898/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\es550x\es5505.cpp.obj
+09:40:14 [899/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\k005289\k005289.cpp.obj
+09:40:14 [900/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\es550x\es5506.cpp.obj
+09:40:14 [901/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\k007232\k007232.cpp.obj
+09:40:14 [902/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\k053260\k053260.cpp.obj
+09:40:14 [903/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\msm6295\msm6295.cpp.obj
+09:40:14 [904/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\n163\n163.cpp.obj
+09:40:14 [905/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\vrcvi\vrcvi.cpp.obj
+09:40:14 [906/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\scc\scc.cpp.obj
+09:40:14 [907/1294] Building CXX object CMakeFiles\furnace.dir\extern\vgsound_emu-modified\vgsound_emu\src\x1_010\x1_010.cpp.obj
+09:40:14 [908/1294] Building C object CMakeFiles\furnace.dir\extern\adpcm\bs_codec.c.obj
+09:40:14 [909/1294] Building C object CMakeFiles\furnace.dir\extern\adpcm\oki_codec.c.obj
+09:40:15 [910/1294] Building C object CMakeFiles\furnace.dir\extern\adpcm\yma_codec.c.obj
+09:40:15 [911/1294] Building C object CMakeFiles\furnace.dir\extern\adpcm\ymb_codec.c.obj
+09:40:15 [912/1294] Building C object CMakeFiles\furnace.dir\extern\adpcm-xq-s\adpcm-lib.c.obj
+09:40:15 [913/1294] Building C object CMakeFiles\furnace.dir\extern\adpcm\ymz_codec.c.obj
+09:40:15 [914/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\windows\SDL_rawinputjoystick.c.obj
+09:40:15 [915/1294] Building C object extern\SDL\CMakeFiles\SDL2-static.dir\src\joystick\windows\SDL_windows_gaming_input.c.obj
+09:40:15 [916/1294] Building C object CMakeFiles\furnace.dir\extern\Nuked-PSG\ympsg.c.obj
+09:40:15 [917/1294] Building C object CMakeFiles\furnace.dir\extern\opn\ym3438.c.obj
+09:40:15 [918/1294] Building C object CMakeFiles\furnace.dir\extern\Nuked-OPLL\opll.c.obj
+09:40:15 [919/1294] Building C object CMakeFiles\furnace.dir\extern\opl\opl3.c.obj
+09:40:15 [920/1294] Building C object CMakeFiles\furnace.dir\extern\opm\opm.c.obj
+09:40:16 [921/1294] Building C object CMakeFiles\furnace.dir\extern\ESFMu\esfm.c.obj
+09:40:16 [922/1294] Building C object CMakeFiles\furnace.dir\extern\ESFMu\esfm_registers.c.obj
+09:40:16 [923/1294] Building C object CMakeFiles\furnace.dir\extern\YMF276-LLE\fmopn2.c.obj
+09:40:16 [924/1294] Building C object CMakeFiles\furnace.dir\extern\emu2413\emu2413.c.obj
+09:40:17 [925/1294] Building C object CMakeFiles\furnace.dir\extern\YMF262-LLE\fmopl3.c.obj
+09:40:17 [926/1294] Building C object CMakeFiles\furnace.dir\extern\YM3812-LLE\fmopl2.c.obj
+09:40:17 [927/1294] Building C object CMakeFiles\furnace.dir\extern\pwrnoise\pwrnoise.c.obj
+09:40:17 [928/1294] Building C object CMakeFiles\furnace.dir\extern\blip_buf\blip_buf.c.obj
+09:40:17 [929/1294] Building CXX object CMakeFiles\furnace.dir\src\pch.cpp.obj
+09:40:17 [930/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sn76496.cpp.obj
+09:40:17 [931/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ay8910.cpp.obj
+09:40:18 [932/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\saa1099.cpp.obj
+09:40:18 [933/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\namco.cpp.obj
+09:40:18 [934/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\segapcm.cpp.obj
+09:40:18 [935/1294] Building C object CMakeFiles\furnace.dir\extern\YM2608-LLE\fmopna_2612.c.obj
+09:40:18 [936/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\gb\apu.c.obj
+09:40:18 [937/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\gb\timing.c.obj
+09:40:19 [938/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\pce_psg.cpp.obj
+09:40:19 [939/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes\fds.cpp.obj
+09:40:19 [940/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes\apu.cpp.obj
+09:40:19 [941/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes\mmc5.cpp.obj
+09:40:19 [942/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\vera_psg.c.obj
+09:40:19 [943/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\vera_pcm.c.obj
+09:40:19 [944/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\atomicssg\ssg.c.obj
+09:40:19 [945/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ymf278b\ymf278.cpp.obj
+09:40:20 [946/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes_nsfplay\5e01_apu.cpp.obj
+09:40:20 [947/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes_nsfplay\5e01_dmc.cpp.obj
+09:40:20 [948/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes_nsfplay\nes_apu.cpp.obj
+09:40:20 [949/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes_nsfplay\nes_dmc.cpp.obj
+09:40:20 [950/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes_nsfplay\nes_mmc5.cpp.obj
+09:40:20 [951/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes_nsfplay\nes_fds.cpp.obj
+09:40:20 [952/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes_nsfplay\nes_n106.cpp.obj
+09:40:20 [953/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nes_nsfplay\nes_vrc6.cpp.obj
+09:40:20 [954/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\voice.cc.obj
+09:40:20 [955/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\sid.cc.obj
+09:40:20 [956/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\wave.cc.obj
+09:40:20 [957/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\envelope.cc.obj
+09:40:20 [958/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\filter.cc.obj
+09:40:20 [959/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\extfilt.cc.obj
+09:40:21 [960/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\pot.cc.obj
+09:40:21 [961/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\version.cc.obj
+09:40:21 [962/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\wave6581_PS_.cc.obj
+09:40:21 [963/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\wave6581_PST.cc.obj
+09:40:21 [964/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\wave6581_P_T.cc.obj
+09:40:21 [965/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\wave6581__ST.cc.obj
+09:40:21 [966/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\wave8580_PS_.cc.obj
+09:40:21 [967/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\wave8580_PST.cc.obj
+09:40:21 [968/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\wave8580_P_T.cc.obj
+09:40:21 [969/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64\wave8580__ST.cc.obj
+09:40:21 [970/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\array.cpp.obj
+09:40:21 [971/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\EnvelopeGenerator.cpp.obj
+09:40:21 [972/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\Dac.cpp.obj
+09:40:21 [973/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\ExternalFilter.cpp.obj
+09:40:21 [974/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\Filter6581.cpp.obj
+09:40:21 [975/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\Filter8580.cpp.obj
+09:40:21 [976/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\Filter.cpp.obj
+09:40:21 [977/1294] Building C object CMakeFiles\furnace.dir\extern\YM2608-LLE\fmopna_2610.c.obj
+09:40:21 [978/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\FilterModelConfig6581.cpp.obj
+09:40:21 [979/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\FilterModelConfig8580.cpp.obj
+09:40:21 [980/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\Integrator6581.cpp.obj
+09:40:21 [981/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\Integrator8580.cpp.obj
+09:40:21 [982/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\FilterModelConfig.cpp.obj
+09:40:21 [983/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\OpAmp.cpp.obj
+09:40:22 [984/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\WaveformCalculator.cpp.obj
+09:40:22 [985/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\Spline.cpp.obj
+09:40:22 [986/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\SID.cpp.obj
+09:40:22 [987/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\WaveformGenerator.cpp.obj
+09:40:22 [988/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\tia\AudioChannel.cpp.obj
+09:40:22 [989/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_d\dsid.c.obj
+09:40:22 [990/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\tia\Audio.cpp.obj
+09:40:22 [991/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\c64_fp\resample\SincResampler.cpp.obj
+09:40:23 [992/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ymfm\ymfm_adpcm.cpp.obj
+09:40:23 [993/1294] Building C object CMakeFiles\furnace.dir\extern\YM2608-LLE\fmopna_2608.c.obj
+09:40:24 [994/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ymfm\ymfm_opm.cpp.obj
+09:40:24 [995/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ymfm\ymfm_opl.cpp.obj
+09:40:24 [996/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ymfm\ymfm_opn.cpp.obj
+09:40:25 [997/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ymfm\ymfm_pcm.cpp.obj
+09:40:25 [998/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ymfm\ymfm_opz.cpp.obj
+09:40:25 [999/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ymfm\ymfm_ssg.cpp.obj
+09:40:25 [1000/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\pokey\mzpokeysnd.c.obj
+09:40:25 [1001/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\pokey\AltASAP.cpp.obj
+09:40:25 [1002/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\lynx\Mikey.cpp.obj
+09:40:25 [1003/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\swan.c.obj
+09:40:25 [1004/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\qsound.c.obj
+09:40:25 [1005/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\vic20sound.c.obj
+09:40:25 [1006/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ymz280b.cpp.obj
+09:40:25 [1007/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\su.cpp.obj
+09:40:25 [1008/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\swan_mdfn.cpp.obj
+09:40:26 [1009/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\rf5c68.cpp.obj
+09:40:26 [1010/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\t6w28\T6W28_Apu.cpp.obj
+09:40:26 [1011/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\oki\msm5232.cpp.obj
+09:40:26 [1012/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\vsu.cpp.obj
+09:40:26 [1013/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\oki\okim6258.cpp.obj
+09:40:26 [1014/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\ga20\iremga20.cpp.obj
+09:40:26 [1015/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\sm8521.c.obj
+09:40:26 [1016/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\upd1771.cpp.obj
+09:40:26 [1017/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\supervision.c.obj
+09:40:26 [1018/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\d65modified.c.obj
+09:40:26 [1019/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\snes\SPC_DSP.cpp.obj
+09:40:26 [1020/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\ted-sound.c.obj
+09:40:26 [1021/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\c140_c219.c.obj
+09:40:26 [1022/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sid2\envelope.cc.obj
+09:40:26 [1023/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\dave\dave.cpp.obj
+09:40:26 [1024/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sid2\filter.cc.obj
+09:40:26 [1025/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sid2\version.cc.obj
+09:40:26 [1026/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sid2\voice.cc.obj
+09:40:26 [1027/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sid2\wave8580_PS_.cc.obj
+09:40:26 [1028/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sid2\wave8580_PST.cc.obj
+09:40:26 [1029/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\nds.cpp.obj
+09:40:26 [1030/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sid2\wave8580_P_T.cc.obj
+09:40:26 [1031/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sid2\wave8580__ST.cc.obj
+09:40:26 [1032/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sid2\sid.cc.obj
+09:40:27 [1033/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sound\sid2\wave.cc.obj
+09:40:27 [1034/1294] Building C object CMakeFiles\furnace.dir\src\engine\platform\sound\sid3.c.obj
+09:40:27 [1035/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ym2608Interface.cpp.obj
+09:40:27 [1036/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\oplAInterface.cpp.obj
+09:40:27 [1037/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ym2610Interface.cpp.obj
+09:40:31 [1038/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\fileOpsCommon.cpp.obj
+09:40:35 [1039/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\fc.cpp.obj
+09:40:35 [1040/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\dmf.cpp.obj
+09:40:37 [1041/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\ftm.cpp.obj
+09:40:39 [1042/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\fur.cpp.obj
+09:40:41 [1043/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\mod.cpp.obj
+09:40:43 [1044/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\it.cpp.obj
+09:40:45 [1045/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\s3m.cpp.obj
+09:40:46 [1046/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\p.cpp.obj
+09:40:46 [1047/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\text.cpp.obj
+09:40:47 [1048/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\tfm.cpp.obj
+09:40:47 [1049/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\p86.cpp.obj
+09:40:47 [1050/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\pdx.cpp.obj
+09:40:47 [1051/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\xm.cpp.obj
+09:40:47 [1052/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\ppc.cpp.obj
+09:40:47 [1053/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\pps.cpp.obj
+09:40:47 [1054/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\pvi.cpp.obj
+09:40:48 [1055/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOps\pzi.cpp.obj
+09:40:48 [1056/1294] Building C object CMakeFiles\furnace.dir\src\engine\brrUtils.c.obj
+09:40:48 [1057/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\safeReader.cpp.obj
+09:40:48 [1058/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\safeWriter.cpp.obj
+09:40:48 [1059/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\cmdStream.cpp.obj
+09:40:48 [1060/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\cmdStreamOps.cpp.obj
+09:40:49 [1061/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\workPool.cpp.obj
+09:40:51 [1062/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\config.cpp.obj
+09:40:52 [1063/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\configEngine.cpp.obj
+09:40:53 [1064/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\export.cpp.obj
+09:40:53 [1065/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\exportDef.cpp.obj
+09:40:54 [1066/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\dispatchContainer.cpp.obj
+09:40:54 [1067/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\filter.cpp.obj
+09:40:57 [1068/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\engine.cpp.obj
+09:40:59 [1069/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\macroInt.cpp.obj
+09:40:59 [1070/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\instrument.cpp.obj
+09:40:59 [1071/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOpsSample.cpp.obj
+09:40:59 [1072/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\pitchTable.cpp.obj
+09:40:59 [1073/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\fileOpsIns.cpp.obj
+09:40:59 [1074/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\pattern.cpp.obj
+09:41:00 [1075/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\sample.cpp.obj
+09:41:00 [1076/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\song.cpp.obj
+09:41:00 [1077/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\wavetable.cpp.obj
+09:41:01 [1078/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\waveSynth.cpp.obj
+09:41:02 [1079/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\playback.cpp.obj
+09:41:03 [1080/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\abstract.cpp.obj
+09:41:03 [1081/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\wavOps.cpp.obj
+09:41:05 [1082/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\genesis.cpp.obj
+09:41:05 [1083/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\genesisext.cpp.obj
+09:41:06 [1084/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sms.cpp.obj
+09:41:06 [1085/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\opll.cpp.obj
+09:41:06 [1086/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\vgmOps.cpp.obj
+09:41:07 [1087/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\mmc5.cpp.obj
+09:41:07 [1088/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\gb.cpp.obj
+09:41:07 [1089/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\pce.cpp.obj
+09:41:09 [1090/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\c64.cpp.obj
+09:41:09 [1091/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\nes.cpp.obj
+09:41:09 [1092/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\arcade.cpp.obj
+09:41:11 [1093/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ym2203ext.cpp.obj
+09:41:11 [1094/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ym2203.cpp.obj
+09:41:11 [1095/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\tx81z.cpp.obj
+09:41:13 [1096/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ym2608ext.cpp.obj
+09:41:14 [1097/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ym2608.cpp.obj
+09:41:14 [1098/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ym2610.cpp.obj
+09:41:15 [1099/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ym2610ext.cpp.obj
+09:41:16 [1100/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ym2610bext.cpp.obj
+09:41:16 [1101/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ym2610b.cpp.obj
+09:41:16 [1102/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ay.cpp.obj
+09:41:17 [1103/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ay8930.cpp.obj
+09:41:18 [1104/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\fds.cpp.obj
+09:41:19 [1105/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\tia.cpp.obj
+09:41:19 [1106/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\saa.cpp.obj
+09:41:20 [1107/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\amiga.cpp.obj
+09:41:20 [1108/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\msm5232.cpp.obj
+09:41:20 [1109/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\opl.cpp.obj
+09:41:21 [1110/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\msm6258.cpp.obj
+09:41:21 [1111/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\msm6295.cpp.obj
+09:41:21 [1112/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\pcspkr.cpp.obj
+09:41:23 [1113/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\qsound.cpp.obj
+09:41:23 [1114/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\x1_010.cpp.obj
+09:41:23 [1115/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\segapcm.cpp.obj
+09:41:24 [1116/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\pokey.cpp.obj
+09:41:24 [1117/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\lynx.cpp.obj
+09:41:25 [1118/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\su.cpp.obj
+09:41:25 [1119/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\swan.cpp.obj
+09:41:25 [1120/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\t6w28.cpp.obj
+09:41:26 [1121/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\vb.cpp.obj
+09:41:26 [1122/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\vera.cpp.obj
+09:41:26 [1123/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\zxbeeper.cpp.obj
+09:41:27 [1124/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\zxbeeperquadtone.cpp.obj
+09:41:27 [1125/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\bubsyswsg.cpp.obj
+09:41:28 [1126/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\pet.cpp.obj
+09:41:28 [1127/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\pokemini.cpp.obj
+09:41:29 [1128/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\pong.cpp.obj
+09:41:29 [1129/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\vic20.cpp.obj
+09:41:29 [1130/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\n163.cpp.obj
+09:41:29 [1131/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\sysDef.cpp.obj
+09:41:30 [1132/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\vrc6.cpp.obj
+09:41:30 [1133/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\scc.cpp.obj
+09:41:31 [1134/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ymz280b.cpp.obj
+09:41:31 [1135/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\rf5c68.cpp.obj
+09:41:32 [1136/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\namcowsg.cpp.obj
+09:41:32 [1137/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\es5506.cpp.obj
+09:41:32 [1138/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\snes.cpp.obj
+09:41:33 [1139/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\k007232.cpp.obj
+09:41:33 [1140/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sm8521.cpp.obj
+09:41:33 [1141/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ga20.cpp.obj
+09:41:33 [1142/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\supervision.cpp.obj
+09:41:34 [1143/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\pv1000.cpp.obj
+09:41:34 [1144/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\scvtone.cpp.obj
+09:41:34 [1145/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\k053260.cpp.obj
+09:41:34 [1146/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\ted.cpp.obj
+09:41:36 [1147/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\c140.cpp.obj
+09:41:36 [1148/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\dave.cpp.obj
+09:41:36 [1149/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\powernoise.cpp.obj
+09:41:36 [1150/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\esfm.cpp.obj
+09:41:36 [1151/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\bifurcator.cpp.obj
+09:41:37 [1152/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\nds.cpp.obj
+09:41:39 [1153/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\gbadma.cpp.obj
+09:41:40 [1154/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\gbaminmod.cpp.obj
+09:41:40 [1155/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sid2.cpp.obj
+09:41:40 [1156/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\sid3.cpp.obj
+09:41:40 [1157/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\pcmdac.cpp.obj
+09:41:40 [1158/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\platform\dummy.cpp.obj
+09:41:40 [1159/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\export\abstract.cpp.obj
+09:41:41 [1160/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\export\amigaValidation.cpp.obj
+09:41:42 [1161/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\effect\abstract.cpp.obj
+09:41:44 [1162/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\effect\dummy.cpp.obj
+09:41:44 [1163/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\export\sapr.cpp.obj
+09:41:45 [1164/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\sfWrapper.cpp.obj
+09:41:45 [1165/1294] Building RC object CMakeFiles\furnace.dir\res\furnace.rc.res
+09:41:45 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:41:45 
+09:41:45 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:41:45 
+09:41:45 
+09:41:45 [1166/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\export\zsm.cpp.obj
+09:41:45 [1167/1294] Building CXX object CMakeFiles\furnace.dir\src\audio\abstract.cpp.obj
+09:41:45 [1168/1294] Building C object CMakeFiles\furnace.dir\src\momo\momo.c.obj
+09:41:45 [1169/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\winStuff.cpp.obj
+09:41:45 [1170/1294] Building CXX object CMakeFiles\furnace.dir\src\engine\export\tiuna.cpp.obj
+09:41:45 [1171/1294] Building CXX object CMakeFiles\furnace.dir\src\audio\pipe.cpp.obj
+09:41:45 [1172/1294] Building CXX object CMakeFiles\furnace.dir\src\audio\midi.cpp.obj
+09:41:46 [1173/1294] Building CXX object CMakeFiles\furnace.dir\src\audio\sdlAudio.cpp.obj
+09:41:46 [1174/1294] Building CXX object CMakeFiles\furnace.dir\src\audio\rtmidi.cpp.obj
+09:41:47 [1175/1294] Building CXX object CMakeFiles\furnace.dir\src\cli\cli.cpp.obj
+09:41:48 [1176/1294] Building CXX object CMakeFiles\furnace.dir\src\audio\pa.cpp.obj
+09:41:50 [1177/1294] Building CXX object CMakeFiles\furnace.dir\src\backtrace.cpp.obj
+09:41:53 [1178/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\imgui_draw.cpp.obj
+09:41:53 [1179/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\imgui_tables.cpp.obj
+09:41:54 [1180/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\backends\imgui_impl_sdl2.cpp.obj
+09:41:54 [1181/1294] Building CXX object CMakeFiles\furnace.dir\src\main.cpp.obj
+09:41:55 [1182/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_software_renderer\imgui_sw.cpp.obj
+09:41:55 [1183/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\misc\cpp\imgui_stdlib.cpp.obj
+09:41:55 [1184/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\plot_nolerp.cpp.obj
+09:41:56 [1185/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\imgui.cpp.obj
+09:41:56 [1186/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\imgui_widgets.cpp.obj
+09:41:57 [1187/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\render.cpp.obj
+09:41:57 [1188/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_exo.cpp.obj
+09:41:57 [1189/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\render\abstract.cpp.obj
+09:41:57 [1190/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\render\renderSoftware.cpp.obj
+09:41:58 [1191/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_plexMono.cpp.obj
+09:41:58 [1192/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_liberationSans.cpp.obj
+09:41:58 [1193/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_mononoki.cpp.obj
+09:41:58 [1194/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_plexSans.cpp.obj
+09:41:58 [1195/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_proggyClean.cpp.obj
+09:41:59 [1196/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_ptMono.cpp.obj
+09:41:59 [1197/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_plexSansKR.cpp.obj
+09:41:59 [1198/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_icon.cpp.obj
+09:41:59 [1199/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_furicon.cpp.obj
+09:41:59 [1200/1294] Building CXX object CMakeFiles\furnace.dir\extern\igfd\ImGuiFileDialog.cpp.obj
+09:41:59 [1201/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\fonts.cpp.obj
+09:41:59 [1202/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\image_icon.cpp.obj
+09:42:00 [1203/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_plexSansJP.cpp.obj
+09:42:00 [1204/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\font_unifont.cpp.obj
+09:42:00 [1205/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\fontzlib.cpp.obj
+09:42:01 [1206/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\intConst.cpp.obj
+09:42:01 [1207/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\image.cpp.obj
+09:42:01 [1208/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\fileDialog.cpp.obj
+09:42:01 [1209/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\debug.cpp.obj
+09:42:02 [1210/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\about.cpp.obj
+09:42:02 [1211/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\channels.cpp.obj
+09:42:04 [1212/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\guiConst.cpp.obj
+09:42:04 [1213/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\clock.cpp.obj
+09:42:04 [1214/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\compatFlags.cpp.obj
+09:42:05 [1215/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\cursor.cpp.obj
+09:42:06 [1216/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\chanOsc.cpp.obj
+09:42:08 [1217/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\csPlayer.cpp.obj
+09:42:10 [1218/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\dataList.cpp.obj
+09:42:11 [1219/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\debugWindow.cpp.obj
+09:42:12 [1220/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\editControls.cpp.obj
+09:42:14 [1221/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\effectList.cpp.obj
+09:42:14 [1222/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\doAction.cpp.obj
+09:42:14 [1223/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\editing.cpp.obj
+09:42:16 [1224/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\fmPreview.cpp.obj
+09:42:16 [1225/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\exportOptions.cpp.obj
+09:42:17 [1226/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\findReplace.cpp.obj
+09:42:18 [1227/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\gradient.cpp.obj
+09:42:19 [1228/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\log.cpp.obj
+09:42:20 [1229/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\grooves.cpp.obj
+09:42:20 [1230/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\memory.cpp.obj
+09:42:23 [1231/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\midiMap.cpp.obj
+09:42:25 [1232/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\mixer.cpp.obj
+09:42:27 [1233/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\newSong.cpp.obj
+09:42:29 [1234/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\commandPalette.cpp.obj
+09:42:29 [1235/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\osc.cpp.obj
+09:42:29 [1236/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\orders.cpp.obj
+09:42:30 [1237/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\patManager.cpp.obj
+09:42:34 [1238/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\piano.cpp.obj
+09:42:35 [1239/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\pattern.cpp.obj
+09:42:35 [1240/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\regView.cpp.obj
+09:42:35 [1241/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\scaling.cpp.obj
+09:42:42 [1242/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\insEdit.cpp.obj
+09:42:43 [1243/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\sampleEdit.cpp.obj
+09:42:43 [1244/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\songInfo.cpp.obj
+09:42:44 [1245/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\songNotes.cpp.obj
+09:42:44 [1246/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\speed.cpp.obj
+09:42:45 [1247/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\spoiler.cpp.obj
+09:42:45 [1248/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\stats.cpp.obj
+09:42:46 [1249/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\subSongs.cpp.obj
+09:42:48 [1250/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\sysEx.cpp.obj
+09:42:48 [1251/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\presets.cpp.obj
+09:42:51 [1252/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\sysManager.cpp.obj
+09:42:52 [1253/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\sysMiscInfo.cpp.obj
+09:42:52 [1254/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\sysPicker.cpp.obj
+09:42:53 [1255/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\settings.cpp.obj
+09:42:56 [1256/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\util.cpp.obj
+09:42:57 [1257/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\sysConf.cpp.obj
+09:42:57 [1258/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\userPresets.cpp.obj
+09:42:58 [1259/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\tutorial.cpp.obj
+09:42:58 [1260/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\volMeter.cpp.obj
+09:42:58 [1261/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\waveEdit.cpp.obj
+09:42:58 [1262/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\xyOsc.cpp.obj
+09:42:58 [1263/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\introTune.cpp.obj
+09:42:58 [1264/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\image_talogo.cpp.obj
+09:42:58 [1265/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\image_tachip.cpp.obj
+09:42:59 [1266/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\image_wordmark.cpp.obj
+09:42:59 [1267/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\image_introbg.cpp.obj
+09:42:59 [1268/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\image_logo.cpp.obj
+09:42:59 [1269/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\image_pat.cpp.obj
+09:42:59 [1270/1294] Building CXX object CMakeFiles\furnace.dir\extern\nfd-modified\src\nfd_common.cpp.obj
+09:42:59 [1271/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\misc\freetype\imgui_freetype.cpp.obj
+09:43:00 [1272/1294] Building CXX object CMakeFiles\furnace.dir\extern\nfd-modified\src\nfd_win.cpp.obj
+09:43:01 [1273/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\backends\imgui_impl_sdlrenderer2.cpp.obj
+09:43:01 [1274/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\render\renderSDL.cpp.obj
+09:43:02 [1275/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\intro.cpp.obj
+09:43:02 [1276/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\backends\imgui_impl_opengl3.cpp.obj
+09:43:02 [1277/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\backends\imgui_impl_opengl2.cpp.obj
+09:43:03 [1278/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\render\renderGL.cpp.obj
+09:43:04 [1279/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\render\renderGL1.cpp.obj
+09:43:04 [1280/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\backends\imgui_impl_dx11.cpp.obj
+09:43:06 [1281/1294] Building CXX object CMakeFiles\furnace.dir\extern\imgui_patched\backends\imgui_impl_dx9.cpp.obj
+09:43:08 [1282/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\render\renderDX11.cpp.obj
+09:43:08 [1283/1294] Linking C static library extern\fftw\fftw3.lib
+09:43:09 [1284/1294] Linking CXX static library extern\fmt\fmt.lib
+09:43:09 [1285/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\render\renderDX9.cpp.obj
+09:43:09 [1286/1294] Linking C static library extern\freetype\freetype.lib
+09:43:10 [1287/1294] Linking CXX static library extern\rtmidi\rtmidi.lib
+09:43:10 [1288/1294] Linking C static library extern\libsndfile-modified\sndfile.lib
+09:43:10 [1289/1294] Linking C static library extern\portaudio-modified\portaudio.lib
+09:43:10 [1290/1294] Linking C static library extern\SDL\SDL2main.lib
+09:43:10 [1291/1294] Linking C static library extern\zlib\zlibstatic.lib
+09:43:10 [1292/1294] Linking C static library extern\SDL\SDL2-static.lib
+09:43:16 [1293/1294] Building CXX object CMakeFiles\furnace.dir\src\gui\gui.cpp.obj
+09:43:18 [1294/1294] Linking CXX executable furnace.exe
+09:43:26 Windows Defender found nothing.
+09:43:27 > B:/out/furnace.exe -version
+09:43:27 [debug] config path: B:\temp\AppData\Roaming\furnace
+09:43:27 [debug] opening config for read: B:\temp\AppData\Roaming\furnace\furnace.cfg
+09:43:27 [trace] trying: B:\temp\AppData\Roaming\furnace\furnace.cfg
+09:43:27 [trace] trying: B:\temp\AppData\Roaming\furnace\furnace.cfg.1
+09:43:27 [trace] trying: B:\temp\AppData\Roaming\furnace\furnace.cfg.2
+09:43:27 [trace] trying: B:\temp\AppData\Roaming\furnace\furnace.cfg.3
+09:43:27 [trace] trying: B:\temp\AppData\Roaming\furnace\furnace.cfg.4
+09:43:27 [trace] fopen(): No such file or directory
+09:43:27 [debug] config does not exist
+09:43:27 [info] creating default config.
+09:43:27 [debug] rotating config files...
+09:43:27 [trace] remove B:\temp\AppData\Roaming\furnace\furnace.cfg.4
+09:43:27 [trace] move B:\temp\AppData\Roaming\furnace\furnace.cfg.3 to B:\temp\AppData\Roaming\furnace\furnace.cfg.4
+09:43:27 [trace] move B:\temp\AppData\Roaming\furnace\furnace.cfg.2 to B:\temp\AppData\Roaming\furnace\furnace.cfg.3
+09:43:27 [trace] move B:\temp\AppData\Roaming\furnace\furnace.cfg.1 to B:\temp\AppData\Roaming\furnace\furnace.cfg.2
+09:43:27 [trace] move B:\temp\AppData\Roaming\furnace\furnace.cfg to B:\temp\AppData\Roaming\furnace\furnace.cfg.1
+09:43:27 [debug] opening config for write: B:\temp\AppData\Roaming\furnace\furnace.cfg
+09:43:27 [debug] config file written successfully.
+09:43:27 [trace] locale: English_United States.1252
+09:43:27 [trace] locale: English_United States.1252
+09:43:27 [trace] bind text domain: B:\out\locale
+09:43:27 [trace] bind text domain: B:\out\..\share\locale
+09:43:27 [trace] bind text domain: B:\out\..\po\locale
+09:43:27 [ERROR] could not bind text domain!
+09:43:27 Furnace version 0.6.8.3.
+09:43:27 
+09:43:27 copyright (C) 2021-2025 tildearrow and contributors.
+09:43:27 licensed under the GNU General Public License version 2 or later
+09:43:27 <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html>.
+09:43:27 
+09:43:27 this is free software with ABSOLUTELY NO WARRANTY.
+09:43:27 pass the -warranty parameter for more information.
+09:43:27 
+09:43:27 DISCLAIMER: this program is not affiliated with Delek in any form.
+09:43:27 
+09:43:27 furnace is powered by:
+09:43:27 - libsndfile by Erik de Castro Lopo and rest of libsndfile team (LGPLv2.1)
+09:43:27 - SDL2 by Sam Lantinga (zlib license)
+09:43:27 - zlib by Jean-loup Gailly and Mark Adler (zlib license)
+09:43:27 - PortAudio (PortAudio license)
+09:43:27 - Weak-JACK by x42 (GPLv2)
+09:43:27 - RtMidi by Gary P. Scavone (RtMidi license)
+09:43:27 - backward-cpp by Google (MIT)
+09:43:27 - Dear ImGui by Omar Cornut (MIT)
+09:43:27 - FreeType (GPLv2)
+09:43:27 - Portable File Dialogs by Sam Hocevar (WTFPL)
+09:43:27 - Native File Dialog (modified version) by Frogtoss Games (zlib license)
+09:43:27 - FFTW by Matteo Frigo and Steven G. Johnson (GPLv2)
+09:43:27 - Nuked-OPM by nukeykt (LGPLv2.1)
+09:43:27 - Nuked-OPN2 by nukeykt (LGPLv2.1)
+09:43:27 - Nuked-OPL3 by nukeykt (LGPLv2.1)
+09:43:27 - Nuked-OPLL by nukeykt (GPLv2)
+09:43:27 - Nuked-PSG (modified version) by nukeykt (GPLv2)
+09:43:27 - YM3812-LLE by nukeykt (GPLv2)
+09:43:27 - YMF262-LLE by nukeykt (GPLv2)
+09:43:27 - YMF276-LLE by nukeykt (GPLv2)
+09:43:27 - YM2608-LLE by nukeykt (GPLv2)
+09:43:27 - ESFMu (modified version) by Kagamiin~ (LGPLv2.1)
+09:43:27 - ymfm by Aaron Giles (BSD 3-clause)
+09:43:27 - emu2413 by Digital Sound Antiques (MIT)
+09:43:27 - adpcm by superctr (public domain)
+09:43:27 - adpcm-xq by David Bryant (BSD 3-clause)
+09:43:27 - MAME SN76496 emulation core by Nicola Salmoria (BSD 3-clause)
+09:43:27 - MAME AY-3-8910 emulation core by Couriersud (BSD 3-clause)
+09:43:27 - MAME SAA1099 emulation core by Juergen Buchmueller and Manuel Abadia (BSD 3-clause)
+09:43:27 - MAME Namco WSG by Nicola Salmoria and Aaron Giles (BSD 3-clause)
+09:43:27 - MAME RF5C68 core by Olivier Galibert and Aaron Giles (BSD 3-clause)
+09:43:27 - MAME MSM5232 core by Jarek Burczynski and Hiromitsu Shioya (GPLv2)
+09:43:27 - MAME MSM6258 core by Barry Rodewald (BSD 3-clause)
+09:43:27 - MAME YMZ280B core by Aaron Giles (BSD 3-clause)
+09:43:27 - MAME GA20 core (modified version) by Acho A. Tang, R. Belmont and Valley Bell (BSD 3-clause)
+09:43:27 - MAME SegaPCM core by Hiromitsu Shioya and Olivier Galibert (BSD 3-clause)
+09:43:27 - MAME µPD1771C-017 HLE core by David Viens (BSD 3-clause)
+09:43:27 - QSound core by superctr (BSD 3-clause)
+09:43:27 - VICE VIC-20 by Rami Rasanen and viznut (GPLv2)
+09:43:27 - VICE TED by Andreas Boose, Tibor Biczo and Marco van den Heuvel (GPLv2)
+09:43:27 - VERA core by Frank van den Hoef (BSD 2-clause)
+09:43:27 - SAASound by Dave Hooper and Simon Owen (BSD 3-clause)
+09:43:27 - SameBoy by Lior Halphon (MIT)
+09:43:27 - Mednafen PCE, WonderSwan and Virtual Boy by Mednafen Team (GPLv2)
+09:43:27 - Mednafen T6W28 by Blargg (GPLv2)
+09:43:27 - WonderSwan new core by asiekierka (zlib license)
+09:43:27 - SNES DSP core by Blargg (LGPLv2.1)
+09:43:27 - puNES (modified version) by FHorse (GPLv2)
+09:43:27 - NSFPlay by Brad Smith and Brezza (unknown open-source license)
+09:43:27 - reSID by Dag Lem (GPLv2)
+09:43:27 - reSIDfp by Dag Lem, Antti Lankila and Leandro Nini (GPLv2)
+09:43:27 - dSID by DefleMask Team (based on jsSID by Hermit) (MIT)
+09:43:27 - Stella by Stella Team (GPLv2)
+09:43:27 - vgsound_emu (second version, modified version) by cam900 (zlib license)
+09:43:27 - Impulse Tracker GUS volume table by Jeffrey Lim (BSD 3-clause)
+09:43:27 - Schism Tracker IT sample decompression (GPLv2)
+09:43:27 - Atari800 mzpokeysnd POKEY emulator by Michael Borisov (GPLv2)
+09:43:27 - ASAP POKEY emulator by Piotr Fusik ported to C++ by laoo (GPLv2)
+09:43:27 - SM8521 emulator (modified version) by cam900 (zlib license)
+09:43:27 - D65010G031 emulator (modified version) by cam900 (zlib license)
+09:43:27 - C140/C219 emulator (modified version) by cam900 (zlib license)
+09:43:27 - PowerNoise emulator by scratchminer (MIT)
+09:43:27 - ep128emu by Istvan Varga (GPLv2)
+09:43:27 - NDS sound emulator by cam900 (zlib license)
+09:43:27 - SID2 emulator by LTVA (GPLv2, modification of reSID emulator)
+09:43:27 - SID3 emulator by LTVA (MIT)
+09:43:27 - openMSX YMF278 emulator (modified version) by the openMSX developers (GPLv2)
+09:43:36 [debug] config path: B:\temp\AppData\Roaming\furnace
+09:43:36 [debug] opening config for read: B:\temp\AppData\Roaming\furnace\furnace.cfg
+09:43:36 [trace] trying: B:\temp\AppData\Roaming\furnace\furnace.cfg
+09:43:36 [trace] trying: B:\temp\AppData\Roaming\furnace\furnace.cfg.1
+09:43:36 [trace] trying: B:\temp\AppData\Roaming\furnace\furnace.cfg.2
+09:43:36 [trace] trying: B:\temp\AppData\Roaming\furnace\furnace.cfg.3
+09:43:36 [trace] trying: B:\temp\AppData\Roaming\furnace\furnace.cfg.4
+09:43:36 [debug] config does not exist
+09:43:36 [info] creating default config.
+09:43:36 [debug] rotating config files...
+09:43:36 [trace] remove B:\temp\AppData\Roaming\furnace\furnace.cfg.4
+09:43:36 [trace] move B:\temp\AppData\Roaming\furnace\furnace.cfg.3 to B:\temp\AppData\Roaming\furnace\furnace.cfg.4
+09:43:36 [trace] move B:\temp\AppData\Roaming\furnace\furnace.cfg.2 to B:\temp\AppData\Roaming\furnace\furnace.cfg.3
+09:43:36 [trace] move B:\temp\AppData\Roaming\furnace\furnace.cfg.1 to B:\temp\AppData\Roaming\furnace\furnace.cfg.2
+09:43:36 [trace] move B:\temp\AppData\Roaming\furnace\furnace.cfg to B:\temp\AppData\Roaming\furnace\furnace.cfg.1
+09:43:36 [debug] opening config for write: B:\temp\AppData\Roaming\furnace\furnace.cfg
+09:43:36 [debug] config file written successfully.
+09:43:36 [trace] locale: English_United States.1252
+09:43:36 [trace] locale: English_United States.1252
+09:43:36 [trace] bind text domain: B:\out\locale
+09:43:36 [trace] bind text domain: B:\out\..\share\locale
+09:43:36 [trace] bind text domain: B:\out\..\po\locale
+09:43:36 [ERROR] could not bind text domain!
+09:43:36 [info] Furnace version 0.6.8.3.
+09:43:36 [debug] registering systems...
+09:43:36 [debug] registering ROM exports...
+09:43:36 [debug] setting default preset
+09:43:36 [debug] trying to load old preset
+09:43:36 [debug] preset size 0
+09:43:36 [info] initializing audio.
+09:43:36 [trace] listing audio devices
+09:43:36 [trace] setting callback
+09:43:36 [trace] calling init
+09:43:36 [debug] SDL audio driver: wasapi
+09:43:36 [trace] opening audio device...
+09:43:36 [ERROR] could not open audio device: WASAPI can't find requested audio endpoint: Element not found.
+09:43:36 [ERROR] error while initializing audio!
+09:43:36 [ERROR] no audio output available!
+09:43:36 [trace] creating blip_buf
+09:43:36 [trace] setting blip rate of samp_bb (0.000000)
+09:43:36 [trace] initializing dispatch...
+09:43:36 [debug] rendering samples...
+09:43:36 [ERROR] could not initialize engine!
+09:43:36 [info] initializing GUI.
+09:43:36 [trace] setting window type to NORMAL.
+09:43:36 [debug] initializing video...
+09:43:36 [trace] video backend: windows
+09:43:36 [trace] scaling managed by application.
+09:43:36 [debug] auto-detecting UI scale factor.
+09:43:36 [debug] scale factor: 1.000000
+09:43:36 [trace] portrait: 0 (1280x800)
+09:43:36 [debug] scaling window size to scale factor because configVersion is not present.
+09:43:36 [debug] bounds check: display 0 is at 25x25x999x695: 
+09:43:36 [trace] window size: 1280x800
+09:43:36 [trace] requested backend: DirectX 11
+09:43:36 [info] render backend: DirectX 11
+09:43:36 [debug] creating window...
+09:43:36 [debug] maximizing as it doesn't fit (1024x720+0+0).
+09:43:36 [trace] portrait: 0 (992x688)
+09:43:36 [debug] setting window size to 992x688 as it goes off bounds (1024x720+0+0).
+09:43:36 [trace] available render drivers:
+09:43:36 [trace] - direct3d
+09:43:36 [trace] - direct3d11
+09:43:36 [trace] - direct3d12
+09:43:36 [trace] - opengl
+09:43:36 [trace] - software
+09:43:36 [debug] starting render backend...
+09:43:36 [trace] device: Microsoft Basic Render Driver
+09:43:36 [info] DX11: buffer desc sizes: 992, 688
+09:43:36 [trace] render backend started
+09:43:36 [trace] canvas size: 992x688
+09:43:36 [trace] max texture size: 16384x16384
+09:43:36 [debug] preparing user interface...
+09:43:36 [debug] opening user presets: B:\temp\AppData\Roaming\furnace\presets.cfg
+09:43:36 [trace] trying: B:\temp\AppData\Roaming\furnace\presets.cfg
+09:43:36 [trace] fopen(): No such file or directory
+09:43:36 [trace] trying: B:\temp\AppData\Roaming\furnace\presets.cfg.1
+09:43:36 [trace] fopen(): No such file or directory
+09:43:36 [trace] trying: B:\temp\AppData\Roaming\furnace\presets.cfg.2
+09:43:36 [trace] fopen(): No such file or directory
+09:43:36 [trace] trying: B:\temp\AppData\Roaming\furnace\presets.cfg.3
+09:43:36 [trace] fopen(): No such file or directory
+09:43:36 [trace] trying: B:\temp\AppData\Roaming\furnace\presets.cfg.4
+09:43:36 [trace] fopen(): No such file or directory
+09:43:36 [debug] presets file does not exist
+09:43:36 [debug] auto-detecting UI scale factor.
+09:43:36 [debug] scale factor: 1.000000
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [trace] addFontZlib...
+09:43:36 [debug] building font...
+09:43:36 [debug] preparing layout...
+09:43:36 [trace] simple formats: 23
+09:43:36 [trace] format 0: AIFF (Apple/SGI) (aiff)
+09:43:36 
+09:43:36 [trace] format 1: AU (Sun/NeXT) (au)
+09:43:36 
+09:43:36 [trace] format 2: AVR (Audio Visual Research) (avr)
+09:43:36 
+09:43:36 [trace] format 3: CAF (Apple Core Audio File) (caf)
+09:43:36 
+09:43:36 [trace] format 4: HTK (HMM Tool Kit) (htk)
+09:43:36 
+09:43:36 [trace] format 5: IFF (Amiga IFF/SVX8/SV16) (iff)
+09:43:36 
+09:43:36 [trace] format 6: MAT4 (GNU Octave 2.0 / Matlab 4.2) (mat)
+09:43:36 
+09:43:36 [trace] format 7: MAT5 (GNU Octave 2.1 / Matlab 5.0) (mat)
+09:43:36 
+09:43:36 [trace] format 8: MPC (Akai MPC 2k) (mpc)
+09:43:36 
+09:43:36 [trace] format 9: PAF (Ensoniq PARIS) (paf)
+09:43:36 
+09:43:36 [trace] format 10: PVF (Portable Voice Format) (pvf)
+09:43:36 
+09:43:36 [trace] format 11: RAW (header-less) (raw)
+09:43:36 
+09:43:36 [trace] format 12: RF64 (RIFF 64) (rf64)
+09:43:36 
+09:43:36 [trace] format 13: SD2 (Sound Designer II) (sd2)
+09:43:36 
+09:43:36 [trace] format 14: SDS (Midi Sample Dump Standard) (sds)
+09:43:36 
+09:43:36 [trace] format 15: SF (Berkeley/IRCAM/CARL) (sf)
+09:43:36 
+09:43:36 [trace] format 16: VOC (Creative Labs) (voc)
+09:43:36 
+09:43:36 [trace] format 17: W64 (SoundFoundry WAVE 64) (w64)
+09:43:36 
+09:43:36 [trace] format 18: WAV (Microsoft) (wav)
+09:43:36 
+09:43:36 [trace] format 19: WAV (NIST Sphere) (wav)
+09:43:36 
+09:43:36 [trace] format 20: WAVEX (Microsoft) (wav)
+09:43:36 
+09:43:36 [trace] format 21: WVE (Psion Series 3) (wve)
+09:43:36 
+09:43:36 [trace] format 22: XI (FastTracker 2) (xi)
+09:43:36 
+09:43:36 [info] done!
+09:43:36 [ERROR] displaying engine fail error.
+09:43:36 [debug] key input: event filter
+09:43:36 [debug] trying zlib...
+09:43:36 [info] module version 197 (0xc5)
+09:43:36 [debug] systems:
+09:43:36 [debug] - 0: 82 (Yamaha YM2151 (OPM))
+09:43:36 [debug] - 1: 9b (SegaPCM)
+09:43:36 [debug] - 2: 00 (Unknown)
+09:43:36 [debug] - 3: 00 (Unknown)
+09:43:36 [debug] - 4: 00 (Unknown)
+09:43:36 [debug] - 5: 00 (Unknown)
+09:43:36 [debug] - 6: 00 (Unknown)
+09:43:36 [debug] - 7: 00 (Unknown)
+09:43:36 [debug] - 8: 00 (Unknown)
+09:43:36 [debug] - 9: 00 (Unknown)
+09:43:36 [debug] - 10: 00 (Unknown)
+09:43:36 [debug] - 11: 00 (Unknown)
+09:43:36 [debug] - 12: 00 (Unknown)
+09:43:36 [debug] - 13: 00 (Unknown)
+09:43:36 [debug] - 14: 00 (Unknown)
+09:43:36 [debug] - 15: 00 (Unknown)
+09:43:36 [debug] - 16: 00 (Unknown)
+09:43:36 [debug] - 17: 00 (Unknown)
+09:43:36 [debug] - 18: 00 (Unknown)
+09:43:36 [debug] - 19: 00 (Unknown)
+09:43:36 [debug] - 20: 00 (Unknown)
+09:43:36 [debug] - 21: 00 (Unknown)
+09:43:36 [debug] - 22: 00 (Unknown)
+09:43:36 [debug] - 23: 00 (Unknown)
+09:43:36 [debug] - 24: 00 (Unknown)
+09:43:36 [debug] - 25: 00 (Unknown)
+09:43:36 [debug] - 26: 00 (Unknown)
+09:43:36 [debug] - 27: 00 (Unknown)
+09:43:36 [debug] - 28: 00 (Unknown)
+09:43:36 [debug] - 29: 00 (Unknown)
+09:43:36 [debug] - 30: 00 (Unknown)
+09:43:36 [debug] - 31: 00 (Unknown)
+09:43:36 [trace] system len: 2
+09:43:36 [info]  by 
+09:43:36 [debug] reading orders (3)...
+09:43:36 [debug] reading chip flags...
+09:43:36 [debug] reading asset directories...
+09:43:36 [debug] reading instrument 0 at 4d8...
+09:43:36 [trace] reading new instrument data...
+09:43:36 [trace] data length: 1291
+09:43:36 [trace] - NA
+09:43:36 [trace] - SM
+09:43:36 [trace] - NE
+09:43:36 [trace] - EN
+09:43:36 [debug] reading instrument 1 at 50b...
+09:43:38 Started furnace.exe: it stayed open, with a window called "Furnace", "Furnace (Sega Genesis/Mega Drive)"
+09:43:38 Finished in 298 seconds
+09:43:38 Installed 0.6.8.3

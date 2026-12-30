@@ -1,0 +1,1774 @@
+09:39:22 SourceBK building Aseprite 1.3.18.7 for windows-x64, 2026-12-30 09:39
+09:39:55 From https://github.com/aseprite/aseprite
+09:39:55  * [new tag]         v1.3.18.7  -> v1.3.18.7
+09:39:55 HEAD is now at a6667e2 [lua] Update scripting API version to 42
+09:39:57 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/pixman'...
+09:39:57 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/giflib'...
+09:39:58 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/lua'...
+09:39:58 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/libpng'...
+09:39:58 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/libarchive'...
+09:39:58 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/laf'...
+09:39:58 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/src/flic'...
+09:39:58 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/IXWebSocket'...
+09:39:58 Submodule path 'src/flic': checked out 'a37fe2d46e5ae7dd68b6048be7765c0bb436efa0'
+09:39:59 Submodule path 'third_party/pixman': checked out '285b9a907caffeb979322e629d4e57aa42061b5a'
+09:39:59 Submodule path 'third_party/IXWebSocket': checked out '89c92099597d47b61ba35f84ae2a351432a422e5'
+09:39:59 Submodule path 'third_party/lua': checked out '2a00e6b0013f54ce80b6e3cefe6514e13229987a'
+09:39:59 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/freetype2'...
+09:40:00 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/simpleini'...
+09:40:00 Submodule path 'third_party/libarchive': checked out '7bde8b8259921f2dcbb31a664ceb298b819d29dc'
+09:40:00 From https://github.com/aseprite/giflib
+09:40:00  * branch            94a7edbf52f8a0c0e2ee4ee210784c2d72012ac1 -> FETCH_HEAD
+09:40:00 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/cityhash'...
+09:40:00 From https://github.com/aseprite/laf
+09:40:00  * branch            d572f852e34623f0863988e64bef581e466e5de4 -> FETCH_HEAD
+09:40:00 Submodule path 'third_party/giflib': checked out '94a7edbf52f8a0c0e2ee4ee210784c2d72012ac1'
+09:40:00 Submodule path 'laf': checked out 'd572f852e34623f0863988e64bef581e466e5de4'
+09:40:00 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/src/tga'...
+09:40:00 Submodule 'clip' (https://github.com/aseprite/clip.git) registered for path 'laf/clip'
+09:40:00 Submodule 'third_party/googletest' (https://github.com/aseprite/googletest.git) registered for path 'laf/third_party/googletest'
+09:40:00 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/laf/clip'...
+09:40:00 Submodule path 'third_party/simpleini': checked out '9fa7622f41e36105a4c767a7765bb24afec4d6be'
+09:40:01 From https://github.com/aseprite/libpng
+09:40:01  * branch            1de8239f30b0aeda0ae20a5c8f115007aeb6b600 -> FETCH_HEAD
+09:40:01 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/json11'...
+09:40:01 Submodule path 'src/tga': checked out 'cd3420c3a5797f1200fd1e1970ca29598f2c2436'
+09:40:01 Submodule path 'third_party/cityhash': checked out 'e2a9a15316816e61f22107c1cc3d07b5d88def04'
+09:40:01 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/laf/third_party/googletest'...
+09:40:01 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/fmt'...
+09:40:01 Submodule path 'third_party/libpng': checked out '1de8239f30b0aeda0ae20a5c8f115007aeb6b600'
+09:40:01 Submodule path 'third_party/json11': checked out 'a4e1714f5592dbe9a9f11539e6f8742477f1d6b6'
+09:40:01 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/libwebp'...
+09:40:02 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/curl'...
+09:40:02 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/src/psd'...
+09:40:02 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/src/observable'...
+09:40:02 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/benchmark'...
+09:40:02 Submodule path 'src/psd': checked out '87af728fe4b35ed79d94de0932017dcf50737ae7'
+09:40:02 Submodule path 'src/observable': checked out 'b21d07fb046b2422e940e7171340317af6518b88'
+09:40:03 From https://github.com/aseprite/freetype2
+09:40:03  * branch            66a04dd6f858e92766d77deda44a6d8d5dfee5bc -> FETCH_HEAD
+09:40:03 From https://github.com/aseprite/clip
+09:40:03  * branch            964847c26261f00c5e5bf9ceab622347b75cf85d -> FETCH_HEAD
+09:40:03 From https://github.com/aseprite/fmt
+09:40:03  * branch            f781d2b9321934f881de1ddb5be1db69fae1632e -> FETCH_HEAD
+09:40:03 Submodule path 'laf/clip': checked out '964847c26261f00c5e5bf9ceab622347b75cf85d'
+09:40:03 Submodule path 'third_party/fmt': checked out 'f781d2b9321934f881de1ddb5be1db69fae1632e'
+09:40:03 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/qoi'...
+09:40:03 Submodule path 'laf/third_party/googletest': checked out '155b337c938a2953e5675f9dc18c99f05f4c85d0'
+09:40:04 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/src/undo'...
+09:40:04 Submodule path 'third_party/freetype2': checked out '66a04dd6f858e92766d77deda44a6d8d5dfee5bc'
+09:40:04 Submodule 'dlg' (https://github.com/nyorain/dlg.git) registered for path 'third_party/freetype2/subprojects/dlg'
+09:40:04 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/freetype2/subprojects/dlg'...
+09:40:04 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/tinyexpr'...
+09:40:04 From https://github.com/aseprite/libwebp
+09:40:04  * branch            9ce5843dbabcfd3f7c39ec7ceba9cbeb213cbfdf -> FETCH_HEAD
+09:40:04 From https://github.com/aseprite/benchmark
+09:40:04  * branch            c58e6d0710581e3a08d65c349664128a8d9a2461 -> FETCH_HEAD
+09:40:04 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/cmark'...
+09:40:05 Submodule path 'third_party/benchmark': checked out 'c58e6d0710581e3a08d65c349664128a8d9a2461'
+09:40:05 Submodule path 'third_party/libwebp': checked out '9ce5843dbabcfd3f7c39ec7ceba9cbeb213cbfdf'
+09:40:05 Submodule path 'third_party/tinyexpr': checked out '24b9db07acb98fb1051d6b3a0afbc4f87c5f811d'
+09:40:05 From https://github.com/aseprite/qoi
+09:40:05  * branch            c3dcfe780bf28f4a59bca7f0a60e2e18b0acf68f -> FETCH_HEAD
+09:40:05 Submodule path 'third_party/qoi': checked out 'c3dcfe780bf28f4a59bca7f0a60e2e18b0acf68f'
+09:40:05 From https://github.com/aseprite/undo
+09:40:05  * branch            2209ac5d36e59d7c85e48df7cb32cb0cd3abf38b -> FETCH_HEAD
+09:40:05 Submodule path 'src/undo': checked out '2209ac5d36e59d7c85e48df7cb32cb0cd3abf38b'
+09:40:06 From https://github.com/nyorain/dlg
+09:40:06  * branch            72dfcc858c040c54a6a0b88fcb7e70ee186d3167 -> FETCH_HEAD
+09:40:06 Submodule path 'third_party/freetype2/subprojects/dlg': checked out '72dfcc858c040c54a6a0b88fcb7e70ee186d3167'
+09:40:06 From https://github.com/aseprite/curl
+09:40:06  * branch            09cf6fd7009a98377db655c15e7ae5088e952f9a -> FETCH_HEAD
+09:40:06 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/tinyxml2'...
+09:40:06 From https://github.com/aseprite/cmark
+09:40:06  * branch            9e2a6540f1a83720bab8b914dbf446fcea2238e0 -> FETCH_HEAD
+09:40:06 Submodule path 'third_party/cmark': checked out '9e2a6540f1a83720bab8b914dbf446fcea2238e0'
+09:40:06 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/zlib'...
+09:40:07 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/harfbuzz'...
+09:40:07 Submodule path 'third_party/curl': checked out '09cf6fd7009a98377db655c15e7ae5088e952f9a'
+09:40:07 From https://github.com/aseprite/tinyxml2
+09:40:07  * branch            312a8092245df393db14a0b2427457ed2ba75e1b -> FETCH_HEAD
+09:40:07 Submodule path 'third_party/tinyxml2': checked out '312a8092245df393db14a0b2427457ed2ba75e1b'
+09:40:08 Cloning into 'D:/SourceBK home/programs/aseprite/work/source/third_party/TinyEXIF'...
+09:40:08 From https://github.com/aseprite/zlib
+09:40:08  * branch            51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf -> FETCH_HEAD
+09:40:08 Submodule path 'third_party/zlib': checked out '51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf'
+09:40:09 Submodule path 'third_party/TinyEXIF': checked out '21d6cf762724260f8e5bcee4abdee5411ae47813'
+09:40:11 From https://github.com/aseprite/harfbuzz
+09:40:11  * branch            d14c2d1764f800d31b51893fb3d1e05d77a9280b -> FETCH_HEAD
+09:40:13 Submodule path 'third_party/harfbuzz': checked out 'd14c2d1764f800d31b51893fb3d1e05d77a9280b'
+09:40:13 Submodule path 'laf': checked out 'd572f852e34623f0863988e64bef581e466e5de4'
+09:40:13 Submodule path 'laf/clip': checked out '964847c26261f00c5e5bf9ceab622347b75cf85d'
+09:40:14 Submodule path 'laf/third_party/googletest': checked out '155b337c938a2953e5675f9dc18c99f05f4c85d0'
+09:40:14 Submodule path 'src/flic': checked out 'a37fe2d46e5ae7dd68b6048be7765c0bb436efa0'
+09:40:14 Submodule path 'src/observable': checked out 'b21d07fb046b2422e940e7171340317af6518b88'
+09:40:14 Submodule path 'src/psd': checked out '87af728fe4b35ed79d94de0932017dcf50737ae7'
+09:40:14 Submodule path 'src/tga': checked out 'cd3420c3a5797f1200fd1e1970ca29598f2c2436'
+09:40:14 Submodule path 'src/undo': checked out '2209ac5d36e59d7c85e48df7cb32cb0cd3abf38b'
+09:40:14 Submodule path 'third_party/IXWebSocket': checked out '89c92099597d47b61ba35f84ae2a351432a422e5'
+09:40:14 Submodule path 'third_party/TinyEXIF': checked out '21d6cf762724260f8e5bcee4abdee5411ae47813'
+09:40:14 Submodule path 'third_party/benchmark': checked out 'c58e6d0710581e3a08d65c349664128a8d9a2461'
+09:40:14 Submodule path 'third_party/cityhash': checked out 'e2a9a15316816e61f22107c1cc3d07b5d88def04'
+09:40:14 Submodule path 'third_party/cmark': checked out '9e2a6540f1a83720bab8b914dbf446fcea2238e0'
+09:40:15 Submodule path 'third_party/curl': checked out '09cf6fd7009a98377db655c15e7ae5088e952f9a'
+09:40:15 Submodule path 'third_party/fmt': checked out 'f781d2b9321934f881de1ddb5be1db69fae1632e'
+09:40:15 Submodule path 'third_party/freetype2': checked out '66a04dd6f858e92766d77deda44a6d8d5dfee5bc'
+09:40:15 Submodule path 'third_party/freetype2/subprojects/dlg': checked out '72dfcc858c040c54a6a0b88fcb7e70ee186d3167'
+09:40:15 Submodule path 'third_party/giflib': checked out '94a7edbf52f8a0c0e2ee4ee210784c2d72012ac1'
+09:40:16 Submodule path 'third_party/harfbuzz': checked out 'd14c2d1764f800d31b51893fb3d1e05d77a9280b'
+09:40:16 Submodule path 'third_party/json11': checked out 'a4e1714f5592dbe9a9f11539e6f8742477f1d6b6'
+09:40:16 Submodule path 'third_party/libarchive': checked out '7bde8b8259921f2dcbb31a664ceb298b819d29dc'
+09:40:16 Submodule path 'third_party/libpng': checked out '1de8239f30b0aeda0ae20a5c8f115007aeb6b600'
+09:40:16 Submodule path 'third_party/libwebp': checked out '9ce5843dbabcfd3f7c39ec7ceba9cbeb213cbfdf'
+09:40:16 Submodule path 'third_party/lua': checked out '2a00e6b0013f54ce80b6e3cefe6514e13229987a'
+09:40:16 Submodule path 'third_party/pixman': checked out '285b9a907caffeb979322e629d4e57aa42061b5a'
+09:40:17 Submodule path 'third_party/qoi': checked out 'c3dcfe780bf28f4a59bca7f0a60e2e18b0acf68f'
+09:40:17 Submodule path 'third_party/simpleini': checked out '9fa7622f41e36105a4c767a7765bb24afec4d6be'
+09:40:17 Submodule path 'third_party/tinyexpr': checked out '24b9db07acb98fb1051d6b3a0afbc4f87c5f811d'
+09:40:17 Submodule path 'third_party/tinyxml2': checked out '312a8092245df393db14a0b2427457ed2ba75e1b'
+09:40:17 Submodule path 'third_party/zlib': checked out '51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf'
+09:40:17 Source is commit a6667e23bf1e962cc6125d2d480bc2dc37fde519
+09:40:17 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+09:40:17 Using cmake 4.5.2
+09:40:17 Using ninja 1.13.2
+09:40:17 Using git-answers 1
+09:40:17 > cmake -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded> -DCMAKE_NINJA_CMCLDEPS_RC=0 -G Ninja -S . -B B:/build -DCMAKE_BUILD_TYPE=Release -DENABLE_CCACHE=OFF -DLAF_BACKEND=skia -DSKIA_DIR=B:/files/skia -DSKIA_LIBRARY_DIR=B:/files/skia/out/Release-x64 -DSKIA_LIBRARY=B:/files/skia/out/Release-x64/skia.lib -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=ON
+09:40:17 -- Renaming
+09:40:17 --     B:/source/third_party/zlib/zconf.h
+09:40:17 -- to 'zconf.h.included' because this file is included with zlib
+09:40:17 -- but CMake generates it automatically in the build directory.
+09:40:17 -- Building for target architecture: amd64
+09:40:17 -- Could not find an AWK-compatible program
+09:40:17 -- Using standard libconf header: B:/source/third_party/libpng/scripts/pnglibconf.h.prebuilt
+09:40:17 -- curl version=[7.79.1-DEV]
+09:40:17 -- Could NOT find Perl (missing: PERL_EXECUTABLE) 
+09:40:17 -- Enabled features: SSL IPv6 unixsockets libz AsynchDNS Largefile SSPI alt-svc HSTS SPNEGO Kerberos NTLM
+09:40:17 -- Enabled protocols: DICT FILE FTP FTPS GOPHER GOPHERS HTTP HTTPS IMAP IMAPS LDAP MQTT POP3 POP3S RTSP SMB SMBS SMTP SMTPS TELNET TFTP
+09:40:17 -- Enabled SSL backends: Schannel
+09:40:17 -- {fmt} version: 12.1.0
+09:40:17 -- Build type: Release
+09:40:17 -- Found ZLIB: zlibstatic (Required is at least version "1.2.1")
+09:40:18 -- Could NOT find LIBGCC (missing: LIBGCC_LIBRARY) 
+09:40:18 -- Could NOT find PCREPOSIX (missing: PCREPOSIX_LIBRARY PCRE_INCLUDE_DIR) 
+09:40:18 CMake Warning (author) at T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
+09:40:18   The package name passed to find_package_handle_standard_args() (PCRE) does
+09:40:18   not match the name of the calling package (PCREPOSIX).  This can lead to
+09:40:18   problems in calling code that expects find_package() result variables
+09:40:18   (e.g., `_FOUND`) to follow a certain pattern.
+09:40:18 Call Stack (most recent call first):
+09:40:18   third_party/libarchive/build/cmake/FindPCREPOSIX.cmake:23 (FIND_PACKAGE_HANDLE_STANDARD_ARGS)
+09:40:18   third_party/libarchive/CMakeLists.txt:1299 (FIND_PACKAGE)
+09:40:18 This warning is for project developers.  Use -Wno-author to suppress it.
+09:40:18 
+09:40:18 -- Could NOT find PCRE (missing: PCRE_LIBRARY) 
+09:40:18 -- Could NOT find LIBGCC (missing: LIBGCC_LIBRARY) 
+09:40:18 -- Could NOT find PCRE2POSIX (missing: PCRE2POSIX_LIBRARY PCRE2_INCLUDE_DIR) 
+09:40:18 CMake Warning (author) at T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
+09:40:18   The package name passed to find_package_handle_standard_args() (PCRE2) does
+09:40:18   not match the name of the calling package (PCRE2POSIX).  This can lead to
+09:40:18   problems in calling code that expects find_package() result variables
+09:40:18   (e.g., `_FOUND`) to follow a certain pattern.
+09:40:18 Call Stack (most recent call first):
+09:40:18   third_party/libarchive/build/cmake/FindPCRE2POSIX.cmake:23 (FIND_PACKAGE_HANDLE_STANDARD_ARGS)
+09:40:18   third_party/libarchive/CMakeLists.txt:1361 (FIND_PACKAGE)
+09:40:18 This warning is for project developers.  Use -Wno-author to suppress it.
+09:40:18 
+09:40:18 -- Could NOT find PCRE2 (missing: PCRE2_LIBRARY) 
+09:40:18 -- Extended attributes support: none
+09:40:18 -- ACL support: none
+09:40:18 -- Found ZLIB: zlibstatic
+09:40:18 -- laf backend: skia
+09:40:18 -- laf zlib: zlibstatic
+09:40:18 -- laf libpng: png_static
+09:40:18 -- laf pixman: pixman
+09:40:18 -- laf freetype: B:/files/skia/out/Release-x64/freetype2.lib
+09:40:18 -- laf harfbuzz: B:/files/skia/out/Release-x64/harfbuzz.lib
+09:40:18 -- skia dir: B:/files/skia
+09:40:18 -- skia library: B:/files/skia/out/Release-x64/skia.lib
+09:40:18 -- skia library dir: B:/files/skia/out/Release-x64
+09:40:18 -- aseprite giflib: giflib
+09:40:18 -- aseprite libwebp: B:/files/skia/out/Release-x64/libwebp.lib
+09:40:18 -- aseprite libjpeg-turbo: B:/files/skia/out/Release-x64/libjpeg.lib
+09:40:18 -- Configuring done (0.9s)
+09:40:18 -- Generating done (0.3s)
+09:40:18 -- Build files have been written to: B:/build
+09:40:18 > cmake --build B:/build --target aseprite --parallel 4
+09:40:19 [1/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\compress.c.obj
+09:40:19 [2/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\crc32.c.obj
+09:40:19 [3/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\gzclose.c.obj
+09:40:19 [4/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\adler32.c.obj
+09:40:19 [5/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\gzlib.c.obj
+09:40:20 [6/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\gzwrite.c.obj
+09:40:20 [7/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\gzread.c.obj
+09:40:20 [8/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\deflate.c.obj
+09:40:20 [9/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\inffast.c.obj
+09:40:20 [10/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\inftrees.c.obj
+09:40:20 [11/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\uncompr.c.obj
+09:40:20 [12/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\infback.c.obj
+09:40:20 [13/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\trees.c.obj
+09:40:20 [14/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\zutil.c.obj
+09:40:20 [15/1561] Building C object third_party\zlib\CMakeFiles\zlibstatic.dir\inflate.c.obj
+09:40:20 [16/1561] Linking C static library lib\zlibstatic.lib
+09:40:24 [17/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngmem.c.obj
+09:40:24 [18/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngget.c.obj
+09:40:24 [19/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngerror.c.obj
+09:40:24 [20/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\png.c.obj
+09:40:24 [21/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngpread.c.obj
+09:40:24 [22/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngrio.c.obj
+09:40:25 [23/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngread.c.obj
+09:40:25 [24/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngrtran.c.obj
+09:40:25 [25/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngset.c.obj
+09:40:25 [26/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngrutil.c.obj
+09:40:25 [27/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngtrans.c.obj
+09:40:25 [28/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngwio.c.obj
+09:40:26 [29/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngwrite.c.obj
+09:40:26 [30/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngwtran.c.obj
+09:40:26 [31/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\pngwutil.c.obj
+09:40:26 [32/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\intel\intel_init.c.obj
+09:40:27 [33/1561] Building C object third_party\libpng\CMakeFiles\png_static.dir\intel\filter_sse2_intrinsics.c.obj
+09:40:29 [34/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\cfile.cpp.obj
+09:40:30 [35/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\convert_to.cpp.obj
+09:40:30 [36/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\chrono.cpp.obj
+09:40:30 [37/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\base64.cpp.obj
+09:40:30 [38/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\errno_string.cpp.obj
+09:40:30 [39/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\exception.cpp.obj
+09:40:31 [40/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\debug.cpp.obj
+09:40:31 [41/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\dll.cpp.obj
+09:40:32 [42/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\file_content.cpp.obj
+09:40:32 [43/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\file_handle.cpp.obj
+09:40:32 [44/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\launcher.cpp.obj
+09:40:32 [45/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\mem_utils.cpp.obj
+09:40:33 [46/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\memory.cpp.obj
+09:40:34 [47/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\log.cpp.obj
+09:40:34 [48/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\fs.cpp.obj
+09:40:34 [49/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\memory_dump.cpp.obj
+09:40:34 [50/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\platform.cpp.obj
+09:40:34 [51/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\replace_string.cpp.obj
+09:40:35 [52/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\rw_lock.cpp.obj
+09:40:35 [53/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\process.cpp.obj
+09:40:35 [54/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\program_options.cpp.obj
+09:40:35 [55/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\serialization.cpp.obj
+09:40:35 [56/1561] Building C object laf\base\CMakeFiles\laf-base.dir\sha1_rfc3174.c.obj
+09:40:36 [57/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\sha1.cpp.obj
+09:40:36 [58/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\split_string.cpp.obj
+09:40:37 [59/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\system_console.cpp.obj
+09:40:37 [60/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\string.cpp.obj
+09:40:37 [61/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\task.cpp.obj
+09:40:38 [62/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\thread.cpp.obj
+09:40:38 [63/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\time.cpp.obj
+09:40:38 [64/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\thread_pool.cpp.obj
+09:40:38 [65/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\version.cpp.obj
+09:40:39 [66/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\uuid_win.cpp.obj
+09:40:39 [67/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\platform_win.cpp.obj
+09:40:39 [68/1561] Linking C static library lib\libpng16_static.lib
+09:40:39 [69/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\win\registry.cpp.obj
+09:40:40 [70/1561] Building CXX object third_party\tinyxml2\CMakeFiles\tinyxml2.dir\tinyxml2.cpp.obj
+09:40:40 [71/1561] Building CXX object laf\clip\CMakeFiles\clip.dir\clip.cpp.obj
+09:40:40 [72/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\win\win32_exception.cpp.obj
+09:40:40 [73/1561] Building CXX object laf\base\CMakeFiles\laf-base.dir\win\ver_query_values.cpp.obj
+09:40:40 [74/1561] Building CXX object laf\clip\CMakeFiles\clip.dir\image.cpp.obj
+09:40:41 [75/1561] Linking CXX static library lib\laf-base.lib
+09:40:41 [76/1561] Building CXX object laf\clip\CMakeFiles\clip.dir\clip_win.cpp.obj
+09:40:41 [77/1561] Building CXX object laf\clip\CMakeFiles\clip.dir\clip_win_bmp.cpp.obj
+09:40:41 [78/1561] Building CXX object laf\gfx\CMakeFiles\laf-gfx.dir\color_space.cpp.obj
+09:40:42 [79/1561] Building CXX object laf\clip\CMakeFiles\clip.dir\clip_win_wic.cpp.obj
+09:40:42 [80/1561] Building CXX object laf\gfx\CMakeFiles\laf-gfx.dir\hsl.cpp.obj
+09:40:42 [81/1561] Building CXX object laf\gfx\CMakeFiles\laf-gfx.dir\hsv.cpp.obj
+09:40:42 [82/1561] Building CXX object laf\gfx\CMakeFiles\laf-gfx.dir\rgb.cpp.obj
+09:40:42 [83/1561] Linking CXX static library lib\tinyxml2.lib
+09:40:43 [84/1561] Building CXX object laf\gfx\CMakeFiles\laf-gfx.dir\region_skia.cpp.obj
+09:40:43 [85/1561] Building CXX object laf\gfx\CMakeFiles\laf-gfx.dir\packing_rects.cpp.obj
+09:40:43 [86/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\altsvc.c.obj
+09:40:43 [87/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\amigaos.c.obj
+09:40:43 [88/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\asyn-ares.c.obj
+09:40:43 [89/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\asyn-thread.c.obj
+09:40:43 [90/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\base64.c.obj
+09:40:43 [91/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\bufref.c.obj
+09:40:43 [92/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\c-hyper.c.obj
+09:40:43 [93/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\conncache.c.obj
+09:40:44 [94/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\content_encoding.c.obj
+09:40:44 [95/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\connect.c.obj
+09:40:44 [96/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\cookie.c.obj
+09:40:44 [97/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_ctype.c.obj
+09:40:44 [98/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_addrinfo.c.obj
+09:40:44 [99/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_des.c.obj
+09:40:44 [100/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_endian.c.obj
+09:40:44 [101/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_fnmatch.c.obj
+09:40:44 [102/1561] Building CXX object src\cfg\CMakeFiles\cfg-lib.dir\cfg.cpp.obj
+09:40:44 [103/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_get_line.c.obj
+09:40:45 [104/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_gethostname.c.obj
+09:40:45 [105/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_gssapi.c.obj
+09:40:45 [106/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_multibyte.c.obj
+09:40:45 [107/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_memrchr.c.obj
+09:40:45 [108/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_ntlm_wb.c.obj
+09:40:45 [109/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_ntlm_core.c.obj
+09:40:45 [110/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_path.c.obj
+09:40:45 [111/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_range.c.obj
+09:40:45 [112/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_rtmp.c.obj
+09:40:45 [113/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_sspi.c.obj
+09:40:45 [114/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_threads.c.obj
+09:40:45 [115/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\curl_sasl.c.obj
+09:40:45 [116/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\dict.c.obj
+09:40:45 [117/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\dotdot.c.obj
+09:40:45 [118/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\dynbuf.c.obj
+09:40:46 [119/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\doh.c.obj
+09:40:46 [120/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\easyoptions.c.obj
+09:40:46 [121/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\easygetopt.c.obj
+09:40:46 [122/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\easy.c.obj
+09:40:46 [123/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\escape.c.obj
+09:40:46 [124/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\fileinfo.c.obj
+09:40:46 [125/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\file.c.obj
+09:40:46 [126/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\formdata.c.obj
+09:40:46 [127/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\getenv.c.obj
+09:40:46 [128/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\ftplistparser.c.obj
+09:40:46 [129/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\ftp.c.obj
+09:40:46 [130/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\gopher.c.obj
+09:40:46 [131/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\getinfo.c.obj
+09:40:47 [132/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\hash.c.obj
+09:40:47 [133/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\hmac.c.obj
+09:40:47 [134/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\hostasyn.c.obj
+09:40:47 [135/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\hostcheck.c.obj
+09:40:47 [136/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\hostip4.c.obj
+09:40:47 [137/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\hostip.c.obj
+09:40:47 [138/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\hostsyn.c.obj
+09:40:47 [139/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\hostip6.c.obj
+09:40:47 [140/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\hsts.c.obj
+09:40:47 [141/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\http2.c.obj
+09:40:47 [142/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\http_chunks.c.obj
+09:40:47 [143/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\http_digest.c.obj
+09:40:48 [144/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\http.c.obj
+09:40:48 [145/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\http_negotiate.c.obj
+09:40:48 [146/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\http_ntlm.c.obj
+09:40:48 [147/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\idn_win32.c.obj
+09:40:48 [148/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\if2ip.c.obj
+09:40:48 [149/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\http_proxy.c.obj
+09:40:48 [150/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\http_aws_sigv4.c.obj
+09:40:48 [151/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\inet_pton.c.obj
+09:40:48 [152/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\inet_ntop.c.obj
+09:40:48 [153/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\krb5.c.obj
+09:40:48 [154/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\imap.c.obj
+09:40:48 [155/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\llist.c.obj
+09:40:48 [156/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\md4.c.obj
+09:40:48 [157/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\md5.c.obj
+09:40:48 [158/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\memdebug.c.obj
+09:40:48 [159/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\ldap.c.obj
+09:40:49 [160/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\mime.c.obj
+09:40:49 [161/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\mqtt.c.obj
+09:40:49 [162/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\non-ascii.c.obj
+09:40:49 [163/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\mprintf.c.obj
+09:40:49 [164/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\netrc.c.obj
+09:40:49 [165/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\nonblock.c.obj
+09:40:49 [166/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\openldap.c.obj
+09:40:49 [167/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\multi.c.obj
+09:40:49 [168/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\parsedate.c.obj
+09:40:50 [169/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\pingpong.c.obj
+09:40:50 [170/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\psl.c.obj
+09:40:50 [171/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\progress.c.obj
+09:40:50 [172/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\pop3.c.obj
+09:40:50 [173/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\rename.c.obj
+09:40:50 [174/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\rtsp.c.obj
+09:40:50 [175/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\rand.c.obj
+09:40:50 [176/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\select.c.obj
+09:40:50 [177/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\sha256.c.obj
+09:40:50 [178/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\sendf.c.obj
+09:40:50 [179/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\share.c.obj
+09:40:50 [180/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\slist.c.obj
+09:40:50 [181/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\smb.c.obj
+09:40:51 [182/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\socketpair.c.obj
+09:40:51 [183/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\smtp.c.obj
+09:40:51 [184/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\setopt.c.obj
+09:40:51 [185/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\socks_gssapi.c.obj
+09:40:51 [186/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\socks.c.obj
+09:40:51 [187/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\socks_sspi.c.obj
+09:40:51 [188/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\speedcheck.c.obj
+09:40:51 [189/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\splay.c.obj
+09:40:51 [190/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\strcase.c.obj
+09:40:51 [191/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\strdup.c.obj
+09:40:51 [192/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\strtok.c.obj
+09:40:51 [193/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\strerror.c.obj
+09:40:51 [194/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\strtoofft.c.obj
+09:40:51 [195/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\system_win32.c.obj
+09:40:51 [196/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\timeval.c.obj
+09:40:52 [197/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\tftp.c.obj
+09:40:52 [198/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\telnet.c.obj
+09:40:52 [199/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\transfer.c.obj
+09:40:52 [200/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\version.c.obj
+09:40:52 [201/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\urlapi.c.obj
+09:40:52 [202/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\url.c.obj
+09:40:52 [203/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\version_win32.c.obj
+09:40:52 [204/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\warnless.c.obj
+09:40:52 [205/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\wildcard.c.obj
+09:40:52 [206/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\cleartext.c.obj
+09:40:52 [207/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\cram.c.obj
+09:40:53 [208/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\digest.c.obj
+09:40:53 [209/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\gsasl.c.obj
+09:40:53 [210/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\digest_sspi.c.obj
+09:40:53 [211/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\krb5_gssapi.c.obj
+09:40:53 [212/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\krb5_sspi.c.obj
+09:40:53 [213/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\ntlm.c.obj
+09:40:53 [214/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\x509asn1.c.obj
+09:40:53 [215/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\ntlm_sspi.c.obj
+09:40:53 [216/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\oauth2.c.obj
+09:40:53 [217/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\spnego_gssapi.c.obj
+09:40:53 [218/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\vauth.c.obj
+09:40:53 [219/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vauth\spnego_sspi.c.obj
+09:40:53 [220/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\gskit.c.obj
+09:40:53 [221/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\bearssl.c.obj
+09:40:53 [222/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\gtls.c.obj
+09:40:53 [223/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\keylog.c.obj
+09:40:54 [224/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\mbedtls.c.obj
+09:40:54 [225/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\mbedtls_threadlock.c.obj
+09:40:54 [226/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\mesalink.c.obj
+09:40:54 [227/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\nss.c.obj
+09:40:54 [228/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\openssl.c.obj
+09:40:54 [229/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\rustls.c.obj
+09:40:54 [230/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\sectransp.c.obj
+09:40:54 [231/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\vtls.c.obj
+09:40:54 [232/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\schannel_verify.c.obj
+09:40:54 [233/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\schannel.c.obj
+09:40:54 [234/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vtls\wolfssl.c.obj
+09:40:54 [235/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vquic\ngtcp2.c.obj
+09:40:54 [236/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vquic\quiche.c.obj
+09:40:54 [237/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vquic\vquic.c.obj
+09:40:54 [238/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vssh\libssh.c.obj
+09:40:55 [239/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vssh\libssh2.c.obj
+09:40:55 [240/1561] Building C object third_party\curl\lib\CMakeFiles\libcurl.dir\vssh\wolfssh.c.obj
+09:40:55 [241/1561] Building RC object third_party\curl\lib\CMakeFiles\libcurl.dir\libcurl.rc.res
+09:40:55 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:40:55 
+09:40:55 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:40:55 
+09:40:55 
+09:40:55 [242/1561] Linking CXX static library lib\clip.lib
+09:40:55 [243/1561] Linking CXX static library lib\laf-gfx.lib
+09:40:55 [244/1561] Building CXX object third_party\cityhash\CMakeFiles\cityhash.dir\src\city.cc.obj
+09:40:55 [245/1561] Building CXX object laf\ft\CMakeFiles\laf-ft.dir\stream.cpp.obj
+09:40:55 [246/1561] Building CXX object laf\ft\CMakeFiles\laf-ft.dir\lib.cpp.obj
+09:40:56 [247/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\common\event_queue.cpp.obj
+09:40:56 [248/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\dnd.cpp.obj
+09:40:56 [249/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\common\system.cpp.obj
+09:40:56 [250/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\common\main.cpp.obj
+09:40:57 [251/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\event.cpp.obj
+09:40:57 [252/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\error.cpp.obj
+09:40:57 [253/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\none\system.cpp.obj
+09:40:57 [254/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\window.cpp.obj
+09:40:58 [255/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\win\keys.cpp.obj
+09:40:59 [256/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\win\color_space.cpp.obj
+09:40:59 [257/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\win\event_queue.cpp.obj
+09:40:59 [258/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\win\dnd.cpp.obj
+09:41:00 [259/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\win\system.cpp.obj
+09:41:00 [260/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\win\winapi.cpp.obj
+09:41:01 [261/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\skia\skia_color_space.cpp.obj
+09:41:01 [262/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\win\window_dde.cpp.obj
+09:41:02 [263/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\win\wintab.cpp.obj
+09:41:03 [264/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\skia\skia_gl.cpp.obj
+09:41:03 [265/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\skia\skia_surface.cpp.obj
+09:41:04 [266/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\win\window.cpp.obj
+09:41:04 [267/1561] Linking CXX static library lib\cfg-lib.lib
+09:41:04 [268/1561] Building CXX object src\fixmath\CMakeFiles\fixmath-lib.dir\fixmath.cpp.obj
+09:41:05 [269/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\skia\skia_system.cpp.obj
+09:41:05 [270/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\skia\skia_window.cpp.obj
+09:41:05 [271/1561] Building CXX object laf\os\CMakeFiles\laf-os.dir\skia\skia_window_win.cpp.obj
+09:41:06 [272/1561] Building CXX object src\gen\CMakeFiles\gen.dir\gen.cpp.obj
+09:41:07 [273/1561] Building CXX object src\gen\CMakeFiles\gen.dir\check_strings.cpp.obj
+09:41:07 [274/1561] Building CXX object src\gen\CMakeFiles\gen.dir\strings_class.cpp.obj
+09:41:07 [275/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lapi.c.obj
+09:41:08 [276/1561] Building CXX object src\gen\CMakeFiles\gen.dir\pref_types.cpp.obj
+09:41:08 [277/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lctype.c.obj
+09:41:08 [278/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lcode.c.obj
+09:41:08 [279/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\ldebug.c.obj
+09:41:08 [280/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\ldo.c.obj
+09:41:08 [281/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\ldump.c.obj
+09:41:08 [282/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lfunc.c.obj
+09:41:09 [283/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\llex.c.obj
+09:41:09 [284/1561] Building CXX object src\gen\CMakeFiles\gen.dir\ui_class.cpp.obj
+09:41:09 [285/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lgc.c.obj
+09:41:09 [286/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lmem.c.obj
+09:41:09 [287/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lopcodes.c.obj
+09:41:09 [288/1561] Building CXX object src\gen\CMakeFiles\gen.dir\theme_class.cpp.obj
+09:41:09 [289/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lstate.c.obj
+09:41:09 [290/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lobject.c.obj
+09:41:09 [291/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lparser.c.obj
+09:41:09 [292/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lstring.c.obj
+09:41:09 [293/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\ltm.c.obj
+09:41:09 [294/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\ltable.c.obj
+09:41:09 [295/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lzio.c.obj
+09:41:09 [296/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lundump.c.obj
+09:41:10 [297/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\ltests.c.obj
+09:41:10 [298/1561] Linking C static library lib\libcurl.lib
+09:41:10 [299/1561] Linking CXX static library lib\cityhash.lib
+09:41:10 [300/1561] Linking CXX static library lib\laf-ft.lib
+09:41:10 [301/1561] Linking CXX static library lib\laf-os.lib
+09:41:11 [302/1561] Building CXX object third_party\fmt\CMakeFiles\fmt.dir\src\os.cc.obj
+09:41:11 [303/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\draw_text.cpp.obj
+09:41:12 [304/1561] Building CXX object third_party\CMakeFiles\lua.dir\lua\lvm.c.obj
+09:41:12 [305/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\draw_text_shaper.cpp.obj
+09:41:13 [306/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\font_mgr.cpp.obj
+09:41:13 [307/1561] Building CXX object third_party\fmt\CMakeFiles\fmt.dir\src\format.cc.obj
+09:41:13 B:\source\third_party\fmt\include\fmt\base.h(930): warning C4834: discarding return value of function with [[nodiscard]] attribute
+09:41:13 B:\source\third_party\fmt\include\fmt\base.h(930): note: the template instantiation context (the oldest one first) is
+09:41:13 B:\source\third_party\fmt\src\format.cc(13): note: see reference to function template instantiation or specialization 'fmt::v12::locale_ref::locale_ref<std::locale,0>(const std::locale &)' being compiled
+09:41:13 [308/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\sprite_sheet_font.cpp.obj
+09:41:14 [309/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\sprite_sheet_typeface.cpp.obj
+09:41:14 [310/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\sprite_text_blob.cpp.obj
+09:41:15 [311/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\text_blob.cpp.obj
+09:41:15 [312/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\text_blob_shaper.cpp.obj
+09:41:15 [313/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\sprite_text_blob_shaper.cpp.obj
+09:41:16 [314/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\skia_font.cpp.obj
+09:41:16 [315/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\freetype_font.cpp.obj
+09:41:16 [316/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\skia_font_mgr.cpp.obj
+09:41:16 [317/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\skia_text_blob.cpp.obj
+09:41:16 [318/1561] Building CXX object src\observable\CMakeFiles\obs.dir\obs\connection.cpp.obj
+09:41:17 [319/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algo.cpp.obj
+09:41:17 [320/1561] Building CXX object laf\text\CMakeFiles\laf-text.dir\skia_text_blob_shaper.cpp.obj
+09:41:17 [321/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\fill_selection.cpp.obj
+09:41:17 [322/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\flip_image.cpp.obj
+09:41:18 [323/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\floodfill.cpp.obj
+09:41:18 [324/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\modify_selection.cpp.obj
+09:41:18 [325/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\polygon.cpp.obj
+09:41:19 [326/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\random_image.cpp.obj
+09:41:19 [327/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\resize_image.cpp.obj
+09:41:19 [328/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\rotsprite.cpp.obj
+09:41:20 [329/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\rotate.cpp.obj
+09:41:20 [330/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\stroke_selection.cpp.obj
+09:41:20 [331/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\anidir.cpp.obj
+09:41:21 [332/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\shift_image.cpp.obj
+09:41:21 [333/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\blend_funcs.cpp.obj
+09:41:21 [334/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\blend_image.cpp.obj
+09:41:22 [335/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\algorithm\shrink_bounds.cpp.obj
+09:41:22 [336/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\blend_mode.cpp.obj
+09:41:22 [337/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\brush_type.cpp.obj
+09:41:23 [338/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\brush.cpp.obj
+09:41:23 [339/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\cel.cpp.obj
+09:41:24 [340/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\cel_data.cpp.obj
+09:41:24 [341/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\cel_io.cpp.obj
+09:41:25 [342/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\cel_data_io.cpp.obj
+09:41:25 [343/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\color.cpp.obj
+09:41:25 [344/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\cels_range.cpp.obj
+09:41:25 [345/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\compressed_image.cpp.obj
+09:41:26 [346/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\file\col_file.cpp.obj
+09:41:26 [347/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\document.cpp.obj
+09:41:26 [348/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\file\act_file.cpp.obj
+09:41:28 [349/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\frames_sequence.cpp.obj
+09:41:28 [350/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\file\gpl_file.cpp.obj
+09:41:28 [351/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\file\hex_file.cpp.obj
+09:41:29 [352/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\grid_io.cpp.obj
+09:41:29 [353/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\grid.cpp.obj
+09:41:29 [354/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\file\pal_file.cpp.obj
+09:41:30 [355/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\image.cpp.obj
+09:41:30 [356/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\image_impl.cpp.obj
+09:41:31 [357/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\image_iterators2.cpp.obj
+09:41:31 [358/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\image_io.cpp.obj
+09:41:32 [359/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\layer.cpp.obj
+09:41:32 [360/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\layer_list.cpp.obj
+09:41:32 [361/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\layer_tilemap.cpp.obj
+09:41:33 [362/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\mask.cpp.obj
+09:41:33 [363/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\layer_io.cpp.obj
+09:41:33 [364/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\mask_boundaries.cpp.obj
+09:41:33 [365/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\mask_io.cpp.obj
+09:41:34 [366/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\object.cpp.obj
+09:41:34 [367/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\palette_io.cpp.obj
+09:41:35 [368/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\octree_map.cpp.obj
+09:41:35 [369/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\palette.cpp.obj
+09:41:36 [370/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\remap.cpp.obj
+09:41:36 [371/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\playback.cpp.obj
+09:41:36 [372/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\primitives.cpp.obj
+09:41:36 [373/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\render_plan.cpp.obj
+09:41:37 [374/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\rgbmap_rgb5a3.cpp.obj
+09:41:37 [375/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\rgbmap_base.cpp.obj
+09:41:37 [376/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\selected_frames.cpp.obj
+09:41:38 [377/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\selected_layers.cpp.obj
+09:41:39 [378/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\slices.cpp.obj
+09:41:39 [379/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\slice.cpp.obj
+09:41:39 [380/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\slice_io.cpp.obj
+09:41:39 [381/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\sort_palette.cpp.obj
+09:41:40 [382/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\string_io.cpp.obj
+09:41:41 [383/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\sprites.cpp.obj
+09:41:41 [384/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\subobjects_io.cpp.obj
+09:41:41 [385/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\sprite.cpp.obj
+09:41:43 [386/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\tags.cpp.obj
+09:41:43 [387/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\tag.cpp.obj
+09:41:43 [388/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\tile_primitives.cpp.obj
+09:41:43 [389/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\tag_io.cpp.obj
+09:41:45 [390/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\tilesets.cpp.obj
+09:41:45 [391/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\tileset_io.cpp.obj
+09:41:46 [392/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\tileset.cpp.obj
+09:41:46 [393/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\uuid_io.cpp.obj
+09:41:46 [394/1561] Linking CXX static library lib\fixmath-lib.lib
+09:41:47 [395/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\user_data.cpp.obj
+09:41:47 [396/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\util.cpp.obj
+09:41:47 [397/1561] Building CXX object src\flic\CMakeFiles\flic-lib.dir\decoder.cpp.obj
+09:41:47 [398/1561] Building C object src\ver\CMakeFiles\ver-lib.dir\info.c.obj
+09:41:47 [399/1561] Building CXX object src\flic\CMakeFiles\flic-lib.dir\stdio.cpp.obj
+09:41:48 [400/1561] Building CXX object src\flic\CMakeFiles\flic-lib.dir\encoder.cpp.obj
+09:41:48 [401/1561] Building CXX object src\doc\CMakeFiles\doc-lib.dir\user_data_io.cpp.obj
+09:41:48 [402/1561] Building CXX object src\net\CMakeFiles\net-lib.dir\http_headers.cpp.obj
+09:41:49 [403/1561] Building CXX object src\net\CMakeFiles\net-lib.dir\http_response.cpp.obj
+09:41:49 [404/1561] Building C object third_party\CMakeFiles\tinyexpr.dir\tinyexpr\tinyexpr.c.obj
+09:41:49 [405/1561] Linking CXX static library lib\lua.lib
+09:41:49 [406/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\lbaselib.c.obj
+09:41:49 [407/1561] Building CXX object src\net\CMakeFiles\net-lib.dir\http_request.cpp.obj
+09:41:49 [408/1561] Building CXX object third_party\CMakeFiles\lauxlib.dir\lua\lauxlib.c.obj
+09:41:49 [409/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\lcorolib.c.obj
+09:41:49 [410/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\linit.c.obj
+09:41:49 [411/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\ldblib.c.obj
+09:41:49 [412/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\liolib.c.obj
+09:41:49 [413/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\lmathlib.c.obj
+09:41:49 [414/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\loslib.c.obj
+09:41:50 [415/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\lstrlib.c.obj
+09:41:50 [416/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\ltablib.c.obj
+09:41:50 [417/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\loadlib.c.obj
+09:41:50 [418/1561] Building CXX object third_party\CMakeFiles\lualib.dir\lua\lutf8lib.c.obj
+09:41:50 [419/1561] Building C object third_party\giflib\CMakeFiles\giflib.dir\dgif_lib.c.obj
+09:41:50 [420/1561] Building C object third_party\giflib\CMakeFiles\giflib.dir\gif_err.c.obj
+09:41:50 [421/1561] Building C object third_party\giflib\CMakeFiles\giflib.dir\gif_font.c.obj
+09:41:50 [422/1561] Building C object third_party\giflib\CMakeFiles\giflib.dir\egif_lib.c.obj
+09:41:50 [423/1561] Building C object third_party\giflib\CMakeFiles\giflib.dir\gif_hash.c.obj
+09:41:50 [424/1561] Building C object third_party\giflib\CMakeFiles\giflib.dir\openbsd-reallocarray.c.obj
+09:41:50 [425/1561] Building C object third_party\giflib\CMakeFiles\giflib.dir\gifalloc.c.obj
+09:41:50 [426/1561] Linking CXX static library lib\fmt.lib
+09:41:50 [427/1561] Building C object third_party\giflib\CMakeFiles\giflib.dir\quantize.c.obj
+09:41:50 [428/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\buffer.c.obj
+09:41:50 [429/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\cmark.c.obj
+09:41:50 [430/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\cmark_ctype.c.obj
+09:41:50 [431/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\blocks.c.obj
+09:41:50 [432/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\houdini_href_e.c.obj
+09:41:51 [433/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\commonmark.c.obj
+09:41:51 [434/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\houdini_html_e.c.obj
+09:41:51 [435/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\houdini_html_u.c.obj
+09:41:51 [436/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\html.c.obj
+09:41:51 [437/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\iterator.c.obj
+09:41:51 [438/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\inlines.c.obj
+09:41:51 [439/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\latex.c.obj
+09:41:51 [440/1561] Building CXX object third_party\TinyEXIF\CMakeFiles\TinyEXIFstatic.dir\TinyEXIF.cpp.obj
+09:41:51 [441/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\node.c.obj
+09:41:51 [442/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\man.c.obj
+09:41:51 [443/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\references.c.obj
+09:41:51 [444/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\render.c.obj
+09:41:52 [445/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\xml.c.obj
+09:41:52 [446/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\utf8.c.obj
+09:41:53 [447/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_acl.c.obj
+09:41:53 [448/1561] Building C object third_party\cmark\src\CMakeFiles\cmark.dir\scanners.c.obj
+09:41:53 [449/1561] Building CXX object third_party\json11\CMakeFiles\json11.dir\json11.cpp.obj
+09:41:53 [450/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_check_magic.c.obj
+09:41:53 [451/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_cmdline.c.obj
+09:41:53 [452/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_cryptor.c.obj
+09:41:53 [453/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_digest.c.obj
+09:41:53 [454/1561] Linking CXX executable bin\gen.exe
+09:41:54 [455/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_entry.c.obj
+09:41:54 [456/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_entry_copy_stat.c.obj
+09:41:54 [457/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_entry_link_resolver.c.obj
+09:41:54 [458/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_entry_sparse.c.obj
+09:41:54 [459/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_entry_stat.c.obj
+09:41:54 [460/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_entry_strmode.c.obj
+09:41:54 [461/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_entry_xattr.c.obj
+09:41:54 [462/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_getdate.c.obj
+09:41:54 [463/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_hmac.c.obj
+09:41:55 [464/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_pack_dev.c.obj
+09:41:55 [465/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_options.c.obj
+09:41:55 [466/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_match.c.obj
+09:41:55 [467/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_random.c.obj
+09:41:55 [468/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_pathmatch.c.obj
+09:41:55 [469/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_ppmd7.c.obj
+09:41:55 [470/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_rb.c.obj
+09:41:55 [471/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_ppmd8.c.obj
+09:41:56 [472/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_add_passphrase.c.obj
+09:41:56 [473/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read.c.obj
+09:41:56 [474/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_disk_posix.c.obj
+09:41:56 [475/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_append_filter.c.obj
+09:41:56 [476/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_data_into_fd.c.obj
+09:41:56 [477/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_disk_entry_from_file.c.obj
+09:41:56 [478/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_disk_set_standard_lookup.c.obj
+09:41:56 [479/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_extract.c.obj
+09:41:56 [480/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_extract2.c.obj
+09:41:56 [481/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_open_fd.c.obj
+09:41:56 [482/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_open_file.c.obj
+09:41:56 [483/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_open_memory.c.obj
+09:41:56 [484/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_open_filename.c.obj
+09:41:57 [485/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_set_format.c.obj
+09:41:57 [486/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_set_options.c.obj
+09:41:57 [487/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_all.c.obj
+09:41:57 [488/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_by_code.c.obj
+09:41:57 [489/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_bzip2.c.obj
+09:41:57 [490/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_compress.c.obj
+09:41:57 [491/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_grzip.c.obj
+09:41:57 [492/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_gzip.c.obj
+09:41:57 [493/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_lrzip.c.obj
+09:41:57 [494/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_lz4.c.obj
+09:41:58 [495/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_lzop.c.obj
+09:41:58 [496/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_none.c.obj
+09:41:58 [497/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_program.c.obj
+09:41:58 [498/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_rpm.c.obj
+09:41:58 [499/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_xz.c.obj
+09:41:58 [500/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_uu.c.obj
+09:41:58 [501/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_filter_zstd.c.obj
+09:41:58 [502/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_all.c.obj
+09:41:59 [503/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_ar.c.obj
+09:41:59 [504/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_by_code.c.obj
+09:41:59 [505/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_7zip.c.obj
+09:41:59 [506/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_empty.c.obj
+09:41:59 [507/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_cab.c.obj
+09:41:59 [508/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_cpio.c.obj
+09:42:00 [509/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_iso9660.c.obj
+09:42:00 [510/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_lha.c.obj
+09:42:00 [511/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_mtree.c.obj
+09:42:00 [512/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_raw.c.obj
+09:42:01 [513/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_rar5.c.obj
+09:42:01 [514/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_rar.c.obj
+09:42:01 [515/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_tar.c.obj
+09:42:01 [516/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_xar.c.obj
+09:42:01 [517/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_warc.c.obj
+09:42:01 [518/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_support_format_zip.c.obj
+09:42:02 [519/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_string_sprintf.c.obj
+09:42:02 [520/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_util.c.obj
+09:42:02 [521/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_version_details.c.obj
+09:42:02 [522/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_string.c.obj
+09:42:02 [523/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_virtual.c.obj
+09:42:02 [524/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write.c.obj
+09:42:02 [525/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_disk_posix.c.obj
+09:42:02 [526/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_open_fd.c.obj
+09:42:02 [527/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_disk_set_standard_lookup.c.obj
+09:42:02 [528/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_open_file.c.obj
+09:42:03 [529/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_open_filename.c.obj
+09:42:03 [530/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_open_memory.c.obj
+09:42:03 [531/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter.c.obj
+09:42:03 [532/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_b64encode.c.obj
+09:42:03 [533/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_by_name.c.obj
+09:42:03 [534/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_bzip2.c.obj
+09:42:03 [535/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_compress.c.obj
+09:42:03 [536/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_grzip.c.obj
+09:42:03 [537/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_gzip.c.obj
+09:42:03 [538/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_lrzip.c.obj
+09:42:03 [539/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_lz4.c.obj
+09:42:03 [540/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_lzop.c.obj
+09:42:04 [541/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_none.c.obj
+09:42:04 [542/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_program.c.obj
+09:42:04 [543/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_uuencode.c.obj
+09:42:04 [544/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_xz.c.obj
+09:42:04 [545/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_add_filter_zstd.c.obj
+09:42:04 [546/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format.c.obj
+09:42:04 [547/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_by_name.c.obj
+09:42:04 [548/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_cpio.c.obj
+09:42:04 [549/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_ar.c.obj
+09:42:05 [550/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_7zip.c.obj
+09:42:05 [551/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_cpio_binary.c.obj
+09:42:05 [552/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_cpio_newc.c.obj
+09:42:05 [553/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_cpio_odc.c.obj
+09:42:05 [554/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_filter_by_ext.c.obj
+09:42:05 [555/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_gnutar.c.obj
+09:42:06 [556/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_mtree.c.obj
+09:42:06 [557/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_raw.c.obj
+09:42:06 [558/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_pax.c.obj
+09:42:06 [559/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_shar.c.obj
+09:42:06 [560/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_iso9660.c.obj
+09:42:06 [561/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_warc.c.obj
+09:42:06 [562/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_v7tar.c.obj
+09:42:06 [563/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_ustar.c.obj
+09:42:07 [564/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_xar.c.obj
+09:42:07 [565/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\filter_fork_posix.c.obj
+09:42:07 [566/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_options.c.obj
+09:42:07 [567/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_passphrase.c.obj
+09:42:07 [568/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_set_format_zip.c.obj
+09:42:07 [569/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\xxhash.c.obj
+09:42:07 [570/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_entry_copy_bhfi.c.obj
+09:42:07 [571/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_windows.c.obj
+09:42:07 [572/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_read_disk_windows.c.obj
+09:42:08 [573/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\filter_fork_windows.c.obj
+09:42:08 [574/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_write_disk_windows.c.obj
+09:42:08 [575/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_blake2sp_ref.c.obj
+09:42:08 [576/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXCancellationRequest.cpp.obj
+09:42:09 [577/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXConnectionState.cpp.obj
+09:42:09 [578/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXBench.cpp.obj
+09:42:09 [579/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXExponentialBackoff.cpp.obj
+09:42:09 [580/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXGzipCodec.cpp.obj
+09:42:10 [581/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXDNSLookup.cpp.obj
+09:42:10 [582/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXGetFreePort.cpp.obj
+09:42:11 [583/1561] Building C object third_party\libarchive\libarchive\CMakeFiles\archive_static.dir\archive_blake2s_ref.c.obj
+09:42:13 [584/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXHttp.cpp.obj
+09:42:13 [585/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXNetSystem.cpp.obj
+09:42:13 [586/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXSelectInterrupt.cpp.obj
+09:42:13 [587/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXHttpServer.cpp.obj
+09:42:13 [588/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXSelectInterruptPipe.cpp.obj
+09:42:14 [589/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXHttpClient.cpp.obj
+09:42:14 [590/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXSelectInterruptFactory.cpp.obj
+09:42:14 [591/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXSetThreadName.cpp.obj
+09:42:15 [592/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXSelectInterruptEvent.cpp.obj
+09:42:15 [593/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXSocketFactory.cpp.obj
+09:42:15 [594/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXSocket.cpp.obj
+09:42:15 [595/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXSocketConnect.cpp.obj
+09:42:16 [596/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXStrCaseCompare.cpp.obj
+09:42:17 [597/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXSocketTLSOptions.cpp.obj
+09:42:17 [598/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXUdpSocket.cpp.obj
+09:42:17 [599/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXUrlParser.cpp.obj
+09:42:17 [600/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXSocketServer.cpp.obj
+09:42:18 [601/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXUserAgent.cpp.obj
+09:42:18 [602/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXWebSocketCloseConstants.cpp.obj
+09:42:18 [603/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXUuid.cpp.obj
+09:42:19 [604/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXWebSocketPerMessageDeflate.cpp.obj
+09:42:19 [605/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXWebSocket.cpp.obj
+09:42:19 [606/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXWebSocketHttpHeaders.cpp.obj
+09:42:20 [607/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXWebSocketPerMessageDeflateCodec.cpp.obj
+09:42:21 [608/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXWebSocketPerMessageDeflateOptions.cpp.obj
+09:42:22 [609/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXWebSocketProxyServer.cpp.obj
+09:42:23 [610/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXWebSocketHandshake.cpp.obj
+09:42:23 [611/1561] Building CXX object laf\dlgs\CMakeFiles\laf-dlgs.dir\file_dialog.cpp.obj
+09:42:24 [612/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXWebSocketServer.cpp.obj
+09:42:24 [613/1561] Linking CXX static library lib\laf-text.lib
+09:42:24 [614/1561] Linking CXX static library lib\obs.lib
+09:42:25 [615/1561] Linking CXX static library lib\doc-lib.lib
+09:42:25 [616/1561] Building CXX object src\undo\CMakeFiles\undo.dir\undo_history.cpp.obj
+09:42:25 [617/1561] Building CXX object third_party\IXWebSocket\CMakeFiles\ixwebsocket.dir\ixwebsocket\IXWebSocketTransport.cpp.obj
+09:42:25 [618/1561] Building CXX object laf\dlgs\CMakeFiles\laf-dlgs.dir\win\file_dialog_win.cpp.obj
+09:42:26 [619/1561] Building CXX object src\view\CMakeFiles\view-lib.dir\layers.cpp.obj
+09:42:26 [620/1561] Building CXX object src\view\CMakeFiles\view-lib.dir\cels.cpp.obj
+09:42:26 [621/1561] Building CXX object src\view\CMakeFiles\view-lib.dir\range.cpp.obj
+09:42:27 [622/1561] Building CXX object src\view\CMakeFiles\view-lib.dir\utils.cpp.obj
+09:42:27 [623/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\brightness_contrast_filter.cpp.obj
+09:42:27 [624/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\color_curve.cpp.obj
+09:42:27 [625/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\convolution_matrix.cpp.obj
+09:42:28 [626/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\color_curve_filter.cpp.obj
+09:42:28 [627/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\filter.cpp.obj
+09:42:28 [628/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\convolution_matrix_filter.cpp.obj
+09:42:29 [629/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\hue_saturation_filter.cpp.obj
+09:42:29 [630/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\invert_color_filter.cpp.obj
+09:42:29 [631/1561] Linking CXX static library lib\flic-lib.lib
+09:42:29 [632/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\outline_filter.cpp.obj
+09:42:30 [633/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\median_filter.cpp.obj
+09:42:30 [634/1561] Building CXX object src\filters\CMakeFiles\filters-lib.dir\replace_color_filter.cpp.obj
+09:42:30 [635/1561] Building CXX object src\tga\CMakeFiles\tga-lib.dir\decoder.cpp.obj
+09:42:30 [636/1561] Building CXX object src\tga\CMakeFiles\tga-lib.dir\image_iterator.cpp.obj
+09:42:30 [637/1561] Building CXX object src\tga\CMakeFiles\tga-lib.dir\stdio.cpp.obj
+09:42:30 [638/1561] Building CXX object src\tga\CMakeFiles\tga-lib.dir\encoder.cpp.obj
+09:42:30 [639/1561] Building CXX object src\render\CMakeFiles\render-lib.dir\error_diffusion.cpp.obj
+09:42:31 [640/1561] Building CXX object src\render\CMakeFiles\render-lib.dir\gradient.cpp.obj
+09:42:31 [641/1561] Building CXX object src\render\CMakeFiles\render-lib.dir\ordered_dither.cpp.obj
+09:42:32 [642/1561] Building CXX object src\render\CMakeFiles\render-lib.dir\get_sprite_pixel.cpp.obj
+09:42:33 [643/1561] Building CXX object src\render\CMakeFiles\render-lib.dir\zoom.cpp.obj
+09:42:33 [644/1561] Building CXX object src\render\CMakeFiles\render-lib.dir\rasterize.cpp.obj
+09:42:33 [645/1561] Building CXX object src\render\CMakeFiles\render-lib.dir\quantization.cpp.obj
+09:42:34 [646/1561] Building CXX object src\dio\CMakeFiles\dio-lib.dir\aseprite_common.cpp.obj
+09:42:35 [647/1561] Building CXX object src\render\CMakeFiles\render-lib.dir\render.cpp.obj
+09:42:36 [648/1561] Building CXX object src\dio\CMakeFiles\dio-lib.dir\detect_format.cpp.obj
+09:42:37 [649/1561] Building CXX object src\dio\CMakeFiles\dio-lib.dir\decode_file.cpp.obj
+09:42:37 [650/1561] Building CXX object src\dio\CMakeFiles\dio-lib.dir\stdio.cpp.obj
+09:42:38 [651/1561] Building CXX object src\dio\CMakeFiles\dio-lib.dir\aseprite_encoder.cpp.obj
+09:42:39 [652/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\app_state.cpp.obj
+09:42:39 [653/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\alert.cpp.obj
+09:42:39 [654/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\box.cpp.obj
+09:42:39 [655/1561] Building CXX object src\dio\CMakeFiles\dio-lib.dir\aseprite_decoder.cpp.obj
+09:42:40 [656/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\component.cpp.obj
+09:42:40 [657/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\cursor.cpp.obj
+09:42:40 [658/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\button.cpp.obj
+09:42:41 [659/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\combobox.cpp.obj
+09:42:41 [660/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\event.cpp.obj
+09:42:42 [661/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\display.cpp.obj
+09:42:42 [662/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\entry.cpp.obj
+09:42:42 [663/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\fit_bounds.cpp.obj
+09:42:43 [664/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\graphics.cpp.obj
+09:42:43 [665/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\grid.cpp.obj
+09:42:44 [666/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\image_view.cpp.obj
+09:42:44 [667/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\int_entry.cpp.obj
+09:42:44 [668/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\intern.cpp.obj
+09:42:45 [669/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\layer.cpp.obj
+09:42:45 [670/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\label.cpp.obj
+09:42:46 [671/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\link_label.cpp.obj
+09:42:46 [672/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\listitem.cpp.obj
+09:42:46 [673/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\listbox.cpp.obj
+09:42:47 [674/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\message.cpp.obj
+09:42:47 [675/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\message_loop.cpp.obj
+09:42:48 [676/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\manager.cpp.obj
+09:42:48 [677/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\menu.cpp.obj
+09:42:48 [678/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\paint.cpp.obj
+09:42:49 [679/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\move_region.cpp.obj
+09:42:49 [680/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\paint_event.cpp.obj
+09:42:49 [681/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\panel.cpp.obj
+09:42:49 [682/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\property.cpp.obj
+09:42:50 [683/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\register_message.cpp.obj
+09:42:50 [684/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\popup_window.cpp.obj
+09:42:50 [685/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\resize_event.cpp.obj
+09:42:51 [686/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\scroll_helper.cpp.obj
+09:42:51 [687/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\scroll_bar.cpp.obj
+09:42:51 [688/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\scroll_window.cpp.obj
+09:42:51 [689/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\separator.cpp.obj
+09:42:52 [690/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\size_hint_event.cpp.obj
+09:42:52 [691/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\shortcut.cpp.obj
+09:42:52 [692/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\slider.cpp.obj
+09:42:53 [693/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\style.cpp.obj
+09:42:54 [694/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\system.cpp.obj
+09:42:54 [695/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\textbox.cpp.obj
+09:42:54 [696/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\splitter.cpp.obj
+09:42:54 [697/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\textcmd.cpp.obj
+09:42:56 [698/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\textedit.cpp.obj
+09:42:56 [699/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\timer.cpp.obj
+09:42:56 [700/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\theme.cpp.obj
+09:42:56 [701/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\tooltips.cpp.obj
+09:42:57 [702/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\viewport.cpp.obj
+09:42:57 [703/1561] Linking C static library lib\ver-lib.lib
+09:42:57 [704/1561] Linking CXX static library lib\net-lib.lib
+09:42:57 [705/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\view.cpp.obj
+09:42:59 [706/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\widget.cpp.obj
+09:42:59 [707/1561] Building CXX object src\ui\CMakeFiles\ui-lib.dir\window.cpp.obj
+09:42:59 [708/1561] Building CXX object src\updater\CMakeFiles\updater-lib.dir\user_agent.cpp.obj
+09:42:59 [709/1561] Generating about.xml.h
+09:42:59 [710/1561] Generating advanced_mode.xml.h
+09:42:59 [711/1561] Generating aseprite_update.xml.h
+09:42:59 [712/1561] Generating ask_for_color_profile.xml.h
+09:42:59 [713/1561] Generating brush_slot_params.xml.h
+09:42:59 [714/1561] Generating canvas_size.xml.h
+09:42:59 [715/1561] Generating check-translations.txt
+09:42:59 [716/1561] Generating cel_properties.xml.h
+09:42:59 [717/1561] Generating color_curve_point.xml.h
+09:42:59 [718/1561] Building CXX object src\updater\CMakeFiles\updater-lib.dir\check_update.cpp.obj
+09:42:59 [719/1561] Generating color_mode.xml.h
+09:42:59 [720/1561] Generating command_ids.ini.h
+09:42:59 [721/1561] Generating css_options.xml.h
+09:42:59 [722/1561] Generating convolution_matrix.xml.h
+09:42:59 [723/1561] Generating debugger.xml.h
+09:42:59 [724/1561] Generating despeckle.xml.h
+09:42:59 [725/1561] Generating dynamics.xml.h
+09:42:59 [726/1561] Generating duplicate_sprite.xml.h
+09:42:59 [727/1561] Generating enter_license.xml.h
+09:42:59 [728/1561] Generating export_file.xml.h
+09:42:59 [729/1561] Generating export_sprite_sheet.xml.h
+09:42:59 [730/1561] Generating file_selector.xml.h
+09:42:59 [731/1561] Generating font_popup.xml.h
+09:42:59 [732/1561] Generating font_style.xml.h
+09:42:59 [733/1561] Generating frame_properties.xml.h
+09:42:59 [734/1561] Generating gif_options.xml.h
+09:42:59 [735/1561] Generating goto_frame.xml.h
+09:42:59 [736/1561] Generating grid_settings.xml.h
+09:42:59 [737/1561] Generating import_sprite_sheet.xml.h
+09:42:59 [738/1561] Generating home_view.xml.h
+09:42:59 [739/1561] Generating incompat_file.xml.h
+09:42:59 [740/1561] Generating jpeg_options.xml.h
+09:42:59 [741/1561] Generating layer_properties.xml.h
+09:42:59 [742/1561] Generating modify_selection.xml.h
+09:42:59 [743/1561] Generating keyboard_shortcuts.xml.h
+09:42:59 [744/1561] Generating new_folder_window.xml.h
+09:42:59 [745/1561] Generating new_layer.xml.h
+09:42:59 [746/1561] Generating new_sprite.xml.h
+09:42:59 [747/1561] Generating new_layout.xml.h
+09:42:59 [748/1561] Generating open_sequence.xml.h
+09:42:59 [749/1561] Generating options.xml.h
+09:42:59 [750/1561] Generating outline.xml.h
+09:42:59 [751/1561] Generating palette_from_sprite.xml.h
+09:42:59 [752/1561] Generating palette_popup.xml.h
+09:43:00 [753/1561] Generating palette_size.xml.h
+09:43:00 [754/1561] Generating paste_text.xml.h
+09:43:00 [755/1561] Generating pref.xml.cpp
+09:43:00 [756/1561] Generating pref.xml.h
+09:43:00 [757/1561] Generating replace_color.xml.h
+09:43:00 [758/1561] Generating script_access.xml.h
+09:43:00 [759/1561] Generating run_command.xml.h
+09:43:00 [760/1561] Generating select_shortcut.xml.h
+09:43:00 [761/1561] Generating send_crash.xml.h
+09:43:00 [762/1561] Generating slice_properties.xml.h
+09:43:00 [763/1561] Generating sprite_properties.xml.h
+09:43:00 [764/1561] Generating sprite_size.xml.h
+09:43:00 [765/1561] Generating strings.ini.h
+09:43:00 [766/1561] Generating svg_options.xml.h
+09:43:00 [767/1561] Generating tga_options.xml.h
+09:43:00 [768/1561] Generating tag_properties.xml.h
+09:43:00 [769/1561] Generating tileset_selector.xml.h
+09:43:00 [770/1561] Generating theme.xml.h
+09:43:00 [771/1561] Generating timeline_conf.xml.h
+09:43:00 [772/1561] Generating tileset_selector_window.xml.h
+09:43:00 [773/1561] Generating undo_history.xml.h
+09:43:00 [774/1561] Generating user_data.xml.h
+09:43:00 [775/1561] Generating webp_options.xml.h
+09:43:00 [776/1561] Generating zoo.xml.h
+09:43:00 [777/1561] Linking C static library lib\tinyexpr.lib
+09:43:00 [778/1561] Linking CXX static library lib\lauxlib.lib
+09:43:00 [779/1561] Linking C static library lib\giflib.lib
+09:43:00 [780/1561] Linking CXX static library lib\lualib.lib
+09:43:00 [781/1561] Linking CXX static library lib\TinyEXIF.lib
+09:43:00 [782/1561] Linking C static library lib\cmark.lib
+09:43:00 [783/1561] Linking CXX static library lib\json11.lib
+09:43:00 [784/1561] Linking C static library lib\archive.lib
+09:43:00 [785/1561] Generating ../bin/data/AUTHORS.md
+09:43:00 [786/1561] Linking CXX static library lib\laf-dlgs.lib
+09:43:00 [787/1561] Generating ../bin/data/README.md
+09:43:00 [788/1561] Generating ../bin/data/EULA.txt
+09:43:00 [789/1561] Generating ../bin/data/convmatr.def
+09:43:00 [790/1561] Linking CXX static library lib\ixwebsocket.lib
+09:43:00 [791/1561] Generating ../bin/data/extensions/adigunpolack-palettes/aap-64.gpl
+09:43:00 [792/1561] Generating ../bin/data/docs/LICENSES.md
+09:43:00 [793/1561] Generating ../bin/data/extensions/adigunpolack-palettes/aap-micro12.gpl
+09:43:00 [794/1561] Generating ../bin/data/extensions/adigunpolack-palettes/aap-radiantxv.gpl
+09:43:00 [795/1561] Generating ../bin/data/extensions/adigunpolack-palettes/package.json
+09:43:00 [796/1561] Generating ../bin/data/extensions/adigunpolack-palettes/aap-splendor128.gpl
+09:43:00 [797/1561] Generating ../bin/data/extensions/adigunpolack-palettes/simplejpc-16.gpl
+09:43:00 [798/1561] Generating ../bin/data/extensions/arne-palettes/a64.gpl
+09:43:00 [799/1561] Generating ../bin/data/extensions/arne-palettes/arne16.gpl
+09:43:00 [800/1561] Generating ../bin/data/extensions/arne-palettes/arne32.gpl
+09:43:00 [801/1561] Generating ../bin/data/extensions/arne-palettes/cg-arne.gpl
+09:43:00 [802/1561] Generating ../bin/data/extensions/arne-palettes/copper-tech.gpl
+09:43:00 [803/1561] Generating ../bin/data/extensions/arne-palettes/cpc-boy.gpl
+09:43:00 [804/1561] Generating ../bin/data/extensions/arne-palettes/eroge-copper.gpl
+09:43:00 [805/1561] Generating ../bin/data/extensions/arne-palettes/jmp.gpl
+09:43:00 [806/1561] Generating ../bin/data/extensions/arne-palettes/package.json
+09:43:00 [807/1561] Generating ../bin/data/extensions/aseprite-theme/LICENSE.txt
+09:43:00 [808/1561] Generating ../bin/data/extensions/arne-palettes/psygnosia.gpl
+09:43:00 [809/1561] Generating ../bin/data/extensions/aseprite-theme/dark/sheet.aseprite-data
+09:43:00 [810/1561] Generating ../bin/data/extensions/aseprite-theme/dark/theme.xml
+09:43:00 [811/1561] Generating ../bin/data/extensions/aseprite-theme/dark/sheet.png
+09:43:00 [812/1561] Generating ../bin/data/extensions/aseprite-theme/package.json
+09:43:00 [813/1561] Generating ../bin/data/extensions/aseprite-theme/sheet.aseprite-data
+09:43:00 [814/1561] Generating ../bin/data/extensions/aseprite-theme/sheet.png
+09:43:00 [815/1561] Generating ../bin/data/extensions/aseprite-theme/theme.xml
+09:43:00 [816/1561] Generating ../bin/data/extensions/bayer-matrices/bayer4x4.bmp
+09:43:00 [817/1561] Generating ../bin/data/extensions/bayer-matrices/bayer2x2.bmp
+09:43:00 [818/1561] Generating ../bin/data/extensions/bayer-matrices/bayer8x8.bmp
+09:43:00 [819/1561] Generating ../bin/data/extensions/bayer-matrices/package.json
+09:43:00 [820/1561] Generating ../bin/data/extensions/davitmasia-palettes/matriax8c.gpl
+09:43:00 [821/1561] Generating ../bin/data/extensions/davitmasia-palettes/package.json
+09:43:00 [822/1561] Generating ../bin/data/extensions/dawnbringer-palettes/db16.gpl
+09:43:00 [823/1561] Generating ../bin/data/extensions/dawnbringer-palettes/db32.gpl
+09:43:00 [824/1561] Generating ../bin/data/extensions/endesga-palettes/arq16.gpl
+09:43:00 [825/1561] Generating ../bin/data/extensions/dawnbringer-palettes/package.json
+09:43:00 [826/1561] Generating ../bin/data/extensions/endesga-palettes/arq4.gpl
+09:43:00 [827/1561] Generating ../bin/data/extensions/endesga-palettes/edg32.gpl
+09:43:00 [828/1561] Generating ../bin/data/extensions/endesga-palettes/edg16.gpl
+09:43:00 [829/1561] Generating ../bin/data/extensions/endesga-palettes/edg8.gpl
+09:43:00 [830/1561] Generating ../bin/data/extensions/endesga-palettes/en4.gpl
+09:43:00 [831/1561] Generating ../bin/data/extensions/endesga-palettes/enos16.gpl
+09:43:00 [832/1561] Generating ../bin/data/extensions/endesga-palettes/hept32.gpl
+09:43:00 [833/1561] Generating ../bin/data/extensions/endesga-palettes/package.json
+09:43:00 [834/1561] Generating ../bin/data/extensions/hardware-palettes/apple-ii.gpl
+09:43:00 [835/1561] Generating ../bin/data/extensions/hardware-palettes/atari2600-ntsc.gpl
+09:43:00 [836/1561] Generating ../bin/data/extensions/hardware-palettes/atari2600-pal.gpl
+09:43:00 [837/1561] Generating ../bin/data/extensions/hardware-palettes/cga.gpl
+09:43:00 [838/1561] Generating ../bin/data/extensions/hardware-palettes/cga0.gpl
+09:43:00 [839/1561] Generating ../bin/data/extensions/hardware-palettes/cga0hi.gpl
+09:43:00 [840/1561] Generating ../bin/data/extensions/hardware-palettes/cga1.gpl
+09:43:00 [841/1561] Generating ../bin/data/extensions/hardware-palettes/cga1hi.gpl
+09:43:00 [842/1561] Generating ../bin/data/extensions/hardware-palettes/cga3rdhi.gpl
+09:43:00 [843/1561] Generating ../bin/data/extensions/hardware-palettes/cga3rd.gpl
+09:43:00 [844/1561] Generating ../bin/data/extensions/hardware-palettes/commodore-vic20.gpl
+09:43:00 [845/1561] Generating ../bin/data/extensions/hardware-palettes/commodore-plus4.gpl
+09:43:00 [846/1561] Generating ../bin/data/extensions/hardware-palettes/cpc.gpl
+09:43:00 [847/1561] Generating ../bin/data/extensions/hardware-palettes/commodore64.gpl
+09:43:00 [848/1561] Generating ../bin/data/extensions/hardware-palettes/gameboy-color-type1.gpl
+09:43:00 [849/1561] Generating ../bin/data/extensions/hardware-palettes/gameboy.gpl
+09:43:00 [850/1561] Generating ../bin/data/extensions/hardware-palettes/msx1.gpl
+09:43:00 [851/1561] Generating ../bin/data/extensions/hardware-palettes/master-system.gpl
+09:43:00 [852/1561] Generating ../bin/data/extensions/hardware-palettes/nes-ntsc.gpl
+09:43:00 [853/1561] Generating ../bin/data/extensions/hardware-palettes/msx2.gpl
+09:43:00 [854/1561] Generating ../bin/data/extensions/hardware-palettes/nes.gpl
+09:43:00 [855/1561] Generating ../bin/data/extensions/hardware-palettes/package.json
+09:43:00 [856/1561] Generating ../bin/data/extensions/hardware-palettes/vga-13h.gpl
+09:43:00 [857/1561] Generating ../bin/data/extensions/hardware-palettes/teletext.gpl
+09:43:01 [858/1561] Generating ../bin/data/extensions/hardware-palettes/virtualboy.gpl
+09:43:01 [859/1561] Generating ../bin/data/extensions/hardware-palettes/zx-spectrum.gpl
+09:43:01 [860/1561] Generating ../bin/data/extensions/hyohnoo-palettes/package.json
+09:43:01 [861/1561] Generating ../bin/data/extensions/hyohnoo-palettes/mail24.gpl
+09:43:01 [862/1561] Generating ../bin/data/extensions/javierguerrero-palettes/nyx8.gpl
+09:43:01 [863/1561] Generating ../bin/data/extensions/javierguerrero-palettes/package.json
+09:43:01 [864/1561] Generating ../bin/data/extensions/pico8-palette/package.json
+09:43:01 [865/1561] Generating ../bin/data/extensions/pico8-palette/pico-8.gpl
+09:43:01 [866/1561] Generating ../bin/data/extensions/pinetreepizza-palettes/package.json
+09:43:01 [867/1561] Generating ../bin/data/extensions/pinetreepizza-palettes/bubblegum-16.gpl
+09:43:01 [868/1561] Generating ../bin/data/extensions/software-palettes/google-ui.gpl
+09:43:01 [869/1561] Generating ../bin/data/extensions/pinetreepizza-palettes/rosy-42.gpl
+09:43:01 [870/1561] Generating ../bin/data/extensions/software-palettes/minecraft.gpl
+09:43:01 [871/1561] Generating ../bin/data/extensions/software-palettes/package.json
+09:43:01 [872/1561] Generating ../bin/data/extensions/software-palettes/monokai.gpl
+09:43:01 [873/1561] Generating ../bin/data/extensions/software-palettes/smile-basic.gpl
+09:43:01 [874/1561] Generating ../bin/data/extensions/software-palettes/solarized.gpl
+09:43:01 [875/1561] Generating ../bin/data/extensions/software-palettes/web-safe-colors.gpl
+09:43:01 [876/1561] Generating ../bin/data/extensions/software-palettes/win16.gpl
+09:43:01 [877/1561] Generating ../bin/data/extensions/software-palettes/x11.gpl
+09:43:01 [878/1561] Generating ../bin/data/extensions/zughy-palettes/package.json
+09:43:01 [879/1561] Generating ../bin/data/extensions/zughy-palettes/zughy-32.gpl
+09:43:01 [880/1561] Generating ../bin/data/fonts/LICENSE.txt
+09:43:01 [881/1561] Generating ../bin/data/fonts/aseprite_font.png
+09:43:01 [882/1561] Generating ../bin/data/fonts/aseprite_mini.png
+09:43:01 [883/1561] Generating ../bin/data/gui.xml
+09:43:01 [884/1561] Generating ../bin/data/fonts/fonts.xml
+09:43:01 [885/1561] Generating ../bin/data/icons/ase.ico
+09:43:01 [886/1561] Generating ../bin/data/icons/ase128.png
+09:43:01 [887/1561] Generating ../bin/data/icons/ase16.png
+09:43:01 [888/1561] Generating ../bin/data/icons/ase24.png
+09:43:01 [889/1561] Generating ../bin/data/icons/ase20.png
+09:43:01 [890/1561] Generating ../bin/data/icons/ase28.png
+09:43:01 [891/1561] Generating ../bin/data/icons/ase256.png
+09:43:01 [892/1561] Generating ../bin/data/icons/ase48.png
+09:43:01 [893/1561] Generating ../bin/data/icons/ase32.png
+09:43:01 [894/1561] Generating ../bin/data/icons/ase64.png
+09:43:01 [895/1561] Generating ../bin/data/icons/doc.ico
+09:43:01 [896/1561] Generating ../bin/data/icons/doc128.png
+09:43:01 [897/1561] Generating ../bin/data/icons/doc16.png
+09:43:01 [898/1561] Generating ../bin/data/icons/doc256.png
+09:43:01 [899/1561] Generating ../bin/data/icons/doc48.png
+09:43:01 [900/1561] Generating ../bin/data/icons/doc64.png
+09:43:01 [901/1561] Generating ../bin/data/icons/doc32.png
+09:43:01 [902/1561] Generating ../bin/data/icons/ext.ico
+09:43:01 [903/1561] Generating ../bin/data/icons/ext128.png
+09:43:01 [904/1561] Generating ../bin/data/icons/ext256.png
+09:43:01 [905/1561] Generating ../bin/data/icons/ext16.png
+09:43:01 [906/1561] Generating ../bin/data/icons/ext32.png
+09:43:01 [907/1561] Generating ../bin/data/icons/ext48.png
+09:43:01 [908/1561] Generating ../bin/data/icons/ext64.png
+09:43:01 [909/1561] Generating ../bin/data/icons/hd/asehd-blush.png
+09:43:01 [910/1561] Generating ../bin/data/icons/hd/asehd.png
+09:43:01 [911/1561] Generating ../bin/data/palettes/tags.gpl
+09:43:01 [912/1561] Generating ../bin/data/strings/README.md
+09:43:01 [913/1561] Generating ../bin/data/pref.xml
+09:43:01 [914/1561] Generating ../bin/data/widgets/about.xml
+09:43:01 [915/1561] Generating ../bin/data/strings/en.ini
+09:43:01 [916/1561] Generating ../bin/data/widgets/advanced_mode.xml
+09:43:01 [917/1561] Generating ../bin/data/widgets/aseprite_update.xml
+09:43:01 [918/1561] Generating ../bin/data/widgets/brush_slot_params.xml
+09:43:01 [919/1561] Generating ../bin/data/widgets/ask_for_color_profile.xml
+09:43:01 [920/1561] Generating ../bin/data/widgets/cel_properties.xml
+09:43:01 [921/1561] Generating ../bin/data/widgets/canvas_size.xml
+09:43:01 [922/1561] Generating ../bin/data/widgets/color_curve_point.xml
+09:43:01 [923/1561] Generating ../bin/data/widgets/color_mode.xml
+09:43:01 [924/1561] Generating ../bin/data/widgets/css_options.xml
+09:43:01 [925/1561] Generating ../bin/data/widgets/convolution_matrix.xml
+09:43:01 [926/1561] Generating ../bin/data/widgets/debugger.xml
+09:43:01 [927/1561] Generating ../bin/data/widgets/despeckle.xml
+09:43:01 [928/1561] Generating ../bin/data/widgets/duplicate_sprite.xml
+09:43:01 [929/1561] Generating ../bin/data/widgets/dynamics.xml
+09:43:01 [930/1561] Generating ../bin/data/widgets/export_file.xml
+09:43:01 [931/1561] Generating ../bin/data/widgets/enter_license.xml
+09:43:01 [932/1561] Generating ../bin/data/widgets/export_sprite_sheet.xml
+09:43:01 [933/1561] Generating ../bin/data/widgets/file_selector.xml
+09:43:01 [934/1561] Generating ../bin/data/widgets/font_popup.xml
+09:43:01 [935/1561] Generating ../bin/data/widgets/font_style.xml
+09:43:01 [936/1561] Generating ../bin/data/widgets/frame_properties.xml
+09:43:01 [937/1561] Generating ../bin/data/widgets/gif_options.xml
+09:43:01 [938/1561] Generating ../bin/data/widgets/grid_settings.xml
+09:43:01 [939/1561] Generating ../bin/data/widgets/goto_frame.xml
+09:43:01 [940/1561] Generating ../bin/data/widgets/home_view.xml
+09:43:01 [941/1561] Generating ../bin/data/widgets/import_sprite_sheet.xml
+09:43:01 [942/1561] Generating ../bin/data/widgets/incompat_file.xml
+09:43:01 [943/1561] Generating ../bin/data/widgets/jpeg_options.xml
+09:43:01 [944/1561] Generating ../bin/data/widgets/keyboard_shortcuts.xml
+09:43:01 [945/1561] Generating ../bin/data/widgets/layer_properties.xml
+09:43:01 [946/1561] Generating ../bin/data/widgets/modify_selection.xml
+09:43:01 [947/1561] Generating ../bin/data/widgets/new_folder_window.xml
+09:43:01 [948/1561] Generating ../bin/data/widgets/new_layer.xml
+09:43:01 [949/1561] Generating ../bin/data/widgets/new_layout.xml
+09:43:01 [950/1561] Generating ../bin/data/widgets/new_sprite.xml
+09:43:01 [951/1561] Generating ../bin/data/widgets/open_sequence.xml
+09:43:01 [952/1561] Generating ../bin/data/widgets/options.xml
+09:43:01 [953/1561] Generating ../bin/data/widgets/outline.xml
+09:43:01 [954/1561] Generating ../bin/data/widgets/palette_from_sprite.xml
+09:43:01 [955/1561] Generating ../bin/data/widgets/paste_text.xml
+09:43:01 [956/1561] Generating ../bin/data/widgets/palette_popup.xml
+09:43:01 [957/1561] Generating ../bin/data/widgets/palette_size.xml
+09:43:01 [958/1561] Generating ../bin/data/widgets/replace_color.xml
+09:43:01 [959/1561] Generating ../bin/data/widgets/run_command.xml
+09:43:01 [960/1561] Generating ../bin/data/widgets/script_access.xml
+09:43:01 [961/1561] Generating ../bin/data/widgets/select_shortcut.xml
+09:43:01 [962/1561] Generating ../bin/data/widgets/send_crash.xml
+09:43:01 [963/1561] Generating ../bin/data/widgets/slice_properties.xml
+09:43:01 [964/1561] Generating ../bin/data/widgets/sprite_properties.xml
+09:43:01 [965/1561] Generating ../bin/data/widgets/sprite_size.xml
+09:43:01 [966/1561] Generating ../bin/data/widgets/svg_options.xml
+09:43:01 [967/1561] Generating ../bin/data/widgets/tag_properties.xml
+09:43:01 [968/1561] Generating ../bin/data/widgets/tga_options.xml
+09:43:01 [969/1561] Generating ../bin/data/widgets/tileset_selector.xml
+09:43:01 [970/1561] Generating ../bin/data/widgets/tileset_selector_window.xml
+09:43:01 [971/1561] Generating ../bin/data/widgets/undo_history.xml
+09:43:01 [972/1561] Generating ../bin/data/widgets/timeline_conf.xml
+09:43:01 [973/1561] Generating ../bin/data/widgets/user_data.xml
+09:43:01 [974/1561] Generating ../bin/data/widgets/webp_options.xml
+09:43:01 [975/1561] Generating ../bin/data/widgets/zoo.xml
+09:43:02 [976/1561] Linking CXX static library lib\undo.lib
+09:43:02 [977/1561] Linking CXX static library lib\view-lib.lib
+09:43:02 [978/1561] Linking CXX static library lib\tga-lib.lib
+09:43:02 [979/1561] Linking CXX static library lib\filters-lib.lib
+09:43:02 [980/1561] Linking CXX static library lib\render-lib.lib
+09:43:02 [981/1561] Linking CXX static library lib\dio-lib.lib
+09:43:02 [982/1561] Linking CXX static library lib\updater-lib.lib
+09:43:02 [983/1561] Linking CXX static library lib\ui-lib.lib
+09:43:02 [984/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\decode_webp.cpp.obj
+09:43:03 [985/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\fonts\font_path_win.cpp.obj
+09:43:07 [986/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\crash\backup_observer.cpp.obj
+09:43:08 [987/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\crash\read_document.cpp.obj
+09:43:09 [988/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\crash\data_recovery.cpp.obj
+09:43:13 [989/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\crash\write_document.cpp.obj
+09:43:14 [990/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\pref.xml.cpp.obj
+09:43:16 [991/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\crash\session.cpp.obj
+09:43:17 [992/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\data_recovery_view.cpp.obj
+09:43:19 [993/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\ase_format.cpp.obj
+09:43:19 [994/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\bmp_format.cpp.obj
+09:43:22 [995/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\css_format.cpp.obj
+09:43:22 [996/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\fli_format.cpp.obj
+09:43:24 [997/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\ico_format.cpp.obj
+09:43:25 [998/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\gif_format.cpp.obj
+09:43:26 [999/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\pcx_format.cpp.obj
+09:43:28 [1000/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\jpeg_format.cpp.obj
+09:43:29 [1001/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\png_format.cpp.obj
+09:43:30 [1002/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\qoi_format.cpp.obj
+09:43:32 [1003/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\svg_format.cpp.obj
+09:43:32 [1004/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\websocket_class.cpp.obj
+09:43:33 [1005/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_developer_console.cpp.obj
+09:43:33 [1006/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\tga_format.cpp.obj
+09:43:34 [1007/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_open_script_folder.cpp.obj
+09:43:35 [1008/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\webp_format.cpp.obj
+09:43:36 [1009/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\app_command_object.cpp.obj
+09:43:37 [1010/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\app_clipboard_object.cpp.obj
+09:43:37 [1011/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\debugger.cpp.obj
+09:43:38 [1012/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\app_fs_object.cpp.obj
+09:43:39 [1013/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_run_script.cpp.obj
+09:43:39 [1014/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\app_os_object.cpp.obj
+09:43:40 [1015/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\app_theme_object.cpp.obj
+09:43:40 [1016/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\brush_class.cpp.obj
+09:43:41 [1017/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\canvas_widget.cpp.obj
+09:43:42 [1018/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\cels_class.cpp.obj
+09:43:43 [1019/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\color_class.cpp.obj
+09:43:43 [1020/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\color_space_class.cpp.obj
+09:43:44 [1021/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\cel_class.cpp.obj
+09:43:44 [1022/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\app_object.cpp.obj
+09:43:48 [1023/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\editor_class.cpp.obj
+09:43:49 [1024/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\engine.cpp.obj
+09:43:51 [1025/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\dialog_class.cpp.obj
+09:43:52 [1026/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\events_class.cpp.obj
+09:43:52 [1027/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\frames_class.cpp.obj
+09:43:52 [1028/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\frame_class.cpp.obj
+09:43:53 [1029/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\grid_class.cpp.obj
+09:43:54 [1030/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\graphics_context.cpp.obj
+09:43:55 [1031/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\image_iterator_class.cpp.obj
+09:43:55 [1032/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\image_spec_class.cpp.obj
+09:43:56 [1033/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\json_class.cpp.obj
+09:43:56 [1034/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\keys.cpp.obj
+09:43:56 [1035/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\images_class.cpp.obj
+09:43:57 [1036/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\luacpp.cpp.obj
+09:43:58 [1037/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\image_class.cpp.obj
+09:43:58 [1038/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\layers_class.cpp.obj
+09:43:59 [1039/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\pixel_color_object.cpp.obj
+09:44:00 [1040/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\palettes_class.cpp.obj
+09:44:01 [1041/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\plugin_class.cpp.obj
+09:44:02 [1042/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\point_class.cpp.obj
+09:44:02 [1043/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\layer_class.cpp.obj
+09:44:02 [1044/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\palette_class.cpp.obj
+09:44:04 [1045/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\rectangle_class.cpp.obj
+09:44:05 [1046/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\properties_class.cpp.obj
+09:44:05 [1047/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\require.cpp.obj
+09:44:06 [1048/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\preferences_object.cpp.obj
+09:44:08 [1049/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\script_input_chain.cpp.obj
+09:44:08 [1050/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\range_class.cpp.obj
+09:44:08 [1051/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\security.cpp.obj
+09:44:09 [1052/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\selection_class.cpp.obj
+09:44:09 [1053/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\size_class.cpp.obj
+09:44:10 [1054/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\site_class.cpp.obj
+09:44:12 [1055/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\slices_class.cpp.obj
+09:44:12 [1056/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\slice_class.cpp.obj
+09:44:13 [1057/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\sprites_class.cpp.obj
+09:44:14 [1058/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\tabs_widget.cpp.obj
+09:44:14 [1059/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\sprite_class.cpp.obj
+09:44:16 [1060/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\tags_class.cpp.obj
+09:44:16 [1061/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\tag_class.cpp.obj
+09:44:17 [1062/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\tile_class.cpp.obj
+09:44:18 [1063/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\timer_class.cpp.obj
+09:44:18 [1064/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\tilesets_class.cpp.obj
+09:44:18 [1065/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\tileset_class.cpp.obj
+09:44:19 [1066/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\version_class.cpp.obj
+09:44:19 [1067/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\tool_class.cpp.obj
+09:44:20 [1068/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\uuid_class.cpp.obj
+09:44:21 [1069/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\window_class.cpp.obj
+09:44:21 [1070/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\shell.cpp.obj
+09:44:23 [1071/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\devconsole_view.cpp.obj
+09:44:23 [1072/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\active_site_handler.cpp.obj
+09:44:25 [1073/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\script\values.cpp.obj
+09:44:25 [1074/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\app_brushes.cpp.obj
+09:44:27 [1075/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\app_menus.cpp.obj
+09:44:28 [1076/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cli\app_options.cpp.obj
+09:44:29 [1077/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\app.cpp.obj
+09:44:30 [1078/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\check_update.cpp.obj
+09:44:31 [1079/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cli\default_cli_delegate.cpp.obj
+09:44:31 [1080/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cli\cli_open_file.cpp.obj
+09:44:32 [1081/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd.cpp.obj
+09:44:34 [1082/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\add_cel.cpp.obj
+09:44:34 [1083/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cli\cli_processor.cpp.obj
+09:44:36 [1084/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cli\preview_cli_delegate.cpp.obj
+09:44:36 [1085/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\add_frame.cpp.obj
+09:44:36 [1086/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\closed_docs.cpp.obj
+09:44:36 [1087/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\add_layer.cpp.obj
+09:44:37 [1088/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\add_palette.cpp.obj
+09:44:38 [1089/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\add_tag.cpp.obj
+09:44:38 [1090/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\add_slice.cpp.obj
+09:44:39 [1091/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\add_tile.cpp.obj
+09:44:39 [1092/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\add_tileset.cpp.obj
+09:44:39 [1093/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\assign_color_profile.cpp.obj
+09:44:40 [1094/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\background_from_layer.cpp.obj
+09:44:40 [1095/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\clear_cel.cpp.obj
+09:44:40 [1096/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\clear_image.cpp.obj
+09:44:41 [1097/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\clear_mask.cpp.obj
+09:44:41 [1098/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\clear_rect.cpp.obj
+09:44:41 [1099/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\configure_background.cpp.obj
+09:44:42 [1100/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\clear_slices.cpp.obj
+09:44:43 [1101/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\copy_frame.cpp.obj
+09:44:43 [1102/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\convert_color_profile.cpp.obj
+09:44:43 [1103/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\copy_rect.cpp.obj
+09:44:43 [1104/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\copy_cel.cpp.obj
+09:44:44 [1105/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\crop_cel.cpp.obj
+09:44:44 [1106/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\copy_region.cpp.obj
+09:44:45 [1107/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\deselect_mask.cpp.obj
+09:44:45 [1108/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\flip_image.cpp.obj
+09:44:46 [1109/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\flatten_layers.cpp.obj
+09:44:46 [1110/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\flip_mask.cpp.obj
+09:44:46 [1111/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\flip_masked_cel.cpp.obj
+09:44:46 [1112/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\layer_from_background.cpp.obj
+09:44:47 [1113/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\move_cel.cpp.obj
+09:44:48 [1114/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\patch_cel.cpp.obj
+09:44:48 [1115/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\move_layer.cpp.obj
+09:44:48 [1116/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remap_colors.cpp.obj
+09:44:49 [1117/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remove_cel.cpp.obj
+09:44:49 [1118/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remap_tileset.cpp.obj
+09:44:49 [1119/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remap_tilemaps.cpp.obj
+09:44:50 [1120/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remove_palette.cpp.obj
+09:44:50 [1121/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remove_frame.cpp.obj
+09:44:50 [1122/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remove_layer.cpp.obj
+09:44:51 [1123/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remove_slice.cpp.obj
+09:44:51 [1124/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remove_tag.cpp.obj
+09:44:51 [1125/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remove_tile.cpp.obj
+09:44:51 [1126/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\remove_tileset.cpp.obj
+09:44:52 [1127/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\replace_image.cpp.obj
+09:44:52 [1128/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\replace_tileset.cpp.obj
+09:44:53 [1129/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\reselect_mask.cpp.obj
+09:44:53 [1130/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_cel_bounds.cpp.obj
+09:44:53 [1131/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_cel_data.cpp.obj
+09:44:54 [1132/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_cel_frame.cpp.obj
+09:44:54 [1133/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_cel_image.cpp.obj
+09:44:55 [1134/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_cel_opacity.cpp.obj
+09:44:55 [1135/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_cel_position.cpp.obj
+09:44:55 [1136/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_cel_zindex.cpp.obj
+09:44:56 [1137/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_frame_duration.cpp.obj
+09:44:57 [1138/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_last_point.cpp.obj
+09:44:57 [1139/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_layer_flags.cpp.obj
+09:44:57 [1140/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_layer_blend_mode.cpp.obj
+09:44:58 [1141/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_layer_name.cpp.obj
+09:44:58 [1142/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_layer_opacity.cpp.obj
+09:44:59 [1143/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_layer_tileset.cpp.obj
+09:44:59 [1144/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_grid_bounds.cpp.obj
+09:45:00 [1145/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_mask.cpp.obj
+09:45:00 [1146/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_mask_position.cpp.obj
+09:45:01 [1147/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_palette.cpp.obj
+09:45:01 [1148/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_pixel_format.cpp.obj
+09:45:01 [1149/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_slice_key.cpp.obj
+09:45:02 [1150/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_pixel_ratio.cpp.obj
+09:45:02 [1151/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_slice_name.cpp.obj
+09:45:03 [1152/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tag_anidir.cpp.obj
+09:45:03 [1153/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_sprite_size.cpp.obj
+09:45:03 [1154/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_sprite_tile_management_plugin.cpp.obj
+09:45:03 [1155/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tag_color.cpp.obj
+09:45:04 [1156/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tag_repeat.cpp.obj
+09:45:04 [1157/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tag_name.cpp.obj
+09:45:04 [1158/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tag_range.cpp.obj
+09:45:06 [1159/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tile_data.cpp.obj
+09:45:06 [1160/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tileset_base_index.cpp.obj
+09:45:07 [1161/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tile_data_properties.cpp.obj
+09:45:07 [1162/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tile_data_property.cpp.obj
+09:45:08 [1163/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tileset_match_flags.cpp.obj
+09:45:08 [1164/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_tileset_name.cpp.obj
+09:45:09 [1165/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_total_frames.cpp.obj
+09:45:09 [1166/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_transparent_color.cpp.obj
+09:45:10 [1167/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_user_data.cpp.obj
+09:45:11 [1168/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_user_data_properties.cpp.obj
+09:45:11 [1169/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\shift_masked_cel.cpp.obj
+09:45:11 [1170/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\set_user_data_property.cpp.obj
+09:45:12 [1171/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\trim_cel.cpp.obj
+09:45:13 [1172/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\with_image.cpp.obj
+09:45:13 [1173/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\with_cel.cpp.obj
+09:45:13 [1174/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\with_document.cpp.obj
+09:45:13 [1175/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\unlink_cel.cpp.obj
+09:45:14 [1176/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\with_layer.cpp.obj
+09:45:14 [1177/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\with_slice.cpp.obj
+09:45:14 [1178/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\with_tag.cpp.obj
+09:45:14 [1179/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\with_sprite.cpp.obj
+09:45:14 [1180/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd_sequence.cpp.obj
+09:45:15 [1181/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd\with_tileset.cpp.obj
+09:45:16 [1182/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\color.cpp.obj
+09:45:17 [1183/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\cmd_transaction.cpp.obj
+09:45:18 [1184/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\color_utils.cpp.obj
+09:45:19 [1185/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\color_picker.cpp.obj
+09:45:19 [1186/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\color_spaces.cpp.obj
+09:45:20 [1187/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_about.cpp.obj
+09:45:21 [1188/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\apply.cpp.obj
+09:45:22 [1189/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_background_from_layer.cpp.obj
+09:45:23 [1190/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_cancel.cpp.obj
+09:45:24 [1191/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_add_color.cpp.obj
+09:45:25 [1192/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_advanced_mode.cpp.obj
+09:45:28 [1193/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_canvas_size.cpp.obj
+09:45:29 [1194/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_cel_opacity.cpp.obj
+09:45:31 [1195/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_cel_properties.cpp.obj
+09:45:31 [1196/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_change_color.cpp.obj
+09:45:32 [1197/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_change_brush.cpp.obj
+09:45:32 [1198/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_clear.cpp.obj
+09:45:33 [1199/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_clear_recent_files.cpp.obj
+09:45:34 [1200/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_close_file.cpp.obj
+09:45:34 [1201/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_clear_cel.cpp.obj
+09:45:36 [1202/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_copy.cpp.obj
+09:45:36 [1203/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_change_pixel_format.cpp.obj
+09:45:38 [1204/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_copy_merged.cpp.obj
+09:45:38 [1205/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_contiguous_fill.cpp.obj
+09:45:39 [1206/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_color_quantization.cpp.obj
+09:45:39 [1207/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_cut.cpp.obj
+09:45:40 [1208/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_copy_cel.cpp.obj
+09:45:41 [1209/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_deselect_mask.cpp.obj
+09:45:42 [1210/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_crop.cpp.obj
+09:45:43 [1211/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_duplicate_layer.cpp.obj
+09:45:44 [1212/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_duplicate_slice.cpp.obj
+09:45:44 [1213/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_duplicate_view.cpp.obj
+09:45:44 [1214/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_discard_brush.cpp.obj
+09:45:46 [1215/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_duplicate_sprite.cpp.obj
+09:45:46 [1216/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_enter_license.cpp.obj
+09:45:47 [1217/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_exit.cpp.obj
+09:45:51 [1218/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_eyedropper.cpp.obj
+09:45:52 [1219/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_fill_and_stroke.cpp.obj
+09:45:53 [1220/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_fit_screen.cpp.obj
+09:45:55 [1221/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_export_sprite_sheet.cpp.obj
+09:45:59 [1222/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_flatten_layers.cpp.obj
+09:45:59 [1223/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_flip.cpp.obj
+09:46:00 [1224/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_frame_properties.cpp.obj
+09:46:01 [1225/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_fullscreen_mode.cpp.obj
+09:46:03 [1226/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_frame_tag_properties.cpp.obj
+09:46:04 [1227/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_goto_tab.cpp.obj
+09:46:05 [1228/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_goto_frame.cpp.obj
+09:46:05 [1229/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_fullscreen_preview.cpp.obj
+09:46:06 [1230/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_goto_layer.cpp.obj
+09:46:07 [1231/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_home.cpp.obj
+09:46:08 [1232/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_invert_mask.cpp.obj
+09:46:09 [1233/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_launch.cpp.obj
+09:46:09 [1234/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_grid.cpp.obj
+09:46:12 [1235/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_layer_lock.cpp.obj
+09:46:12 [1236/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_layer_from_background.cpp.obj
+09:46:12 [1237/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_import_sprite_sheet.cpp.obj
+09:46:14 [1238/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_keyboard_shortcuts.cpp.obj
+09:46:15 [1239/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_layer_visibility.cpp.obj
+09:46:17 [1240/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_link_cels.cpp.obj
+09:46:18 [1241/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_load_mask.cpp.obj
+09:46:19 [1242/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_layer_opacity.cpp.obj
+09:46:19 [1243/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_load_palette.cpp.obj
+09:46:20 [1244/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_layer_properties.cpp.obj
+09:46:23 [1245/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_mask_all.cpp.obj
+09:46:25 [1246/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_mask_by_color.cpp.obj
+09:46:25 [1247/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_merge_down_layer.cpp.obj
+09:46:25 [1248/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_mask_content.cpp.obj
+09:46:30 [1249/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_move_cel.cpp.obj
+09:46:30 [1250/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_modify_selection.cpp.obj
+09:46:31 [1251/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_move_mask.cpp.obj
+09:46:31 [1252/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_new_brush.cpp.obj
+09:46:37 [1253/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_new_file.cpp.obj
+09:46:37 [1254/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_new_frame.cpp.obj
+09:46:39 [1255/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_new_frame_tag.cpp.obj
+09:46:40 [1256/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_new_sprite_from_selection.cpp.obj
+09:46:41 [1257/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_new_layer.cpp.obj
+09:46:42 [1258/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_open_browser.cpp.obj
+09:46:43 [1259/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_onionskin.cpp.obj
+09:46:43 [1260/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_open_group.cpp.obj
+09:46:44 [1261/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_open_in_folder.cpp.obj
+09:46:46 [1262/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_open_with_app.cpp.obj
+09:46:47 [1263/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_palette_editor.cpp.obj
+09:46:48 [1264/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_open_file.cpp.obj
+09:46:51 [1265/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_paste.cpp.obj
+09:46:51 [1266/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_palette_size.cpp.obj
+09:46:57 [1267/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_paste_text.cpp.obj
+09:46:57 [1268/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_pixel_perfect_mode.cpp.obj
+09:46:59 [1269/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_play_animation.cpp.obj
+09:46:59 [1270/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_options.cpp.obj
+09:47:00 [1271/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_refresh.cpp.obj
+09:47:01 [1272/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_remove_frame.cpp.obj
+09:47:02 [1273/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_reopen_closed_file.cpp.obj
+09:47:05 [1274/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_remove_frame_tag.cpp.obj
+09:47:07 [1275/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_remove_layer.cpp.obj
+09:47:07 [1276/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_remove_slice.cpp.obj
+09:47:08 [1277/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_reselect_mask.cpp.obj
+09:47:08 [1278/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_repeat_last_export.cpp.obj
+09:47:13 [1279/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_reverse_frames.cpp.obj
+09:47:14 [1280/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_rotate.cpp.obj
+09:47:14 [1281/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_run_command.cpp.obj
+09:47:16 [1282/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_save_file.cpp.obj
+09:47:17 [1283/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_save_mask.cpp.obj
+09:47:17 [1284/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_save_palette.cpp.obj
+09:47:20 [1285/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_scroll.cpp.obj
+09:47:20 [1286/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_select_palette.cpp.obj
+09:47:20 [1287/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_scroll_center.cpp.obj
+09:47:22 [1288/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_set_color_selector.cpp.obj
+09:47:22 [1289/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_select_tile.cpp.obj
+09:47:24 [1290/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_set_palette.cpp.obj
+09:47:25 [1291/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_set_loop_section.cpp.obj
+09:47:25 [1292/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_set_ink_type.cpp.obj
+09:47:26 [1293/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_set_palette_entry_size.cpp.obj
+09:47:28 [1294/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_set_same_ink.cpp.obj
+09:47:29 [1295/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_show.cpp.obj
+09:47:30 [1296/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_slice_properties.cpp.obj
+09:47:33 [1297/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_sprite_size.cpp.obj
+09:47:34 [1298/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_sprite_properties.cpp.obj
+09:47:34 [1299/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_swap_checkerboard_colors.cpp.obj
+09:47:35 [1300/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_switch_colors.cpp.obj
+09:47:38 [1301/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_symmetry_mode.cpp.obj
+09:47:38 [1302/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_tiled_mode.cpp.obj
+09:47:38 [1303/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_timeline.cpp.obj
+09:47:39 [1304/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_toggle_preview.cpp.obj
+09:47:39 [1305/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_toggle_tiles_mode.cpp.obj
+09:47:42 [1306/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_unlink_cel.cpp.obj
+09:47:42 [1307/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_toggle_timeline_thumbnails.cpp.obj
+09:47:43 [1308/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_undo_history.cpp.obj
+09:47:43 [1309/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_undo.cpp.obj
+09:47:44 [1310/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\command.cpp.obj
+09:47:44 [1311/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\commands.cpp.obj
+09:47:46 [1312/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\copy_path.cpp.obj
+09:47:47 [1313/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_zoom.cpp.obj
+09:47:48 [1314/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\cmd_widget_zoo.cpp.obj
+09:47:48 [1315/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\convert_layer.cpp.obj
+09:47:49 [1316/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\export_tileset.cpp.obj
+09:47:52 [1317/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\cmd_brightness_contrast.cpp.obj
+09:47:53 [1318/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\cmd_color_curve.cpp.obj
+09:47:53 [1319/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\cmd_convolution_matrix.cpp.obj
+09:47:53 [1320/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\cmd_despeckle.cpp.obj
+09:47:57 [1321/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\cmd_hue_saturation.cpp.obj
+09:47:57 [1322/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\cmd_invert_color.cpp.obj
+09:47:58 [1323/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\cmd_outline.cpp.obj
+09:47:58 [1324/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\convolution_matrix_stock.cpp.obj
+09:47:59 [1325/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\color_curve_editor.cpp.obj
+09:47:59 [1326/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\cmd_replace_color.cpp.obj
+09:48:03 [1327/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\filter_manager_impl.cpp.obj
+09:48:03 [1328/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\filter_preview.cpp.obj
+09:48:04 [1329/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\filter_target_buttons.cpp.obj
+09:48:04 [1330/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\filter_window.cpp.obj
+09:48:06 [1331/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\move_tiles_command.cpp.obj
+09:48:08 [1332/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\move_colors_command.cpp.obj
+09:48:08 [1333/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\filters\filter_worker.cpp.obj
+09:48:08 [1334/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\quick_command.cpp.obj
+09:48:10 [1335/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\move_thing.cpp.obj
+09:48:11 [1336/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\new_params.cpp.obj
+09:48:12 [1337/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\show_menu.cpp.obj
+09:48:13 [1338/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\screenshot.cpp.obj
+09:48:13 [1339/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\set_playback_speed.cpp.obj
+09:48:14 [1340/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\solo_layer.cpp.obj
+09:48:14 [1341/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\tileset_mode.cpp.obj
+09:48:16 [1342/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\toggle_workspace_layout.cpp.obj
+09:48:17 [1343/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\console.cpp.obj
+09:48:18 [1344/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\toggle_play_option.cpp.obj
+09:48:18 [1345/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\commands\toggle_other_layers_opacity.cpp.obj
+09:48:21 [1346/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\context.cpp.obj
+09:48:21 [1347/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\context_flags.cpp.obj
+09:48:23 [1348/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\doc.cpp.obj
+09:48:23 [1349/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\doc_diff.cpp.obj
+09:48:24 [1350/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\doc_api.cpp.obj
+09:48:25 [1351/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\doc_api_dnd_helper.cpp.obj
+09:48:27 [1352/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\doc_range_ops.cpp.obj
+09:48:27 [1353/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\docs.cpp.obj
+09:48:29 [1354/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\doc_undo.cpp.obj
+09:48:29 [1355/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\extra_cel.cpp.obj
+09:48:31 [1356/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\doc_exporter.cpp.obj
+09:48:31 [1357/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\file_data.cpp.obj
+09:48:31 [1358/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\file_format.cpp.obj
+09:48:33 [1359/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\file_formats_manager.cpp.obj
+09:48:36 [1360/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\extensions.cpp.obj
+09:48:36 [1361/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\file_op_config.cpp.obj
+09:48:37 [1362/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\file.cpp.obj
+09:48:37 [1363/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\split_filename.cpp.obj
+09:48:38 [1364/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file\palette_file.cpp.obj
+09:48:39 [1365/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file_system.cpp.obj
+09:48:39 [1366/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\flatten.cpp.obj
+09:48:40 [1367/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\fonts\font_data.cpp.obj
+09:48:41 [1368/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\file_selector.cpp.obj
+09:48:41 [1369/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\fonts\font_path.cpp.obj
+09:48:42 [1370/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\filename_formatter.cpp.obj
+09:48:42 [1371/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\fonts\fonts.cpp.obj
+09:48:42 [1372/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\gui_xml.cpp.obj
+09:48:43 [1373/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ini_file.cpp.obj
+09:48:43 [1374/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\i18n\xml_translator.cpp.obj
+09:48:45 [1375/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\fonts\font_info.cpp.obj
+09:48:45 [1376/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\launcher.cpp.obj
+09:48:45 [1377/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\job.cpp.obj
+09:48:46 [1378/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\log.cpp.obj
+09:48:47 [1379/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\loop_tag.cpp.obj
+09:48:47 [1380/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\modules.cpp.obj
+09:48:47 [1381/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\i18n\strings.cpp.obj
+09:48:50 [1382/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\modules\palettes.cpp.obj
+09:48:50 [1383/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\load_matrix.cpp.obj
+09:48:51 [1384/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\recent_files.cpp.obj
+09:48:52 [1385/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\modules\gfx.cpp.obj
+09:48:53 [1386/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\modules\gui.cpp.obj
+09:48:53 [1387/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\render\shader_renderer.cpp.obj
+09:48:53 [1388/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\render\simple_renderer.cpp.obj
+09:48:55 [1389/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\res\resources_loader.cpp.obj
+09:48:56 [1390/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\resource_finder.cpp.obj
+09:48:57 [1391/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\restore_visible_layers.cpp.obj
+09:48:57 [1392/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\pref\preferences.cpp.obj
+09:48:57 [1393/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\shade.cpp.obj
+09:48:58 [1394/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\snap_to_grid.cpp.obj
+09:48:58 [1395/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\res\palettes_loader_delegate.cpp.obj
+09:48:58 [1396/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\task.cpp.obj
+09:48:59 [1397/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\sprite_job.cpp.obj
+09:49:00 [1398/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\thumbnails.cpp.obj
+09:49:01 [1399/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\site.cpp.obj
+09:49:01 [1400/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\tools\ink_type.cpp.obj
+09:49:03 [1401/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\thumbnail_generator.cpp.obj
+09:49:04 [1402/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\tools\active_tool.cpp.obj
+09:49:05 [1403/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\tools\intertwine.cpp.obj
+09:49:05 [1404/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\tools\pick_ink.cpp.obj
+09:49:07 [1405/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\tools\point_shape.cpp.obj
+09:49:07 [1406/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\tools\stroke.cpp.obj
+09:49:08 [1407/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\tools\velocity.cpp.obj
+09:49:09 [1408/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\tools\symmetry.cpp.obj
+09:49:10 [1409/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\transformation.cpp.obj
+09:49:11 [1410/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\tools\tool_loop_manager.cpp.obj
+09:49:11 [1411/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\transaction.cpp.obj
+09:49:13 [1412/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\app_menuitem.cpp.obj
+09:49:14 [1413/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\tools\tool_box.cpp.obj
+09:49:15 [1414/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\alpha_entry.cpp.obj
+09:49:15 [1415/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\best_fit_criteria_selector.cpp.obj
+09:49:16 [1416/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\backup_indicator.cpp.obj
+09:49:16 [1417/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\alpha_slider.cpp.obj
+09:49:17 [1418/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\button_set.cpp.obj
+09:49:18 [1419/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\browser_view.cpp.obj
+09:49:21 [1420/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\brush_popup.cpp.obj
+09:49:25 [1421/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\color_button.cpp.obj
+09:49:25 [1422/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\color_bar.cpp.obj
+09:49:26 [1423/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\color_popup.cpp.obj
+09:49:27 [1424/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\color_selector.cpp.obj
+09:49:28 [1425/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\color_spectrum.cpp.obj
+09:49:29 [1426/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\color_shades.cpp.obj
+09:49:30 [1427/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\color_sliders.cpp.obj
+09:49:32 [1428/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\color_tint_shade_tone.cpp.obj
+09:49:34 [1429/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\color_wheel.cpp.obj
+09:49:34 [1430/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\dithering_selector.cpp.obj
+09:49:35 [1431/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\configure_timeline_popup.cpp.obj
+09:49:37 [1432/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\drop_down_button.cpp.obj
+09:49:41 [1433/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\doc_view.cpp.obj
+09:49:42 [1434/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\context_bar.cpp.obj
+09:49:42 [1435/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\dock.cpp.obj
+09:49:44 [1436/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\dynamics_popup.cpp.obj
+09:49:46 [1437/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\delayed_mouse_move.cpp.obj
+09:49:46 [1438/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\dragging_value_state.cpp.obj
+09:49:46 [1439/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\brush_preview.cpp.obj
+09:49:47 [1440/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\editor_observers.cpp.obj
+09:49:48 [1441/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\editor_states_history.cpp.obj
+09:49:49 [1442/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\drawing_state.cpp.obj
+09:49:50 [1443/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\editor_render.cpp.obj
+09:49:53 [1444/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\editor_view.cpp.obj
+09:49:53 [1445/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\editor.cpp.obj
+09:49:55 [1446/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\moving_cel_state.cpp.obj
+09:49:57 [1447/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\moving_pixels_state.cpp.obj
+09:49:59 [1448/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\moving_selection_state.cpp.obj
+09:49:59 [1449/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\moving_slice_state.cpp.obj
+09:50:00 [1450/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\moving_symmetry_state.cpp.obj
+09:50:01 [1451/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\navigate_state.cpp.obj
+09:50:03 [1452/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\pivot_helpers.cpp.obj
+09:50:05 [1453/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\pixels_movement.cpp.obj
+09:50:05 [1454/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\play_state.cpp.obj
+09:50:06 [1455/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\scrolling_state.cpp.obj
+09:50:08 [1456/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\select_box_state.cpp.obj
+09:50:10 [1457/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\select_text_box_state.cpp.obj
+09:50:11 [1458/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\state_with_wheel_behavior.cpp.obj
+09:50:12 [1459/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\standby_state.cpp.obj
+09:50:15 [1460/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\tool_loop_impl.cpp.obj
+09:50:15 [1461/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\transform_handles.cpp.obj
+09:50:16 [1462/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\expr_entry.cpp.obj
+09:50:17 [1463/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\zooming_state.cpp.obj
+09:50:18 [1464/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\editor\writing_text_state.cpp.obj
+09:50:18 [1465/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\file_list_view.cpp.obj
+09:50:21 [1466/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\export_file_window.cpp.obj
+09:50:22 [1467/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\file_list.cpp.obj
+09:50:25 [1468/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\font_entry.cpp.obj
+09:50:25 [1469/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\filename_field.cpp.obj
+09:50:27 [1470/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\hex_color_entry.cpp.obj
+09:50:27 [1471/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\font_popup.cpp.obj
+09:50:27 [1472/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\file_selector.cpp.obj
+09:50:28 [1473/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\input_chain.cpp.obj
+09:50:28 [1474/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\incompat_file_window.cpp.obj
+09:50:28 [1475/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\icon_button.cpp.obj
+09:50:29 [1476/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\home_view.cpp.obj
+09:50:30 [1477/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\key.cpp.obj
+09:50:31 [1478/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\layouts.cpp.obj
+09:50:31 [1479/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\layer_frame_comboboxes.cpp.obj
+09:50:33 [1480/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\main_menu_bar.cpp.obj
+09:50:34 [1481/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\layout.cpp.obj
+09:50:34 [1482/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\keyboard_shortcuts.cpp.obj
+09:50:35 [1483/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\mini_help_button.cpp.obj
+09:50:36 [1484/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\notifications.cpp.obj
+09:50:37 [1485/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\layout_selector.cpp.obj
+09:50:37 [1486/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\optional_alert.cpp.obj
+09:50:39 [1487/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\main_window.cpp.obj
+09:50:41 [1488/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\palette_popup.cpp.obj
+09:50:43 [1489/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\palette_view.cpp.obj
+09:50:44 [1490/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\palettes_listbox.cpp.obj
+09:50:44 [1491/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\popup_window_pin.cpp.obj
+09:50:45 [1492/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\pref_widget.cpp.obj
+09:50:46 [1493/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\resources_listbox.cpp.obj
+09:50:46 [1494/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\rgbmap_algorithm_selector.cpp.obj
+09:50:48 [1495/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\search_entry.cpp.obj
+09:50:49 [1496/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\preview_editor.cpp.obj
+09:50:49 [1497/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\recent_listbox.cpp.obj
+09:50:50 [1498/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\select_shortcut.cpp.obj
+09:50:50 [1499/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\skin\skin_part.cpp.obj
+09:50:51 [1500/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\skin\skin_slider_property.cpp.obj
+09:50:51 [1501/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\skin\skin_property.cpp.obj
+09:50:51 [1502/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\sampling_selector.cpp.obj
+09:50:53 [1503/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\slider2.cpp.obj
+09:50:54 [1504/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\selection_mode_field.cpp.obj
+09:50:57 [1505/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\slice_window.cpp.obj
+09:51:01 [1506/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\tabs.cpp.obj
+09:51:02 [1507/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\status_bar.cpp.obj
+09:51:03 [1508/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\task_widget.cpp.obj
+09:51:03 [1509/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\tag_window.cpp.obj
+09:51:04 [1510/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\skin\skin_theme.cpp.obj
+09:51:07 [1511/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\tile_button.cpp.obj
+09:51:08 [1512/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\tileset_selector.cpp.obj
+09:51:08 [1513/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\timeline\doc_providers.cpp.obj
+09:51:09 [1514/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\timeline\ani_controls.cpp.obj
+09:51:13 [1515/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\user_data_view.cpp.obj
+09:51:14 [1516/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\window_with_hand.cpp.obj
+09:51:15 [1517/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\toolbar.cpp.obj
+09:51:16 [1518/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\workspace.cpp.obj
+09:51:17 [1519/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\workspace_panel.cpp.obj
+09:51:17 [1520/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\workspace_tabs.cpp.obj
+09:51:17 [1521/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\timeline\timeline.cpp.obj
+09:51:18 [1522/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\zoom_entry.cpp.obj
+09:51:18 [1523/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\buffer_region.cpp.obj
+09:51:18 [1524/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\autocrop.cpp.obj
+09:51:22 [1525/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\clipboard_native.cpp.obj
+09:51:22 [1526/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\cel_ops.cpp.obj
+09:51:22 [1527/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui_context.cpp.obj
+09:51:23 [1528/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\conversion_to_image.cpp.obj
+09:51:23 [1529/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\filetoks.cpp.obj
+09:51:23 [1530/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\conversion_to_surface.cpp.obj
+09:51:25 [1531/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\expand_cel_canvas.cpp.obj
+09:51:25 [1532/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\clipboard.cpp.obj
+09:51:26 [1533/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\layer_boundaries.cpp.obj
+09:51:26 [1534/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\msk_file.cpp.obj
+09:51:27 [1535/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\new_image_from_mask.cpp.obj
+09:51:27 [1536/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\pal_ops.cpp.obj
+09:51:28 [1537/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\pixel_ratio.cpp.obj
+09:51:28 [1538/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\pic_file.cpp.obj
+09:51:28 [1539/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\layer_utils.cpp.obj
+09:51:29 [1540/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\readable_time.cpp.obj
+09:51:29 [1541/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\render_text.cpp.obj
+09:51:30 [1542/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\resize_image.cpp.obj
+09:51:30 [1543/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\open_file_job.cpp.obj
+09:51:30 [1544/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\shader_helpers.cpp.obj
+09:51:31 [1545/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\tile_flags_utils.cpp.obj
+09:51:31 [1546/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\wrap_point.cpp.obj
+09:51:31 [1547/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\slice_utils.cpp.obj
+09:51:32 [1548/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\tiled_mode.cpp.obj
+09:51:32 [1549/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\xml_document.cpp.obj
+09:51:32 [1550/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\util\tileset_utils.cpp.obj
+09:51:33 [1551/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\xml_exception.cpp.obj
+09:51:34 [1552/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\win\thumbnails.cpp.obj
+09:51:34 [1553/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\res\http_loader.cpp.obj
+09:51:34 [1554/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\win\file_associations.cpp.obj
+09:51:36 [1555/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\send_crash.cpp.obj
+09:51:36 [1556/1561] Building RC object src\CMakeFiles\aseprite.dir\main\win\resources_win32.rc.res
+09:51:36 Microsoft (R) Windows (R) Resource Compiler Version 10.0.10011.16384
+09:51:36 
+09:51:36 Copyright (C) Microsoft Corporation.  All rights reserved.
+09:51:36 
+09:51:36 
+09:51:36 [1557/1561] Building CXX object src\CMakeFiles\aseprite.dir\main\main.cpp.obj
+09:51:37 [1558/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\widget_loader.cpp.obj
+09:51:38 [1559/1561] Building CXX object src\app\CMakeFiles\app-lib.dir\ui\news_listbox.cpp.obj
+09:51:39 [1560/1561] Linking CXX static library lib\app-lib.lib
+09:51:43 [1561/1561] Linking CXX executable bin\aseprite.exe
+09:51:43 Windows Defender found nothing.
+09:51:44 > B:/out/aseprite.exe --batch B:/sample/picture.png --save-as B:/sample/test.aseprite
+09:51:47 Started aseprite.exe: it stayed open, with a window called "Aseprite v1.3.18.7-dev"
+09:51:47 Finished in 744 seconds
+09:51:47 Installed 1.3.18.7
