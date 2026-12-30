@@ -146,6 +146,12 @@ public static class Locking
         return env;
     }
 
+    /// <summary>
+    /// True for a program made with a whole browser, such as one with Electron. Those lock parts of themselves in, too, and
+    /// Windows doesn't let them do that from inside of a cage. All of it is in this one anyway.
+    /// </summary>
+    static bool Chromium(string exe) => Path.GetDirectoryName(exe) is { } folder && File.Exists(Path.Combine(folder, "icudtl.dat")) && (File.Exists(Path.Combine(folder, "chrome_100_percent.pak")) || File.Exists(Path.Combine(folder, "resources", "app.asar")));
+
     /// <summary>Starts it, with a file of the user's if there's one. That one file is let in, too, until it's opened with another.</summary>
     internal static Process? Start(Entry entry, string? file, string startIn)
     {
@@ -163,6 +169,7 @@ public static class Locking
         }
         List<string> write = [Home(f), .. Folders(entry)], words = [.. Runner.Words(Apart.Arguments(entry))];
         if (entry.Choices.Own != null) write.Add(Apart.At(entry));
+        if (Chromium(entry.Exe!)) words.Insert(0, "--no-sandbox");
         if (file != null) words.Add(Path.GetFullPath(file));
         string folder = startIn.Length > 0 && Folders(entry).Any(d => Files.Inside(d, startIn)) ? startIn : Documents(f);
         Launch launch = new(entry.Exe!, words, folder, Surrounded(entry)) { Cage = new(cage, entry.Choices.Locked!.Internet, write, file != null && File.Exists(file) ? [f.App, Path.GetFullPath(file)] : [f.App]) };

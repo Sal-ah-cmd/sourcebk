@@ -431,7 +431,8 @@
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
               "UseSharedCompilation": "false",
-              "MSBUILDTERMINALLOGGER": "off"
+              "MSBUILDTERMINALLOGGER": "off",
+              "NUGET_CERT_REVOCATION_MODE": "offline"
             }
           },
           "linux-x64": {
@@ -449,7 +450,8 @@
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
               "UseSharedCompilation": "false",
-              "MSBUILDTERMINALLOGGER": "off"
+              "MSBUILDTERMINALLOGGER": "off",
+              "NUGET_CERT_REVOCATION_MODE": "offline"
             }
           }
         }
@@ -472,7 +474,8 @@
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
               "UseSharedCompilation": "false",
-              "MSBUILDTERMINALLOGGER": "off"
+              "MSBUILDTERMINALLOGGER": "off",
+              "NUGET_CERT_REVOCATION_MODE": "offline"
             }
           },
           "linux-x64": {
@@ -490,7 +493,8 @@
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
               "UseSharedCompilation": "false",
-              "MSBUILDTERMINALLOGGER": "off"
+              "MSBUILDTERMINALLOGGER": "off",
+              "NUGET_CERT_REVOCATION_MODE": "offline"
             }
           }
         }
@@ -513,7 +517,8 @@
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
               "UseSharedCompilation": "false",
-              "MSBUILDTERMINALLOGGER": "off"
+              "MSBUILDTERMINALLOGGER": "off",
+              "NUGET_CERT_REVOCATION_MODE": "offline"
             }
           },
           "linux-x64": {
@@ -531,7 +536,8 @@
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
               "UseSharedCompilation": "false",
-              "MSBUILDTERMINALLOGGER": "off"
+              "MSBUILDTERMINALLOGGER": "off",
+              "NUGET_CERT_REVOCATION_MODE": "offline"
             }
           }
         }
@@ -554,7 +560,8 @@
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
               "UseSharedCompilation": "false",
-              "MSBUILDTERMINALLOGGER": "off"
+              "MSBUILDTERMINALLOGGER": "off",
+              "NUGET_CERT_REVOCATION_MODE": "offline"
             }
           },
           "linux-x64": {
@@ -572,7 +579,8 @@
               "MSBUILDDISABLENODEREUSE": "1",
               "DOTNET_CLI_USE_MSBUILD_SERVER": "0",
               "UseSharedCompilation": "false",
-              "MSBUILDTERMINALLOGGER": "off"
+              "MSBUILDTERMINALLOGGER": "off",
+              "NUGET_CERT_REVOCATION_MODE": "offline"
             }
           }
         }
