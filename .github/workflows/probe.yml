@@ -1,0 +1,40 @@
+name: Probe
+on:
+  push: { branches: [probe] }
+permissions:
+  contents: read
+jobs:
+  osv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: What the public list looks like
+        run: |
+          b=https://osv-vulnerabilities.storage.googleapis.com
+          curl -s $b/ecosystems.txt | tr '\n' ' '; echo
+          for e in GIT Git npm OSS-Fuzz NuGet; do echo "== $e"; curl -sI $b/$e/all.zip | grep -iE "^HTTP|content-length|last-mod|etag"; curl -sI $b/$e/modified_id.csv | grep -iE "^HTTP|content-length"; done
+          curl -s $b/GIT/modified_id.csv > m.csv; wc -l m.csv; head -3 m.csv
+          for d in 0 1 2 3 7; do echo "$d days: $(awk -F, -v s=$(date -u -d "$d days ago" +%Y-%m-%dT%H:%M) '$1>s' m.csv | wc -l)"; done
+          cut -d, -f2 m.csv | sed 's/[-_].*//' | sort | uniq -c | sort -rn | head
+          time curl -s -o a.zip $b/GIT/all.zip; ls -la a.zip; unzip -l a.zip | tail -1
+          mkdir x && cd x && unzip -q ../a.zip && cat > ../p.py <<'P'
+          import json,glob,collections,re,os
+          repos=collections.defaultdict(list); n=0; nover=0; kinds=collections.Counter(); size=0
+          for f in glob.glob('*.json'):
+              d=json.load(open(f)); n+=1
+              for a in d.get('affected',[]):
+                  kinds[a.get('package',{}).get('ecosystem','-')]+=1
+                  for r in a.get('ranges',[]):
+                      if r['type']=='GIT': repos[r.get('repo','').lower().removesuffix('.git')].append((d['id'],len(a.get('versions',[])),r['events'],a.get('versions',[])[-3:],d.get('withdrawn'),r.get('database_specific')))
+          print(n,'records',len(repos),'repos',kinds.most_common(5))
+          for w in ['godotengine/godot','notepad-plus-plus/notepad-plus-plus','audacity/audacity','aseprite/aseprite','libresprite/libresprite','orama-interactive/pixelorama','tildearrow/furnace','jannisx11/blockbench','obsproject/obs-studio','videolan/vlc','gimp','ffmpeg','jqlang/jq','burntsushi/ripgrep','sharex/sharex','jgraph/drawio-desktop','keepassxreboot/keepassxc','7zip','google/brotli','madler/zlib','libsdl-org/sdl']:
+              for k,v in repos.items():
+                  if w in k: print(w,k,len(v),v[-1])
+          tot=sum(len(v) for v in repos.values()); withv=sum(1 for v in repos.values() for x in v if x[1]); print(tot,'pairs',withv,'with versions')
+          P
+          python3 ../p.py
+          f=$(grep -l 'godotengine/godot' *.json | head -1); python3 -c "import json,sys;d=json.load(open('$f'));print(json.dumps(d,indent=1)[:5000])"
+          f=$(grep -l 'notepad-plus-plus/notepad-plus-plus' *.json | head -1); python3 -c "import json,sys;d=json.load(open('$f'));print(json.dumps(d)[:4000])"
+      - name: What GitHub's own list says
+        run: |
+          for r in godotengine/godot notepad-plus-plus/notepad-plus-plus obsproject/obs-studio jgraph/drawio-desktop JannisX11/blockbench keepassxreboot/keepassxc ShareX/ShareX audacity/audacity; do echo "== $r"; curl -s "https://api.github.com/repos/$r/security-advisories?per_page=5" | python3 -c "import json,sys;d=json.load(sys.stdin);print(len(d),[ (x['ghsa_id'],x['severity'],[ (v['vulnerable_version_range'],v['patched_versions']) for v in x['vulnerabilities']]) for x in d] if isinstance(d,list) else d)"; done
