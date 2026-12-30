@@ -1,0 +1,40 @@
+{
+  "recipe": 1,
+  "name": "solvespace",
+  "summary": "github.com/solvespace/solvespace",
+  "kind": "app",
+  "source": "https://github.com/solvespace/solvespace",
+  "type": "CMake",
+  "found": {},
+  "license": "GPL 3",
+  "category": [
+    "3D",
+    "Graphics and design"
+  ],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "msvc": "17+",
+        "cmake": "any",
+        "ninja": "any"
+      },
+      "files": {},
+      "set": {
+        "CC": "cl",
+        "CXX": "cl"
+      },
+      "get": [],
+      "steps": [
+        "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF",
+        "cmake --build {build} --parallel {jobs}",
+        "try: cmake --install {build} --prefix {out}"
+      ],
+      "keep": []
+    }
+  }
+}
