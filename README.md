@@ -1,6 +1,6 @@
 # SourceBK
 
-Builds programs from their source code on your own PC and keeps them up to date. For open-source software that has no ready-made download, or where you want your own build.
+Builds programs from their source code on your own PC and keeps them up to date. For open-source software that has no ready-made download, or where you want your own build. If the makers do publish a finished program, you can choose that instead.
 
 You paste a link, or pick a zip or a folder. SourceBK gets the tools, builds the program in a sandbox, tests it, and puts it in your Start menu. New versions go in by themselves.
 
@@ -14,7 +14,10 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Adding a program says who keeps it, since when, and what stands out about that. `sourcebk look <link>` does the same in a terminal.
 - A program's settings are saved before each update and can be put back. After going back a version, SourceBK offers the settings from back then.
 - Updates: everything that's newer than what you have, in one place.
-- Building: one program at a time, and the others wait in line.
+- Building: one program at a time, and the others wait in line. While one is being compiled, the source of the next one is downloaded.
+- For every program whose makers publish a finished one, you choose: your own build, or their download. You can switch later. See below.
+- Your own files in place of a program's, such as its splash screen, and your own changes to its code. Both stay through updates. See below.
+- Before a program is opened, SourceBK looks whether its files are still what was installed. See below.
 - Storage and tools, in the settings: what every program and tool takes up, clearing build files, removing single tools, and a space limit. When the limit is reached, the build files that have gone unused the longest are cleared, and never anything else. SourceBK says so when its drive has less than 5 GB left.
 - Uninstalling asks what goes and what stays. What you picked for a program and your icon can be kept for when you add it again. A program's own settings and files you saved in its folder only go if you tick them, and then to the Recycle Bin.
 - The first start asks where everything should go and offers the tested recipes. It can be any folder on a drive of this PC that uses NTFS, and only you get into it.
@@ -118,6 +121,34 @@ A second version and a portable program keep their settings in a folder called `
 A recipe can say how with `"own settings"`: `{ "start": "--user-data-dir={settings}" }` or `{ "set": { "APPDATA": "{settings}" } }`. Nothing else is allowed there.
 
 A zip for another PC is for your own PCs. If you give it to someone else, the program's license applies. Aseprite's doesn't allow it.
+
+## The makers' own download
+
+When you add a program from GitHub, GitLab or Codeberg, SourceBK looks at what its makers publish there. If there's a finished program for your PC, "You get" lets you choose between your own build and theirs. The Build tab of a program changes it later. Your settings, icon and shortcuts stay, and "Go back" also works between the two. Projects that SourceBK can't build, such as those in Rust or Go, can be had this way, too.
+
+A download is marked "not built here". What that means:
+
+- You trust the PC of its makers and whoever can put files there, and not only the code that everyone can read.
+- SourceBK compares the file with the SHA-256 that its site or its makers publish. GitHub does that for everything that was uploaded since the middle of 2025. If nobody publishes one, SourceBK says so. This finds a broken or swapped download. It doesn't find something bad that the makers themselves uploaded, knowingly or not.
+- If another file takes the place of one that was published before, SourceBK asks you first.
+- Defender scans it, and it's started once in the sandbox before it's installed. After that, it runs with your rights, like any other program.
+- SourceBK marks it as a file from the internet, as a browser does. So Windows can ask before it opens the first time.
+
+SourceBK goes by the names of the files to find the right one, and that can be wrong. Then pick another under "Which file". It takes zip and tar.gz files and single programs. It doesn't take installers (`setup.exe`, `.msi`), because those put files all over the PC, and it can't open .7z yet. `sourcebk makers <link>` shows what there is.
+
+## Making a program your own
+
+**Its files.** "Swap a file" on the Customize tab lists the program's files. Pick one, and then the one of yours that goes in its place. It has to be the same kind of file. Yours is kept apart from the program and put into every new version. The original is one press away. If a new version doesn't have that file anymore, SourceBK says so.
+
+**Its code.** Many programs have their pictures and texts packed inside. Those can be changed in the source code, under "Your changes to the code" on the Build tab. "Edit" gives you a copy of the file in your editor: Visual Studio Code or Notepad++ if you have one of them, and otherwise Notepad. Save it and press "Build it with your changes". For a new version, SourceBK puts your change together with what the project has changed. If both changed the same lines, it asks you: sort it out in your editor, or build that version without your change. As long as a change isn't in the program yet, it isn't updated by itself.
+
+Nobody checks what you change. The build is still locked in, but the program that comes out of it runs with your rights. Neither your files nor your changes are in the file that takes a library to another PC. They're in the program's folder in your library, under `own`.
+
+## Is it still what was installed?
+
+A virus often hides in programs that are there already. So before SourceBK opens a program, it compares everything in it that can run with what was installed, and looks for libraries that turned up next to it. That usually takes less than a second. The background check does the same once a day, also for programs that you only open from the Start menu. If something is different, the program isn't opened, and you decide: put the right files back, or say that you know about it. Some programs update themselves, and then that's fine.
+
+This finds changes, it doesn't stop them. A shortcut in the Start menu starts the program directly, so there the change is only noticed at the next check. And a virus that knows SourceBK could change what SourceBK remembers, too. A switch in the settings turns it off.
 
 ## What isn't a program with windows
 

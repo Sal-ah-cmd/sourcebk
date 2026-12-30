@@ -63,6 +63,7 @@ try
             Recipe of = entry?.Recipe ?? RecipeBook.Bundled.For(Need(1)) ?? library.Unbuilt(Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe));
             List<(MakersRelease Release, MakersFile File)> all = library.Offers(of, new() { Betas = true, Like = entry?.Choices.Like }, stop.Token);
             if (all.Count == 0) { Console.WriteLine(library.OnlyInstaller(of, stop.Token) ? Lang.Makers.OnlyInstaller : Lang.Makers.Nothing); return 1; }
+            all.Sort((a, b) => Versions.Compare(b.Release.Release, a.Release.Release));
             foreach ((MakersRelease release, MakersFile file) in all.Take(10)) Console.WriteLine(Lang.Makers.Offer(Versions.Pretty(release.Release), file.Name, Size(file.Size)));
             foreach (MakersFile other in library.Choice(of, all[0].Release).Skip(1)) Console.WriteLine(Lang.Makers.Offer("", other.Name, Size(other.Size)));
             return 0;

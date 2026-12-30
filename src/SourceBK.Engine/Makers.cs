@@ -39,6 +39,15 @@ public static partial class Makers
         }
     };
 
+    /// <summary>How the beginning of a file is looked at without downloading all of it. Tests put something else here.</summary>
+    internal static Func<MakersFile, CancellationToken, byte[]> Start { get; set; } = (file, cancel) =>
+    {
+        (Uri real, long size) = Downloads.Probe(file.Url, cancel);
+        using Stream input = Downloads.Open(real, 0, Math.Min(size, 2 << 20), cancel);
+        byte[] room = new byte[Math.Min(size, 2 << 20)];
+        return room[..input.ReadAtLeast(room, room.Length, false)];
+    };
+
     // Looking at a program comes before getting it, and the site only answers so many questions in an hour.
     static readonly TimeSpan Fresh = TimeSpan.FromMinutes(1);
     static readonly Lock gate = new();
@@ -112,6 +121,7 @@ public static partial class Makers
     [GeneratedRegex(@"(?<![a-z])(set[-_ ]?up|install(er)?|inst|unattended|msi|msix|appx|update[rs]?|upgrade|delta)(?![a-z])")] private static partial Regex Setup();
     [GeneratedRegex(@"(?<![a-z])(portable|standalone|no[-_ ]?install(er)?)(?![a-z])")] private static partial Regex Carried();
     [GeneratedRegex(@"(?<![a-z])(mono|dotnet|net\d+|console|cli|servers?|headless|nightly|canary|legacy|old|demo|min(imal)?|lite|light|steam|egs|gog|cuda\w*|rocm\w*|opencl|directml|avx\w*|sse\d*|gles\d*|examples?|samples?|plugins?|add-?ons?|extras?|themes?|fonts?|lang(uage)?s?|translations?|tools?|utils?|lib(s|rary|raries)?)(?![a-z])")] private static partial Regex Variant();
+    [GeneratedRegex(@"(?<![a-z])gnu(?![a-z])")] private static partial Regex Gnu();
 
     /// <summary>What a name says about the system it's for: this one, another one, or nothing.</summary>
     static bool? Ours(string name, string system)
@@ -148,7 +158,7 @@ public static partial class Makers
             if (ours == false || ours == null && sorted && kind != "exe") return null; // If the others say what they're for, this one would, too.
             if (Arm().IsMatch(rest) && !arm) return null;
             return (ours == true ? 20 : 0) + (Wide().IsMatch(rest) ? 15 : Narrow().IsMatch(rest) ? -15 : 0) + (arm && Arm().IsMatch(rest) ? 40 : 0) + (Carried().IsMatch(rest) ? 20 : 0) + (kind == "zip" ? 6 : kind == "tar" ? 3 : 0)
-                - 12 * Variant().Count(rest) + names.Max(n => Finder.Alike(Path.GetFileNameWithoutExtension(name), n)) / 5.0 + Math.Min(3, Math.Log2(Math.Max(1, file.Size >> 20))) / 2 - name.Length / 50.0;
+                - 12 * Variant().Count(rest) - (windows && Gnu().IsMatch(rest) ? 2 : 0) + names.Max(n => Finder.Alike(Path.GetFileNameWithoutExtension(name), n)) / 5.0 + Math.Min(3, Math.Log2(Math.Max(1, file.Size >> 20))) / 2 - name.Length / 50.0;
         }
         return [.. files.Select(f => (File: f, Worth: Worth(f))).Where(f => f.Worth != null).OrderByDescending(f => f.Worth).Select(f => f.File)];
     }
@@ -186,6 +196,24 @@ public static partial class Makers
 
     /// <summary>What programs that make installers leave in them.</summary>
     static readonly byte[][] Marks = [.. new[] { "JR.Inno.Setup", "Nullsoft.NSIS", "NullsoftInst", ".wixburn", "InstallShield", "SquirrelTemp", "SquirrelSetup", "Caphyon.AdvancedInstaller", "BitRock Installer", "Setup Factory" }.SelectMany(m => new[] { Encoding.ASCII.GetBytes(m), Encoding.Unicode.GetBytes(m) })];
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> seen = [];
+
+    /// <summary>
+    /// Many installers are called like the program itself. They say what they are near their beginning, so a small part of the
+    /// file is enough to know, before anyone downloads all of it.
+    /// </summary>
+    internal static bool Hidden(MakersFile file, CancellationToken cancel)
+    {
+        if (Kind(file.Name) != "exe" || Portable(file.Name)) return false;
+        if (seen.TryGetValue(file.Print, out bool known)) return known;
+        try
+        {
+            byte[] start = Start(file, cancel);
+            return seen[file.Print] = Marks.Any(m => start.AsSpan().IndexOf(m) >= 0);
+        }
+        catch (Exception ex) when (ex is Problem or HttpRequestException or IOException or TaskCanceledException) { cancel.ThrowIfCancellationRequested(); return false; } // Then it's found out once it's here.
+    }
 
     /// <summary>True for a program that turns out to be an installer, whatever it's called.</summary>
     public static bool IsInstaller(string exe)
@@ -356,10 +384,12 @@ public sealed partial class Library
     {
         if (!Makers.Asks(recipe.Source)) return [];
         List<string> names = Names(choices?.CopyOf is { } first ? recipe with { Name = first } : recipe);
-        List<(MakersRelease, MakersFile)> all = [];
+        List<(MakersRelease Release, MakersFile File)> all = [];
         foreach (MakersRelease one in Makers.Releases(recipe.Source, cancel))
             // What its makers call an early version is one, also if its name doesn't say so.
-            if (Versions.IsRelease(one.Release) && (!one.Early || Versions.IsBeta(one.Release) || choices?.Betas == true) && Makers.Pick(one, names, System, choices?.Like) is { } file && !all.Exists(a => a.Item1.Release == one.Release)) all.Add((one, file));
+            if (Versions.IsRelease(one.Release) && (!one.Early || Versions.IsBeta(one.Release) || choices?.Betas == true) && Makers.Pick(one, names, System, choices?.Like) is { } file && !all.Exists(a => a.Release.Release == one.Release)) all.Add((one, file));
+        // If the newest one is an installer after all, the ones before it are, too.
+        if (all.Count > 0 && Makers.Hidden(all[0].File, cancel)) all.RemoveAll(a => Makers.Kind(a.File.Name) == "exe" && !Makers.Portable(a.File.Name));
         return all;
     }
 
@@ -368,7 +398,7 @@ public sealed partial class Library
 
     /// <summary>True if the newest release has something for this PC, but only an installer.</summary>
     public bool OnlyInstaller(Recipe recipe, CancellationToken cancel) =>
-        Makers.Asks(recipe.Source) && Makers.Releases(recipe.Source, cancel).Find(r => !r.Early && r.Files.Count > 0) is { } newest && Makers.OnlyInstaller(newest, Names(recipe), System);
+        Makers.Asks(recipe.Source) && Makers.Releases(recipe.Source, cancel).Find(r => !r.Early && r.Files.Count > 0) is { } newest && (Makers.OnlyInstaller(newest, Names(recipe), System) || Makers.Pick(newest, Names(recipe), System, null) is { } file && Makers.Hidden(file, cancel));
 
     /// <summary>The file behind a release, if it's still the one that was there when SourceBK first saw it. Otherwise the user is asked.</summary>
     (MakersRelease, MakersFile) Offered(Entry entry, string release, Action<string> log, CancellationToken cancel)

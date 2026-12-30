@@ -54,10 +54,11 @@ Said (& $sourcebk back pixelorama)
 Check 'going back leads to the own build, without building it again' (-not (Record 'pixelorama').file -and (Get-Content "$home2\programs\pixelorama\log.txt" -Raw) -match 'is still here')
 & $sourcebk remove pixelorama | Out-Null
 
+function Helps { cmd /d /c "$home2\commands\brotli.exe --help 2>&1" | Select-Object -First 1 }
 # A change to the code of a real project, which goes along into its next version
 & $sourcebk add https://github.com/google/brotli v1.1.0 | Out-Null
 Said (& $sourcebk build brotli v1.1.0)
-Check 'before the change' ((& "$home2\commands\brotli.exe" --help) -match '^Usage: ')
+Check 'before the change' ((Helps) -match '^Usage: ')
 $said = & $sourcebk edit brotli c/tools/brotli.c
 Said $said
 $file = ($said -join '') -replace '^This is your copy: ', ''
@@ -65,10 +66,10 @@ Check 'a file of the source can be changed' ((Test-Path $file) -and $file -like 
 (Get-Content $file -Raw).Replace('"Usage: ', '"Mine: ') | Set-Content $file -NoNewline
 Said (& $sourcebk edit brotli)
 Said (& $sourcebk build brotli v1.1.0)
-Check 'the same version has it after another build' ((& "$home2\commands\brotli.exe" --help) -match '^Mine: ' -and (Record 'brotli').edits)
+Check 'the same version has it after another build' ((Helps) -match '^Mine: ' -and (Record 'brotli').edits)
 Said (& $sourcebk build brotli v1.2.0)
 Get-Content "$home2\programs\brotli\log.txt" | Select-String 'change' | ForEach-Object { "     $_" }
-Check 'and the next version, too' ((& "$home2\commands\brotli.exe" --help) -match '^Mine: ' -and (Record 'brotli').version -eq 'v1.2.0')
+Check 'and the next version, too' ((Helps) -match '^Mine: ' -and (Record 'brotli').version -eq 'v1.2.0')
 
 # A program with a picture of its own, and one of the user's in its place
 $mine = "$env:USERPROFILE\Documents\Canvas"
@@ -87,10 +88,11 @@ int WINAPI WinMain(HINSTANCE here, HINSTANCE, LPSTR, int) {
 }
 '@
 Set-Content "$mine\splash.txt" 'their splash 1'; Set-Content "$mine\notes.ini" 'a=1'
-$zip = "$env:USERPROFILE\Documents\canvas-1.0.zip"
+$zip = "$env:USERPROFILE\Documents\Canvas-1.0.zip"
 Compress-Archive "$mine\*" $zip -Force
 & $sourcebk add $zip
 Said (& $sourcebk build canvas)
+if ($LASTEXITCODE) { Get-Content "$home2\programs\canvas\log.txt" | Select-Object -Last 40 | ForEach-Object { "     $_" }; exit 1 }
 $folder = "$home2\programs\canvas\app"
 $own = "$env:USERPROFILE\Documents\my splash.txt"; Set-Content $own 'my splash'
 $window = Start-Process "$app\SourceBK.exe" -PassThru
@@ -175,5 +177,7 @@ $said = & $sourcebk check
 Said $said
 Check 'the background check finds it, too' ($said -match 'version\.dll isn''t as it was installed')
 
+Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
+if (Test-Path $home2) { Remove-Item -Recurse -Force $home2 }
 if ($problems) { "$problems problems"; exit 1 }
-'All good'
+exit 0

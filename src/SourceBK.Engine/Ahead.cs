@@ -26,6 +26,8 @@ public sealed partial class Library
             try
             {
                 if (!File.Exists(Front)) return null;
+                // After a power cut it's still there, and nobody holds it. While someone does, Windows doesn't let it be deleted.
+                if (OperatingSystem.IsWindows()) try { File.Delete(Front); return null; } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                 using StreamReader reader = new(new FileStream(Front, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
                 return reader.ReadToEnd();
             }
@@ -40,7 +42,8 @@ public sealed partial class Library
     public string? Ahead(Entry entry, string? release, Action<Progress> say, CancellationToken cancel)
     {
         FileStream mine;
-        try { mine = new(Front, FileMode.CreateNew, FileAccess.Write, FileShare.Read | FileShare.Delete, 1, FileOptions.DeleteOnClose); }
+        _ = Coming; // Clears away what a power cut left.
+        try { mine = new(Front, FileMode.CreateNew, FileAccess.Write, FileShare.Read, 1, FileOptions.DeleteOnClose); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; } // Another SourceBK does it.
         using (mine)
         {

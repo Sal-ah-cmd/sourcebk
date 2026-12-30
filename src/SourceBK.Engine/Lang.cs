@@ -441,7 +441,7 @@ public static class Lang
             Downloads = "What it downloads", DownloadsAbout = "Tools and extra files are only used if their fingerprint is the expected one. Tools are checked again before every build. Scripts that a project's parts bring along don't run unless you allow them.",
             Changes = "What changed", ChangesAbout = "If a new version would be built in another way, or a version was changed after it came out, SourceBK asks you first.",
             BeforeInstall = "Before it installs", BeforeInstallAbout = "Windows Defender scans the new version, and SourceBK starts it once in the sandbox. If it closes at once and the one you have doesn't, it isn't installed. The version before stays, so you can go back.",
-            NotProtected = "What isn't protected", NotProtectedAbout = "Once installed, a program runs like any other, with access to your files. If a project itself turns bad, no sandbox changes that. A scan and a short start don't prove that it's safe. Only build projects you trust.";
+            NotProtected = "What isn't protected", NotProtectedAbout = "Once installed, a program runs like any other, with access to your files. If a project itself turns bad, no sandbox changes that. Of a download of its makers, only they know what's in it. A scan and a short start don't prove that it's safe. Only build projects you trust.";
 
         public const string About = "About", SelfOn = "Keeps itself current. Updates have to be signed.", SelfOff = "This copy doesn't update itself yet.";
 
@@ -663,7 +663,7 @@ public static class Lang
     {
         public const string Title = "Another PC", About = "Take your library along as one small file. The other PC builds the programs again from their source.",
             Save = "Save your library", Bring = "Bring one in", BringAbout = "From a file that you saved on the other PC.", From = "Do you have a library on another PC?", BringTitle = "Bring in a library", PickTitle = "Pick the file with your library", LookingAt = "Looking at where they come from...", SaveTitle = "Save your library to a file", File = "SourceBK library", Name = "My library.sourcebk",
-            In = "In the file: how each program is built, what you picked for it, its icon, and what you set for SourceBK.", NotIn = "Not in it: the programs themselves, your signing key, and anything you allowed on this PC, such as drives. The other PC asks you again.",
+            In = "In the file: how each program is built, what you picked for it, its icon, and what you set for SourceBK.", NotIn = "Not in it: the programs themselves, files you swapped and changes you made to their code, your signing key, and anything you allowed on this PC, such as drives. The other PC asks you again.",
             WithSettings = "The programs' own settings, too", WithAbout = "Brushes, layouts, accounts you're signed in to. Then keep the file to yourself. It isn't locked with a password.",
             Stays = "These stay here", Choose = "Choose the file", Only = "Only open a file that you made yourself. A program from it is built from the address you see here, and then runs like any other.",
             SettingsToo = "Put the programs' settings in place", SettingsAbout = "Only for programs that have none on this PC yet.", OwnToo = "Set up SourceBK the same way", BringThese = "Bring these in", Building = "Each one waits in your library. Building them all can take hours, so you say when.",
@@ -745,6 +745,7 @@ public static class Lang
         public static string NoneOfThatName(string name) => $"The program has no file called {name}.";
         public static string SeveralOfThatName(string name) => $"There are several files called {name}. Search for the right one and press its button.";
         public static string PickFor(string path) => $"Pick a file to put in place of {path}";
+        public static string Pixels(int width, int height) => $"{width} by {height}";
         public static string Sizes(string theirs, string yours) => $"The original is {theirs} pixels large, and yours is {yours}. If it looks wrong, use one of the same size.";
         public static string More(int count) => count == 1 ? "1 more file. Search for it to see it." : $"{count:N0} more files. Search to see them.";
         public static string Done(string path) => $"Your file is in place of {path} now.";

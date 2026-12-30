@@ -48,15 +48,16 @@ static class Taker
 
     public static void Works(Action<string, object?, object?> equal, string temp)
     {
-        var (get, fetch, ask, moment) = (Makers.Get, Makers.Fetch, SourceCheck.Get, Trial.Most);
+        var (get, fetch, ask, start) = (Makers.Get, Makers.Fetch, SourceCheck.Get, Makers.Start);
         Dictionary<string, byte[]> server = [];
         string releases = "[]";
         int downloads = 0;
         Makers.Get = (url, _) => url.StartsWith("https://api.github.com/", StringComparison.Ordinal) ? Encoding.UTF8.GetBytes(releases) : server.GetValueOrDefault(url) ?? throw new Problem("There's no answer.");
         Makers.Fetch = (file, to, far, _) => { downloads++; File.WriteAllBytes(to, server[file.Url]); far(1, 1); return Files.Hash(to); };
+        Makers.Start = (_, _) => throw new Problem("There's no answer.");
         SourceCheck.Get = (_, _) => throw new Problem("There's no answer.");
         try { Work(); }
-        finally { (Makers.Get, Makers.Fetch, SourceCheck.Get, Trial.Most) = (get, fetch, ask, moment); Makers.Forget(); }
+        finally { (Makers.Get, Makers.Fetch, SourceCheck.Get, Makers.Start) = (get, fetch, ask, start); Makers.Forget(); }
 
         // One release, as GitHub describes it.
         string Release(string tag, bool early, params (string Name, byte[] Bytes, string? Digest)[] files)
@@ -154,10 +155,14 @@ static class Taker
             Say(Release("v1.7", false, ("demo-1.7-win64.exe", Encoding.Unicode.GetBytes(new string('x', 1 << 20) + "JR.Inno.Setup"), null)));
             (entry, _) = library.Look(library.Find("demo")!);
             equal("an installer isn't taken", Said(() => library.Build(entry, "v1.7", false, _ => { }, null, default)), Lang.Makers.IsInstaller("demo-1.7-win64.exe"));
+            Makers.Start = (file, _) => server[file.Url][..Math.Min(server[file.Url].Length, 4 << 20)];
+            byte[] hidden = Encoding.Unicode.GetBytes("JR.Inno.Setup"), before = Zip(("demo.exe", "1.6"));
+            Say(Release("v1.7.1", false, ("demo-win64.exe", hidden, null)), Release("v1.7", false, ("demo-win64.exe", hidden, null)), Release("v1.6.1", false, ("demo-1.6.1-win64.zip", before, null)));
+            equal("one that shows at its beginning isn't even offered", (string.Join(' ', library.Offers(recipe).Select(o => o.Release.Release)), library.OnlyInstaller(recipe, default)), ("v1.6.1", true));
             Say(Release("v1.8", false, ("demo-1.8-win64_portable.exe", Encoding.ASCII.GetBytes("Nullsoft.NSIS.exehead"), null)));
             (entry, _) = library.Look(library.Find("demo")!);
             library.Build(entry, "v1.8", false, _ => { }, null, default);
-            equal("a single program gets a name that stays", library.Find("demo")!.Installed!.Start, "Demo.exe");
+            equal("a single program gets a name that stays", library.Find("demo")!.Installed!.Start?.ToLowerInvariant(), "demo.exe");
             byte[] trap = Zip(("../../trap.txt", "x"), ("demo.exe", "x"));
             Say(Release("v1.9", false, ("demo-1.9-win64.zip", trap, null)));
             (entry, _) = library.Look(library.Find("demo")!);

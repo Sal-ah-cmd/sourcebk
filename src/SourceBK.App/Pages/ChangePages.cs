@@ -149,7 +149,7 @@ sealed class FindFilePage(string id, bool code) : Page
         try
         {
             using Bitmap a = new(theirs), b = new(mine);
-            return a.PixelSize == b.PixelSize ? null : Lang.Swaps.Sizes($"{a.PixelSize.Width} x {a.PixelSize.Height}", $"{b.PixelSize.Width} x {b.PixelSize.Height}");
+            return a.PixelSize == b.PixelSize ? null : Lang.Swaps.Sizes(Lang.Swaps.Pixels(a.PixelSize.Width, a.PixelSize.Height), Lang.Swaps.Pixels(b.PixelSize.Width, b.PixelSize.Height));
         }
         catch (Exception) { return null; } // Whatever a file that isn't a picture leads to.
     }
