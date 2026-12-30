@@ -52,7 +52,9 @@ $said = InTerminal "wordy $typed"
 $said | ForEach-Object { "     $_" }
 Check 'it works in a new terminal' ($said -contains '1<one>' -and $said -contains '2<two  three>')
 Check 'its code gets through' ($code -eq 48)
-Check 'every word arrives as it does without the stand-in' (($said -join '|') -eq ((InTerminal "call $real $typed") -join '|'))
+$direct = InTerminal "$real $typed"
+Check 'every word arrives as it does without the stand-in' (@($direct).Count -eq 7 -and ($said -join '|') -eq ($direct -join '|'))
+if (($said -join '|') -ne ($direct -join '|')) { $direct | ForEach-Object { "     without it: $_" } }
 $said = InTerminal '(echo first& echo second)| wordy read'
 Check 'and so does what is sent to it' (@($said).Count -eq 3 -and ($said -join '|') -eq ((InTerminal "(echo first& echo second)| $real read") -join '|'))
 Check 'Windows'' own command stays the first one' ((InTerminal 'hostname') -eq $env:COMPUTERNAME)
