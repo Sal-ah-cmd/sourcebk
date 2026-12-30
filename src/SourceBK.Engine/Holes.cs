@@ -203,7 +203,7 @@ public sealed partial class Library
     }
 
     /// <summary>The problems of the version in use that the user hasn't said anything about.</summary>
-    public static List<Hole> Open(Entry entry) => [.. entry.Choices.Holes.Where(h => !h.Seen)];
+    public static List<Hole> Risks(Entry entry) => [.. entry.Choices.Holes.Where(h => !h.Seen)];
 
     /// <summary>The user knows about these.</summary>
     public Entry Bear(Entry entry) => Change(entry, c => c with { Holes = c.Holes.ConvertAll(h => h with { Seen = true }) });

@@ -289,14 +289,14 @@ sealed class ProgramPage(string id) : Page
         bool idle = job is not ({ Running: true } or { InLine: true });
         if (note == null && idle && Library.Shaky(entry)) note = Shaky(entry);
         if (idle && entry.Installed != null && entry.Choices.Odd.Count > 0) note = Odd(entry);
-        if (note == null && idle && Library.Open(entry) is { Count: > 0 } holes) note = Risky(entry, holes);
+        if (note == null && idle && Library.Risks(entry) is { Count: > 0 } holes) note = Risky(entry, holes);
         if (note == null && before is { } old && entry.Installed != null && idle) note = Older(entry, old);
         if (note == null && idle && Library.Outdated(entry)) note = Ui.Note(Ui.Text(Lang.Edits.NotYet), Ui.Quiet(Lang.Edits.Paused, "Small"), Ui.Flow(Ui.Button(Edits.Print(entry.Folder) == null ? Lang.Edits.BuildWithout : Lang.Edits.Build, () => Shell.Work.Start(entry, entry.Installed!.Version))));
         if (note == null && idle && entry.Choices.Gone != null) note = Gone(entry);
         if (note == null && idle && entry.Installed == null) note = Rows.AppControl(Shell);
         held = Library.Held;
         if (job is { Running: true }) { note = Rows.Standing(Shell) as Border ?? note; Tick(); }
-        bar.IsVisible = !asks && !Library.Shaky(entry) && entry.Choices.Odd.Count == 0 && Library.Open(entry).Count == 0 && (job is not { Running: false } || note == null);
+        bar.IsVisible = !asks && !Library.Shaky(entry) && entry.Choices.Odd.Count == 0 && Library.Risks(entry).Count == 0 && (job is not { Running: false } || note == null);
         if (tab) return Ui.Column(16, Ui.Column(4, Ui.Heading(title), detail), job is { Running: true } || entry.Waiting != null ? bar : null, note, buttons.Count > 0 ? Ui.Flow([.. buttons]) : null, Ui.Rule(), Ui.Fields(Facts(entry)), entry.Installed == null ? null : How(entry, entry.Installed));
         return Ui.Column(16, Ui.Beside(Images.For(entry, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage(id)))));
     }

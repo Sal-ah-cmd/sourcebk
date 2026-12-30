@@ -83,10 +83,10 @@ public static class Checker
             }
         }
         library.Compare(); // What was updated just now has other problems, or none.
-        foreach (Entry risky in library.Programs().Where(p => Library.Open(p) is { Count: > 0 } open && open.Exists(h => !before.Contains($"{p.Id} {h.Id}"))))
+        foreach (Entry risky in library.Programs().Where(p => Library.Risks(p) is { Count: > 0 } open && open.Exists(h => !before.Contains($"{p.Id} {h.Id}"))))
         {
-            Hole worst = Library.Open(risky)[0];
-            log($"{risky.Recipe.Name}: {Versions.Pretty(risky.Installed!.Version)} has a known security problem, {string.Join(", ", Library.Open(risky).Select(h => h.Id))}");
+            Hole worst = Library.Risks(risky)[0];
+            log($"{risky.Recipe.Name}: {Versions.Pretty(risky.Installed!.Version)} has a known security problem, {string.Join(", ", Library.Risks(risky).Select(h => h.Id))}");
             news.Add(new(Lang.Holes.Has(Versions.Named(risky.Recipe.Name, risky.Installed.Version)), worst.Fix is { } fix ? Lang.Holes.Without(Versions.Pretty(fix)) : Lang.Holes.NoFix, risky.Id));
         }
         try

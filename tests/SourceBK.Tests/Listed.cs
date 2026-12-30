@@ -57,7 +57,7 @@ static class Listed
             entry = library.Find("demo")!;
             equal("but not if it ends a known problem", (entry.Choices.Holes[0].Fix, library.Due(entry, ["v1.2", "v1.1"], false)), ("v1.2", "v1.2"));
             entry = library.Change(entry, c => c with { Version = "v1.1" });
-            equal("one that the user picked stays, and is still said to have it", (library.Due(entry, ["v1.2", "v1.1"], false), Library.Open(entry).Count), (No, 1));
+            equal("one that the user picked stays, and is still said to have it", (library.Due(entry, ["v1.2", "v1.1"], false), Library.Risks(entry).Count), (No, 1));
             entry = library.Change(entry, c => c with { Version = null });
 
             records["CVE-2026-1"] = Record("CVE-2026-1", "https://github.com/a/demo", "Bad pictures", "v1.0", "v1.1", "v1.2");
@@ -69,7 +69,7 @@ static class Listed
             entry = library.Find("demo")!;
             equal("each knows whether the new version ends it", string.Join(' ', entry.Choices.Holes.OrderBy(h => h.Id).Select(h => $"{h.Id}:{h.Fix ?? "none"}")), "CVE-2026-1:none CVE-2026-3:v1.2");
             entry = library.Bear(entry);
-            equal("the user can know about them", (Library.Open(entry).Count, library.Compare().Count, Library.Open(library.Find("demo")!).Count), (0, 0, 0));
+            equal("the user can know about them", (Library.Risks(entry).Count, library.Compare().Count, Library.Risks(library.Find("demo")!).Count), (0, 0, 0));
 
             changes.InsertRange(0, Enumerable.Range(0, 500).Select(i => $"2026-12-14T00:00:00Z,CVE-2027-{i}"));
             Holes.Refresh(home, now.AddDays(5), _ => { }, default);
