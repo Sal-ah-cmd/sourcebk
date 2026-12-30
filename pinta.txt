@@ -1,0 +1,78 @@
+02:57:29 SourceBK building Pinta 3.1.2 for windows-x64, 2026-12-30 02:57
+02:57:30 From https://github.com/PintaProject/Pinta
+02:57:30  * [new tag]         3.1.2      -> 3.1.2
+02:57:31 HEAD is now at b3df1e5 Add release notes for 3.1.2
+02:57:31 Source is commit b3df1e579f6b3dd23193d2f6877deced20d8063b
+02:57:31 Worked out: dotnet restore "Pinta/Pinta.csproj" -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true -p:MinGWFolder={msys2}/../clang64 -p:BuildTranslations=true
+02:57:31 Worked out: dotnet publish "Pinta/Pinta.csproj" -c Release -r win-x64 --self-contained true --no-restore -m:1 -o "{out}/bin" -p:MinGWFolder={msys2}/../clang64 -p:BuildTranslations=true
+02:58:49 Using dotnet 8.0.428
+02:58:49 Using msys2 20261216 d5e8b8d2
+02:58:49 Using git-answers 1
+02:58:49 > dotnet restore Pinta/Pinta.csproj -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true -p:MinGWFolder=T:/msys2-20261216/msys64/clang64/../clang64 -p:BuildTranslations=true
+02:58:50 An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+02:58:51   Determining projects to restore...
+02:58:54   Restored B:\source\Pinta.Tools\Pinta.Tools.csproj (in 3.06 sec).
+02:58:54   Restored B:\source\Pinta.Resources\Pinta.Resources.csproj (in 3.06 sec).
+02:58:54   Restored B:\source\Pinta.Gui.Widgets\Pinta.Gui.Widgets.csproj (in 3.07 sec).
+02:58:54   Restored B:\source\Pinta.Core\Pinta.Core.csproj (in 8 ms).
+02:58:54   Restored B:\source\Pinta.Docking\Pinta.Docking.csproj (in 10 ms).
+02:58:54   Restored B:\source\Pinta.Effects\Pinta.Effects.csproj (in 25 ms).
+02:58:57   Restored B:\source\Pinta.Gui.Addins\Pinta.Gui.Addins.csproj (in 3.33 sec).
+02:58:59 B:\source\Pinta\Pinta.csproj : warning NU1903: Package 'Tmds.DBus' 0.22.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-xrw6-gwf8-vvr9
+02:58:59   Restored B:\source\Pinta\Pinta.csproj (in 7.62 sec).
+02:58:59 > dotnet publish Pinta/Pinta.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o B:/out/bin -p:MinGWFolder=T:/msys2-20261216/msys64/clang64/../clang64 -p:BuildTranslations=true
+02:58:59 B:\source\Pinta\Pinta.csproj : warning NU1903: Package 'Tmds.DBus' 0.22.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-xrw6-gwf8-vvr9
+02:59:02   Pinta.Resources -> B:\source\Pinta.Resources\bin\Release\net8.0\Pinta.Resources.dll
+02:59:05   Pinta.Core -> B:\source\Pinta.Core\bin\Release\net8.0\Pinta.Core.dll
+02:59:06   Pinta.Docking -> B:\source\Pinta.Docking\bin\Release\net8.0\Pinta.Docking.dll
+02:59:08   Pinta.Gui.Addins -> B:\source\Pinta.Gui.Addins\bin\Release\net8.0\Pinta.Gui.Addins.dll
+02:59:10   Pinta.Gui.Widgets -> B:\source\Pinta.Gui.Widgets\bin\Release\net8.0\Pinta.Gui.Widgets.dll
+02:59:12   Pinta.Tools -> B:\source\Pinta.Tools\bin\Release\net8.0\Pinta.Tools.dll
+02:59:14   Pinta.Effects -> B:\source\Pinta.Effects\bin\Release\net8.0\Pinta.Effects.dll
+02:59:16 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libappstream-5.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+02:59:16 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libcurl-4.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+02:59:16 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libfyaml-0.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+02:59:16 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libnghttp2-14.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+02:59:16 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libnghttp3-9.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+02:59:16 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libngtcp2-16.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+02:59:16 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libngtcp2_crypto_ossl-0.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+02:59:16 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libpsl-5.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+02:59:16 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libssh2-1.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+02:59:16 T:\dotnet-8.0.428\sdk\8.0.428\Microsoft.Common.CurrentVersion.targets(5321,5): error MSB3030: Could not copy the file "T:\msys2-20261216\msys64\clang64\bin\libxmlb-2.dll" because it was not found. [B:\source\Pinta\Pinta.csproj]
+03:00:06 The build asked for libappstream-5.dll, libcurl-4.dll, libfyaml-0.dll, libnghttp2-14.dll, libnghttp3-9.dll, libngtcp2-16.dll, libngtcp2_crypto_ossl-0.dll, libpsl-5.dll, libssh2-1.dll, libxmlb-2.dll. That's in appstream, curl, libfyaml, nghttp2, nghttp3, ngtcp2, libpsl, libssh2, libxmlb
+03:00:21 > dotnet publish Pinta/Pinta.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o B:/out/bin -p:MinGWFolder=T:/msys2-20261216/msys64/clang64/../clang64 -p:BuildTranslations=true
+03:00:22 B:\source\Pinta\Pinta.csproj : warning NU1903: Package 'Tmds.DBus' 0.22.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-xrw6-gwf8-vvr9
+03:00:22   Pinta.Resources -> B:\source\Pinta.Resources\bin\Release\net8.0\Pinta.Resources.dll
+03:00:22   Pinta.Core -> B:\source\Pinta.Core\bin\Release\net8.0\Pinta.Core.dll
+03:00:22   Pinta.Docking -> B:\source\Pinta.Docking\bin\Release\net8.0\Pinta.Docking.dll
+03:00:22   Pinta.Gui.Addins -> B:\source\Pinta.Gui.Addins\bin\Release\net8.0\Pinta.Gui.Addins.dll
+03:00:23   Pinta.Gui.Widgets -> B:\source\Pinta.Gui.Widgets\bin\Release\net8.0\Pinta.Gui.Widgets.dll
+03:00:23   Pinta.Tools -> B:\source\Pinta.Tools\bin\Release\net8.0\Pinta.Tools.dll
+03:00:23   Pinta.Effects -> B:\source\Pinta.Effects\bin\Release\net8.0\Pinta.Effects.dll
+03:00:23   Pinta -> B:\source\build\bin\win-x64\Pinta.dll
+03:00:28   Pinta -> B:\out\bin\
+03:00:30 The program is bin/Pinta.exe
+03:00:30 libcurl-4.dll needs libssl-4-x64.dll. Bringing it along
+03:00:30 libcurl-4.dll needs libcrypto-4-x64.dll. Bringing it along
+03:00:30 libcurl-4.dll needs libz-1.dll. Bringing it along
+03:00:30 libgstva-1.0-0.dll needs libva.dll. Bringing it along
+03:00:30 libgstva-1.0-0.dll needs libva_win32.dll. Bringing it along
+03:00:30 libgstwebrtcnice-1.0-0.dll needs libnice-10.dll. Bringing it along
+03:00:30 libnice-10.dll needs libgnutls-30.dll. Bringing it along
+03:00:30 libgnutls-30.dll needs libbrotlienc.dll. Bringing it along
+03:00:30 libgnutls-30.dll needs libleancrypto-1.9.dll. Bringing it along
+03:00:30 libgnutls-30.dll needs libp11-kit-0.dll. Bringing it along
+03:00:30 libgnutls-30.dll needs libtasn1-6.dll. Bringing it along
+03:00:30 libgnutls-30.dll needs libhogweed-7.dll. Bringing it along
+03:00:30 libgnutls-30.dll needs libnettle-9.dll. Bringing it along
+03:00:30 libgnutls-30.dll needs libgmp-10.dll. Bringing it along
+03:00:37 Windows Defender found nothing.
+03:00:40 
+03:00:40 (Pinta.exe:9208): Gdk-WARNING **: 03:00:40.958: ../gtk-4.24.2/gdk/win32/gdksurface-win32.c:227: DwmEnableBlurBehindWindow (00000000000401d2) failed: 80070005
+03:00:41 
+03:00:41 (Pinta.exe:9208): Gtk-WARNING **: 03:00:41.502: GtkBox 000002688283f680 (box) reported min width 499 and natural width 489 in measure() with for_size=674; natural size must be >= min size
+03:00:41 
+03:00:41 (Pinta.exe:9208): Gtk-WARNING **: 03:00:41.546: GtkBox 000002688283f680 (box) reported min width 499 and natural width 489 in measure() with for_size=674; natural size must be >= min size
+03:00:49 Started bin/Pinta.exe: it stayed open
+03:00:50 Finished in 200 seconds
+03:00:50 Installed 3.1.2

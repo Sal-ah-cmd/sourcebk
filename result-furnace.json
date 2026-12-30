@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/tildearrow/furnace",
+  "State": "built and started",
+  "Minutes": 6.8,
+  "MB": 15.0,
+  "Work": 483.0,
+  "Seconds": 403,
+  "Trial": "good",
+  "Start": "bin/furnace.exe",
+  "Window": "Furnace (Sega Genesis/Mega Drive)",
+  "Said": "furnace 0.6.8.3 is installed."
+}

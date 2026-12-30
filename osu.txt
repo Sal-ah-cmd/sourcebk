@@ -1,0 +1,49 @@
+02:57:17 SourceBK building osu 2026.1208.0 for windows-x64, 2026-12-30 02:57
+02:57:18 From https://github.com/ppy/osu
+02:57:18  * [new tag]         2026.1208.0 -> 2026.1208.0
+02:57:20 HEAD is now at 863f82c Add transitions from/to extended screens on new results (#39273)
+02:57:20 Source is commit 863f82cb7260ee63426c454ce7fe72a7bcf12e8f
+02:57:20 Worked out: dotnet restore "osu.Desktop/osu.Desktop.csproj" -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true
+02:57:20 Worked out: dotnet publish "osu.Desktop/osu.Desktop.csproj" -c Release -r win-x64 --self-contained true --no-restore -m:1 -o "{out}/."
+02:57:25 Using dotnet 10.0.405
+02:57:25 Using git-answers 1
+02:57:25 > dotnet restore osu.Desktop/osu.Desktop.csproj -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true
+02:57:26 An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+02:57:26   Determining projects to restore...
+02:57:35   Restored B:\source\osu.Game\osu.Game.csproj (in 7.91 sec).
+02:57:35   Restored B:\source\osu.Game.Rulesets.Mania\osu.Game.Rulesets.Mania.csproj (in 7.91 sec).
+02:57:35   Restored B:\source\osu.Game.Tournament\osu.Game.Tournament.csproj (in 7.91 sec).
+02:57:35   Restored B:\source\osu.Desktop\osu.Desktop.csproj (in 7.91 sec).
+02:57:35   Restored B:\source\osu.Game.Rulesets.Osu\osu.Game.Rulesets.Osu.csproj (in 68 ms).
+02:57:35   Restored B:\source\osu.Game.Rulesets.Catch\osu.Game.Rulesets.Catch.csproj (in 72 ms).
+02:57:35   Restored B:\source\osu.Game.Rulesets.Taiko\osu.Game.Rulesets.Taiko.csproj (in 80 ms).
+02:57:35 > dotnet publish osu.Desktop/osu.Desktop.csproj -c Release -r win-x64 --self-contained true --no-restore -m:1 -o B:/out/.
+02:58:42   osu.Game -> B:\source\osu.Game\bin\Release\net10.0\osu.Game.dll
+02:58:47   osu.Game.Tournament -> B:\source\osu.Game.Tournament\bin\Release\net10.0\osu.Game.Tournament.dll
+02:58:55   osu.Game.Rulesets.Osu -> B:\source\osu.Game.Rulesets.Osu\bin\Release\net10.0\osu.Game.Rulesets.Osu.dll
+02:59:00   osu.Game.Rulesets.Catch -> B:\source\osu.Game.Rulesets.Catch\bin\Release\net10.0\osu.Game.Rulesets.Catch.dll
+02:59:05   osu.Game.Rulesets.Mania -> B:\source\osu.Game.Rulesets.Mania\bin\Release\net10.0\osu.Game.Rulesets.Mania.dll
+02:59:10   osu.Game.Rulesets.Taiko -> B:\source\osu.Game.Rulesets.Taiko\bin\Release\net10.0\osu.Game.Rulesets.Taiko.dll
+02:59:14   osu.Desktop -> B:\source\osu.Desktop\bin\Release\net10.0\win-x64\osu!.dll
+02:59:14   osu.Desktop -> B:\out\
+02:59:14 The program is osu!.exe
+02:59:29 Windows Defender found nothing.
+02:59:29 Unhandled exception. System.UnauthorizedAccessException: Access to the path is denied.
+02:59:29    at System.IO.Pipes.NamedPipeServerStream.Create(String pipeName, PipeDirection direction, Int32 maxNumberOfServerInstances, PipeTransmissionMode transmissionMode, PipeOptions options, Int32 inBufferSize, Int32 outBufferSize, PipeSecurity pipeSecurity, HandleInheritability inheritability, PipeAccessRights additionalAccessRights)
+02:59:29    at System.IO.Pipes.NamedPipeServerStream..ctor(String pipeName, PipeDirection direction, Int32 maxNumberOfServerInstances)
+02:59:29    at osu.Framework.Platform.NamedPipeIpcProvider.Bind()
+02:59:29    at osu.Framework.Platform.DesktopGameHost.ensureIPCReady()
+02:59:29    at osu.Framework.Platform.DesktopGameHost.get_IsPrimaryInstance()
+02:59:29    at osu.Desktop.Program.Main(String[] args) in B:\source\osu.Desktop\Program.cs:line 113
+02:59:30 Started osu!.exe: it ended with code 0xE0434352
+02:59:30 Unhandled exception. System.UnauthorizedAccessException: Access to the path is denied.
+02:59:30    at System.IO.Pipes.NamedPipeServerStream.Create(String pipeName, PipeDirection direction, Int32 maxNumberOfServerInstances, PipeTransmissionMode transmissionMode, PipeOptions options, Int32 inBufferSize, Int32 outBufferSize, PipeSecurity pipeSecurity, HandleInheritability inheritability, PipeAccessRights additionalAccessRights)
+02:59:30    at System.IO.Pipes.NamedPipeServerStream..ctor(String pipeName, PipeDirection direction, Int32 maxNumberOfServerInstances)
+02:59:30    at osu.Framework.Platform.NamedPipeIpcProvider.Bind()
+02:59:30    at osu.Framework.Platform.DesktopGameHost.ensureIPCReady()
+02:59:30    at osu.Framework.Platform.DesktopGameHost.get_IsPrimaryInstance()
+02:59:30    at osu.Desktop.Program.Main(String[] args) in B:\source\osu.Desktop\Program.cs:line 113
+02:59:30 Started osu!.exe: it ended with code 0xE0434352
+02:59:30 That may only be so in the sandbox, so it's no reason not to install it.
+02:59:30 Finished in 133 seconds
+02:59:30 Installed 2026.1208.0
