@@ -49,7 +49,7 @@ sealed class MovePage(string id) : Page
         List<Control> rows = [];
         if (far != null) rows.Add(Row(entry, null, Lang.Moving.Here, $"{Library.Home.Root}\n{Lang.Moving.Free(Ui.Size(Place.Free(Library.Home.Root)))}", Lang.Moving.Back));
         foreach (Drive drive in drives ?? []) rows.Add(Row(entry, drive.Root, Lang.Moving.Drive(drive.Root, drive.Name), Lang.Moving.Free(Ui.Size(drive.Free)), Lang.Moving.Move));
-        return Ui.Column(16, done == null ? null : Ui.Note(Ui.Text(done)), Ui.Text(far == null ? Lang.Moving.IsHere(name) : Lang.Moving.IsIn(name, far)), drives == null ? Ui.Quiet(Lang.Preferences.Measuring) : rows.Count == 0 ? Ui.Note(Ui.Text(Lang.Moving.None)) : Ui.Rows(rows), Ui.Quiet(Lang.Moving.About));
+        return Ui.Column(16, done != null ? Ui.Note(Ui.Text(done)) : Ui.Text(far == null ? Lang.Moving.IsHere(name) : Lang.Moving.IsIn(name, far)), drives == null ? Ui.Quiet(Lang.Preferences.Measuring) : rows.Count == 0 ? Ui.Note(Ui.Text(Lang.Moving.None)) : Ui.Rows(rows), Ui.Quiet(Lang.Moving.About));
     }
 
     Grid Row(Entry entry, string? to, string place, string about, string text)
@@ -254,7 +254,7 @@ sealed class BringPage(string? start = null) : Page
         Redraw();
     }
 
-    StackPanel After(Brought brought) => Ui.Column(16, Ui.Heading(Lang.Taking.Brought(brought.Added.Count)), Problems(brought.Problems), Ui.Text(Lang.Taking.Building),
-        Ui.Flow(brought.Added.Count == 0 ? null : Ui.Button(Lang.Taking.BuildAll, () => { foreach (Entry entry in brought.Added) Shell.Work.Start(entry); if (Shell.Full) Shell.Go(Tab.Building); else Shell.Home(); }, "main"),
-            Ui.Button(brought.Added.Count == 0 ? Lang.Taking.Library : Lang.Taking.Later, Shell.Home)));
+    StackPanel After(Brought brought) => Ui.Column(16, Ui.Heading(Lang.Taking.Brought(brought.Added.Count)), Problems(brought.Problems), brought.Added.Count < 2 ? null : Ui.Text(Lang.Taking.Building),
+        Ui.Flow(brought.Added.Count == 0 ? null : Ui.Button(brought.Added.Count == 1 ? Lang.Common.BuildIt : Lang.Taking.BuildAll, () => { foreach (Entry entry in brought.Added) Shell.Work.Start(entry); if (Shell.Full) Shell.Go(Tab.Building); else Shell.Home(); }, "main"),
+            Ui.Button(brought.Added.Count == 0 ? Lang.Taking.Library : brought.Added.Count == 1 ? Lang.Taking.LaterOne : Lang.Taking.Later, Shell.Home)));
 }

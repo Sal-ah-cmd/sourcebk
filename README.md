@@ -27,6 +27,8 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Four ways to install: normal, portable, just to try, or as a zip for another PC. See below.
 - A new version is started once in the sandbox before it replaces the one you have, and one that keeps closing by itself is noticed. See below.
 - What you have can be built again without the internet, also when its project is gone. See below.
+- Your own categories and tags for every program. A project's own come from its files, if they say what it's for.
+- A program can come from another address, go to another drive, and your whole library can go to another PC. See below.
 - Checks for new versions every few hours through Windows' own scheduler. Nothing runs in between.
 - Light, dark and your own themes.
 - The installer has three types: Light, Full and Custom.
@@ -95,7 +97,7 @@ Build scripts that write to `NUL` fail. Windows doesn't let anything in its sand
 - Nothing is built while a drive is plugged in that Windows can't lock: USB sticks and other drives formatted as FAT32 or exFAT. The lock is made of Windows' own file permissions, and files on those drives have none. SourceBK names the drive and waits until it's unplugged. If one is plugged in while something is building, the build is frozen as soon as Windows reports the new disk, before it has a letter, and goes on afterwards. In the attack test nothing gets through in that moment, but that can't be promised for every PC. Updates in the background wait for the next check. You can let one build go on, or allow a drive for good, and then builds can reach it.
 - Builds can't reach network drives and folders shared by other computers. That's tested, too.
 - If that folder isn't there, for example because its drive isn't connected, SourceBK says so. It never starts over by itself.
-- A recipe from someone else can't name a folder on your PC as its source. Only you can pick one.
+- A recipe from someone else can't name a folder on your PC as its source. Only you can pick one. The same goes for a library from another PC.
 
 What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. If a version turns out to have been hostile, uninstall the program and add it again instead of only updating it: what it left in its build folder could end up in the next version. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
 
@@ -123,6 +125,14 @@ A zip for another PC is for your own PCs. If you give it to someone else, the pr
 **The project is gone.** The source of the version you have and of the one before stays on this PC, and clearing build files doesn't touch it. `sourcebk build <program> again` and "Build it again" use that and download nothing. If the project's server says that there's nothing at its address anymore, SourceBK tells you once, and says so on the program's page. There's nothing to update from then. A project that gets parts from npm or NuGet needs the internet again for those once its build files were cleared. Of a folder on your PC, there's only the copy that was built in, and clearing build files removes it.
 
 **Windows blocks it.** Smart App Control, a part of Windows 11, blocks programs without a signature, and that's everything you build. If it's on, SourceBK says so before the first build. It never changes the setting.
+
+## Moving things
+
+**To another address.** For a project that moved, or a copy that someone else keeps going: "Change the address" on the program's page, or `sourcebk point <program> <link>`. Its name, icon, shortcuts, settings and everything you picked stay, and so does the version you use until one from the new address is built. A program with a tested recipe is built with the same steps from there. "Work them out anew" is for when the project has changed too much for that. The new address is checked like one you add, and whoever keeps it decides what you get from then on, so look at what SourceBK says about it. "Go back to the old address" undoes it, with the last version from there if it's still on this PC.
+
+**To another drive.** "Move it" on the program's page, or `sourcebk move <program> D:`. It goes into a folder called `SourceBK programs` that only you get into. Every file is compared after it was copied, and the old ones go only once all of it has arrived. Shortcuts and file types follow. A program that's pinned to the taskbar has to be pinned again. Only drives that are built in and use NTFS or ReFS are offered. What you picked, your icon and the saved settings stay in the library. If the drive isn't there, SourceBK says so and builds nothing for that program meanwhile. If Windows gave it another letter, "Look again" finds it.
+
+**To another PC.** "Save your library" in the settings, or `sourcebk export <file>`, makes one small file with how each program is built and what you picked for it. The other PC builds them again. Programs from a folder or zip on this PC stay here, and so do files you put next to a program. The programs' own settings only come along if you say so. Then keep the file to yourself, because it has no password and settings can hold sign-ins. On the other PC, settings only go into folders that are called like the program, never over ones that are there already, and nothing goes in that Windows would start, such as programs, scripts for Windows and shortcuts. Whatever you allowed on this PC, you're asked again. All the same, only bring in a file that you made yourself: a program from it is built from the address it says, and then runs like any other. And some programs run scripts from their own settings.
 
 ## Your own icon
 

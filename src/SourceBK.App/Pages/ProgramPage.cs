@@ -286,11 +286,11 @@ sealed class ProgramPage(string id) : Page
         string shown = Address.Show(source).Replace("https://", "");
         Button link = Ui.Button(shown, () => Shell.Show(Address.Local(source) ? Address.Folder(source) ? Address.Place(source) : Path.GetDirectoryName(Address.Place(source))! : source), "link");
         link.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
-        if (moves) facts.Add((Lang.Moving.Title, Ui.Row(12, Ui.Text(entry.Folder.Far ?? Lang.Moving.Here), Ui.Button(Lang.Moving.Move, () => Shell.Open(new MovePage(id))))));
+        if (moves) facts.Add((Lang.Moving.Title, Ui.Row(12, Ui.Text(entry.Folder.Far ?? Lang.Moving.Here), entry.Folder.Away ? null : Ui.Button(Lang.Moving.Move, () => Shell.Open(new MovePage(id))))));
         string? first = Library.PointedFrom(entry);
         Button change = Ui.Button(Lang.Pointing.Change, () => Shell.Open(new AddPage("", id)));
         facts.Add((Lang.Tabs.Source, Ui.Column(8, Ui.Column(2, link, Directory.Exists(entry.Folder.Source) ? Ui.Quiet(Lang.Tabs.KeptHere, "Small") : null, first == null ? null : Ui.Quiet(Lang.Pointing.Was(Address.Show(first).Replace("https://", "")), "Small")),
-            Ui.Flow(change, first == null ? null : Ui.Button(Lang.Pointing.Undo, () => PointBack(entry))))));
+            entry.Folder.Away ? null : Ui.Flow(change, first == null ? null : Ui.Button(Lang.Pointing.Undo, () => PointBack(entry))))));
         facts.Add((Lang.Tabs.License, entry.Recipe.License.Length > 0 ? Ui.Text(entry.Recipe.License) : Ui.Quiet(Lang.Tabs.NoLicense)));
         return [.. facts];
     }

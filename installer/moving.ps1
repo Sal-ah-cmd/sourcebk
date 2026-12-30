@@ -180,7 +180,7 @@ Start-Sleep 1
 Picture 'moving, brought in'
 Check 'with its categories' ((& $sourcebk category pixelorama) -eq 'Games, For work')
 Check 'its settings wait' (-not (Test-Path $settings))
-Press $window 'Build them all now'
+Press $window 'Build it'
 for ($i = 0; $i -lt 900 -and -not (Test-Path "$home2\programs\pixelorama\app\.sourcebk.json"); $i++) { Start-Sleep 1 }
 Start-Sleep 5
 Check 'it is built again from its source' (Test-Path "$home2\programs\pixelorama\app\Pixelorama.exe")

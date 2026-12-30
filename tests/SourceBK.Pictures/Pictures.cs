@@ -975,7 +975,7 @@ Click(Lang.Taking.BringThese);
 Wait(1);
 Picture("bring in a library, done", 560);
 Check("then it's here, and nothing is built yet", library.Find("krita") is { Installed: null, Choices.Arguments: "--nosplash" } && Has(Lang.Taking.Brought(1)));
-Click(Lang.Taking.BuildAll);
+Click(Lang.Common.BuildIt);
 Done();
 Check("until it's asked for, and with its settings", library.Find("krita")!.Installed != null && File.Exists(Path.Combine(temp, "new settings", "Krita", "kritarc")));
 Write(packed, "nothing");
