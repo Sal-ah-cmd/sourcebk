@@ -57,7 +57,7 @@ sealed class BuildPart(string id) : Page
         Control? whose = Whose(entry);
         if (want ?? entry.Choices.Makers) return Ui.Column(16, whose, entry.Choices.Makers && Rows.Again(entry, () => { Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } once ? Ui.Rows([once]) : null);
         List<Control> rows = [.. Rows.Options(Library, entry)];
-        if (Rows.Again(entry, () => { Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } again) rows.Add(again);
+        if (!entry.Choices.Makers && Rows.Again(entry, () => { Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } again) rows.Add(again);
         StepsPage steps = new(entry.Recipe) { Shell = Shell, Host = this };
         return Ui.Column(16, whose, rows.Count > 0 ? Ui.Rows(rows) : null, steps.Body());
     }

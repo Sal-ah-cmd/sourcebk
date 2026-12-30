@@ -1377,7 +1377,7 @@ sealed class Made : ISource, IBuildPlace
             Directory.CreateDirectory(Path.Combine(folder, dir));
             File.WriteAllText(Path.Combine(folder, dir, "a.txt"), "x");
         }
-        if (link.Contains("storm", StringComparison.OrdinalIgnoreCase)) File.WriteAllText(Path.Combine(folder, "CMakeLists.txt"), $"project(storm)\n{Extra}");
+        if (link.Contains("storm", StringComparison.OrdinalIgnoreCase) || link.Contains("pencil")) File.WriteAllText(Path.Combine(folder, "CMakeLists.txt"), $"project(storm)\n{Extra}");
         if (id != null && Ids.GetValueOrDefault(release, "1111") is var now && now != id) throw new Unanswered(new() { Release = release, Moved = now }, "Changed.");
         return "0000";
     }
