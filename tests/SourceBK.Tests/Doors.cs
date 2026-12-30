@@ -88,6 +88,28 @@ static class Doors
         throw new Exception(string.Join('\n', said));
     }
 
+    /// <summary>Real packages from the real npm. Only by name, because it needs the internet and an npm that's installed.</summary>
+    public static void Real(Action<string, object?, object?> equal, string temp)
+    {
+        if (OperatingSystem.IsWindows() || !Ready(Console.WriteLine) || (Environment.GetEnvironmentVariable("PATH") ?? "").Split(':').FirstOrDefault(p => File.Exists(Path.Combine(p, "npm"))) is not { } node) return;
+        Home home = new(Path.Combine(temp, "library"));
+        ProgramFolder folder = home.Program("demo");
+        LocalBuild place = new();
+        ReadyTool door = new Toolbox(home, Library.ThisSystem).Prepare(new Dictionary<string, string> { ["door"] = "any" }, _ => { }, default)[0];
+        using IDisposable inside = place.Enter(folder);
+        foreach (string needed in new[] { folder.Source, folder.Temp }) Directory.CreateDirectory(needed);
+        File.WriteAllText(Path.Combine(folder.Source, "package.json"), """{ "name": "demo", "version": "1.0.0", "dependencies": { "left-pad": "1.3.0", "express": "4.21.2" } }""");
+        Dictionary<string, string> env = Surroundings.Clean();
+        env["PATH"] = $"{node}:{Surroundings.SystemPath}";
+        if (Environment.GetEnvironmentVariable("NODE_EXTRA_CA_CERTS") is { } own) { File.Copy(own, Path.Combine(folder.Temp, "own.pem"), true); env["NODE_EXTRA_CA_CERTS"] = Path.Combine(folder.Temp, "own.pem"); }
+        foreach (string name in new[] { "TEMP", "TMP", "TMPDIR", "HOME" }) env[name] = folder.Temp;
+        BuildRoom room = new(folder, [], [], env, [node, "/usr/bin"], [node, door.Root!]) { Sites = Toolbox.Sites(new() { Tools = { ["node"] = "any" } }, new(), false), Door = door.Exe! };
+        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        int code = place.Run(room, new("npm install --no-audit --no-fund --ignore-scripts"), true, line => Console.WriteLine($"     {line}"), default);
+        Console.WriteLine($"     {clock.Elapsed.TotalSeconds:0.0} seconds, {Directory.GetDirectories(Path.Combine(folder.Source, "node_modules")).Length} packages");
+        equal("npm gets real packages through the door", (code, File.Exists(Path.Combine(folder.Source, "node_modules", "left-pad", "index.js")), room.Refused.Count), (0, true, 0));
+    }
+
     /// <summary>With a real program in the real sandbox, and a site that's made up.</summary>
     public static void Through(Action<string, object?, object?> equal, string temp)
     {

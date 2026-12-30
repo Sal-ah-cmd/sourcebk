@@ -80,6 +80,7 @@ Group("origins", () =>
     Origins.Drives(Equal);
     Origins.Hands(Equal, Path.Combine(temp, "origins"));
 });
+if (only == "npm") Group("npm", () => Doors.Real(Equal, Path.Combine(temp, "npm")));
 if (only == "real") Group("real", () => Origins.Real(Equal));
 Group("backups", () => Settling.Backed(Equal, Refused, Path.Combine(temp, "backups")));
 Group("drives", () =>
