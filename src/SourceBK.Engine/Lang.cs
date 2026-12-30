@@ -756,8 +756,9 @@ public static class Lang
     /// <summary>Security problems that everyone knows about.</summary>
     public static class Holes
     {
-        public const string Setting = "Look for known security problems", SettingAbout = "Once a day, SourceBK gets the public list from OSV and compares it on this PC. Nobody learns which programs you have. For small projects, hardly anyone reports such problems, so no warning doesn't mean that there's none.",
-            NoFix = "There's no version without it yet.", See = "Read about it", Fine = "I know about this", None = "None of your programs has a problem that's on the list. For small projects, hardly anyone reports them.", NoList = "The list isn't here yet.";
+        public const string Setting = "Look for known security problems", SettingAbout = "Once a day, SourceBK asks GitHub what a program's makers have published, and compares your versions with a public list, on this PC. For small projects, hardly anyone reports such problems, so no warning doesn't mean that there's none.",
+            NoFix = "There's no version without it yet.", See = "Read about it", Fine = "I know about this", None = "None of your programs has a problem that's on the list. For small projects, hardly anyone reports them.", BadList = "The list isn't complete. It's tried again the next time.";
+        public static string Of(string date) => $"The public list is of {date}.";
         public static string Has(string name) => $"{name} has a known security problem";
         public static string Several(string name, int count) => count == 1 ? Has(name) : $"{name} has {count} known security problems";
         public static string Without(string version) => $"{version} doesn't have it.";

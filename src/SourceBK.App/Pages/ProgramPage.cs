@@ -407,7 +407,7 @@ sealed class ProgramPage(string id) : Page
         string? fix = holes.All(h => h.Fix != null) ? holes[0].Fix : null;
         Control Line(Hole one)
         {
-            Button see = Ui.Button(Lang.Holes.See, () => Shell.Show(Holes.About(one.Id)), "link");
+            Button see = Ui.Button(Lang.Holes.See, () => Shell.Show(Holes.Page(one.Id, entry.Recipe.Source)), "link");
             AutomationProperties.SetName(see, $"{Lang.Holes.See}, {one.Id}");
             return Ui.Sides(Ui.Text(Lang.Holes.Line(one.Id, one.About)), see);
         }

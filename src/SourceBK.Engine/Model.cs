@@ -364,6 +364,7 @@ public sealed record Settings : IFormatted
 [JsonSerializable(typeof(Question))]
 [JsonSerializable(typeof(Changed))]
 [JsonSerializable(typeof(Swapped))]
+[JsonSerializable(typeof(List<Holes.Told>))]
 [JsonSerializable(typeof(Head))]
 [JsonSerializable(typeof(Built))]
 [JsonSerializable(typeof(Settings))]

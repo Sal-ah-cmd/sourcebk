@@ -1035,7 +1035,7 @@ public sealed partial class Library
         if (what.Choices) { Files.Delete(f.Own); File.Delete(f.Kept); }
         if (what.Saved) Files.Delete(f.Backups);
         if (what.Build) place.Forget(f);
-        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Before, f.Times, f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
+        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Before, f.Times, Path.Combine(f.Root, "problems.json"), f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
         if (f.Far != null && (!Directory.Exists(f.Far) || Files.List(f.Far).Count == 0)) { Vacate(f.Far); f.Point(null); }
         if (what is { Build: true, Choices: true, Saved: true } && empty && !own) Files.Delete(f.Root);
         return !empty ? f.App : own ? Locking.Home(f) : null;

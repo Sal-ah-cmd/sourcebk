@@ -1,7 +1,9 @@
 using System.Globalization;
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace SourceBK;
 
@@ -15,33 +17,42 @@ public sealed record Hole
 }
 
 /// <summary>
-/// The public list of known security problems, from OSV. All of it that's about source code is kept on this PC and compared
-/// here. So nobody learns which programs someone has: every copy of SourceBK asks for the same.
+/// Known security problems come from two places. The makers of a program can publish them on its page on GitHub, and
+/// SourceBK asks there, as it does about new versions. The rest is in OSV, the public list that collects them for all
+/// projects. That one is far too large for every PC, so a small one is made of it (see .github/workflows/known.yml), and
+/// everyone gets the same. It's compared on this PC.
 /// </summary>
-public static class Holes
+public static partial class Holes
 {
-    /// <summary>One line of the list: these releases of this project have this problem.</summary>
+    /// <summary>One line of the small list: these releases of this project have this problem.</summary>
     internal sealed record Line(string Project, string Id, string About, IReadOnlyList<string> Releases)
     {
         public override string ToString() => $"{Project}\t{Id}\t{About}\t{string.Join(' ', Releases)}";
         public static Line? Of(string text) => text.Split('\t') is [var project, var id, var about, var releases] ? new(project, id, about, releases.Split(' ', StringSplitOptions.RemoveEmptyEntries)) : null;
     }
 
-    const string From = "https://osv-vulnerabilities.storage.googleapis.com/GIT/", Page = "https://osv.dev/vulnerability/";
-    const int Few = 400; // More changed ones than this are gotten all at once.
-    const long Most = 1L << 30;
-    static readonly TimeSpan Day = TimeSpan.FromHours(20), Week = TimeSpan.FromDays(7);
+    /// <summary>What a program's makers have published themselves. "Range" says which versions have it, such as ">= 2.1.0, &lt; 2.8.0".</summary>
+    public sealed record Told
+    {
+        public string Id { get; set; } = "";
+        public string? Cve { get; set; }
+        public string About { get; set; } = "";
+        public List<string> Ranges { get; set; } = [];
+    }
 
-    /// <summary>How the list is gotten: all of it as a zip into a file, the beginning of a text, and one record. Tests put something else here.</summary>
-    internal static Action<string, string, CancellationToken> All { get; set; } = (url, file, cancel) => Downloads.Get(url, file, null, cancel);
-    internal static Func<string, CancellationToken, byte[]> Start { get; set; } = (url, cancel) => Downloads.Beginning(url, 256 << 10, cancel);
-    internal static Func<string, CancellationToken, byte[]> One { get; set; } = (url, cancel) => Downloads.Small(url, cancel, 8 << 20);
+    const string From = "https://raw.githubusercontent.com/Sal-ah-cmd/sourcebk/known/";
+    const int Most = 64 << 20;
+    static readonly TimeSpan Day = TimeSpan.FromHours(20);
+
+    /// <summary>How something is gotten, and how much it may be at most. Tests put something else here.</summary>
+    internal static Func<string, int, CancellationToken, byte[]> Get { get; set; } = (url, most, cancel) => Downloads.Small(url, cancel, most);
 
     static string List(Home home) => Path.Combine(home.Root, "known problems.gz");
-    static string Until(Home home) => Path.Combine(home.Root, "known problems.txt"); // Up to when that list goes, when it was looked at last, and when all of it was gotten.
+    static string About(Home home) => Path.Combine(home.Root, "known problems.txt"); // What the list says about itself, and when it was looked at last.
+    static string TheirsFile(ProgramFolder program) => Path.Combine(program.Root, "problems.json");
 
     /// <summary>Where one problem is described.</summary>
-    public static string About(string id) => Page + Uri.EscapeDataString(id);
+    public static string Page(string id, string link) => id.StartsWith("GHSA-", StringComparison.Ordinal) ? $"{link}/security/advisories/{Uri.EscapeDataString(id)}" : $"https://osv.dev/vulnerability/{Uri.EscapeDataString(id)}";
 
     /// <summary>The same for every way that people write the address of a project.</summary>
     internal static string Project(string link)
@@ -52,16 +63,18 @@ public static class Holes
         return plain.EndsWith(".git", StringComparison.Ordinal) ? plain[..^4] : plain;
     }
 
-    /// <summary>What a record says about projects in Git. One that was taken back says nothing.</summary>
+    // ---- The small list ----
+
+    /// <summary>What a record of OSV says about projects in Git. One that was taken back says nothing.</summary>
     internal static List<Line> Read(JsonElement record)
     {
         List<Line> lines = [];
         if (SourceCheck.Text(record, "id") is not { Length: > 0 and < 60 } id || id.Any(char.IsWhiteSpace) || SourceCheck.Text(record, "withdrawn") != null || SourceCheck.Part(record, "affected") is not { ValueKind: JsonValueKind.Array } affected) return lines;
-        string about = Notes.Short(SourceCheck.Text(record, "summary") ?? SourceCheck.Text(record, "details") ?? "", 240);
+        string about = Notes.Short(SourceCheck.Text(record, "summary") ?? SourceCheck.Text(record, "details") ?? "", 200);
         foreach (JsonElement one in affected.EnumerateArray())
         {
             if (SourceCheck.Part(one, "versions") is not { ValueKind: JsonValueKind.Array } versions || SourceCheck.Part(one, "ranges") is not { ValueKind: JsonValueKind.Array } ranges) continue;
-            List<string> releases = [.. versions.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.String).Select(v => v.GetString()!).Where(v => v.Length is > 0 and < 100 && !v.Any(c => char.IsWhiteSpace(c) || char.IsControl(c)))];
+            List<string> releases = [.. versions.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.String).Select(v => v.GetString()!).Where(v => v.Length < 100 && !v.Any(c => char.IsWhiteSpace(c) || char.IsControl(c)) && Versions.IsRelease(v))];
             if (releases.Count == 0) continue;
             foreach (string project in ranges.EnumerateArray().Where(r => SourceCheck.Text(r, "type") == "GIT").Select(r => SourceCheck.Text(r, "repo")).OfType<string>().Where(r => r.Length < 300 && !r.Any(char.IsWhiteSpace)).Select(Project).Distinct())
                 lines.Add(new(project, id, about, releases));
@@ -69,110 +82,112 @@ public static class Holes
         return lines;
     }
 
-    static List<Line> Read(Stream json)
-    {
-        try { using JsonDocument document = JsonDocument.Parse(json); return Read(document.RootElement); }
-        catch (JsonException) { return []; }
-    }
-
-    static (DateTimeOffset Until, DateTimeOffset Looked, DateTimeOffset Whole) State(Home home)
-    {
-        string[] said = File.Exists(Until(home)) && File.Exists(List(home)) ? File.ReadAllLines(Until(home)) : [];
-        DateTimeOffset At(int i) => DateTimeOffset.TryParse(said.ElementAtOrDefault(i), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset time) ? time : DateTimeOffset.MinValue;
-        return (At(0), At(1), At(2));
-    }
-
-    /// <summary>When the list was last brought up to date, or null if there's none yet.</summary>
-    public static DateTimeOffset? Looked(Home home) => State(home).Looked is var looked && looked > DateTimeOffset.MinValue ? looked : null;
-
     /// <summary>
-    /// Brings the list up to date, once a day. The first time it gets all of it, and later only what has changed since. Its
-    /// makers say which those are, for everyone, the last one first.
+    /// Makes the small list of all that OSV has about projects in Git, and a note with its date and fingerprint. Not for the
+    /// Linux kernel: nobody builds that with this, and it would be a third of it.
     /// </summary>
-    public static void Refresh(Home home, DateTimeOffset now, Action<string> log, CancellationToken cancel, bool atOnce = false)
+    public static int Make(string zip, string folder, DateTimeOffset now)
     {
-        (DateTimeOffset until, DateTimeOffset looked, DateTimeOffset whole) = State(home);
-        if (!atOnce && now - looked < Day) return;
-        List<(DateTimeOffset When, string Id)> changed = [];
-        bool all = until == DateTimeOffset.MinValue, end = false;
-        foreach (string line in Encoding.UTF8.GetString(Start(From + "modified_id.csv", cancel)).Split('\n')[..^1]) // The last one is cut off, or empty.
-        {
-            if (line.Trim().Split(',') is not [var when, var id] || !DateTimeOffset.TryParse(when, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset time)) continue;
-            if (time <= until) { end = true; break; }
-            changed.Add((time, id.Split('/')[^1]));
-        }
-        if (changed.Count == 0 && !all) { Note(until, now, whole); return; }
-        if (!all && (!end || changed.Count > Few))
-        {
-            if (now - whole < Week) { log($"{changed.Count} known problems have changed. That's many, so they wait until the whole list is due again."); return; }
-            all = true;
-        }
-        DateTimeOffset newest = changed.Count > 0 ? changed[0].When : now;
-        if (all) Everything(); else Some();
-        Note(newest, now, all ? now : whole);
-
-        void Note(DateTimeOffset until, DateTimeOffset looked, DateTimeOffset whole) => Files.Write(Until(home), string.Join('\n', new[] { until, looked, whole }.Select(t => t.ToString("O", CultureInfo.InvariantCulture))));
-
-        void Everything()
-        {
-            string zip = List(home) + ".zip";
-            try
+        List<string> lines = [];
+        using (ZipArchive from = ZipFile.OpenRead(zip))
+            foreach (ZipArchiveEntry entry in from.Entries.Where(e => e.Name.EndsWith(".json", StringComparison.Ordinal)))
             {
-                All(From + "all.zip", zip, cancel);
-                if (new FileInfo(zip).Length > Most) throw new Problem(Lang.Download.TooLarge(From));
-                int count = 0;
-                using ZipArchive from = ZipFile.OpenRead(zip);
-                Save(from.Entries.Where(e => e.Name.EndsWith(".json", StringComparison.Ordinal) && e.Length < 32 << 20).SelectMany(e =>
-                {
-                    cancel.ThrowIfCancellationRequested();
-                    using Stream open = e.Open();
-                    List<Line> lines = Read(open);
-                    count += lines.Count;
-                    return lines;
-                }));
-                log($"Got the list of known problems, {count} of them in programs that are built from source");
+                using Stream open = entry.Open();
+                try { using JsonDocument document = JsonDocument.Parse(open); lines.AddRange(Read(document.RootElement).Where(l => !l.Project.StartsWith("git.kernel.org/", StringComparison.Ordinal) && !l.Project.EndsWith("/linux", StringComparison.Ordinal)).Select(l => l.ToString())); }
+                catch (JsonException) { }
             }
-            catch (InvalidDataException ex) { throw new Problem(Lang.Download.CouldntUnpack("all.zip", ex.Message)); }
-            finally { File.Delete(zip); }
-        }
-
-        void Some()
-        {
-            Dictionary<string, List<Line>> fresh = [];
-            Parallel.ForEach(changed.Select(c => c.Id).Distinct(), new ParallelOptions { MaxDegreeOfParallelism = 6, CancellationToken = cancel }, id =>
-            {
-                List<Line> lines;
-                try { lines = Read(new MemoryStream(One($"{From}{Uri.EscapeDataString(id)}.json", cancel))); }
-                catch (Problem) { return; } // Not there anymore. What's known about it stays until the whole list comes again.
-                lock (fresh) fresh[id] = lines;
-            });
-            Save(Lines(home).Where(l => !fresh.ContainsKey(l.Id)).Concat(fresh.Values.SelectMany(l => l)));
-            log($"{changed.Count} known problems have changed since the last time");
-        }
-
-        void Save(IEnumerable<Line> lines)
-        {
-            string part = List(home) + ".new";
-            using (StreamWriter to = new(new GZipStream(File.Create(part), CompressionLevel.Fastest))) foreach (Line line in lines) to.WriteLine(line);
-            Files.Retry(() => File.Move(part, List(home), true));
-        }
+        lines.Sort(StringComparer.Ordinal); // Those of one project next to each other, which also makes it smaller.
+        Directory.CreateDirectory(folder);
+        string list = Path.Combine(folder, "known.gz");
+        using (StreamWriter to = new(new GZipStream(File.Create(list), CompressionLevel.SmallestSize))) foreach (string line in lines) { to.Write(line); to.Write('\n'); }
+        File.WriteAllText(Path.Combine(folder, "known.txt"), $"{now:yyyy-MM-dd}\n{Files.Hash(list)}\n{lines.Count}\n");
+        return lines.Count;
     }
 
-    static IEnumerable<Line> Lines(Home home, IReadOnlySet<string>? projects = null)
+    /// <summary>The day the list on this PC was made, or null if there's none yet.</summary>
+    public static DateTimeOffset? Made(Home home) => File.Exists(List(home)) && File.Exists(About(home)) && DateTimeOffset.TryParse(File.ReadLines(About(home)).FirstOrDefault(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset made) ? made : null;
+
+    static DateTimeOffset Looked(Home home) => File.Exists(About(home)) && DateTimeOffset.TryParse(File.ReadAllLines(About(home)).ElementAtOrDefault(3), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset looked) ? looked : DateTimeOffset.MinValue;
+
+    /// <summary>Asks both places, once a day.</summary>
+    public static void Refresh(Library library, DateTimeOffset now, Action<string> log, CancellationToken cancel, bool atOnce = false)
     {
-        if (!File.Exists(List(home))) yield break;
-        using StreamReader from = new(new GZipStream(File.OpenRead(List(home)), CompressionMode.Decompress));
-        while (from.ReadLine() is { } text)
-            if ((projects == null || text.IndexOf('\t') is > 0 and var end && projects.Contains(text[..end])) && Line.Of(text) is { } line) yield return line;
+        Home home = library.Home;
+        if (!atOnce && now - Looked(home) < Day) return;
+        foreach (Entry entry in library.Programs().Where(p => p.Installed != null))
+        {
+            cancel.ThrowIfCancellationRequested();
+            try { if (Theirs(entry.Recipe.Source, cancel) is { } told) Files.Write(TheirsFile(entry.Folder), Json.Text(told)); }
+            catch (Problem ex) { log($"What the makers of {entry.Recipe.Name} say about its security: {ex.Message}"); if (ex.Message == Lang.Download.TooOften("api.github.com")) break; }
+        }
+        string[] about = File.Exists(About(home)) ? File.ReadAllLines(About(home)) : [], fresh = Encoding.UTF8.GetString(Get(From + "known.txt", 4096, cancel)).Split('\n');
+        if (fresh is not [_, { Length: 64 }, _, ..]) throw new Problem(Lang.Holes.BadList);
+        if (!File.Exists(List(home)) || about.ElementAtOrDefault(1) != fresh[1])
+        {
+            byte[] list = Get(From + "known.gz", Most, cancel);
+            if (Convert.ToHexStringLower(SHA256.HashData(list)) != fresh[1]) throw new Problem(Lang.Holes.BadList); // Changed just now, for example. The next time, then.
+            string part = List(home) + ".new";
+            File.WriteAllBytes(part, list);
+            Files.Retry(() => File.Move(part, List(home), true));
+            log($"Got the list of known security problems of {fresh[0]}, with {fresh[2]} lines");
+        }
+        Files.Write(About(home), $"{fresh[0]}\n{fresh[1]}\n{fresh[2]}\n{now:O}\n");
     }
 
     /// <summary>What's known about these projects.</summary>
-    internal static ILookup<string, Line> For(Home home, IEnumerable<string> links) => Lines(home, links.Select(Project).ToHashSet()).ToLookup(l => l.Project);
+    internal static ILookup<string, Line> For(Home home, IEnumerable<string> links)
+    {
+        HashSet<string> projects = links.Select(Project).ToHashSet();
+        return Lines().ToLookup(l => l.Project);
+
+        IEnumerable<Line> Lines()
+        {
+            if (!File.Exists(List(home))) yield break;
+            using StreamReader from = new(new GZipStream(File.OpenRead(List(home)), CompressionMode.Decompress));
+            while (from.ReadLine() is { } text) if (text.IndexOf('\t') is > 0 and var end && projects.Contains(text[..end]) && Line.Of(text) is { } line) yield return line;
+        }
+    }
 
     /// <summary>True if a release is among those that have a problem, however its name is written.</summary>
-    internal static bool Has(Line line, string release) => line.Releases.Contains(release) || line.Releases.Any(r => Versions.IsRelease(r) && Versions.IsRelease(release) && Versions.Pretty(r) == Versions.Pretty(release));
+    internal static bool Has(Line line, string release) => line.Releases.Contains(release) || line.Releases.Any(r => Versions.Pretty(r) == Versions.Pretty(release));
 
-    public static void Forget(Home home) { File.Delete(List(home)); File.Delete(Until(home)); }
+    // ---- What the makers say ----
+
+    /// <summary>The problems that a project on GitHub has published. Null for other sites, which have no such page.</summary>
+    internal static List<Told>? Theirs(string link, CancellationToken cancel)
+    {
+        if (SourceCheck.Parts(link) is not { Site: "github.com", Name.Length: > 0 } parts) return null;
+        List<Told> all = [];
+        try
+        {
+            using JsonDocument answer = JsonDocument.Parse(Get($"https://api.github.com/repos/{parts.Owner}/{parts.Name}/security-advisories?per_page=100", 8 << 20, cancel));
+            if (answer.RootElement.ValueKind != JsonValueKind.Array) return null;
+            foreach (JsonElement one in answer.RootElement.EnumerateArray())
+            {
+                if (SourceCheck.Text(one, "ghsa_id") is not { } id || !Advisory().IsMatch(id) || SourceCheck.Text(one, "withdrawn_at") != null) continue;
+                List<string> ranges = SourceCheck.Part(one, "vulnerabilities") is { ValueKind: JsonValueKind.Array } parts0 ? [.. parts0.EnumerateArray().Select(v => SourceCheck.Text(v, "vulnerable_version_range")).OfType<string>().Where(r => r.Trim().Length is > 0 and < 200)] : [];
+                if (ranges.Count > 0) all.Add(new() { Id = id, Cve = SourceCheck.Text(one, "cve_id") is { Length: < 40 } cve && cve.StartsWith("CVE-", StringComparison.Ordinal) ? cve : null, About = Notes.Short(SourceCheck.Text(one, "summary") ?? "", 200), Ranges = ranges });
+            }
+            return all;
+        }
+        catch (JsonException) { throw new Problem(Lang.Makers.NoSense(parts.Site)); }
+    }
+
+    internal static List<Told> Theirs(ProgramFolder program)
+    {
+        try { return File.Exists(TheirsFile(program)) ? Json.Read(File.ReadAllText(TheirsFile(program)), Json.Default.ListTold) : []; }
+        catch (Problem) { return []; }
+    }
+
+    [GeneratedRegex(@"^GHSA(-[0-9a-z]{4}){3}$")] private static partial Regex Advisory();
+    [GeneratedRegex(@"^\s*(<=|>=|<|>|=|)\s*(\S+)\s*$")] private static partial Regex Bound();
+
+    /// <summary>
+    /// True if a release is within what someone wrote, such as "&lt;= 8.9.8" or ">= 2.1.0, &lt; 2.8.0". Everybody writes that by
+    /// hand, so what can't be read says nothing about any version.
+    /// </summary>
+    internal static bool Within(string range, string release) => range.Split("||").Any(part => part.Split(',') is var bounds && bounds.All(bound =>
+        Bound().Match(bound) is { Success: true } match && Versions.IsRelease(match.Groups[2].Value) && Versions.Compare(release, match.Groups[2].Value) is var way && match.Groups[1].Value switch { "<" => way < 0, "<=" => way <= 0, ">" => way > 0, ">=" => way >= 0, _ => way == 0 }));
 }
 
 public sealed partial class Library
@@ -185,16 +200,21 @@ public sealed partial class Library
     {
         List<Entry> fresh = [], all = [.. Programs().Where(p => p.Installed != null)];
         bool wanted = Settings.KnownProblems;
-        ILookup<string, Holes.Line>? known = wanted && Holes.Looked(Home) != null ? Holes.For(Home, all.Select(p => p.Recipe.Source)) : null;
+        ILookup<string, Holes.Line>? known = wanted ? Holes.For(Home, all.Select(p => p.Recipe.Source)) : null;
         foreach (Entry entry in all)
         {
             List<Hole> now = [];
             if (known != null && FromHere(entry, entry.Installed) && Versions.IsRelease(entry.Installed!.Version))
-                foreach (Holes.Line line in known[Holes.Project(entry.Recipe.Source)].Where(l => Holes.Has(l, entry.Installed.Version)).DistinctBy(l => l.Id))
-                {
-                    string? newest = entry.Choices.Latest is { } latest && Versions.IsRelease(latest) && Versions.Compare(entry.Installed.Version, latest) < 0 && !Holes.Has(line, latest) ? latest : null;
-                    now.Add(new() { Id = line.Id, About = line.About, Fix = newest, Seen = entry.Choices.Holes.Exists(h => h.Id == line.Id && h.Seen) });
-                }
+            {
+                string have = entry.Installed.Version;
+                string? latest = entry.Choices.Latest is { } newest && Versions.IsRelease(newest) && Versions.Compare(have, newest) < 0 ? newest : null;
+                List<Holes.Told> told = Holes.Theirs(entry.Folder);
+                foreach (Holes.Told one in told.Where(t => t.Ranges.Exists(r => Holes.Within(r, have)))) Add(one.Id, one.About, latest != null && !one.Ranges.Exists(r => Holes.Within(r, latest)));
+                // The makers know better about their own versions than whoever filled in the public list.
+                foreach (Holes.Line line in known[Holes.Project(entry.Recipe.Source)].Where(l => Holes.Has(l, have) && !told.Exists(t => t.Id == l.Id || t.Cve == l.Id)).DistinctBy(l => l.Id)) Add(line.Id, line.About, latest != null && !Holes.Has(line, latest));
+
+                void Add(string id, string about, bool ends) => now.Add(new() { Id = id, About = about, Fix = ends ? latest : null, Seen = entry.Choices.Holes.Exists(h => h.Id == id && h.Seen) });
+            }
             if (now.SequenceEqual(entry.Choices.Holes)) continue;
             Entry changed = Change(entry, c => c with { Holes = now });
             if (now.Exists(h => !h.Seen && !entry.Choices.Holes.Exists(o => o.Id == h.Id))) fresh.Add(changed);

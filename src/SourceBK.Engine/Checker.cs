@@ -30,8 +30,8 @@ public static class Checker
             catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { log($"{old.Recipe.Name}: {ex.Message}"); }
         }
         if (settings.KnownProblems && library.Programs().Exists(p => p.Installed != null))
-            try { Holes.Refresh(library.Home, DateTimeOffset.UtcNow, log, cancel); }
-            catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { log($"The list of known problems: {ex.Message}"); }
+            try { Holes.Refresh(library, DateTimeOffset.UtcNow, log, cancel); }
+            catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { log($"Known security problems: {ex.Message}"); }
         library.Compare(); // Before anything is built: a version that ends a problem doesn't have to wait.
         foreach (Entry program in library.Programs())
         {

@@ -263,16 +263,18 @@ try
         }
         case "known":
         {
+            if (args is [_, "make", var zip, var folder]) { Console.WriteLine(Holes.Make(zip, folder, DateTimeOffset.UtcNow)); return 0; }
             if (args.ElementAtOrDefault(1) is { } which) { library.Bear(Get(which)); return 0; }
-            Holes.Refresh(library.Home, DateTimeOffset.UtcNow, Console.WriteLine, stop.Token, true);
+            Holes.Refresh(library, DateTimeOffset.UtcNow, Console.WriteLine, stop.Token, true);
             library.Compare();
             List<Entry> risky = [.. library.Programs().Where(p => p.Choices.Holes.Count > 0)];
             foreach (Entry entry in risky)
             {
                 Console.WriteLine(Lang.Holes.Several(Versions.Named(entry.Recipe.Name, entry.Installed!.Version), entry.Choices.Holes.Count));
-                foreach (Hole one in entry.Choices.Holes) Console.WriteLine($"  {Lang.Holes.Line(one.Id, one.About)}\n    {(one.Fix is { } fix ? Lang.Holes.Without(Versions.Pretty(fix)) : Lang.Holes.NoFix)} {Holes.About(one.Id)}");
+                foreach (Hole one in entry.Choices.Holes) Console.WriteLine($"  {Lang.Holes.Line(one.Id, one.About)}\n    {(one.Fix is { } fix ? Lang.Holes.Without(Versions.Pretty(fix)) : Lang.Holes.NoFix)} {Holes.Page(one.Id, entry.Recipe.Source)}");
             }
             if (risky.Count == 0) Console.WriteLine(Lang.Holes.None);
+            if (Holes.Made(library.Home) is { } made) Console.WriteLine(Lang.Holes.Of($"{made:yyyy-MM-dd}"));
             return 0;
         }
         case "lock":

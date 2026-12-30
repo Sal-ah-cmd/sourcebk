@@ -7,7 +7,7 @@ string temp = Path.Combine(Path.GetTempPath(), "sourcebk tests"); // With a spac
 Files.Delete(temp);
 Directory.CreateDirectory(temp);
 SourceCheck.Missing = (_, _) => false; // None of the made up projects is asked about for real.
-Holes.Start = (_, _) => throw new Problem("There's no answer."); // Nor is the public list of problems.
+Holes.Get = (_, _, _) => throw new Problem("There's no answer."); // Nor is the public list of problems.
 bool windows = OperatingSystem.IsWindows();
 string only = args.ElementAtOrDefault(0) ?? "";
 

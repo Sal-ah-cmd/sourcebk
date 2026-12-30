@@ -1,0 +1,51 @@
+name: Known problems
+
+# Makes a small list of all publicly known security problems in projects that are built from source, out of the large one at
+# osv.dev, and puts it on the "known" branch. Every copy of SourceBK gets the same list and compares it on its own PC.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: known
+
+jobs:
+  known:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # Only our own code runs here. What's downloaded is only read.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Get the large one
+        run: curl -sSf --retry 3 -o "$RUNNER_TEMP/all.zip" https://osv-vulnerabilities.storage.googleapis.com/GIT/all.zip
+      - name: Make the small one
+        run: |
+          SOURCEBK_HOME="$RUNNER_TEMP/home" dotnet run --project src/SourceBK.Cli -c Release -- known make "$RUNNER_TEMP/all.zip" list
+          cat list/known.txt; ls -l list
+          [ "$(sed -n 3p list/known.txt)" -gt 20000 ] # Rather an old list than one that's nearly empty.
+          cat > list/README.md <<'TEXT'
+          # Known security problems
+
+          SourceBK compares the versions of your programs with this list. It's made of the records for projects in Git at [OSV](https://osv.dev), without the ones about the Linux kernel, and says for each which releases have the problem. Each line is a project, the name of the record, a short description and the releases.
+
+          The records belong to those who wrote them: mostly the CVE program, and OSS-Fuzz (CC BY 4.0), the Global Security Database (CC0) and the Python Packaging Advisory Database (CC BY 4.0). They were shortened. The whole text of each is at `https://osv.dev/vulnerability/<name>`.
+          TEXT
+      - name: Keep it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd list
+          git init --quiet -b known
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit --quiet -m "Known problems, $(head -1 known.txt)"
+          git push --force --quiet "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" known
