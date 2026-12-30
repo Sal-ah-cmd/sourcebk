@@ -533,10 +533,10 @@ public sealed partial class Library
     static bool Same(Entry entry, Built built, bool edits = true) => entry.Choices.Makers ? built.File != null && (entry.Choices.Like == null || Makers.Like(built.File) == entry.Choices.Like) :
         built.Recipe == Builder.Print(entry.Recipe) && (!edits || built.Edits == Edits.Print(entry.Folder)) && entry.Recipe.Options.All(o => built.Options.GetValueOrDefault(o.Key) == entry.Choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
 
-    string Lock => Path.Combine(Home.Root, "busy");
+    string BusyFile => Path.Combine(Home.Root, "busy");
 
     /// <summary>True while any SourceBK is building or moving something. The file goes away by itself, even after a crash.</summary>
-    public bool Busy => File.Exists(Lock);
+    public bool Busy => File.Exists(BusyFile);
 
     /// <summary>Nothing of it was ever built, so whatever is being built right now has nothing to do with it.</summary>
     static bool Untouched(ProgramFolder f) => !Directory.Exists(f.App) && !Directory.Exists(f.Fresh) && !Directory.Exists(f.Previous) && !Directory.Exists(f.Work);
@@ -545,7 +545,7 @@ public sealed partial class Library
     FileStream OnlyOne()
     {
         if (Coming != null) throw new Problem(Lang.Library.Busy); // Something is being downloaded for the build after the one that just ended.
-        try { return new(Lock, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
+        try { return new(BusyFile, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem(Lang.Library.Busy); }
     }
 
@@ -698,7 +698,7 @@ public sealed partial class Library
         if (entry.Choices.Own != null) Directory.CreateDirectory(Apart.At(entry));
         // Settings that weren't there before a program was tried go again with it.
         bool none = entry.Choices is { Install: Installs.Try, Own: null, Opened: null } && SourceBK.Backups.Usual(entry).Count == 0;
-        try { if (Process.Start(info) is { } started) Mind(entry, started); }
+        try { if ((entry.Choices.Locked != null ? Locking.Start(entry, file, info.WorkingDirectory) : Process.Start(info)) is { } started) Mind(entry, started); }
         catch (global::System.ComponentModel.Win32Exception ex) { throw new Problem(ex.NativeErrorCode == AppControl.Blocked ? Lang.Build.NotAllowed(entry.Recipe.Name) : Lang.Library.CouldntOpen(entry.Recipe.Name, ex.Message)); }
         Change(entry, c => c with { Opened = DateTimeOffset.UtcNow, NoSettings = c.NoSettings || none });
     }
@@ -1012,17 +1012,24 @@ public sealed partial class Library
         List<string> theirs = [];
         if (what.Settings && Sharing(entry).Count == 0) theirs.AddRange(SourceBK.Backups.Places(entry));
         if (what.Own) theirs.AddRange(Theirs(entry).Select(f => Path.Combine(entry.Folder.App, f)));
+        if (Directory.Exists(Locking.Home(entry.Folder))) Files.Unlink(Locking.Home(entry.Folder)); // Nothing in there leads to the user's own folders anymore.
         Files.Recycle(theirs);
+        if (entry.Choices.Locked is { } locked)
+        {
+            Locking.TakeBack(entry.Folder);
+            foreach (string folder in locked.Folders) try { Locking.Keep(entry.Folder, folder); } catch (Problem) { } // There's no program anymore that could go there.
+        }
         if (!what.Choices)
         {
             // Not what only made sense for this copy: what's out, and which version didn't build.
-            Choices picked = entry.Choices with { Failed = null, Checked = null, Latest = null, Seen = [], Settled = null, Opened = null, Install = null, Own = null, Packed = null };
+            Choices picked = entry.Choices with { Failed = null, Checked = null, Latest = null, Seen = [], Settled = null, Opened = null, Install = null, Own = null, Locked = null, Packed = null };
             Files.Write(entry.Folder.Kept, Json.Text(new Kept { Name = entry.Recipe.Name, Source = entry.Recipe.Source, Date = DateTimeOffset.UtcNow, Choices = picked }));
         }
         foreach (IDestination destination in destinations.Where(d => d.Placed(entry))) destination.Remove(entry);
         Interlocked.Increment(ref changes);
         ProgramFolder f = entry.Folder;
-        bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed);
+        bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed), own = Locking.Used(f);
+        if (!own) Files.Delete(f.Locked);
         foreach (string folder in new[] { f.Fresh, f.Previous, f.Replaced }) Files.Delete(folder);
         if (what.Build) foreach (string folder in new[] { f.Work, f.Given }) Files.Delete(folder);
         if (what.Choices) { Files.Delete(f.Own); File.Delete(f.Kept); }
@@ -1030,8 +1037,8 @@ public sealed partial class Library
         if (what.Build) place.Forget(f);
         foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Before, f.Times, f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
         if (f.Far != null && (!Directory.Exists(f.Far) || Files.List(f.Far).Count == 0)) { Vacate(f.Far); f.Point(null); }
-        if (what is { Build: true, Choices: true, Saved: true } && empty) Files.Delete(f.Root);
-        return empty ? null : f.App;
+        if (what is { Build: true, Choices: true, Saved: true } && empty && !own) Files.Delete(f.Root);
+        return !empty ? f.App : own ? Locking.Home(f) : null;
     }
 
     /// <summary>Files in a program's folder that didn't come with it, but from the user or the program itself. Without its settings, if those are in there.</summary>

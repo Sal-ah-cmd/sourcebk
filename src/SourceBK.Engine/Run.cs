@@ -203,6 +203,16 @@ sealed partial class LinuxProcess : IRunning
         return new(process);
     }
 
+    /// <summary>Starts a finished program in a cage and leaves it alone.</summary>
+    public static Process? Open(Launch launch)
+    {
+        ProcessStartInfo info = new() { FileName = "/usr/bin/bwrap", WorkingDirectory = launch.Folder, UseShellExecute = false };
+        foreach (string part in Bars(launch.Cage!).Skip(1).Concat(["--chdir", launch.Folder, "--", launch.Exe, .. launch.Args])) info.ArgumentList.Add(part); // All but the end that comes with SourceBK's own.
+        info.Environment.Clear();
+        foreach ((string key, string value) in launch.Env) info.Environment[key] = value;
+        return Process.Start(info);
+    }
+
     static IEnumerable<string> Bars(Cage cage)
     {
         foreach (string part in new[] { "--die-with-parent", "--new-session", "--unshare-all" }) yield return part;

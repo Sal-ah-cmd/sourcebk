@@ -76,6 +76,7 @@ public sealed record ProgramFolder(string Root)
     public string Git => Path.Combine(Given, "git");              // What git knows about the source. Never in "work".
     public string Own => Path.Combine(Root, "own");               // What the user made of it, such as another icon.
     public string Backups => Path.Combine(Root, "backups");       // Snapshots of the user's own settings, taken before updates.
+    public string Locked => Path.Combine(Root, "locked");         // What it takes for the user's folders if it's locked in, with its settings. They're the user's.
     public string Work => Path.Combine(Large, "work");            // All a build may write to.
     public string Source => Path.Combine(Work, "source");
     public string Build => Path.Combine(Work, "build");

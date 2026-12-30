@@ -47,11 +47,11 @@ public static class Apart
     public static bool Alone { get; set; }
 
     /// <summary>
-    /// What a shortcut points to: the program, or SourceBK, which starts it with its own settings. A shortcut can't set
-    /// environment variables. Without SourceBK, the small script next to the program does it.
+    /// What a shortcut points to: the program, or SourceBK, which starts it with its own settings or locked in. A shortcut
+    /// can't do either. Without SourceBK, the small script next to the program does it.
     /// </summary>
     public static (string File, string Arguments) Starts(Entry entry) =>
-        entry.Choices.Own?.Set is not { Count: > 0 } ? (entry.Exe!, Arguments(entry)) : Alone ? (Path.Combine(entry.Folder.App, Carry.Script(entry.Recipe.Name)), entry.Choices.Arguments ?? "") : (Home.Window, $"--open {entry.Id}");
+        entry.Choices.Locked != null && !Alone ? (Home.Window, $"--open {entry.Id}") : entry.Choices.Own?.Set is not { Count: > 0 } ? (entry.Exe!, Arguments(entry)) : Alone ? (Path.Combine(entry.Folder.App, Carry.Script(entry.Recipe.Name)), entry.Choices.Arguments ?? "") : (Home.Window, $"--open {entry.Id}");
 
     /// <summary>
     /// Copies the settings a program has now to where another one will look for them. Without caches and the like. Returns how

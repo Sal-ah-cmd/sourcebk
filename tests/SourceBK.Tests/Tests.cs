@@ -117,6 +117,7 @@ Group("odd", () => Mine.Watching(Equal, Path.Combine(temp, "odd")));
 Group("ahead", () => Mine.Coming(Equal, Path.Combine(temp, "ahead")));
 Group("door", () => { Doors.Words(Equal); Doors.Through(Equal, Path.Combine(temp, "door")); });
 Group("news", () => { Telling.Read(Equal); Telling.Between(Equal, Path.Combine(temp, "news")); });
+Group("locked", () => Lockers.Kept(Equal, Path.Combine(temp, "locked")));
 Group("sorting", () => Moves.Sorted(Equal, Path.Combine(temp, "sorting")));
 if (windows) Group("watching", () => Staying.Real(Equal, Path.Combine(temp, "watching")));
 if (windows) Group("windows", Windows);

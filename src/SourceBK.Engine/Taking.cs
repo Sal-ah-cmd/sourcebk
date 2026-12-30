@@ -188,6 +188,7 @@ public static class Taking
     {
         Version = c.Version, Betas = c.Betas, Code = c.Code, Branch = c.Branch, Auto = c.Auto, WaitDays = c.WaitDays, Options = new(c.Options), Origin = c.Origin, Keeper = c.Keeper, Ids = new(c.Ids), Makers = c.Makers, Like = c.Like is { Length: < 200 } ? c.Like : null, Prints = new(c.Prints), Skip = c.Skip, Passed = c.Passed,
         Kind = c.Kind != null && Kinds.All.Contains(c.Kind) ? c.Kind : null, Install = c.Install is Installs.Portable or Installs.Zip ? c.Install : null, CopyOf = c.CopyOf, IconInside = c.IconInside, Arguments = c.Arguments is { Length: < 1000 } said && !said.Any(char.IsControl) ? said : null,
+        Locked = c.Locked == null ? null : new() { Internet = c.Locked.Internet }, // Its folders are those of the other PC.
         Desktop = c.Desktop, NotOpens = [.. c.NotOpens], NoBackups = c.NoBackups, Category = c.Category, Tags = c.Tags,
     };
 

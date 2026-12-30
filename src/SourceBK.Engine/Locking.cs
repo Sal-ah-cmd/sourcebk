@@ -1,0 +1,199 @@
+using System.Diagnostics;
+
+namespace SourceBK;
+
+/// <summary>What a finished program may get to, if the user locks it in: its own files, a folder of its own for its settings, and this.</summary>
+public sealed record Locked
+{
+    public List<string> Folders { get; set; } = []; // The user's, in which it may read and change everything.
+    public bool Internet { get; set; }
+}
+
+/// <summary>
+/// Opens a finished program in the same kind of cage that builds run in, but on the user's own screen. It's told that the
+/// user's folders are somewhere else, in a folder that's only its own, and that's where it keeps its settings. It has
+/// another identity than its builds, so neither gets to what the other one may.
+/// </summary>
+public static class Locking
+{
+    const string Given = "given.txt";
+
+    /// <summary>The folder that it takes for the user's.</summary>
+    public static string Home(ProgramFolder program) => Path.Combine(program.Locked, "home");
+    public static string Documents(ProgramFolder program) => Path.Combine(Home(program), "Documents");
+
+    /// <summary>True if there's anything of it in there, also while the program isn't locked in anymore.</summary>
+    public static bool Used(ProgramFolder program) => Directory.Exists(Home(program)) && Files.List(Home(program)).Count > 0;
+
+    internal static string Cage(ProgramFolder program) => LocalBuild.Cage(program, "SourceBK.Locked.");
+
+    static (string Name, string Folder)[] Places(ProgramFolder program) => OperatingSystem.IsWindows()
+        ? [("{appdata}", Path.Combine(Home(program), "AppData", "Roaming")), ("{localappdata}", Path.Combine(Home(program), "AppData", "Local")), ("{locallow}", Path.Combine(Home(program), "AppData", "LocalLow")), ("{user}", Home(program))]
+        : [("{appdata}", Path.Combine(Home(program), ".config")), ("{localappdata}", Path.Combine(Home(program), ".local", "share")), ("{user}", Home(program))];
+
+    // ---- Which folders ----
+
+    /// <summary>Why the user can't give a folder to a program, or null. Some hold what the lock is there for, such as the passwords in a browser.</summary>
+    public static string? Against(string folder, string library)
+    {
+        if (!Path.IsPathFullyQualified(folder) || folder.StartsWith(@"\\", StringComparison.Ordinal)) return Lang.Locked.NotLocal;
+        string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder)), user = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (!Directory.Exists(full)) return Lang.Source.No(folder);
+        if (full == Path.TrimEndingDirectorySeparator(Path.GetPathRoot(full)!)) return Lang.Locked.WholeDrive;
+        string[] never =
+        [
+            library, Place.Usual, AppContext.BaseDirectory, Environment.GetFolderPath(Environment.SpecialFolder.Windows), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            Path.Combine(user, OperatingSystem.IsWindows() ? "AppData" : ".local"), Path.Combine(user, ".ssh"), Path.Combine(user, ".gnupg"),
+        ];
+        foreach (string place in never.Where(n => n.Length > 0)) if (Files.Inside(full, place) || Files.Inside(place, full)) return Lang.Locked.TooMuch(place);
+        return Files.Inside(full, user) ? Lang.Locked.TooMuch(user) : null;
+    }
+
+    // ---- Getting ready ----
+
+    /// <summary>
+    /// Makes its folder, and lets it into what it may use. Takes every link out of its folder first, because what's behind
+    /// one is where the program wants it to be, and SourceBK works in there without a lock.
+    /// </summary>
+    internal static void Furnish(Entry entry)
+    {
+        ProgramFolder f = entry.Folder;
+        string home = Home(f), cage = Cage(f);
+        Directory.CreateDirectory(home);
+        if (OperatingSystem.IsWindows()) WindowsProcess.Allow(cage, home, true); // Before there's anything in it, so that all of it inherits this.
+        Files.Unlink(home);
+        foreach ((_, string folder) in Places(f)) Directory.CreateDirectory(folder);
+        Directory.CreateDirectory(Documents(f));
+        Directory.CreateDirectory(Temp(f));
+        Profile.Furnish(home);
+        // What it's asked to open is usually looked for in the documents. So that's where the user's folders are, too.
+        foreach (string folder in Folders(entry))
+        {
+            string name = Path.GetFileName(folder), at = Path.Combine(Documents(f), name);
+            for (int i = 2; Path.Exists(at); i++) at = Path.Combine(Documents(f), $"{name} ({i})");
+            Links.Create(at, folder);
+        }
+        if (!OperatingSystem.IsWindows()) return;
+        WindowsProcess.Allow(cage, f.App, false);
+        if (entry.Choices.Own != null) { Directory.CreateDirectory(Apart.At(entry)); WindowsProcess.Allow(cage, Apart.At(entry), true); }
+        foreach (string folder in Folders(entry)) Let(cage, folder);
+    }
+
+    static string Temp(ProgramFolder program) => Path.Combine(OperatingSystem.IsWindows() ? Path.Combine(Home(program), "AppData", "Local") : Home(program), "Temp");
+
+    static IEnumerable<string> Folders(Entry entry) => entry.Choices.Locked!.Folders.Where(Directory.Exists);
+
+    /// <summary>On a drive without permissions, everyone gets in anyway.</summary>
+    static void Let(string cage, string path)
+    {
+        if (!OperatingSystem.IsWindows() || !OpenDrives.Locks(new DriveInfo(Path.GetPathRoot(path)!).DriveFormat)) return;
+        try { WindowsProcess.Allow(cage, path, true); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { throw new Problem(Lang.Locked.CouldntLet(path, ex.Message)); }
+    }
+
+    /// <summary>A program doesn't get into this folder, or to this file, anymore.</summary>
+    internal static void Keep(ProgramFolder program, string path)
+    {
+        if (!OperatingSystem.IsWindows() || !Path.Exists(path)) return;
+        try { WindowsProcess.Disallow(Cage(program), path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { throw new Problem(Lang.Locked.CouldntLet(path, ex.Message)); }
+    }
+
+    /// <summary>The files it was opened with before are its own no longer.</summary>
+    internal static void TakeBack(ProgramFolder program)
+    {
+        string list = Path.Combine(program.Locked, Given);
+        if (!File.Exists(list)) return;
+        foreach (string file in File.ReadAllLines(list)) try { Keep(program, file); } catch (Problem) { } // It's not the user's anymore, for example.
+        File.Delete(list);
+    }
+
+    /// <summary>Copies the settings that a program has now to where it will look for them. Not if it was locked in before: then it has its own.</summary>
+    internal static int Bring(Entry entry)
+    {
+        int count = 0;
+        if (Used(entry.Folder) || entry.Choices.Own != null) return count;
+        foreach (string place in Backups.Usual(entry))
+        {
+            if (Backups.Homes.Where(h => h.Folder.Length > 0 && Files.Inside(h.Folder, place)).OrderByDescending(h => h.Folder.Length).FirstOrDefault() is not { Name: { } name } from) continue; // Somewhere the user has picked. It won't look there.
+            string into = Path.Combine(Places(entry.Folder).First(p => p.Name == name).Folder, Path.GetRelativePath(from.Folder, place));
+            foreach (FileInfo file in Backups.Settings(place, out _))
+            {
+                string at = Path.Combine(into, Path.GetRelativePath(place, file.FullName));
+                Directory.CreateDirectory(Path.GetDirectoryName(at)!);
+                try { file.CopyTo(at, true); count++; }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // In use. The program makes a new one.
+            }
+        }
+        return count;
+    }
+
+    // ---- Starting ----
+
+    /// <summary>What it's started with. Of the user's own surroundings it gets nothing.</summary>
+    internal static Dictionary<string, string> Surrounded(Entry entry)
+    {
+        ProgramFolder f = entry.Folder;
+        Dictionary<string, string> env = Surroundings.Clean();
+        env["PATH"] = Surroundings.SystemPath;
+        foreach (string key in new[] { "HOME", "USERPROFILE" }) env[key] = Home(f);
+        foreach (string key in new[] { "TEMP", "TMP", "TMPDIR" }) env[key] = Temp(f);
+        Dictionary<string, string> places = Places(f).ToDictionary(p => p.Name, p => p.Folder);
+        foreach (string key in new[] { "APPDATA", "XDG_CONFIG_HOME" }) env[key] = places["{appdata}"];
+        foreach (string key in new[] { "LOCALAPPDATA", "XDG_DATA_HOME" }) env[key] = places["{localappdata}"];
+        foreach ((string name, string value) in Apart.Variables(entry)) env[name] = value;
+        return env;
+    }
+
+    /// <summary>Starts it, with a file of the user's if there's one. That one file is let in, too, until it's opened with another.</summary>
+    internal static Process? Start(Entry entry, string? file, string startIn)
+    {
+        ProgramFolder f = entry.Folder;
+        string cage = Cage(f);
+        if (!Library.Running(entry)) // What's open already has everything it needs, and works in there right now.
+        {
+            TakeBack(f);
+            Furnish(entry);
+        }
+        if (file != null && Path.GetFullPath(file) is var full && File.Exists(full) && !Folders(entry).Any(d => Files.Inside(d, full)))
+        {
+            Let(cage, full);
+            File.AppendAllLines(Path.Combine(f.Locked, Given), [full]);
+        }
+        List<string> write = [Home(f), .. Folders(entry)], words = [.. Runner.Words(Apart.Arguments(entry))];
+        if (entry.Choices.Own != null) write.Add(Apart.At(entry));
+        if (file != null) words.Add(Path.GetFullPath(file));
+        string folder = startIn.Length > 0 && Folders(entry).Any(d => Files.Inside(d, startIn)) ? startIn : Documents(f);
+        Launch launch = new(entry.Exe!, words, folder, Surrounded(entry)) { Cage = new(cage, entry.Choices.Locked!.Internet, write, file != null && File.Exists(file) ? [f.App, Path.GetFullPath(file)] : [f.App]) };
+        return OperatingSystem.IsWindows() ? WindowsProcess.Open(launch) : LinuxProcess.Open(launch);
+    }
+}
+
+public sealed partial class Library
+{
+    /// <summary>
+    /// Locks a program in, changes what it may get to, or lets it out again. It begins with a copy of its settings. What it
+    /// has saved while it was locked in stays in its own folder.
+    /// </summary>
+    public Entry Lock(Entry entry, Locked? how)
+    {
+        entry = Now(entry);
+        if (entry.Kind is Kinds.Command or Kinds.Files) throw new Problem(Lang.Locked.OnlyPrograms);
+        foreach (string folder in how?.Folders ?? []) if (entry.Choices.Locked?.Folders.Contains(folder) != true && Locking.Against(folder, Home.Root) is { } why) throw new Problem(why);
+        if (how != null && entry.Choices.Locked == null) Locking.Bring(entry);
+        foreach (string gone in (entry.Choices.Locked?.Folders ?? []).Except(how?.Folders ?? [], Files.Names)) Locking.Keep(entry.Folder, gone);
+        if (how == null) Locking.TakeBack(entry.Folder);
+        entry = Change(entry, c => c with { Locked = how });
+        if (entry.Installed != null) Put(entry); // Its shortcuts have to go through SourceBK now, or not anymore.
+        return entry;
+    }
+
+    /// <summary>One more folder that a program may get into, or one less.</summary>
+    public Entry Let(Entry entry, string folder, bool on)
+    {
+        Locked now = Now(entry).Choices.Locked ?? throw new Problem(Lang.Locked.Not(entry.Recipe.Name));
+        folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        return Lock(entry, now with { Folders = on ? [.. now.Folders.Append(folder).Distinct(Files.Names)] : [.. now.Folders.Where(f => !Files.Names.Equals(f, folder))] });
+    }
+}

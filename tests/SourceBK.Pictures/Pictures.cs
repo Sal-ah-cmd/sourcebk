@@ -1266,6 +1266,60 @@ Console.WriteLine($"A library of 50 programs shows after {clock.ElapsedMilliseco
 Check("that's quick enough", clock.ElapsedMilliseconds < 1000);
 Picture("fifty programs");
 
+// A program that only gets to what the user picks
+shell.Open(shell.PageOf("pencil", Part.Launch));
+Check("a program that isn't locked in gets everywhere, and it says so", Has(Lang.Locked.Open) && !Has(Lang.Locked.Internet));
+Find<Avalonia.Controls.Primitives.ToggleButton>(Lang.Locked.Lock).IsChecked = true;
+Wait(1);
+Check("locked in, it gets to nothing yet", library.Find("pencil")!.Choices.Locked is { Internet: false, Folders.Count: 0 } && Has(Lang.Locked.LockAbout) && Has(Lang.Locked.InternetOff));
+library.Let(library.Find("pencil")!, game, true);
+shell.Open(shell.PageOf("pencil", Part.Launch));
+Picture("launch, locked in", 1250);
+Check("its folder is there, and can be taken away", Has(game) && Has($"{Lang.Locked.Remove}, {game}"));
+Find<Avalonia.Controls.Primitives.ToggleButton>(Lang.Locked.Internet).IsChecked = true;
+Wait(1);
+shell.Open(shell.PageOf("pencil"));
+Check("its page says how far it gets", library.Find("pencil")!.Choices.Locked!.Internet && Has(Lang.Locked.Reach(1, true)));
+Picture("program, locked in", 900);
+shell.Open(shell.PageOf("pencil", Part.Launch));
+Click($"{Lang.Locked.Remove}, {game}");
+Wait(1);
+Find<Avalonia.Controls.Primitives.ToggleButton>(Lang.Locked.Lock).IsChecked = false;
+Wait(1);
+Check("and it can be let out again", library.Find("pencil")!.Choices.Locked == null && Has(Lang.Locked.Open));
+
+// What's new
+Makers.Forget();
+Makers.Get = (_, _) => System.Text.Encoding.UTF8.GetBytes("""[{"tag_name":"v0.6.9","published_at":"2026-12-12T10:00:00Z","assets":[],"body":"## Drawing\r\n- Brushes can have **two colors** now, see [the manual](https://example.com)\r\n  - Their sizes follow the pressure of a pen\r\n- Large pictures open much faster\r\n\r\n## Fixed\r\n* Undo after closing a tab by @someone in https://github.com/a/pencil/pull/412\r\n\r\nThanks to everyone who helped!\r\n\r\n**Full Changelog**: https://github.com/a/pencil/compare/v0.6.8.3...v0.6.9"}]""");
+library.Change(library.Find("pencil")!, c => c with { Latest = "v0.6.9", Version = null, Skip = null });
+shell.Go(Tab.Updates);
+Click(Lang.Program.WhatsNew);
+Wait(1);
+Picture("what's new", 800);
+Check("what its makers wrote is shown, without links", Has("Brushes can have two colors now, see the manual") && Has("Undo after closing a tab by @someone in #412") && Has(Lang.Notes.Update("0.6.9")));
+Makers.Forget();
+Makers.Get = (_, _) => throw new Problem("There's no answer.");
+shell.Open(new NewsPage("pencil"));
+Wait(1);
+Check("without an answer it says so", Has("There's no answer.") && Has(Lang.Notes.Page));
+
+// A build that wants to download from somewhere else
+Entry chat = library.Add(Recipe.Parse("""{ "name": "Chat Window", "source": "https://github.com/someone/chat-window", "builds": { "any": { "tools": { "node": "any" }, "get": ["npm ci --ignore-scripts"], "steps": ["npm run pack"] } } }"""));
+Write(Path.Combine(chat.Folder.Given, "refused.txt"), "cdn.example.com");
+Files.Write(chat.Folder.Question, Json.Text(new Question { Release = "v0.6.8.3", Sites = ["cdn.example.com"] }));
+shell.Open(shell.PageOf("chat-window"));
+Picture("another site", 800);
+Check("it's asked before a build gets to a site that nobody knows", Has(Lang.Sites.Question("Chat Window 0.6.8.3")) && Has(Lang.Sites.Wants(["cdn.example.com"])) && Has(Lang.Sites.Allow));
+shell.Open(shell.PageOf("chat-window", Part.Build));
+Picture("build, its sites", 1100);
+Check("the build's sites are listed", Has(Lang.Sites.Title) && Has(Lang.Sites.Refused));
+Click($"{Lang.Sites.Allow}, cdn.example.com");
+Wait(0.5);
+Check("one more can be allowed", library.Find("chat-window")!.Choices.Sites is ["cdn.example.com"] && Has(Lang.Sites.Yours));
+Click($"{Lang.Sites.Forbid}, cdn.example.com");
+Wait(0.5);
+Check("and taken back", library.Find("chat-window")!.Choices.Sites.Count == 0 && Has(Lang.Sites.Refused));
+
 Console.WriteLine(problems == 0 ? "All good" : $"{problems} problems");
 return problems == 0 ? 0 : 1;
 

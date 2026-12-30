@@ -51,8 +51,8 @@ public sealed class LocalBuild : IBuildPlace
     public string Name => OperatingSystem.IsWindows() ? "AppContainer" : "bubblewrap";
 
     /// <summary>Windows takes up to 64 characters. A longer name is cut, with something at the end that keeps it apart from others.</summary>
-    internal static string Cage(ProgramFolder program) =>
-        $"SourceBK.{program.Id}" is { Length: <= 64 } name ? name : $"SourceBK.{program.Id[..40]}.{Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(program.Id)))[..12]}";
+    internal static string Cage(ProgramFolder program, string kind = "SourceBK.") =>
+        $"{kind}{program.Id}" is { Length: <= 64 } name ? name : $"{kind}{program.Id[..(49 - kind.Length)]}.{Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(program.Id)))[..12]}";
 
     Drives? drives;
 
@@ -100,7 +100,9 @@ public sealed class LocalBuild : IBuildPlace
 
     public void Forget(ProgramFolder program)
     {
-        if (OperatingSystem.IsWindows()) WindowsProcess.Forget(Cage(program));
+        if (!OperatingSystem.IsWindows()) return;
+        WindowsProcess.Forget(Cage(program));
+        WindowsProcess.Forget(Locking.Cage(program));
     }
 
     public int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel)

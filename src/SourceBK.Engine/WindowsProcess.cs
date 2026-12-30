@@ -112,6 +112,51 @@ sealed unsafe partial class WindowsProcess : IRunning
         }
     }
 
+    /// <summary>
+    /// Starts a finished program in a cage on the user's own screen, and leaves it alone. It isn't ended when SourceBK
+    /// ends, and nothing of what it prints is read.
+    /// </summary>
+    public static System.Diagnostics.Process Open(Launch launch)
+    {
+        (string exe, string command) = CommandLine(launch);
+        Cage cage = launch.Cage!;
+        nint sid = Container(cage.Name), attributes = 0, lesser = 0, client = 0;
+        try
+        {
+            if (launch.Env.TryGetValue("LOCALAPPDATA", out string? local)) Directory.CreateDirectory(Path.Combine(local, "Packages", cage.Name, "AC", "Temp"));
+            nuint size = 0;
+            InitializeProcThreadAttributeList(0, 1, 0, ref size);
+            attributes = Marshal.AllocHGlobal((nint)size);
+            Must(InitializeProcThreadAttributeList(attributes, 1, 0, ref size), Lang.Build.PrepareStart);
+            Capabilities capabilities = new() { AppContainer = sid };
+            SidAndAttributes* internet = stackalloc SidAndAttributes[1];
+            if (cage.Internet)
+            {
+                Must(ConvertStringSidToSidW("S-1-15-3-1", out client), Lang.Build.AllowInternet);
+                internet[0] = new() { Sid = client, Attributes = 4 };
+                capabilities.List = internet;
+                capabilities.Count = 1;
+            }
+            Must(UpdateProcThreadAttribute(attributes, 0, SecurityCapabilities, &capabilities, (nuint)sizeof(Capabilities), 0, 0), Lang.Build.PrepareSandbox);
+            StartupInfo info = new() { Size = (uint)sizeof(StartupInfo), Attributes = attributes };
+            lesser = Lesser(true);
+            char[] line = [.. command, '\0'], environment = Block(launch.Env);
+            ProcessInformation started;
+            bool ok;
+            fixed (char* c = line, e = environment) ok = CreateProcessAsUserW(lesser, exe, c, 0, 0, false, UnicodeEnvironment | ExtendedInfo, e, launch.Folder, &info, &started);
+            if (!ok) throw new Win32Exception(Marshal.GetLastPInvokeError());
+            try { return System.Diagnostics.Process.GetProcessById((int)started.ProcessId); }
+            finally { CloseHandle(started.Thread); CloseHandle(started.Process); }
+        }
+        finally
+        {
+            if (lesser != 0) CloseHandle(lesser);
+            if (attributes != 0) { DeleteProcThreadAttributeList(attributes); Marshal.FreeHGlobal(attributes); }
+            if (client != 0) LocalFree(client);
+            FreeSid(sid);
+        }
+    }
+
     static Thread Reader(nint pipe, Action<string> heard)
     {
         Thread thread = new(() =>
@@ -244,9 +289,9 @@ sealed unsafe partial class WindowsProcess : IRunning
 
     /// <summary>
     /// The user's sign-in without most of its rights: no administrator, no privileges, and without the part that opens the
-    /// user's own screen. Windows lets anything in a cage go there that has it.
+    /// user's own screen. Windows lets anything in a cage go there that has it. A program that's "shown" to the user keeps that.
     /// </summary>
-    static nint Lesser()
+    static nint Lesser(bool shown = false)
     {
         const uint disableMost = 1, primary = 0x0001 | 0x0002 | 0x0008 | 0x0080; // Assign, duplicate, query, change its defaults.
         Must(OpenProcessToken(GetCurrentProcess(), primary, out nint own), Lang.Build.PrepareSandbox);
@@ -260,7 +305,7 @@ sealed unsafe partial class WindowsProcess : IRunning
             SidAndAttributes* without = stackalloc SidAndAttributes[2];
             without[0] = new() { Sid = administrators };
             uint count = 1;
-            if (*(uint*)groups > 0) without[count++] = new() { Sid = ((SidAndAttributes*)((byte*)groups + sizeof(nint)))->Sid };
+            if (!shown && *(uint*)groups > 0) without[count++] = new() { Sid = ((SidAndAttributes*)((byte*)groups + sizeof(nint)))->Sid };
             Must(CreateRestrictedToken(own, disableMost, count, without, 0, 0, 0, 0, out nint lesser), Lang.Build.PrepareSandbox);
             // If SourceBK itself runs as administrator, what it starts belongs to the administrators. Without that group, it couldn't even get at itself.
             string user = WindowsIdentity.GetCurrent().User!.Value;
@@ -308,8 +353,34 @@ sealed unsafe partial class WindowsProcess : IRunning
     /// <summary>Lets every cage read a folder: the shared tools, which hold nothing private.</summary>
     public static void AllowAll(string folder) => Allow(new SecurityIdentifier("S-1-15-2-1"), folder, false);
 
+    /// <summary>Takes back whatever one cage may do in a folder, or with a file.</summary>
+    public static void Disallow(string name, string path)
+    {
+        SecurityIdentifier who = Identity(name);
+        if (File.Exists(path))
+        {
+            FileInfo file = new(path);
+            FileSecurity rules = file.GetAccessControl(AccessControlSections.Access);
+            rules.PurgeAccessRules(who);
+            file.SetAccessControl(rules);
+            return;
+        }
+        DirectoryInfo folder = new(path);
+        DirectorySecurity security = folder.GetAccessControl(AccessControlSections.Access);
+        security.PurgeAccessRules(who);
+        folder.SetAccessControl(security);
+    }
+
     static void Allow(SecurityIdentifier who, string folder, bool write)
     {
+        if (File.Exists(folder))
+        {
+            FileInfo file = new(folder);
+            FileSecurity rules = file.GetAccessControl(AccessControlSections.Access);
+            rules.AddAccessRule(new(who, write ? FileSystemRights.Modify : FileSystemRights.ReadAndExecute, AccessControlType.Allow));
+            file.SetAccessControl(rules);
+            return;
+        }
         DirectoryInfo info = new(folder);
         DirectorySecurity security = info.GetAccessControl(AccessControlSections.Access);
         FileSystemRights rights = write ? FileSystemRights.Modify | FileSystemRights.DeleteSubdirectoriesAndFiles : FileSystemRights.ReadAndExecute;

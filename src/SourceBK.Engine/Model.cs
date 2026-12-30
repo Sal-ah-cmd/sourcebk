@@ -214,6 +214,7 @@ public sealed record Choices : IFormatted
     public bool? IconInside { get; set; }        // Also in the program file itself. Unset is yes.
     public string? Arguments { get; set; }       // What it's started with.
     public string? StartIn { get; set; }         // The folder it's started in. Unset, it's the user's documents.
+    public Locked? Locked { get; set; }          // It only gets to its own files and these folders. Unset, to everything the user gets to.
     public bool? Desktop { get; set; }           // A shortcut on the desktop.
     public List<string> NotOpens { get; set; } = []; // Kinds of files it could open, but shouldn't.
     public string? SettingsAt { get; set; }      // The folder with its own settings, if SourceBK didn't find the right one.

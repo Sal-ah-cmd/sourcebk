@@ -284,6 +284,47 @@ sealed class LaunchPart : Page
     /// <summary>Nothing on here changes by itself, and someone may be typing.</summary>
     public override void Changed() { }
 
+    IReadOnlyList<OpenDrive>? drives; // Those that Windows can't lock.
+
+    async void Lock(Func<Entry, Entry> change, string? say = null)
+    {
+        if (Library.Find(id) is not { } entry || !await Shell.Try(() => change(entry))) { Redraw(); return; }
+        if (say != null) Shell.Say(say, true);
+        if (drives == null) try { drives = await Task.Run(OpenDrives.Now); } catch (Problem) { }
+        Redraw();
+    }
+
+    async void Let()
+    {
+        IReadOnlyList<IStorageFolder> folders = await Shell.StorageProvider.OpenFolderPickerAsync(new() { Title = Lang.Locked.PickTitle });
+        if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } chosen) Lock(entry => Library.Let(entry, chosen, true));
+    }
+
+    /// <summary>Whether the program only gets to what the user has picked, and what that is.</summary>
+    StackPanel Locks(Entry entry)
+    {
+        Locked? now = entry.Choices.Locked;
+        string name = entry.Recipe.Name;
+        List<Control> rows = [Ui.Setting(Lang.Locked.Lock, now != null ? Lang.Locked.LockAbout : Lang.Locked.Open, Ui.Switch(Lang.Locked.Lock, now != null, on => Lock(e => Library.Lock(e, on ? new() : null), Lang.Locked.Now(name, on))))];
+        if (now != null)
+        {
+            rows.Add(Ui.Setting(Lang.Locked.Internet, now.Internet ? Lang.Locked.InternetOn : Lang.Locked.InternetOff, Ui.Switch(Lang.Locked.Internet, now.Internet, on => Lock(e => Library.Lock(e, e.Choices.Locked! with { Internet = on })))));
+            foreach (string folder in now.Folders)
+            {
+                Button away = Ui.Button(Lang.Locked.Remove, () => Lock(e => Library.Let(e, folder, false)));
+                AutomationProperties.SetName(away, $"{Lang.Locked.Remove}, {folder}");
+                rows.Add(Ui.Setting(folder, Directory.Exists(folder) ? Lang.Locked.FolderAbout : Lang.Locked.FolderGone, away));
+            }
+        }
+        string home = Locking.Home(entry.Folder);
+        if (Directory.Exists(home)) rows.Add(Ui.Setting(Lang.Locked.Own, Lang.Locked.OwnAbout, Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(home))));
+        string? tried = entry.Installed?.Trial;
+        return Ui.Column(8, Ui.Heading(Lang.Locked.Title), Ui.Rows(rows), now == null ? null : Ui.Flow(Ui.Button(Lang.Locked.Add, Let)),
+            Ui.Quiet(tried == Trial.Good ? Lang.Locked.Good : tried != null ? Lang.Locked.Bad : Lang.Locked.Unknown),
+            now == null ? null : Ui.Quiet($"{Lang.Locked.Still} {Lang.Locked.Settings}"),
+            now != null && drives is { Count: > 0 } open ? Ui.Note(Ui.Text(Lang.Locked.Drives(OpenDrive.Names(open)))) : null);
+    }
+
     /// <summary>What can be typed for a command line tool, and where it's typed.</summary>
     StackPanel Terminal(Entry entry)
     {
@@ -309,7 +350,7 @@ sealed class LaunchPart : Page
             string about = !on ? Lang.Tabs.OpensNot : !OperatingSystem.IsWindows() || entry.Installed == null || ProgramDestination.Opens(entry, type) ? Lang.Tabs.Opens : Lang.Tabs.OpensOther;
             return (Control)Ui.Setting(type, about, Ui.Switch(type, on, value => Change(c => c with { NotOpens = value ? [.. c.NotOpens.Where(t => t != type)] : [.. c.NotOpens, type] }, true)));
         })];
-        return Ui.Column(16, Ui.Rows([text, folder]),
+        return Ui.Column(16, Ui.Rows([text, folder]), Locks(entry),
             Ui.Heading(Lang.Tabs.Shortcuts), now.Install != null ? Ui.Quiet(Lang.Tabs.NoShortcuts) : Ui.Rows([
                 Ui.Setting(Lang.Tabs.Menu, Lang.Tabs.MenuAbout, Ui.Quiet(Lang.Tabs.Always)),
                 Ui.Setting(Lang.Tabs.Desktop, Lang.Tabs.DesktopAbout, Ui.Switch(Lang.Tabs.Desktop, now.Desktop ?? Library.Settings.DesktopShortcuts, on => Change(c => c with { Desktop = on })))]),

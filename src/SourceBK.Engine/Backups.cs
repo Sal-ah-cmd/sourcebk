@@ -29,7 +29,7 @@ public static partial class Backups
 {
     const int Most = 5, MostFiles = 20_000;
     const long EachMost = 20L << 20, AllMost = 100L << 20;
-    const string Stamp = "yyyyMMdd-HHmmss", Note = "backup.json", Beside = "app", OwnFolder = "{program}/settings";
+    const string Stamp = "yyyyMMdd-HHmmss", Note = "backup.json", Beside = "app", OwnFolder = "{program}/settings", LockedFolder = "{program}/locked";
 
     // Made again by the program itself, and often much larger than its settings.
     [System.Text.RegularExpressions.GeneratedRegex(@"cache|^(temp|tmp|logs?|crash(pad|es)?|crash ?reports?|blob_storage|gpu|shaders?|service worker|updates?|updater)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
@@ -62,6 +62,7 @@ public static partial class Backups
     public static List<string> Places(Entry entry)
     {
         if (entry.Choices.Own != null) return Directory.Exists(Apart.At(entry)) ? [Apart.At(entry)] : [];
+        if (entry.Choices.Locked != null) return Locking.Used(entry.Folder) ? [Locking.Home(entry.Folder)] : [];
         return Usual(entry);
     }
 
@@ -283,6 +284,7 @@ public static partial class Backups
     static bool Usable(string place, HashSet<string> names, Entry entry)
     {
         if (place == OwnFolder) return entry.Choices.Own != null;
+        if (place == LockedFolder) return entry.Choices.Locked != null;
         string[] parts = place.Split('/');
         if (parts.Length is < 2 or > 4 || !Homes.Any(h => h.Name == parts[0]) || parts.Skip(1).Any(p => p.Length == 0 || p is "." or ".." || p.IndexOfAny(['\\', ':']) >= 0 || p.Any(char.IsControl) || p.EndsWith('.') || p.EndsWith(' '))) return false;
         if (Shared.Contains(parts[1]) || !names.Contains(Plain(parts[^1])) || Passing().IsMatch(parts[^1])) return false;
@@ -292,10 +294,10 @@ public static partial class Backups
     static string Name(string key, string folder, FileInfo file) => $"{key}/{Path.GetRelativePath(folder, file.FullName).Replace('\\', '/')}";
 
     /// <summary>A folder written so that it's found again if the user's folder is called something else one day.</summary>
-    static string Short(string folder, Entry entry) => folder == Apart.At(entry) ? OwnFolder :
+    static string Short(string folder, Entry entry) => folder == Apart.At(entry) ? OwnFolder : folder == Locking.Home(entry.Folder) ? LockedFolder :
         Homes.FirstOrDefault(h => h.Folder.Length > 0 && Files.Inside(h.Folder, folder)) is { Name: { } name } home ? $"{name}/{Path.GetRelativePath(home.Folder, folder).Replace('\\', '/')}" : folder;
 
-    static string Long(string place, Entry entry) => place == OwnFolder ? Apart.At(entry) : Homes.FirstOrDefault(h => place.StartsWith(h.Name + "/", StringComparison.Ordinal)) is { Name: { } name } home ? Path.GetFullPath(Path.Combine(home.Folder, place[(name.Length + 1)..])) : place;
+    static string Long(string place, Entry entry) => place == OwnFolder ? Apart.At(entry) : place == LockedFolder ? Locking.Home(entry.Folder) : Homes.FirstOrDefault(h => place.StartsWith(h.Name + "/", StringComparison.Ordinal)) is { Name: { } name } home ? Path.GetFullPath(Path.Combine(home.Folder, place[(name.Length + 1)..])) : place;
 
     /// <summary>Only the last few are kept. "but" are ones that are needed right now.</summary>
     public static void Tidy(ProgramFolder folder, params string?[] but)
