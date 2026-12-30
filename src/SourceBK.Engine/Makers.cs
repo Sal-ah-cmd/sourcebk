@@ -388,11 +388,10 @@ public sealed partial class Library
         if (!Makers.Asks(recipe.Source)) return [];
         List<string> names = Names(choices?.CopyOf is { } first ? recipe with { Name = first } : recipe);
         List<(MakersRelease Release, MakersFile File)> all = [];
+        if (OnlyInstaller(recipe, cancel)) return []; // There can still be something else from years ago, but that's nothing to offer.
         foreach (MakersRelease one in Makers.Releases(recipe.Source, cancel))
             // What its makers call an early version is one, also if its name doesn't say so.
             if (Versions.IsRelease(one.Release) && (!one.Early || Versions.IsBeta(one.Release) || choices?.Betas == true) && Makers.Pick(one, names, System, choices?.Like) is { } file && !all.Exists(a => a.Release.Release == one.Release)) all.Add((one, file));
-        // If the newest one is an installer after all, the ones before it are, too.
-        if (all.Count > 0 && Makers.Hidden(all[0].File, cancel)) all.RemoveAll(a => Makers.Kind(a.File.Name) == "exe" && !Makers.Portable(a.File.Name));
         return all;
     }
 
@@ -401,7 +400,7 @@ public sealed partial class Library
 
     /// <summary>True if the newest release has something for this PC, but only an installer.</summary>
     public bool OnlyInstaller(Recipe recipe, CancellationToken cancel) =>
-        Makers.Asks(recipe.Source) && Makers.Releases(recipe.Source, cancel).Find(r => !r.Early && r.Files.Count > 0) is { } newest && (Makers.OnlyInstaller(newest, Names(recipe), System) || Makers.Pick(newest, Names(recipe), System, null) is { } file && Makers.Hidden(file, cancel));
+        Makers.Asks(recipe.Source) && Makers.Releases(recipe.Source, cancel).Where(r => !r.Early && r.Files.Count > 0 && Versions.IsRelease(r.Release) && !Versions.IsBeta(r.Release)).OrderByDescending(r => r.Release, Comparer<string>.Create(Versions.Compare)).FirstOrDefault() is { } newest && (Makers.OnlyInstaller(newest, Names(recipe), System) || Makers.Pick(newest, Names(recipe), System, null) is { } file && Makers.Hidden(file, cancel));
 
     /// <summary>The file behind a release, if it's still the one that was there when SourceBK first saw it. Otherwise the user is asked.</summary>
     (MakersRelease, MakersFile) Offered(Entry entry, string release, Action<string> log, CancellationToken cancel)

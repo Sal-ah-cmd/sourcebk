@@ -146,7 +146,7 @@ Nobody checks what you change. The build is still locked in, but the program tha
 
 ## Is it still what was installed?
 
-A virus often hides in programs that are there already. So before SourceBK opens a program, it compares everything in it that can run with what was installed, and looks for libraries that turned up next to it. That usually takes less than a second. The background check does the same once a day, also for programs that you only open from the Start menu. If something is different, the program isn't opened, and you decide: put the right files back, or say that you know about it. Some programs update themselves, and then that's fine.
+A virus often hides in programs that are there already. So before SourceBK opens a program, it compares everything in it that can run with what was installed, and looks for libraries that turned up next to it. That takes less than a second for most programs, and about two for one with 400 MB. The background check does the same once a day, also for programs that you only open from the Start menu. If something is different, the program isn't opened, and you decide: put the right files back, or say that you know about it. Some programs update themselves, and then that's fine.
 
 This finds changes, it doesn't stop them. A shortcut in the Start menu starts the program directly, so there the change is only noticed at the next check. And a virus that knows SourceBK could change what SourceBK remembers, too. A switch in the settings turns it off.
 

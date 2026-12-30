@@ -66,6 +66,7 @@ $file = ($said -join '') -replace '^This is your copy: ', ''
 Check 'a file of the source can be changed' ((Test-Path $file) -and $file -like "$home2\programs\brotli\own\code\*")
 (Get-Content $file -Raw).Replace('"Usage: ', '"Mine: ') | Set-Content $file -NoNewline
 Said (& $sourcebk edit brotli)
+Get-Content "$home2\programs\brotli\log.txt" | Where-Object { $_ -match 'Source is|Visual Studio|Using' } | ForEach-Object { "     $_" }
 Said (& $sourcebk build brotli v1.1.0)
 Check 'the same version has it after another build' ((Helps) -match '^Mine: ' -and (Record 'brotli').edits)
 Said (& $sourcebk build brotli v1.2.0)

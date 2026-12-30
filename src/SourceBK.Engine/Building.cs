@@ -190,6 +190,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             foreach (Step step in entry.Get.Concat(entry.Steps)) log($"Worked out: {step}");
             ready = Prepare(entry, say, cancel);
         }
+        if (VisualStudio.Took.TotalSeconds > 3 && ready.Exists(t => t.Key == "msvc")) log($"Visual Studio took {VisualStudio.Took.TotalSeconds:0} seconds to say where its compiler is");
         foreach (ReadyTool tool in ready) log($"Using {tool.Key} {tool.Version}{(tool.Root != null && tool.Key != "msvc" ? "" : " from this PC")}");
         foreach ((string file, string text) in entry.Write ?? [])
         {

@@ -10,12 +10,16 @@ public static partial class VisualStudio
 
     static ReadyTool? found;
 
+    /// <summary>How long Visual Studio took to say where everything is. It goes into the log, because that can be a minute, and then someone wonders.</summary>
+    internal static TimeSpan Took { get; private set; }
+
     public static ReadyTool? Find()
     {
         if (!OperatingSystem.IsWindows()) return null;
         if (found != null) return found;
         string where = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft Visual Studio", "Installer", "vswhere.exe");
         if (!File.Exists(where)) return null;
+        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
         List<string> lines = [];
         Dictionary<string, string> env = Surroundings.Clean();
         Runner.Run(new(where, ["-products", "*", "-format", "text", "-nologo", "-utf8", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"], Path.GetTempPath(), env), lines.Add);
@@ -44,6 +48,7 @@ public static partial class VisualStudio
         // Only what the compiler added, so nothing else from the user's setup slips in.
         Dictionary<string, string> added = after.Where(p => !env.TryGetValue(p.Key, out string? before) || before != p.Value)
             .Where(p => p.Key != "PROMPT").ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase);
+        Took = clock.Elapsed;
         return found = new("msvc", $"{compiler} with SDK {sdk}", "") { Env = added };
     }
 

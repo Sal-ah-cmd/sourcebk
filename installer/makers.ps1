@@ -5,7 +5,7 @@ $ErrorActionPreference = 'Stop'
 $most = 30
 $sourcebk = "$app\command\sourcebk.exe"
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=full' -Wait
-foreach ($link in 'tildearrow/furnace', 'JannisX11/blockbench', 'godotengine/godot', 'LibreSprite/LibreSprite', 'guillaumechereau/goxel', 'audacity/audacity', 'notepad-plus-plus/notepad-plus-plus', 'jgraph/drawio-desktop', 'PintaProject/Pinta') {
+foreach ($link in 'tildearrow/furnace', 'JannisX11/blockbench', 'godotengine/godot', 'LibreSprite/LibreSprite', 'ShareX/ShareX', 'audacity/audacity', 'notepad-plus-plus/notepad-plus-plus', 'jgraph/drawio-desktop', 'PintaProject/Pinta') {
     "== $link"
     $said = & $sourcebk add "https://github.com/$link" download
     $id = if ($LASTEXITCODE -eq 0) { ($said[-1] -split ' ')[-1] }
