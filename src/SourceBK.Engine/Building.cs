@@ -149,9 +149,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         string name = Versions.Named(recipe.Name, release);
         log($"SourceBK building {name} for {system}, {began:yyyy-MM-dd HH:mm}");
         Room(program);
-        // What a version leaves behind makes the next one quicker. If it was a bad one, that's no help to the good one before it.
         string last = Path.Combine(program.Given, "last.txt");
-        if (File.Exists(last) && Versions.Back(File.ReadAllText(last), release) && Directory.Exists(program.Work))
+        if (Fresh(program, release) && Directory.Exists(program.Work))
         {
             log("Starting clean, because this goes back to an older version");
             Files.Delete(program.Work);
@@ -288,7 +287,14 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
 
     /// <summary>A recipe's fingerprint: tells whether its steps are the ones the user has seen.</summary>
     public static string Print(Recipe recipe) =>
-        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Json.Text(recipe))))[..16];
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Json.Text(recipe.Builds.Values.All(b => b.Takes == null) ? recipe : recipe with { Builds = recipe.Builds.ToDictionary(b => b.Key, b => b.Value with { Takes = null }) }))))[..16]; // How long it takes changes nothing about how it's built.
+
+    /// <summary>
+    /// True if this version is built with nothing to begin from. What a version leaves behind makes the next one quicker. If it
+    /// was a bad one, that's no help to the good one before it.
+    /// </summary>
+    public static bool Fresh(ProgramFolder program, string release) =>
+        !Directory.Exists(program.Work) || Path.Combine(program.Given, "last.txt") is var last && File.Exists(last) && Versions.Back(File.ReadAllText(last), release);
 
     static void Room(ProgramFolder program)
     {
@@ -402,7 +408,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             if (entry.Steps[i].Otherwise && !failed) continue;
             string title = Lang.Build.Building(name), part = entry.Steps.Count == 1 ? "" : Lang.Build.Step(i + 1, entry.Steps.Count);
             int last = -1;
-            say(new(title, part));
+            string? count = part.Length == 0 ? null : part;
+            say(new(title, part) { Step = count });
             int code = place.Run(room, entry.Steps[i], false, line =>
             {
                 log(line);
@@ -413,7 +420,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
                 int now = (int)(100L * step / all);
                 if (now == last && step % 10 != 0) return;
                 last = now;
-                say(new(title, percent ? part : Lang.Build.Pieces(step, all), now));
+                say(new(title, percent ? part : Lang.Build.Pieces(step, all), now) { Step = count });
             }, cancel);
             if (code != 0 && !entry.Steps[i].MayFail) return entry.Steps[i].Command;
             failed = code != 0;

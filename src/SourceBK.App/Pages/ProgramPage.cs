@@ -14,6 +14,7 @@ sealed class ProgramPage(string id) : Page
     string drawnAs = "";
     IReadOnlyList<OpenDrive> held = [];
     (long All, long Program, long Build)? space;
+    (string, string?, string?)? expect; // What a first build takes.
     bool moves; // There's another drive it could be on.
     (string Name, Saved About)? before; // After going back a version: its settings from back then.
 
@@ -100,6 +101,7 @@ sealed class ProgramPage(string id) : Page
     async void Measure()
     {
         if (Library.Find(id, true) is not { } entry) return;
+        expect = entry.Installed == null && !entry.Folder.Away ? await Task.Run(() => Say.Expect(Library, entry.Recipe, entry)) : null;
         moves = await Task.Run(() => entry.Folder.Far != null || Moving.For(entry.Folder, Library.Home).Count > 0);
         space = await Task.Run(() => (Library.Space(entry), Files.Size(entry.Folder.App) + Files.Size(entry.Folder.Previous), Library.Building(entry.Folder) + Files.Size(entry.Folder.Given)));
         Redraw();
@@ -286,6 +288,7 @@ sealed class ProgramPage(string id) : Page
     {
         string source = entry.Recipe.Source;
         List<(string, Control)> facts = entry.Choices.Install == Installs.Try ? [] : [(Lang.Tabs.Updates, Updates(entry))];
+        if (expect is { } first0 && entry.Installed == null) facts.Insert(0, (Lang.Add.Takes, AddPage.Takes(first0)));
         string own = entry.Choices.Own != null ? entry.Choices.Install == Installs.Portable ? Lang.Installing.OwnFolder : Lang.Installing.OwnSettings : entry.Choices.Install == Installs.Portable ? Lang.Installing.SharedFolder : "";
         if (entry.Choices.Install != null || own.Length > 0) facts.Add((Lang.Installing.How, Ui.Text(Lang.Installing.Named(entry.Choices.Install, own))));
         if (entry.Previous is { } before) facts.Add((Lang.Tabs.Before, Ui.Row(12, Ui.Text(Ui.Called(before.Version)), Ui.Button(Lang.Tabs.GoBack, () =>
@@ -395,7 +398,7 @@ sealed class ProgramPage(string id) : Page
             if (!held.SequenceEqual(Library.Held)) { Redraw(); return; }
             Progress now = job.Latest;
             bar.Percent = now.Percent;
-            string text = Say.Doing(now);
+            string text = Library.Pace?.Left is { } left ? $"{Say.Doing(now)}. {Lang.Builds.Left(left)}" : Say.Doing(now);
             if (detail.Text != text) detail.Text = text;
             return;
         }

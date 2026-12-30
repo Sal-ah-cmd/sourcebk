@@ -301,6 +301,59 @@ static class Moves
         equal("something that isn't readable is only that", (Json.FromNewer("{ nothing"), Json.FromNewer("[2]"), Json.FromNewer("{\"format\":\"2\"}")), (false, false, false));
     }
 
+    /// <summary>How long a build takes, and what's said about it before and meanwhile.</summary>
+    public static void Paced(Action<string, object?, object?> equal, string temp)
+    {
+        DateTimeOffset now = DateTimeOffset.UnixEpoch;
+        Pace Go(Course? before) => new(before, () => now);
+        void Wait(double seconds) => now = now.AddSeconds(seconds);
+        Pace first = Go(null);
+        first.Take(new("Downloading Demo 1.0"));
+        Wait(20);
+        first.Take(new("Checking"));
+        Wait(0.2);
+        first.Take(new("Building Demo 1.0", "Step 1 of 2") { Step = "Step 1 of 2" });
+        Wait(100);
+        first.Take(new("Building Demo 1.0", "5 of 10 pieces", 50) { Step = "Step 2 of 2" });
+        equal("the first time, nothing is guessed", first.Left, null);
+        Wait(300);
+        string Told(Pace pace) => string.Join('|', pace.Parts.Select(p => $"{p.Name} {p.Took.TotalSeconds:0}{(p.Now ? " now" : "")}"));
+        equal("each part has its time", Told(first), "Downloading Demo 1.0 20|Building Demo 1.0, step 1 of 2 100|Building Demo 1.0, step 2 of 2 300 now");
+        Course course = first.Course(true);
+        equal("and is written down without its numbers", (string.Join('|', course.Stages.Select(s => $"{s.Name} {s.Seconds}")), course.Total.TotalSeconds), ("Downloading Demo # 20|Building Demo #, step 1 of 2 100|Building Demo #, step 2 of 2 300", 420.0));
+
+        double Left(Pace pace) => Math.Round(pace.Left!.Value.TotalSeconds);
+        Course last = new() { Stages = [new() { Name = "Get #", Seconds = 20 }, new() { Name = "Build #", Seconds = 200 }, new() { Name = "Test", Seconds = 10 }] };
+        Pace second = Go(last);
+        second.Take(new("Preparing something new"));
+        equal("something that wasn't there before", Left(second), 230.0);
+        second.Take(new("Get 2.0"));
+        Wait(5);
+        equal("then what's left of it all", Left(second), 225.0);
+        second.Take(new("Build 2.0", "", 0));
+        Wait(50);
+        equal("in the middle", Left(second), 160.0);
+        second.Take(new("Build 2.0", "", 20));
+        equal("some of it done, both count", Left(second), Math.Round((200.0 + 150) / 2 + 10));
+        Wait(50);
+        second.Take(new("Build 2.0", "", 80));
+        equal("most of it done, only this build does", Left(second), 35.0);
+        second.Take(new("Test"));
+        Wait(60);
+        equal("never less than nothing", Left(second), 0.0);
+
+        // With a real library
+        (Library library, _) = Start(temp);
+        Recipe recipe = Made("Demo", "https://example.com/a/demo"), takes = recipe with { Builds = recipe.Builds.ToDictionary(b => b.Key, b => b.Value with { Takes = new() { Minutes = [3, 8], Megabytes = 500 } }) };
+        equal("how long it takes is no other way of building", Builder.Print(takes), Builder.Print(recipe));
+        Expected before = Expected.Of(library, takes);
+        equal("before the first time", (before.Least?.TotalMinutes, before.Most?.TotalMinutes, before.Mine, before.Build, before.Tools), ((double?)3, (double?)8, false, 500L << 20, 0L));
+        equal("nothing is made up", Expected.Of(library, recipe).Least, null);
+        library.Add(takes);
+        Entry entry = Build(library, "demo", "v1.0");
+        equal("after that, from this PC", (File.Exists(entry.Folder.Times), Expected.Of(library, takes, entry).Mine, library.Pace == null), (true, true, true));
+    }
+
     public static void Sorted(Action<string, object?, object?> equal, string temp)
     {
         string Of(params (string File, string Text)[] files)

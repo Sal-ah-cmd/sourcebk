@@ -216,6 +216,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
                 pick is not { Kind: not Picked.Release } || Library.TakesCode(found) ? null : Ui.Note(Ui.Text(Lang.Picking.Unfit)), Ui.Card(Ui.Fields([.. fields])));
         }
         if (!there && Library.KeptFor(found) is { } kept) fields.Add((Lang.Parting.Before, Ui.Text(kept.Choices.Icon == null ? Lang.Parting.Back : Lang.Parting.BackIcon)));
+        if (!there) fields.Add((Lang.Add.Takes, Takes(Say.Expect(Library, found))));
         if (once.Length > 0) fields.Add((Lang.Add.AlsoGets, Ui.Text(Lang.Add.Once(once))));
         if (big is { } b) fields.Add((Lang.Add.Needs, Ui.Text(Lang.Add.WindowsAsks(b.Name, b.Size), "Problem")));
         if (found.License.Length > 0) fields.Add((Lang.Add.License, Ui.Text(found.License)));
@@ -237,6 +238,9 @@ sealed class AddPage(string start = "", string? into = null) : Page
         button.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
         return button;
     }
+
+    public static StackPanel Takes((string Time, string? Room, string? Short) expect) =>
+        Ui.Column(2, Ui.Text(expect.Time), expect.Room == null ? null : Ui.Quiet(expect.Room, "Small"), expect.Short == null ? null : Ui.Text(expect.Short, "Problem", "Small"));
 
     /// <summary>The versions to choose from, the newest first. Null if there's only the one.</summary>
     Control? Offer(Recipe found, bool there)

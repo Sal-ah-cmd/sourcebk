@@ -65,6 +65,7 @@ public sealed record ProgramFolder(string Root)
     public string Kept => Path.Combine(Root, "kept.json");        // Of a program that was removed: what the user picked, in case it comes back.
     public string Before => Path.Combine(Root, "before.json");    // How it was built before the user pointed it to another address.
     public string Left => Path.Combine(Root, "left.txt");         // Where it was before it was moved, as long as that isn't deleted.
+    public string Times => Path.Combine(Root, "times.json");      // How long its last builds took, part by part.
     public string Log => Path.Combine(Root, "log.txt");
     public string App => Path.Combine(Large, "app");               // The version in use.
     public string Previous => Path.Combine(Large, "previous");

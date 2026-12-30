@@ -827,7 +827,7 @@
   "msys2": {
     "name": "MSYS2",
     "special": "msys2",
-    "size": "about 1 GB",
+    "size": "about 1 GB", "room": 1000,
     "versions": [
       {
         "version": "20261216",

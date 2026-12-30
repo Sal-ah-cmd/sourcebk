@@ -318,6 +318,9 @@ public sealed partial class Library
     public List<string> OnThisPc(Entry entry) =>
         [.. new[] { entry.Waiting, entry.Installed, entry.Previous }.Where(b => Ours(entry, b)).Select(b => b?.Version).OfType<string>().Distinct().Where(v => v == entry.Previous?.Version || Here(entry, v) != null)];
 
+    /// <summary>How the build that's running gets on, or null if there's none.</summary>
+    public Pace? Pace { get; private set; }
+
     /// <summary>Builds one release and installs it, or leaves it waiting while the program is open.</summary>
     public Outcome Build(Entry entry, string release, bool background, Action<Progress> say, Action<string>? also, CancellationToken cancel, bool again = false)
     {
@@ -353,6 +356,11 @@ public sealed partial class Library
                 else
                 {
                     string? here = Here(entry, release);
+                    bool whole = Builder.Fresh(entry.Folder, release);
+                    Times times = Times.Of(entry.Folder);
+                    Pace pace = Pace = new(whole ? times.Whole : times.Quick);
+                    Action<Progress> tell = say;
+                    say = p => { pace.Take(p); tell(p); };
                     Share(entry, Write);
                     if (OpenDrives.Now().Where(d => Settings.Drives.ContainsKey(d.Id)).ToList() is { Count: > 0 } open) Write(Lang.Check.NotLocked(OpenDrive.Names(open)));
                     Power.StayAwake(true);
@@ -370,6 +378,11 @@ public sealed partial class Library
                         catch (Damaged ex) { Write(ex.Message); here = null; Go(); }
                     }
                     finally { Power.StayAwake(false); guard = place.Guard = null; }
+                    // A build in the background, with less of the processor, says little about one that someone waits for.
+                    Course course = pace.Course(!background || Settings.Processor == "full");
+                    if (course.Full || (whole ? times.Whole : times.Quick)?.Full != true)
+                        try { Files.Write(entry.Folder.Times, Json.Text(whole ? times with { Whole = course } : times with { Quick = course })); }
+                        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Write(ex.Message); } // Only good for guessing. The build is done.
                 }
             }
             Change(entry, c => c with { Failed = null });
@@ -397,6 +410,7 @@ public sealed partial class Library
         }
         finally
         {
+            Pace = null;
             if (!Settings.KeepBuildFiles) Clear(entry.Folder);
             try { if (Storage.Fit(this, (long)Settings.SpaceLimit << 30, Write) is > 0 and var over) Write(Lang.Storage.StillOver(over)); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Write(ex.Message); } // The build itself went as it went.
@@ -948,7 +962,7 @@ public sealed partial class Library
         if (what.Choices) { Files.Delete(f.Own); File.Delete(f.Kept); }
         if (what.Saved) Files.Delete(f.Backups);
         if (what.Build) place.Forget(f);
-        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Before, f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
+        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Before, f.Times, f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
         if (f.Far != null && (!Directory.Exists(f.Far) || Files.List(f.Far).Count == 0)) { Vacate(f.Far); f.Point(null); }
         if (what is { Build: true, Choices: true, Saved: true } && empty) Files.Delete(f.Root);
         return empty ? null : f.App;

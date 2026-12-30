@@ -76,7 +76,7 @@ public sealed partial record Recipe
     static readonly HashSet<string> Reserved = ["out", "build", "files", "sample", "source", "jobs", "version", "temp", "strict"];
 
     [GeneratedRegex(@"\d+(\.\d+)*")] private static partial Regex Numbers();
-    static string Blur(string text) => Numbers().Replace(text, "#");
+    internal static string Blur(string text) => Numbers().Replace(text, "#");
 
     /// <summary>
     /// A fingerprint of what a project makes SourceBK do. Two versions with the same one are built alike: a number may be
@@ -122,6 +122,7 @@ public sealed record BuildEntry
     public string? Start { get; set; }                           // Without it, the program is looked for after building.
     public string? Pack { get; set; }                            // Project types only: where the project's own script puts the program.
     public Check? Check { get; set; }
+    public Takes? Takes { get; set; }                            // How long it takes and how much room, to say it before the first build.
     [JsonPropertyName("goes to")] public string? GoesTo { get; set; }
     [JsonPropertyName("own settings")] public OwnSettings? OwnSettings { get; set; } // How the program can be told to keep its settings elsewhere.
 }
@@ -333,6 +334,7 @@ public sealed record Settings : IFormatted
 [JsonSerializable(typeof(Saved))]
 [JsonSerializable(typeof(Kept))]
 [JsonSerializable(typeof(Before))]
+[JsonSerializable(typeof(Times))]
 [JsonSerializable(typeof(Taken))]
 [JsonSerializable(typeof(Question))]
 [JsonSerializable(typeof(Changed))]

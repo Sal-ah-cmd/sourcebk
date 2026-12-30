@@ -49,6 +49,16 @@ static class Say
         return (string.Join(", ", needed.Where(n => !n.Installer).Select(n => $"{n.Name} ({n.Size})")), needed.Where(n => n.Installer).Select(n => ((string, string)?)(n.Name, n.Size)).FirstOrDefault());
     }
 
+    /// <summary>How long a build takes and how much room it needs, in up to three lines. The last one is only there if there isn't enough.</summary>
+    public static (string Time, string? Room, string? Short) Expect(Library library, Recipe recipe, Entry? entry = null)
+    {
+        Expected e = Expected.Of(library, recipe, entry);
+        string time = e.Least is not { } least ? Lang.Add.NoTime : e.Mine ? Lang.Add.Mine(Ui.Long(least)) : Lang.Add.Time((int)least.TotalMinutes, (int)e.Most!.Value.TotalMinutes, recipe.Type == null);
+        string? room = e.Room == 0 ? null : Lang.Add.Room(Ui.Size(e.Room), e.Tools == 0 ? null : Ui.Size(e.Tools), e.Build == 0 ? null : Ui.Size(e.Build));
+        if (room != null && Needs(library, [recipe]).Big is { } big) room += " " + Lang.Add.Besides(big.Name, big.Size);
+        return (time, room, e.Fits ? null : Lang.Add.NoRoom(Ui.Size(e.Free), Storage.Drive(library.Home)));
+    }
+
     /// <summary>The page with what's new in a project, or null if there's none, such as for a folder.</summary>
     public static string? News(Entry entry) => Address.News(entry.Recipe.Source, Versions.IsCode(entry.Choices.Latest ?? ""));
 }

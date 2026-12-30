@@ -27,6 +27,10 @@ try
             if ((code || pick is { Kind: not Picked.Release }) && !Library.TakesCode(entry.Recipe)) Console.WriteLine(Lang.Command.Warning(Lang.Picking.Unfit));
             if (entry.Recipe.Type != null) Console.WriteLine(Lang.Command.WorkedOut(entry.Recipe.Type, args[1]));
             if (AppControl.About is { } blocks) Console.WriteLine(Lang.Command.Warning(blocks));
+            Expected expect = Expected.Of(library, entry.Recipe, entry);
+            Console.WriteLine(expect.Least is not { } least ? Lang.Add.NoTime : expect.Mine ? Lang.Add.Mine(Lang.Builds.Minutes(Math.Max(1, (int)Math.Round(least.TotalMinutes)))) : $"{Lang.Add.Time((int)least.TotalMinutes, (int)expect.Most!.Value.TotalMinutes, entry.Recipe.Type == null)}.");
+            if (expect.Room > 0) Console.WriteLine(Lang.Add.Room(Lang.Common.Size(expect.Room), expect.Tools == 0 ? null : Lang.Common.Size(expect.Tools), expect.Build == 0 ? null : Lang.Common.Size(expect.Build)));
+            if (!expect.Fits) Console.WriteLine(Lang.Command.Warning(Lang.Add.NoRoom(Lang.Common.Size(expect.Free), Storage.Drive(library.Home))));
             Console.WriteLine(Lang.Command.Added(entry.Recipe.Name, entry.Id));
             return 0;
         }

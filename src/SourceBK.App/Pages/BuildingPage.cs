@@ -6,7 +6,8 @@ namespace SourceBK;
 sealed class BuildingPage : Page
 {
     PixelBar bar = new();
-    TextBlock detail = new();
+    TextBlock detail = new(), left = new();
+    StackPanel parts = new();
     Job? drawn;
     bool elsewhere;
     IReadOnlyList<OpenDrive> held = [];
@@ -16,22 +17,22 @@ sealed class BuildingPage : Page
         Work work = Shell.Work;
         drawn = work.Now;
         elsewhere = drawn == null && Library.Busy;
-        List<Control?> parts = [Ui.Title(Lang.Pages.Building)];
+        List<Control?> all = [Ui.Title(Lang.Pages.Building)];
         if (drawn is { } job)
         {
             bar = new();
-            detail = Ui.Quiet("");
+            (detail, left, parts) = (Ui.Quiet(""), Ui.Quiet("", "Small"), Ui.Column(4));
             held = Library.Held;
             Tick();
-            parts.Add(Ui.Card(Ui.Column(12, Ui.Sides(Ui.Beside(Images.For(job.Entry, 48), Ui.Column(2, Ui.Heading(job.Name), detail)), Ui.Button(Lang.Program.Stop, () => job.Stop.Cancel())), bar)));
-            parts.Add(Rows.Standing(Shell));
+            all.Add(Ui.Card(Ui.Column(12, Ui.Sides(Ui.Beside(Images.For(job.Entry, 48), Ui.Column(2, Ui.Heading(job.Name), detail)), Ui.Button(Lang.Program.Stop, () => job.Stop.Cancel())), bar, left, parts)));
+            all.Add(Rows.Standing(Shell));
         }
-        else parts.Add(elsewhere ? Ui.Note(Ui.Text(Lang.Program.BusyElsewhere)) : Ui.Note(Ui.Text(Lang.Builds.None), Ui.Quiet(Lang.Builds.NoneAbout)));
+        else all.Add(elsewhere ? Ui.Note(Ui.Text(Lang.Program.BusyElsewhere)) : Ui.Note(Ui.Text(Lang.Builds.None), Ui.Quiet(Lang.Builds.NoneAbout)));
         if (work.Next.Count > 0)
-            parts.AddRange(Ui.Heading(Lang.Builds.Next), Ui.Rows(work.Next.Select(next => Line(next, Lang.Builds.Waits, "Quiet", Ui.Button(Lang.Builds.TakeOut, () => work.Drop(next))))));
+            all.AddRange(Ui.Heading(Lang.Builds.Next), Ui.Rows(work.Next.Select(next => Line(next, Lang.Builds.Waits, "Quiet", Ui.Button(Lang.Builds.TakeOut, () => work.Drop(next))))));
         if (work.Past.Count > 0)
-            parts.AddRange(Ui.Heading(Lang.Builds.Done), Ui.Rows(work.Past.Select(Ended)));
-        return Ui.Column(16, [.. parts]);
+            all.AddRange(Ui.Heading(Lang.Builds.Done), Ui.Rows(work.Past.Select(Ended)));
+        return Ui.Column(16, [.. all]);
     }
 
     static Control Line(Job job, string about, string color, Button button) =>
@@ -43,6 +44,26 @@ sealed class BuildingPage : Page
         if (job.Problem is { } problem) return Line(job, problem, "Problem", Ui.Button(Lang.Shelf.Fix, () => Shell.Open(Shell.PageOf(id))));
         string about = job.Result == Outcome.Waiting ? Lang.Program.OnceClosed(job.Entry.Recipe.Name) : Lang.Builds.Installed(Ui.When(job.Ended), Ui.Long(job.Ended - job.Began));
         return Line(job, about, "Quiet", Ui.Button(Lang.Programs.Open, async () => await Shell.Try(() => { if (Library.Find(id) is { } entry) Library.Open(entry); })));
+    }
+
+    /// <summary>What the build has done so far, with how long each part took. Only what's different is touched.</summary>
+    void Show(List<(string Name, TimeSpan Took, bool Now)> done)
+    {
+        parts.IsVisible = done.Count > 0;
+        if (parts.Children.Count > done.Count) parts.Children.Clear();
+        for (int i = 0; i < done.Count; i++)
+        {
+            string took = Ui.Long(done[i].Took), color = done[i].Now ? "Text" : "Quiet";
+            if (i < parts.Children.Count && parts.Children[i] is Grid { Children: [TextBlock name, TextBlock time] } && name.Text == done[i].Name && (string?)name.Tag == color)
+            {
+                if (time.Text != took) time.Text = took;
+                continue;
+            }
+            TextBlock said = Ui.Text(done[i].Name, color, "Small");
+            said.Tag = color;
+            Grid row = Ui.Sides(said, Ui.Text(took, color, "Small"));
+            if (i < parts.Children.Count) parts.Children[i] = row; else parts.Children.Add(row);
+        }
     }
 
     public override void Tick()
@@ -57,5 +78,10 @@ sealed class BuildingPage : Page
         bar.Percent = now.Percent;
         string text = Say.Doing(now);
         if (detail.Text != text) detail.Text = text;
+        Pace? pace = Library.Pace;
+        string rest = pace?.Left is { } time ? Lang.Builds.Left(time) : "";
+        if (left.Text != rest) left.Text = rest;
+        left.IsVisible = rest.Length > 0;
+        Show(pace?.Parts ?? []);
     }
 }

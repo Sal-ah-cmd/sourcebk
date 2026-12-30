@@ -12,6 +12,7 @@ public sealed record Tool
     public string? Winget { get; set; }
     public string? Override { get; set; }
     public string? Size { get; set; }
+    public int Room { get; set; }                             // In MB, once it is unpacked. Only for those that the download says nothing about.
 }
 
 public sealed record ToolVersion
@@ -92,6 +93,20 @@ public sealed class Toolbox(Home home, string system)
                 needed.Add((tool.Name, $"{Math.Max(1, pick.Get.Megabytes)} MB", false));
         }
         return needed;
+    }
+
+    /// <summary>How much room those take that aren't here yet. Unpacked, they need about 2.7 times as much as their download.</summary>
+    public long Room(IReadOnlyDictionary<string, string> tools)
+    {
+        long megabytes = 0;
+        foreach ((string key, string wanted) in tools)
+        {
+            Tool tool = Named(key);
+            if (tool.Special == "visual-studio") continue; // Windows installs those, and only it knows.
+            if (tool.Special == "msys2") { if (Lacking(tool, wanted).Count > 0) megabytes += tool.Room; }
+            else if (OnPath(tool) == null && Pick(tool, wanted, system) is { } pick && !File.Exists(Path.Combine(Folder(key, pick.Version.Version), Prints))) megabytes += pick.Get.Megabytes * 27 / 10;
+        }
+        return megabytes << 20;
     }
 
     static string? OnPath(Tool tool)
@@ -362,4 +377,8 @@ public sealed class Toolbox(Home home, string system)
 }
 
 /// <summary>How far something is. Percent is -1 when that can't be known.</summary>
-public readonly record struct Progress(string Text, string Detail = "", int Percent = -1);
+public readonly record struct Progress(string Text, string Detail = "", int Percent = -1)
+{
+    /// <summary>"Step 2 of 4", if each one is timed for itself.</summary>
+    public string? Step { get; init; }
+}

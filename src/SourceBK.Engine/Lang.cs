@@ -64,6 +64,14 @@ public static class Lang
         public const string NotTried = "Not tried yet",
             NotTriedAbout = "There's no recipe for this, so SourceBK worked the steps out by itself. They can fail, and then nothing on your PC has changed. If it works, the program runs like any other, with access to your files. Only build projects you trust.";
 
+        // How long, and how much room
+        public const string Takes = "Takes", NoTime = "Nobody knows how long before the first time. Small projects take a minute, large ones an hour.";
+        public static string Mine(string time) => $"About {time}, like the last time on this PC";
+        public static string Time(int least, int most, bool known) => $"{(least == most ? $"About {Builds.Minutes(least)}" : $"{least} to {Builds.Minutes(most)}")} on a PC with 4 processor cores{(known ? "" : ". That's how long projects of this kind took in our tests, so yours can take longer")}";
+        public static string Room(string all, string? tools, string? build) => $"Needs {all} of room{(tools != null && build != null ? $": {tools} for tools that all programs share, and {build} for source and build files" : tools != null ? " for tools that all programs share" : " for source and build files")}.";
+        public static string Besides(string tool, string size) => $"{tool} come on top of that, {size}.";
+        public static string NoRoom(string free, string drive) => $"There's only {free} free on {drive}. Make some room first, or it can stop in the middle.";
+
         // What to expect
         public static string There(string name) => $"{name} is in your library already.";
         public const string Busy = "Another program is being built. This one starts right after it.",
@@ -136,6 +144,8 @@ public static class Lang
     {
         public const string None = "Nothing is being built.", NoneAbout = "New programs and updates show up here, one after the other.", Next = "Next", Waits = "Waits for its turn", TakeOut = "Take it out", Done = "Done since you opened SourceBK";
         public static string Installed(string when, string took) => $"Installed {when}. Took {took}.";
+        /// <summary>Said in steps, or it would jump about.</summary>
+        public static string Left(TimeSpan time) => time.TotalMinutes >= 90 ? $"About {time.TotalHours:0.#} hours left" : time.TotalSeconds >= 90 ? $"About {Minutes((int)Math.Round(time.TotalMinutes))} left" : time.TotalSeconds >= 5 ? "Less than 2 minutes left" : "Almost done";
         public static string Hours(int hours, int minutes) => $"{hours} h {minutes} min";
         public static string Minutes(int minutes) => minutes == 1 ? "1 minute" : $"{minutes} minutes";
         public static string Seconds(int seconds) => seconds == 1 ? "1 second" : $"{seconds} seconds";
