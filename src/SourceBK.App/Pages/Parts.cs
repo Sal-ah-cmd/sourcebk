@@ -111,7 +111,14 @@ sealed class CustomizePart : Page
         string? note = !own ? null : entry.Installed == null ? Lang.Own.NotBuilt : !Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices) ? Lang.Own.Later : worn.Why != null && entry.Choices.IconInside != false ? Lang.Own.OnlyOutside(Lang.Own.Why(worn.Why)) : null;
         return Ui.Column(16, Ui.Heading(Lang.Own.Icon), icons, note == null ? null : Ui.Note(Ui.Text(note)),
             !own ? null : Ui.Rows([Ui.Setting(Lang.Own.Inside, Lang.Own.InsideAbout, Ui.Switch(Lang.Own.Inside, entry.Choices.IconInside != false, on => Wear(e => Library.Wear(e, c => c with { IconInside = on ? null : false }))))]),
-            Ui.Quiet(Lang.Own.Kept), Sorting(entry));
+            Ui.Quiet(Lang.Own.Kept), Ui.Rows([Ui.Setting(Lang.Kind.Title, Lang.Kind.About, Ui.Dropdown([.. Kinds.All.Select(k => (Lang.Kind.One(k), k))], entry.Kind, Be))]), Sorting(entry));
+    }
+
+    async void Be(string kind)
+    {
+        if (Library.Find(id, true) is not { } entry || entry.Kind == kind) return;
+        await Shell.Try(() => Library.Be(entry, kind));
+        Redraw();
     }
 
     async void Wear(Func<Entry, Entry> change)
@@ -182,9 +189,21 @@ sealed class LaunchPart : Page
     /// <summary>Nothing on here changes by itself, and someone may be typing.</summary>
     public override void Changed() { }
 
+    /// <summary>What can be typed for a command line tool, and where it's typed.</summary>
+    StackPanel Terminal(Entry entry)
+    {
+        List<(string Name, string? Before)> commands = Library.Commands(entry);
+        return Ui.Column(16, Ui.Heading(Lang.Kind.Commands), Ui.Quiet(entry.Choices.Install == null ? Lang.Kind.InTerminals : Lang.Kind.OnlyHere),
+            Ui.Rows(commands.Count == 0 ? [Ui.Text(entry.Installed == null ? Lang.Program.NotBuilt(entry.Recipe.Name) : Lang.Kind.NoCommands)]
+                : commands.Select(c => (Control)Ui.Column(2, Ui.Text(c.Name, bold: true), c.Before == null ? null : Ui.Text(Lang.Kind.Before(c.Name, c.Before), "Problem", "Small")))),
+            Ui.Rows([Ui.Setting(Lang.Tabs.StartIn, Library.StartIn(entry), Ui.Row(8, entry.Choices.StartIn == null ? null : Ui.Button(Lang.Tabs.Documents, () => Change(c => c with { StartIn = null }, true)), Ui.Button(Lang.Tabs.ChooseFolder, Pick)))]));
+    }
+
     public override Control Body()
     {
         if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
+        if (entry.Kind == Kinds.Files) return Ui.Note(Ui.Text(Lang.Kind.NothingToStart), Ui.Flow(Ui.Button(Lang.Kind.OpenFolder, () => Rows.Open(Shell, entry))));
+        if (entry.Kind == Kinds.Command) return Terminal(entry);
         (options.Parent as Panel)?.Children.Remove(options);
         Choices now = entry.Choices;
         Grid text = Ui.Setting(Lang.Tabs.Options, Lang.Tabs.OptionsAbout, options);

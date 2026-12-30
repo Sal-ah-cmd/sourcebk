@@ -28,3 +28,9 @@ cmake -S "$PSScriptRoot/git" -B "$env:RUNNER_TEMP/git" -A x64
 cmake --build "$env:RUNNER_TEMP/git" --config Release
 New-Item -ItemType Directory -Force "$PSScriptRoot/bundled/git" | Out-Null
 Copy-Item "$env:RUNNER_TEMP/git/Release/git.exe" "$PSScriptRoot/bundled/git"
+
+# Stands in for command line tools that SourceBK has built, see tools/shim/shim.c.
+cmake -S "$PSScriptRoot/shim" -B "$env:RUNNER_TEMP/shim" -A x64
+cmake --build "$env:RUNNER_TEMP/shim" --config Release
+New-Item -ItemType Directory -Force "$PSScriptRoot/bundled/shim" | Out-Null
+Copy-Item "$env:RUNNER_TEMP/shim/Release/shim.exe" "$PSScriptRoot/bundled/shim"

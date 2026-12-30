@@ -68,10 +68,26 @@ static class Look
         Brush(raise.Mix(text, 0.11), "Press", "ThemeAccentBrush3", "ThemeAccentBrush2", "ThemeControlHighlightMidBrush");
         Brush(c["good"], "Good");
         Brush(c["problem"], "Problem", "ErrorBrush");
+        Brush(text, "SoftText");
+        Brush(c["problem"], "SoftProblem");
+        Brush(edge, "HoverEdge");
         // The parts of the bar on the storage page. Build files have the main color, because those can be cleared.
         Brush(dark ? new(0x7C, 0x8A, 0xE0) : new(0x3F, 0x4B, 0x9B), "SharePrograms");
         Brush(dark ? new(0x4F, 0xA8, 0x93) : new(0x2E, 0x72, 0x64), "ShareSource");
         Brush(dark ? new(0xC0, 0x8A, 0x55) : new(0x8B, 0x5A, 0x30), "ShareTools");
+        // Someone who needs Windows' high contrast colors gets exactly those, and lines around everything that can be pressed.
+        if (HighContrast.Now is { } own)
+        {
+            Brush(own.Back, "Back", "Panel", "ThemeBackgroundBrush", "ThemeControlMidBrush");
+            Brush(own.Text, "Text", "Quiet", "Line", "Edge", "Good", "Problem", "ErrorBrush", "ShareSource", "ThemeForegroundBrush", "ThemeControlVeryHighBrush", "ThemeForegroundLowBrush", "ThemeBorderHighBrush", "ThemeControlHighBrush",
+                "ThemeBorderLowBrush", "ThemeBorderMidBrush", "ThemeControlMidHighBrush");
+            Brush(own.Picked, "Main", "MainHover", "Soft", "HoverEdge", "HighlightBrush", "HighlightBrush2", "ThemeAccentBrush");
+            Brush(own.OnPicked, "OnMain", "SoftText", "SoftProblem", "HighlightForegroundBrush");
+            Brush(own.Back, "Raise", "Hover", "Press", "ThemeAccentBrush4", "ThemeControlHighlightLowBrush", "ThemeAccentBrush3", "ThemeAccentBrush2", "ThemeControlHighlightMidBrush");
+            Brush(own.Link, "SharePrograms");
+            Brush(own.Off, "ShareTools");
+            dark = own.Back.Contrast(new(255, 255, 255)) > own.Back.Contrast(new(0, 0, 0));
+        }
         double size = Now.TextSize!.Value / 100.0, room = Now.Spacing switch { "compact" => 0.75, "roomy" => 1.3, _ => 1 };
         all["Small"] = 12.5 * size;
         all["Normal"] = all["FontSizeNormal"] = 14 * size;
@@ -114,7 +130,7 @@ static class Look
         Add(x => x.OfType<Window>(), (Window.BackgroundProperty, Of("Back")), (Window.ForegroundProperty, Of("Text")), (Window.FontSizeProperty, Of("Normal")), (Window.FontFamilyProperty, Of("Font")));
         Add(x => x.OfType<Button>(), (Button.BackgroundProperty, Of("Raise")), (Button.BorderBrushProperty, Of("Edge")), (Button.PaddingProperty, Of("ButtonPad")), (Button.CornerRadiusProperty, Of("Corner")),
             (Button.ForegroundProperty, Of("Text")), (Button.FontSizeProperty, Of("Normal")), (Button.VerticalAlignmentProperty, VerticalAlignment.Center));
-        Add(x => Face(x.OfType<Button>().Class(":pointerover")), (ContentPresenter.BackgroundProperty, Of("Hover")), (ContentPresenter.BorderBrushProperty, Of("Edge")));
+        Add(x => Face(x.OfType<Button>().Class(":pointerover")), (ContentPresenter.BackgroundProperty, Of("Hover")), (ContentPresenter.BorderBrushProperty, Of("HoverEdge")));
         Add(x => Face(x.OfType<Button>().Class(":pressed")), (ContentPresenter.BackgroundProperty, Of("Press")));
         Add(x => x.OfType<Button>().Class("main"), (Button.BackgroundProperty, Of("Main")), (Button.BorderBrushProperty, Of("Main")), (Button.ForegroundProperty, Of("OnMain")), (Button.FontWeightProperty, FontWeight.SemiBold));
         Add(x => Face(x.OfType<Button>().Class("main").Class(":pointerover")), (ContentPresenter.BackgroundProperty, Of("MainHover")), (ContentPresenter.BorderBrushProperty, Of("MainHover")));
@@ -131,7 +147,7 @@ static class Look
         // The pages at the left, and the kinds of software on the library page.
         Add(x => x.OfType<Button>().Class("tab"), (Button.BackgroundProperty, Brushes.Transparent), (Button.BorderThicknessProperty, new Thickness(0)), (Button.HorizontalAlignmentProperty, HorizontalAlignment.Stretch),
             (Button.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch), (Button.ForegroundProperty, Of("Quiet")), (Button.PaddingProperty, new Thickness(12, 8)));
-        Add(x => x.OfType<Button>().Class("tab").Class("here"), (Button.BackgroundProperty, Of("Soft")), (Button.ForegroundProperty, Of("Text")), (Button.FontWeightProperty, FontWeight.SemiBold));
+        Add(x => x.OfType<Button>().Class("tab").Class("here"), (Button.BackgroundProperty, Of("Soft")), (Button.ForegroundProperty, Of("SoftText")), (Button.FontWeightProperty, FontWeight.SemiBold));
         Add(x => Face(x.OfType<Button>().Class("tab").Class("here").Class(":pointerover")), (ContentPresenter.BackgroundProperty, Of("Soft")));
         // The tabs of a program's page: only words, and a line below the one that's open.
         Add(x => x.OfType<Button>().Class("sub"), (Button.BackgroundProperty, Brushes.Transparent), (Button.BorderThicknessProperty, new Thickness(0, 0, 0, 3)), (Button.BorderBrushProperty, Brushes.Transparent), (Button.CornerRadiusProperty, new CornerRadius(0)),

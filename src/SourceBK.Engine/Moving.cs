@@ -123,7 +123,7 @@ public sealed partial class Library
         if (old.Far != null) Files.Write(old.Left, old.Far); else File.Delete(old.Left);
         Interlocked.Increment(ref changes);
         entry = Now(entry);
-        if (entry.Installed != null) foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
+        if (entry.Installed != null) Put(entry);
         Recover(entry.Folder);
         return Directory.Exists(old.App) ? old.App : null;
     }
@@ -156,7 +156,7 @@ public sealed partial class Library
             f.Point(far);
             Interlocked.Increment(ref changes);
             entry = Now(entry);
-            foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
+            Put(entry);
             return true;
         }
         return false;

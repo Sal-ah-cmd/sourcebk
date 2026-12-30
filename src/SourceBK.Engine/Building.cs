@@ -139,6 +139,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     [GeneratedRegex(@"^\[\s*(\d+)/(\d+)\]|^\[\s*(\d+)%\s*\]")] private static partial Regex Count();
     [GeneratedRegex(@"^[\w.-]{1,80}$")] private static partial Regex Plain();
 
+    bool windows; // The program that was just built has shown one.
+
     public ISource SourceOf(Recipe recipe) => sources.FirstOrDefault(s => s.Handles(recipe.Source)) ?? throw new Problem(Lang.Source.UnknownLink);
 
     /// <summary>"here" is the commit of a version whose source is still on this PC. Then nothing has to be downloaded for it. Throws Damaged if that turns out to be of no use.</summary>
@@ -245,11 +247,14 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         string? start = Collect(program, choices.CopyOf == null ? recipe : recipe with { Name = choices.CopyOf }, entry, room, options, ready, came, log); // The copy's name says nothing about its files.
         bool scanned = Scan(program.Fresh, name, say, log, cancel);
         Test(program, recipe, entry, room, name, say, log, cancel);
+        windows = false;
         string? trial = start == null ? null : Begin(program, start, release, choices.Trust == release, name, say, log, cancel);
 
         Built built = new()
         {
             Name = recipe.Name, Version = release, Commit = commit, Source = recipe.Source, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = start, Date = began,
+            // Made for a terminal, and nothing to see when it was started: that's a tool to type commands for.
+            Kind = start == null ? Kinds.Files : recipe.Type != null && !windows && trial is Trial.Good or Trial.Ended && Finder.InConsole(Path.Combine(program.Fresh, start)) ? Kinds.Command : null,
             Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null, Trial = trial,
         };
         Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.
@@ -452,7 +457,9 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             else if (optional) log($"There's no {what}. Going on without it.");
             else throw new BuildProblem(Lang.Build.NotMade(Path.GetFileName(from)));
         }
+        if (recipe.Kind == Kinds.Files) return Directory.EnumerateFileSystemEntries(program.Fresh).Any() ? null : throw new BuildProblem(Lang.Build.NoResult);
         start ??= Look(program, recipe, came, log);
+        if (start == null) return null;
         string exe = Path.Combine(program.Fresh, start);
         if (!File.Exists(exe)) throw new BuildProblem(Lang.Build.NotMade(start));
         if (!system.StartsWith("windows", StringComparison.Ordinal) || !OperatingSystem.IsWindows()) return start;
@@ -464,7 +471,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     }
 
     /// <summary>Finds the program if the recipe doesn't name it: in "out", then in the build folder, then among the new files in the source.</summary>
-    string Look(ProgramFolder program, Recipe recipe, IReadOnlyList<string> came, Action<string> log)
+    string? Look(ProgramFolder program, Recipe recipe, IReadOnlyList<string> came, Action<string> log)
     {
         string[] names = [recipe.Name, Address.Name(recipe.Source)];
         bool windows = system.StartsWith("windows", StringComparison.Ordinal);
@@ -489,6 +496,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             }
             return Path.GetFileName(found);
         }
+        // A library, for example, or a font. It has no kind of its own yet, but someone may want its files.
+        if (Files.List(program.Fresh).Any(f => !Finder.IsLeftover(Path.GetFileName(f)) || f.EndsWith(".lib", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".a", StringComparison.Ordinal))) { log("There's no program in it, only files"); return null; }
         throw new BuildProblem(Lang.Build.NoResult);
     }
 
@@ -606,6 +615,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             }
             using IDisposable seen = place.Try(program);
             Tried? tried = place.Start(program, Path.Combine(program.Out, exe), settings, log, cancel);
+            if (only == null) windows |= tried?.Windows.Count > 0;
             if (tried != null) log($"Started {exe}: {(tried.Code is { } ended ? $"it ended with {Lang.Common.Code(ended)}" : "it stayed open")}{(tried.Windows.Count > 0 ? $", with a window called \"{string.Join("\", \"", tried.Windows)}\"" : "")}");
             Empty(program.Out);
             Empty(settings);

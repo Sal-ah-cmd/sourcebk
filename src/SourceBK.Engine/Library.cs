@@ -12,6 +12,9 @@ public sealed record Entry(ProgramFolder Folder, Recipe Recipe, Choices Choices,
     /// <summary>What it's for, and finer words for it: the user's, or else the project's.</summary>
     public List<string> Category => Choices.Category ?? Recipe.Category;
     public List<string> Tags => Choices.Tags ?? Recipe.Tags;
+
+    /// <summary>What it is, one of Kinds: what the user says, or else the recipe, or else what the build turned out to be.</summary>
+    public string Kind => Choices.Kind ?? (Recipe.Kind != Kinds.App ? Recipe.Kind : (Installed ?? Waiting)?.Kind ?? Recipe.Kind);
     public string? Exe => Installed?.Start == null ? null : Path.Combine(Folder.App, Installed.Start);
 }
 
@@ -32,7 +35,7 @@ public sealed partial class Library
         Tools = new(home, ThisSystem);
         this.place = place ?? new LocalBuild();
         builder = new(Tools, source != null ? [source] : [new DownloadSource(home), new LocalSource(home), new GitSource(Tools)], this.place, System);
-        destinations = [new ProgramDestination(home)];
+        destinations = [new ProgramDestination(home), new CommandDestination(home)];
     }
 
     public static string ThisSystem => (OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux") +
@@ -575,7 +578,7 @@ public sealed partial class Library
         if (same) Recover(f);
         entry = Change(entry, c => c with { Since = DateTimeOffset.UtcNow, Closes = 0, Closed = [] }); // What the one before did says nothing about this one.
         if (entry.Choices.Bring is { } bring) entry = Bring(entry, bring, log);
-        foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
+        Put(entry);
         log?.Invoke($"Installed {Versions.Pretty(entry.Installed!.Version)}");
         if (entry.Choices.Install != Installs.Zip) return Outcome.Installed;
         string zip = Packed(entry, null);
@@ -633,7 +636,19 @@ public sealed partial class Library
     public void Open(Entry entry, string? file = null)
     {
         if (entry.Folder.Away) throw new Problem(Lang.Moving.Away(entry.Recipe.Name, entry.Folder.Far!));
+        if (entry.Kind == Kinds.Files && entry.Installed != null && file == null)
+        {
+            using (Process.Start(new ProcessStartInfo(entry.Folder.App) { UseShellExecute = true })) { }
+            Change(entry, c => c with { Opened = DateTimeOffset.UtcNow });
+            return;
+        }
         if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name));
+        if (entry.Kind == Kinds.Command)
+        {
+            using (Process.Start(Terminal(entry))) { }
+            Change(entry, c => c with { Opened = DateTimeOffset.UtcNow });
+            return;
+        }
         if (!Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices)) Dress(entry); // It was open when its icon was changed.
         List<(string Name, string Value)> told = [.. Apart.Variables(entry)];
         ProcessStartInfo info = new(entry.Exe) { UseShellExecute = told.Count == 0, WorkingDirectory = StartIn(entry), Arguments = $"{Apart.Arguments(entry)}{(file == null ? "" : $" \"{file}\"")}".Trim() };
@@ -745,7 +760,7 @@ public sealed partial class Library
         if (entry.Installed == null) return entry;
         Carry.Dress(entry.Folder.App, entry.Recipe.Name, entry.Choices);
         entry = Now(entry);
-        foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
+        Put(entry);
         return entry;
     }
 
@@ -839,7 +854,7 @@ public sealed partial class Library
     public List<(string Id, string Name)> Sweep()
     {
         List<(string, string)> gone = [];
-        foreach (Entry entry in Programs().Where(p => p.Choices is { Install: Installs.Try, Opened: { } opened } && DateTimeOffset.UtcNow - opened > Settled))
+        foreach (Entry entry in Programs().Where(p => p.Choices is { Install: Installs.Try, Opened: { } opened } && p.Kind is not (Kinds.Command or Kinds.Files) && DateTimeOffset.UtcNow - opened > Settled))
         {
             if (InUse(entry.Folder.App)) continue;
             try { Remove(entry, new() { Settings = entry.Choices.Own != null || entry.Choices.NoSettings, Own = true }); }
@@ -871,7 +886,7 @@ public sealed partial class Library
     public Entry Launch(Entry entry, Func<Choices, Choices> change)
     {
         entry = Change(entry, change);
-        if (entry.Installed != null) foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
+        if (entry.Installed != null) Put(entry);
         return entry;
     }
 
@@ -953,7 +968,7 @@ public sealed partial class Library
             Choices picked = entry.Choices with { Failed = null, Checked = null, Latest = null, Seen = [], Settled = null, Opened = null, Install = null, Own = null, Packed = null };
             Files.Write(entry.Folder.Kept, Json.Text(new Kept { Name = entry.Recipe.Name, Source = entry.Recipe.Source, Date = DateTimeOffset.UtcNow, Choices = picked }));
         }
-        foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Remove(entry);
+        foreach (IDestination destination in destinations.Where(d => d.Placed(entry))) destination.Remove(entry);
         Interlocked.Increment(ref changes);
         ProgramFolder f = entry.Folder;
         bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed);
@@ -1049,7 +1064,7 @@ public sealed partial class Library
     public void Shortcuts()
     {
         foreach (Entry entry in Programs().Where(e => e.Installed != null))
-            foreach (IDestination destination in destinations.Where(d => d.Handles(entry))) destination.Place(entry, Settings);
+            Put(entry);
     }
 
     public long Space(Entry entry) => entry.Folder.Size();

@@ -170,7 +170,13 @@ sealed class Shell : Window
         if (first != null) Focus(first, 0);
     }
 
-    public void Paint() => Look.Apply(Application.Current!, Look.Named(Library.Settings.Theme, Library.Home, Dark));
+    public void Paint()
+    {
+        contrast = HighContrast.Now;
+        Look.Apply(Application.Current!, Look.Named(Library.Settings.Theme, Library.Home, Dark));
+    }
+
+    WindowsColors? contrast;
 
     public void Beat()
     {
@@ -178,6 +184,7 @@ sealed class Shell : Window
         if (Library.Held.Count == 0) told = false;
         else if (!IsVisible && !told) Tell();
         page.Tick();
+        if (HighContrast.Now != contrast) { Paint(); page.Changed(); } // Turned on or off, or other colors.
         if (page is NewerPage) return; // Nothing here is for this SourceBK to touch.
         if (!Still && DateTime.Now - looked < TimeSpan.FromSeconds(3)) return;
         looked = DateTime.Now;

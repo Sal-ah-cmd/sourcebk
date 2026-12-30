@@ -59,8 +59,8 @@ sealed class TabsPage(string id, Part start = Part.Overview) : Page
         Button? open = null;
         if (entry.Installed is { } built)
         {
-            open = Ui.Button(Lang.Programs.Open, () => { Rows.Open(Shell, entry); }, "main");
-            AutomationProperties.SetName(open, Lang.Common.Open(name));
+            open = Ui.Button(Lang.Kind.OpenFor(entry.Kind), () => { Rows.Open(Shell, entry); }, "main");
+            AutomationProperties.SetName(open, Lang.Kind.For(entry.Kind, name));
         }
         StackPanel names = Ui.Column(2, Ui.Title(name), entry.Installed is { } there ? Ui.Quiet(Lang.Tabs.Sub(Ui.Called(there.Version), Lang.Tabs.System(there.System), Ui.When(there.Date))) : entry.Recipe.Summary.Length > 0 ? Ui.Quiet(entry.Recipe.Summary) : null);
         WrapPanel strip = new();

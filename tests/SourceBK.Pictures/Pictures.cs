@@ -998,6 +998,107 @@ Find<Avalonia.Controls.Primitives.ToggleButton>(Lang.Preferences.Offer).IsChecke
 Check("offering the version before can be turned off", !library.Settings.OfferPrevious);
 AppControl.Read = () => 0;
 
+// A version that nobody wants
+library = new(new Home(Path.Combine(temp, "twelve")), null, made, made);
+library.Settings = library.Settings with { Library = true };
+shell.Use(library);
+Put("Krita", "app", ["Graphics and design"], [], "v5.1", "v5.2");
+Put("Tiled", "app", ["Game development"], [], "v1.10", "v1.11");
+shell.Go(Tab.Updates);
+Picture("updates, one can be skipped");
+Click(Lang.Program.Skip);
+Wait(0.5);
+Picture("updates, one skipped");
+Check("a version can be skipped", library.Find("krita")!.Choices is { Skip: "v5.2", Passed: true } && Has(Lang.Updates.Skipped) && Has(Lang.Programs.Passed("5.1", "5.2")));
+shell.Open(shell.PageOf("krita"));
+Check("its page says so, too", Has(Lang.Program.Passed("Krita 5.1", "5.2")) && Has(Lang.Program.PassedAbout("5.2")));
+Picture("program, a version skipped", 820);
+Click(Lang.Program.Unskip);
+Check("and it can be had after all", Has(Lang.Program.UpdateNow) && Has(Lang.Program.Skip));
+
+// How long, and how much room
+box = null!;
+shell.Open(new AddPage("https://github.com/tildearrow/furnace"));
+Wait(1.5);
+Picture("add, how long it takes", 1000);
+Check("how long it takes is said before", Has(Lang.Add.Takes));
+Entry slow = library.Find("krita")!;
+Files.Write(slow.Folder.Times, Json.Text(new Times { Whole = new() { Full = true, Stages = [new() { Name = Lang.Build.GettingReady, Seconds = 2 }, new() { Name = Lang.Build.Building("Krita #"), Seconds = 600 }, new() { Name = Lang.Build.Collecting("Krita #"), Seconds = 20 }] } }));
+made.Hold.Reset();
+shell.Work.Start(slow, "v5.2");
+shell.Go(Tab.Building);
+Wait(2.5);
+shell.Beat();
+Picture("building page, time left");
+Check("the time that's left", Has(Lang.Builds.Left(TimeSpan.FromSeconds(618))) && Has(Lang.Build.Building("Krita 5.2")));
+shell.Open(shell.PageOf("krita"));
+shell.Beat();
+Wait(0.3);
+Check("on the program's page, too", shell.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text?.EndsWith(" left", StringComparison.Ordinal) == true));
+made.Hold.Set();
+Done();
+Check("and it's written down for the next time", Times.Of(slow.Folder).Whole!.Total < TimeSpan.FromSeconds(60));
+
+// Which categories show, and how
+shell.Go(Tab.Settings);
+Click(Lang.Sorting.Edit);
+Picture("categories", 1300);
+Click($"{Lang.Sorting.Up}, Game development");
+library.Show("Game development", l => l with { Color = "blue" });
+library.Show("Graphics and design", l => l with { Color = "red" });
+Find<Avalonia.Controls.Primitives.ToggleButton>(Lang.Sorting.Shown("3D")).IsChecked = false;
+Wait(0.3);
+Picture("categories, changed", 1300);
+Check("order and hiding", library.AllCategories().IndexOf("Game development") == 3 && Categories.Hidden(library.Settings.Categories, "3D") && Has(Lang.Sorting.Reset));
+for (int i = 0; i < 3; i++) library.Shift("Game development", true);
+library.Settings = library.Settings with { Group = "category" };
+shell.Go(Tab.Library);
+Picture("library, own order and colors");
+Check("the library follows", Rows() == "Tiled, Krita");
+shell.Open(shell.PageOf("krita", Part.Customize));
+Wait(0.3);
+Check("a hidden one isn't offered", !Has("3D") && Has("Games"));
+
+// Command line tools, and only files
+Choose(Lang.Kind.Title, Lang.Kind.One(Kinds.Command));
+Wait(0.5);
+Picture("program, what it is", 1500);
+Check("the button says what happens", library.Find("krita")!.Kind == Kinds.Command && Has(Lang.Kind.For(Kinds.Command, "Krita")));
+Click(Lang.Tabs.Name((int)Part.Launch));
+Picture("program, commands");
+Check("a tool has commands", Has(Lang.Kind.Commands) && Has(Lang.Kind.InTerminals));
+library.Be(library.Find("krita")!, Kinds.Files);
+shell.Go(Tab.Library);
+Check("the library knows the kinds", Has(Lang.Shelf.Kinds(Kinds.Files) + " 1") && Has(Lang.Kind.OpenFolder));
+shell.Open(shell.PageOf("krita", Part.Launch));
+Check("files have nothing to start", Has(Lang.Kind.NothingToStart));
+
+// Windows' high contrast mode
+HighContrast.Read = () => new(new(0, 0, 0), new(255, 255, 255), new(26, 235, 255), new(0, 0, 0), new(0, 0, 0), new(255, 255, 255), new(255, 255, 0), new(63, 242, 63));
+shell.Beat();
+shell.Go(Tab.Library);
+Picture("high contrast, library");
+shell.Go(Tab.Settings);
+Check("Windows' colors come first", Has(Lang.Preferences.Contrast));
+Picture("high contrast, settings", 900);
+HighContrast.Read = () => new(new(255, 255, 255), new(0, 0, 0), new(55, 0, 110), new(255, 255, 255), new(255, 255, 255), new(0, 0, 0), new(0, 0, 159), new(96, 0, 0));
+shell.Beat();
+shell.Open(shell.PageOf("tiled", Part.Customize));
+Picture("high contrast, white", 1300);
+HighContrast.Read = () => null;
+shell.Beat();
+Check("and go again", ((Avalonia.Media.ISolidColorBrush)shell.Background!).Color == Color.Parse(Theme.Light.Colors["background"]));
+
+// A library that a newer SourceBK has used
+string newer = Path.Combine(temp, "twelve", "settings.json"), older = File.ReadAllText(newer);
+File.WriteAllText(newer, older.Replace("\"format\": 1,", "\"format\": 2,"));
+shell.Begin();
+Picture("a newer library");
+Check("a newer library is left alone", Has(Lang.Setup.Newer) && Has(Lang.Setup.Newest) && File.ReadAllText(newer).Contains("\"format\": 2,"));
+File.WriteAllText(newer, older);
+Click(Lang.Program.TryAgain);
+Check("until it isn't newer", !Has(Lang.Setup.Newer));
+
 // Fifty programs
 library = new(new Home(Path.Combine(temp, "fifty")), null, made, made);
 for (int i = 0; i < 50; i++) Put($"Program {i}", "app", [i % 2 == 0 ? "3D" : "Games"], [], "v1.0", "v1.0");

@@ -354,6 +354,34 @@ static class Moves
         equal("after that, from this PC", (File.Exists(entry.Folder.Times), Expected.Of(library, takes, entry).Mine, library.Pace == null), (true, true, true));
     }
 
+    /// <summary>Command line tools, and what has nothing to start.</summary>
+    public static void Kind(Action<string, object?, object?> equal, string temp)
+    {
+        (Library library, _) = Start(temp);
+        library.Add(Made("Demo", "https://example.com/a/demo"));
+        Entry entry = Build(library, "demo", "v1.0");
+        equal("a program", (entry.Kind, entry.Installed!.Kind), (Kinds.App, (string?)null));
+        library.Be(entry, Kinds.Command);
+        equal("the user knows better", (library.Find("demo")!.Kind, library.Find("demo")!.Choices.Kind), (Kinds.Command, Kinds.Command));
+        library.Be(entry, Kinds.App);
+        equal("the same as SourceBK's idea is left to it", (library.Find("demo")!.Kind, library.Find("demo")!.Choices.Kind), (Kinds.App, (string?)null));
+        equal("not just anything", Said(() => library.Be(entry, "banana")), Lang.Command.NoWord("banana"));
+
+        // A build that only makes files
+        Recipe files = Recipe.Parse("""{"recipe":1,"name":"Parts","kind":"files","source":"https://example.com/a/parts","builds":{"windows-x64":{"tools":{"godot":"4.8"},"steps":["godot --export-release {out}/part.txt"]}}}""");
+        library.Add(files);
+        Entry parts = Build(library, "parts", "v1.0");
+        equal("only files are fine if that's what it is", (parts.Kind, parts.Exe, File.Exists(Path.Combine(parts.Folder.App, "part.txt")), Shelf.Of(parts)), (Kinds.Files, (string?)null, true, Status.UpToDate));
+        equal("and it has no commands", library.Commands(parts).Count, 0);
+
+        // What it turned out to be is written down with the build, and the user's word still counts more.
+        string record = Path.Combine(entry.Folder.App, ProgramFolder.Record);
+        File.WriteAllText(record, File.ReadAllText(record).Replace("\"start\":", "\"kind\": \"command line\", \"start\":"));
+        equal("found out by building", (library.Find("demo")!.Kind, library.Be(entry, Kinds.App).Kind), (Kinds.Command, Kinds.App));
+        if (!OperatingSystem.IsWindows()) return;
+        equal("programs for terminals are known", (Finder.InConsole(Path.Combine(Environment.SystemDirectory, "hostname.exe")), Finder.InConsole(Path.Combine(Environment.SystemDirectory, "notepad.exe"))), (true, false));
+    }
+
     public static void Sorted(Action<string, object?, object?> equal, string temp)
     {
         string Of(params (string File, string Text)[] files)

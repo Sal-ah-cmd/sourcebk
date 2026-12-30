@@ -50,7 +50,7 @@ sealed class SettingsPage(string? id = null) : Page
             Ui.Heading(Lang.Preferences.Appearance),
             Ui.Rows(
             [
-                Ui.Setting(Lang.Preferences.Theme, null, Ui.Dropdown([(Lang.Preferences.LikeWindows, "system"), (Lang.Preferences.Light, "light"), (Lang.Preferences.Dark, "dark"), .. Look.Own(Library.Home).Select(t => (t.Name, t.Name))], now.Theme, name => { Change(s => s with { Theme = name }); Shell.Paint(); })),
+                Ui.Setting(Lang.Preferences.Theme, HighContrast.Now == null ? null : Lang.Preferences.Contrast, Ui.Dropdown([(Lang.Preferences.LikeWindows, "system"), (Lang.Preferences.Light, "light"), (Lang.Preferences.Dark, "dark"), .. Look.Own(Library.Home).Select(t => (t.Name, t.Name))], now.Theme, name => { Change(s => s with { Theme = name }); Shell.Paint(); })),
                 Ui.Setting(Lang.Preferences.ShowLibrary, Lang.Preferences.ShowLibraryAbout, Ui.Switch(Lang.Preferences.ShowLibrary, Shell.Full, ShowLibrary)),
                 Ui.Setting(Lang.Sorting.All, Lang.Sorting.Change, Ui.Button(Lang.Sorting.Edit, () => Shell.Open(new CategoriesPage()))),
                 Ui.Setting(Lang.Preferences.OwnTheme, Lang.Preferences.OwnThemeAbout, Ui.Button(Lang.Preferences.Customize, () => Shell.Open(new ThemePage()))),

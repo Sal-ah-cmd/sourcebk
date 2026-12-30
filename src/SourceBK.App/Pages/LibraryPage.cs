@@ -175,7 +175,7 @@ sealed class LibraryPage : Page
             Status.Building or Status.InLine => Ui.Button(Lang.Program.Stop, () => { if (Shell.Work.For(entry.Id) is { } job) Shell.Work.Drop(job); }),
             Status.NeedsYou or Status.DidntBuild => Ui.Button(Lang.Shelf.Fix, () => Shell.Open(Shell.PageOf(entry.Id))),
             Status.NotBuilt => Ui.Button(Lang.Common.BuildIt, () => Shell.Work.Start(entry)),
-            _ => Ui.Button(Lang.Programs.Open, () => Rows.Open(Shell, entry)),
+            _ => Ui.Button(Lang.Kind.OpenFor(entry.Kind), () => Rows.Open(Shell, entry)),
         };
     }
 

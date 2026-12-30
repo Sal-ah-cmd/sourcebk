@@ -8,6 +8,9 @@ namespace SourceBK;
 public interface IDestination
 {
     bool Handles(Entry entry);
+
+    /// <summary>True if something of it is in Windows, whatever kind it is by now.</summary>
+    bool Placed(Entry entry);
     void Place(Entry entry, Settings settings);
     void Remove(Entry entry);
 
@@ -21,7 +24,9 @@ public sealed class ProgramDestination(Home home) : IDestination
     const string Classes = @"Software\Classes\";
     static readonly string Menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "SourceBK");
 
-    public bool Handles(Entry entry) => OperatingSystem.IsWindows() && entry.Recipe.Kind is "app" or "game";
+    public bool Handles(Entry entry) => OperatingSystem.IsWindows() && entry.Kind is not (Kinds.Command or Kinds.Files);
+    public bool Placed(Entry entry) => OperatingSystem.IsWindows() && (File.Exists(Shortcut(entry)) || File.Exists(Mark(entry)) || Registry.CurrentUser.OpenSubKey(Classes + Type(entry)) is { } key && Closed(key));
+    static bool Closed(RegistryKey key) { key.Dispose(); return true; }
 
     static string Type(Entry entry) => $"SourceBK.{entry.Id}";
     static string Shortcut(Entry entry) => Path.Combine(Menu, Safe(entry.Recipe.Name) + ".lnk");

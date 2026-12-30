@@ -11,7 +11,7 @@ public static partial class Finder
     [GeneratedRegex(@"\.(obj|o|ninja|ilk|exp|lib|a|pdb|iobj|ipdb|recipe|tlog|log|pch|gch|d|dblite)$|^(CMakeCache\.txt|cmake_install\.cmake|Makefile|CMakeFiles|CTestTestfile\.cmake|compile_commands\.json|\.ninja_\w+|obj|build_deps|lib_cache|\.sconsign.*)$", RegexOptions.IgnoreCase)] private static partial Regex Leftover();
 
     [GeneratedRegex(@"(^|[-_.])(unit)?tests?\.exe$", RegexOptions.IgnoreCase)] private static partial Regex Test();
-    static bool IsTest(string name) => Test().IsMatch(name);
+    public static bool IsTest(string name) => Test().IsMatch(name);
 
     public static bool IsLeftover(string name) => Leftover().IsMatch(name);
 
@@ -56,14 +56,19 @@ public static partial class Finder
     }
 
     /// <summary>True for a program with windows, false for one that belongs into a command prompt.</summary>
-    static bool Windowed(string file)
+    static bool Windowed(string file) => Subsystem(file) == 2;
+
+    /// <summary>True for one that belongs into a command prompt. Some of those open windows all the same.</summary>
+    public static bool InConsole(string file) => Subsystem(file) == 3;
+
+    static int Subsystem(string file)
     {
         using FileStream stream = File.OpenRead(file);
         Span<byte> start = stackalloc byte[1024];
         int got = stream.ReadAtLeast(start, start.Length, false);
-        if (got < 64 || start[0] != 'M' || start[1] != 'Z') return false;
+        if (got < 64 || start[0] != 'M' || start[1] != 'Z') return 0;
         int pe = BinaryPrimitives.ReadInt32LittleEndian(start[0x3C..]);
-        return pe > 0 && pe + 94 <= got && start[pe + 92] == 2;
+        return pe > 0 && pe + 94 <= got ? start[pe + 92] : 0;
     }
 
     /// <summary>True if a program has files of its own around it, not just other programs and leftovers.</summary>

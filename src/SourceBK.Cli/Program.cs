@@ -181,6 +181,15 @@ try
             Console.WriteLine(Lang.Taking.Brought(brought.Added.Count));
             return 0;
         }
+        case "kind":
+        {
+            Entry entry = Get(Need(1));
+            if (args.ElementAtOrDefault(2) is { } what) entry = library.Be(entry, what switch { "original" => null, "command" => Kinds.Command, _ => what });
+            Console.WriteLine(Lang.Kind.Is(entry.Recipe.Name, entry.Kind));
+            if (entry.Kind != Kinds.Command) return 0;
+            foreach ((string name, string? before) in library.Commands(entry)) Console.WriteLine($"{name}{(before == null ? "" : $"  ({Lang.Kind.Before(name, before)})")}");
+            return 0;
+        }
         case "category" or "tags":
         {
             Entry entry = Get(Need(1));

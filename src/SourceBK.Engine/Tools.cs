@@ -109,10 +109,10 @@ public sealed class Toolbox(Home home, string system)
         return megabytes << 20;
     }
 
-    static string? OnPath(Tool tool)
+    string? OnPath(Tool tool)
     {
         if (tool.Find.Count == 0) return null;
-        List<string> folders = [.. (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Where(d => d.Length > 0 && !Foreign(d))];
+        List<string> folders = [.. (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Where(d => d.Length > 0 && !Foreign(d) && !Files.Names.Equals(Path.TrimEndingDirectorySeparator(d), home.Commands))]; // What was built here is no tool of ours.
         if (OperatingSystem.IsWindows()) folders.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Git", "cmd"));
         return tool.Find.Select(name => Runner.Find(name, folders)).FirstOrDefault(f => f != null);
     }

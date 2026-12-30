@@ -187,7 +187,7 @@ public static class Taking
     static Choices Plain(Choices c) => new()
     {
         Version = c.Version, Betas = c.Betas, Code = c.Code, Branch = c.Branch, Auto = c.Auto, WaitDays = c.WaitDays, Options = new(c.Options), Origin = c.Origin, Keeper = c.Keeper, Ids = new(c.Ids), Skip = c.Skip, Passed = c.Passed,
-        Install = c.Install is Installs.Portable or Installs.Zip ? c.Install : null, CopyOf = c.CopyOf, IconInside = c.IconInside, Arguments = c.Arguments is { Length: < 1000 } said && !said.Any(char.IsControl) ? said : null,
+        Kind = c.Kind != null && Kinds.All.Contains(c.Kind) ? c.Kind : null, Install = c.Install is Installs.Portable or Installs.Zip ? c.Install : null, CopyOf = c.CopyOf, IconInside = c.IconInside, Arguments = c.Arguments is { Length: < 1000 } said && !said.Any(char.IsControl) ? said : null,
         Desktop = c.Desktop, NotOpens = [.. c.NotOpens], NoBackups = c.NoBackups, Category = c.Category, Tags = c.Tags,
     };
 

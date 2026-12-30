@@ -47,7 +47,7 @@ static class Rows
     {
         Entry entry = one.Entry;
         List<(string, Action)?> items = [];
-        if (!page && entry.Installed != null && one.Status is not (Status.UpToDate or Status.NewerOut or Status.Pinned or Status.Ready)) items.Add((Lang.Programs.Open, () => Open(shell, entry)));
+        if (!page && entry.Installed != null && one.Status is not (Status.UpToDate or Status.NewerOut or Status.Pinned or Status.Ready)) items.Add((Lang.Kind.OpenFor(entry.Kind), () => Open(shell, entry)));
         if (one.Status == Status.NewerOut) items.Add((Lang.Program.UpdateNow, () => shell.Work.Start(entry)));
         if (!page) items.Add((Lang.Program.Versions, () => show(Part.Versions)));
         items.Add((Lang.Shelf.ChangeIcon, () => show(Part.Customize)));

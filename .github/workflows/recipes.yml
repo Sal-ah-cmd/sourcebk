@@ -38,7 +38,7 @@ jobs:
         id: bundled
         with:
           path: tools/bundled
-          key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*') }}
+          key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*', 'tools/shim/*') }}
       - name: Build the tools that come along
         if: steps.bundled.outputs.cache-hit != 'true'
         shell: pwsh

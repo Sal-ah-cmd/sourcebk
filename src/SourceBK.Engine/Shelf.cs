@@ -6,7 +6,7 @@ public enum Status { NeedsYou, DidntBuild, Building, InLine, NewerOut, Ready, No
 /// <summary>A program on the library page.</summary>
 public sealed record Shelved(Entry Entry, Status Status, long Bytes = 0)
 {
-    public string Kind => Entry.Recipe.Kind;
+    public string Kind => Entry.Kind;
 }
 
 /// <summary>What the library page should show. Null shows everything.</summary>

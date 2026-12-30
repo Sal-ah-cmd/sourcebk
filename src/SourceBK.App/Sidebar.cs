@@ -38,6 +38,7 @@ sealed class Sidebar : Border
         {
             int count = tab switch { Tab.Updates => updates, Tab.Building => building, _ => 0 };
             button.Classes.Set("here", tab == here);
+            text[!TextBlock.ForegroundProperty] = Look.Of(tab == here ? "SoftProblem" : "Problem");
             text.Text = count > 0 ? count.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
             AutomationProperties.SetItemStatus(button, Lang.Pages.Status(tab == here, count));
         }

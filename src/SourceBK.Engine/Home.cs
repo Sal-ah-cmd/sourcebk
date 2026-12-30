@@ -7,6 +7,7 @@ public sealed class Home
     public string Programs => Path.Combine(Root, "programs");
     public string Tools => Path.Combine(Root, "tools");
     public string Themes => Path.Combine(Root, "themes");
+    public string Commands => Path.Combine(Root, "commands");     // Stand-ins for command line tools, where every terminal finds them.
     public string Settings => Path.Combine(Root, "settings.json");
     public string Downloaded => Path.Combine(Root, "downloaded"); // The last zip that was looked at, so that building it doesn't download it twice.
 

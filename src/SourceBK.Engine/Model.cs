@@ -191,6 +191,7 @@ public sealed record Choices : IFormatted
     public string? Origin { get; set; }          // The project and its owner, as its site knows them. If that changes, the user is asked.
     public string? Keeper { get; set; }          // The owner's name back then.
     public string? Scripts { get; set; }         // The step with its parts' own scripts that the user has agreed to.
+    public string? Kind { get; set; }            // What the user says it is, one of Kinds.
     public string? Install { get; set; }         // One of Installs. Unset, it's installed like any program.
     public string? CopyOf { get; set; }          // The name of the program that this is another version of, side by side.
     public OwnSettings? Own { get; set; }        // Its settings are kept next to it, and this is how it's told. Unset, they're in the user's profile.
@@ -273,6 +274,7 @@ public record Head : IFormatted
     public string Recipe { get; set; } = "";
     public string Sandbox { get; set; } = "";
     public string? Start { get; set; }
+    public string? Kind { get; set; }            // What it turned out to be, if that's not a program with windows.
     public DateTimeOffset Date { get; set; }
     public int Seconds { get; set; }
     public Dictionary<string, bool> Options { get; set; } = [];

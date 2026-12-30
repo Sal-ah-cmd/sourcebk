@@ -145,7 +145,7 @@ sealed class ProgramPage(string id) : Page
         }
         void Start()
         {
-            if (!tab) Main(Lang.Common.Open(name), Launch);
+            if (!tab) Main(Lang.Kind.For(entry.Kind, name), Launch);
         }
 
         if (job is { Running: true })
@@ -291,6 +291,7 @@ sealed class ProgramPage(string id) : Page
         if (expect is { } first0 && entry.Installed == null) facts.Insert(0, (Lang.Add.Takes, AddPage.Takes(first0)));
         string own = entry.Choices.Own != null ? entry.Choices.Install == Installs.Portable ? Lang.Installing.OwnFolder : Lang.Installing.OwnSettings : entry.Choices.Install == Installs.Portable ? Lang.Installing.SharedFolder : "";
         if (entry.Choices.Install != null || own.Length > 0) facts.Add((Lang.Installing.How, Ui.Text(Lang.Installing.Named(entry.Choices.Install, own))));
+        if (entry.Kind == Kinds.Command && entry.Installed != null) facts.Add((Lang.Kind.Commands, Ui.Text(string.Join(", ", CommandDestination.Of(entry)) is { Length: > 0 } names ? names : Lang.Kind.NoCommands)));
         if (entry.Previous is { } before) facts.Add((Lang.Tabs.Before, Ui.Row(12, Ui.Text(Ui.Called(before.Version)), Ui.Button(Lang.Tabs.GoBack, () =>
         {
             if (!Library.Ours(entry, before)) { PointBack(entry); return; }

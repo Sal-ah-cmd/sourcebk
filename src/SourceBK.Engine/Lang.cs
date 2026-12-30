@@ -425,7 +425,7 @@ public static class Lang
             Offer = "Offer the version before if a new one keeps closing", OfferAbout = "Windows writes down when a program crashes, and SourceBK looks there. Some programs catch their own crashes, and those can't always be noticed.",
             Notify = "Notifications", NotifyAbout = "When something was installed, or couldn't be.", Games = "Not during games", GamesAbout = "Waits while something runs in full screen.";
 
-        public const string Appearance = "Look", ShowLibrary = "Library with a sidebar", ShowLibraryAbout = "All programs on one page, with search, updates and builds. Without it, SourceBK shows only what's needed for one program.", Theme = "Theme", LikeWindows = "Like Windows", Light = "Light", Dark = "Dark", OwnTheme = "Your own theme", OwnThemeAbout = "Colors, corners, spacing, text size and font.", Customize = "Customize";
+        public const string Appearance = "Look", ShowLibrary = "Library with a sidebar", ShowLibraryAbout = "All programs on one page, with search, updates and builds. Without it, SourceBK shows only what's needed for one program.", Theme = "Theme", Contrast = "Windows' high contrast mode is on, so its colors come first.", LikeWindows = "Like Windows", Light = "Light", Dark = "Dark", OwnTheme = "Your own theme", OwnThemeAbout = "Colors, corners, spacing, text size and font.", Customize = "Customize";
 
         public const string Building = "Building", Processor = "Processor", ProcessorAbout = "For updates in the background. Building by hand uses all of it.", UseLight = "Light", UseBalanced = "Balanced", UseFull = "Full",
             KeepFiles = "Keep build files", KeepFilesAbout = "Updates are quicker, because only what changed is compiled again. Takes more space.", Desktop = "Shortcuts on the desktop", DesktopAbout = "The Start menu always gets one.";
@@ -593,6 +593,18 @@ public static class Lang
     }
 
     /// <summary>What the user makes of a program.</summary>
+    public static class Kind
+    {
+        public const string Title = "What it is", About = "SourceBK finds that out when it builds it. If it's wrong, change it here.", OpenTerminal = "Open terminal", OpenFolder = "Open folder", Commands = "Commands",
+            InTerminals = "These work in every terminal that you open from now on.", OnlyHere = "These only work in the terminal that opens from here, because it isn't installed.", NoCommands = "None that could be typed.",
+            NothingToStart = "There's nothing in it to start. It has files that other programs use.";
+        public static string One(string kind) => kind switch { Kinds.Command => "Command line tool", Kinds.Files => "Files only", _ => "Program with windows" };
+        public static string OpenFor(string kind) => kind switch { Kinds.Command => OpenTerminal, Kinds.Files => OpenFolder, _ => Programs.Open };
+        public static string For(string kind, string name) => kind switch { Kinds.Command => $"Open a terminal for {name}", Kinds.Files => $"Open {name}'s folder", _ => Common.Open(name) };
+        public static string Before(string name, string place) => $"If you type {name}, you get another one first: {place}.";
+        public static string Is(string name, string kind) => $"{name}: {One(kind)}";
+    }
+
     public static class Sorting
     {
         public const string All = "Categories", AllAbout = "The library shows them in this order. A hidden one isn't offered anymore. Its programs go into their next category, or into \"Everything else\".",
@@ -903,6 +915,8 @@ public static class Lang
                                                        moved. With "anew", the build steps are worked out again.
                                                        "back" instead of a source takes that back.
             sourcebk move <program> <drive>            Moves it to another drive, and with "back" into the library again
+            sourcebk kind <program> [what]             Shows what it is, or changes that to "app", "command" or "files".
+                                                       Commands work in every terminal. "original" is what SourceBK found.
             sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its
                                                        project says. "tags" does the same with its tags.
             sourcebk skip <program> [off]              Doesn't offer the version that's out now. The next one is offered
