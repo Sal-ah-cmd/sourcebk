@@ -51,7 +51,7 @@ static class Rows
         if (one.Status == Status.NewerOut) items.Add((Lang.Program.UpdateNow, () => shell.Work.Start(entry)));
         if (!page) items.Add((Lang.Program.Versions, () => show(Part.Versions)));
         items.Add((Lang.Shelf.ChangeIcon, () => show(Part.Customize)));
-        if (Say.News(entry) is { } news) items.Add((Lang.Program.WhatsNew, () => shell.Show(news)));
+        if (Say.Tell(shell, entry) is { } news) items.Add((Lang.Program.WhatsNew, news));
         if (entry.Installed != null) items.Add((Lang.Common.OpenFolder, () => shell.Show(entry.Folder.App)));
         items.Add(null);
         items.Add((Lang.Common.Uninstall, () => shell.Open(new UninstallPage(entry.Id))));

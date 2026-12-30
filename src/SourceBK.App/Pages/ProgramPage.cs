@@ -188,7 +188,7 @@ sealed class ProgramPage(string id) : Page
             else if (asked.Moved != null)
             {
                 note = Ui.Note(Ui.Text(Lang.Program.MovedAbout));
-                if (Address.News(source, false) is { } page) Main(Lang.Program.WhatsNew, () => Shell.Show(page));
+                if (Say.Tell(Shell, entry) is { } tell) Main(Lang.Program.WhatsNew, tell);
                 Main(Lang.Program.BuildAnyway, () => Agree(entry, asked));
             }
             else if (asked.Steps != null) note = Ui.Note(Ui.Text(Lang.Program.OtherWayAbout));
@@ -379,7 +379,7 @@ sealed class ProgramPage(string id) : Page
             Ui.Beside(Ui.Switch(Lang.Program.Auto, on, value => { Library.Change(entry, c => c with { Auto = value }); Redraw(); }),
                 Ui.Column(2, Ui.Text(Lang.Program.Auto, bold: true), Ui.Quiet(on ? Lang.Program.AutoOn(hours) : Address.Local(entry.Recipe.Source) ? Lang.Program.OnlyByHand : Lang.Program.AutoOff(hours), "Small"))),
             Ui.Row(16, Address.Local(entry.Recipe.Source) ? Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(Address.Folder(entry.Recipe.Source) ? Address.Place(entry.Recipe.Source) : Path.GetDirectoryName(Address.Place(entry.Recipe.Source))!), "link")
-                : Address.News(entry.Recipe.Source, Versions.IsCode(entry.Choices.Latest ?? "")) is { } news ? Ui.Button(Lang.Program.WhatsNew, () => Shell.Show(news), "link") : null, Ui.Button(Lang.Program.ViewLog, Log, "link"), Ui.Button(Lang.Add.Title, () => Shell.Open(new AddPage()), "link")));
+                : Say.Tell(Shell, entry) is { } news ? Ui.Button(Lang.Program.WhatsNew, news, "link") : null, Ui.Button(Lang.Program.ViewLog, Log, "link"), Ui.Button(Lang.Add.Title, () => Shell.Open(new AddPage()), "link")));
     }
 
     async void Install(Entry entry, string? how)

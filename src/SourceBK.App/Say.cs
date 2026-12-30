@@ -65,6 +65,9 @@ static class Say
         return (time, room, e.Fits ? null : Lang.Add.NoRoom(Ui.Size(e.Free), Storage.Drive(library.Home)));
     }
 
+    /// <summary>Shows what's new in a program: in here if its site can be asked, or else that page. Null if there's nothing to show.</summary>
+    public static Action? Tell(Shell shell, Entry entry) => Makers.Asks(entry.Recipe.Source) ? () => shell.Open(new NewsPage(entry.Id)) : News(entry) is { } page ? () => shell.Show(page) : null;
+
     /// <summary>The page with what's new in a project, or null if there's none, such as for a folder.</summary>
     public static string? News(Entry entry) => Address.News(entry.Recipe.Source, Versions.IsCode(entry.Choices.Latest ?? ""));
 }

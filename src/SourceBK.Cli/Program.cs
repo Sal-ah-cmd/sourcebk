@@ -261,6 +261,19 @@ try
             foreach ((string file, Wrong what) in library.LookOver(entry)) Console.WriteLine(Lang.Odd.Line(file, what));
             return Build(entry, library.Mend(entry), true);
         }
+        case "news":
+        {
+            Entry entry = Get(Need(1));
+            WhatsNew? news = library.News(entry, stop.Token);
+            foreach (ReleaseNotes one in news?.Releases ?? [])
+            {
+                Console.WriteLine(Lang.Notes.Head(Versions.Named(entry.Recipe.Name, one.Release), one.Date?.ToLocalTime().ToString("yyyy-MM-dd")));
+                foreach (NoteLine line in one.Lines) Console.WriteLine($"  {new string(' ', 2 * line.Level)}{(line.Kind == NoteKind.Item ? "- " : "")}{line.Text}");
+            }
+            if (news?.Changes.Count > 0) Console.WriteLine($"{Lang.Notes.Changes}\n  {string.Join("\n  ", news.Changes)}");
+            if (news is not { Releases.Count: > 0 } and not { Changes.Count: > 0 }) Console.WriteLine($"{Lang.Notes.Nothing} {Address.News(entry.Recipe.Source, false)}");
+            return 0;
+        }
         case "sites":
         {
             Entry entry = Get(Need(1));

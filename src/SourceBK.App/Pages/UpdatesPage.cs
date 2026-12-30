@@ -75,7 +75,7 @@ sealed class UpdatesPage : Page
         (string text, string color) = one.Status == Status.NewerOut ? (Versions.IsCode(found!) ? $"{Lang.Program.NewerCode(entry.Recipe.Name)}. {Say.Wait(Library, entry, found!)}" : Say.Wait(Library, entry, found!), "Quiet") : Say.State(one, job);
         Button page = Ui.Button(one.Status is Status.NeedsYou or Status.DidntBuild ? Lang.Shelf.Fix : Lang.Updates.Look, () => Shell.Open(Shell.PageOf(entry.Id)));
         return one.Status == Status.NewerOut
-            ? Line(entry, name, text, color, Say.News(entry) is { } news ? Ui.Button(Lang.Program.WhatsNew, () => Shell.Show(news)) : null, Address.Folder(entry.Recipe.Source) ? null : Ui.Button(Lang.Program.Skip, async () => { await Shell.Try(() => Library.Pass(entry, found!)); Redraw(); }), Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry)))
+            ? Line(entry, name, text, color, Say.Tell(Shell, entry) is { } news ? Ui.Button(Lang.Program.WhatsNew, news) : null, Address.Folder(entry.Recipe.Source) ? null : Ui.Button(Lang.Program.Skip, async () => { await Shell.Try(() => Library.Pass(entry, found!)); Redraw(); }), Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry)))
             : Line(entry, name, text, color, page);
     }
 

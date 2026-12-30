@@ -181,3 +181,69 @@ static class Doors
         }
     }
 }
+
+/// <summary>What a project writes about its versions, and what of that is shown.</summary>
+static class Telling
+{
+    static string Plain(string text) => string.Join(" | ", Notes.Read(text).Select(l => $"{l.Kind.ToString()[0]}{(l.Level > 0 ? l.Level : "")} {l.Text}"));
+
+    public static void Read(Action<string, object?, object?> equal)
+    {
+        equal("headings, items and text are told apart", Plain("## What's new\r\n\r\nA lot.\r\n\r\n- One\r\n  - Two\r\n1. Three\r\n* [x] Four"), "H What's new | T A lot. | I One | I1 Two | I Three | I Four");
+        equal("marks for how it looks go", Plain("**Bold** and *slanted* and `code_with_marks` and __both__ and snake_case_name, 2 * 3 * 4"), "T Bold and slanted and code_with_marks and both and snake_case_name, 2 * 3 * 4");
+        equal("a link is only its text", Plain("See [the notes](https://example.com/a(b)c) and <https://example.com>"), "T See the notes and https://example.com");
+        equal("pictures and hidden parts aren't there", Plain("![logo](https://example.com/track.png)<!-- secret\nmore --><img src=\"https://example.com/x.png\" width=3>Text"), "T Text");
+        equal("nor is a picture that's a link", Plain("[![badge](https://example.com/b.svg)](https://example.com) Hello"), "T Hello");
+        equal("other code becomes text", Plain("<details><summary>More</summary><b>Bold</b> &amp; <kbd>Ctrl</kbd></details>"), "T More | T Bold & Ctrl");
+        equal("but not what only looks like code", Plain("if a < b and c > d"), "T if a < b and c > d");
+        equal("links to a project's own pages get short", Plain("* Fix it by @someone in https://github.com/a/b/pull/123\n* https://github.com/a/b/commit/0123456789abcdef"), "I Fix it by @someone in #123 | I 0123456");
+        equal("the line with all changes isn't news", Plain("**Full Changelog**: https://github.com/a/b/compare/v1...v2"), "");
+        equal("a table is read line by line", Plain("| Name | What |\n|---|:-:|\n| a | b |"), "T Name   What | T a   b");
+        equal("code stays as it is", Plain("```c\nint *a = **b;\n```\nafter"), "C int *a = **b; | T after");
+        equal("a line in between is none", Plain("One\n---\nTwo"), "T One | T Two");
+        equal("nothing turns the text around", Plain("exe\u202Egpj.\u200B"), "T exegpj.");
+        equal("it ends somewhere", (Notes.Read(string.Join('\n', Enumerable.Repeat("x", 5000))).Count, Notes.Read(new string('x', 100000))[0].Text.Length), (301, 1001));
+        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        foreach (string evil in new[] { new string('[', 20000), new string('*', 20000), string.Concat(Enumerable.Repeat("[a](", 5000)), string.Concat(Enumerable.Repeat("<a ", 8000)), new string('_', 20000), string.Concat(Enumerable.Repeat("- | ", 5000)), string.Concat(Enumerable.Repeat("**a ", 5000)), new string(' ', 20000) + "x", string.Concat(Enumerable.Repeat("<!--", 5000)), string.Concat(Enumerable.Repeat("<img ", 5000)), string.Concat(Enumerable.Repeat("[a](x ", 5000)) })
+        {
+            TimeSpan before = clock.Elapsed;
+            Notes.Read(evil);
+            if ((clock.Elapsed - before).TotalSeconds > 0.5) Console.WriteLine($"     {evil[..6]} {(clock.Elapsed - before).TotalSeconds}");
+        }
+        equal("and nobody can keep it busy for long", clock.Elapsed.TotalSeconds < 5, true);
+        if (clock.Elapsed.TotalSeconds >= 5) Console.WriteLine($"     {clock.Elapsed.TotalSeconds}");
+    }
+
+    /// <summary>With a made-up site.</summary>
+    public static void Between(Action<string, object?, object?> equal, string temp)
+    {
+        Func<string, CancellationToken, byte[]> was = Makers.Get, had = Notes.Get;
+        string asked = "";
+        static byte[] Bytes(string text) => System.Text.Encoding.UTF8.GetBytes(text.Replace('\'', '"'));
+        static string One(string tag, string? body, bool early = false) => $"{{'tag_name':'{tag}','prerelease':{(early ? "true" : "false")},'published_at':'2026-12-0{tag[^1]}T00:00:00Z','body':{(body == null ? "null" : $"'{body}'")},'assets':[]}}";
+        try
+        {
+            Makers.Get = (_, _) => Bytes($"[{One("v1.4", "Four")},{One("v1.4-beta.1", "Beta", true)},{One("v1.3", "")},{One("v1.2", "# Two\\r\\n- Fixed")},{One("v1.1", "One")}]");
+            Notes.Get = (url, _) => { asked = url; return Bytes("[{'sha':'cccccccc','commit':{'message':'Third\\n\\nmore'}},{'sha':'bbbbbbbb','commit':{'message':'Merge pull request #1'}},{'sha':'abababab','commit':{'message':'Second'}},{'sha':'aaaaaaaa','commit':{'message':'First'}}]"); };
+            Library library = new(new Home(temp));
+            Entry Have(string version, string? latest, string commit = "aaaaaaaa")
+            {
+                Makers.Forget();
+                Recipe recipe = Recipe.Parse("""{ "name": "Demo", "source": "https://github.com/a/demo", "builds": { "any": { "steps": ["x"] } } }""");
+                Entry entry = library.Change(library.Add(recipe), c => c with { Latest = latest });
+                Files.Write(Path.Combine(entry.Folder.App, ProgramFolder.Record), Json.Text(new Built { Name = "Demo", Version = version, Commit = commit, Source = recipe.Source, Start = "demo.exe" }));
+                return library.Find(entry.Id)!;
+            }
+            string Said(WhatsNew? news) => news == null ? "null" : string.Join(", ", news.Releases.Select(r => $"{r.Release}: {string.Join('/', r.Lines.Select(l => l.Text))}").Concat(news.Changes.Select(c => $"+{c}")).Append(news.More ? "more" : "")).TrimEnd(' ', ',');
+            equal("everything since the version in use is shown, the newest first", Said(library.News(Have("v1.1", "v1.4"))), "v1.4: Four, v1.2: Two/Fixed");
+            equal("without a newer one, it's what came with this one", Said(library.News(Have("v1.2", "v1.2"))), "v1.2: Two/Fixed");
+            Makers.Get = (_, _) => Bytes($"[{One("v1.4", null)},{One("v1.3", null)}]");
+            equal("without any notes, it's what was changed in the code", Said(library.News(Have("v1.3", "v1.4"))), "+Third, +Second");
+            equal("up to the version that's out", asked, "https://api.github.com/repos/a/demo/commits?sha=v1.4&per_page=100");
+            equal("and if that goes too far back, it's said", Said(library.News(Have("v1.3", "v1.4", "dddddddd"))), "+Third, +Second, +First, more");
+            Notes.Get = (_, _) => Bytes("{'message':'no'}");
+            equal("a site that can't say leaves nothing", Said(library.News(Have("v1.3", "v1.4"))), "");
+        }
+        finally { Makers.Get = was; Notes.Get = had; Makers.Forget(); }
+    }
+}

@@ -752,6 +752,16 @@ public static class Lang
         public static string Back(string path) => $"The original {path} is back.";
     }
 
+    /// <summary>What a new version brings.</summary>
+    public static class Notes
+    {
+        public const string Asking = "Asking its site", Nothing = "Its makers wrote nothing about it. Its page may say more.", Changes = "Changed in the code since the version you have", More = "There are more changes before these. Its page has them all.",
+            Page = "Open its page", Theirs = "Written by the project's makers.";
+        public static string Title(string name) => $"What's new in {name}";
+        public static string Update(string version) => $"Update to {version}";
+        public static string Head(string version, string? when) => when == null ? version : $"{version}, {when}";
+    }
+
     /// <summary>Where a build may download its packages from.</summary>
     public static class Sites
     {
@@ -1034,6 +1044,7 @@ public static class Lang
                                                        Commands work in every terminal. "original" is what SourceBK found.
             sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its
                                                        project says. "tags" does the same with its tags.
+            sourcebk news <program>                    Shows what's new in the version that's out
             sourcebk skip <program> [off]              Doesn't offer the version that's out now. The next one is offered
                                                        again. With "off", this one is, too.
             sourcebk open <program> [anyway]           Opens it. If its files aren't what was installed, only with "anyway".

@@ -12,7 +12,11 @@ public sealed record MakersFile(string Name, string Url, long Size, string? Sha2
 }
 
 /// <summary>One release with everything that hangs on it.</summary>
-public sealed record MakersRelease(string Release, bool Early, List<MakersFile> Files, DateTimeOffset? Date = null);
+public sealed record MakersRelease(string Release, bool Early, List<MakersFile> Files, DateTimeOffset? Date = null)
+{
+    /// <summary>What its makers wrote about it, as they wrote it.</summary>
+    public string? Notes { get; init; }
+}
 
 /// <summary>
 /// Many projects also publish a finished program. For those, the user can choose: build it here, or take theirs. What's
@@ -100,7 +104,7 @@ public static partial class Makers
                     found.Add(new(name, url, size, digest, $"{SourceCheck.Text(one, "id")} {size} {SourceCheck.Text(one, "updated_at") ?? SourceCheck.Text(one, "created_at")}".Trim()));
                 }
             string? when = SourceCheck.Text(release, "published_at") ?? SourceCheck.Text(release, "released_at");
-            all.Add(new(tag, Yes(release, "prerelease"), found, DateTimeOffset.TryParse(when, System.Globalization.CultureInfo.InvariantCulture, out DateTimeOffset date) ? date : null));
+            all.Add(new(tag, Yes(release, "prerelease"), found, DateTimeOffset.TryParse(when, System.Globalization.CultureInfo.InvariantCulture, out DateTimeOffset date) ? date : null) { Notes = SourceCheck.Text(release, "body") ?? SourceCheck.Text(release, "description") });
         }
         return all;
 
