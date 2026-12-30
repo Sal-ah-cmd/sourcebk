@@ -7,6 +7,10 @@ on:
       programs:
         description: Which recipes, as a JSON list
         default: '["pixelorama"]'
+      fresh:
+        description: From the start, without what earlier runs have compiled. That shows how long it takes.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -42,7 +46,8 @@ jobs:
       - name: Make SourceBK
         run: dotnet publish src/SourceBK.Cli -c Release -r win-x64 -o cli
       # The compiled pieces, so that another try after a failed test doesn't start from nothing.
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - if: ${{ !inputs.fresh }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.KEPT }}
           key: work-${{ matrix.program }}-${{ github.run_id }}
@@ -54,6 +59,7 @@ jobs:
           cli/sourcebk.exe add "recipes/$env:PROGRAM.json"
           cli/sourcebk.exe build $env:PROGRAM
           $code = $LASTEXITCODE
+          foreach ($part in 'tools', "programs/$env:PROGRAM/work", "programs/$env:PROGRAM/given", "programs/$env:PROGRAM/app") { "SIZE {0}: {1:0} MB" -f $part, ((Get-ChildItem "$env:SOURCEBK_HOME/$part" -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB) }
           New-Item -ItemType Directory -Force shown | Out-Null
           Copy-Item "$env:SOURCEBK_HOME/programs/$env:PROGRAM/log.txt" "shown/$env:PROGRAM.txt"
           Get-Content "shown/$env:PROGRAM.txt" -Tail 40

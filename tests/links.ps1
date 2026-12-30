@@ -14,7 +14,7 @@ $results = foreach ($link in $Links) {
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $said = cli/sourcebk.exe add $link 2>&1 | ForEach-Object { "$_"; Write-Host $_ }
     $id = if ("$said" -match 'sourcebk build ([a-z0-9-]+)') { $Matches[1] }
-    $state = 'not recognized'; $window = ''; $start = ''; $trial = ''; $size = 0
+    $state = 'not recognized'; $window = ''; $start = ''; $trial = ''; $size = 0; $work = 0; $seconds = 0
     if ($id) {
         cli/sourcebk.exe steps $link 2>$null | Out-File "shown/$name.json"
         $said = cli/sourcebk.exe build $id 2>&1 | ForEach-Object { "$_"; Write-Host $_ }
@@ -27,6 +27,8 @@ $results = foreach ($link in $Links) {
             $record = Get-Content "$app/app/.sourcebk.json" | ConvertFrom-Json
             $start = $record.start
             $trial = $record.trial
+            $seconds = $record.seconds # Without the downloads of its tools, once those are there.
+            $work = [math]::Round((Get-ChildItem "$app/work", "$app/given" -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB)
             Get-Content "$app/log.txt" | Select-String 'Started |Exception|error while loading' | Select-Object -First 6 | ForEach-Object { Write-Host "$_" }
             $size = [math]::Round((Get-ChildItem "$app/app" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
             $state = "built, but didn't start"
@@ -67,7 +69,7 @@ $results = foreach ($link in $Links) {
     }
     else { $minutes = $clock.Elapsed.TotalMinutes }
     Write-Host '::endgroup::'
-    $line = [pscustomobject]@{ Link = $link; State = $state; Minutes = [math]::Round($minutes, 1); MB = $size; Trial = $trial; Start = $start; Window = $window; Said = ("$($said | Select-Object -Last 1)" -replace '\s+', ' ') }
+    $line = [pscustomobject]@{ Link = $link; State = $state; Minutes = [math]::Round($minutes, 1); MB = $size; Work = $work; Seconds = $seconds; Trial = $trial; Start = $start; Window = $window; Said = ("$($said | Select-Object -Last 1)" -replace '\s+', ' ') }
     Write-Host ($line | ConvertTo-Json -Compress)
     $line
 }
