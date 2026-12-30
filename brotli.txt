@@ -1,0 +1,106 @@
+02:36:19 SourceBK building brotli 1.2.1 for windows-x64, 2026-12-30 02:36
+02:36:23 From https://github.com/google/brotli
+02:36:23  * [new tag]         v1.2.1     -> v1.2.1
+02:36:24 HEAD is now at db24a98 prepare for release
+02:36:24 Source is commit db24a98aed38a16de78cc05ca15cdd8dc2a0d92d
+02:36:24 Worked out: cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DBUILD_SHARED_LIBS=ON
+02:36:24 Worked out: cmake --build {build} --parallel {jobs}
+02:36:24 Worked out: try: cmake --install {build} --prefix {out}
+02:37:02 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+02:37:02 Using cmake 4.5.2
+02:37:02 Using ninja 1.13.2
+02:37:02 Using git-answers 1
+02:37:02 > cmake -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded> -DCMAKE_NINJA_CMCLDEPS_RC=0 -G Ninja -S . -B B:/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DBUILD_SHARED_LIBS=ON
+02:37:04 -- The C compiler identification is MSVC 19.52.37032.0
+02:37:04 -- Detecting C compiler ABI info
+02:37:04 -- Detecting C compiler ABI info - done
+02:37:04 -- Check for working C compiler: T:/msvc-14.52.37025/cl.exe - skipped
+02:37:04 -- Detecting C compile features
+02:37:04 -- Detecting C compile features - done
+02:37:04 -- Build type is 'Release'
+02:37:04 -- Performing Test BROTLI_EMSCRIPTEN
+02:37:04 -- Performing Test BROTLI_EMSCRIPTEN - Failed
+02:37:04 -- Compiler is not EMSCRIPTEN
+02:37:04 -- Looking for log2 in m
+02:37:04 -- Looking for log2 in m - not found
+02:37:04 -- Defining _CRT_SECURE_NO_WARNINGS to avoid warnings about security
+02:37:05 -- Configuring done (2.8s)
+02:37:05 -- Generating done (0.0s)
+02:37:05 CMake Warning (unused-cli):
+02:37:05   Manually-specified variables were not used by the project:
+02:37:05 
+02:37:05     CMAKE_NINJA_CMCLDEPS_RC
+02:37:05 
+02:37:05 
+02:37:05 -- Build files have been written to: B:/build
+02:37:05 > cmake --build B:/build --parallel 4
+02:37:05 [1/40] Building C object CMakeFiles\brotlicommon.dir\c\common\context.c.obj
+02:37:05 [2/40] Building C object CMakeFiles\brotlicommon.dir\c\common\constants.c.obj
+02:37:05 [3/40] Building C object CMakeFiles\brotlicommon.dir\c\common\platform.c.obj
+02:37:05 [4/40] Building C object CMakeFiles\brotlicommon.dir\c\common\shared_dictionary.c.obj
+02:37:05 [5/40] Building C object CMakeFiles\brotlicommon.dir\c\common\dictionary.c.obj
+02:37:05 [6/40] Building C object CMakeFiles\brotlidec.dir\c\dec\bit_reader.c.obj
+02:37:05 [7/40] Building C object CMakeFiles\brotlicommon.dir\c\common\transform.c.obj
+02:37:06 [8/40] Building C object CMakeFiles\brotlidec.dir\c\dec\prefix.c.obj
+02:37:06 [9/40] Building C object CMakeFiles\brotlidec.dir\c\dec\huffman.c.obj
+02:37:06 [10/40] Linking C shared library brotlicommon.dll
+02:37:06 [11/40] Building C object CMakeFiles\brotlidec.dir\c\dec\state.c.obj
+02:37:06 [12/40] Building C object CMakeFiles\brotlidec.dir\c\dec\static_init.c.obj
+02:37:07 [13/40] Building C object CMakeFiles\brotlienc.dir\c\enc\bit_cost.c.obj
+02:37:07 [14/40] Building C object CMakeFiles\brotlienc.dir\c\enc\backward_references_hq.c.obj
+02:37:08 [15/40] Building C object CMakeFiles\brotlienc.dir\c\enc\block_splitter.c.obj
+02:37:09 [16/40] Building C object CMakeFiles\brotlienc.dir\c\enc\brotli_bit_stream.c.obj
+02:37:09 [17/40] Building C object CMakeFiles\brotlidec.dir\c\dec\decode.c.obj
+02:37:09 [18/40] Building C object CMakeFiles\brotlienc.dir\c\enc\command.c.obj
+02:37:09 [19/40] Building C object CMakeFiles\brotlienc.dir\c\enc\cluster.c.obj
+02:37:09 [20/40] Building C object CMakeFiles\brotlienc.dir\c\enc\compound_dictionary.c.obj
+02:37:10 [21/40] Building C object CMakeFiles\brotlienc.dir\c\enc\dictionary_hash.c.obj
+02:37:11 [22/40] Building C object CMakeFiles\brotlienc.dir\c\enc\compress_fragment.c.obj
+02:37:11 [23/40] Building C object CMakeFiles\brotlienc.dir\c\enc\compress_fragment_two_pass.c.obj
+02:37:12 [24/40] Building C object CMakeFiles\brotlienc.dir\c\enc\encoder_dict.c.obj
+02:37:12 [25/40] Building C object CMakeFiles\brotlienc.dir\c\enc\entropy_encode.c.obj
+02:37:12 [26/40] Building C object CMakeFiles\brotlienc.dir\c\enc\fast_log.c.obj
+02:37:12 [27/40] Building C object CMakeFiles\brotlienc.dir\c\enc\histogram.c.obj
+02:37:12 [28/40] Building C object CMakeFiles\brotlienc.dir\c\enc\literal_cost.c.obj
+02:37:12 [29/40] Building C object CMakeFiles\brotlienc.dir\c\enc\memory.c.obj
+02:37:13 [30/40] Building C object CMakeFiles\brotlienc.dir\c\enc\backward_references.c.obj
+02:37:13 [31/40] Building C object CMakeFiles\brotlienc.dir\c\enc\metablock.c.obj
+02:37:13 [32/40] Building C object CMakeFiles\brotlienc.dir\c\enc\static_init.c.obj
+02:37:13 [33/40] Building C object CMakeFiles\brotlienc.dir\c\enc\utf8_util.c.obj
+02:37:13 [34/40] Building C object CMakeFiles\brotlienc.dir\c\enc\static_dict_lut.c.obj
+02:37:13 [35/40] Building C object CMakeFiles\brotlienc.dir\c\enc\encode.c.obj
+02:37:13 [36/40] Building C object CMakeFiles\brotlienc.dir\c\enc\static_dict.c.obj
+02:37:14 [37/40] Linking C shared library brotlidec.dll
+02:37:14 [38/40] Linking C shared library brotlienc.dll
+02:37:14 [39/40] Building C object CMakeFiles\brotli.dir\c\tools\brotli.c.obj
+02:37:14 [40/40] Linking C executable brotli.exe
+02:37:14 > cmake --install B:/build --prefix B:/out
+02:37:14 -- Install configuration: "Release"
+02:37:14 -- Installing: B:/out/bin/brotli.exe
+02:37:14 -- Installing: B:/out/lib/brotlienc.lib
+02:37:14 -- Installing: B:/out/bin/brotlienc.dll
+02:37:14 -- Installing: B:/out/lib/brotlidec.lib
+02:37:14 -- Installing: B:/out/bin/brotlidec.dll
+02:37:14 -- Installing: B:/out/lib/brotlicommon.lib
+02:37:14 -- Installing: B:/out/bin/brotlicommon.dll
+02:37:14 -- Installing: B:/out/include/brotli
+02:37:14 -- Installing: B:/out/include/brotli/decode.h
+02:37:14 -- Installing: B:/out/include/brotli/encode.h
+02:37:14 -- Installing: B:/out/include/brotli/port.h
+02:37:14 -- Installing: B:/out/include/brotli/shared_dictionary.h
+02:37:14 -- Installing: B:/out/include/brotli/types.h
+02:37:14 -- Installing: B:/out/lib/pkgconfig/libbrotlicommon.pc
+02:37:14 -- Installing: B:/out/lib/pkgconfig/libbrotlidec.pc
+02:37:14 -- Installing: B:/out/lib/pkgconfig/libbrotlienc.pc
+02:37:14 CMake Error at B:/build/cmake_install.cmake:88 (file):
+02:37:14   file cannot create directory: C:/Program Files (x86)/brotli/share/man/man1.
+02:37:14   Maybe need administrative privileges.
+02:37:14 
+02:37:14 
+02:37:14 That step may fail. Going on without it.
+02:37:14 The program is bin/brotli.exe
+02:37:14 Windows Defender found nothing.
+02:37:14 ?
+02:37:14 Started bin/brotli.exe: it ended with code 0
+02:37:14 Finished in 54 seconds
+02:37:14 Installed 1.2.1

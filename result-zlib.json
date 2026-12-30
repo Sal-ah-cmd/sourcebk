@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/madler/zlib",
+  "State": "not built",
+  "Minutes": 0.7,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: Could NOT find BZip2 (missing: BZIP2_LIBRARIES BZIP2_INCLUDE_DIR)"
+}

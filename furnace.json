@@ -1,0 +1,39 @@
+{
+  "recipe": 1,
+  "name": "furnace",
+  "summary": "github.com/tildearrow/furnace",
+  "kind": "app",
+  "source": "https://github.com/tildearrow/furnace",
+  "type": "CMake",
+  "found": {
+    "calm": "-DWARNINGS_ARE_ERRORS=OFF"
+  },
+  "license": "GPL 2",
+  "category": "Audio and music",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "msvc": "17+",
+        "cmake": "any",
+        "ninja": "any"
+      },
+      "files": {},
+      "set": {
+        "CC": "cl",
+        "CXX": "cl"
+      },
+      "get": [],
+      "steps": [
+        "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DWARNINGS_ARE_ERRORS=OFF",
+        "cmake --build {build} --parallel {jobs}",
+        "try: cmake --install {build} --prefix {out}"
+      ],
+      "keep": []
+    }
+  }
+}

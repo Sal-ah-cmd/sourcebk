@@ -1,0 +1,38 @@
+{
+  "recipe": 1,
+  "name": "goxel",
+  "summary": "github.com/guillaumechereau/goxel",
+  "kind": "app",
+  "source": "https://github.com/guillaumechereau/goxel",
+  "type": "SCons with MSYS2",
+  "found": {
+    "calm": "werror=no",
+    "mode": "mode=release"
+  },
+  "license": "GPL 3",
+  "category": [
+    "3D",
+    "Graphics and design"
+  ],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "python": "any",
+        "scons": "any",
+        "msys2": "mingw-w64-x86_64-gcc mingw-w64-x86_64-glfw mingw-w64-x86_64-libtre-git mingw-w64-x86_64-libpng"
+      },
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [
+        "scons -j{jobs} mode=release werror=no"
+      ],
+      "keep": []
+    }
+  }
+}

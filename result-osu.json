@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/ppy/osu",
+  "State": "built and started",
+  "Minutes": 2.1,
+  "MB": 296.0,
+  "Work": 2668.0,
+  "Seconds": 119,
+  "Trial": "crashed",
+  "Start": "osu!.exe",
+  "Window": "osu!",
+  "Said": "osu 2026.1208.0 is installed."
+}

@@ -1,0 +1,34 @@
+{
+  "recipe": 1,
+  "name": "LibreSprite",
+  "summary": "github.com/LibreSprite/LibreSprite",
+  "kind": "app",
+  "source": "https://github.com/LibreSprite/LibreSprite",
+  "type": "CMake with MSYS2",
+  "found": {},
+  "license": "GPL 2",
+  "category": "Graphics and design",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "msys2": "mingw-w64-x86_64-gcc mingw-w64-x86_64-curl mingw-w64-x86_64-freetype mingw-w64-x86_64-giflib mingw-w64-x86_64-libjpeg-turbo mingw-w64-x86_64-libpng mingw-w64-x86_64-libwebp mingw-w64-x86_64-pixman mingw-w64-x86_64-SDL2 mingw-w64-x86_64-SDL2_image mingw-w64-x86_64-tinyxml2 mingw-w64-x86_64-zlib mingw-w64-x86_64-libarchive",
+        "cmake": "any",
+        "ninja": "any"
+      },
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [
+        "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF",
+        "cmake --build {build} --parallel {jobs}",
+        "try: cmake --install {build} --prefix {out}"
+      ],
+      "keep": []
+    }
+  }
+}

@@ -1,0 +1,46 @@
+02:36:16 SourceBK building zlib 1.4 for windows-x64, 2026-12-30 02:36
+02:36:17 From https://github.com/madler/zlib
+02:36:17  * [new tag]         v1.4       -> v1.4
+02:36:17 HEAD is now at 99623ef zlib 1.4
+02:36:17 Source is commit 99623ef7097352da7993ba614161fd6a311e046e
+02:36:17 Worked out: cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DZLIB_BUILD_MINIZIP=ON -DMINIZIP_ENABLE_BZIP2=ON
+02:36:17 Worked out: cmake --build {build} --parallel {jobs}
+02:36:17 Worked out: try: cmake --install {build} --prefix {out}
+02:36:51 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+02:36:51 Using cmake 4.5.2
+02:36:51 Using ninja 1.13.2
+02:36:51 Using git-answers 1
+02:36:51 > cmake -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded> -DCMAKE_NINJA_CMCLDEPS_RC=0 -G Ninja -S . -B B:/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DZLIB_BUILD_MINIZIP=ON -DMINIZIP_ENABLE_BZIP2=ON
+02:36:53 -- The C compiler identification is MSVC 19.52.37032.0
+02:36:53 -- Detecting C compiler ABI info
+02:36:54 -- Detecting C compiler ABI info - done
+02:36:54 -- Check for working C compiler: T:/msvc-14.52.37025/cl.exe - skipped
+02:36:54 -- Detecting C compile features
+02:36:54 -- Detecting C compile features - done
+02:36:54 -- Looking for sys/types.h
+02:36:54 -- Looking for sys/types.h - found
+02:36:54 -- Looking for stdint.h
+02:36:54 -- Looking for stdint.h - found
+02:36:54 -- Looking for stddef.h
+02:36:54 -- Looking for stddef.h - found
+02:36:54 -- Check size of off64_t
+02:36:54 -- Check size of off64_t - failed
+02:36:54 -- Looking for fseeko
+02:36:55 -- Looking for fseeko - not found
+02:36:55 -- Looking for stdarg.h
+02:36:55 -- Looking for stdarg.h - found
+02:36:55 -- Looking for unistd.h
+02:36:55 -- Looking for unistd.h - not found
+02:36:55 -- Performing Test HAVE___ATTR__VIS_HIDDEN
+02:36:55 -- Performing Test HAVE___ATTR__VIS_HIDDEN - Failed
+02:36:56 CMake Error at T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/FindPackageHandleStandardArgs.cmake:290 (message):
+02:36:56   Could NOT find BZip2 (missing: BZIP2_LIBRARIES BZIP2_INCLUDE_DIR)
+02:36:56 Call Stack (most recent call first):
+02:36:56   T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/FindPackageHandleStandardArgs.cmake:654 (_FPHSA_FAILURE_MESSAGE)
+02:36:56   T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/FindBZip2.cmake:132 (find_package_handle_standard_args)
+02:36:56   contrib/minizip/CMakeLists.txt:61 (find_package)
+02:36:56 
+02:36:56 
+02:36:56 -- Configuring incomplete, errors occurred!
+02:36:56 zlib 1.4 didn't build. It stopped at: cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMU...
+It says: Could NOT find BZip2 (missing: BZIP2_LIBRARIES BZIP2_INCLUDE_DIR)

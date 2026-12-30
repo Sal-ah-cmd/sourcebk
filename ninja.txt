@@ -1,0 +1,175 @@
+02:36:24 SourceBK building ninja 1.13.2 for windows-x64, 2026-12-30 02:36
+02:36:24 From https://github.com/ninja-build/ninja
+02:36:24  * [new tag]         v1.13.2    -> v1.13.2
+02:36:24 HEAD is now at 3441b63 v1.13.2
+02:36:24 Source is commit 3441b633c2fe2c494e958780ba0f4227b1327634
+02:36:24 Worked out: cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
+02:36:24 Worked out: cmake --build {build} --parallel {jobs}
+02:36:24 Worked out: try: cmake --install {build} --prefix {out}
+02:37:13 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+02:37:13 Using cmake 4.5.2
+02:37:13 Using ninja 1.13.2
+02:37:13 Using git-answers 1
+02:37:13 > cmake -DCMAKE_TRY_COMPILE_CONFIGURATION=Release -DCMAKE_POLICY_DEFAULT_CMP0141=NEW -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=$<$<CONFIG:Debug,RelWithDebInfo>:Embedded> -DCMAKE_NINJA_CMCLDEPS_RC=0 -G Ninja -S . -B B:/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
+02:37:15 -- The CXX compiler identification is MSVC 19.52.37032.0
+02:37:15 -- Detecting CXX compiler ABI info
+02:37:16 -- Detecting CXX compiler ABI info - done
+02:37:16 -- Check for working CXX compiler: T:/msvc-14.52.37025/cl.exe - skipped
+02:37:16 -- Detecting CXX compile features
+02:37:16 -- Detecting CXX compile features - done
+02:37:16 -- IPO / LTO enabled
+02:37:16 CMake Warning at CMakeLists.txt:82 (message):
+02:37:16   re2c 2 or later was not found; changes to src/*.in.cc will not affect your
+02:37:16   build.
+02:37:16 
+02:37:16 
+02:37:17 -- Could NOT find GTest (missing: GTEST_LIBRARY GTEST_INCLUDE_DIR GTEST_MAIN_LIBRARY) 
+02:38:42 [1/9] Creating directories for 'googletest-populate'
+02:38:42 [1/9] Performing download step (download, verify and extract) for 'googletest-populate'
+02:38:42 -- Downloading...
+02:38:42    dst='B:/build/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-1.16.0.tar.gz'
+02:38:42    timeout='none'
+02:38:42    inactivity timeout='none'
+02:38:42 -- Using src='https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz'
+02:38:42 -- Retrying...
+02:38:42 -- Using src='https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz'
+02:38:42 -- Retry after 5 seconds (attempt #2) ...
+02:38:42 -- Using src='https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz'
+02:38:42 -- Retry after 5 seconds (attempt #3) ...
+02:38:42 -- Using src='https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz'
+02:38:42 -- Retry after 15 seconds (attempt #4) ...
+02:38:42 -- Using src='https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz'
+02:38:42 -- Retry after 60 seconds (attempt #5) ...
+02:38:42 -- Using src='https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz'
+02:38:42 CMake Error at googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/download-googletest-populate.cmake:163 (message):
+02:38:42   Each download failed!
+02:38:42 
+02:38:42     error: downloading 'https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz' failed
+02:38:42           status_code: 6
+02:38:42           status_string: "Could not resolve hostname"
+02:38:42           log:
+02:38:42           --- LOG BEGIN ---
+02:38:42           timeout on name lookup is not supported
+02:38:42 
+02:38:42   getaddrinfo(3) failed for github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com
+02:38:42 
+02:38:42   closing connection #0
+02:38:42 
+02:38:42 
+02:38:42 
+02:38:42           --- LOG END ---
+02:38:42           error: downloading 'https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz' failed
+02:38:42           status_code: 6
+02:38:42           status_string: "Could not resolve hostname"
+02:38:42           log:
+02:38:42           --- LOG BEGIN ---
+02:38:42           timeout on name lookup is not supported
+02:38:42 
+02:38:42   getaddrinfo(3) failed for github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com
+02:38:42 
+02:38:42   closing connection #0
+02:38:42 
+02:38:42 
+02:38:42 
+02:38:42           --- LOG END ---
+02:38:42           error: downloading 'https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz' failed
+02:38:42           status_code: 6
+02:38:42           status_string: "Could not resolve hostname"
+02:38:42           log:
+02:38:42           --- LOG BEGIN ---
+02:38:42           timeout on name lookup is not supported
+02:38:42 
+02:38:42   getaddrinfo(3) failed for github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com
+02:38:42 
+02:38:42   closing connection #0
+02:38:42 
+02:38:42 
+02:38:42 
+02:38:42           --- LOG END ---
+02:38:42           error: downloading 'https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz' failed
+02:38:42           status_code: 6
+02:38:42           status_string: "Could not resolve hostname"
+02:38:42           log:
+02:38:42           --- LOG BEGIN ---
+02:38:42           timeout on name lookup is not supported
+02:38:42 
+02:38:42   getaddrinfo(3) failed for github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com
+02:38:42 
+02:38:42   closing connection #0
+02:38:42 
+02:38:42 
+02:38:42 
+02:38:42           --- LOG END ---
+02:38:42           error: downloading 'https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz' failed
+02:38:42           status_code: 6
+02:38:42           status_string: "Could not resolve hostname"
+02:38:42           log:
+02:38:42           --- LOG BEGIN ---
+02:38:42           timeout on name lookup is not supported
+02:38:42 
+02:38:42   getaddrinfo(3) failed for github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com
+02:38:42 
+02:38:42   closing connection #0
+02:38:42 
+02:38:42 
+02:38:42 
+02:38:42           --- LOG END ---
+02:38:42           error: downloading 'https://github.com/google/googletest/releases/download/v1.16.0/googletest-1.16.0.tar.gz' failed
+02:38:42           status_code: 6
+02:38:42           status_string: "Could not resolve hostname"
+02:38:42           log:
+02:38:42           --- LOG BEGIN ---
+02:38:42           timeout on name lookup is not supported
+02:38:42 
+02:38:42   getaddrinfo(3) failed for github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com:443
+02:38:42 
+02:38:42   Could not resolve: github.com
+02:38:42 
+02:38:42   closing connection #0
+02:38:42 
+02:38:42 
+02:38:42 
+02:38:42           --- LOG END ---
+02:38:42           
+02:38:42     
+02:38:42 
+02:38:42 
+02:38:42 FAILED: [code=1] googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-download B:/build/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-download 
+02:38:42 cmd.exe /C "cd /D B:\build\_deps && T:\cmake-4.5.2\cmake-4.5.2-windows-x86_64\bin\cmake.exe -DCMAKE_MESSAGE_LOG_LEVEL=VERBOSE -P B:/build/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/download-googletest-populate.cmake && T:\cmake-4.5.2\cmake-4.5.2-windows-x86_64\bin\cmake.exe -DCMAKE_MESSAGE_LOG_LEVEL=VERBOSE -P B:/build/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/verify-googletest-populate.cmake && T:\cmake-4.5.2\cmake-4.5.2-windows-x86_64\bin\cmake.exe -DCMAKE_MESSAGE_LOG_LEVEL=VERBOSE -P B:/build/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/extract-googletest-populate.cmake && T:\cmake-4.5.2\cmake-4.5.2-windows-x86_64\bin\cmake.exe -E touch B:/build/_deps/googletest-subbuild/googletest-populate-prefix/src/googletest-populate-stamp/googletest-populate-download"
+02:38:42 ninja: build stopped: subcommand failed.
+02:38:42 
+02:38:42 CMake Error at T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/FetchContent.cmake:1933 (message):
+02:38:42   Build step for googletest failed: 1
+02:38:42 Call Stack (most recent call first):
+02:38:42   T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/FetchContent.cmake:1622 (__FetchContent_populateSubbuild)
+02:38:42   T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/FetchContent.cmake:2160:EVAL:2 (__FetchContent_doPopulation)
+02:38:42   T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/FetchContent.cmake:2160 (cmake_language)
+02:38:42   T:/cmake-4.5.2/cmake-4.5.2-windows-x86_64/share/cmake-4.5/Modules/FetchContent.cmake:2401 (__FetchContent_Populate)
+02:38:42   CMakeLists.txt:270 (FetchContent_MakeAvailable)
+02:38:42 
+02:38:42 
+02:38:42 -- Configuring incomplete, errors occurred!
+02:38:42 ninja 1.13.2 didn't build. It stopped at: cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMU...
+It says: Each download failed!

@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/google/brotli",
+  "State": "built, but didn't start",
+  "Minutes": 1.0,
+  "MB": 1.0,
+  "Work": 94.0,
+  "Seconds": 54,
+  "Trial": "good",
+  "Start": "bin/brotli.exe",
+  "Window": "",
+  "Said": "brotli 1.2.1 is installed."
+}
