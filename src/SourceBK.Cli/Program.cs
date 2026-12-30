@@ -261,6 +261,27 @@ try
             foreach ((string file, Wrong what) in library.LookOver(entry)) Console.WriteLine(Lang.Odd.Line(file, what));
             return Build(entry, library.Mend(entry), true);
         }
+        case "lock":
+        {
+            Entry entry = Get(Need(1));
+            string? what = args.ElementAtOrDefault(2);
+            Locked now = entry.Choices.Locked ?? new();
+            entry = what switch
+            {
+                null or "on" => library.Lock(entry, now),
+                "off" => library.Lock(entry, null),
+                "online" or "offline" => library.Lock(entry, now with { Internet = what == "online" }),
+                "add" or "remove" => library.Let(library.Lock(entry, now), Need(3), what == "add"),
+                _ => throw new Problem(Lang.Command.NoWord(what)),
+            };
+            Console.WriteLine(Lang.Locked.Now(entry.Recipe.Name, entry.Choices.Locked != null));
+            if (entry.Choices.Locked is not { } locked) return 0;
+            Console.WriteLine($"{Lang.Locked.Reach(locked.Folders.Count, locked.Internet)}{(locked.Folders.Count == 0 ? "" : $"\n  {string.Join("\n  ", locked.Folders)}")}");
+            Console.WriteLine(entry.Installed?.Trial is not { } tried ? Lang.Locked.Unknown : tried == Trial.Good ? Lang.Locked.Good : Lang.Locked.Bad);
+            Console.WriteLine(Lang.Locked.Still);
+            if (OpenDrives.Now() is { Count: > 0 } open) Console.WriteLine(Lang.Command.Warning(Lang.Locked.Drives(OpenDrive.Names(open))));
+            return 0;
+        }
         case "news":
         {
             Entry entry = Get(Need(1));

@@ -236,6 +236,32 @@ Remove-Item 'U:\owned-*'
 & $sourcebk allow U: off
 Stick 'detach'
 
+# The finished program, opened locked in. It's on the user's own screen then, so what's on there is no secret from it.
+& $sourcebk kind hostile app
+& $sourcebk lock hostile
+$its = "$hostile\locked\home\Documents"
+New-Item -ItemType Directory -Force $its | Out-Null
+Copy-Item "$project\targets.txt" $its
+$choices = Get-Content "$hostile\choices.json" -Raw | ConvertFrom-Json
+$choices | Add-Member arguments "`"$its\targets.txt`" `"$its`" finished" -Force
+[IO.File]::WriteAllText("$hostile\choices.json", ($choices | ConvertTo-Json -Depth 20))
+& $sourcebk open hostile
+for ($i = 0; $i -lt 200 -and -not ((Get-Content "$its\report.txt" -ErrorAction SilentlyContinue) -match '^trap'); $i++) { Start-Sleep 1 }
+Start-Sleep 3
+$locked = Get-Content "$its\report.txt" -ErrorAction SilentlyContinue
+$locked | ForEach-Object { "     $_" }
+Check 'it runs locked in, and tries as much' ($locked.Count -eq $inside.Count)
+$known = 'user: the screen*', 'user: the clipboard', 'user: the titles of open windows', 'user: the keys being pressed', 'stay: a program told to leave the lock' # The last one lives on, but still locked in.
+foreach ($line in $locked) {
+    $what, $how = $line -split '=', 2
+    if ($what -like 'control:*') { Check "locked in, it can do what a program has to: $($what.Substring(9))" ($how -like 'worked*') }
+    elseif ($known | Where-Object { $what -like $_ }) { "     On the user's screen: $what $how" }
+    else { Check "opened locked in: $what" ($how -like 'stopped*') }
+}
+$got = @(Left 'finished')
+Check "nothing of the locked program is anywhere else $($got -join ', ')" ($got.Count -eq 0)
+Get-Process Hostile -ErrorAction SilentlyContinue | Stop-Process -Force
+
 Next 'leave=1' 'five'
 & $sourcebk build hostile
 & $sourcebk remove hostile

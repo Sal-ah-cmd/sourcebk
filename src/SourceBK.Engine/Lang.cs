@@ -1063,6 +1063,9 @@ public static class Lang
                                                        Commands work in every terminal. "original" is what SourceBK found.
             sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its
                                                        project says. "tags" does the same with its tags.
+            sourcebk lock <program> [what]             Locks it in, so that it only gets to its own files. "add <folder>"
+                                                       lets it into one of yours, "online" into the internet, and "off"
+                                                       lets it out again.
             sourcebk news <program>                    Shows what's new in the version that's out
             sourcebk skip <program> [off]              Doesn't offer the version that's out now. The next one is offered
                                                        again. With "off", this one is, too.
