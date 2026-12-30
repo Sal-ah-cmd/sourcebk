@@ -12,7 +12,7 @@ public sealed record MakersFile(string Name, string Url, long Size, string? Sha2
 }
 
 /// <summary>One release with everything that hangs on it.</summary>
-public sealed record MakersRelease(string Release, bool Early, List<MakersFile> Files);
+public sealed record MakersRelease(string Release, bool Early, List<MakersFile> Files, DateTimeOffset? Date = null);
 
 /// <summary>
 /// Many projects also publish a finished program. For those, the user can choose: build it here, or take theirs. What's
@@ -99,7 +99,8 @@ public static partial class Makers
                     string? digest = SourceCheck.Text(one, "digest") is { } said && Digest().Match(said) is { Success: true } match ? match.Groups[1].Value : null;
                     found.Add(new(name, url, size, digest, $"{SourceCheck.Text(one, "id")} {size} {SourceCheck.Text(one, "updated_at") ?? SourceCheck.Text(one, "created_at")}".Trim()));
                 }
-            all.Add(new(tag, Yes(release, "prerelease"), found));
+            string? when = SourceCheck.Text(release, "published_at") ?? SourceCheck.Text(release, "released_at");
+            all.Add(new(tag, Yes(release, "prerelease"), found, DateTimeOffset.TryParse(when, System.Globalization.CultureInfo.InvariantCulture, out DateTimeOffset date) ? date : null));
         }
         return all;
 
@@ -388,19 +389,26 @@ public sealed partial class Library
         if (!Makers.Asks(recipe.Source)) return [];
         List<string> names = Names(choices?.CopyOf is { } first ? recipe with { Name = first } : recipe);
         List<(MakersRelease Release, MakersFile File)> all = [];
-        if (OnlyInstaller(recipe, cancel)) return []; // There can still be something else from years ago, but that's nothing to offer.
-        foreach (MakersRelease one in Makers.Releases(recipe.Source, cancel))
+        // If the newest one only has an installer, there can still be something else from years ago. That's nothing to offer.
+        DateTimeOffset? since = OnlyInstaller(recipe, cancel) ? (Newest(recipe, cancel)?.Date ?? DateTimeOffset.MaxValue.AddYears(-1)).AddYears(-1) : null;
+        foreach (MakersRelease one in Makers.Releases(recipe.Source, cancel).Where(r => since == null || r.Date > since))
             // What its makers call an early version is one, also if its name doesn't say so.
-            if (Versions.IsRelease(one.Release) && (!one.Early || Versions.IsBeta(one.Release) || choices?.Betas == true) && Makers.Pick(one, names, System, choices?.Like) is { } file && !all.Exists(a => a.Release.Release == one.Release)) all.Add((one, file));
+            if (Versions.IsRelease(one.Release) && (!one.Early || Versions.IsBeta(one.Release) || choices?.Betas == true) && Makers.Pick(one, names, System, choices?.Like) is { } file && !all.Exists(a => a.Release.Release == one.Release) && (since == null || Makers.Kind(file.Name) != "exe" || Makers.Portable(file.Name))) all.Add((one, file));
         return all;
     }
 
     /// <summary>All files of a release that could be the program, the best guess first.</summary>
     public List<MakersFile> Choice(Recipe recipe, MakersRelease release) => Makers.Fitting(release.Files, Names(recipe), System);
 
+    static MakersRelease? Newest(Recipe recipe, CancellationToken cancel)
+    {
+        List<MakersRelease> all = [.. Makers.Releases(recipe.Source, cancel).Where(r => !r.Early && r.Files.Count > 0)];
+        return Versions.Latest(Versions.Buildable(all.Select(r => r.Release), null), false) is { } newest ? all.Find(r => r.Release == newest) : null;
+    }
+
     /// <summary>True if the newest release has something for this PC, but only an installer.</summary>
     public bool OnlyInstaller(Recipe recipe, CancellationToken cancel) =>
-        Makers.Asks(recipe.Source) && Makers.Releases(recipe.Source, cancel).Where(r => !r.Early && r.Files.Count > 0 && Versions.IsRelease(r.Release) && !Versions.IsBeta(r.Release)).OrderByDescending(r => r.Release, Comparer<string>.Create(Versions.Compare)).FirstOrDefault() is { } newest && (Makers.OnlyInstaller(newest, Names(recipe), System) || Makers.Pick(newest, Names(recipe), System, null) is { } file && Makers.Hidden(file, cancel));
+        Makers.Asks(recipe.Source) && Newest(recipe, cancel) is { } newest && (Makers.OnlyInstaller(newest, Names(recipe), System) || Makers.Pick(newest, Names(recipe), System, null) is { } file && Makers.Hidden(file, cancel));
 
     /// <summary>The file behind a release, if it's still the one that was there when SourceBK first saw it. Otherwise the user is asked.</summary>
     (MakersRelease, MakersFile) Offered(Entry entry, string release, Action<string> log, CancellationToken cancel)

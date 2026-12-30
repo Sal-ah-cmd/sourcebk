@@ -9,6 +9,7 @@ foreach ($link in 'tildearrow/furnace', 'JannisX11/blockbench', 'godotengine/god
     "== $link"
     $said = & $sourcebk add "https://github.com/$link" download
     $id = if ($LASTEXITCODE -eq 0) { ($said[-1] -split ' ')[-1] }
+    & $sourcebk makers "https://github.com/$link" | Select-Object -First 3 | ForEach-Object { "     $_" }
     if (-not $id) { $said | Select-Object -Last 2 | ForEach-Object { "     $_" }; Check "$link only has an installer" ($link -match 'Pinta' -and ($said -match 'only publish an installer')); continue }
     & $sourcebk build $id | Select-Object -Last 1 | ForEach-Object { "     $_" }
     if ($LASTEXITCODE) { Check "$link is there" $false; Get-Content "$home2\programs\$id\log.txt" | Select-Object -Last 15 | ForEach-Object { "     $_" }; continue }

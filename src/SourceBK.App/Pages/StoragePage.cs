@@ -77,7 +77,7 @@ sealed class StoragePage : Page
     IEnumerable<Control> Tools(Usage now)
     {
         bool any = false;
-        if (Shell.Programs.Any(p => p.Recipe.For(Library.System)?.Tools.ContainsKey("msvc") == true) && VisualStudio.Find() != null)
+        if (Shell.Programs.Any(p => p.Recipe.For(Library.System)?.Tools.ContainsKey("msvc") == true) && VisualStudio.There)
         {
             any = true;
             Button windows = Ui.Button(Lang.Storage.Windows, () => Shell.Show("ms-settings:appsfeatures"));

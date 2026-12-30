@@ -87,7 +87,7 @@ public sealed class Toolbox(Home home, string system)
         foreach ((string key, string wanted) in tools)
         {
             Tool tool = Named(key);
-            if (tool.Special == "visual-studio") { if (VisualStudio.Find() == null) needed.Add((tool.Name, tool.Size ?? "", true)); }
+            if (tool.Special == "visual-studio") { if (!VisualStudio.There) needed.Add((tool.Name, tool.Size ?? "", true)); }
             else if (tool.Special == "msys2") { if (Lacking(tool, wanted).Count > 0) needed.Add((tool.Name, tool.Size ?? "", false)); }
             else if (OnPath(tool) == null && Pick(tool, wanted, system) is { } pick && !File.Exists(Path.Combine(Folder(key, pick.Version.Version), Prints)))
                 needed.Add((tool.Name, $"{Math.Max(1, pick.Get.Megabytes)} MB", false));
@@ -337,7 +337,7 @@ public sealed class Toolbox(Home home, string system)
         if (tool.Override != null) args.AddRange(["--override", tool.Override]);
         using global::System.Diagnostics.Process process = global::System.Diagnostics.Process.Start(new global::System.Diagnostics.ProcessStartInfo(winget, args) { UseShellExecute = false })!;
         process.WaitForExit();
-        if (tool.Special == "visual-studio" && VisualStudio.Find() == null) throw new Problem(Lang.Tools.NotYet(tool.Name));
+        if (tool.Special == "visual-studio" && !VisualStudio.There) throw new Problem(Lang.Tools.NotYet(tool.Name));
     }
 
     /// <summary>Our own copies of tools and their sizes. The folder's name is what they're known by here.</summary>

@@ -160,7 +160,9 @@ static class Taker
             Makers.Start = (file, _) => server[file.Url][..Math.Min(server[file.Url].Length, 4 << 20)];
             byte[] hidden = Encoding.Unicode.GetBytes("JR.Inno.Setup"), before = Zip(("demo.exe", "1.6"));
             Say(Release("v1.7.1", false, ("demo-win64.exe", hidden, null)), Release("v1.7", false, ("demo-win64.exe", hidden, null)), Release("v1.6.1", false, ("demo-1.6.1-win64.zip", before, null)));
-            equal("one that shows at its beginning isn't even offered, and nor is an old one", (string.Join(' ', library.Offers(recipe).Select(o => o.Release.Release)), library.OnlyInstaller(recipe, default)), ("", true));
+            equal("one that shows at its beginning isn't even offered", (string.Join(' ', library.Offers(recipe).Select(o => o.Release.Release)), library.OnlyInstaller(recipe, default)), ("v1.6.1", true));
+            Say(Release("v1.7.1", false, ("demo-win64.exe", hidden, null)), Release("v1.6.1", false, ("demo-1.6.1-win64.zip", before, null)).Replace("2026-01-01", "2014-01-01"));
+            equal("and then nor is something from long ago", library.Offers(recipe).Count, 0);
             Say(Release("v1.8", false, ("demo-1.8-win64_portable.exe", Encoding.ASCII.GetBytes("Nullsoft.NSIS.exehead"), null)));
             (entry, _) = library.Look(library.Find("demo")!);
             library.Build(entry, "v1.8", false, _ => { }, null, default);

@@ -13,20 +13,41 @@ public static partial class VisualStudio
     /// <summary>How long Visual Studio took to say where everything is. It goes into the log, because that can be a minute, and then someone wonders.</summary>
     internal static TimeSpan Took { get; private set; }
 
+    static readonly Lock gate = new(), place = new();
+    static string? folder; // Where it is, once that's known.
+
+    /// <summary>True if it's installed. That's known at once, unlike everything that a build needs of it.</summary>
+    public static bool There => found != null || Vars() != null;
+
+    /// <summary>Everything a build needs of it, or null if it isn't there. Only asked once, also if two ask at the same time.</summary>
     public static ReadyTool? Find()
     {
+        lock (gate) return found ??= Ask();
+    }
+
+    /// <summary>The script that says where everything is.</summary>
+    static string? Vars()
+    {
         if (!OperatingSystem.IsWindows()) return null;
-        if (found != null) return found;
+        lock (place) return folder ??= Look();
+    }
+
+    static string? Look()
+    {
         string where = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft Visual Studio", "Installer", "vswhere.exe");
         if (!File.Exists(where)) return null;
-        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
         List<string> lines = [];
-        Dictionary<string, string> env = Surroundings.Clean();
-        Runner.Run(new(where, ["-products", "*", "-format", "text", "-nologo", "-utf8", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"], Path.GetTempPath(), env), lines.Add);
+        Runner.Run(new(where, ["-products", "*", "-format", "text", "-nologo", "-utf8", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64"], Path.GetTempPath(), Surroundings.Clean()), lines.Add);
         if (Pick(lines) is not { } pick) return null;
         string vars = Path.Combine(pick.Path, @"VC\Auxiliary\Build\vcvars64.bat");
-        if (!File.Exists(vars)) return null;
+        return File.Exists(vars) ? vars : null;
+    }
 
+    static ReadyTool? Ask()
+    {
+        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        if (Vars() is not { } vars) return null;
+        Dictionary<string, string> env = Surroundings.Clean();
         env["PATH"] = Surroundings.SystemPath;
         env["VSCMD_SKIP_SENDTELEMETRY"] = "1";
         Dictionary<string, string> after = new(StringComparer.OrdinalIgnoreCase);
@@ -49,7 +70,7 @@ public static partial class VisualStudio
         Dictionary<string, string> added = after.Where(p => !env.TryGetValue(p.Key, out string? before) || before != p.Value)
             .Where(p => p.Key != "PROMPT").ToDictionary(p => p.Key, p => p.Value, StringComparer.OrdinalIgnoreCase);
         Took = clock.Elapsed;
-        return found = new("msvc", $"{compiler} with SDK {sdk}", "") { Env = added };
+        return new("msvc", $"{compiler} with SDK {sdk}", "") { Env = added };
     }
 
     /// <summary>2022 (version 17) is what most projects are tested with. Newer ones are a fallback, older ones are too old.</summary>
