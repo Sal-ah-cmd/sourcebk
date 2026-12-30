@@ -76,7 +76,7 @@ public sealed partial class Library
     /// <summary>These choices with everything in them that's about the project itself taken from others.</summary>
     static Choices About(Choices c, Choices from) => c with
     {
-        Version = from.Version, Code = from.Code, Branch = from.Branch, Failed = null, Skip = from.Skip, Trust = from.Trust, Calm = from.Calm, Gone = null, Approved = from.Approved, Shapes = from.Shapes,
+        Version = from.Version, Code = from.Code, Branch = from.Branch, Failed = null, Skip = from.Skip, Passed = from.Passed, Trust = from.Trust, Calm = from.Calm, Gone = null, Approved = from.Approved, Shapes = from.Shapes,
         Origin = from.Origin, Keeper = from.Keeper, Scripts = from.Scripts, Checked = from.Checked, Latest = from.Latest, Seen = from.Seen, Ids = from.Ids,
     };
 

@@ -387,6 +387,16 @@ static class Staying
             noted.Add((exe, DateTimeOffset.UtcNow.AddMinutes(9)));
             library.Watch(now);
             equal("what the bad one did isn't held against the one before", Now().Choices.Closes, 2);
+
+            // One that the user never wanted
+            library.Pass(Now(), "v1.2");
+            (entry, releases) = library.Look(Now());
+            equal("a version can be skipped", (Library.Skipped(entry), entry.Choices.Passed, Library.Newer(entry) ?? library.Due(entry, releases, true)), ("v1.2", true, (string?)null));
+            project.Tags.Add("v1.3");
+            (entry, releases) = library.Look(entry);
+            equal("the next one isn't", (Library.Skipped(entry), Library.Newer(entry)), ((string?)null, "v1.3"));
+            library.Pass(entry, "v1.3");
+            equal("and it can be had after all", Library.Newer(library.Unpass(Now())), "v1.3");
         }
         finally { Crashes.Read = real; }
     }

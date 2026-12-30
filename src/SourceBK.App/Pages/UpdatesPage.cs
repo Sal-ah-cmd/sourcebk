@@ -50,13 +50,15 @@ sealed class UpdatesPage : Page
         check.IsEnabled = going == null && all.Count > 0;
         List<Shelved> fresh = [.. all.Where(Say.News)];
         List<Shelved> ready = [.. fresh.Where(s => s.Status == Status.NewerOut)];
-        List<Shelved> stay = [.. all.Where(s => s.Status == Status.Pinned)];
+        List<Shelved> stay = [.. all.Where(s => s.Status == Status.Pinned)], without = [.. all.Where(s => s.Status == Status.UpToDate && Library.Skipped(s.Entry) != null)];
         string about = going ?? (all.Count == 0 ? Lang.Updates.Nothing : last > DateTimeOffset.MinValue ? Lang.Updates.Checked(all.Count, Ui.When(last.Value)) : Lang.Updates.NotChecked);
         return Ui.Column(16,
             Ui.Ends(Ui.Column(2, Ui.Title(Lang.Pages.Updates), Ui.Quiet(about)), Ui.Row(8, check, ready.Count < 2 ? null : Ui.Button(Lang.Updates.All(ready.Count), () => { foreach (Shelved one in ready) Shell.Work.Start(one.Entry); }, "main"))),
             trouble.Count == 0 ? null : Ui.Note([Ui.Heading(Lang.Updates.Missed), .. trouble.Select(t => Ui.Text(t))]),
             fresh.Count == 0 ? null : Rows.Unplug(Shell, drives, Watch),
             fresh.Count > 0 ? Ui.Rows(fresh.Select(Row)) : all.Count > 0 && going == null ? Ui.Note(Ui.Text(Lang.Updates.AllCurrent)) : null,
+            without.Count == 0 ? null : Ui.Heading(Lang.Updates.Skipped),
+            without.Count == 0 ? null : Ui.Rows(without.Select(Without)),
             stay.Count == 0 ? null : Ui.Heading(Lang.Updates.Staying),
             stay.Count == 0 ? null : Ui.Rows(stay.Select(Stays)));
     }
@@ -73,8 +75,15 @@ sealed class UpdatesPage : Page
         (string text, string color) = one.Status == Status.NewerOut ? (Versions.IsCode(found!) ? $"{Lang.Program.NewerCode(entry.Recipe.Name)}. {Say.Wait(Library, entry, found!)}" : Say.Wait(Library, entry, found!), "Quiet") : Say.State(one, job);
         Button page = Ui.Button(one.Status is Status.NeedsYou or Status.DidntBuild ? Lang.Shelf.Fix : Lang.Updates.Look, () => Shell.Open(Shell.PageOf(entry.Id)));
         return one.Status == Status.NewerOut
-            ? Line(entry, name, text, color, Say.News(entry) is { } news ? Ui.Button(Lang.Program.WhatsNew, () => Shell.Show(news)) : null, Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry)))
+            ? Line(entry, name, text, color, Say.News(entry) is { } news ? Ui.Button(Lang.Program.WhatsNew, () => Shell.Show(news)) : null, Address.Folder(entry.Recipe.Source) ? null : Ui.Button(Lang.Program.Skip, async () => { await Shell.Try(() => Library.Pass(entry, found!)); Redraw(); }), Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry)))
             : Line(entry, name, text, color, page);
+    }
+
+    Control Without(Shelved one)
+    {
+        Entry entry = one.Entry;
+        string not = Ui.Called(Library.Skipped(entry)!, false), have = Ui.Called(entry.Installed!.Version);
+        return Line(entry, entry.Recipe.Name, entry.Choices.Passed ? Lang.Programs.Passed(have, not) : Lang.Programs.Back(have), "Quiet", Ui.Button(Lang.Program.Unskip, () => { Library.Unpass(entry); Redraw(); }));
     }
 
     Control Stays(Shelved one)

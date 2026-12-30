@@ -173,6 +173,7 @@ public sealed record Choices
     public string? Failed { get; set; }          // A release that didn't build isn't tried again by itself.
     public string? Trust { get; set; }           // A release that goes in although it closed right after it was started for a try.
     public string? Skip { get; set; }            // A release that the user went back from. It isn't offered again, the next one is.
+    public bool Passed { get; set; }             // The user never had that one, and didn't want it.
     public string? Calm { get; set; }            // A release that the user wants to keep although it keeps closing.
     public int Closes { get; set; }              // How often the version in use has closed by itself lately, if that's new.
     public List<DateTimeOffset> Closed { get; set; } = []; // When SourceBK saw that itself.

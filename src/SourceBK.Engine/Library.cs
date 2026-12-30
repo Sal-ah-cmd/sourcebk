@@ -674,9 +674,25 @@ public sealed partial class Library
             (entry, string? build) = PointBack(entry); // The one before came from another address, and so does what comes after it.
             return build ?? entry.Installed!.Version;
         }
-        entry = Change(entry, c => c with { Version = c.Version == null ? null : before, Skip = bad });
+        entry = Change(entry, c => c with { Version = c.Version == null ? null : before, Skip = bad, Passed = false });
         return before;
     }
+
+    /// <summary>A newer version that's out and that the user doesn't want, by their own choice or because the one before was better.</summary>
+    public static string? Skipped(Entry entry) =>
+        entry.Choices.Version == null && entry.Choices.Skip is { } not && not == entry.Choices.Latest && entry.Installed != null && not != entry.Installed.Version ? not : null;
+
+    /// <summary>Doesn't offer a version anymore. What SourceBK wanted to know about it doesn't matter then. The next one is offered again.</summary>
+    public Entry Pass(Entry entry, string release)
+    {
+        using FileStream only = OnlyOne();
+        entry = Now(entry);
+        if (entry.Waiting?.Version == release) Files.Delete(entry.Folder.Fresh);
+        File.Delete(entry.Folder.Question);
+        return Change(entry, c => c with { Skip = release, Passed = true, Failed = null });
+    }
+
+    public Entry Unpass(Entry entry) => Change(entry, c => c with { Skip = null, Passed = false });
 
     // ---- How it's installed ----
 

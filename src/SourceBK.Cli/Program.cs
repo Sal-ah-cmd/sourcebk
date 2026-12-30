@@ -185,6 +185,15 @@ try
             Console.WriteLine(string.Join(", ", args[0] == "tags" ? entry.Tags : entry.Category));
             return 0;
         }
+        case "skip":
+        {
+            Entry entry = Get(Need(1));
+            if (args.ElementAtOrDefault(2) == "off") { library.Unpass(entry); return 0; }
+            string release = Library.Newer(entry) ?? Library.Skipped(entry) ?? throw new Problem(Lang.Command.Current(entry.Recipe.Name));
+            library.Pass(entry, release);
+            Console.WriteLine(Lang.Program.PassedAbout(Versions.Pretty(release)));
+            return 0;
+        }
         case "open":
             library.Open(Get(Need(1)));
             return 0;

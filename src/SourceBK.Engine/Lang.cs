@@ -120,7 +120,7 @@ public static class Lang
 
     public static class Updates
     {
-        public const string CheckNow = "Check now", NotChecked = "Not checked yet", Nothing = "There's nothing in the library yet.", AllCurrent = "Everything is up to date.", Missed = "Couldn't be checked", Staying = "Not updating", Look = "Look at it";
+        public const string CheckNow = "Check now", NotChecked = "Not checked yet", Nothing = "There's nothing in the library yet.", AllCurrent = "Everything is up to date.", Missed = "Couldn't be checked", Staying = "Not updating", Skipped = "Skipped", Look = "Look at it";
         public static string Checking(string name) => $"Looking for a new {name}...";
         public static string Checked(int count, string when) => $"Checked {(count == 1 ? "1 program" : $"{count} programs")} {when}";
         public static string All(int count) => $"Update all {count}";
@@ -169,6 +169,7 @@ public static class Lang
         public static string KeepsClosing(string have) => $"{have} keeps closing by itself";
         public static string Gone(string have) => $"{have}, its project is gone from the internet";
         public static string Back(string have) => $"{have}, you went back to it";
+        public static string Passed(string have, string version) => $"{have}, you skipped {version}";
     }
 
     /// <summary>The library page, where programs are sorted by what they are and how they're doing.</summary>
@@ -242,6 +243,9 @@ public static class Lang
         public const string KeepUsing = "Keep this one";
         public static string WentBack(string name) => $"{name} is here again";
         public static string Skipped(string version) => $"You went back from {version}, so that isn't offered again. The next version will be.";
+        public const string Skip = "Skip this one", Unskip = "Don't skip it";
+        public static string Passed(string name, string version) => $"{name}, without {version}";
+        public static string PassedAbout(string version) => $"You skipped {version}. The next version will be offered again.";
 
         // The project is gone
         public const string ProjectGone = "Its project is gone from the internet";
@@ -882,6 +886,8 @@ public static class Lang
             sourcebk move <program> <drive>            Moves it to another drive, and with "back" into the library again
             sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its
                                                        project says. "tags" does the same with its tags.
+            sourcebk skip <program> [off]              Doesn't offer the version that's out now. The next one is offered
+                                                       again. With "off", this one is, too.
             sourcebk open <program>                    Opens it
             sourcebk icon <program> <file.ico>         Gives it your own icon. With "original" instead of a file, it gets
                                                        its first one back.

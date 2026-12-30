@@ -20,7 +20,7 @@ static class Say
             Status.Pinned => (Lang.Programs.Stays(have), "Quiet"),
             Status.NewerOut => (Versions.IsCode(entry.Choices.Latest!) ? Lang.Programs.Newer(have) : Lang.Programs.IsOut(have, Versions.Pretty(entry.Choices.Latest!)), "Quiet"),
             Status.NotBuilt => (have, "Quiet"),
-            _ => (entry.Choices.Gone != null ? Lang.Programs.Gone(have) : entry.Choices.Skip is { } bad && bad == entry.Choices.Latest ? Lang.Programs.Back(have) : Lang.Programs.UpToDate(have), "Quiet"),
+            _ => (entry.Choices.Gone != null ? Lang.Programs.Gone(have) : Library.Skipped(entry) is { } not ? entry.Choices.Passed ? Lang.Programs.Passed(have, Ui.Called(not, false)) : Lang.Programs.Back(have) : Lang.Programs.UpToDate(have), "Quiet"),
         };
     }
 

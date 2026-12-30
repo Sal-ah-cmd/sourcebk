@@ -75,6 +75,10 @@ sealed class ProgramPage(string id) : Page
             Ui.Button(Lang.Pointing.Link, () => Shell.Open(new AddPage("", id)), "main"), !kept ? null : Ui.Button(Lang.Preferences.BuildAgain, () => Shell.Work.Start(entry, entry.Installed!.Version, true)), Ui.Button(Lang.Program.SeeProject, () => Shell.Show(entry.Recipe.Source))));
     }
 
+    /// <summary>Only a newer version than the one in use can be done without, and only while newer ones go in by themselves or are offered.</summary>
+    Button? Skip(Entry entry, string release) => entry.Installed == null || entry.Choices.Version != null || release.Length == 0 || release != entry.Choices.Latest || release == entry.Installed.Version || Address.Folder(entry.Recipe.Source) ? null
+        : Ui.Button(Lang.Program.Skip, async () => { if (await Shell.Try(() => Library.Pass(entry, release))) Shell.Work.Clear(id); Redraw(); });
+
     async void Seek(Entry entry)
     {
         bool there = false;
@@ -198,6 +202,7 @@ sealed class ProgramPage(string id) : Page
                 Main(Lang.Program.Allow, () => Agree(entry, asked));
                 if (!others) Main(Lang.Program.ViewLog, Log);
             }
+            if (Skip(entry, asked.Release) is { } skip) buttons.Add(skip);
         }
         else if (job?.Problem is { } problem)
         {
@@ -208,6 +213,7 @@ sealed class ProgramPage(string id) : Page
             if (job.Missing != null) Main(Lang.Common.InstallIt, () => Install(job));
             Main(Lang.Program.TryAgain, () => Shell.Work.Start(entry, job.Release));
             if (have.Length > 0) Start();
+            if (job.Missing == null && Skip(entry, job.Release) is { } skip) buttons.Add(skip);
             Main(Lang.Program.ViewLog, Log);
             if (own) Main(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(entry.Recipe)));
         }
@@ -244,13 +250,19 @@ sealed class ProgramPage(string id) : Page
         {
             bool stays = entry.Choices.Version != null;
             bool code = Versions.IsCode(entry.Installed.Version);
-            bool back = found == null && !stays && entry.Choices.Skip is { } bad && bad == entry.Choices.Latest && bad != entry.Installed.Version;
-            title = back ? Lang.Program.WentBack(Ui.Named(entry, entry.Installed.Version)) : found == null ? stays ? Lang.Program.Stays(name, have) : code ? Lang.Program.UpToDate(name) : Lang.Program.UpToDate(Ui.Named(entry, entry.Installed.Version))
+            string? not = Library.Skipped(entry);
+            bool back = not != null, passed = back && entry.Choices.Passed;
+            title = passed ? Lang.Program.Passed(Ui.Named(entry, entry.Installed.Version), Ui.Called(not!, false)) : back ? Lang.Program.WentBack(Ui.Named(entry, entry.Installed.Version)) : found == null ? stays ? Lang.Program.Stays(name, have) : code ? Lang.Program.UpToDate(name) : Lang.Program.UpToDate(Ui.Named(entry, entry.Installed.Version))
                 : !Versions.IsCode(found) ? Lang.Program.IsOut(Ui.Named(entry, found)) : Address.Folder(source) ? Lang.Program.FolderChanged(name) : !git ? Lang.Program.NewerFile(name) : Lang.Program.NewerCode(name);
-            about = checking ? Lang.Program.LookingForNew : back ? Lang.Program.Skipped(Ui.Called(entry.Choices.Skip!, false)) : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
+            about = checking ? Lang.Program.LookingForNew : passed ? Lang.Program.PassedAbout(Ui.Called(not!, false)) : back ? Lang.Program.Skipped(Ui.Called(not!, false)) : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
             Start();
-            if (found != null) buttons.Add(Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry, found)));
+            if (found != null)
+            {
+                buttons.Add(Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry, found)));
+                if (Skip(entry, found) is { } skip) buttons.Add(skip);
+            }
             else if (!stays) buttons.Add(Ui.Button(Address.Folder(source) ? Lang.Program.LookForChanges : Lang.Program.CheckForUpdates, () => Check(true)));
+            if (back) buttons.Add(Ui.Button(Lang.Program.Unskip, () => { Library.Unpass(entry); Redraw(); }));
             foreach (Control button in buttons.Skip(tab ? 0 : 1)) button.IsEnabled = !checking;
         }
         if (!tab) buttons.Add(Ui.Button(Lang.Program.Versions, () => Shell.Open(new VersionsPage(id))));
