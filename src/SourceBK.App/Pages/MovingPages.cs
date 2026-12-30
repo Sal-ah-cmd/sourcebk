@@ -193,7 +193,7 @@ sealed class BringPage(string? start = null) : Page
 
     async void Pick()
     {
-        IReadOnlyList<IStorageFile> files = await Shell.StorageProvider.OpenFilePickerAsync(new() { Title = Lang.Taking.BringTitle, FileTypeFilter = [new(Lang.Taking.File) { Patterns = [$"*{Taking.Extension}"] }] });
+        IReadOnlyList<IStorageFile> files = await Shell.StorageProvider.OpenFilePickerAsync(new() { Title = Lang.Taking.PickTitle, FileTypeFilter = [new(Lang.Taking.File) { Patterns = [$"*{Taking.Extension}"] }] });
         if (files.Count > 0 && files[0].TryGetLocalPath() is { } from) Read(from);
     }
 

@@ -147,7 +147,7 @@ New-Item -ItemType Directory -Force "$settings\brushes" | Out-Null
 Set-Content "$settings\config.ini" 'volume=5'
 Set-Content "$settings\brushes\run me.bat" 'echo hello'
 & $sourcebk category pixelorama 'Games,For work' | Out-Null
-$said = & $sourcebk point pixelorama https://github.com/OverloadedOrama/Pixelorama # A real copy, by one of its makers.
+$said = & $sourcebk point pixelorama https://github.com/DaedalGames/Pixelorama # A real copy, with the same versions.
 $said | ForEach-Object { "     $_" }
 Check 'a recipe is as good for a copy of the project' ($LASTEXITCODE -eq 0 -and ($said -match 'The same as before') -and ($said -match 'copy'))
 & $sourcebk point pixelorama back | Out-Null
@@ -170,7 +170,7 @@ Remove-Item $home2 -Recurse -Force
 $window = Start-Process "$app\SourceBK.exe" -PassThru
 Press $window 'Do you have a library on another PC?' 40
 Press $window 'Choose the file' 20
-PickFile 'Bring in a library' $file
+PickFile 'Pick the file with your library' $file
 Check 'the window shows what is in it' ($null -ne (Says $window 'Orama-Interactive/Pixelorama' 30) -and $null -ne (Says $window 'Only open a file that you made yourself' 5))
 Start-Sleep 1
 Picture 'moving, bring it in'
