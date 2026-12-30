@@ -163,8 +163,11 @@ public static partial class Makers
         return [.. files.Select(f => (File: f, Worth: Worth(f))).Where(f => f.Worth != null).OrderByDescending(f => f.Worth).Select(f => f.File)];
     }
 
+    // A number of its own, or one with dots. Not the one in "x64", "win32", "qt6" or "64bit", because those tell files apart.
+    [GeneratedRegex(@"(?<![\d.])(?:(?<![A-Za-z\d.])v?\d+(?:\.\d+)*|(?<=[A-Za-z])\d+(?:\.\d+)+)(?!\d|\.\d|[-_ ]?bits?(?![a-z]))", RegexOptions.IgnoreCase)] private static partial Regex Version();
+
     /// <summary>A file's name without its version. So the same one is found again in the next release.</summary>
-    public static string Like(string name) => Recipe.Blur(name);
+    public static string Like(string name) => Version().Replace(name, "#");
 
     /// <summary>The file to take from a release: the one that's like what the user picked before, or else the best guess.</summary>
     public static MakersFile? Pick(MakersRelease release, IReadOnlyList<string> names, string system, string? like)

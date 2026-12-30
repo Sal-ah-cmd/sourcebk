@@ -10,7 +10,7 @@ function Said($lines) { $lines | ForEach-Object { "     $_" } }
 function Running($folder) { @(Get-Process | Where-Object { $_.Path -like "$folder\*" }) }
 
 # What real makers publish, and which of it is taken
-foreach ($link in 'tildearrow/furnace', 'Orama-Interactive/Pixelorama', 'JannisX11/blockbench', 'mapeditor/tiled', 'godotengine/godot', 'LibreSprite/LibreSprite', 'guillaumechereau/goxel', 'PintaProject/Pinta', 'aseprite/aseprite', 'BurntSushi/ripgrep', 'KDE/krita', 'obsproject/obs-studio', 'audacity/audacity', 'notepad-plus-plus/notepad-plus-plus', 'ShareX/ShareX', 'jgraph/drawio-desktop') {
+foreach ($link in 'godotengine/godot', 'mapeditor/tiled') {
     "== $link"
     Said (& $sourcebk makers "https://github.com/$link" | Select-Object -First 6)
 }
@@ -47,6 +47,7 @@ Start-Sleep 1
 Picture 'own, from its makers'
 Press $window 'Build' 10
 Check 'the other way is one press away' ($null -ne (WaitFor $window 'Your own build' 20))
+Check 'the file that was taken is the one that is shown' ($null -ne (WaitFor $window 'Pixelorama-Windows-64bit.zip' 5) -and $null -eq (Named $window 'Pixelorama-Windows-32bit.zip'))
 Start-Sleep 1
 Picture 'own, two ways'
 Close-Window $window
@@ -133,8 +134,8 @@ Picture 'own, changed files'
 Said (& $sourcebk open canvas)
 Check 'nor from a terminal' ($LASTEXITCODE -eq 1 -and (Running $folder).Count -eq 0)
 Press $window 'Put the right ones back'
-for ($i = 0; $i -lt 90 -and (Test-Path "$folder\version.dll"); $i++) { Start-Sleep 1 }
-Start-Sleep 3
+for ($i = 0; $i -lt 120 -and (Get-FileHash "$folder\paint.dll" -ErrorAction SilentlyContinue).Hash -ne (Record 'canvas').files.'paint.dll'; $i++) { Start-Sleep 1 }
+Start-Sleep 5
 Check 'the right ones are back' (-not (Test-Path "$folder\version.dll") -and (Get-FileHash "$folder\paint.dll").Hash -eq (Record 'canvas').files.'paint.dll' -and (Get-Content "$folder\splash.txt") -eq 'my splash')
 Press $window 'Open Canvas' 60
 for ($i = 0; $i -lt 20 -and -not (Running $folder); $i++) { Start-Sleep 1 }
@@ -149,7 +150,7 @@ Close-Window $window
 # The next one's source comes while one is being built
 $slow = "$env:USERPROFILE\Documents\Slow"
 New-Item -ItemType Directory -Force $slow | Out-Null
-Set-Content "$slow\CMakeLists.txt" "cmake_minimum_required(VERSION 3.20)`nproject(Slow CXX)`nadd_custom_command(OUTPUT made.cpp COMMAND `${CMAKE_COMMAND} -E sleep 60 COMMAND `${CMAKE_COMMAND} -E copy `${CMAKE_SOURCE_DIR}/main.cpp made.cpp)`nadd_executable(Slow made.cpp)"
+Set-Content "$slow\CMakeLists.txt" "cmake_minimum_required(VERSION 3.20)`nproject(Slow CXX)`nadd_custom_command(OUTPUT made.cpp COMMAND `${CMAKE_COMMAND} -E sleep 100 COMMAND `${CMAKE_COMMAND} -E copy `${CMAKE_SOURCE_DIR}/main.cpp made.cpp)`nadd_executable(Slow made.cpp)"
 Set-Content "$slow\main.cpp" 'int main() { return 0; }'
 & $sourcebk add $slow | Out-Null
 & $sourcebk add https://github.com/g-truc/glm | Out-Null
@@ -160,12 +161,12 @@ Press $window 'Library' 10
 Press $window 'glm' 20
 Press $window 'Build it' 20
 Press $window 'Building' 10
-Check 'the next one''s download is here before its turn' ($null -ne (Says $window 'Its download is here already' 55) -and (Test-Path "$home2\programs\glm\work\source\CMakeLists.txt") -and -not (Test-Path "$home2\programs\slow\app\.sourcebk.json"))
+Check 'the next one''s download is here before its turn' ($null -ne (Says $window 'Its download is here already' 170) -and (Test-Path "$home2\programs\glm\work\source\CMakeLists.txt") -and -not (Test-Path "$home2\programs\slow\app\.sourcebk.json"))
 Picture 'own, the next one is here'
 for ($i = 0; $i -lt 240 -and -not (Test-Path "$home2\programs\glm\app\.sourcebk.json"); $i++) { Start-Sleep 1 }
 Start-Sleep 2
 Check 'and both get built' ((Test-Path "$home2\programs\slow\app\.sourcebk.json") -and (Test-Path "$home2\programs\glm\app\.sourcebk.json"))
-Get-Content "$home2\programs\glm\log.txt" | Select-Object -First 12 | ForEach-Object { "     $_" }
+Get-Content "$home2\programs\slow\log.txt", "$home2\programs\glm\log.txt" | Where-Object { $_ -notmatch '--|Worked out|cmake' } | ForEach-Object { "     $_" }
 Check 'nothing is left behind' (-not (Test-Path "$home2\ahead") -and -not (Test-Path "$home2\busy"))
 Close-Window $window
 

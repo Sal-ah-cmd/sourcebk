@@ -30,9 +30,11 @@ static class Taker
         equal("symbols and debug builds", Best("Demo", "demo-win64-debug.zip", "demo-win64-symbols.zip", "demo-win64-pdb.zip"), "");
         equal("a word in the program's own name", Best("Setup Studio", "Setup-Studio-2.0-win64.zip"), "Setup-Studio-2.0-win64.zip");
         equal("the one with windows, not the server", Best("Demo", "demo-server-win64.zip", "demo-win64.zip", "demo-cli-win64.zip"), "demo-win64.zip");
+        equal("names without their versions", string.Join(' ', new[] { "Pixelorama-Windows-64bit.zip", "Pixelorama-Windows-32bit.zip", "furnace-0.6.8.3-win64.zip", "npp.8.9.9.1.portable.x64.zip", "Blockbench_5.2.4_portable.exe", "audacity-win-3.7.9-64bit.zip", "tool_v12_windows_x86_64.zip", "app1.2.3.zip", "app-qt6-2.0.zip", "Godot_v4.8-stable_win64.exe.zip" }.Select(Makers.Like)),
+            "Pixelorama-Windows-64bit.zip Pixelorama-Windows-32bit.zip furnace-#-win64.zip npp.#.portable.x64.zip Blockbench_#_portable.exe audacity-win-#-64bit.zip tool_#_windows_x86_#.zip app#.zip app-qt6-#.zip Godot_#-stable_win64.exe.zip");
         MakersRelease next = new("v2.0", false, [F("demo-2.0-win64.zip"), F("demo-server-2.0-win64.zip")]);
         equal("the one that was picked before", Makers.Pick(next, ["Demo"], "windows-x64", Makers.Like("demo-server-1.9.1-win64.zip"))?.Name, "demo-server-2.0-win64.zip");
-        equal("one that isn't there anymore", Makers.Pick(next, ["Demo"], "windows-x64", "demo-mono-#-win#.zip")?.Name, "demo-2.0-win64.zip");
+        equal("one that isn't there anymore", Makers.Pick(next, ["Demo"], "windows-x64", "demo-mono-#-win64.zip")?.Name, "demo-2.0-win64.zip");
         equal("said to be only an installer", (Makers.OnlyInstaller(new("v1", false, [F("Tiled-1.11_Windows_x64.msi")]), ["Tiled"], "windows-x64"), Makers.OnlyInstaller(new("v1", false, [F("Tiled-1.11-macos-installer.zip")]), ["Tiled"], "windows-x64")), (true, false));
     }
 
@@ -120,7 +122,7 @@ static class Taker
             equal("going back means building again", (to, entry.Choices.Makers, library.Build(entry, to, false, _ => { }, null, default), File.ReadAllText(library.Find("demo")!.Exe!)), ("v1.1", false, Outcome.Installed, "program"));
             entry = library.Find("demo")!;
             to = library.GoBack(ref entry);
-            equal("and the other way around", (to, entry.Choices.Makers, entry.Choices.Like, library.Build(entry, to, false, _ => { }, null, default), File.ReadAllText(library.Find("demo")!.Exe!)), ("v1.1", true, "demo-#-win#.zip", Outcome.Installed, "theirs 1.1"));
+            equal("and the other way around", (to, entry.Choices.Makers, entry.Choices.Like, library.Build(entry, to, false, _ => { }, null, default), File.ReadAllText(library.Find("demo")!.Exe!)), ("v1.1", true, "demo-#-win64.zip", Outcome.Installed, "theirs 1.1"));
 
             // A file that was swapped after it came out
             byte[] bad = Zip(("demo.exe", "something else"));

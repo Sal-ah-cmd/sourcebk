@@ -7,7 +7,7 @@ name: Installer
 on:
   workflow_dispatch:
     inputs:
-      what: { type: choice, options: [all, look, update, attack, versions, staying, moving, kinds, own], default: all }
+      what: { type: choice, options: [all, look, update, attack, versions, staying, moving, kinds, own, makers], default: all }
 
 permissions:
   contents: read
@@ -75,6 +75,10 @@ jobs:
         if: ${{ inputs.what == 'all' || inputs.what == 'own' }}
         shell: pwsh
         run: installer/own.ps1
+      - name: What makers publish
+        if: ${{ inputs.what == 'makers' }}
+        shell: pwsh
+        run: installer/makers.ps1
       - name: Attack it
         if: ${{ inputs.what == 'all' || inputs.what == 'attack' }}
         shell: pwsh
