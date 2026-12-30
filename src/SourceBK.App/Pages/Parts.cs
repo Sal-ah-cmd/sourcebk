@@ -59,7 +59,21 @@ sealed class BuildPart(string id) : Page
         List<Control> rows = [.. Rows.Options(Library, entry)];
         if (!entry.Choices.Makers && Rows.Again(entry, () => { Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } again) rows.Add(again);
         StepsPage steps = new(entry.Recipe) { Shell = Shell, Host = this };
-        return Ui.Column(16, whose, rows.Count > 0 ? Ui.Rows(rows) : null, Changes(entry), steps.Body());
+        return Ui.Column(16, whose, rows.Count > 0 ? Ui.Rows(rows) : null, Changes(entry), Sites(entry), steps.Body());
+    }
+
+    /// <summary>Which sites the build gets to while it downloads packages, and the ones it wanted to get to.</summary>
+    Control? Sites(Entry entry)
+    {
+        if (entry.Recipe.For(Library.System) is not { } build || build.Get.Count == 0 && build.Scripts == null) return null;
+        Control Line(string site, string about, string says, bool on)
+        {
+            Button button = Ui.Button(says, async () => { if (await Shell.Try(() => Library.Allow(entry, site, on))) { Redraw(); Shell.Say(on ? Lang.Sites.Allowed(entry.Recipe.Name, site) : Lang.Sites.Forbidden(entry.Recipe.Name, site), true); } });
+            AutomationProperties.SetName(button, $"{says}, {site}");
+            return Ui.Sides(Ui.Column(2, Ui.Text(site, bold: true), Ui.Quiet(about, "Small")), button);
+        }
+        List<Control> rows = [.. entry.Choices.Sites.Select(s => Line(s, Lang.Sites.Yours, Lang.Sites.Forbid, false)), .. Library.Refused(entry).Select(s => Line(s, Lang.Sites.Refused, Lang.Sites.Allow, true))];
+        return Ui.Column(8, Ui.Heading(Lang.Sites.Title), Ui.Quiet(Lang.Sites.About(Toolbox.Sites(build, entry.Choices with { Sites = [] }, build.Scripts != null && build.Scripts.Run == entry.Choices.Scripts))), rows.Count == 0 ? null : Ui.Rows(rows));
     }
 
     /// <summary>The user's own changes to the code, and whether they're in the program yet.</summary>

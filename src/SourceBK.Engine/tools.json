@@ -411,6 +411,7 @@
   },
   "dotnet": {
     "name": ".NET",
+    "sites": ["api.nuget.org", "www.nuget.org", "globalcdn.nuget.org"],
     "versions": [
       {
         "version": "11.0.101",
@@ -580,6 +581,10 @@
   },
   "node": {
     "name": "Node.js",
+    "sites": ["registry.npmjs.org", "registry.yarnpkg.com", "github.com", "codeload.github.com"],
+    "scriptSites": [
+      "nodejs.org", "electronjs.org", "www.electronjs.org", "artifacts.electronjs.org", "objects.githubusercontent.com", "release-assets.githubusercontent.com"
+    ],
     "versions": [
       {
         "version": "26.15.1",
@@ -866,6 +871,18 @@
             "bin": ".",
             "exe": "git.exe"
           }
+        }
+      }
+    ]
+  },
+  "door": {
+    "name": "the way out for downloads",
+    "versions": [
+      {
+        "version": "1",
+        "get": {
+          "windows-x64": { "from": "bundled:door", "megabytes": 0, "bin": ".", "exe": "door.exe" },
+          "linux-x64": { "from": "bundled:door", "megabytes": 0, "bin": ".", "exe": "door" }
         }
       }
     ]

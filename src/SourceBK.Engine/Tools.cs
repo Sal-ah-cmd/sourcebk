@@ -12,6 +12,8 @@ public sealed record Tool
     public string? Winget { get; set; }
     public string? Override { get; set; }
     public string? Size { get; set; }
+    public List<string>? Sites { get; set; }                  // Where it gets packages from. A build that uses it can download from there.
+    public List<string>? ScriptSites { get; set; }            // And where scripts of such packages usually get things from, once the user lets them run.
     public int Room { get; set; }                             // In MB, once it is unpacked. Only for those that the download says nothing about.
 }
 
@@ -60,6 +62,25 @@ public sealed class Toolbox(Home home, string system)
         using StreamReader reader = new(typeof(Toolbox).Assembly.GetManifestResourceStream("tools.json")!);
         return Json.Read(reader.ReadToEnd(), Json.Default.DictionaryStringTool);
     }
+
+    /// <summary>
+    /// What goes into the cage besides a recipe's own tools: on Windows the stand-in for git, and the way out for a build
+    /// that downloads something.
+    /// </summary>
+    public static Dictionary<string, string> Helpers(BuildEntry build)
+    {
+        Dictionary<string, string> own = [];
+        if (OperatingSystem.IsWindows()) own["git-answers"] = "any";
+        if ((build.Get.Count > 0 || build.Scripts != null) && (OperatingSystem.IsWindows() || Directory.Exists(Path.Combine(Home.Shipped("bundled"), "door")))) own["door"] = "any";
+        return own;
+    }
+
+    /// <summary>True for those. They don't change what's built.</summary>
+    public static bool Helper(string key) => key is "git-answers" or "door";
+
+    /// <summary>The sites that a build may download from: those of its tools, those its recipe names, and those the user has let it to.</summary>
+    public static HashSet<string> Sites(BuildEntry build, Choices choices, bool scripts) =>
+        new(build.Tools.Keys.Select(k => Catalog.GetValueOrDefault(k)).OfType<Tool>().SelectMany(t => (t.Sites ?? []).Concat(scripts ? t.ScriptSites ?? [] : [])).Concat(build.Sites ?? []).Concat(choices.Sites), StringComparer.OrdinalIgnoreCase);
 
     static Tool Named(string key) => Catalog.GetValueOrDefault(key) ?? throw new Problem(Lang.Tools.Unknown(key));
 
@@ -358,7 +379,7 @@ public sealed class Toolbox(Home home, string system)
     public IEnumerable<string> Uses(BuildEntry? build)
     {
         if (build == null) yield break;
-        if (OperatingSystem.IsWindows()) yield return $"git-answers-{Catalog["git-answers"].Versions[0].Version}";
+        foreach (string own in Helpers(build).Keys) yield return $"{own}-{Catalog[own].Versions[0].Version}";
         foreach ((string key, string wanted) in build.Tools)
         {
             if (Catalog.GetValueOrDefault(key) is not { } tool) continue;

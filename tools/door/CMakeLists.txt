@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.25)
+project(door C)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+add_executable(door door.c)
+target_link_libraries(door ws2_32)

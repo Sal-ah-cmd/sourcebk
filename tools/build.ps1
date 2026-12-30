@@ -29,6 +29,12 @@ cmake --build "$env:RUNNER_TEMP/git" --config Release
 New-Item -ItemType Directory -Force "$PSScriptRoot/bundled/git" | Out-Null
 Copy-Item "$env:RUNNER_TEMP/git/Release/git.exe" "$PSScriptRoot/bundled/git"
 
+# The way out of the sandbox for builds that download packages, see tools/door/door.c.
+cmake -S "$PSScriptRoot/door" -B "$env:RUNNER_TEMP/door" -A x64
+cmake --build "$env:RUNNER_TEMP/door" --config Release
+New-Item -ItemType Directory -Force "$PSScriptRoot/bundled/door" | Out-Null
+Copy-Item "$env:RUNNER_TEMP/door/Release/door.exe" "$PSScriptRoot/bundled/door"
+
 # Stands in for command line tools that SourceBK has built, see tools/shim/shim.c.
 cmake -S "$PSScriptRoot/shim" -B "$env:RUNNER_TEMP/shim" -A x64
 cmake --build "$env:RUNNER_TEMP/shim" --config Release

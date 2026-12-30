@@ -32,6 +32,7 @@ sealed unsafe partial class WindowsProcess : IRunning
     public static WindowsProcess Start(Launch launch, Action<string> heard)
     {
         (string exe, string command) = CommandLine(launch);
+        if (launch.Door is { } door) (exe, command) = (door.Exe, $"{Quote(door.Exe)} {door.Channel} {Quote(exe)} {command}");
         nint job = Job(launch.Cage != null), sid = 0, attributes = 0, screen = 0, lesser = 0;
         List<nint> free = [];
         nint outRead = 0, outWrite = 0, errRead = 0, errWrite = 0, nul = 0;

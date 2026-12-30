@@ -36,6 +36,13 @@ public sealed record BuildRoom(ProgramFolder Program, Dictionary<string, string>
 {
     /// <summary>Names of tools that are scripts, and what to start for them.</summary>
     public Dictionary<string, string> Commands { get; init; } = [];
+
+    /// <summary>The sites that a step which downloads may reach, and where the way there begins. Without that, there's no lock on it.</summary>
+    public IReadOnlyCollection<string> Sites { get; init; } = [];
+    public string? Door { get; init; }
+
+    /// <summary>Where such steps wanted to go and weren't let.</summary>
+    public SortedSet<string> Refused { get; } = new(StringComparer.Ordinal);
 }
 
 /// <summary>Builds on this computer, locked into the program's own work folder.</summary>
@@ -117,11 +124,19 @@ public sealed class LocalBuild : IBuildPlace
         // In a cage, the command prompt can't start a program by its full path on C:, because it wants to look at C: itself.
         // CMake writes such a call for what a project does right after linking, unless it's told to leave out the path.
         if (OperatingSystem.IsWindows() && Path.GetFileNameWithoutExtension(exe).Equals("cmake", StringComparison.OrdinalIgnoreCase)) env = new Dictionary<string, string>(room.Env, StringComparer.OrdinalIgnoreCase) { ["COMSPEC"] = "cmd.exe" };
+        if (internet && room.Door == null) line("Nothing limits which sites this can reach");
+        if (internet && room.Door != null) env = new Dictionary<string, string>(env, StringComparer.OrdinalIgnoreCase) { ["NO_PROXY"] = "127.0.0.1,localhost", ["NODE_USE_ENV_PROXY"] = "1" }; // Node.js only looks for a proxy if it's told to.
         Guard?.Pass(cancel);
-        int code = Runner.Run(new(exe, words[1..], source, env)
+        int code;
+        using (Doorkeeper? keeper = internet && room.Door != null ? new(room.Sites, Cage(room.Program), line) : null)
         {
-            Guard = Guard, Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet, [room.Program.Work], room.Readable),
-        }, line, cancel);
+            code = Runner.Run(new(exe, words[1..], source, env)
+            {
+                Guard = Guard, Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet && keeper == null, [room.Program.Work], room.Readable),
+                Door = keeper == null ? null : new(Path.GetFullPath(room.Door!), keeper.Channel),
+            }, line, cancel);
+            room.Refused.UnionWith(keeper?.Refused ?? []);
+        }
         Guard?.Check();
         foreach (string own in Parts(room.Program)) if (Files.Linked(own)) throw new BuildProblem(Lang.Build.Swapped(Path.GetFileName(own)));
         return code;
@@ -203,30 +218,34 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
 
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
         bool scripts = entry.Scripts != null && entry.Scripts.Run == choices.Scripts;
-        BuildRoom room = Furnish(program, recipe, entry, ready, release, options, processor, scripts);
+        BuildRoom room = Furnish(program, recipe, entry, ready, release, options, processor, scripts, choices);
         GetFiles(program, entry, room, say, log, cancel);
         // The parts that a project names itself. For the very same code they're the same as last time, so they can be used again,
         // also without the internet. That's written down where no build can get at it. MSYS2 has nothing to do with them, and it's
         // another one as soon as any program needs one more library from it.
         List<Step> parts = scripts ? [.. entry.Get, entry.Scripts!] : entry.Get;
-        string partsFile = Path.Combine(program.Given, "parts.txt"), partsOf = string.Join('\n', [commit, .. parts, .. ready.Where(t => t.Key is not ("git-answers" or "msys2")).Select(t => $"{t.Key} {t.Version}")]);
+        string partsFile = Path.Combine(program.Given, "parts.txt"), partsOf = string.Join('\n', [commit, .. parts, .. choices.Sites.Order(StringComparer.Ordinal), .. ready.Where(t => t.Key != "msys2" && !Toolbox.Helper(t.Key)).Select(t => $"{t.Key} {t.Version}")]);
         bool had = parts.Count > 0 && File.Exists(partsFile) && File.ReadAllText(partsFile) == partsOf && File.Exists(Path.Combine(program.Work, "stamp.txt"));
         if (had) log("Its parts are still here from last time.");
         else GetParts();
         void GetParts()
         {
             File.Delete(partsFile);
+            File.Delete(RefusedFile(program));
+            room.Refused.Clear();
             foreach (Step step in parts)
             {
                 say(new(Lang.Build.DownloadingParts));
-                if (place.Run(room, step, true, log, cancel) != 0 && !step.MayFail) throw new Problem(Lang.Build.PartsFailed(Short(step.Command)));
+                bool failed = place.Run(room, step, true, log, cancel) != 0 && !step.MayFail;
+                if (room.Refused.Count > 0) Files.Write(RefusedFile(program), string.Join('\n', room.Refused));
+                if (failed) throw room.Refused.Count > 0 ? new Unanswered(new() { Release = release, Sites = [.. room.Refused] }, Lang.Build.OtherSites(name, [.. room.Refused])) : new Problem(Lang.Build.PartsFailed(Short(step.Command)));
             }
             if (parts.Count > 0) Files.Write(partsFile, partsOf);
         }
         if (entry.Scripts != null && !scripts) log($"Not run, because nobody has agreed to it: {entry.Scripts}");
 
         // Files that only a build may write start empty. Compiled leftovers stay, as long as they were made the same way.
-        string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), $"{scripts}", .. ready.Where(t => t.Key != "git-answers").Select(t => $"{t.Key} {t.Version}"), place.Seen(program, program.Build)]);
+        string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), $"{scripts}", .. ready.Where(t => !Toolbox.Helper(t.Key)).Select(t => $"{t.Key} {t.Version}"), place.Seen(program, program.Build)]);
         string stampFile = Path.Combine(program.Work, "stamp.txt");
         bool reuse = File.Exists(stampFile) && File.ReadAllText(stampFile) == stamp && Directory.Exists(program.Build);
         bool mended = false;
@@ -269,7 +288,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             Name = recipe.Name, Version = release, Commit = commit, Source = recipe.Source, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = start, Date = began,
             // Made for a terminal, and nothing to see when it was started: that's a tool to type commands for.
             Kind = start == null ? Kinds.Files : recipe.Type != null && !windows && trial is Trial.Good or Trial.Ended && Finder.InConsole(Path.Combine(program.Fresh, start)) ? Kinds.Command : null,
-            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Edits = edits, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null, Trial = trial,
+            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Edits = edits, Refused = Refused(program), Tools = ready.Where(t => !Toolbox.Helper(t.Key)).ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null, Trial = trial,
         };
         if (edited.Count > 0) { Edits.GoOn(program, edited); built.Edits = Edits.Print(program); }
         Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.
@@ -290,11 +309,15 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         return part == null ? "" : Lang.Build.Lacking(part, Address.Folder(source));
     }
 
+    /// <summary>The sites that a project wanted to download from the last time and that it wasn't let to. Kept where no build can get at it.</summary>
+    static string RefusedFile(ProgramFolder program) => Path.Combine(program.Given, "refused.txt");
+    public static List<string>? Refused(ProgramFolder program) => File.Exists(RefusedFile(program)) ? [.. File.ReadAllLines(RefusedFile(program))] : null;
+
     static string CommitFile(ProgramFolder program) => Path.Combine(program.Work, "commit.txt");
 
-    /// <summary>A recipe's tools, and on Windows the stand-in for git that every caged build gets.</summary>
+    /// <summary>A recipe's tools, and the small ones of SourceBK's own that go into the cage with them.</summary>
     List<ReadyTool> Prepare(BuildEntry entry, Action<Progress> say, CancellationToken cancel) =>
-        tools.Prepare(OperatingSystem.IsWindows() ? new Dictionary<string, string>(entry.Tools) { ["git-answers"] = "any" } : entry.Tools, say, cancel);
+        tools.Prepare(new Dictionary<string, string>([.. entry.Tools, .. Toolbox.Helpers(entry)]), say, cancel);
 
     /// <summary>Runs one command the way a step of the last build ran. For finding out why a step fails.</summary>
     public int Inside(ProgramFolder program, Recipe recipe, string release, Choices choices, string command, Action<string> log, CancellationToken cancel)
@@ -302,7 +325,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         BuildEntry entry = recipe.For(system) ?? throw new Problem(Lang.Recipe.NotHere(recipe.Name));
         using IDisposable inside = place.Enter(program), trying = place.Try(program);
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
-        return place.Run(Furnish(program, recipe, entry, Prepare(entry, _ => { }, cancel), release, options, "full", entry.Scripts != null && entry.Scripts.Run == choices.Scripts), new(command), false, log, cancel);
+        return place.Run(Furnish(program, recipe, entry, Prepare(entry, _ => { }, cancel), release, options, "full", entry.Scripts != null && entry.Scripts.Run == choices.Scripts, choices), new(command), false, log, cancel);
     }
 
     /// <summary>A recipe's fingerprint: tells whether its steps are the ones the user has seen.</summary>
@@ -330,7 +353,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         Directory.CreateDirectory(folder);
     }
 
-    BuildRoom Furnish(ProgramFolder program, Recipe recipe, BuildEntry entry, List<ReadyTool> ready, string release, Dictionary<string, bool> options, string processor, bool scripts)
+    BuildRoom Furnish(ProgramFolder program, Recipe recipe, BuildEntry entry, List<ReadyTool> ready, string release, Dictionary<string, bool> options, string processor, bool scripts, Choices choices)
     {
         string data = Path.Combine(program.Temp, "data");
         foreach (string folder in new[] { program.Build, program.Out, program.Downloads, program.Sample, program.Temp, data }) Directory.CreateDirectory(folder);
@@ -386,7 +409,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             lists.Add(key);
         }
         foreach ((string key, string value) in entry.Set) env[key] = Runner.Fill(value, values);
-        return new(program, values, lists, env, [.. path.Distinct(Files.Names)], readable) { Commands = commands };
+        return new(program, values, lists, env, [.. path.Distinct(Files.Names)], readable) { Commands = commands, Door = ready.Find(t => t.Key == "door")?.Exe is { } door ? place.Seen(program, door) : null, Sites = Toolbox.Sites(entry, choices, scripts) };
     }
 
     void GetFiles(ProgramFolder program, BuildEntry entry, BuildRoom room, Action<Progress> say, Action<string> log, CancellationToken cancel)

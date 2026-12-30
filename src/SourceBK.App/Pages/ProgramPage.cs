@@ -175,7 +175,7 @@ sealed class ProgramPage(string id) : Page
             string what = Versions.IsCode(asked.Release) ? name : Ui.Named(entry, asked.Release);
             asks = true;
             bool others = asked.Scripts != null && entry.Choices.Scripts != null;
-            title = asked.Trial != null ? Lang.Program.ClosesAtOnce(what) : asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : asked.Edits != null ? Lang.Edits.Heading1(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
+            title = asked.Trial != null ? Lang.Program.ClosesAtOnce(what) : asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : asked.Edits != null ? Lang.Edits.Heading1(what) : asked.Sites != null ? Lang.Sites.Question(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
             about = have.Length > 0 ? Lang.Program.StillHave(have) : Lang.Program.NothingInstalled;
             if (asked.Steps != null) Main(Lang.Program.SeeDifferent, () => Shell.Open(new StepsPage(asked.Steps, false, entry)));
             if (have.Length > 0) Start();
@@ -198,6 +198,13 @@ sealed class ProgramPage(string id) : Page
                 note = Ui.Note([.. stuck.Select(f => Ui.Text(Edits.Open(entry.Folder, f) ? f : $"{f} {Lang.Edits.Gone}")), Ui.Quiet(open ? Lang.Edits.DontFitAbout : Lang.Edits.GoneAbout)]);
                 if (open) Main(Lang.Edits.Sort, () => Untangle(entry));
                 Main(Lang.Edits.Without, () => Agree(entry, asked));
+            }
+            else if (asked.Sites is { } sites)
+            {
+                note = Ui.Note(Ui.Text(Lang.Sites.Wants(sites)), Ui.Quiet(Lang.Sites.QuestionAbout));
+                Main(Lang.Sites.Allow, () => Agree(entry, asked));
+                Main(Lang.Program.SeeProject, () => Shell.Show(source));
+                Main(Lang.Program.ViewLog, Log);
             }
             else if (asked.Trial != null)
             {

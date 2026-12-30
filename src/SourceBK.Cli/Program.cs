@@ -261,6 +261,22 @@ try
             foreach ((string file, Wrong what) in library.LookOver(entry)) Console.WriteLine(Lang.Odd.Line(file, what));
             return Build(entry, library.Mend(entry), true);
         }
+        case "sites":
+        {
+            Entry entry = Get(Need(1));
+            if (args.ElementAtOrDefault(2) is { } what)
+            {
+                string site = Need(3).ToLowerInvariant();
+                if (what is not ("allow" or "forbid")) throw new Problem(Lang.Command.NoWord(what));
+                entry = library.Allow(entry, site, what == "allow");
+                Console.WriteLine(what == "allow" ? Lang.Sites.Allowed(entry.Recipe.Name, site) : Lang.Sites.Forbidden(entry.Recipe.Name, site));
+                return 0;
+            }
+            if (entry.Recipe.For(library.System) is not { } build || build.Get.Count == 0 && build.Scripts == null) { Console.WriteLine(Lang.Sites.None); return 0; }
+            foreach (string site in Toolbox.Sites(build, entry.Choices, build.Scripts != null && build.Scripts.Run == entry.Choices.Scripts)) Console.WriteLine(entry.Choices.Sites.Contains(site) ? $"{site}  {Lang.Sites.Yours}" : site);
+            foreach (string site in Library.Refused(entry)) Console.WriteLine($"{site}  {Lang.Sites.Refused}");
+            return 0;
+        }
         case "swap":
         {
             Entry entry = Get(Need(1));
@@ -467,6 +483,7 @@ void Asked(Entry entry)
     if (question.Origin != null) Console.WriteLine(Lang.Command.OtherKeeper(question.Was, question.Keeper));
     if (question.Trial != null) Console.WriteLine(Lang.Program.ClosesAtOnceAbout(question.Trial, entry.Installed != null));
     if (question.Moved != null) Console.WriteLine(Lang.Command.MovedTo(question.Moved));
+    if (question.Sites is { } sites) Console.WriteLine($"{Lang.Sites.Wants(sites)} {Lang.Sites.QuestionAbout}");
     if (question.Scripts != null) Console.WriteLine(Lang.Command.Scripts(question.Scripts));
     if (question.Edits is { } edits)
     {

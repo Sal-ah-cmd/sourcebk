@@ -115,6 +115,7 @@ Group("swapping", () => Mine.Swapping(Equal, Path.Combine(temp, "swapping")));
 Group("editing", () => Mine.Editing(Equal, Path.Combine(temp, "editing")));
 Group("odd", () => Mine.Watching(Equal, Path.Combine(temp, "odd")));
 Group("ahead", () => Mine.Coming(Equal, Path.Combine(temp, "ahead")));
+Group("door", () => { Doors.Words(Equal); Doors.Through(Equal, Path.Combine(temp, "door")); });
 Group("sorting", () => Moves.Sorted(Equal, Path.Combine(temp, "sorting")));
 if (windows) Group("watching", () => Staying.Real(Equal, Path.Combine(temp, "watching")));
 if (windows) Group("windows", Windows);

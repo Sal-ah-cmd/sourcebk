@@ -752,6 +752,20 @@ public static class Lang
         public static string Back(string path) => $"The original {path} is back.";
     }
 
+    /// <summary>Where a build may download its packages from.</summary>
+    public static class Sites
+    {
+        public const string Title = "Where its packages come from", None = "This build downloads no packages. Nothing in it gets to the internet.", Allow = "Allow", Forbid = "Don't allow anymore",
+            Yours = "You allowed it.", Refused = "It wanted to download from here the last time, and SourceBK didn't let it.", Known = "Known for packages",
+            QuestionAbout = "Only allow it if the project itself says that it needs this site. A project that someone has hijacked would ask in the same way.";
+        public static string About(IEnumerable<string> sites) => $"While they're downloaded, the build only gets to {All(sites)}. Everything else is refused.";
+        public static string Question(string name) => $"{name} wants to download from somewhere else";
+        public static string Wants(IReadOnlyList<string> sites) => $"It wanted to get something from {All(sites)}. Packages don't usually come from there, so SourceBK didn't let it.";
+        public static string Allowed(string name, string site) => $"{name} may download from {site} from now on.";
+        public static string Forbidden(string name, string site) => $"{name} can't download from {site} anymore.";
+        public static string Agree(string id, string site) => $"To allow it: sourcebk sites {id} allow {site}";
+    }
+
     /// <summary>Files that aren't as SourceBK installed them.</summary>
     public static class Odd
     {
@@ -848,6 +862,7 @@ public static class Lang
         public static string BadKey(string key) => $"\"{key}\" can't be used as a name in a recipe.";
         public static string BadType(string extension) => $"\"{extension}\" isn't a file type.";
         public const string BadSettings = "This recipe changes more than the place for the program's settings.";
+        public static string BadSite(string site) => $"\"{site}\" isn't the name of one site, such as example.com.";
         public static string NoStepsFor(string system) => $"This recipe has no build steps for {system}.";
         public static string PathOutside(string path) => $"\"{path}\" points outside the program's own folder.";
         public static string Mistake(long line) => $"This file isn't readable: line {line} has a mistake.";
@@ -937,6 +952,7 @@ public static class Lang
         // What it doesn't do without asking
         public static string Moved(string version) => $"{version} was changed after it came out, so it wasn't built.";
         public static string OtherSteps(string version) => $"{version} would be built in another way than what you've seen, so it wasn't.";
+        public static string OtherSites(string name, IReadOnlyList<string> sites) => $"{name} didn't build. It wanted to download from {All(sites)}, and packages don't come from there.";
         public static string OtherScripts(string version) => $"In {version}, other scripts of its parts want to run than the ones you allowed.";
 
         // Starting programs, and the sandbox
@@ -1022,6 +1038,8 @@ public static class Lang
                                                        again. With "off", this one is, too.
             sourcebk open <program> [anyway]           Opens it. If its files aren't what was installed, only with "anyway".
             sourcebk repair <program>                  Puts files right that aren't what was installed
+            sourcebk sites <program>                   Which sites its builds may download from. "allow example.com" adds
+                                                       one, "forbid example.com" takes it back
             sourcebk swap <program> [file] [yours]     Puts your own file in place of one of the program's. "original" takes
                                                        that back. Without your file, it shows which ones there are.
             sourcebk edit <program> [file] [yours]     Gives you a file of its source code to change, or puts yours in its

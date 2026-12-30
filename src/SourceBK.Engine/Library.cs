@@ -160,11 +160,21 @@ public sealed partial class Library
         if (entry.Question is not { } asked) return entry;
         if (asked.Steps != null) entry = Add(asked.Steps);
         foreach (string path in asked.Edits ?? []) Edits.Drop(entry.Folder, path); // This version goes without them.
-        entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Ids = asked.Moved == null || c.Makers ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Prints = asked.Moved == null || !c.Makers ? c.Prints : new(c.Prints) { [asked.Release] = asked.Moved }, Trust = asked.Trial == null ? c.Trust : asked.Release, Origin = asked.Origin ?? c.Origin, Keeper = asked.Origin == null ? c.Keeper : asked.Keeper, Failed = null });
+        entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Sites = [.. c.Sites.Union(asked.Sites ?? [])], Ids = asked.Moved == null || c.Makers ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Prints = asked.Moved == null || !c.Makers ? c.Prints : new(c.Prints) { [asked.Release] = asked.Moved }, Trust = asked.Trial == null ? c.Trust : asked.Release, Origin = asked.Origin ?? c.Origin, Keeper = asked.Origin == null ? c.Keeper : asked.Keeper, Failed = null });
         File.Delete(entry.Folder.Question);
         Interlocked.Increment(ref changes);
         return Now(entry);
     }
+
+    /// <summary>Lets a program's builds download from one more site, or not anymore.</summary>
+    public Entry Allow(Entry entry, string site, bool on)
+    {
+        if (!Recipe.Site(site)) throw new Problem(Lang.Recipe.BadSite(site));
+        return Change(entry, c => c with { Sites = on ? [.. c.Sites.Append(site).Distinct()] : [.. c.Sites.Where(s => s != site)] });
+    }
+
+    /// <summary>Where its last build wanted to download from and still can't.</summary>
+    public static List<string> Refused(Entry entry) => [.. (Builder.Refused(entry.Folder) ?? []).Except(entry.Choices.Sites).Where(Recipe.Site)];
 
     public Entry Change(Entry entry, Func<Choices, Choices> change)
     {
@@ -425,7 +435,8 @@ public sealed partial class Library
         {
             Write(ex.Message);
             // Its parts wanted to run something, and that was left out. If they need it, this is why.
-            if (!makers && entry.Recipe.For(System)?.Scripts is { } scripts && scripts.Run != entry.Choices.Scripts) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Scripts = scripts.Run }));
+            if (!makers && Builder.Refused(entry.Folder) is { Count: > 0 } sites) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Sites = sites }));
+            else if (!makers && entry.Recipe.For(System)?.Scripts is { } scripts && scripts.Run != entry.Choices.Scripts) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Scripts = scripts.Run }));
             Change(entry, c => c with { Failed = release }); // Only tried again by hand, not every few hours.
             throw;
         }
@@ -843,7 +854,7 @@ public sealed partial class Library
         return Change(made, c => pick(c with
         {
             CopyOf = had.CopyOf ?? entry.Recipe.Name, Own = own, TakeSettings = take && own != null, SettingsAt = had.SettingsAt, NoBackups = had.NoBackups,
-            Options = new(had.Options), Shapes = [.. had.Shapes.Union(c.Shapes)], Scripts = had.Scripts, Origin = had.Origin, Keeper = had.Keeper, Ids = new(had.Ids),
+            Options = new(had.Options), Shapes = [.. had.Shapes.Union(c.Shapes)], Scripts = had.Scripts, Sites = [.. had.Sites], Origin = had.Origin, Keeper = had.Keeper, Ids = new(had.Ids),
             Auto = had.Auto, WaitDays = had.WaitDays, Betas = had.Betas, Icon = had.Icon, IconInside = had.IconInside, Arguments = had.Arguments, StartIn = had.StartIn,
             NotOpens = [.. entry.Recipe.Opens], // A double click still opens the one that did before.
         }));

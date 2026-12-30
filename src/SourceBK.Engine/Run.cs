@@ -13,6 +13,9 @@ public sealed record Launch(string Exe, IReadOnlyList<string> Args, string Folde
 {
     public Cage? Cage { get; init; }
 
+    /// <summary>Its way to the internet, if its cage has none.</summary>
+    public Door? Door { get; init; }
+
     /// <summary>Freezes it while a drive is plugged in that the cage can't keep it from.</summary>
     public DriveGuard? Guard { get; init; }
     public bool Background { get; init; }
@@ -182,7 +185,9 @@ sealed partial class LinuxProcess : IRunning
         {
             info.FileName = "/usr/bin/bwrap";
             foreach (string part in Bars(cage)) info.ArgumentList.Add(part);
-            foreach (string part in new[] { "--chdir", launch.Folder, "--", launch.Exe }) info.ArgumentList.Add(part);
+            if (launch.Door is { } door) foreach (string part in new[] { "--ro-bind", Path.GetDirectoryName(door.Channel)!, Path.GetDirectoryName(door.Channel)! }) info.ArgumentList.Add(part);
+            foreach (string part in new[] { "--chdir", launch.Folder, "--" }) info.ArgumentList.Add(part);
+            foreach (string part in launch.Door is { } way ? new[] { way.Exe, way.Channel, launch.Exe, launch.Exe } : [launch.Exe]) info.ArgumentList.Add(part);
         }
         foreach (string arg in launch.Args) info.ArgumentList.Add(arg);
         info.Environment.Clear();
