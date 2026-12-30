@@ -1,0 +1,79 @@
+09:39:20 SourceBK building Blockbench 5.2.4 for windows-x64, 2026-12-30 09:39
+09:39:21 From https://github.com/JannisX11/blockbench
+09:39:21  * [new tag]         v5.2.4     -> v5.2.4
+09:39:21 HEAD is now at a9603c8 v5.2.4 [ci-build]
+09:39:21 Source is commit a9603c8f144de07ef2fad03102fe0ef648ff014e
+09:39:21 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+09:39:21 Worked out: npm run build-electron
+09:39:21 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signExecutable=false
+09:39:21 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+09:39:23 Using node 26.15.1
+09:39:23 Using git-answers 1
+09:39:24 electron any has the expected fingerprint ef0709cfa719739a
+09:39:25 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+09:39:25 npm warn Unknown env config "disturl". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:39:25 npm warn Unknown env config "runtime". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:39:25 npm warn Unknown env config "target". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:39:27 npm warn deprecated urix@0.1.0: Please see https://github.com/lydell/urix#deprecated
+09:39:27 npm warn deprecated source-map-url@0.4.1: See https://github.com/lydell/source-map-url#deprecated
+09:39:28 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+09:39:28 npm warn deprecated source-map-resolve@0.5.3: See https://github.com/lydell/source-map-resolve#deprecated
+09:39:28 npm warn deprecated resolve-url@0.2.1: https://github.com/lydell/resolve-url#deprecated
+09:39:29 npm warn deprecated consolidate@0.15.1: Please upgrade to consolidate v1.0.0+ as it has been modernized with several long-awaited fixes implemented. Maintenance is supported by Forward Email at https://forwardemail.net ; follow/watch https://github.com/ladjs/consolidate for updates and release changelog
+09:39:30 npm warn deprecated @babel/plugin-proposal-private-methods@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-private-methods instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-unicode-property-regex@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-unicode-property-regex instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-optional-catch-binding@7.16.7: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-catch-binding instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-private-property-in-object@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-private-property-in-object instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-json-strings@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-json-strings instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-nullish-coalescing-operator@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-nullish-coalescing-operator instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-logical-assignment-operators@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-logical-assignment-operators instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-numeric-separator@7.16.7: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-numeric-separator instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-class-static-block@7.18.0: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-class-static-block instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-export-namespace-from@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-export-namespace-from instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-class-properties@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-class-properties instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-dynamic-import@7.16.7: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-dynamic-import instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-async-generator-functions@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-async-generator-functions instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-optional-chaining@7.17.12: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-chaining instead.
+09:39:30 npm warn deprecated @babel/plugin-proposal-object-rest-spread@7.18.0: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-object-rest-spread instead.
+09:39:31 npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+09:39:34 npm warn deprecated glob@11.1.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:39:36 npm warn deprecated vue@2.7.16: Vue 2 has reached EOL and is no longer actively maintained. See https://v2.vuejs.org/eol/ for more details.
+09:39:43 
+09:39:43 added 782 packages in 18s
+09:39:43 Not run, because nobody has agreed to it: npm rebuild @parcel/watcher@2.5.1
+09:39:43 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js run build-electron
+09:39:43 npm warn Unknown env config "disturl". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:39:43 npm warn Unknown env config "runtime". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:39:43 npm warn Unknown env config "target". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+09:39:43 
+09:39:43 > Blockbench@5.2.4 build-electron
+09:39:43 > node ./build.js --target=electron
+09:39:43 
+09:39:44 
+09:39:44   dist\bundle.js       8.7mb
+09:39:44   dist\bundle.js.map  18.7mb
+09:39:44 
+09:39:44 Done in 868ms
+09:39:44 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signExecutable=false
+09:39:45   • electron-builder  version=26.15.7 os=10.0.26100
+09:39:45   • loaded configuration  file=package.json ("build" field)
+09:39:46   • executing @electron/rebuild  electronVersion=43.4.0 arch=x64 buildFromSource=false workspaceRoot=B:\source projectDir=./ appDir=./
+09:39:46   • installing native dependencies  arch=x64
+09:39:46   • completed installing native dependencies
+09:39:46   • packaging       platform=win32 arch=x64 electron=43.4.0 appOutDir=B:\build\app\win-unpacked
+09:39:46   • using custom unpacked Electron distribution  electronDist=B:/files/electron
+09:39:46   • copying unpacked Electron  source=B:\files\electron destination=B:\build\app\win-unpacked
+09:39:46   • searching for node modules  pm=npm searchDir=B:\source
+09:39:48   • duplicate dependency references  dependencies=["debug@4.4.0","debug@4.4.0","electron@43.4.0"]
+09:39:50   • updating asar integrity executable resource  executablePath=B:\build\app\win-unpacked\Blockbench.exe
+09:39:50   • executing @electron/fuses  electronPath=B:\build\app\win-unpacked\Blockbench.exe
+09:39:51   • file signing skipped via signExecutable configuration  file=B:\build\app\win-unpacked\Blockbench.exe
+09:39:51 The program is app/win-unpacked/Blockbench.exe in the build folder
+09:39:56 Windows Defender found nothing.
+09:39:57 
+09:39:57 Started Blockbench.exe: it ended with code 0x80000003
+09:39:59 
+09:39:59 Started Blockbench.exe: it ended with code 0x80000003
+09:39:59 That may only be so in the sandbox, so it's no reason not to install it.
+09:40:00 Finished in 39 seconds
+09:40:01 Installed 5.2.4

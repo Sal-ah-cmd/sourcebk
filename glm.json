@@ -1,0 +1,46 @@
+{
+  "recipe": 1,
+  "name": "glm",
+  "summary": "github.com/g-truc/glm",
+  "kind": "app",
+  "source": "https://github.com/g-truc/glm",
+  "type": "CMake",
+  "found": {
+    "args": "-DGLM_FORCE_PURE=ON -DGLM_ENABLE_CXX_98=ON -DGLM_ENABLE_LANG_EXTENSIONS=ON -DGLM_ENABLE_SIMD_SSE2=ON -DGLM_ENABLE_SIMD_AVX=ON -DGLM_ENABLE_SIMD_AVX2=ON"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "msvc": "17+",
+        "cmake": "any",
+        "ninja": "any"
+      },
+      "files": {},
+      "set": {
+        "CC": "cl",
+        "CXX": "cl"
+      },
+      "get": [],
+      "steps": [
+        "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_COMPILE_WARNING_AS_ERROR=OFF -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DGLM_FORCE_PURE=ON -DGLM_ENABLE_CXX_98=ON -DGLM_ENABLE_LANG_EXTENSIONS=ON -DGLM_ENABLE_SIMD_SSE2=ON -DGLM_ENABLE_SIMD_AVX=ON -DGLM_ENABLE_SIMD_AVX2=ON",
+        "cmake --build {build} --parallel {jobs}",
+        "try: cmake --install {build} --prefix {out}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1,
+          7
+        ],
+        "megabytes": 500
+      }
+    }
+  }
+}
