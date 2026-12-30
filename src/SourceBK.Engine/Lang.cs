@@ -14,6 +14,7 @@ public static class Lang
 
     public static class Common
     {
+        public const string TooNew = "A newer SourceBK has written this. Install the newest one to use it.";
         public const string Back = "‹  Back", Looking = "Looking...", Cancel = "Cancel", InstallIt = "Install it", BuildIt = "Build it", TryIt = "Try it", SeeSteps = "See the steps", Settings = "Settings",
             Uninstall = "Uninstall", Remove = "Remove", OpenFolder = "Open the folder", SaveToFile = "Save to a file", LoadFromFile = "Load from a file", Everything = "Everything";
 
@@ -104,6 +105,8 @@ public static class Lang
     /// <summary>The first start.</summary>
     public static class Setup
     {
+        public const string Newer = "Your library was used with a newer SourceBK", NewerAbout = "This one is older and could lose what it doesn't know about. So it leaves everything as it is. Your programs still open from the Start menu.",
+            Newest = "Get the newest SourceBK";
         public const string Title = "Set up SourceBK", About = "Two choices, and you can leave both as they are.",
             Folder = "Where should programs and build files go?", PickFolder = "Pick a folder for everything SourceBK builds",
             First = "Start with something?", NoRecipes = "The list of tested recipes isn't installed. After this, you can add any project by its link.",

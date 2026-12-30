@@ -3,9 +3,9 @@ using System.Globalization;
 namespace SourceBK;
 
 /// <summary>A theme is a small text file. Anything it leaves out comes from the preset it starts from.</summary>
-public sealed record Theme
+public sealed record Theme : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public string Name { get; set; } = "";
     public string From { get; set; } = "light";
     public Dictionary<string, string> Colors { get; set; } = [];

@@ -48,7 +48,24 @@ public sealed partial class Library
             try { return Json.Read(File.ReadAllText(Home.Settings), Json.Default.Settings); }
             catch (Problem) { return new(); }
         }
-        set => Files.Write(Home.Settings, Json.Text(value));
+        set
+        {
+            if (File.Exists(Home.Settings) && Json.FromNewer(File.ReadAllText(Home.Settings))) throw new TooNew();
+            Files.Write(Home.Settings, Json.Text(value));
+        }
+    }
+
+    /// <summary>
+    /// True if a newer SourceBK has worked with this library, for example before someone installed an older one over it. Asked
+    /// once, at the start. Then nothing is done with the library, because this one would lose what it doesn't know about.
+    /// </summary>
+    public bool FromNewer()
+    {
+        List<string> files = [Home.Settings];
+        if (Directory.Exists(Home.Programs))
+            foreach (string folder in Directory.GetDirectories(Home.Programs))
+                if (ProgramFolder.At(folder) is var f) files.AddRange(f.Recipe, f.Choices, f.Question, f.Kept, Path.Combine(f.App, ProgramFolder.Record));
+        return files.Any(f => File.Exists(f) && Json.FromNewer(File.ReadAllText(f)));
     }
 
     // ---- What's there ----

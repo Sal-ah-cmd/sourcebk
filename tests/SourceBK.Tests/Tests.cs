@@ -103,6 +103,7 @@ Group("closing", () => Staying.Closing(Equal, Path.Combine(temp, "closing")));
 Group("pointing", () => Moves.Pointed(Equal, Path.Combine(temp, "pointing")));
 Group("moving", () => Moves.Drives(Equal, Path.Combine(temp, "moving")));
 Group("taking", () => Moves.Taken(Equal, Refused, Path.Combine(temp, "taking")));
+Group("newer", () => Moves.Newer(Equal, Path.Combine(temp, "newer")));
 Group("sorting", () => Moves.Sorted(Equal, Path.Combine(temp, "sorting")));
 if (windows) Group("watching", () => Staying.Real(Equal, Path.Combine(temp, "watching")));
 if (windows) Group("windows", Windows);

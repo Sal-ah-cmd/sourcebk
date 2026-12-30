@@ -280,6 +280,27 @@ static class Moves
         }
     }
 
+    /// <summary>A library that a newer SourceBK has worked with.</summary>
+    public static void Newer(Action<string, object?, object?> equal, string temp)
+    {
+        (Library library, _) = Start(temp);
+        library.Settings = library.Settings with { WaitDays = 5 };
+        library.Add(Made("Demo", "https://example.com/a/demo"));
+        ProgramFolder f = Build(library, "demo", "v1.0").Folder;
+        equal("one's own library", library.FromNewer(), false);
+        foreach (string file in new[] { library.Home.Settings, f.Choices, f.Recipe, Path.Combine(f.App, ProgramFolder.Record) })
+        {
+            string was = File.ReadAllText(file), next = was.Replace("\"format\": 1,", "\"format\": 2, \"checkHours\": \"often\", \"options\": 7,").Replace("\"recipe\": 1,", "\"recipe\": 2,");
+            File.WriteAllText(file, next);
+            equal($"a newer {Path.GetFileName(file)} is noticed", (next != was, library.FromNewer()), (true, true));
+            if (file == library.Home.Settings) equal("and never written over", (Said(() => library.Settings = new()), File.ReadAllText(file) == next), (Lang.Common.TooNew, true));
+            if (file == f.Choices) equal("nor are choices", (Said(() => library.Change(new(f, new(), new(), null, null, null, null), c => c)).Length > 0, File.ReadAllText(file) == next), (true, true));
+            File.WriteAllText(file, was);
+        }
+        equal("it's the user's own again", (library.FromNewer(), library.Settings.WaitDays, library.Find("demo")?.Installed?.Version), (false, 5, "v1.0"));
+        equal("something that isn't readable is only that", (Json.FromNewer("{ nothing"), Json.FromNewer("[2]"), Json.FromNewer("{\"format\":\"2\"}")), (false, false, false));
+    }
+
     public static void Sorted(Action<string, object?, object?> equal, string temp)
     {
         string Of(params (string File, string Text)[] files)

@@ -42,6 +42,7 @@ static class InBackground
         if (!first) return 0;
         if (!Reachable()) return 0; // The window says so when it's opened.
         Library library = new(Here);
+        if (library.FromNewer()) { Log(Lang.Common.TooNew); return 0; }
         Log("Checking");
         List<News> news = [];
         try
@@ -76,6 +77,7 @@ static class InBackground
         {
             if (id != new Recipe { Name = id }.Id) throw new Problem(Lang.Library.Gone(id)); // Only ever the name of a program's folder.
             Library library = new(Here);
+            if (library.FromNewer()) throw new TooNew();
             Entry entry = library.Find(id) ?? throw new Problem(Lang.Library.Gone(id));
             if (entry.Waiting != null) library.Swap(entry);
             library.Open(library.Find(id)!, file);
@@ -90,6 +92,7 @@ static class InBackground
         Schedule.Remove();
         if (!Reachable()) return everything ? 1 : 0;
         Library library = new(Here);
+        if (library.FromNewer()) return everything ? 1 : 0;
         if (!everything)
         {
             Apart.Alone = true; // Their shortcuts have to do without SourceBK from now on.

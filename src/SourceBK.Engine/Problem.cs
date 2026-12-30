@@ -3,6 +3,9 @@ namespace SourceBK;
 /// <summary>An expected failure. The message can be shown to the user as it is.</summary>
 public class Problem(string message) : Exception(message);
 
+/// <summary>A file that a newer SourceBK has written. This one neither uses it nor writes over it.</summary>
+public sealed class TooNew() : Problem(Lang.Common.TooNew);
+
 /// <summary>The program itself didn't build or didn't pass its check. Trying again changes nothing.</summary>
 public sealed class BuildProblem(string message) : Problem(message);
 

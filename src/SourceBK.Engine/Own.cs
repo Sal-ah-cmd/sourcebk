@@ -1,9 +1,9 @@
 namespace SourceBK;
 
 /// <summary>What was changed in one version of a program. It lies in that version's folder, next to the originals.</summary>
-public sealed record Changed
+public sealed record Changed : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public string? Icon { get; set; }   // Which of the user's icons it was made for.
     public string? File { get; set; }   // The program file that has it now.
     public string? Sha256 { get; set; } // And what that file is since then. The record of the build only knows the original.

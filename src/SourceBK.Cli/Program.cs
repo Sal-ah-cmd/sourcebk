@@ -3,7 +3,7 @@ using SourceBK;
 using CancellationTokenSource stop = new();
 Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 Library library;
-try { library = new(new Home()); }
+try { library = new(new Home()); if (library.FromNewer()) throw new TooNew(); }
 catch (Problem ex) { Console.WriteLine(Lang.Command.Error(ex.Message)); return 1; }
 try
 {

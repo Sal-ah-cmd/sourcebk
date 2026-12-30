@@ -4,9 +4,9 @@ using System.Text;
 namespace SourceBK;
 
 /// <summary>What the newest SourceBK is. Signed, so that only the owner of the key can offer one.</summary>
-public sealed record Release
+public sealed record Release : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public string Version { get; set; } = "";
     public string Installer { get; set; } = "";
     public string Sha256 { get; set; } = "";
@@ -88,6 +88,9 @@ public static class SelfUpdate
     public const string Setup = "SourceBK-Setup.exe";
 
     /// <summary>GitHub's page for a new release, with the version filled in.</summary>
+    /// <summary>Where all of its versions are.</summary>
+    public static string Releases => $"{From.Split("/releases/")[0]}/releases";
+
     public static string Page(string version) => $"{From.Split("/releases/")[0]}/releases/new?tag=v{version}&title=SourceBK%20{version}";
 
     /// <summary>The newest installer among the downloads. A browser calls a second one "SourceBK-Setup (1).exe".</summary>

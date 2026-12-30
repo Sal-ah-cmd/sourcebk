@@ -128,3 +128,12 @@ sealed class LostPage(string folder) : Page
         Again();
     }
 }
+
+/// <summary>The library was used with a newer SourceBK. This one doesn't touch it.</summary>
+sealed class NewerPage : Page
+{
+    public override bool Alone => true;
+
+    public override Control Body() => Ui.Column(16, Ui.Title(Lang.Setup.Newer), Ui.Text(Lang.Setup.NewerAbout), Ui.Quiet(Library.Home.Root),
+        Ui.Flow(Ui.Button(Lang.Setup.Newest, () => Shell.Show(SelfUpdate.Releases), "main"), Ui.Button(Lang.Program.TryAgain, Shell.Begin)));
+}

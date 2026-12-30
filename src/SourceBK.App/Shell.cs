@@ -178,6 +178,7 @@ sealed class Shell : Window
         if (Library.Held.Count == 0) told = false;
         else if (!IsVisible && !told) Tell();
         page.Tick();
+        if (page is NewerPage) return; // Nothing here is for this SourceBK to touch.
         if (!Still && DateTime.Now - looked < TimeSpan.FromSeconds(3)) return;
         looked = DateTime.Now;
         // The background check may have done something meanwhile.
@@ -266,6 +267,7 @@ sealed class Shell : Window
     /// <summary>What a start of SourceBK shows. The very first one asks where things should go.</summary>
     public void Begin()
     {
+        if (Library.FromNewer()) { pages.Clear(); Open(new NewerPage()); return; }
         if (!Full || Programs.Count > 0 || File.Exists(Library.Home.Settings)) { Home(); return; }
         pages.Clear();
         Open(new SetupPage());

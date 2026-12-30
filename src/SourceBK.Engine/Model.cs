@@ -8,6 +8,12 @@ namespace SourceBK;
 
 // These use "set" rather than "init" on purpose: the JSON reader would replace the defaults of "init" properties with null.
 
+/// <summary>A file that says in which way it's written. An older SourceBK leaves a newer one's files alone.</summary>
+public interface IFormatted
+{
+    int Format { get; }
+}
+
 /// <summary>How to build one thing. A plain text file; the engine knows no program by name.</summary>
 public sealed partial record Recipe
 {
@@ -160,9 +166,9 @@ public sealed record Check
 }
 
 /// <summary>What the user picked for one program. Anything missing uses the shared setting.</summary>
-public sealed record Choices
+public sealed record Choices : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public string? Version { get; set; }         // Set when a version was picked on purpose. It then stays.
     public bool Betas { get; set; }
     public bool? Code { get; set; }              // The newest code instead of releases.
@@ -210,9 +216,9 @@ public sealed record Choices
 }
 
 /// <summary>Something SourceBK doesn't do without asking. It stays with the program until the user has answered.</summary>
-public sealed record Question
+public sealed record Question : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public string Release { get; set; } = "";
     public string? Moved { get; set; }     // The release was changed after it came out. This is what it points to now.
     public string? Origin { get; set; }    // The project belongs to someone else now, or it's another one under the same name.
@@ -237,9 +243,9 @@ public sealed record Parting
 }
 
 /// <summary>What the user had picked for a program that was removed.</summary>
-public sealed record Kept
+public sealed record Kept : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public string Name { get; set; } = "";
     public string Source { get; set; } = "";
     public DateTimeOffset Date { get; set; }
@@ -247,17 +253,17 @@ public sealed record Kept
 }
 
 /// <summary>How a program was built before the user pointed it to another address.</summary>
-public sealed record Before
+public sealed record Before : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public Recipe Recipe { get; set; } = new();
     public Choices Choices { get; set; } = new();
 }
 
 /// <summary>What was built, and from what.</summary>
-public record Head
+public record Head : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public string Name { get; set; } = "";
     public string Version { get; set; } = "";
     public string Commit { get; set; } = "";
@@ -288,9 +294,9 @@ public sealed record Built : Head
     public Built(Head head) : base(head) => Brief = true;
 }
 
-public sealed record Settings
+public sealed record Settings : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public int CheckHours { get; set; } = 6;
     public int WaitDays { get; set; } = 3;
     public bool Auto { get; set; } = true;
@@ -332,13 +338,34 @@ public sealed record Settings
 [JsonSerializable(typeof(Dictionary<string, List<string>>))]
 public sealed partial class Json : JsonSerializerContext
 {
+    /// <summary>
+    /// One number for all files. It only goes up if an older SourceBK would get something wrong with what a newer one writes,
+    /// and then for all of them. One more thing in a file is no reason: older ones read over that.
+    /// </summary>
+    public const int Newest = 1;
+
     static Json? plain;
     static Json Plain => plain ??= new(new JsonSerializerOptions(Default.GeneratedSerializerOptions!) { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
 
     public static T Read<T>(string text, JsonTypeInfo<T> type)
     {
-        try { return JsonSerializer.Deserialize(text, type) ?? throw new Problem(Lang.Recipe.EmptyFile); }
-        catch (JsonException ex) { throw new Problem(Lang.Recipe.Mistake((ex.LineNumber ?? 0) + 1)); }
+        try
+        {
+            T value = JsonSerializer.Deserialize(text, type) ?? throw new Problem(Lang.Recipe.EmptyFile);
+            return value is IFormatted { Format: > Newest } ? throw new TooNew() : value;
+        }
+        catch (JsonException ex) { throw FromNewer(text) ? new TooNew() : new Problem(Lang.Recipe.Mistake((ex.LineNumber ?? 0) + 1)); }
+    }
+
+    /// <summary>Looks only at the number, also in a file that this SourceBK can't make sense of otherwise.</summary>
+    public static bool FromNewer(string text)
+    {
+        try
+        {
+            using JsonDocument all = JsonDocument.Parse(text, new() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
+            return all.RootElement.ValueKind == JsonValueKind.Object && (all.RootElement.TryGetProperty("format", out JsonElement number) || all.RootElement.TryGetProperty("recipe", out number)) && number.ValueKind == JsonValueKind.Number && number.TryGetInt32(out int format) && format > Newest;
+        }
+        catch (JsonException) { return false; }
     }
 
     public static string Text<T>(T value) => JsonSerializer.Serialize(value, (JsonTypeInfo<T>)Plain.GetTypeInfo(typeof(T))!);

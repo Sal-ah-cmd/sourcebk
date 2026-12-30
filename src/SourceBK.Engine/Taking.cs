@@ -3,9 +3,9 @@ using System.IO.Compression;
 namespace SourceBK;
 
 /// <summary>A library in one file, for another PC. The programs themselves aren't in it. The other PC builds them again.</summary>
-public sealed record Taken
+public sealed record Taken : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public DateTimeOffset Date { get; set; }
     public List<TakenProgram> Programs { get; set; } = [];
 
@@ -89,7 +89,6 @@ public static class Taking
             using ZipArchive zip = ZipFile.OpenRead(file);
             if (zip.GetEntry(Note) is not { } note) throw new Problem(Lang.Taking.NotOne);
             Taken taken = Json.Read(Text(note), Json.Default.Taken);
-            if (taken.Format > 1) throw new Problem(Lang.Taking.Newer);
             List<string> left = [];
             List<TakenProgram> good = [];
             foreach (TakenProgram one in taken.Programs.Take(1000))
@@ -105,6 +104,7 @@ public static class Taking
             }
             return (new() { Date = taken.Date, Programs = good, Settings = taken.Settings == null ? null : Plain(taken.Settings) }, left);
         }
+        catch (TooNew) { throw new Problem(Lang.Taking.Newer); }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException) { throw new Problem(Lang.Taking.CouldntRead(ex.Message)); }
     }
 

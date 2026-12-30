@@ -6,9 +6,9 @@ using System.Text;
 namespace SourceBK;
 
 /// <summary>What a backup says about itself. It lies in the zip, next to the files.</summary>
-public sealed record Saved
+public sealed record Saved : IFormatted
 {
-    public int Format { get; set; } = 1;
+    public int Format { get; set; } = Json.Newest;
     public string Version { get; set; } = "";    // The version that left the settings like this. Empty: from before SourceBK built it.
     public string Why { get; set; } = "";        // One of the names below.
     public DateTimeOffset Date { get; set; }
