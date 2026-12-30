@@ -18,6 +18,7 @@ sealed class BuildingPage : Page
         Work work = Shell.Work;
         drawn = work.Now;
         elsewhere = drawn == null && Library.Busy;
+        waits = work.Next is [var first, ..] ? Waits(first) : "";
         List<Control?> all = [Ui.Title(Lang.Pages.Building)];
         if (drawn is { } job)
         {
