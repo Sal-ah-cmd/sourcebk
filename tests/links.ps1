@@ -32,7 +32,12 @@ $results = foreach ($link in $Links) {
             Get-Content "$app/log.txt" | Select-String 'Started |Exception|error while loading' | Select-Object -First 6 | ForEach-Object { Write-Host "$_" }
             $size = [math]::Round((Get-ChildItem "$app/app" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
             $state = "built, but didn't start"
-            foreach ($driver in 'the one here', 'Mesa') {
+            if ($record.kind -eq 'files') { $state = 'built, only files' }
+            if ($record.kind -eq 'command line') {
+                $first = & "$env:SOURCEBK_HOME/commands/$([IO.Path]::GetFileNameWithoutExtension($start)).exe" --version 2>&1 | Select-Object -First 1
+                $state = "built, and answers in a terminal: $first"
+            }
+            foreach ($driver in $(if ($record.kind) { } else { 'the one here', 'Mesa' })) {
                 if ($driver -eq 'Mesa') {
                     # Without a graphics card some programs can't start. Mesa draws with the processor instead.
                     Copy-Item mesa/x64/*.dll (Split-Path "$app/app/$start")
@@ -61,8 +66,8 @@ $results = foreach ($link in $Links) {
             $picture = [System.Drawing.Bitmap]::new($screen.Width, $screen.Height)
             [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
             $picture.Save("$pwd/shown/$name.png")
-            if (!$mine.Count -and (Get-Item "$app/app/$start").Length -lt 25MB) { Copy-Item "$app/app/$start" "shown/$name.exe" }
-            if (!$mine.Count) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', '.NET Runtime', 'SideBySide' } -MaxEvents 3 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } | Out-File "shown/$name.txt" -Append }
+            if (!$record.kind -and !$mine.Count -and (Get-Item "$app/app/$start").Length -lt 25MB) { Copy-Item "$app/app/$start" "shown/$name.exe" }
+            if (!$record.kind -and !$mine.Count) { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error', '.NET Runtime', 'SideBySide' } -MaxEvents 3 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message } | Out-File "shown/$name.txt" -Append }
             Get-Process | Where-Object { $_.Id -notin $before -and ($_.Path -like "*$id*app*" -or $_.ProcessName -eq 'WerFault') } | Stop-Process -Force -ErrorAction SilentlyContinue
         }
         else { Get-Content "shown/$name.txt" -Tail 40 | ForEach-Object { Write-Host $_ } }

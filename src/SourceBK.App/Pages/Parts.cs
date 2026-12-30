@@ -84,7 +84,7 @@ sealed class CustomizePart : Page
             return word;
         }
         bool own = entry.Choices.Category != null || entry.Choices.Tags != null;
-        return Ui.Column(8, Ui.Heading(Lang.Sorting.Categories), Ui.Quiet(Lang.Sorting.About), Ui.Flow([.. Library.AllCategories().Where(c => on.Contains(c, StringComparer.OrdinalIgnoreCase) || !Categories.Hidden(looks, c)).Select(Chip)]), Ui.Row(8, category, Ui.Button(Lang.Sorting.Add, AddCategory)), Ui.Button(Lang.Sorting.Change, () => Shell.Open(new CategoriesPage()), "link"),
+        return Ui.Column(8, Ui.Heading(Lang.Sorting.Categories), Ui.Quiet(Lang.Sorting.About), Ui.Flow([.. Library.AllCategories().Where(c => on.Contains(c, StringComparer.OrdinalIgnoreCase) || !Categories.Hidden(looks, c)).Select(Chip)]), Ui.Row(8, category, Ui.Button(Lang.Sorting.Add, AddCategory)), Ui.Flow(Ui.Button(Lang.Sorting.Change, () => Shell.Open(new CategoriesPage()), "link")),
             Ui.Heading(Lang.Sorting.Tags), tags.Count == 0 ? null : Ui.Flow([.. tags.Select(Word)]), Ui.Row(8, tag, Ui.Button(Lang.Sorting.AddTag, AddTag)),
             !own ? null : Ui.Flow(Ui.Button(Lang.Sorting.Usual, () => { Library.Tag(Library.Sort(entry, null), null); Redraw(); })));
     }

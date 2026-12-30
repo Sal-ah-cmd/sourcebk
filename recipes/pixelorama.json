@@ -19,6 +19,7 @@
         "windows",
         "linux"
       ],
+      "takes": { "minutes": [4], "megabytes": 130 },
       "tools": {
         "godot": "4.8",
         "godot-templates": "4.8"

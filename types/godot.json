@@ -22,6 +22,7 @@
   "builds": {
     "windows-x64": {
       "on": ["windows", "linux"],
+      "takes": { "minutes": [3, 4], "megabytes": 400 },
       "tools": { "godot": "<godot>", "godot-templates": "<godot>" },
       "write": {
         "<instead><folder>/export_presets.cfg": "[preset.0]\n\nname=\"Windows Desktop\"\nplatform=\"Windows Desktop\"\nrunnable=true\nexport_filter=\"all_resources\"\ninclude_filter=\"\"\nexclude_filter=\"\"\nexport_path=\"\"\n\n[preset.0.options]\n\nbinary_format/embed_pck=false\nbinary_format/architecture=\"x86_64\"\ntexture_format/s3tc_bptc=true\n"

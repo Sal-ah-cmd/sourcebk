@@ -12,6 +12,7 @@
   "builds": {
     "windows-x64": {
       "on": "windows",
+      "takes": { "minutes": [3], "megabytes": 50 },
       "tools": { "python": "any", "scons": "any", "msys2": "<packages>" },
       "steps": ["scons -j{jobs} <mode> <calm>"]
     }

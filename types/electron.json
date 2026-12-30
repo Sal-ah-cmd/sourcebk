@@ -44,6 +44,7 @@
   "builds": {
     "windows-x64": {
       "on": ["windows", "linux"],
+      "takes": { "minutes": [1], "megabytes": 2000 },
       "tools": { "node": "<node>" },
       "files": {
         "electron": {
