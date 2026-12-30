@@ -165,6 +165,13 @@ static class Moves
             library.Add(Made("Demo", "https://example.com/a/demo"));
             Build(library, "demo", "v1.2");
             library.Move(library.Find("demo")!, other, _ => { }, default);
+            Directory.Move(Path.Combine(other, Moving.Name), Path.Combine(other, "out"));
+            library.Remove(library.Find("demo")!, new());
+            equal("it can be removed without its drive", (library.Find("demo") == null, Directory.Exists(entry.Folder.Root)), (true, false));
+            Files.Delete(Path.Combine(other, "out"));
+            library.Add(Made("Demo", "https://example.com/a/demo"));
+            Build(library, "demo", "v1.2");
+            library.Move(library.Find("demo")!, other, _ => { }, default);
             Put(Path.Combine(library.Find("demo")!.Folder.App, "my file.txt"), "mine");
             library.Remove(library.Find("demo")!, new());
             equal("files of the user's stay", File.Exists(Path.Combine(other, Moving.Name, "demo", "app", "my file.txt")), true);

@@ -399,11 +399,29 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
     /// The projects inside a project. Many are made of dozens of them. Git gets those one after another, so it's asked for
     /// several at once. Without "online", it takes what's here first, and only goes online for what's missing.
     /// </summary>
+    /// <summary>
+    /// Has what git knows about each part come from the part's address of now. Git only does so by itself while the part is
+    /// checked out. Otherwise it would ask the old address, and everything would have to be downloaded again.
+    /// </summary>
+    void Lead(string folder, string own, CancellationToken cancel)
+    {
+        List<string> said = [];
+        Run(folder, own, said.Add, Patience, cancel, "config", "--get-regexp", @"^submodule\..*\.url$");
+        foreach (string line in said)
+        {
+            int at = line.IndexOf(".url https://", StringComparison.Ordinal);
+            if (at < 11) continue;
+            string part = Path.GetFullPath(Path.Combine(own, "modules", line[10..at])), link = line[(at + 5)..];
+            if (Files.Inside(Path.Combine(own, "modules"), part) && File.Exists(Path.Combine(part, "HEAD"))) Run(folder, part, _ => { }, Patience, cancel, "config", "remote.origin.url", link);
+        }
+    }
+
     bool Rest(string folder, string own, string title, bool online, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         if (!File.Exists(Path.Combine(folder, ".gitmodules"))) return true;
         string[] update = ["submodule", "update", "--init", "--recursive", "--force", "--depth", "1"];
         if (Run(folder, own, log, Patience, cancel, "submodule", "sync", "--recursive", "--quiet") != 0 || Run(folder, own, log, Patience, cancel, "submodule", "init", "--quiet") != 0) return false;
+        if (online) Lead(folder, own, cancel);
         if (!online && Run(folder, own, log, Patience, cancel, [.. update, "--no-fetch"]) == 0) return true;
         List<string> parts = [];
         Run(folder, own, line => { int space = line.IndexOf(' '); if (space > 0) parts.Add(line[(space + 1)..].Trim()); }, Patience, cancel, "config", "--file", ".gitmodules", "--get-regexp", @"\.path$");

@@ -119,6 +119,23 @@ static class Staying
             Tidy();
             Directory.Move(server, away);
             equal("and stays", (Has(two), Again(two), Now()), (true, true, "two|sound two"));
+
+            // The program gets another address: a project with the same numbers, and another one in the place of its part.
+            Directory.Move(away, server);
+            string fork = Path.Combine(server, "fork"), other = Path.Combine(server, "other part");
+            foreach (string folder in new[] { fork, other }) { Directory.CreateDirectory(folder); Do(folder, "init", "-q", "."); }
+            Put(Path.Combine(other, "sound.c"), "sound of the fork");
+            Save(other, "v1");
+            Put(Path.Combine(fork, "main.c"), "fork");
+            Do(fork, "submodule", "add", "-q", "https://example.com/other%20part", "parts/sound");
+            Save(fork, "v2");
+            Files.Delete(program.Work);
+            string forked = source.Fetch("https://example.com/fork", "v2", null, program.Source, program.Given, _ => { }, log.Add, default);
+            equal("the same number from another address is another version", (forked != two, Now()), (true, "fork|sound of the fork"));
+            source.Hold([two, forked], program.Given);
+            Tidy();
+            equal("the one from the old address stays as long as it's in use", (Has(two), Again(two), Now()), (true, true, "two|sound two"));
+            equal("and so does the new one", (Again(forked), Now()), (true, "fork|sound of the fork"));
         }
         finally { Environment.SetEnvironmentVariable("GIT_CONFIG_GLOBAL", was); }
     }
