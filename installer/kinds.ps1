@@ -46,11 +46,15 @@ Check 'and it says that Windows has one of the same name' ($said -match 'hostnam
 Check 'how long it took is written down' (Test-Path "$folder\times.json")
 Check 'there is no shortcut for it' (-not (Test-Path "$menu\SourceBK\Wordy.lnk"))
 Check 'the rest of the path is as it was' ((UserPath) -eq "%USERPROFILE%\my tools;C:\Other;$home2\commands" -and (Get-Item 'HKCU:\Environment').GetValueKind('Path') -eq 'ExpandString')
-$said = InTerminal 'wordy one "two  three" a\"b "c:\dir\\" ^& 100%'
+$real = """$(Get-ChildItem "$folder\app" -Recurse -Filter wordy.exe | Select-Object -First 1 -ExpandProperty FullName)"""
+$typed = 'one "two  three" a\"b "c:\dir\\" ^& 100% ""'
+$said = InTerminal "wordy $typed"
 $said | ForEach-Object { "     $_" }
-Check 'it works in a new terminal, with every word as it was typed' (($said -join '|') -eq '1<one>|2<two  three>|3<a"b>|4<c:\dir\>|5<&>|6<100%>')
-Check 'its code gets through' ($code -eq 47)
-Check 'and so does what is sent to it' (((InTerminal '(echo first& echo second)| wordy read') -join '|') -match '0<first>\|0<second>')
+Check 'it works in a new terminal' ($said -contains '1<one>' -and $said -contains '2<two  three>')
+Check 'its code gets through' ($code -eq 48)
+Check 'every word arrives as it does without the stand-in' (($said -join '|') -eq ((InTerminal "call $real $typed") -join '|'))
+$said = InTerminal '(echo first& echo second)| wordy read'
+Check 'and so does what is sent to it' (@($said).Count -eq 3 -and ($said -join '|') -eq ((InTerminal "(echo first& echo second)| $real read") -join '|'))
 Check 'Windows'' own command stays the first one' ((InTerminal 'hostname') -eq $env:COMPUTERNAME)
 Push-Location $env:TEMP
 Check 'other programs find it by its name, too' (((InTerminal 'powershell -NoProfile -Command "& wordy.exe hi"') -join '') -eq '1<hi>')

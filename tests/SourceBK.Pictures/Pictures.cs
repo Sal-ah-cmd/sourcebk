@@ -1054,7 +1054,7 @@ for (int i = 0; i < 3; i++) library.Shift("Game development", true);
 library.Settings = library.Settings with { Group = "category" };
 shell.Go(Tab.Library);
 Picture("library, own order and colors");
-Check($"the library follows: {Rows()}", Rows() == "Tiled, Krita");
+Check("the library follows", string.Join("|", shell.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text).Where(t => t is "Game development" or "Graphics and design")) == "Game development|Graphics and design");
 shell.Open(shell.PageOf("krita", Part.Customize));
 Wait(0.3);
 Check("a hidden one isn't offered", !Has("3D") && Has("Games"));

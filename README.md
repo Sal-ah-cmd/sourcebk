@@ -27,10 +27,13 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Four ways to install: normal, portable, just to try, or as a zip for another PC. See below.
 - A new version is started once in the sandbox before it replaces the one you have, and one that keeps closing by itself is noticed. See below.
 - What you have can be built again without the internet, also when its project is gone. See below.
-- Your own categories and tags for every program. A project's own come from its files, if they say what it's for.
+- Your own categories and tags for every program. A project's own come from its files, if they say what it's for. Categories can be moved, colored, hidden and renamed.
+- Command line tools work in every terminal, and a build that only makes files is fine, too. See below.
+- Before the first build, SourceBK says how long it takes and how much room it needs. While it builds, it shows how long each part took and, from the second build on, how much time is left.
+- Any version can be skipped. The next one is offered again.
 - A program can come from another address, go to another drive, and your whole library can go to another PC. See below.
 - Checks for new versions every few hours through Windows' own scheduler. Nothing runs in between.
-- Light, dark and your own themes.
+- Light, dark and your own themes. Windows' high contrast mode comes before all of them.
 - The installer has three types: Light, Full and Custom.
 
 ## Where the source comes from
@@ -116,6 +119,18 @@ A recipe can say how with `"own settings"`: `{ "start": "--user-data-dir={settin
 
 A zip for another PC is for your own PCs. If you give it to someone else, the program's license applies. Aseprite's doesn't allow it.
 
+## What isn't a program with windows
+
+**Command line tools.** If what was built is made for a terminal and shows no window when it's started for a try, SourceBK takes it for a command line tool. All of its commands go into one folder, `commands` in your library, and that folder goes to the end of your own `Path` in Windows. So they work in every terminal that you open from then on, and no command that you had before is replaced. If you have another one of the same name, that one still comes first, and SourceBK says so. What's in the folder are small stand-ins that start the real tool where it is and pass everything on. "Open terminal" opens one that knows them. When the last tool goes, so does the entry in `Path`. The names come from the project: one that calls its tool `python` puts a `python` into your terminals if you don't have one.
+
+**Only files.** Some projects make no program, such as a library for other programs. Then you get a folder with what the build made, and "Open folder".
+
+SourceBK can be wrong about this. "What it is" on the Customize tab, or `sourcebk kind <program>`, changes it. Extensions, add-ons, fonts and web apps have no place of their own yet.
+
+## How long it takes, and how much room
+
+For the tested recipes and most kinds of projects, SourceBK knows from tests on a PC with four processor cores. For anything else it says that it doesn't know. Yours can be faster or slower, and a large project of the same kind takes longer than the ones that were tested. After the first build it goes by your own PC. The time that's left comes from the build before, and later on from how quickly this one gets on.
+
 ## When things go wrong
 
 **A new version doesn't start.** Every new version is started once before it goes in: in the sandbox, without internet, on a screen that nobody sees, and with an empty folder for its settings. It's watched until it has shown a window for three seconds, or for ten seconds without one. If it crashes or ends with an error, it gets a second try. If the version you have does better in the same place, the new one isn't installed, and SourceBK asks you. "Use it anyway" installs it. If both do badly, it says nothing, because some programs don't like the sandbox. If a library is missing, the version you have doesn't matter, because then it can't start anywhere. A program that plays music when it starts can be heard for that moment. This only shows that a program starts. It doesn't show that it works, or that it's safe.
@@ -123,6 +138,8 @@ A zip for another PC is for your own PCs. If you give it to someone else, the pr
 **A new version keeps closing.** Windows writes down each crash, also of programs that were started from the Start menu. SourceBK looks there every five minutes while its window is open, and with every check in the background. After the second crash within seven days it offers the version before, unless that one crashed as often. If you go back, the bad version isn't offered again, but the next one is. Programs that catch their own crashes don't show up in Windows' log. SourceBK only notices those if you opened them from its window and that's still open. A program that hangs isn't noticed.
 
 **The project is gone.** The source of the version you have and of the one before stays on this PC, and clearing build files doesn't touch it. `sourcebk build <program> again` and "Build it again" use that and download nothing. If the project's server says that there's nothing at its address anymore, SourceBK tells you once, and says so on the program's page. There's nothing to update from then. A project that gets parts from npm or NuGet needs the internet again for those once its build files were cleared. Of a folder on your PC, there's only the copy that was built in, and clearing build files removes it.
+
+**You go back to an older SourceBK.** Its files say in which way they're written. If a newer SourceBK has ever written them in another way, an older one leaves the whole library alone and says so, instead of losing what it doesn't know about. That starts with 0.12.0. Older ones don't look.
 
 **Windows blocks it.** Smart App Control, a part of Windows 11, blocks programs without a signature, and that's everything you build. If it's on, SourceBK says so before the first build. It never changes the setting.
 
@@ -177,7 +194,7 @@ The files in `types/` describe the kinds of projects SourceBK recognizes. Each i
 | `src/SourceBK.App` | The window, and the check in the background |
 | `src/SourceBK.Cli` | The `sourcebk` command |
 | `types` | The kinds of projects it recognizes |
-| `tools` | What builds need to run in Windows' sandbox: our own Ninja with two small changes, a stand-in for Git, and helpers for Node.js and SCons |
+| `tools` | What builds need to run in Windows' sandbox: our own Ninja with two small changes, a stand-in for Git, the stand-in for command line tools, and helpers for Node.js and SCons |
 | `installer` | The installer, and scripts that try it out and attack it |
 | `tests` | Checks for the engine, a program that clicks through the window and takes pictures, and a script that builds links without their recipes |
 
