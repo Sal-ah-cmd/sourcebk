@@ -1,0 +1,72 @@
+23:46:38 SourceBK building drawio-desktop 33.0.9 for windows-x64, 2026-12-30 23:46
+23:46:39 From https://github.com/jgraph/drawio-desktop
+23:46:39  * [new tag]         v33.0.9    -> v33.0.9
+23:46:39 HEAD is now at c61b0ce 33.0.9 release
+23:46:42 Cloning into 'D:/SourceBK home/programs/drawio-desktop/work/source/drawio'...
+23:46:49 From https://github.com/jgraph/drawio
+23:46:49  * branch            cdf72adce764bcc945fab900b1213df3013418ec -> FETCH_HEAD
+23:46:51 Submodule path 'drawio': checked out 'cdf72adce764bcc945fab900b1213df3013418ec'
+23:46:52 Submodule path 'drawio': checked out 'cdf72adce764bcc945fab900b1213df3013418ec'
+23:46:53 Source is commit c61b0cea1f5635d448ef00fed366068d71b90c51
+23:46:53 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+23:46:53 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signExecutable=false
+23:46:53 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+23:46:55 Using node 26.15.1
+23:46:55 Using git-answers 1
+23:46:55 Using door 1
+23:46:57 electron any has the expected fingerprint 995589212d0daceb
+23:46:58 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+23:46:59 npm warn Unknown env config "disturl". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+23:46:59 npm warn Unknown env config "runtime". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+23:46:59 npm warn Unknown env config "target". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+23:46:59 Connected to registry.npmjs.org
+23:47:00 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+23:47:00 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+23:47:00 npm warn deprecated lodash.isequal@4.5.0: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
+23:47:00 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+23:47:01 npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+23:47:07 
+23:47:07 added 299 packages in 8s
+23:47:07 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signExecutable=false
+23:47:07   • electron-builder  version=26.18.0 os=10.0.26100
+23:47:08   • executing @electron/rebuild  electronVersion=45.8.2 arch=x64 buildFromSource=false workspaceRoot=B:\source projectDir=./ appDir=./
+23:47:08   • installing native dependencies  arch=x64
+23:47:08   • completed installing native dependencies
+23:47:08   • packaging       platform=win32 arch=x64 electron=45.8.2 appOutDir=B:\build\app\win-unpacked
+23:47:08   • using custom unpacked Electron distribution  electronDist=B:/files/electron
+23:47:08   • copying unpacked Electron  source=B:\files\electron destination=B:\build\app\win-unpacked
+23:47:09   • searching for node modules  pm=npm searchDir=B:\source
+23:47:25   • updating asar integrity executable resource  executablePath=B:\build\app\win-unpacked\draw.io.exe
+23:47:37   ⨯ getaddrinfo ENOTFOUND github.com  failedTask=build stackTrace=RequestError: getaddrinfo ENOTFOUND github.com
+23:47:37     at ClientRequest.<anonymous> (B:\source\node_modules\got\dist\source\core\index.js:970:111)
+23:47:37     at ClientRequest.wrapper (node:events:639:12)
+23:47:37     at ClientRequest.emit (node:events:526:24)
+23:47:37     at ClientRequest.origin.emit (B:\source\node_modules\@szmarczak\http-timer\dist\source\index.js:43:20)
+23:47:37     at emitErrorEvent (node:internal/http/client:114:11)
+23:47:37     at TLSSocket.socketErrorListener (node:internal/http/client:774:5)
+23:47:37     at TLSSocket.emit (node:events:514:20)
+23:47:37     at emitErrorNT (node:internal/streams/destroy:170:8)
+23:47:37     at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+23:47:37     at processTicksAndRejections (node:internal/process/task_queues:90:21)
+23:47:37     at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26)
+23:48:08 That step may fail. Going on without it.
+23:48:08 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signAndEditExecutable=false
+23:48:08   • electron-builder  version=26.18.0 os=10.0.26100
+23:48:09   • executing @electron/rebuild  electronVersion=45.8.2 arch=x64 buildFromSource=false workspaceRoot=B:\source projectDir=./ appDir=./
+23:48:09   • installing native dependencies  arch=x64
+23:48:09   • completed installing native dependencies
+23:48:09   • packaging       platform=win32 arch=x64 electron=45.8.2 appOutDir=B:\build\app\win-unpacked
+23:48:09   • using custom unpacked Electron distribution  electronDist=B:/files/electron
+23:48:09   • copying unpacked Electron  source=B:\files\electron destination=B:\build\app\win-unpacked
+23:48:09   • searching for node modules  pm=npm searchDir=B:\source
+23:48:22   • updating asar integrity executable resource  executablePath=B:\build\app\win-unpacked\draw.io.exe
+23:48:22   • executable resource editing and code signing skipped — signAndEditExecutable is false. To skip only code signing while keeping icon and metadata applied, use signExecutable: false instead.  exe=B:\build\app\win-unpacked\draw.io.exe
+23:48:22 The program is app/win-unpacked/draw.io.exe in the build folder
+23:50:13 Windows Defender found nothing.
+23:50:15 
+23:50:15 Started draw.io.exe: it ended with code 0x80000003
+23:50:16 
+23:50:16 Started draw.io.exe: it ended with code 0x80000003
+23:50:16 That may only be so in the sandbox, so it's no reason not to install it.
+23:50:17 Finished in 218 seconds
+23:50:17 Installed 33.0.9
