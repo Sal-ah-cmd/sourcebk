@@ -15,6 +15,20 @@ try
             string? how = words.Find(Installs.All.Contains);
             words.RemoveAll(w => Installs.All.Contains(w));
             bool code = words.Remove("code");
+            if (words.Remove("download"))
+            {
+                string from = RecipeBook.Bundled.For(Need(1))?.Source ?? Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe);
+                Recipe made = RecipeBook.Bundled.For(from) ?? library.Unbuilt(from);
+                if (library.Offers(made, new() { Betas = true }, stop.Token).Count == 0) throw new Problem(library.OnlyInstaller(made, stop.Token) ? Lang.Makers.OnlyInstaller : Lang.Makers.Nothing);
+                Origin? keeper = Look(made.Source);
+                Entry added = library.Add(made, null);
+                if (keeper != null) added = library.Change(added, c => c with { Origin = keeper.Id, Keeper = keeper.Keeper });
+                if (words.FirstOrDefault() is { } one) added = library.Change(added, c => c with { Version = library.Look(added, stop.Token).Releases.Find(r => r == one || Versions.Pretty(r) == one) ?? throw new Problem(Lang.Makers.NotFor($"{made.Name} {one}")) });
+                if (how != null) added = library.Install(added, how);
+                Console.WriteLine(Lang.Makers.TakeAbout);
+                Console.WriteLine(Lang.Makers.Added(added.Recipe.Name, added.Id));
+                return 0;
+            }
             // Which version can also be in the link itself.
             string? which = words.FirstOrDefault() ?? (Need(1).Contains("://") && Picking.In(args[1]) != null ? args[1] : null);
             Pick? pick = which == null ? null : Pick(new() { Name = "x", Source = Address.Read(Need(1)) is { } link && !Address.Local(link) ? link : throw new Problem(Lang.Picking.NoVersions) }, which);
@@ -32,6 +46,25 @@ try
             if (expect.Room > 0) Console.WriteLine(Lang.Add.Room(Lang.Common.Size(expect.Room), expect.Tools == 0 ? null : Lang.Common.Size(expect.Tools), expect.Build == 0 ? null : Lang.Common.Size(expect.Build)));
             if (!expect.Fits) Console.WriteLine(Lang.Command.Warning(Lang.Add.NoRoom(Lang.Common.Size(expect.Free), Storage.Drive(library.Home))));
             Console.WriteLine(Lang.Command.Added(entry.Recipe.Name, entry.Id));
+            return 0;
+        }
+        case "makers":
+        {
+            Entry? entry = library.Find(Need(1));
+            if (args.ElementAtOrDefault(2) is { } what)
+            {
+                entry = Get(args[1]);
+                string? like = null;
+                if (what is not ("on" or "off")) like = Makers.Like(library.Offers(entry.Recipe, new() { Betas = true }, stop.Token).SelectMany(o => library.Choice(entry.Recipe, o.Release)).FirstOrDefault(f => f.Name == what)?.Name ?? throw new Problem(Lang.Makers.NoFile(what)));
+                entry = library.Take(entry, what != "off", like);
+                Console.WriteLine(Lang.Makers.Now(entry.Recipe.Name, entry.Choices.Makers));
+                return 0;
+            }
+            Recipe of = entry?.Recipe ?? RecipeBook.Bundled.For(Need(1)) ?? library.Unbuilt(Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe));
+            List<(MakersRelease Release, MakersFile File)> all = library.Offers(of, new() { Betas = true, Like = entry?.Choices.Like }, stop.Token);
+            if (all.Count == 0) { Console.WriteLine(library.OnlyInstaller(of, stop.Token) ? Lang.Makers.OnlyInstaller : Lang.Makers.Nothing); return 1; }
+            foreach ((MakersRelease release, MakersFile file) in all.Take(10)) Console.WriteLine(Lang.Makers.Offer(Versions.Pretty(release.Release), file.Name, Size(file.Size)));
+            foreach (MakersFile other in library.Choice(of, all[0].Release).Skip(1)) Console.WriteLine(Lang.Makers.Offer("", other.Name, Size(other.Size)));
             return 0;
         }
         case "look":

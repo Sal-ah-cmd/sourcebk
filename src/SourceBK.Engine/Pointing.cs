@@ -24,7 +24,7 @@ public sealed partial class Library
             Category = recipe.Category.Count > 0 ? recipe.Category : was.Category, Tags = recipe.Tags.Count > 0 ? recipe.Tags : was.Tags,
         };
         // If nothing was built from this one, the way back still leads to the one before it.
-        if (Pointed(entry) == null || Ours(entry, entry.Installed)) Files.Write(f.Before, Json.Text(new Before { Recipe = was, Choices = entry.Choices }));
+        if (Pointed(entry) == null || FromHere(entry, entry.Installed)) Files.Write(f.Before, Json.Text(new Before { Recipe = was, Choices = entry.Choices }));
         if (PointedFrom(entry) == recipe.Source) File.Delete(f.Before); // The user found the way back alone.
         Files.Write(f.Recipe, Json.Text(recipe));
         return Change(entry, c => About(c, new()
@@ -57,7 +57,7 @@ public sealed partial class Library
         {
             foreach (string folder in new[] { f.App, f.Previous }) From(folder, entry.Recipe.Source);
             Empty(f);
-            if (Ours(entry, entry.Installed)) Files.Write(f.Before, Json.Text(new Before { Recipe = entry.Recipe, Choices = entry.Choices })); else File.Delete(f.Before);
+            if (FromHere(entry, entry.Installed)) Files.Write(f.Before, Json.Text(new Before { Recipe = entry.Recipe, Choices = entry.Choices })); else File.Delete(f.Before);
             Files.Write(f.Recipe, Json.Text(before.Recipe with { Name = entry.Recipe.Name }));
             entry = Change(entry, c => About(c, before.Choices) with { Options = new(before.Choices.Options) });
             entry = Now(entry);
@@ -77,7 +77,7 @@ public sealed partial class Library
     static Choices About(Choices c, Choices from) => c with
     {
         Version = from.Version, Code = from.Code, Branch = from.Branch, Failed = null, Skip = from.Skip, Passed = from.Passed, Trust = from.Trust, Calm = from.Calm, Gone = null, Approved = from.Approved, Shapes = from.Shapes,
-        Origin = from.Origin, Keeper = from.Keeper, Scripts = from.Scripts, Checked = from.Checked, Latest = from.Latest, Seen = from.Seen, Ids = from.Ids,
+        Origin = from.Origin, Keeper = from.Keeper, Scripts = from.Scripts, Checked = from.Checked, Latest = from.Latest, Seen = from.Seen, Ids = from.Ids, Makers = from.Makers, Like = from.Like, Prints = from.Prints,
     };
 
     /// <summary>Takes away what was made of the project so far, apart from the versions that are in use.</summary>

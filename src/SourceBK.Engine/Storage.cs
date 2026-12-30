@@ -40,7 +40,7 @@ public static class Storage
         List<Entry> programs = library.Programs();
         Dictionary<string, List<string>> users = [];
         foreach (Entry entry in programs)
-            foreach (string folder in library.Tools.Uses(entry.Recipe.For(library.System)))
+            foreach (string folder in library.Tools.Uses(entry.Choices.Makers ? null : entry.Recipe.For(library.System)))
                 (users.TryGetValue(folder, out List<string>? names) ? names : users[folder] = []).Add(entry.Recipe.Name);
         List<ProgramShare> shares = [];
         foreach (Entry entry in programs)

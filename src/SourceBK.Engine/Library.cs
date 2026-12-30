@@ -122,7 +122,13 @@ public sealed partial class Library
         entry.Choices.Version == null && entry.Choices.Install != Installs.Try && entry.Choices.Latest is { } latest && latest != entry.Choices.Skip && (entry.Waiting ?? entry.Installed) is { } have && (!Ours(entry, have) || Versions.Newer(have.Version, latest)) ? latest : null;
 
     /// <summary>True if a build comes from the address that the program has now. Two projects can both have a 1.0.</summary>
-    public static bool Ours(Entry entry, Head? built) => built != null && (built.Source == null || built.Source == entry.Recipe.Source);
+    public static bool FromHere(Entry entry, Head? built) => built != null && (built.Source == null || built.Source == entry.Recipe.Source);
+
+    /// <summary>
+    /// The same, and it also came in the way that the user wants now: built on this PC, or as its makers' download. One of
+    /// each can have the same number and still be another program.
+    /// </summary>
+    public static bool Ours(Entry entry, Head? built) => FromHere(entry, built) && (built!.File != null) == entry.Choices.Makers;
 
     /// <summary>The version in use, and the one before it, if they come from the address that the program has now.</summary>
     public static string? Have(Entry entry) => Ours(entry, entry.Installed) ? entry.Installed!.Version : null;
@@ -153,7 +159,7 @@ public sealed partial class Library
         entry = Now(entry);
         if (entry.Question is not { } asked) return entry;
         if (asked.Steps != null) entry = Add(asked.Steps);
-        entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Ids = asked.Moved == null ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Trust = asked.Trial == null ? c.Trust : asked.Release, Origin = asked.Origin ?? c.Origin, Keeper = asked.Origin == null ? c.Keeper : asked.Keeper, Failed = null });
+        entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Ids = asked.Moved == null || c.Makers ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Prints = asked.Moved == null || !c.Makers ? c.Prints : new(c.Prints) { [asked.Release] = asked.Moved }, Trust = asked.Trial == null ? c.Trust : asked.Release, Origin = asked.Origin ?? c.Origin, Keeper = asked.Origin == null ? c.Keeper : asked.Keeper, Failed = null });
         File.Delete(entry.Folder.Question);
         Interlocked.Increment(ref changes);
         return Now(entry);
@@ -176,6 +182,11 @@ public sealed partial class Library
 
     (List<string> Releases, Dictionary<string, string> Ids) Ask(Recipe recipe, CancellationToken cancel, Choices? choices, IEnumerable<string?>? had)
     {
+        if (choices?.Makers == true)
+        {
+            Dictionary<string, string> files = Offers(recipe, choices, cancel).ToDictionary(o => o.Release.Release, o => o.File.Print);
+            return Versions.Buildable(files.Keys, null) is { Count: > 0 } all ? (all, files) : throw new Problem(Lang.Makers.None(recipe.Name));
+        }
         ISource source = builder.SourceOf(recipe);
         Dictionary<string, string> ids = source.Releases(recipe.Source, cancel);
         List<string> releases = Versions.Buildable(ids.Keys, recipe.Versions);
@@ -235,7 +246,7 @@ public sealed partial class Library
 
     /// <summary>Follows the releases, the newest code, or that of one branch. What's known of other code says nothing about this one.</summary>
     public Entry Follow(Entry entry, bool code, string? branch = null) =>
-        Change(entry, c => c with { Code = code ? true : null, Branch = code ? branch : null, Version = null, Latest = null, Checked = null, Failed = null, Seen = c.Seen.Where(s => !Versions.IsCode(s.Key)).ToDictionary() });
+        Change(entry, c => c with { Code = code ? true : null, Branch = code ? branch : null, Makers = false, Version = null, Latest = null, Checked = null, Failed = null, Seen = c.Seen.Where(s => !Versions.IsCode(s.Key)).ToDictionary() });
 
     /// <summary>What's on this PC is the user's own work. It's only built again when they say so.</summary>
     public bool Auto(Entry entry) => entry.Choices.Install != Installs.Try && (entry.Choices.Auto ?? (entry.Choices.Install != Installs.Zip && !Address.Local(entry.Recipe.Source) && Settings.Auto));
@@ -266,9 +277,10 @@ public sealed partial class Library
             List<string> worth = Versions.Worth(seen, WaitDays(entry), now);
             foreach (string gone in seen.Keys.Where(k => !releases.Contains(k) || Versions.IsCode(k) && k != releases[0] && !worth.Contains(k)).ToList()) seen.Remove(gone);
             // Only ever added to. A release that's taken back and comes again as something else isn't a new one.
-            Dictionary<string, string> first = new(c.Ids);
+            Dictionary<string, string> first = new(c.Makers ? c.Prints : c.Ids);
             foreach (string release in releases) if (ids.TryGetValue(release, out string? id) && id.Length > 0) first.TryAdd(release, id);
-            return c with { Checked = now, Gone = null, Latest = Versions.Latest(releases, c.Betas) ?? releases[0], Seen = seen, Ids = first };
+            c = c with { Checked = now, Gone = null, Latest = Versions.Latest(releases, c.Betas) ?? releases[0], Seen = seen };
+            return c.Makers ? c with { Prints = first } : c with { Ids = first };
         });
         return (entry, releases);
     }
@@ -315,7 +327,8 @@ public sealed partial class Library
 
     /// <summary>What a version that was built here was built from, if this PC still has that. Then it needs no internet and no project anymore.</summary>
     string? Here(Entry entry, string release) =>
-        new[] { entry.Installed, entry.Previous, entry.Waiting }.FirstOrDefault(b => b?.Version == release && Ours(entry, b))?.Commit is { Length: > 0 } commit && builder.SourceOf(entry.Recipe).Has(entry.Recipe.Source, commit, entry.Folder.Source, entry.Folder.Given) ? commit : null;
+        new[] { entry.Installed, entry.Previous, entry.Waiting }.FirstOrDefault(b => b?.Version == release && Ours(entry, b))?.Commit is not { Length: > 0 } commit ? null
+            : entry.Choices.Makers ? Makers.Kept(entry.Folder, commit) != null ? commit : null : builder.SourceOf(entry.Recipe).Has(entry.Recipe.Source, commit, entry.Folder.Source, entry.Folder.Given) ? commit : null;
 
     /// <summary>The versions that can be had without the internet: finished ones, and those whose source is still here.</summary>
     public List<string> OnThisPc(Entry entry) =>
@@ -330,7 +343,8 @@ public sealed partial class Library
         using FileStream only = OnlyOne();
         entry = Now(entry);
         if (entry.Folder.Away) throw new Problem(Lang.Moving.Away(entry.Recipe.Name, entry.Folder.Far!));
-        if (entry.Choices.Approved != Builder.Print(entry.Recipe)) throw new Problem(Lang.Library.RecipeChanged(entry.Recipe.Name));
+        bool makers = entry.Choices.Makers;
+        if (!makers && entry.Choices.Approved != Builder.Print(entry.Recipe)) throw new Problem(Lang.Library.RecipeChanged(entry.Recipe.Name));
         if (!again && entry.Installed?.Version == release && Ours(entry, entry.Installed) && Same(entry, entry.Installed)) return Outcome.UpToDate;
         File.Delete(entry.Folder.Question); // If it still matters, it comes up again.
         using StreamWriter log = StartLog(entry.Folder);
@@ -346,7 +360,7 @@ public sealed partial class Library
             {
                 ISource source = builder.SourceOf(entry.Recipe);
                 bool gone = Versions.IsCode(release) && !source.KeepsOld; // Of a zip or a folder there's only what it is now.
-                source.Hold([.. new[] { entry.Installed, entry.Previous, entry.Waiting }.Select(b => b?.Commit).OfType<string>()], entry.Folder.Given);
+                if (!makers) source.Hold([.. new[] { entry.Installed, entry.Previous, entry.Waiting }.Where(b => b?.File == null).Select(b => b?.Commit).OfType<string>()], entry.Folder.Given);
                 // Steps that were worked out differ from version to version, and that's how it should be.
                 if (!again && entry.Previous?.Version == release && Ours(entry, entry.Previous) && (entry.Recipe.Type != null || gone || Same(entry, entry.Previous)))
                 {
@@ -359,18 +373,25 @@ public sealed partial class Library
                 else
                 {
                     string? here = Here(entry, release);
-                    bool whole = Builder.Fresh(entry.Folder, release);
+                    bool whole = !makers && Builder.Fresh(entry.Folder, release);
                     Times times = Times.Of(entry.Folder);
-                    Pace pace = Pace = new(whole ? times.Whole : times.Quick);
+                    Pace pace = Pace = new(makers ? null : whole ? times.Whole : times.Quick);
                     Action<Progress> tell = say;
                     say = p => { pace.Take(p); tell(p); };
-                    Share(entry, Write);
+                    if (!makers) Share(entry, Write);
                     if (OpenDrives.Now().Where(d => Settings.Drives.ContainsKey(d.Id)).ToList() is { Count: > 0 } open) Write(Lang.Check.NotLocked(OpenDrive.Names(open)));
                     Power.StayAwake(true);
                     using DriveGuard watch = Watch(!background, line => { Write(line); say(new(line)); });
                     void Go()
                     {
                         // What's here already was looked at when it came. For anything else, the project is asked first.
+                        if (makers)
+                        {
+                            if (here == null) entry = Kept(entry, release, Write, cancel);
+                            (MakersRelease? from, MakersFile? file) = here == null ? Offered(entry, release, Write, cancel) : (null, null);
+                            builder.Take(entry.Folder, entry.Recipe, release, from, file, entry.Choices, say, Write, cancel, here);
+                            return;
+                        }
                         if (here == null && gone) release = source.Newest(entry.Recipe.Source, null, [release], cancel);
                         if (here == null) entry = Kept(entry, release, Write, cancel);
                         builder.Build(entry.Folder, entry.Recipe, release, entry.Choices, background ? Settings.Processor : "full", say, Write, cancel, entry.Recipe.Type == null ? null : files => { (entry, Recipe recipe) = Fresh(entry, release, files); return recipe; }, here);
@@ -383,7 +404,7 @@ public sealed partial class Library
                     finally { Power.StayAwake(false); guard = place.Guard = null; }
                     // A build in the background, with less of the processor, says little about one that someone waits for.
                     Course course = pace.Course(!background || Settings.Processor == "full");
-                    if (course.Full || (whole ? times.Whole : times.Quick)?.Full != true)
+                    if (!makers && (course.Full || (whole ? times.Whole : times.Quick)?.Full != true))
                         try { Files.Write(entry.Folder.Times, Json.Text(whole ? times with { Whole = course } : times with { Quick = course })); }
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Write(ex.Message); } // Only good for guessing. The build is done.
                 }
@@ -402,7 +423,7 @@ public sealed partial class Library
         {
             Write(ex.Message);
             // Its parts wanted to run something, and that was left out. If they need it, this is why.
-            if (entry.Recipe.For(System)?.Scripts is { } scripts && scripts.Run != entry.Choices.Scripts) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Scripts = scripts.Run }));
+            if (!makers && entry.Recipe.For(System)?.Scripts is { } scripts && scripts.Run != entry.Choices.Scripts) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Scripts = scripts.Run }));
             Change(entry, c => c with { Failed = release }); // Only tried again by hand, not every few hours.
             throw;
         }
@@ -496,13 +517,16 @@ public sealed partial class Library
     }
 
     /// <summary>A build only counts as the same if the recipe and the chosen parts are the same too.</summary>
-    static bool Same(Entry entry, Built built) =>
+    static bool Same(Entry entry, Built built) => entry.Choices.Makers ? built.File != null && (entry.Choices.Like == null || Makers.Like(built.File) == entry.Choices.Like) :
         built.Recipe == Builder.Print(entry.Recipe) && entry.Recipe.Options.All(o => built.Options.GetValueOrDefault(o.Key) == entry.Choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
 
     string Lock => Path.Combine(Home.Root, "busy");
 
     /// <summary>True while any SourceBK is building or moving something. The file goes away by itself, even after a crash.</summary>
     public bool Busy => File.Exists(Lock);
+
+    /// <summary>Nothing of it was ever built, so whatever is being built right now has nothing to do with it.</summary>
+    static bool Untouched(ProgramFolder f) => !Directory.Exists(f.App) && !Directory.Exists(f.Fresh) && !Directory.Exists(f.Previous) && !Directory.Exists(f.Work);
 
     /// <summary>The window and the background check can both want to build. Only one may.</summary>
     FileStream OnlyOne()
@@ -552,7 +576,7 @@ public sealed partial class Library
         if (entry.Waiting == null) return Outcome.UpToDate;
         if (Running(entry)) return Outcome.Waiting;
         // The same version once more only takes the place of itself. The one before stays, or there'd be nothing to go back to.
-        bool same = entry is { Installed: { } now, Previous: { } before } && now.Version == entry.Waiting.Version && Ours(entry, now) && before.Version != now.Version;
+        bool same = entry is { Installed: { } now, Previous: { } before } && now.Version == entry.Waiting.Version && Ours(entry, now) && Ours(entry, entry.Waiting) && (before.Version != now.Version || (before.File == null) != (now.File == null));
         string old = same ? f.Replaced : f.Previous;
         try
         {
@@ -715,6 +739,13 @@ public sealed partial class Library
     public string GoBack(ref Entry entry)
     {
         string before = entry.Previous?.Version ?? throw new Problem(Lang.Command.NoEarlier(entry.Recipe.Name)), bad = entry.Installed!.Version;
+        if (FromHere(entry, entry.Previous) && !Ours(entry, entry.Previous))
+        {
+            bool newest = entry.Choices.Version == null && entry.Choices.Latest == before;
+            entry = Take(entry, !entry.Choices.Makers, entry.Previous.File == null ? null : Makers.Like(entry.Previous.File)); // It was built here and the newer one wasn't, or the other way around.
+            entry = Change(entry, c => c with { Version = newest ? null : before });
+            return before;
+        }
         if (!Ours(entry, entry.Previous))
         {
             (entry, string? build) = PointBack(entry); // The one before came from another address, and so does what comes after it.
@@ -748,7 +779,7 @@ public sealed partial class Library
     /// </summary>
     public Entry Install(Entry entry, string? how)
     {
-        using FileStream only = OnlyOne();
+        using FileStream? only = Untouched(entry.Folder) ? null : OnlyOne();
         entry = Now(entry);
         if (entry.Choices.Install == how) return entry;
         if (entry.Installed != null && Running(entry)) throw new Problem(Lang.Library.CloseFirst(entry.Recipe.Name));

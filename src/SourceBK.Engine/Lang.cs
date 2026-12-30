@@ -306,7 +306,7 @@ public static class Lang
         public static string Name(int tab) => Names[tab];
 
         // Overview
-        public static string Sub(string version, string system, string when) => $"{version} · {system} · built here {when}";
+        public static string Sub(string version, string system, string when, bool here) => $"{version} · {system} · {(here ? "built here" : "from its makers,")} {when}";
         public static string System(string system) => system switch
         {
             "windows-x64" => "Windows 64-bit", "windows-arm64" => "Windows on ARM", "linux-x64" => "Linux 64-bit", "linux-arm64" => "Linux on ARM", "macos-arm64" => "macOS", "macos-x64" => "macOS on Intel", _ => system,
@@ -763,6 +763,7 @@ public static class Lang
         public static string TooLarge(string url) => $"{url} is larger than it should be.";
         public static string Couldnt(string host, string why) => $"Couldn't download from {host}: {why}";
         public static string NotSafe(string host) => $"{host} sent the download somewhere without https.";
+        public static string TooOften(string host) => $"{host} only answers so many questions in an hour from one PC. Try again later.";
         public static string NoSize(string host) => $"{host} doesn't say how big the file is.";
         public const string ClosedEarly = "the connection closed early.", WentQuiet = "the connection went quiet.", WholeFile = "The server sent the whole file instead of a part.", LeadsOut = "The download tries to write outside its folder.",
             Over8 = "This file is larger than 8 GB. That's too much for source code.";
@@ -799,6 +800,38 @@ public static class Lang
     }
 
     // ---- Building ----
+
+    /// <summary>The finished program that a project's makers publish.</summary>
+    public static class Makers
+    {
+        public const string How = "You get", Build = "Your own build", Take = "Its makers' download", File = "Which file", Mark = "not built here", Mark0 = "Not built here", Mark1 = "These are the versions that its makers publish as a finished program. To pick from its source code, choose your own build under Build.", Get = "Get",
+            BuildAbout = "Built on this PC from its source code.",
+            TakeAbout = "Not built here. With this, you trust the PC of its makers, and not only their code. SourceBK compares it with the fingerprint that was published, scans it and starts it once in the sandbox.",
+            CantBuildAbout = "SourceBK can't build this project, but its makers publish a finished program. You can have that one.",
+            OnlyInstaller = "Its makers only publish an installer. That puts files where SourceBK can't look after them, so it can't take that one.",
+            Nothing = "Its makers don't publish a finished program that SourceBK can take.", Looking = "Looking what its makers publish...",
+            FileAbout = "SourceBK goes by the names of the files. If this is the wrong one, pick another.",
+            Switch = "Take this one", SwitchBack = "Build it here again", Changed = "The version you have stays until the other one is in.",
+            Proven = "Matches its fingerprint", NotProven = "Nobody published a fingerprint", Asks = "Windows can ask before it opens the first time, as with any download.";
+        public const string Download = "Download it", Again = "Get it again", AgainAbout = "From the download that's kept on this PC.", NoSize = "Nobody says how large it is.";
+        public static string Size(string size) => $"{size} to download";
+        public static string Getting(string name) => $"Getting {name}";
+        public static string NotHere(string name) => $"{name} isn't downloaded yet";
+        public static string Downloaded(string? looked, string when) => $"{(looked == null ? "" : $"Checked {looked}. ")}Downloaded from its makers {when}.";
+        public const string FromMakers = "It's the download of its makers, not built on this PC.";
+        public static string From(string file) => $"This version is {file} from its makers. It wasn't built on this PC, so nobody can say from which code it was made.";
+        public static string None(string name) => $"The makers of {name} don't publish a finished program that SourceBK can take.";
+        public static string NotFor(string name) => $"There's no finished {name} for this PC anymore.";
+        public static string NoSense(string site) => $"SourceBK can't read what {site} says about this project's downloads.";
+        public static string WrongFile(string file) => $"{file} isn't the file that was published, so it wasn't used.";
+        public static string NoProgram(string file) => $"There's no program for Windows in {file}.";
+        public static string IsInstaller(string file) => $"{file} is an installer. That puts files where SourceBK can't look after them, so it wasn't used.";
+        public static string CantBuild(string name) => $"SourceBK doesn't know how to build {name}.";
+        public static string NoFile(string name) => $"There's no {name} among the files that its makers publish for this PC.";
+        public static string Added(string name, string id) => $"Added {name}. Get it with: sourcebk build {id}";
+        public static string Now(string name, bool makers) => makers ? $"{name} comes from its makers from now on." : $"{name} is built on this PC from now on.";
+        public static string Offer(string version, string file, string size) => $"{version,-14} {file}  ({size})";
+    }
 
     public static class Build
     {
@@ -891,7 +924,11 @@ public static class Lang
         public const string Help = """
             sourcebk add <source> [version]            Adds a program to the library. The version can be "code" for its
                                                        newest code, a branch, a commit, or the link of one. "portable",
-                                                       "try" or "zip" after it says how to install it.
+                                                       "try" or "zip" after it says how to install it, and "download"
+                                                       takes the finished program of its makers, not one built here.
+            sourcebk makers <program or source> [what] Shows what its makers publish as a finished program. "on" takes that
+                                                       instead of building it here, the name of a file takes that one, and
+                                                       "off" builds it here again.
             sourcebk steps <source>                    Shows how a program would be built
                                                        A source is a link to a project, a link to a zip or tar.gz, a zip,
                                                        tar.gz or folder on this PC, a name, or a recipe file.

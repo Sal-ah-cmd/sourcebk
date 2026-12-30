@@ -56,7 +56,7 @@ public sealed partial record Recipe
         if (recipe.Version > Format) throw new Problem(Lang.Recipe.Newer);
         if (recipe.Id.Length is 0 or > 60 || recipe.Name.Length > 80 || recipe.Name.Any(char.IsControl)) throw new Problem(Lang.Recipe.NoName);
         if (!Link().IsMatch(recipe.Source) && !(own && Address.Local(recipe.Source) && Uri.IsWellFormedUriString(recipe.Source, UriKind.Absolute))) throw new Problem(Lang.Recipe.NoSource);
-        if (recipe.Builds.Count == 0) throw new Problem(Lang.Recipe.NoSteps);
+        if (recipe.Builds.Count == 0 && recipe.Type != Makers.Only) throw new Problem(Lang.Recipe.NoSteps);
         foreach (string key in recipe.Read.Keys.Concat(recipe.Options.Keys))
             if (!Key().IsMatch(key) || Reserved.Contains(key)) throw new Problem(Lang.Recipe.BadKey(key));
         foreach (string extension in recipe.Opens)
@@ -174,6 +174,8 @@ public sealed record Choices : IFormatted
     public bool Betas { get; set; }
     public bool? Code { get; set; }              // The newest code instead of releases.
     public string? Branch { get; set; }          // Of this branch, not of the main one. Only together with Code.
+    public bool Makers { get; set; }             // The finished program that its makers publish, not one that's built here.
+    public string? Like { get; set; }            // Which of their files, by its name without the version. Unset, SourceBK picks one.
     public bool? Auto { get; set; }
     public int? WaitDays { get; set; }
     public Dictionary<string, bool> Options { get; set; } = [];
@@ -215,6 +217,7 @@ public sealed record Choices : IFormatted
     public string? Latest { get; set; }
     public Dictionary<string, DateTimeOffset> Seen { get; set; } = []; // When each new release was first noticed.
     public Dictionary<string, string> Ids { get; set; } = [];          // What each release pointed to back then. It has to stay that way.
+    public Dictionary<string, string> Prints { get; set; } = [];       // The same for the makers' downloads.
 }
 
 /// <summary>Something SourceBK doesn't do without asking. It stays with the program until the user has answered.</summary>
@@ -275,6 +278,8 @@ public record Head : IFormatted
     public string Sandbox { get; set; } = "";
     public string? Start { get; set; }
     public string? Kind { get; set; }            // What it turned out to be, if that's not a program with windows.
+    public string? File { get; set; }            // The makers' download that this is. Then nothing of it was built here.
+    public bool? Proven { get; set; }            // Of such a download: whether it's the file that its makers or their site say it is. False if nobody says.
     public DateTimeOffset Date { get; set; }
     public int Seconds { get; set; }
     public Dictionary<string, bool> Options { get; set; } = [];

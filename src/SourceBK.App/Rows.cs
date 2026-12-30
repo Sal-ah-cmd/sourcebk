@@ -15,7 +15,7 @@ static class Rows
     public static Control? Betas(Library library, Entry entry, string name, string about) => Address.Local(entry.Recipe.Source) || Address.Archive(entry.Recipe.Source) ? null
         : Ui.Setting(name, about, Ui.Switch(name, entry.Choices.Betas, on => library.Change(entry, c => c with { Betas = on, Checked = null })));
 
-    public static Control? Again(Entry entry, Action go) => entry.Installed == null ? null : Ui.Setting(Lang.Preferences.Again, entry.Recipe.Options.Count > 0 ? Lang.Preferences.AgainAbout : Lang.Preferences.AgainPlain, Ui.Button(Lang.Preferences.BuildAgain, go));
+    public static Control? Again(Entry entry, Action go) => entry.Installed == null || !Library.Ours(entry, entry.Installed) ? null : entry.Installed.File != null ? Ui.Setting(Lang.Makers.Again, Lang.Makers.AgainAbout, Ui.Button(Lang.Makers.Again, go)) : Ui.Setting(Lang.Preferences.Again, entry.Recipe.Options.Count > 0 ? Lang.Preferences.AgainAbout : Lang.Preferences.AgainPlain, Ui.Button(Lang.Preferences.BuildAgain, go));
 
     /// <summary>Leads to the window that asks what goes and what stays.</summary>
     public static Control Uninstall(Shell shell, Entry entry) => Ui.Setting(Lang.Preferences.Uninstall(entry.Recipe.Name), Lang.Preferences.UninstallAbout, Ui.Button(Lang.Common.Uninstall, () => shell.Open(new UninstallPage(entry.Id))));

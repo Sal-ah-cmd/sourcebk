@@ -24,6 +24,17 @@ SourceCheck.Get = (url, _) => System.Text.Encoding.UTF8.GetBytes(url.Contains("/
     : url.Contains("strangers/tiled") ? About("strangers/tiled", DateTimeOffset.UtcNow.AddDays(-4), 2) : About(url[(url.IndexOf("/repos/", StringComparison.Ordinal) + 7)..], new(2016, 5, 1, 0, 0, 0, TimeSpan.Zero), 900));
 static string About(string name, DateTimeOffset since, int stars) => $$"""{"id":1,"full_name":"{{name}}","owner":{"login":"{{name.Split('/')[0]}}","id":2},"created_at":"{{since:yyyy-MM-ddTHH:mm:ssZ}}","stargazers_count":{{stars}}}""";
 SourceCheck.Missing = (_, _) => made.Away;
+Makers.Get = (url, _) => System.Text.Encoding.UTF8.GetBytes(url.Contains("/pencil/") || url.Contains("/brush/") ? Published(url.Contains("/brush/") ? "brush" : "pencil") : "[]");
+Makers.Fetch = (file, to, far, _) => { far(file.Size, file.Size); Pack(to, file.Name.Split('-')[0]); return Files.Hash(to); };
+/// What a site says about two releases with two files each.
+static string Published(string name) => $"[{string.Join(',', new[] { "0.6.8.3", "0.6.8.2" }.Select(v => $$"""{"tag_name":"v{{v}}","draft":false,"prerelease":false,"assets":[{{string.Join(',', new[] { "linux-x64", "linux-x64-lite", "win64", "macos" }.Select((s, i) => $$"""{"id":{{i}},"name":"{{name}}-{{v}}-{{s}}.tar.gz","size":{{(38 - i) << 20}},"digest":null,"browser_download_url":"https://github.com/strangers/{{name}}/releases/download/v{{v}}/{{name}}-{{v}}-{{s}}.tar.gz"}"""))}}]}"""))}]";
+static void Pack(string to, string name)
+{
+    using System.IO.Compression.GZipStream zip = new(File.Create(to), System.IO.Compression.CompressionLevel.Fastest);
+    using System.Formats.Tar.TarWriter tar = new(zip);
+    tar.WriteEntry(new System.Formats.Tar.PaxTarEntry(System.Formats.Tar.TarEntryType.RegularFile, $"{name}/{name}") { Mode = (UnixFileMode)493, DataStream = new MemoryStream([0x7F, (byte)'E', (byte)'L', (byte)'F', 2, 1]) });
+    tar.WriteEntry(new System.Formats.Tar.PaxTarEntry(System.Formats.Tar.TarEntryType.RegularFile, $"{name}/splash.txt") { DataStream = new MemoryStream("a picture"u8.ToArray()) });
+}
 AppControl.Read = () => 0;
 Library library = new(new Home(Path.Combine(temp, "home")), null, made, made);
 string game = Path.Combine(temp, "My games", "Storm");
@@ -1098,6 +1109,61 @@ Check("a newer library is left alone", Has(Lang.Setup.Newer) && Has(Lang.Setup.N
 File.WriteAllText(newer, older);
 Click(Lang.Program.TryAgain);
 Check("until it isn't newer", !Has(Lang.Setup.Newer));
+
+// The makers' own download
+library = new(new Home(Path.Combine(temp, "theirs")), null, made, made);
+shell.Use(library);
+shell.Home();
+shell.Open(new AddPage("https://github.com/strangers/pencil"));
+Wait(1.5);
+Picture("add, two ways", 1000);
+Check("a program that its makers publish can be had in two ways", Has(Lang.Makers.BuildAbout));
+Press(Lang.Makers.Take);
+Picture("add, the makers' download", 900);
+Check("it's said that this isn't built here", Has(Lang.Makers.TakeAbout) && Find<ComboBox>(Lang.Add.Version).SelectedItem as string == "0.6.8.3, the newest" && Find<ComboBox>(Lang.Makers.File).SelectedItem as string == "pencil-0.6.8.3-linux-x64.tar.gz");
+Choose(Lang.Makers.File, "pencil-0.6.8.3-linux-x64-lite.tar.gz");
+Choose(Lang.Add.Version, "0.6.8.2");
+Check("another file, also of another version", Find<ComboBox>(Lang.Makers.File).SelectedItem as string == "pencil-0.6.8.2-linux-x64-lite.tar.gz");
+Choose(Lang.Add.Version, "0.6.8.3, the newest");
+Choose(Lang.Makers.File, "pencil-0.6.8.3-linux-x64.tar.gz");
+Click(Lang.Makers.Download);
+Done();
+Picture("a program from its makers", 900);
+Check("it's here, and said to be theirs", library.Find("pencil")!.Installed?.File == "pencil-0.6.8.3-linux-x64.tar.gz" && Has(Lang.Makers.From("pencil-0.6.8.3-linux-x64.tar.gz")) && Has(Lang.Makers.NotProven));
+shell.Home();
+Check("the library says so, too", Has(Lang.Programs.UpToDate("0.6.8.3") + ", " + Lang.Makers.Mark));
+shell.Open(shell.PageOf("pencil", Part.Versions));
+Wait(0.5);
+Check("its versions are theirs", Has(Lang.Makers.Mark1) && !Has(Lang.Picking.Other));
+shell.Open(shell.PageOf("pencil", Part.Build));
+Wait(0.5);
+Picture("build, from its makers", 800);
+Press(Lang.Makers.Build);
+Picture("build, here again", 1000);
+Check("nothing changes before that's pressed", Has(Lang.Makers.Changed) && library.Find("pencil")!.Choices.Makers);
+Click(Lang.Common.Cancel);
+Check("and it can be left", !Has(Lang.Makers.Changed) && Has(Lang.Makers.TakeAbout));
+Press(Lang.Makers.Build);
+Click(Lang.Makers.SwitchBack);
+Done();
+Check("now it's built here", library.Find("pencil")!.Installed is { File: null } && !library.Find("pencil")!.Choices.Makers);
+shell.Open(shell.PageOf("pencil"));
+Click(Lang.Tabs.GoBack);
+Done();
+Check("going back leads to theirs", library.Find("pencil")!.Installed is { File: not null } && library.Find("pencil")!.Choices.Makers);
+shell.Home();
+shell.Open(new AddPage("https://github.com/makers/brush"));
+Wait(1.5);
+Picture("add, only a download", 900);
+Check("what can't be built can be had from its makers", Has(Lang.Makers.CantBuildAbout));
+Click(Lang.Makers.Switch);
+Picture("add, only a download, taken", 900);
+Click(Lang.Makers.Download);
+Done();
+Check("and is there", library.Find("brush")!.Installed?.File != null);
+shell.Open(shell.PageOf("brush", Part.Build));
+Wait(0.5);
+Picture("build, only from its makers");
 
 // Fifty programs
 library = new(new Home(Path.Combine(temp, "fifty")), null, made, made);

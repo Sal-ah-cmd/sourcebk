@@ -25,6 +25,10 @@ sealed class AddPage(string start = "", string? into = null) : Page
     Origin? origin; // What the project's site says about it.
     List<string> stands = []; // What stands out about that.
     bool asked; // The site has answered, or it can't be asked.
+    bool makers;     // Their finished program, not one that's built here.
+    string? like, theirs; // Which of their files, and of which release. Null for the best guess and the newest.
+    List<(MakersRelease Release, MakersFile File)> offers = []; // What there is.
+    bool installer;  // There's only one for installing it, and SourceBK can't take that.
     DateTime began, drivesAt;
     IReadOnlyList<OpenDrive> drives = []; // The ones that nothing is built for while they're there.
     CancellationTokenSource looking = new();
@@ -80,6 +84,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
         if (recipe?.For(Library.System) == null) recipe = null;
         going = address = null;
         same = false;
+        (makers, like, theirs, offers, installer) = (false, null, null, [], false);
         if (into != null) Shell.Say(null); // What was said about another address.
         (code, named, pick) = (false, false, null);
         string? wrong = null;
@@ -91,6 +96,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
         if (recipe != before || recipe == null || named) { releases = null; trouble = null; }
         trouble ??= wrong;
         Inspect(recipe?.Source ?? address, stop);
+        if (into == null) Offers(recipe ?? (address == null ? null : new() { Name = Address.Name(address), Source = address }), stop);
         // Looking at a project can need a download first, and those only start with a button.
         if (!same && address is { } link && First(link) == null) { WorkOut(link, stop); return; }
         Draw();
@@ -129,6 +135,53 @@ sealed class AddPage(string start = "", string? into = null) : Page
         asked = true;
         Draw();
     }
+
+    /// <summary>Looks what its makers publish. If their site doesn't say, there's still the own build.</summary>
+    async void Offers(Recipe? of, CancellationToken stop)
+    {
+        if (of == null || !Makers.Asks(of.Source)) return;
+        try
+        {
+            (List<(MakersRelease, MakersFile)> found, bool only) = await Task.Run(() => (Library.Offers(of, new() { Like = like }, stop) is { Count: > 0 } all ? all : Library.Offers(of, new() { Betas = true }, stop), Library.OnlyInstaller(of, stop)), stop);
+            if (stop.IsCancellationRequested) return;
+            (offers, installer) = (found, only);
+            if (offers.Count > 0 || installer && recipe == null) Draw();
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or Problem) { }
+    }
+
+    /// <summary>The release of theirs that's picked, or the newest one that's no early version.</summary>
+    (MakersRelease Release, MakersFile File) Theirs() => offers.Find(o => o.Release.Release == theirs) is { Release: not null } one ? one
+        : Versions.Latest(Versions.Buildable(offers.Select(o => o.Release.Release), null), false) is { } newest ? offers.Find(o => o.Release.Release == newest) : offers[0];
+
+    /// <summary>Between the own build and what the makers have built. Null if there's nothing to choose from.</summary>
+    Control? Whose() => offers.Count == 0 ? null : Ui.Column(4,
+        recipe?.Type == Makers.Only ? null : Ui.Choice([(Lang.Makers.Build, false), (Lang.Makers.Take, true)], makers, to => { makers = to; Draw(); }), Ui.Quiet(makers ? Lang.Makers.TakeAbout : Lang.Makers.BuildAbout, "Small"));
+
+    /// <summary>What there is to know about the makers' download, and to pick.</summary>
+    Control Download(Recipe found)
+    {
+        (MakersRelease release, MakersFile file) = Theirs();
+        List<MakersFile> files = Library.Choice(found, release);
+        List<string> all = Versions.Buildable(offers.Select(o => o.Release.Release), null);
+        ComboBox version = Ui.Small(Lang.Add.Version, all.Select(r => (r == all[0] ? Lang.Add.Newest(Versions.Pretty(r)) : Versions.IsBeta(r) ? $"{Versions.Pretty(r)}, {Lang.Picking.Beta.ToLowerInvariant()}" : Versions.Pretty(r), r)).ToList(), release.Release, to => { theirs = to; Draw(); });
+        version.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+        ComboBox which = Ui.Small(Lang.Makers.File, files.Select(f => (f.Name, Makers.Like(f.Name))).ToList(), Makers.Like(file.Name), to => { like = to; Again(); });
+        which.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+        void Again()
+        {
+            offers = [.. offers.Select(o => (o.Release, Library.Choice(found, o.Release).Find(f => Makers.Like(f.Name) == like) ?? o.File))];
+            Draw();
+        }
+        return Ui.Column(16, Rows.AppControl(Shell), Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), found.Summary.Length == 0 ? null : Ui.Quiet(found.Summary, "Small"))), Ui.Fields(
+        [
+            (Lang.Makers.How, Whose()!), (Lang.Add.Version, version), (Lang.Makers.File, Ui.Column(4, files.Count > 1 ? which : Ui.Text(file.Name), files.Count > 1 ? Ui.Quiet(Lang.Makers.FileAbout, "Small") : null)),
+            (Lang.Installing.How, How()), (Lang.Check.Name, asked || origin != null ? Ui.Text(SourceCheck.About(found.Source, origin)) : Ui.Quiet(Lang.Common.Looking)),
+            (Lang.Add.Takes, Ui.Text(file.Size > 0 ? Lang.Makers.Size(Ui.Size(file.Size)) : Lang.Makers.NoSize)), .. found.License.Length == 0 ? [] : new (string, Control)[] { (Lang.Add.License, Ui.Text(found.License)) },
+        ]))), Ui.Quiet($"{Lang.Add.AfterRelease} {Lang.Makers.Asks}"));
+    }
+
+    StackPanel How() => Ui.Column(4, Ui.Choice<string?>([(Lang.Installing.Normal, null), (Lang.Installing.Portable, Installs.Portable), (Lang.Installing.Try, Installs.Try), (Lang.Installing.Zip, Installs.Zip)], how, to => { how = to; Draw(); }), Ui.Quiet(Lang.Installing.About(how), "Small"));
 
     /// <summary>Looks for drives that a build could get at, also while one is being plugged in or out.</summary>
     async void Watch()
@@ -197,7 +250,8 @@ sealed class AddPage(string start = "", string? into = null) : Page
 
     Control Found(Recipe found)
     {
-        BuildEntry build = found.For(Library.System)!;
+        if (makers && offers.Count > 0 && Library.Find(found.Id, true) == null) return Download(found);
+        if (found.For(Library.System) is not { } build) return Ui.Quiet(Lang.Add.There(found.Name)); // One that's only there as a download.
         (string once, (string Name, string Size)? big) = Say.Needs(Library, [found]);
         string? newest = Newest();
         bool there = into == null && Library.Find(found.Id) != null;
@@ -220,7 +274,8 @@ sealed class AddPage(string start = "", string? into = null) : Page
         if (once.Length > 0) fields.Add((Lang.Add.AlsoGets, Ui.Text(Lang.Add.Once(once))));
         if (big is { } b) fields.Add((Lang.Add.Needs, Ui.Text(Lang.Add.WindowsAsks(b.Name, b.Size), "Problem")));
         if (found.License.Length > 0) fields.Add((Lang.Add.License, Ui.Text(found.License)));
-        if (!there) fields.Insert(2, (Lang.Installing.How, Ui.Column(4, Ui.Choice<string?>([(Lang.Installing.Normal, null), (Lang.Installing.Portable, Installs.Portable), (Lang.Installing.Try, Installs.Try), (Lang.Installing.Zip, Installs.Zip)], how, to => { how = to; Draw(); }), Ui.Quiet(Lang.Installing.About(how), "Small"))));
+        if (!there) fields.Insert(2, (Lang.Installing.How, How()));
+        if (!there && Whose() is { } whose) fields.Insert(0, (Lang.Makers.How, whose));
         return Ui.Column(16,
             found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
@@ -301,6 +356,13 @@ sealed class AddPage(string start = "", string? into = null) : Page
         }
         Button go = Ui.Button(found.Type == null ? Lang.Common.BuildIt : Lang.Common.TryIt, Build, "main");
         Entry? there = Library.Find(found.Id, true);
+        if (makers && there == null)
+        {
+            Button get = Ui.Button(Lang.Makers.Download, Get, "main");
+            get.IsEnabled = asked && offers.Count > 0;
+            return Ui.Sides(Ui.Quiet(""), get);
+        }
+        if (found.For(Library.System) == null) return null;
         if (there?.Installed != null && pick is { } other) go = Ui.Button(Lang.Installing.KeepBoth, () => Shell.Open(new BesidePage(there.Id, other)), "main"); // It's a link to another version of it.
         go.IsEnabled = releases != null && asked && (there == null || there.Installed != null && pick != null);
         return Ui.Sides(Ui.Flow(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found)))), go);
@@ -348,13 +410,42 @@ sealed class AddPage(string start = "", string? into = null) : Page
         Shell.Program(entry!.Id);
     }
 
+    /// <summary>Takes the makers' download. No step of the recipe runs for that.</summary>
+    async void Get()
+    {
+        if (recipe is not { } chosen) return;
+        string release = Theirs().Release.Release;
+        Entry? entry = null;
+        if (!await Shell.Try(() =>
+        {
+            entry = Library.Add(chosen, like);
+            if (origin is { } from) entry = Library.Change(entry, c => c with { Origin = from.Id, Keeper = from.Keeper });
+            if (theirs != null && release != Versions.Latest(Versions.Buildable(offers.Select(o => o.Release.Release), null), false)) entry = Library.Change(entry, c => c with { Version = release });
+            if (how != null) entry = Library.Install(entry, how);
+            entry = Library.Look(entry).Entry;
+        })) return;
+        InBackground.Sync(Library);
+        Shell.Work.Start(entry!, release);
+        Shell.Program(entry!.Id);
+    }
+
+    /// <summary>What can't be built here can still have a download of its makers.</summary>
+    Border? Instead(string link) => offers.Count == 0 ? !installer ? null : Ui.Note(Ui.Text(Lang.Makers.OnlyInstaller)) : Ui.Note(Ui.Heading(Lang.Makers.Take), Ui.Text(Lang.Makers.CantBuildAbout), Ui.Flow(Ui.Button(Lang.Makers.Switch, () =>
+    {
+        (recipe, makers, trouble) = (Library.Unbuilt(link), true, null);
+        Draw();
+    }, "main")));
+
     Control Unknown()
     {
         if (going != null) return Ui.Quiet(Lang.Add.Going(going));
-        if (trouble != null) return Ui.Note(Ui.Heading(Lang.Add.Cant), Ui.Text(trouble), anew ? Anew() : null, address != null && !Address.Local(address) ? Ui.Text(Lang.Add.CantAbout) : null, address != null && !Address.Local(address) && !Address.Archive(address) ? Ui.Flow(Other()) : null);
+        if (trouble != null && into == null && address is { } gone && Instead(gone) is { } instead) return Ui.Column(16, Cant(), instead);
+        if (trouble != null) return Cant();
         if (address is not { } link) return Ui.Note(Ui.Heading(Lang.Add.NoLink), Ui.Text(Lang.Add.NoLinkAbout));
         return Ui.Note(Ui.Heading(Lang.Add.Unknown), Ui.Text(Lang.Add.UnknownAbout(First(link))), Ui.Flow(Ui.Button(Lang.Add.LookAtIt, () => WorkOut(link, looking.Token), "main")));
     }
+
+    Border Cant() => Ui.Note(Ui.Heading(Lang.Add.Cant), Ui.Text(trouble!), anew ? Anew() : null, address != null && !Address.Local(address) ? Ui.Text(Lang.Add.CantAbout) : null, address != null && !Address.Local(address) && !Address.Archive(address) ? Ui.Flow(Other()) : null);
 
     async void Folder()
     {

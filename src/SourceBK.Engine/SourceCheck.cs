@@ -34,7 +34,7 @@ public static class SourceCheck
     static readonly string[] Sites = ["github.com", "gitlab.com", "codeberg.org", "bitbucket.org", "sourceforge.net", "sr.ht"];
 
     /// <summary>Site, owner and name of a project, also if the link is one to a zip of it.</summary>
-    static (string Site, string Owner, string Name)? Parts(string link)
+    internal static (string Site, string Owner, string Name)? Parts(string link)
     {
         if (Address.Local(link) || !Uri.TryCreate(link, UriKind.Absolute, out Uri? uri) || uri.Scheme != "https") return null;
         string site = uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
@@ -112,8 +112,8 @@ public static class SourceCheck
         return about;
     }
 
-    static JsonElement? Part(JsonElement from, string name) => from.ValueKind == JsonValueKind.Object && from.TryGetProperty(name, out JsonElement part) && part.ValueKind is not JsonValueKind.Null ? part : null;
-    static string? Text(JsonElement from, string name) => Part(from, name) is { } part ? part.ValueKind is JsonValueKind.String or JsonValueKind.Number ? part.ToString() : null : null;
+    internal static JsonElement? Part(JsonElement from, string name) => from.ValueKind == JsonValueKind.Object && from.TryGetProperty(name, out JsonElement part) && part.ValueKind is not JsonValueKind.Null ? part : null;
+    internal static string? Text(JsonElement from, string name) => Part(from, name) is { } part ? part.ValueKind is JsonValueKind.String or JsonValueKind.Number ? part.ToString() : null : null;
 
     static string Plain(string name) => new([.. name.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant)]);
     static bool Same(string a, string b) => Plain(a) == Plain(b);

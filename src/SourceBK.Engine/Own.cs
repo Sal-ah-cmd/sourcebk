@@ -16,7 +16,8 @@ public sealed record Changed : IFormatted
 /// </summary>
 public static class Own
 {
-    const string Originals = ".sourcebk.originals", Note = "changed.json";
+    internal const string Originals = ".sourcebk.originals";
+    const string Note = "changed.json";
 
     /// <summary>True for a file that SourceBK put next to a program. It isn't part of the build, and not the user's either.</summary>
     public static bool Aside(string file) => file.StartsWith(Originals + Path.DirectorySeparatorChar, StringComparison.Ordinal);

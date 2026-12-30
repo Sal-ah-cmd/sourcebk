@@ -9,13 +9,57 @@ namespace SourceBK;
 /// <summary>How a program is built: the parts to include, and every step.</summary>
 sealed class BuildPart(string id) : Page
 {
+    List<(MakersRelease Release, MakersFile File)>? offers; // What its makers publish, once that's known.
+    bool installer;
+    bool? want; // The other way of getting it, before the user says to do so.
+    string? like;
+
+    public override async void Opened()
+    {
+        if (Shell.Still && offers != null || Library.Find(id, true) is not { } entry || !Makers.Asks(entry.Recipe.Source)) return;
+        try
+        {
+            (offers, installer) = await Task.Run(() => (Library.Offers(entry.Recipe, entry.Choices with { Betas = true }), Library.OnlyInstaller(entry.Recipe, default)));
+            Redraw();
+        }
+        catch (Problem) { } // Its site can't be asked right now. Then it stays the way it is.
+    }
+
+    /// <summary>Between an own build and the makers' download, for a program that has both.</summary>
+    Control? Whose(Entry entry)
+    {
+        bool now = entry.Choices.Makers;
+        if (!now && offers is not { Count: > 0 }) return !installer ? null : Ui.Quiet(Lang.Makers.OnlyInstaller);
+        bool to = want ?? now, builds = entry.Recipe.For(Library.System) != null;
+        List<Control> rows = [Ui.Setting(Lang.Makers.How, to ? Lang.Makers.TakeAbout : Lang.Makers.BuildAbout, !builds ? Ui.Quiet(Lang.Makers.Take) : Ui.Choice([(Lang.Makers.Build, false), (Lang.Makers.Take, true)], to, picked => { want = picked; Redraw(); }))];
+        string? chosen = like ?? entry.Choices.Like;
+        if (to && offers is [var newest, ..] && Library.Choice(entry.Recipe, newest.Release) is { Count: > 0 } files)
+        {
+            string shown = files.Exists(f => Makers.Like(f.Name) == chosen) ? chosen! : Makers.Like(files[0].Name);
+            rows.Add(Ui.Setting(Lang.Makers.File, Lang.Makers.FileAbout, Ui.Dropdown(files.Select(f => (f.Name, Makers.Like(f.Name))).ToList(), shown, picked => { if (picked != shown) { like = picked; Redraw(); } })));
+        }
+        bool other = to != now || like != null && like != entry.Choices.Like;
+        Button go = Ui.Button(to ? Lang.Makers.Download : Lang.Makers.SwitchBack, async () =>
+        {
+            Entry? changed = null;
+            if (!await Shell.Try(() => changed = Library.Take(entry, to, to ? like ?? entry.Choices.Like : null))) return;
+            (want, like) = (null, null);
+            Done();
+            Shell.Work.Start(changed!);
+        }, "main");
+        go.IsEnabled = !Shell.Work.Busy;
+        return Ui.Column(16, Ui.Rows(rows), !other ? null : Ui.Note(entry.Installed == null ? null : Ui.Text(Lang.Makers.Changed), Ui.Flow(go, Ui.Button(Lang.Common.Cancel, () => { (want, like) = (null, null); Redraw(); }))));
+    }
+
     public override Control Body()
     {
         if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
+        Control? whose = Whose(entry);
+        if (want ?? entry.Choices.Makers) return Ui.Column(16, whose, entry.Choices.Makers && Rows.Again(entry, () => { Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } once ? Ui.Rows([once]) : null);
         List<Control> rows = [.. Rows.Options(Library, entry)];
         if (Rows.Again(entry, () => { Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }) is { } again) rows.Add(again);
         StepsPage steps = new(entry.Recipe) { Shell = Shell, Host = this };
-        return Ui.Column(16, rows.Count > 0 ? Ui.Rows(rows) : null, steps.Body());
+        return Ui.Column(16, whose, rows.Count > 0 ? Ui.Rows(rows) : null, steps.Body());
     }
 }
 
@@ -310,7 +354,7 @@ sealed class FilesPart(string id) : Page
             rows.Add(BackupsPage.Row(Shell, id, last));
         }
         return Ui.Column(16, Ui.Rows(rows),
-            result == null ? null : Ui.Note(Ui.Text(result, damaged ? "Problem" : "Good"), !damaged ? null : Ui.Text(Lang.Tabs.Repair), !damaged ? null : Ui.Flow(Ui.Button(Lang.Preferences.BuildAgain, () => { result = null; Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }))),
+            result == null ? null : Ui.Note(Ui.Text(result, damaged ? "Problem" : "Good"), !damaged ? null : Ui.Text(Lang.Tabs.Repair), !damaged ? null : Ui.Flow(Ui.Button(entry.Choices.Makers ? Lang.Makers.Again : Lang.Preferences.BuildAgain, () => { result = null; Done(); Shell.Work.Start(entry, entry.Installed!.Version, true); }))),
             Ui.Rows([Rows.Uninstall(Shell, entry)]));
     }
 }

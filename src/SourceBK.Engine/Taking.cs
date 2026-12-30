@@ -96,7 +96,7 @@ public static class Taking
                 try
                 {
                     Recipe recipe = Recipe.Parse(Json.Text(one.Recipe)); // As one from a stranger: it can't name a folder on this PC.
-                    if (recipe.For(system) == null) throw new Problem(Lang.Recipe.NotHere(recipe.Name));
+                    if (recipe.For(system) == null && !one.Choices.Makers) throw new Problem(Lang.Recipe.NotHere(recipe.Name));
                     if (good.Exists(g => g.Recipe.Id == recipe.Id)) continue;
                     good.Add(new() { Recipe = recipe, Choices = Plain(one.Choices), Version = one.Version, Icon = There(zip, Icons, one.Icon, IconMost), Settings = There(zip, Saves, one.Settings, SettingsMost) });
                 }
@@ -186,7 +186,7 @@ public static class Taking
     /// </summary>
     static Choices Plain(Choices c) => new()
     {
-        Version = c.Version, Betas = c.Betas, Code = c.Code, Branch = c.Branch, Auto = c.Auto, WaitDays = c.WaitDays, Options = new(c.Options), Origin = c.Origin, Keeper = c.Keeper, Ids = new(c.Ids), Skip = c.Skip, Passed = c.Passed,
+        Version = c.Version, Betas = c.Betas, Code = c.Code, Branch = c.Branch, Auto = c.Auto, WaitDays = c.WaitDays, Options = new(c.Options), Origin = c.Origin, Keeper = c.Keeper, Ids = new(c.Ids), Makers = c.Makers, Like = c.Like is { Length: < 200 } ? c.Like : null, Prints = new(c.Prints), Skip = c.Skip, Passed = c.Passed,
         Kind = c.Kind != null && Kinds.All.Contains(c.Kind) ? c.Kind : null, Install = c.Install is Installs.Portable or Installs.Zip ? c.Install : null, CopyOf = c.CopyOf, IconInside = c.IconInside, Arguments = c.Arguments is { Length: < 1000 } said && !said.Any(char.IsControl) ? said : null,
         Desktop = c.Desktop, NotOpens = [.. c.NotOpens], NoBackups = c.NoBackups, Category = c.Category, Tags = c.Tags,
     };

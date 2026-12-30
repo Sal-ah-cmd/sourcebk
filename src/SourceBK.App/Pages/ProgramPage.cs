@@ -150,7 +150,7 @@ sealed class ProgramPage(string id) : Page
 
         if (job is { Running: true })
         {
-            title = entry.Installed == null ? Lang.Program.Building(job.Name) : Lang.Program.Updating(job.Name);
+            title = entry.Installed != null ? Lang.Program.Updating(job.Name) : entry.Choices.Makers ? Lang.Makers.Getting(job.Name) : Lang.Program.Building(job.Name);
             about = "";
             if (entry.Installed != null) Start();
             buttons.Add(Ui.Button(Lang.Program.Stop, () => job.Stop.Cancel()));
@@ -210,7 +210,7 @@ sealed class ProgramPage(string id) : Page
         {
             title = job.Missing != null ? Lang.Program.NeedsMore(name) : Lang.Program.DidntBuild(job.Name);
             about = have.Length > 0 ? Lang.Program.StillHave(have) : Lang.Program.NothingInstalled;
-            bool own = entry.Recipe.Type != null && job.Missing == null;
+            bool own = entry.Recipe.Type != null && job.Missing == null && !entry.Choices.Makers;
             note = Ui.Note(Ui.Text(problem), own ? Ui.Quiet(Lang.Program.OwnSteps) : null);
             if (job.Missing != null) Main(Lang.Common.InstallIt, () => Install(job));
             Main(Lang.Program.TryAgain, () => Shell.Work.Start(entry, job.Release));
@@ -228,9 +228,9 @@ sealed class ProgramPage(string id) : Page
         }
         else if (entry.Installed == null)
         {
-            title = Lang.Program.NotBuilt(name);
+            title = entry.Choices.Makers ? Lang.Makers.NotHere(name) : Lang.Program.NotBuilt(name);
             about = entry.Choices.Latest is { } latest ? Versions.IsCode(latest) ? Lang.Program.SourceFrom(Versions.Pretty(latest)) : Lang.Program.NewestIs(Versions.Pretty(latest)) : checking ? Lang.Program.LookingForVersions : "";
-            Main(Lang.Common.BuildIt, () => Shell.Work.Start(entry), !checking);
+            Main(entry.Choices.Makers ? Lang.Makers.Download : Lang.Common.BuildIt, () => Shell.Work.Start(entry), !checking);
         }
         else if (entry.Choices.Install == Installs.Try)
         {
@@ -256,7 +256,7 @@ sealed class ProgramPage(string id) : Page
             bool back = not != null, passed = back && entry.Choices.Passed;
             title = passed ? Lang.Program.Passed(Ui.Named(entry, entry.Installed.Version), Ui.Called(not!, false)) : back ? Lang.Program.WentBack(Ui.Named(entry, entry.Installed.Version)) : found == null ? stays ? Lang.Program.Stays(name, have) : code ? Lang.Program.UpToDate(name) : Lang.Program.UpToDate(Ui.Named(entry, entry.Installed.Version))
                 : !Versions.IsCode(found) ? Lang.Program.IsOut(Ui.Named(entry, found)) : Address.Folder(source) ? Lang.Program.FolderChanged(name) : !git ? Lang.Program.NewerFile(name) : Lang.Program.NewerCode(name);
-            about = checking ? Lang.Program.LookingForNew : passed ? Lang.Program.PassedAbout(Ui.Called(not!, false)) : back ? Lang.Program.Skipped(Ui.Called(not!, false)) : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
+            about = checking ? Lang.Program.LookingForNew : passed ? Lang.Program.PassedAbout(Ui.Called(not!, false)) : back ? Lang.Program.Skipped(Ui.Called(not!, false)) : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : entry.Installed.File != null ? Lang.Makers.Downloaded(entry.Choices.Checked is { } seen ? Ui.When(seen) : null, Ui.When(entry.Installed.Date)) : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
             Start();
             if (found != null)
             {
@@ -288,13 +288,14 @@ sealed class ProgramPage(string id) : Page
     {
         string source = entry.Recipe.Source;
         List<(string, Control)> facts = entry.Choices.Install == Installs.Try ? [] : [(Lang.Tabs.Updates, Updates(entry))];
-        if (expect is { } first0 && entry.Installed == null) facts.Insert(0, (Lang.Add.Takes, AddPage.Takes(first0)));
+        if (expect is { } first0 && entry.Installed == null && !entry.Choices.Makers) facts.Insert(0, (Lang.Add.Takes, AddPage.Takes(first0)));
         string own = entry.Choices.Own != null ? entry.Choices.Install == Installs.Portable ? Lang.Installing.OwnFolder : Lang.Installing.OwnSettings : entry.Choices.Install == Installs.Portable ? Lang.Installing.SharedFolder : "";
         if (entry.Choices.Install != null || own.Length > 0) facts.Add((Lang.Installing.How, Ui.Text(Lang.Installing.Named(entry.Choices.Install, own))));
         if (entry.Kind == Kinds.Command && entry.Installed != null) facts.Add((Lang.Kind.Commands, Ui.Text(string.Join(", ", CommandDestination.Of(entry)) is { Length: > 0 } names ? names : Lang.Kind.NoCommands)));
         if (entry.Previous is { } before) facts.Add((Lang.Tabs.Before, Ui.Row(12, Ui.Text(Ui.Called(before.Version)), Ui.Button(Lang.Tabs.GoBack, () =>
         {
-            if (!Library.Ours(entry, before)) { PointBack(entry); return; }
+            if (!Library.FromHere(entry, before)) { PointBack(entry); return; }
+            if (!Library.Ours(entry, before)) { string to = Library.GoBack(ref entry); Shell.Work.Start(entry, to); return; }
             entry = Library.Change(entry, c => c with { Version = Versions.Same(before.Version, c.Latest ?? "") ? null : before.Version });
             Shell.Work.Start(entry, before.Version);
         }))));
@@ -341,6 +342,7 @@ sealed class ProgramPage(string id) : Page
             Done(Lang.Tabs.LockedIn);
             Done(build?.Get.Count > 0 ? Lang.Tabs.PartlyOnline : Lang.Tabs.Offline);
         }
+        if (built.File != null) Done(built.Proven == true ? Lang.Makers.Proven : Lang.Makers.NotProven, built.Proven == true);
         if (built.Scanned is { } scanned) Done(scanned ? Lang.Tabs.Scanned : Lang.Tabs.NotScanned, scanned);
         if (built.Tried == true) Done(Lang.Tabs.Tried);
         if (built.Trial is { } trial) Done(trial == Trial.Good ? Lang.Tabs.Started : Lang.Tabs.NotStarted, trial == Trial.Good);
@@ -348,6 +350,7 @@ sealed class ProgramPage(string id) : Page
         string? commit = built.Commit.Length >= 40 && built.Commit.All(char.IsAsciiHexDigit) ? built.Commit[..7] : null;
         WrapPanel line = Ui.Flow([.. done]);
         line.ItemSpacing = 16;
+        if (built.File is { } file) return Ui.Note(Ui.Text(Lang.Makers.Mark0, bold: true), Ui.Text(Lang.Makers.From(file)), line);
         return Ui.Note(Ui.Text(Lang.Tabs.How, bold: true), done.Count > 0 ? line : null, tools.Length > 0 ? Ui.Quiet(Lang.Tabs.With(tools, Ui.Long(TimeSpan.FromSeconds(built.Seconds)), commit), "Small") : null);
     }
 

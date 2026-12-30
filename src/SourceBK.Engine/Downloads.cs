@@ -99,7 +99,7 @@ public static class Downloads
     }
 
     static Exception Explain(Exception ex, string url, CancellationToken cancel) =>
-        cancel.IsCancellationRequested ? new OperationCanceledException(cancel) : ex as Problem ?? new Problem(Lang.Download.Couldnt(new Uri(url).Host, ex.Message));
+        cancel.IsCancellationRequested ? new OperationCanceledException(cancel) : ex as Problem ?? (ex is HttpRequestException { StatusCode: HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests } && url.StartsWith("https://api.", StringComparison.Ordinal) ? new Problem(Lang.Download.TooOften(new Uri(url).Host[4..])) : null) ?? new Problem(Lang.Download.Couldnt(new Uri(url).Host, ex.Message));
 
     /// <summary>Follows redirects, and asks how big the file is.</summary>
     internal static (Uri Real, long Size) Probe(string url, CancellationToken cancel)
