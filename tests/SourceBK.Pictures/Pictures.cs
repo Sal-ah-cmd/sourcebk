@@ -1227,45 +1227,6 @@ shell.Open(shell.PageOf("pencil"));
 Click(Lang.Odd.Fine);
 Check("or the user knows about it", !Has(Lang.Odd.Title) && Library.Odd(library.Find("pencil")!).Count == 0);
 
-// The next one's download while one is being built
-made.Hold.Reset();
-Entry one = Put("First", "app", [], [], null, "v1.0"), two = Put("Second", "app", [], [], null, "v1.0");
-shell.Work.Start(one);
-shell.Work.Start(two);
-shell.Go(Tab.Building);
-Wait(2);
-Picture("building page, the next one is here");
-Check("the next one's download comes meanwhile", Has(Lang.Builds.Here));
-made.Hold.Set();
-Done();
-Check("and both get built", library.Find("first")!.Installed != null && library.Find("second")!.Installed != null);
-
-shell.Home();
-shell.Open(new AddPage("https://github.com/makers/brush"));
-Wait(1.5);
-Picture("add, only a download", 900);
-Check("what can't be built can be had from its makers", Has(Lang.Makers.CantBuildAbout));
-Click(Lang.Makers.Switch);
-Picture("add, only a download, taken", 900);
-Click(Lang.Makers.Download);
-Done();
-Check("and is there", library.Find("brush")!.Installed?.File != null);
-shell.Open(shell.PageOf("brush", Part.Build));
-Wait(0.5);
-Picture("build, only from its makers");
-
-// Fifty programs
-library = new(new Home(Path.Combine(temp, "fifty")), null, made, made);
-for (int i = 0; i < 50; i++) Put($"Program {i}", "app", [i % 2 == 0 ? "3D" : "Games"], [], "v1.0", "v1.0");
-shell.Use(library);
-System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
-shell.Home();
-Dispatcher.UIThread.RunJobs();
-AvaloniaHeadlessPlatform.ForceRenderTimerTick(1);
-Console.WriteLine($"A library of 50 programs shows after {clock.ElapsedMilliseconds} ms");
-Check("that's quick enough", clock.ElapsedMilliseconds < 1000);
-Picture("fifty programs");
-
 // A program that only gets to what the user picks
 shell.Open(shell.PageOf("pencil", Part.Launch));
 Check("a program that isn't locked in gets everywhere, and it says so", Has(Lang.Locked.Open) && !Has(Lang.Locked.Internet));
@@ -1331,6 +1292,48 @@ Check("and its page says what it is, and what ends it", Has(Lang.Holes.Has("Penc
 Click(Lang.Holes.Fine);
 Wait(0.5);
 Check("the user can know about it", !Has(Lang.Holes.Fine) && Library.Risks(library.Find("pencil")!).Count == 0);
+library.Change(library.Find("pencil")!, c => c with { Holes = [], Latest = library.Find("pencil")!.Installed!.Version });
+Makers.Forget();
+Makers.Get = (url, _) => System.Text.Encoding.UTF8.GetBytes(url.Contains("/pencil/") || url.Contains("/brush/") ? Published(url.Contains("/brush/") ? "brush" : "pencil") : "[]");
+
+// The next one's download while one is being built
+made.Hold.Reset();
+Entry one = Put("First", "app", [], [], null, "v1.0"), two = Put("Second", "app", [], [], null, "v1.0");
+shell.Work.Start(one);
+shell.Work.Start(two);
+shell.Go(Tab.Building);
+Wait(2);
+Picture("building page, the next one is here");
+Check("the next one's download comes meanwhile", Has(Lang.Builds.Here));
+made.Hold.Set();
+Done();
+Check("and both get built", library.Find("first")!.Installed != null && library.Find("second")!.Installed != null);
+
+shell.Home();
+shell.Open(new AddPage("https://github.com/makers/brush"));
+Wait(1.5);
+Picture("add, only a download", 900);
+Check("what can't be built can be had from its makers", Has(Lang.Makers.CantBuildAbout));
+Click(Lang.Makers.Switch);
+Picture("add, only a download, taken", 900);
+Click(Lang.Makers.Download);
+Done();
+Check("and is there", library.Find("brush")!.Installed?.File != null);
+shell.Open(shell.PageOf("brush", Part.Build));
+Wait(0.5);
+Picture("build, only from its makers");
+
+// Fifty programs
+library = new(new Home(Path.Combine(temp, "fifty")), null, made, made);
+for (int i = 0; i < 50; i++) Put($"Program {i}", "app", [i % 2 == 0 ? "3D" : "Games"], [], "v1.0", "v1.0");
+shell.Use(library);
+System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+shell.Home();
+Dispatcher.UIThread.RunJobs();
+AvaloniaHeadlessPlatform.ForceRenderTimerTick(1);
+Console.WriteLine($"A library of 50 programs shows after {clock.ElapsedMilliseconds} ms");
+Check("that's quick enough", clock.ElapsedMilliseconds < 1000);
+Picture("fifty programs");
 
 Console.WriteLine(problems == 0 ? "All good" : $"{problems} problems");
 return problems == 0 ? 0 : 1;

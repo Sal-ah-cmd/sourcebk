@@ -59,7 +59,7 @@ static class Lockers
             equal("not what's meant to be safe", string.Join(' ', new[] { real, data, library.Home.Root, Path.GetPathRoot(real)!, f.App, @"\\server\share" }.Select(Why)), "too much too much too much drive too much elsewhere");
 
             Program(("diary", "read", diary, ""), ("program", "read", Path.Combine(f.App, ProgramFolder.Record), ""));
-            entry = library.Change(library.Find("demo")!, c => c with { Arguments = windows ? $"/d /c \"{Path.Combine(f.App, "report.cmd")}\"" : null });
+            entry = library.Change(library.Find("demo")!, c => c with { Arguments = windows ? $"/d /c call \"{Path.Combine(f.App, "report.cmd")}\"" : null });
             equal("a program that isn't locked in has its usual settings", Backups.Places(entry).Count == 1 && Backups.Places(entry)[0].StartsWith(roaming, StringComparison.Ordinal), true);
             entry = library.Lock(entry, new());
             equal("one that is begins with a copy of them, without what passes", (File.Exists(Path.Combine(places, "Demo", "settings.ini")), File.Exists(Path.Combine(places, "Demo", "Cache", "x"))), (true, false));
@@ -110,7 +110,7 @@ static class Lockers
             if (windows) File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), Path.Combine(Directory.CreateDirectory(f.App).FullName, start), true); else Directory.CreateDirectory(f.App);
             Program(("own", "read", Path.Combine(places, "Demo", "settings.ini"), ""));
             entry = library.Lock(library.Find("demo")!, new() { Folders = [art] });
-            library.Change(entry, c => c with { Arguments = windows ? $"/d /c \"{Path.Combine(f.App, "report.cmd")}\"" : null });
+            library.Change(entry, c => c with { Arguments = windows ? $"/d /c call \"{Path.Combine(f.App, "report.cmd")}\"" : null });
             equal("installed again, it finds them", Run(), "own=yes");
             equal("and they go if they're to go, but never what it had links to", (library.Remove(library.Find("demo")!, new() { Settings = true, Own = true }), Directory.Exists(f.Root), File.Exists(Path.Combine(art, "cat.txt")), File.Exists(beside)), (No, false, true, true));
         }
