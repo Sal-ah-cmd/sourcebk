@@ -58,8 +58,13 @@ function PickFile($title, $file) {
     function Is($what, $value) { [System.Windows.Automation.PropertyCondition]::new($what, $value) }
     for ($i = 0; $i -lt 30 -and -not $dialog; $i++) { Start-Sleep 1; $dialog = $auto::RootElement.FindFirst($all, (Is $auto::NameProperty $title)) }
     if (-not $dialog) { Check "there's a window ""$title""" $false; return }
-    Start-Sleep 2
-    $edit = $dialog.FindFirst($all, [System.Windows.Automation.AndCondition]::new((Is $auto::NameProperty 'File name:'), (Is $auto::ControlTypeProperty ([System.Windows.Automation.ControlType]::Edit))))
+    for ($i = 0; $i -lt 20 -and -not $edit; $i++) { Start-Sleep 2; $edit = $dialog.FindFirst($all, [System.Windows.Automation.AndCondition]::new((Is $auto::NameProperty 'File name:'), (Is $auto::ControlTypeProperty ([System.Windows.Automation.ControlType]::Edit)))) }
+    if (-not $edit) {
+        Picture 'no box for a file name'
+        $dialog.FindAll($all, [System.Windows.Automation.Condition]::TrueCondition) | Select-Object -First 60 | ForEach-Object { "     $($_.Current.ControlType.ProgrammaticName) ""$($_.Current.Name)"" $($_.Current.AutomationId)" }
+        Check "there's a box for a file name" $false
+        return
+    }
     $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($file)
     Start-Sleep 1
     $open = $dialog.FindFirst($all, [System.Windows.Automation.AndCondition]::new((Is $auto::AutomationIdProperty '1'), (Is $auto::NameProperty 'Open'))) # A file in the list can have the same number.
