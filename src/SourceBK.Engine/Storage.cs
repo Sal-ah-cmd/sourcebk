@@ -69,7 +69,7 @@ public static class Storage
         if (most <= 0) return 0;
         Usage usage = Measure(library);
         long over = usage.All - most;
-        foreach (ProgramShare share in usage.Programs.Where(p => p.Build > 0).OrderBy(p => p.Used))
+        foreach (ProgramShare share in usage.Programs.Where(p => p.Build > 0 && library.Still(p.Entry.Folder)).OrderBy(p => p.Used))
         {
             if (over <= 0) return 0;
             Library.Clear(share.Entry.Folder);

@@ -16,6 +16,9 @@ public interface IBuildPlace
     /// <summary>Gets a program's folders ready before anything is put into them. Dispose the result once the build is over.</summary>
     IDisposable Enter(ProgramFolder program);
 
+    /// <summary>Only makes the folders ready to be filled, without anything that a build which is running at the same time would notice.</summary>
+    void Ready(ProgramFolder program) => Directory.CreateDirectory(program.Work);
+
     /// <summary>Lets a finished program see what programs need to start, and a build doesn't. Until the result is disposed.</summary>
     IDisposable Try(ProgramFolder program);
 
@@ -48,16 +51,22 @@ public sealed class LocalBuild : IBuildPlace
 
     public DriveGuard? Guard { get; set; }
 
-    public IDisposable Enter(ProgramFolder program)
+    public void Ready(ProgramFolder program)
     {
         Directory.CreateDirectory(program.Work);
         // What the last build left. From here on, SourceBK itself works in these folders again, without the cage.
         if (OperatingSystem.IsWindows()) Files.Unlink(program.Work);
         else foreach (string own in Parts(program)) if (Files.Linked(own)) File.Delete(own);
-        string home = Path.GetFullPath(Path.Combine(program.Root, "..", "..")), tools = Path.Combine(home, "tools");
-        if (!OperatingSystem.IsWindows()) return new Drives([home]);
+        if (!OperatingSystem.IsWindows()) return;
         // First of all, while the folder is empty: everything that lands in it later inherits this.
         WindowsProcess.Allow(Cage(program), program.Work, true);
+    }
+
+    public IDisposable Enter(ProgramFolder program)
+    {
+        Ready(program);
+        string home = Path.GetFullPath(Path.Combine(program.Root, "..", "..")), tools = Path.Combine(home, "tools");
+        if (!OperatingSystem.IsWindows()) return new Drives([home]);
         Profile.Furnish(program.Temp);
         Directory.CreateDirectory(tools); // Before there's anything in it: the first build of all needs its drive, too.
         return drives = new([home, .. Library.Elsewhere(home)], program.Work, tools);
@@ -168,6 +177,10 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         commit ??= source.Fetch(recipe.Source, release, choices.Ids.GetValueOrDefault(release), program.Source, program.Given, say, log, cancel);
         log($"Source is {(commit.Contains(':') ? commit : $"commit {commit}")}");
         Files.Write(CommitFile(program), commit);
+        List<(string, string, string)> edited = [];
+        string? edits = Edits.Print(program);
+        if (edits != null && Edits.Apply(program, program.Source, Versions.Pretty(release), (mine, before, theirs) => Merge(mine, before, theirs, Versions.Pretty(release), say, cancel), log, out edited) is { Count: > 0 } stuck)
+            throw new Unanswered(new() { Release = release, Edits = stuck }, Lang.Edits.DontFit(Versions.Pretty(release), stuck));
         IReadOnlyList<string> came = work != null || entry.Start == null ? source.Tracked(program.Source, program.Given) : [];
         if (work != null)
         {
@@ -255,8 +268,9 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             Name = recipe.Name, Version = release, Commit = commit, Source = recipe.Source, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = start, Date = began,
             // Made for a terminal, and nothing to see when it was started: that's a tool to type commands for.
             Kind = start == null ? Kinds.Files : recipe.Type != null && !windows && trial is Trial.Good or Trial.Ended && Finder.InConsole(Path.Combine(program.Fresh, start)) ? Kinds.Command : null,
-            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null, Trial = trial,
+            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Edits = edits, Tools = ready.Where(t => t.Key != "git-answers").ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null, Trial = trial,
         };
+        if (edited.Count > 0) { Edits.GoOn(program, edited); built.Edits = Edits.Print(program); }
         Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.
         log($"Finished in {built.Seconds} seconds");
         return built;

@@ -213,6 +213,9 @@ public sealed record Choices : IFormatted
     public bool NoBackups { get; set; }          // Its settings aren't saved before updates.
     public string? Settled { get; set; }         // After going back a version: the backup up to which the user wants to keep the settings as they are.
     public DateTimeOffset? Opened { get; set; }  // When it was last opened from SourceBK.
+    public List<string> Odd { get; set; } = [];  // Files that weren't as they were installed when SourceBK last looked.
+    public DateTimeOffset? Looked { get; set; }  // And when that was.
+    public Dictionary<string, string> Fine { get; set; } = []; // Such files that the user knows about, and what they were then.
     public DateTimeOffset? Checked { get; set; }
     public string? Latest { get; set; }
     public Dictionary<string, DateTimeOffset> Seen { get; set; } = []; // When each new release was first noticed.
@@ -232,6 +235,7 @@ public sealed record Question : IFormatted
     public Recipe? Steps { get; set; }     // It's built in a way the user hasn't seen.
     public string? Scripts { get; set; }   // Its parts bring scripts of their own that weren't run, or not in this version.
     public string? Trial { get; set; }     // It was built, but closes right after it starts, with this code. The one in use doesn't.
+    public List<string>? Edits { get; set; } // The user's changes to these files don't fit this version.
 
     /// <summary>Those parts by name, "sound-box@2.1.1".</summary>
     [JsonIgnore] public string Parts => Scripts == null ? "" : string.Join(", ", Scripts.Split(' ').Where(w => w.LastIndexOf('@') > 0)) is { Length: > 0 } names ? names : Scripts;
@@ -283,6 +287,7 @@ public record Head : IFormatted
     public DateTimeOffset Date { get; set; }
     public int Seconds { get; set; }
     public Dictionary<string, bool> Options { get; set; } = [];
+    public string? Edits { get; set; }           // Which of the user's own changes to the code are in it, as a fingerprint of them all.
     public Dictionary<string, string> Tools { get; set; } = [];
     public bool? Scanned { get; set; }           // Windows Defender looked through it and found nothing.
     public bool? Tried { get; set; }             // It did a small job before it went in. Only with a recipe that has one.
@@ -323,6 +328,7 @@ public sealed record Settings : IFormatted
     public string Theme { get; set; } = "system";
     public bool DesktopShortcuts { get; set; }
     public bool OfferPrevious { get; set; } = true;
+    public bool CheckFiles { get; set; } = true; // Whether a program's files are what was installed, before it's opened and once a day.
     public bool? Library { get; set; }           // The sidebar and its pages. Unset, it's as it was installed: Light goes without.
     public string Group { get; set; } = "category";
     public string Sort { get; set; } = "name";
@@ -345,6 +351,7 @@ public sealed record Settings : IFormatted
 [JsonSerializable(typeof(Taken))]
 [JsonSerializable(typeof(Question))]
 [JsonSerializable(typeof(Changed))]
+[JsonSerializable(typeof(Swapped))]
 [JsonSerializable(typeof(Head))]
 [JsonSerializable(typeof(Built))]
 [JsonSerializable(typeof(Settings))]

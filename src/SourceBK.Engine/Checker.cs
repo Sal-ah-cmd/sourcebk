@@ -17,6 +17,17 @@ public static class Checker
             log($"{shaky.Recipe.Name}: {Versions.Pretty(shaky.Installed!.Version)} closed by itself {shaky.Choices.Closes} times");
             news.Add(new(Lang.News.KeepsClosing(Versions.Named(shaky.Recipe.Name, shaky.Installed.Version)), Lang.News.OpenToGoBack, shaky.Id));
         }
+        foreach (Entry old in library.Programs().Where(p => settings.CheckFiles && p.Installed != null && !p.Folder.Away && (p.Choices.Looked is not { } last || DateTimeOffset.UtcNow - last > TimeSpan.FromHours(20))))
+        {
+            cancel.ThrowIfCancellationRequested();
+            try
+            {
+                List<(string File, Wrong What)> odd = library.LookOver(old, cancel);
+                foreach ((string file, Wrong what) in odd) log($"{old.Recipe.Name}: {file} isn't as it was installed ({what})");
+                if (odd.Exists(o => !old.Choices.Odd.Contains(o.File))) news.Add(new(Lang.News.NotAsInstalled(old.Recipe.Name), Lang.News.OpenToDecide, old.Id)); // Said once.
+            }
+            catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { log($"{old.Recipe.Name}: {ex.Message}"); }
+        }
         foreach (Entry program in library.Programs())
         {
             cancel.ThrowIfCancellationRequested();
@@ -52,7 +63,7 @@ public static class Checker
             catch (Unanswered ex)
             {
                 log($"{name}: {ex.Message}");
-                news.Add(new(Lang.News.NeedsYou(Versions.Named(name, ex.Question.Release)), ex.Question.Trial != null ? Lang.News.WontStay : ex.Question.Moved != null ? Lang.News.Moved : ex.Question.Origin != null ? Lang.News.OtherKeeper : Lang.News.OtherSteps, program.Id));
+                news.Add(new(Lang.News.NeedsYou(Versions.Named(name, ex.Question.Release)), ex.Question.Trial != null ? Lang.News.WontStay : ex.Question.Moved != null ? Lang.News.Moved : ex.Question.Origin != null ? Lang.News.OtherKeeper : ex.Question.Edits != null ? Lang.News.OtherEdits : Lang.News.OtherSteps, program.Id));
             }
             catch (BuildProblem ex)
             {

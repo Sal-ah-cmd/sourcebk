@@ -8,7 +8,7 @@ namespace SourceBK;
 /// <summary>What a zip, a download link and a folder have in common: there's one version, and it's whatever is there now.</summary>
 public abstract class LooseSource : ISource
 {
-    readonly Dictionary<string, List<string>> came = [];
+    readonly System.Collections.Concurrent.ConcurrentDictionary<string, List<string>> came = [];
 
     public abstract bool Handles(string link);
     public Dictionary<string, string> Releases(string link, CancellationToken cancel) => [];
@@ -99,9 +99,19 @@ public sealed class DownloadSource(Home home) : LooseSource
         return file;
     }
 
-    public override IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel) => Archives.Look(Get(link, release, say, cancel), folder, cancel);
+    public override IReadOnlyList<string> Peek(string link, string release, string folder, IReadOnlyList<string> wanted, Action<Progress> say, CancellationToken cancel)
+    {
+        lock (gate) return Archives.Look(Get(link, release, say, cancel), folder, cancel);
+    }
+
+    readonly Lock gate = new(); // There's only one place for the last file, and one can be downloaded while another is looked at.
 
     public override string Fetch(string link, string release, string? id, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    {
+        lock (gate) return Fetched(link, release, folder, keep, say, log, cancel);
+    }
+
+    string Fetched(string link, string release, string folder, string keep, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         string file = Get(link, release, say, cancel), print = Unpacked(file, folder, keep, say, log, cancel);
         Store(file, link, print, keep); // The link may lead nowhere one day.

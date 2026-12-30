@@ -24,6 +24,13 @@ sealed class Job(Entry entry, string? release, bool again)
     public string? Problem { get; set; }
     public MissingTool? Missing { get; set; }
 
+    /// <summary>How far its download is, while another program is still being built. Null before that begins, and if it couldn't.</summary>
+    public Progress? Coming { get; set; }
+
+    /// <summary>What it needs is here already.</summary>
+    public bool Ready { get; set; }
+    public bool Failed { get; set; }
+
     /// <summary>What it builds, "Furnace 0.6.8".</summary>
     public string Name => Release.Length == 0 || Versions.IsCode(Release) ? entry.Recipe.Name : Ui.Named(entry, Release);
 
@@ -80,7 +87,19 @@ sealed class Work(Library library)
             job.Began = DateTime.Now;
             Changed?.Invoke();
             bool stopped = false;
-            try { job.Result = await Task.Run(() => Build(job)); }
+            Ahead(job);
+            try
+            {
+                if (coming is { } still) // Its own download, which began while the one before was being built.
+                {
+                    job.Latest = job.Coming ?? job.Latest;
+                    watched = job;
+                    await still;
+                    (watched, coming) = (null, null);
+                    job.Stop.Token.ThrowIfCancellationRequested();
+                }
+                job.Result = await Task.Run(() => Build(job));
+            }
             catch (OperationCanceledException) { stopped = true; }
             catch (MissingTool ex) { job.Missing = ex; job.Problem = ex.Message; }
             catch (Problem ex) { job.Problem = ex.Message; }
@@ -91,6 +110,42 @@ sealed class Work(Library library)
             if (!stopped) past.Insert(0, job);
         }
         Changed?.Invoke();
+    }
+
+    Task? coming; // What's being downloaded for the next one in line.
+    Job? watched;
+
+    /// <summary>
+    /// While one program is being compiled, its processor is busy and the internet isn't. So the next one's source comes then.
+    /// Only the next one: what's further back may still be taken out of the line.
+    /// </summary>
+    async void Ahead(Job now)
+    {
+        while (now.Running)
+        {
+            await Task.Delay(500);
+            if (!now.Running || !now.Latest.Text.StartsWith(Lang.Build.Building(""), StringComparison.Ordinal) || line.Count == 0) continue;
+            Job next = line[0];
+            if (next.Ready || next.Coming != null || next.Again || next.Failed) continue;
+            next.Coming = new(Lang.Build.GettingReady);
+            Task task = coming = Task.Run(() =>
+            {
+                try
+                {
+                    string? release = library.Ahead(next.Entry, next.Release, p => { next.Coming = p; if (watched == next) next.Latest = p; }, next.Stop.Token);
+                    if (release != null) (next.Release, next.Ready) = (release, true);
+                }
+                catch (Exception) { } // The build runs into the same, and says so.
+                next.Failed = !next.Ready;
+                next.Coming = null;
+            });
+            Changed?.Invoke();
+            // Whatever comes first: if the build ends, the next one begins by waiting for this.
+            while (!task.IsCompleted && now.Running) await Task.Delay(200);
+            if (!now.Running) return;
+            if (coming == task) coming = null;
+            Changed?.Invoke();
+        }
     }
 
     Outcome Build(Job job)

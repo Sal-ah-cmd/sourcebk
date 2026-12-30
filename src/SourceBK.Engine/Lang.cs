@@ -144,6 +144,8 @@ public static class Lang
     {
         public const string None = "Nothing is being built.", NoneAbout = "New programs and updates show up here, one after the other.", Next = "Next", Waits = "Waits for its turn", TakeOut = "Take it out", Done = "Done since you opened SourceBK";
         public static string Installed(string when, string took) => $"Installed {when}. Took {took}.";
+        public const string Here = "Waits for its turn. Its download is here already.";
+        public static string Coming(int percent) => percent is > 0 and < 100 ? $"Waits for its turn. Downloading it meanwhile, {percent / 5 * 5} percent." : "Waits for its turn. Downloading it meanwhile.";
         /// <summary>Said in steps, or it would jump about.</summary>
         public static string Left(TimeSpan time) => time.TotalMinutes >= 90 ? $"About {time.TotalHours:0.#} hours left" : time.TotalSeconds >= 90 ? $"About {Minutes((int)Math.Round(time.TotalMinutes))} left" : time.TotalSeconds >= 5 ? "Less than 2 minutes left" : "Almost done";
         public static string Hours(int hours, int minutes) => $"{hours} h {minutes} min";
@@ -180,6 +182,7 @@ public static class Lang
         public static string ToTry(string have) => $"{have}, here to try";
         public static string AsZip(string have) => $"{have}, packed as a zip";
         public static string KeepsClosing(string have) => $"{have} keeps closing by itself";
+        public static string Odd(string have) => $"{have}, its files were changed";
         public static string Gone(string have) => $"{have}, its project is gone from the internet";
         public static string Back(string have) => $"{have}, you went back to it";
         public static string Passed(string have, string version) => $"{have}, you skipped {version}";
@@ -516,6 +519,8 @@ public static class Lang
         public static string ProjectGone(string name) => $"{name}'s project is gone from the internet";
         public const string OpenToGoBack = "The version before is still here. Open SourceBK to go back.", WontStay = "It closes right after it starts, so it wasn't installed. Open SourceBK to decide.",
             ProjectGoneAbout = "What you have stays and goes on working. There won't be any updates.";
+        public static string NotAsInstalled(string name) => $"{name}'s files were changed";
+        public const string OpenToDecide = "That can be an update that it made itself, or something that shouldn't be there. Open SourceBK to decide.", OtherEdits = "It changed the same places in its code as you. Open SourceBK to decide.";
         public static string LowSpace(string free, string drive) => $"Only {free} left on {drive}";
         public static string LowSpaceAbout(string builds) => $"SourceBK's build files take up {builds}. Open SourceBK to clear some.";
         public static string OnceClosed(string name) => $"It goes in once you close {name}.";
@@ -725,6 +730,56 @@ public static class Lang
     }
 
     // ---- Where source comes from ----
+
+    /// <summary>The user's own files in place of the program's.</summary>
+    public static class Swaps
+    {
+        public const string Title = "Its files", About = "Put a file of your own in place of one of the program's: a splash screen, a sound, a picture or a translation. Yours stay through updates, and the originals are kept.",
+            Pick = "Swap a file", Heading = "Swap a file", Search = "Search for a file", Kinds = "Kind of file", All = "All files", Pictures = "Pictures", Sounds = "Sounds", Texts = "Texts and data", Swap = "Swap", Another = "Choose another", Original = "Use the original",
+            Yours = "Yours is in its place.", Later = "Yours goes in as soon as the program is closed and nothing is being built.", Missing = "This version doesn't have this file anymore, so yours isn't used. It's kept in case the file comes back.",
+            Itself = "That's the program itself. You can change its icon above, or its code under Build.", None = "No file fits that.", Runs = "This file runs as part of the program. Only put one in its place that you trust.",
+            NotThere = "Build the program first. Then you can swap its files.", InCode = "A file that you don't find here is packed inside the program. Then swap it in the source code, under Build.";
+        public static string NoFile(string path) => $"This version has no {path}.";
+        public static string OtherKind(string path, string kind) => $"{path} can only be swapped for {(kind.Length == 0 ? "a file without an ending" : $"another {kind} file")}. The program expects that kind.";
+        public static string PickFor(string path) => $"Pick a file to put in place of {path}";
+        public static string Sizes(string theirs, string yours) => $"The original is {theirs} pixels large, and yours is {yours}. If it looks wrong, use one of the same size.";
+        public static string More(int count) => count == 1 ? "1 more file. Search for it to see it." : $"{count:N0} more files. Search to see them.";
+        public static string Done(string path) => $"Your file is in place of {path} now.";
+        public static string Back(string path) => $"The original {path} is back.";
+    }
+
+    /// <summary>Files that aren't as SourceBK installed them.</summary>
+    public static class Odd
+    {
+        public const string Title = "Its files aren't as SourceBK installed them", Mend = "Put the right ones back", Fine = "I know about this", Setting = "Check programs before opening them",
+            SettingAbout = "Compares what a program runs with what was installed, before you open it from SourceBK and once a day. It finds changes by other programs, such as a virus. It can't stop them.",
+            About = "Some programs update themselves, and then this is fine. It can also be a virus, or an antivirus that took something away. If you don't know where it comes from, put the right ones back.";
+        public static string Stopped(string name, int count) => $"{name} wasn't opened. {(count == 1 ? "One of its files isn't" : $"{count} of its files aren't")} as SourceBK installed {(count == 1 ? "it" : "them")}.";
+        public static string Say(Wrong what) => what switch { Wrong.Changed => "was changed", Wrong.Missing => "is gone", _ => "wasn't there before" };
+        public static string Line(string file, Wrong what) => $"{file} {Say(what)}";
+        public static string More(int count) => $"and {count} more";
+        public static string Open(string id) => $"To open it anyway: sourcebk open {id} anyway";
+        public static string Repair(string id) => $"To put the right ones back: sourcebk repair {id}";
+    }
+
+    /// <summary>The user's own changes to a program's code.</summary>
+    public static class Edits
+    {
+        public const string Yours = "yours", Title = "Your changes to the code", About = "Change any file of the source code, or put one of your own in its place. Your changes go into this version when it's built again, and into every new one.",
+            Pick = "Change a file", Heading = "Change a file of the source code", Looking = "Getting the source code ready...", Edit = "Edit", Open = "Open", Folder = "Show it in its folder", Undo = "Take it back", Swap = "Use another file",
+            Same = "Opened, but nothing in it is different yet.", In = "In the version you have.", Waits = "Goes in with the next build.", Build = "Build it with your changes", BuildWithout = "Build it without this",
+            NotYet = "Your changes aren't in the version you have yet.", NotTheirs = "This program comes from its makers as a finished file. To change its code, choose your own build above.",
+            Sort = "Sort it out", Without = "Build it without them", DontFitTitle = "changed the same places as you", Gone = "isn't in this version anymore",
+            DontFitAbout = "You can sort it out: both versions are then in one file, with marks around them. Keep the lines you want, delete the rest and the marks, and save it. Or build this version without these changes.",
+            Safe = "Your changes are yours alone. They stay on this PC, and nobody checks what they do.", Binary = "This isn't a text. You can only put another file in its place.";
+        public static string DontFit(string version, IReadOnlyCollection<string> files) => $"Your changes to {All(files)} don't fit {version}, so it wasn't built.";
+        public static string Heading1(string name) => $"{name} changed the same places as you";
+        public static string Marked(string file) => $"There are still marks between two versions in {file}. Keep the lines you want, and delete the rest and the marks.";
+        public static string OwnFolder(string folder) => $"This program is built from your own folder. Change its files there: {folder}";
+        public static string Sorting(int count) => $"{(count == 1 ? "The file is" : $"{count} files are")} open. Look for the marks <<<<<<< and >>>>>>>, save, and build this version again.";
+        public static string File(string file) => $"This is your copy: {file}";
+        public static string Undone(string path) => $"Your change to {path} is gone. The next build is without it.";
+    }
 
     public static class Source
     {

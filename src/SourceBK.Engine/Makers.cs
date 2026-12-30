@@ -230,10 +230,24 @@ public static partial class Makers
     internal static string? Kept(ProgramFolder program, string commit) =>
         commit.StartsWith(Sha, StringComparison.Ordinal) && commit[Sha.Length..] is { Length: 64 } print && print.All(char.IsAsciiHexDigitLower) && Path.Combine(Folder(program), print) is var folder && Directory.Exists(folder) ? Directory.GetFiles(folder).FirstOrDefault() : null;
 
+    static string Got(ProgramFolder program) => Path.Combine(Folder(program), "ahead.txt");
+
+    /// <summary>Gets a file that's needed for a later build, and writes down what it was.</summary>
+    internal static void Ahead(ProgramFolder program, MakersRelease release, MakersFile file, Action<Progress> say, CancellationToken cancel)
+    {
+        (_, string commit, bool proven) = Take(program, release, file, say, _ => { }, cancel);
+        Files.Write(Got(program), $"{file.Print}\n{commit}\n{proven}");
+    }
+
     /// <summary>Gets the file, compares it with what it should be, and puts it where it stays. "Proven" is false if nobody published what it should be.</summary>
     internal static (string File, string Commit, bool Proven) Take(ProgramFolder program, MakersRelease release, MakersFile file, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         string title = Lang.Build.Downloading(file.Name), part = Path.Combine(Folder(program), "part");
+        if (File.Exists(Got(program)) && File.ReadAllLines(Got(program)) is [var print0, var commit0, var proven0] && print0 == file.Print && Kept(program, commit0) is { } there && Sha + Files.Hash(there) == commit0)
+        {
+            log($"{file.Name} was downloaded while another program was being built");
+            return (there, commit0, proven0 == bool.TrueString);
+        }
         Files.Delete(part);
         Directory.CreateDirectory(part);
         string fresh = Path.Combine(part, file.Name);
@@ -260,6 +274,7 @@ public static partial class Makers
     internal static void Hold(ProgramFolder program, string commit)
     {
         if (!Directory.Exists(Folder(program))) return;
+        File.Delete(Got(program));
         foreach (string old in Directory.GetDirectories(Folder(program))) if (Sha + Path.GetFileName(old) != commit) Files.Delete(old);
     }
 }

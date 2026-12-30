@@ -220,7 +220,7 @@ static class Picks
         {
             equal("it stays until it was opened", (library.Sweep().Count, library.Due(toy, ["v2.0"], false), library.Auto(toy)), (0, (string?)null, false));
             File.Copy(program, toy.Exe!, true);
-            library.Open(toy);
+            library.Open(toy, sure: true);
             Thread.Sleep(500);
             equal("and while it's open", library.Sweep().Count, 0);
             Put(Path.Combine(Apart.At(toy), "Toy", "toy.ini"), "x");

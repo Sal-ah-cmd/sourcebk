@@ -159,6 +159,7 @@ public sealed partial class Library
         entry = Now(entry);
         if (entry.Question is not { } asked) return entry;
         if (asked.Steps != null) entry = Add(asked.Steps);
+        foreach (string path in asked.Edits ?? []) Edits.Drop(entry.Folder, path); // This version goes without them.
         entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Ids = asked.Moved == null || c.Makers ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Prints = asked.Moved == null || !c.Makers ? c.Prints : new(c.Prints) { [asked.Release] = asked.Moved }, Trust = asked.Trial == null ? c.Trust : asked.Release, Origin = asked.Origin ?? c.Origin, Keeper = asked.Origin == null ? c.Keeper : asked.Keeper, Failed = null });
         File.Delete(entry.Folder.Question);
         Interlocked.Increment(ref changes);
@@ -292,6 +293,7 @@ public sealed partial class Library
         if (entry.Choices.Version != null || entry.Choices.Install == Installs.Try && entry.Installed != null) return null; // Picked on purpose, so it stays. Or gone soon.
         string? next = byHand ? Versions.Latest(releases, entry.Choices.Betas)
             : Versions.Ripe(releases, entry.Choices.Betas, entry.Choices.Seen, WaitDays(entry), DateTimeOffset.UtcNow);
+        if (!byHand && Outdated(entry)) return null; // Someone is working on its code. Half a change is no good in a new version.
         if (next == null || next == entry.Choices.Skip || !byHand && entry.Choices.Failed == next) return null;
         if ((entry.Waiting ?? entry.Installed) is not { } have) return next;
         if (!byHand && Versions.IsCode(have.Version) && Versions.IsCode(next) && !Address.Local(entry.Recipe.Source) && DateTimeOffset.Now - have.Date < Rest) return null;
@@ -362,7 +364,7 @@ public sealed partial class Library
                 bool gone = Versions.IsCode(release) && !source.KeepsOld; // Of a zip or a folder there's only what it is now.
                 if (!makers) source.Hold([.. new[] { entry.Installed, entry.Previous, entry.Waiting }.Where(b => b?.File == null).Select(b => b?.Commit).OfType<string>()], entry.Folder.Given);
                 // Steps that were worked out differ from version to version, and that's how it should be.
-                if (!again && entry.Previous?.Version == release && Ours(entry, entry.Previous) && (entry.Recipe.Type != null || gone || Same(entry, entry.Previous)))
+                if (!again && entry.Previous?.Version == release && Ours(entry, entry.Previous) && (entry.Recipe.Type != null || gone || Same(entry, entry.Previous, false)))
                 {
                     // The version from before is still here, so there's nothing to build.
                     Write($"{Versions.Pretty(release)} is still here");
@@ -517,8 +519,8 @@ public sealed partial class Library
     }
 
     /// <summary>A build only counts as the same if the recipe and the chosen parts are the same too.</summary>
-    static bool Same(Entry entry, Built built) => entry.Choices.Makers ? built.File != null && (entry.Choices.Like == null || Makers.Like(built.File) == entry.Choices.Like) :
-        built.Recipe == Builder.Print(entry.Recipe) && entry.Recipe.Options.All(o => built.Options.GetValueOrDefault(o.Key) == entry.Choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
+    static bool Same(Entry entry, Built built, bool edits = true) => entry.Choices.Makers ? built.File != null && (entry.Choices.Like == null || Makers.Like(built.File) == entry.Choices.Like) :
+        built.Recipe == Builder.Print(entry.Recipe) && (!edits || built.Edits == Edits.Print(entry.Folder)) && entry.Recipe.Options.All(o => built.Options.GetValueOrDefault(o.Key) == entry.Choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
 
     string Lock => Path.Combine(Home.Root, "busy");
 
@@ -531,6 +533,7 @@ public sealed partial class Library
     /// <summary>The window and the background check can both want to build. Only one may.</summary>
     FileStream OnlyOne()
     {
+        if (Coming != null) throw new Problem(Lang.Library.Busy); // Something is being downloaded for the build after the one that just ended.
         try { return new(Lock, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem(Lang.Library.Busy); }
     }
@@ -600,7 +603,7 @@ public sealed partial class Library
         }
         Keep.MoveLinks(old, f.App);
         if (same) Recover(f);
-        entry = Change(entry, c => c with { Since = DateTimeOffset.UtcNow, Closes = 0, Closed = [] }); // What the one before did says nothing about this one.
+        entry = Change(entry, c => c with { Since = DateTimeOffset.UtcNow, Closes = 0, Closed = [], Odd = [], Looked = null }); // What the one before did says nothing about this one.
         if (entry.Choices.Bring is { } bring) entry = Bring(entry, bring, log);
         Put(entry);
         log?.Invoke($"Installed {Versions.Pretty(entry.Installed!.Version)}");
@@ -656,8 +659,11 @@ public sealed partial class Library
         if (!Directory.Exists(f.App) && Directory.Exists(f.Previous)) Files.Retry(() => Directory.Move(f.Previous, f.App));
     }
 
-    /// <summary>Starts a program the way Explorer would, in the user's documents folder, with a file of theirs if there's one.</summary>
-    public void Open(Entry entry, string? file = null)
+    /// <summary>
+    /// Starts a program the way Explorer would, in the user's documents folder, with a file of theirs if there's one. Throws
+    /// NotOurs if its files aren't what was installed, unless the user is "sure".
+    /// </summary>
+    public void Open(Entry entry, string? file = null, bool sure = false)
     {
         if (entry.Folder.Away) throw new Problem(Lang.Moving.Away(entry.Recipe.Name, entry.Folder.Far!));
         if (entry.Kind == Kinds.Files && entry.Installed != null && file == null)
@@ -666,6 +672,7 @@ public sealed partial class Library
             Change(entry, c => c with { Opened = DateTimeOffset.UtcNow });
             return;
         }
+        if (Settings.CheckFiles && !sure && entry.Installed != null && LookOver(entry) is { Count: > 0 } odd) throw new NotOurs(entry.Recipe.Name, odd);
         if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name));
         if (entry.Kind == Kinds.Command)
         {
@@ -968,6 +975,7 @@ public sealed partial class Library
         if (entry.Installed is not { } built) return (changed, missing, 0, 0);
         string app = entry.Folder.App;
         Changed worn = Own.Of(app);
+        Swapped swapped = Swaps.In(app);
         foreach ((string file, string print) in built.Files)
         {
             cancel.ThrowIfCancellationRequested();
@@ -975,6 +983,7 @@ public sealed partial class Library
             // With the user's icon in it, the program file is another one. Then its original has to be whole, and the changed one as it was made.
             bool dressed = worn.File != null && Files.Names.Equals(worn.File.Replace('\\', '/'), file);
             if (!File.Exists(at)) missing.Add(file);
+            else if (swapped.Files.TryGetValue(file, out string? theirs)) { if (Files.Hash(at) != theirs || Files.Hash(Swaps.Original(app, file)) != print) changed.Add(file); else same++; }
             else if (dressed ? Files.Hash(at) != worn.Sha256 || Files.Hash(Own.Original(app, worn.File!)) != print : Files.Hash(at) != print) changed.Add(file);
             else same++;
         }
@@ -1105,6 +1114,9 @@ public sealed partial class Library
 
     /// <summary>Deletes a program's build files. Its source stays, packed: git or our copy of the zip can lay it out again.</summary>
     internal static void Clear(ProgramFolder program) => Files.Delete(program.Work);
+
+    /// <summary>True if a program's build files can go: nothing is being downloaded into them.</summary>
+    internal bool Still(ProgramFolder program) => Coming != program.Id;
 }
 
 /// <summary>

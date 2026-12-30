@@ -20,7 +20,7 @@ static class Say
         {
             Status.Building => (tried.Length == 0 ? Lang.Build.GettingReady : Lang.Programs.Building(Ui.Called(tried, false)), "Quiet"),
             Status.InLine => (Lang.Shelf.State(Status.InLine), "Quiet"),
-            Status.NeedsYou => (entry.Question is { } asked ? Lang.Programs.NeedsYou(Ui.Called(asked.Release)) : Lang.Programs.KeepsClosing(have), "Problem"),
+            Status.NeedsYou => (entry.Question is { } asked ? Lang.Programs.NeedsYou(Ui.Called(asked.Release)) : Library.Shaky(entry) ? Lang.Programs.KeepsClosing(have) : Lang.Programs.Odd(have), "Problem"),
             Status.DidntBuild => (Lang.Programs.DidntBuild(tried.Length == 0 ? entry.Recipe.Name : Ui.Called(tried)), "Problem"),
             Status.Ready => (Lang.Programs.GoesIn(Ui.Called(entry.Waiting!.Version)), "Quiet"),
             Status.Pinned => (Lang.Programs.Stays(have), "Quiet"),

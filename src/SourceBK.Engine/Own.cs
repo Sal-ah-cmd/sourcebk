@@ -11,7 +11,7 @@ public sealed record Changed : IFormatted
 }
 
 /// <summary>
-/// What the user made of a program: so far, another icon. It's kept apart from the program and put back into every version that
+/// What the user made of a program: another icon, and files of their own (see Swaps). It's kept apart from the program and put back into every version that
 /// comes in. The program's own file is kept too, so the original is always there.
 /// </summary>
 public static class Own
@@ -50,6 +50,12 @@ public static class Own
             try { File.Delete(file); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
+    /// <summary>Takes the folder with the originals away once there's nothing in it anymore.</summary>
+    internal static void Tidy(string app)
+    {
+        if (Path.Combine(app, Originals) is var all && Directory.Exists(all) && Files.List(all).Count == 0) Files.Delete(all);
+    }
+
     public static Changed Of(string app)
     {
         string note = Path.Combine(app, Originals, Note);
@@ -66,7 +72,9 @@ public static class Own
     static bool Goes(Built? built) => built?.Start?.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) == true;
 
     /// <summary>True if a version has the icon it should have, or can't have it.</summary>
-    public static bool Fits(string app, Built? built, ProgramFolder folder, Choices choices) =>
+    public static bool Fits(string app, Built? built, ProgramFolder folder, Choices choices) => IconFits(app, built, folder, choices) && Swaps.Fits(app, built, folder);
+
+    static bool IconFits(string app, Built? built, ProgramFolder folder, Choices choices) =>
         !Goes(built) || !Directory.Exists(app) || Wanted(folder, choices) is var wanted && Of(app).Icon == wanted && (wanted != null || !File.Exists(Path.Combine(app, Originals, built!.Start!)));
 
     /// <summary>
@@ -75,7 +83,8 @@ public static class Own
     /// </summary>
     public static void Dress(string app, Built? built, ProgramFolder folder, Choices choices)
     {
-        if (Fits(app, built, folder, choices)) return;
+        Swaps.Dress(app, built, folder);
+        if (IconFits(app, built, folder, choices)) return;
         string start = built!.Start!, exe = Path.Combine(app, start), kept = Path.Combine(app, Originals, start), fresh = exe + ".new";
         string? wanted = Wanted(folder, choices), why = null;
         try
@@ -88,7 +97,8 @@ public static class Own
             if (wanted == null || why != null)
             {
                 if (File.Exists(kept)) Files.Retry(() => File.Move(kept, exe, true));
-                Files.Delete(Path.Combine(app, Originals));
+                if (File.Exists(Path.Combine(app, Originals, Note))) File.Delete(Path.Combine(app, Originals, Note));
+                Tidy(app);
                 if (why != null) Files.Write(Path.Combine(app, Originals, Note), Json.Text(new Changed { Icon = wanted, Why = why }));
                 return;
             }
