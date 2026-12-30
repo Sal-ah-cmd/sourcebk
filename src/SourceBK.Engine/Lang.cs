@@ -622,7 +622,7 @@ public static class Lang
     public static class Taking
     {
         public const string Title = "Another PC", About = "Take your library along as one small file. The other PC builds the programs again from their source.",
-            Save = "Save your library", Bring = "Bring one in", BringAbout = "From a file that you saved on the other PC.", From = "Do you have a library on another PC?", BringTitle = "Bring in a library", PickTitle = "Pick the file with your library", SaveTitle = "Save your library to a file", File = "SourceBK library", Name = "My library.sourcebk",
+            Save = "Save your library", Bring = "Bring one in", BringAbout = "From a file that you saved on the other PC.", From = "Do you have a library on another PC?", BringTitle = "Bring in a library", PickTitle = "Pick the file with your library", LookingAt = "Looking at where they come from...", SaveTitle = "Save your library to a file", File = "SourceBK library", Name = "My library.sourcebk",
             In = "In the file: how each program is built, what you picked for it, its icon, and what you set for SourceBK.", NotIn = "Not in it: the programs themselves, your signing key, and anything you allowed on this PC, such as drives. The other PC asks you again.",
             WithSettings = "The programs' own settings, too", WithAbout = "Brushes, layouts, accounts you're signed in to. Then keep the file to yourself. It isn't locked with a password.",
             Stays = "These stay here", Choose = "Choose the file", Only = "Only open a file that you made yourself. A program from it is built from the address you see here, and then runs like any other.",

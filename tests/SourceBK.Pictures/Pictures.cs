@@ -970,6 +970,7 @@ Backups.Homes = [("{appdata}", Path.Combine(temp, "new settings"))];
 if (!OperatingSystem.IsWindows()) DropFile(packed); else shell.Open(new BringPage(packed));
 Wait(1);
 Picture("bring in a library", 900);
+Check("and where it comes from is looked at", Has("The well-known krita", true));
 Check("everything in it is shown first", Has(Lang.Taking.Only) && Has(Lang.Taking.There) && Has("example.com/makers/krita", true) && library.Programs().Count == 1);
 Click(Lang.Taking.BringThese);
 Wait(1);

@@ -159,7 +159,16 @@ try
             string file = Path.GetFullPath(Need(1));
             (Taken taken, List<string> left) = Taking.Read(file, library.System);
             Console.WriteLine(Lang.Taking.Made($"{taken.Date.ToLocalTime():yyyy-MM-dd HH:mm}", taken.Programs.Count));
-            foreach (TakenProgram one in taken.Programs) Console.WriteLine($"{one.Recipe.Id,-24} {one.Recipe.Source}{(one.Choices.Arguments is { } said ? $"  {Lang.Taking.Starts(said)}" : "")}{(library.Find(one.Recipe.Id) != null ? $"  ({Lang.Taking.There})" : "")}");
+            foreach (TakenProgram one in taken.Programs)
+            {
+                string link = one.Recipe.Source;
+                bool there = library.Find(one.Recipe.Id) != null;
+                Console.WriteLine($"{one.Recipe.Id,-24} {link}{(one.Choices.Arguments is { } said ? $"  {Lang.Taking.Starts(said)}" : "")}{(there ? $"  ({Lang.Taking.There})" : "")}");
+                if (there || RecipeBook.Bundled.For(link) != null) continue;
+                Origin? origin = SourceCheck.Ask(link, stop.Token);
+                if (origin != null) origin = SourceCheck.Compare(link, origin, DateTimeOffset.UtcNow, stop.Token);
+                foreach (string what in SourceCheck.Of(link, origin, DateTimeOffset.UtcNow)) Console.WriteLine($"{"",-24} {Lang.Command.Warning(what)}");
+            }
             foreach (string what in left) Console.WriteLine(Lang.Command.Warning(what));
             if (args.ElementAtOrDefault(2) is not { } add) { Console.WriteLine(Lang.Command.Warning(Lang.Taking.Only)); Console.WriteLine(Lang.Command.ToBring(args[1])); return 0; }
             if (add != "add") throw new Problem(Lang.Command.NoWord(add));

@@ -174,7 +174,9 @@ sealed class BringPage(string? start = null) : Page
     Taken? taken;
     List<string> left = [];
     readonly HashSet<string> wanted = [];
-    bool settings = true, own = true, working;
+    readonly Dictionary<string, List<string>> odd = []; // What stands out about where a program comes from.
+    bool settings = true, own = true, working, looked;
+    DateTime began;
     Brought? done;
 
     public override string Title => Lang.Taking.BringTitle;
@@ -204,6 +206,34 @@ sealed class BringPage(string? start = null) : Page
         (file, taken, left, done) = (from, got.Taken, got.Left, null);
         wanted.Clear();
         foreach (TakenProgram one in taken.Programs.Where(p => !There(p))) wanted.Add(one.Recipe.Id);
+        Inspect(taken);
+        Redraw();
+    }
+
+    /// <summary>Looks at every address the way it does when a program is added. Whoever made the file, it could lead anywhere.</summary>
+    async void Inspect(Taken all)
+    {
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        (looked, began) = (false, DateTime.UtcNow);
+        odd.Clear();
+        List<Recipe> strange = [.. all.Programs.Where(p => !There(p)).Select(p => p.Recipe).Where(r => RecipeBook.Bundled.For(r.Source) == null)];
+        foreach (Recipe one in strange) odd[one.Id] = SourceCheck.Of(one.Source, null, now);
+        System.Collections.Concurrent.ConcurrentDictionary<string, List<string>> found = [];
+        await Task.Run(() => Parallel.ForEach(strange.Where(r => SourceCheck.Asks(r.Source)), new ParallelOptions { MaxDegreeOfParallelism = 4 }, one =>
+        {
+            try { if (SourceCheck.Ask(one.Source, default) is { } about) found[one.Id] = SourceCheck.Of(one.Source, SourceCheck.Compare(one.Source, about, now, default), now); }
+            catch (Problem) { } // Then only its address was looked at.
+        }));
+        if (taken != all) return;
+        foreach ((string id, List<string> what) in found) odd[id] = what;
+        looked = true;
+        Redraw();
+    }
+
+    public override void Tick()
+    {
+        if (looked || taken == null || done != null || DateTime.UtcNow - began < TimeSpan.FromSeconds(15)) return;
+        looked = true; // A site that doesn't answer is no reason to wait forever.
         Redraw();
     }
 
@@ -221,7 +251,8 @@ sealed class BringPage(string? start = null) : Page
             string about = string.Join(". ", new[] { recipe.Source.Replace("https://", ""), one.Version == null ? null : Ui.Called(one.Version), one.Choices.Arguments is { } said ? Lang.Taking.Starts(said) : null, mixed ? Lang.Taking.Mixed : null }.OfType<string>());
             Button steps = Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(recipe)), "link");
             AutomationProperties.SetName(steps, $"{Lang.Common.SeeSteps}, {recipe.Name}");
-            rows.Add(Ui.Sides(Ui.Beside(new Tile(recipe, 36), Ui.Column(2, Ui.Text(recipe.Name, bold: true), Ui.Quiet(about, "Small"))),
+            List<Control> lines = [Ui.Text(recipe.Name, bold: true), Ui.Quiet(about, "Small"), .. odd.GetValueOrDefault(recipe.Id, []).Select(o => Ui.Text(o, "Problem", "Small"))];
+            rows.Add(Ui.Sides(Ui.Beside(new Tile(recipe, 36), Ui.Column(2, [.. lines])),
                 Ui.Row(16, steps, there ? Ui.Quiet(Lang.Taking.There, "Small") : Ui.Switch(recipe.Name, wanted.Contains(recipe.Id), on => { if (on) wanted.Add(recipe.Id); else wanted.Remove(recipe.Id); Redraw(); }))));
         }
         List<Control> more = [];
@@ -237,8 +268,8 @@ sealed class BringPage(string? start = null) : Page
     {
         if (taken == null || done != null) return null;
         Button go = Ui.Button(Lang.Taking.BringThese, Go, "main");
-        go.IsEnabled = !working && (wanted.Count > 0 || taken.Settings != null);
-        return Ui.Sides(Ui.Quiet(Lang.Taking.Building), go);
+        go.IsEnabled = !working && looked && (wanted.Count > 0 || taken.Settings != null);
+        return Ui.Sides(Ui.Quiet(looked ? Lang.Taking.Building : Lang.Taking.LookingAt), go);
     }
 
     async void Go()
