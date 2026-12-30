@@ -301,7 +301,7 @@ public sealed partial class Library
     {
         if (entry.Folder.Away) return null; // There's no place to put it.
         if (entry.Choices.Version != null || entry.Choices.Install == Installs.Try && entry.Installed != null) return null; // Picked on purpose, so it stays. Or gone soon.
-        string? next = byHand ? Versions.Latest(releases, entry.Choices.Betas)
+        string? next = byHand || Versions.Latest(releases, entry.Choices.Betas) is { } fix && Mends(entry, fix) ? Versions.Latest(releases, entry.Choices.Betas)
             : Versions.Ripe(releases, entry.Choices.Betas, entry.Choices.Seen, WaitDays(entry), DateTimeOffset.UtcNow);
         if (!byHand && Outdated(entry)) return null; // Someone is working on its code. Half a change is no good in a new version.
         if (next == null || next == entry.Choices.Skip || !byHand && entry.Choices.Failed == next) return null;
@@ -614,7 +614,7 @@ public sealed partial class Library
         }
         Keep.MoveLinks(old, f.App);
         if (same) Recover(f);
-        entry = Change(entry, c => c with { Since = DateTimeOffset.UtcNow, Closes = 0, Closed = [], Odd = [], Looked = null }); // What the one before did says nothing about this one.
+        entry = Change(entry, c => c with { Since = DateTimeOffset.UtcNow, Closes = 0, Closed = [], Odd = [], Looked = null, Holes = [] }); // What the one before did says nothing about this one.
         if (entry.Choices.Bring is { } bring) entry = Bring(entry, bring, log);
         Put(entry);
         log?.Invoke($"Installed {Versions.Pretty(entry.Installed!.Version)}");

@@ -113,6 +113,20 @@ public static class Downloads
         return (answer.RequestMessage.RequestUri, size);
     }
 
+    /// <summary>The first bytes of a file, without the rest.</summary>
+    public static byte[] Beginning(string url, int most, CancellationToken cancel)
+    {
+        try
+        {
+            (Uri real, long size) = Probe(url, cancel);
+            byte[] room = new byte[Math.Min(size, most)];
+            if (room.Length == 0) return room;
+            using Stream input = Open(real, 0, room.Length, cancel);
+            return room[..input.ReadAtLeast(room, room.Length, false)];
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { throw Explain(ex, url, cancel); }
+    }
+
     static void Part(Uri url, string file, long from, long to, Action<int> got, CancellationToken cancel)
     {
         byte[] buffer = new byte[1 << 17];

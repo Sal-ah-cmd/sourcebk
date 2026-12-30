@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Controls;
 
 namespace SourceBK;
@@ -288,13 +289,14 @@ sealed class ProgramPage(string id) : Page
         bool idle = job is not ({ Running: true } or { InLine: true });
         if (note == null && idle && Library.Shaky(entry)) note = Shaky(entry);
         if (idle && entry.Installed != null && entry.Choices.Odd.Count > 0) note = Odd(entry);
+        if (note == null && idle && Library.Open(entry) is { Count: > 0 } holes) note = Risky(entry, holes);
         if (note == null && before is { } old && entry.Installed != null && idle) note = Older(entry, old);
         if (note == null && idle && Library.Outdated(entry)) note = Ui.Note(Ui.Text(Lang.Edits.NotYet), Ui.Quiet(Lang.Edits.Paused, "Small"), Ui.Flow(Ui.Button(Edits.Print(entry.Folder) == null ? Lang.Edits.BuildWithout : Lang.Edits.Build, () => Shell.Work.Start(entry, entry.Installed!.Version))));
         if (note == null && idle && entry.Choices.Gone != null) note = Gone(entry);
         if (note == null && idle && entry.Installed == null) note = Rows.AppControl(Shell);
         held = Library.Held;
         if (job is { Running: true }) { note = Rows.Standing(Shell) as Border ?? note; Tick(); }
-        bar.IsVisible = !asks && !Library.Shaky(entry) && entry.Choices.Odd.Count == 0 && (job is not { Running: false } || note == null);
+        bar.IsVisible = !asks && !Library.Shaky(entry) && entry.Choices.Odd.Count == 0 && Library.Open(entry).Count == 0 && (job is not { Running: false } || note == null);
         if (tab) return Ui.Column(16, Ui.Column(4, Ui.Heading(title), detail), job is { Running: true } || entry.Waiting != null ? bar : null, note, buttons.Count > 0 ? Ui.Flow([.. buttons]) : null, Ui.Rule(), Ui.Fields(Facts(entry)), entry.Installed == null ? null : How(entry, entry.Installed));
         return Ui.Column(16, Ui.Beside(Images.For(entry, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage(id)))));
     }
@@ -400,6 +402,21 @@ sealed class ProgramPage(string id) : Page
     }
 
     /// <summary>Shown while files of the program aren't what was installed, until the user has decided.</summary>
+    Border Risky(Entry entry, List<Hole> holes)
+    {
+        string? fix = holes.All(h => h.Fix != null) ? holes[0].Fix : null;
+        Control Line(Hole one)
+        {
+            Button see = Ui.Button(Lang.Holes.See, () => Shell.Show(Holes.About(one.Id)), "link");
+            AutomationProperties.SetName(see, $"{Lang.Holes.See}, {one.Id}");
+            return Ui.Sides(Ui.Text(Lang.Holes.Line(one.Id, one.About)), see);
+        }
+        Button bear = Ui.Button(Lang.Holes.Fine, () => { Library.Bear(entry); Redraw(); });
+        return Ui.Note([Ui.Heading(Lang.Holes.Several(Ui.Named(entry, entry.Installed!.Version), holes.Count)), .. holes.Take(4).Select(Line), holes.Count > 4 ? Ui.Text(Lang.Holes.More(holes.Count - 4)) : null,
+            Ui.Quiet($"{(fix != null ? Lang.Holes.Without(Versions.Pretty(fix)) : Lang.Holes.NoFix)} {Lang.Holes.Advice(fix)}"),
+            Ui.Flow(fix == null ? null : Ui.Button(Lang.Notes.Update(Versions.Pretty(fix)), () => { if (entry.Choices.Version != null) Library.Change(entry, c => c with { Version = null }); Shell.Work.Start(entry, fix); }, "main"), bear)]);
+    }
+
     Border Odd(Entry entry)
     {
         static Wrong What(Entry entry, string file) => !File.Exists(Path.Combine(entry.Folder.App, file)) ? Wrong.Missing : entry.Installed!.Files.ContainsKey(file) ? Wrong.Changed : Wrong.New;

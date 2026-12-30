@@ -44,13 +44,7 @@ public static partial class Makers
     };
 
     /// <summary>How the beginning of a file is looked at without downloading all of it. Tests put something else here.</summary>
-    internal static Func<MakersFile, CancellationToken, byte[]> Start { get; set; } = (file, cancel) =>
-    {
-        (Uri real, long size) = Downloads.Probe(file.Url, cancel);
-        using Stream input = Downloads.Open(real, 0, Math.Min(size, 2 << 20), cancel);
-        byte[] room = new byte[Math.Min(size, 2 << 20)];
-        return room[..input.ReadAtLeast(room, room.Length, false)];
-    };
+    internal static Func<MakersFile, CancellationToken, byte[]> Start { get; set; } = (file, cancel) => Downloads.Beginning(file.Url, 2 << 20, cancel);
 
     // Looking at a program comes before getting it, and the site only answers so many questions in an hour.
     static readonly TimeSpan Fresh = TimeSpan.FromMinutes(1);

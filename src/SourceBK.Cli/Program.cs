@@ -261,6 +261,20 @@ try
             foreach ((string file, Wrong what) in library.LookOver(entry)) Console.WriteLine(Lang.Odd.Line(file, what));
             return Build(entry, library.Mend(entry), true);
         }
+        case "known":
+        {
+            if (args.ElementAtOrDefault(1) is { } which) { library.Bear(Get(which)); return 0; }
+            Holes.Refresh(library.Home, DateTimeOffset.UtcNow, Console.WriteLine, stop.Token, true);
+            library.Compare();
+            List<Entry> risky = [.. library.Programs().Where(p => p.Choices.Holes.Count > 0)];
+            foreach (Entry entry in risky)
+            {
+                Console.WriteLine(Lang.Holes.Several(Versions.Named(entry.Recipe.Name, entry.Installed!.Version), entry.Choices.Holes.Count));
+                foreach (Hole one in entry.Choices.Holes) Console.WriteLine($"  {Lang.Holes.Line(one.Id, one.About)}\n    {(one.Fix is { } fix ? Lang.Holes.Without(Versions.Pretty(fix)) : Lang.Holes.NoFix)} {Holes.About(one.Id)}");
+            }
+            if (risky.Count == 0) Console.WriteLine(Lang.Holes.None);
+            return 0;
+        }
         case "lock":
         {
             Entry entry = Get(Need(1));

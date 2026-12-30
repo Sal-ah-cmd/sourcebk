@@ -182,6 +182,7 @@ public static class Lang
         public static string ToTry(string have) => $"{have}, here to try";
         public static string AsZip(string have) => $"{have}, packed as a zip";
         public static string KeepsClosing(string have) => $"{have} keeps closing by itself";
+        public static string Risky(string have) => $"{have}, with a known security problem";
         public static string Odd(string have) => $"{have}, its files were changed";
         public static string Gone(string have) => $"{have}, its project is gone from the internet";
         public static string Back(string have) => $"{have}, you went back to it";
@@ -438,10 +439,10 @@ public static class Lang
         public const string Allowed = "Builds may run while it's plugged in, and could read and change what's there.", NotAnymore = "Not anymore";
 
         public const string Safety = "Safety", WhileBuilding = "While building", WhileBuildingAbout = "Each program is locked into its own folder, without internet. It can't reach your files, your passwords or other programs. While a drive is plugged in that Windows can't lock, such as most USB sticks, nothing is built.",
-            Downloads = "What it downloads", DownloadsAbout = "Tools and extra files are only used if their fingerprint is the expected one. Tools are checked again before every build. Scripts that a project's parts bring along don't run unless you allow them.",
+            Downloads = "What it downloads", DownloadsAbout = "Tools and extra files are only used if their fingerprint is the expected one. Tools are checked again before every build. A build only gets to sites that are known for packages, and only while it downloads them. Scripts that a project's parts bring along don't run unless you allow them.",
             Changes = "What changed", ChangesAbout = "If a new version would be built in another way, or a version was changed after it came out, SourceBK asks you first.",
             BeforeInstall = "Before it installs", BeforeInstallAbout = "Windows Defender scans the new version, and SourceBK starts it once in the sandbox. If it closes at once and the one you have doesn't, it isn't installed. The version before stays, so you can go back.",
-            NotProtected = "What isn't protected", NotProtectedAbout = "Once installed, a program runs like any other, with access to your files. If a project itself turns bad, no sandbox changes that. Of a download of its makers, only they know what's in it. A scan and a short start don't prove that it's safe. Only build projects you trust.";
+            NotProtected = "What isn't protected", NotProtectedAbout = "Once installed, a program runs like any other, with access to your files, unless you lock it in under Launch. If a project itself turns bad, no sandbox changes that. Of a download of its makers, only they know what's in it. A scan and a short start don't prove that it's safe. Only build projects you trust.";
 
         public const string About = "About", SelfOn = "Keeps itself current. Updates have to be signed.", SelfOff = "This copy doesn't update itself yet.";
 
@@ -752,6 +753,19 @@ public static class Lang
         public static string Back(string path) => $"The original {path} is back.";
     }
 
+    /// <summary>Security problems that everyone knows about.</summary>
+    public static class Holes
+    {
+        public const string Setting = "Look for known security problems", SettingAbout = "Once a day, SourceBK gets the public list from OSV and compares it on this PC. Nobody learns which programs you have. For small projects, hardly anyone reports such problems, so no warning doesn't mean that there's none.",
+            NoFix = "There's no version without it yet.", See = "Read about it", Fine = "I know about this", None = "None of your programs has a problem that's on the list. For small projects, hardly anyone reports them.", NoList = "The list isn't here yet.";
+        public static string Has(string name) => $"{name} has a known security problem";
+        public static string Several(string name, int count) => count == 1 ? Has(name) : $"{name} has {count} known security problems";
+        public static string Without(string version) => $"{version} doesn't have it.";
+        public static string Line(string id, string about) => about.Length == 0 ? id : $"{id}: {about}";
+        public static string More(int count) => $"and {count} more";
+        public static string Advice(string? fix) => fix != null ? "The update doesn't have to wait a few days like others." : "Until there's one, open only files with it that you trust, or lock it in under Launch.";
+    }
+
     /// <summary>Programs that only get to what the user has picked.</summary>
     public static class Locked
     {
@@ -787,6 +801,7 @@ public static class Lang
         public const string Title = "Where its packages come from", None = "This build downloads no packages. Nothing in it gets to the internet.", Allow = "Allow", Forbid = "Don't allow anymore",
             Yours = "You allowed it.", Refused = "It wanted to download from here the last time, and SourceBK didn't let it.", Known = "Known for packages",
             QuestionAbout = "Only allow it if the project itself says that it needs this site. A project that someone has hijacked would ask in the same way.";
+        public const string NoLimit = "Nothing limits which sites this can reach. The part of SourceBK that does isn't here.";
         public static string About(IEnumerable<string> sites) => $"While they're downloaded, the build only gets to {All(sites)}. Everything else is refused.";
         public static string Question(string name) => $"{name} wants to download from somewhere else";
         public static string Wants(IReadOnlyList<string> sites) => $"It wanted to get something from {All(sites)}. Packages don't usually come from there, so SourceBK didn't let it.";
@@ -1063,6 +1078,8 @@ public static class Lang
                                                        Commands work in every terminal. "original" is what SourceBK found.
             sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its
                                                        project says. "tags" does the same with its tags.
+            sourcebk known [program]                   Compares your programs with the public list of known security
+                                                       problems. With a program, that you know about its problems.
             sourcebk lock <program> [what]             Locks it in, so that it only gets to its own files. "add <folder>"
                                                        lets it into one of yours, "online" into the internet, and "off"
                                                        lets it out again.

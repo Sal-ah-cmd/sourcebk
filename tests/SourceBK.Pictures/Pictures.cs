@@ -1320,6 +1320,18 @@ Click($"{Lang.Sites.Forbid}, cdn.example.com");
 Wait(0.5);
 Check("and taken back", library.Find("chat-window")!.Choices.Sites.Count == 0 && Has(Lang.Sites.Refused));
 
+// A version that has a known security problem
+Makers.Get = (_, _) => "[]"u8.ToArray();
+library.Change(library.Find("pencil")!, c => c with { Holes = [new() { Id = "CVE-2026-31337", About = "Opening a picture that someone made for it can run their code.", Fix = "v0.6.9" }] });
+shell.Go(Tab.Library);
+Check("the library says so", Has(Lang.Programs.Risky(library.Find("pencil")!.Installed!.Version.TrimStart('v')), true));
+shell.Open(shell.PageOf("pencil"));
+Picture("program, a known problem", 1000);
+Check("and its page says what it is, and what ends it", Has(Lang.Holes.Has("Pencil " + Versions.Pretty(library.Find("pencil")!.Installed!.Version))) && Has(Lang.Notes.Update("0.6.9")) && Has($"{Lang.Holes.See}, CVE-2026-31337"));
+Click(Lang.Holes.Fine);
+Wait(0.5);
+Check("the user can know about it", !Has(Lang.Holes.Fine) && Library.Open(library.Find("pencil")!).Count == 0);
+
 Console.WriteLine(problems == 0 ? "All good" : $"{problems} problems");
 return problems == 0 ? 0 : 1;
 

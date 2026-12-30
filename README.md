@@ -18,6 +18,9 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - For every program whose makers publish a finished one, you choose: your own build, or their download. You can switch later. See below.
 - Your own files in place of a program's, such as its splash screen, and your own changes to its code. Both stay through updates. See below.
 - Before a program is opened, SourceBK looks whether its files are still what was installed. See below.
+- Any program with windows can be locked in. Then it only gets to its own files and the folders you pick. See below.
+- "What's new" shows what a version's makers wrote about it, before it goes in. If they wrote nothing, it shows what was changed in the code.
+- If a version you have is on the public list of known security problems, SourceBK says so, and the version that ends it doesn't wait. See below.
 - Storage and tools, in the settings: what every program and tool takes up, clearing build files, removing single tools, and a space limit. When the limit is reached, the build files that have gone unused the longest are cleared, and never anything else. SourceBK says so when its drive has less than 5 GB left.
 - Uninstalling asks what goes and what stays. What you picked for a program and your icon can be kept for when you add it again. A program's own settings and files you saved in its folder only go if you tick them, and then to the Recycle Bin.
 - The first start asks where everything should go and offers the tested recipes. It can be any folder on a drive of this PC that uses NTFS, and only you get into it.
@@ -83,7 +86,7 @@ Build scripts that write to `NUL` fail. Windows doesn't let anything in its sand
 ## What protects you
 
 - Every build is locked into its own folder by Windows (an AppContainer). It can't read your files or another program's.
-- Building has no internet. Some projects have a step before it that gets their parts, for example from npm or NuGet. That one has internet, but runs in the same locked folder.
+- Building has no internet. Some projects have a step before it that gets their parts, for example from npm or NuGet. That one runs in the same locked folder, and it only gets to sites that are known for such packages: npm's, NuGet's, and GitHub for what comes from there. Everything else is refused. If a build wants to go anywhere else, SourceBK names the site and asks. You can allow it for that one program, and take it back on its Build tab.
 - Packages from npm can bring scripts that run as soon as they're downloaded, and that's how most attacks through them spread. Those stay off. If a build fails and some of its packages have such scripts, SourceBK names them and asks. What you allow is one version of them. A newer one is asked about again.
 - Steps that SourceBK worked out by itself don't change unseen. If a new version would run another command or download from another place, nothing of it runs until you've seen what's different. A new number, such as a newer Electron, doesn't count.
 - SourceBK remembers what each release pointed to when it first saw it. If that changes, the release isn't built until you say so.
@@ -105,7 +108,7 @@ Build scripts that write to `NUL` fail. Windows doesn't let anything in its sand
 - If that folder isn't there, for example because its drive isn't connected, SourceBK says so. It never starts over by itself.
 - A recipe from someone else can't name a folder on your PC as its source. Only you can pick one. The same goes for a library from another PC.
 
-What it can't do: once installed, a program runs with your rights, like any other. Only build projects you trust. If a version turns out to have been hostile, uninstall the program and add it again instead of only updating it: what it left in its build folder could end up in the next version. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
+What it can't do: once installed, a program runs with your rights, like any other, unless you lock it in. Only build projects you trust. If a version turns out to have been hostile, uninstall the program and add it again instead of only updating it: what it left in its build folder could end up in the next version. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
 
 ## Two versions, and ways to install
 
@@ -149,6 +152,29 @@ Nobody checks what you change. The build is still locked in, but the program tha
 A virus often hides in programs that are there already. So before SourceBK opens a program, it compares everything in it that can run with what was installed, and looks for libraries that turned up next to it. That takes less than a second for most programs, and about two for one with 400 MB. The background check does the same once a day, also for programs that you only open from the Start menu. If something is different, the program isn't opened, and you decide: put the right files back, or say that you know about it. Some programs update themselves, and then that's fine.
 
 This finds changes, it doesn't stop them. A shortcut in the Start menu starts the program directly, so there the change is only noticed at the next check. And a virus that knows SourceBK could change what SourceBK remembers, too. A switch in the settings turns it off.
+
+## Locked in
+
+"Lock it in" on the Launch tab, or `sourcebk lock <program>`, opens a finished program in the same kind of sandbox that builds run in. From then on:
+
+- It only gets to its own files, which it can't change, and to the folders that you add. In those it can read and change everything.
+- It can't go online unless you turn that on.
+- It has a folder of its own that it takes for yours, with its settings and its documents. It begins with a copy of the settings it had. The folders you add show up in its documents, because it can't find its way to them otherwise.
+- A file that you open with it is let in as well, but nothing next to it. To save something next to it, add its folder.
+
+Its shortcuts and file types go through SourceBK then. If you uninstall SourceBK and keep your programs, they open without the lock again.
+
+What it doesn't do: the program is on your screen, so it can see what's on there, and what you copy. Windows' lock is made of file permissions, so files on drives without any, such as most USB sticks, are open to it. And not every program works like this. SourceBK shows whether it started well locked in when it was tried, but that doesn't say that everything in it works. Programs that keep their settings in the registry forget them. If something doesn't work, let it out again. Then it has its settings from before, and what it saved meanwhile stays in its own folder.
+
+Command line tools can't be locked in yet.
+
+## Known security problems
+
+Once a day, the background check gets a public list from [OSV](https://osv.dev), which collects such reports from many places. It's compared on your PC, so nobody learns which programs you have. If the version you use is on it, SourceBK says so and shows what it's about. If the newest version doesn't have the problem, it goes in without the usual wait of three days. A version that you picked yourself stays, but SourceBK still tells you.
+
+The first time, all of the list has to be downloaded. Later, it's only what changed. `sourcebk known` does it at once. A switch in the settings turns it off.
+
+For small projects, hardly anyone reports such problems. So no warning doesn't mean that there's none. Only releases can be looked up, not the newest code of a project, and not the packages that a program was built with.
 
 ## What isn't a program with windows
 
@@ -202,7 +228,8 @@ A recipe is a text file in `recipes/` that says how one program is built.
 | `tools` | What's needed: `msvc`, `clang`, `cmake`, `ninja`, `scons`, `python`, `node`, `dotnet`, `godot`, `godot-templates`, or `msys2` with a list of its packages |
 | `files` | Extra downloads, each with its fingerprint |
 | `write` | Small files the project should have but doesn't |
-| `get` | Steps that download parts. The only ones with internet |
+| `get` | Steps that download parts. The only ones that get to the internet |
+| `sites` | Sites that those need besides the ones their tools get packages from, such as `cdn.example.com` |
 | `scripts` | One step that runs the scripts those parts bring. Left out until the user has agreed to exactly this step |
 | `steps` | The build. `try: ...` may fail, `or: ...` only runs if the one before it did, `in folder: ...` runs in a folder of the project |
 | `keep`, `start` | What to keep, as `folder` or `folder -> new name`, and what to start. Without `start` SourceBK looks for the program |
@@ -225,7 +252,7 @@ The files in `types/` describe the kinds of projects SourceBK recognizes. Each i
 | `src/SourceBK.App` | The window, and the check in the background |
 | `src/SourceBK.Cli` | The `sourcebk` command |
 | `types` | The kinds of projects it recognizes |
-| `tools` | What builds need to run in Windows' sandbox: our own Ninja with two small changes, a stand-in for Git, the stand-in for command line tools, and helpers for Node.js and SCons |
+| `tools` | What builds need to run in Windows' sandbox: our own Ninja with two small changes, a stand-in for Git, the way out for downloads, the stand-in for command line tools, and helpers for Node.js and SCons |
 | `installer` | The installer, and scripts that try it out and attack it |
 | `tests` | Checks for the engine, a program that clicks through the window and takes pictures, and a script that builds links without their recipes |
 

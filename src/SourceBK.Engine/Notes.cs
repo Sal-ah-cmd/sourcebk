@@ -58,6 +58,15 @@ public static partial class Notes
         return text.Length > Longest ? text[..Longest] + "…" : text;
     }
 
+    /// <summary>The beginning of a text in one line.</summary>
+    internal static string Short(string text, int most)
+    {
+        string said = string.Join(' ', Read(text.Length > 4000 ? text[..4000] : text).Select(l => l.Text)).Replace('\n', ' ');
+        if (said.Length <= most) return said;
+        int at = said.LastIndexOf(' ', most);
+        return said[..(at > most / 2 ? at : most)] + "…";
+    }
+
     public static List<NoteLine> Read(string? text)
     {
         List<NoteLine> lines = [];

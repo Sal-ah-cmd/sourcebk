@@ -221,6 +221,7 @@ public sealed record Choices : IFormatted
     public bool NoBackups { get; set; }          // Its settings aren't saved before updates.
     public string? Settled { get; set; }         // After going back a version: the backup up to which the user wants to keep the settings as they are.
     public DateTimeOffset? Opened { get; set; }  // When it was last opened from SourceBK.
+    public List<Hole> Holes { get; set; } = [];  // Known security problems of the version in use.
     public List<string> Odd { get; set; } = [];  // Files that weren't as they were installed when SourceBK last looked.
     public DateTimeOffset? Looked { get; set; }  // And when that was.
     public Dictionary<string, string> Fine { get; set; } = []; // Such files that the user knows about, and what they were then.
@@ -339,6 +340,7 @@ public sealed record Settings : IFormatted
     public bool DesktopShortcuts { get; set; }
     public bool OfferPrevious { get; set; } = true;
     public bool CheckFiles { get; set; } = true; // Whether a program's files are what was installed, before it's opened and once a day.
+    public bool KnownProblems { get; set; } = true; // Whether versions are compared with the public list of known security problems.
     public bool? Library { get; set; }           // The sidebar and its pages. Unset, it's as it was installed: Light goes without.
     public string Group { get; set; } = "category";
     public string Sort { get; set; } = "name";

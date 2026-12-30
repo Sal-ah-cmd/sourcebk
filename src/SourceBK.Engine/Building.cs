@@ -126,7 +126,7 @@ public sealed class LocalBuild : IBuildPlace
         // In a cage, the command prompt can't start a program by its full path on C:, because it wants to look at C: itself.
         // CMake writes such a call for what a project does right after linking, unless it's told to leave out the path.
         if (OperatingSystem.IsWindows() && Path.GetFileNameWithoutExtension(exe).Equals("cmake", StringComparison.OrdinalIgnoreCase)) env = new Dictionary<string, string>(room.Env, StringComparer.OrdinalIgnoreCase) { ["COMSPEC"] = "cmd.exe" };
-        if (internet && room.Door == null) line("Nothing limits which sites this can reach");
+        if (internet && room.Door == null) line(Lang.Sites.NoLimit);
         if (internet && room.Door != null) env = new Dictionary<string, string>(env, StringComparer.OrdinalIgnoreCase) { ["NO_PROXY"] = "127.0.0.1,localhost", ["NODE_USE_ENV_PROXY"] = "1" }; // Node.js only looks for a proxy if it's told to.
         Guard?.Pass(cancel);
         int code;

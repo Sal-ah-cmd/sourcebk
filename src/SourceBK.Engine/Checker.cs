@@ -11,6 +11,7 @@ public static class Checker
         List<News> news = [];
         Settings settings = library.Settings;
         if (settings.WaitForFullScreen && Power.FullScreen) { log("Something is running in full screen. Trying again next time."); return news; }
+        HashSet<string> before = [.. library.Programs().SelectMany(p => p.Choices.Holes.Select(h => $"{p.Id} {h.Id}"))]; // What was said already.
         foreach ((_, string name) in library.Sweep()) log($"{name}: it was only there to try, and is gone again");
         foreach (Entry shaky in library.Watch(DateTimeOffset.UtcNow))
         {
@@ -28,6 +29,10 @@ public static class Checker
             }
             catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { log($"{old.Recipe.Name}: {ex.Message}"); }
         }
+        if (settings.KnownProblems && library.Programs().Exists(p => p.Installed != null))
+            try { Holes.Refresh(library.Home, DateTimeOffset.UtcNow, log, cancel); }
+            catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { log($"The list of known problems: {ex.Message}"); }
+        library.Compare(); // Before anything is built: a version that ends a problem doesn't have to wait.
         foreach (Entry program in library.Programs())
         {
             cancel.ThrowIfCancellationRequested();
@@ -39,6 +44,7 @@ public static class Checker
                 library.Dress(program); // Its icon was changed while it was open.
                 string? known = program.Choices.Latest;
                 (Entry entry, List<string> releases) = library.Look(program, cancel);
+                if (entry.Choices.Latest != known && entry.Choices.Holes.Count > 0) { library.Compare(); entry = library.Find(entry.Id) ?? entry; } // Maybe that one ends it.
                 if (library.Due(entry, releases, false) is not { } release) { log($"{name}: nothing new"); continue; }
                 string version = Versions.Pretty(release);
                 if (!library.Auto(entry))
@@ -75,6 +81,13 @@ public static class Checker
                 log($"{name}: {ex.Message}"); // Offline, busy and the like. Next time will do.
                 if (program.Choices.Gone == null && library.Find(program.Id, true)?.Choices.Gone != null) news.Add(new(Lang.News.ProjectGone(name), Lang.News.ProjectGoneAbout, program.Id));
             }
+        }
+        library.Compare(); // What was updated just now has other problems, or none.
+        foreach (Entry risky in library.Programs().Where(p => Library.Open(p) is { Count: > 0 } open && open.Exists(h => !before.Contains($"{p.Id} {h.Id}"))))
+        {
+            Hole worst = Library.Open(risky)[0];
+            log($"{risky.Recipe.Name}: {Versions.Pretty(risky.Installed!.Version)} has a known security problem, {string.Join(", ", Library.Open(risky).Select(h => h.Id))}");
+            news.Add(new(Lang.Holes.Has(Versions.Named(risky.Recipe.Name, risky.Installed.Version)), worst.Fix is { } fix ? Lang.Holes.Without(Versions.Pretty(fix)) : Lang.Holes.NoFix, risky.Id));
         }
         try
         {

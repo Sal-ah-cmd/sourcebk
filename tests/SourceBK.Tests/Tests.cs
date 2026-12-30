@@ -7,6 +7,7 @@ string temp = Path.Combine(Path.GetTempPath(), "sourcebk tests"); // With a spac
 Files.Delete(temp);
 Directory.CreateDirectory(temp);
 SourceCheck.Missing = (_, _) => false; // None of the made up projects is asked about for real.
+Holes.Start = (_, _) => throw new Problem("There's no answer."); // Nor is the public list of problems.
 bool windows = OperatingSystem.IsWindows();
 string only = args.ElementAtOrDefault(0) ?? "";
 
@@ -119,6 +120,7 @@ Group("ahead", () => Mine.Coming(Equal, Path.Combine(temp, "ahead")));
 Group("door", () => { Doors.Words(Equal); Doors.Through(Equal, Path.Combine(temp, "door")); });
 Group("news", () => { Telling.Read(Equal); Telling.Between(Equal, Path.Combine(temp, "news")); });
 Group("locked", () => Lockers.Kept(Equal, Path.Combine(temp, "locked")));
+Group("known", () => Listed.Problems(Equal, Path.Combine(temp, "known")));
 Group("sorting", () => Moves.Sorted(Equal, Path.Combine(temp, "sorting")));
 if (windows) Group("watching", () => Staying.Real(Equal, Path.Combine(temp, "watching")));
 if (windows) Group("windows", Windows);
