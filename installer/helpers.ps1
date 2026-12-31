@@ -85,3 +85,14 @@ function Says($window, $like, $seconds) {
 }
 function Close-Window($window) { [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000) }
 $app = "$env:LOCALAPPDATA\Programs\SourceBK"; $home2 = "$env:LOCALAPPDATA\SourceBK"; $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
+# GitHub answers 60 questions an hour for each address, without a sign-in. One trial after the other can use those up, and then
+# what makers publish can't be looked up. Asking how many are left doesn't count.
+try {
+    $left = (Invoke-RestMethod https://api.github.com/rate_limit).resources.core
+    "     GitHub answers $($left.remaining) more questions this hour"
+    if ($left.remaining -lt 30) {
+        $wait = [math]::Min(3660, [math]::Max(5, $left.reset - [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() + 5))
+        "     Waiting $([math]::Ceiling($wait / 60)) minutes for the next hour"
+        Start-Sleep $wait
+    }
+} catch { "     GitHub didn't say how many questions it still answers: $_" }
