@@ -7,7 +7,7 @@ name: Installer
 on:
   workflow_dispatch:
     inputs:
-      what: { type: choice, options: [all, look, update, attack, versions, staying, moving, kinds, own, locked, makers], default: all }
+      what: { type: choice, options: [all, look, update, attack, versions, staying, moving, kinds, own, locked, used, makers], default: all }
 
 permissions:
   contents: read
@@ -79,6 +79,10 @@ jobs:
         if: ${{ inputs.what == 'all' || inputs.what == 'locked' }}
         shell: pwsh
         run: installer/locked.ps1
+      - name: What other programs use
+        if: ${{ inputs.what == 'all' || inputs.what == 'used' }}
+        shell: pwsh
+        run: ${{ inputs.what == 'used' && 'installer/used.ps1 -Long' || 'installer/used.ps1' }}
       - name: What makers publish
         if: ${{ inputs.what == 'makers' }}
         shell: pwsh

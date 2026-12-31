@@ -1149,9 +1149,10 @@ public static class Lang
                                                        "back" instead of a source takes that back.
             sourcebk move <program> <drive>            Moves it to another drive, and with "back" into the library again
             sourcebk kind <program> [what]             Shows what it is, or changes that to "app", "command", "files", "extension",
-                                                       "add-on" or "font".
-            sourcebk places <add-on>                   Shows where it goes. "add <folder>" and "remove <folder>" change that.
-                                                       Commands work in every terminal. "original" is what SourceBK found.
+                                                       "add-on" or "font". "original" is what SourceBK found. Commands
+                                                       work in every terminal.
+            sourcebk places <add-on>                   Shows where it goes. "add <folder>" and "remove <folder>" change that,
+                                                       and "replace <folder>" also if there's one that SourceBK didn't put there.
             sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its
                                                        project says. "tags" does the same with its tags.
             sourcebk known [program]                   Compares your programs with the public list of known security
