@@ -96,6 +96,9 @@ static class InBackground
         if (library.FromNewer()) return everything ? 1 : 0;
         if (!everything)
         {
+            foreach (Entry locked in library.Programs().Where(p => p.Choices.Locked != null))
+                try { library.Lock(locked, null); }
+                catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { Log($"{locked.Recipe.Name} couldn't be let out: {ex.Message}"); }
             Apart.Alone = true; // Their shortcuts have to do without SourceBK from now on.
             library.Shortcuts();
             return 0;

@@ -17,6 +17,7 @@ public sealed record Saved : IFormatted
     public int Files { get; set; }
     public long Bytes { get; set; }
     public int LeftOut { get; set; }             // Too large, or in use.
+    public bool Locked { get; set; }             // The program was locked in then.
 
     public const string Update = "update", Back = "back", ByHand = "hand", Undo = "undo", OtherPc = "pc";
 }
@@ -193,7 +194,7 @@ public static partial class Backups
             }
             about = new()
             {
-                Version = entry.Installed?.Version ?? "", Why = why, Date = DateTimeOffset.UtcNow, Places = places.ConvertAll(p => Short(p, entry)), Files = prints.Count, Bytes = total, LeftOut = left,
+                Version = entry.Installed?.Version ?? "", Why = why, Date = DateTimeOffset.UtcNow, Places = places.ConvertAll(p => Short(p, entry)), Files = prints.Count, Bytes = total, LeftOut = left, Locked = entry.Choices.Locked != null,
                 Print = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', prints.Select(p => $"{p.Value} {p.Key}"))))),
             };
             using StreamWriter note = new(zip.CreateEntry(Note).Open());
@@ -269,7 +270,7 @@ public static partial class Backups
                 using StreamWriter note = new(to.CreateEntry(Note).Open());
                 note.Write(Json.Text(new Saved
                 {
-                    Version = about.Version.Length < 100 ? about.Version : "", Why = Saved.OtherPc, Date = DateTimeOffset.UtcNow, Places = places, Files = prints.Count, Bytes = total, LeftOut = left + about.LeftOut,
+                    Version = about.Version.Length < 100 ? about.Version : "", Why = Saved.OtherPc, Date = DateTimeOffset.UtcNow, Places = places, Files = prints.Count, Bytes = total, LeftOut = left + about.LeftOut, Locked = about.Locked,
                     Print = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', prints.Select(p => $"{p.Value} {p.Key}"))))),
                 }));
             }
@@ -350,11 +351,13 @@ public static partial class Backups
         try
         {
             using ZipArchive zip = ZipFile.OpenRead(file);
+            // What it had next to itself, too, is kept apart from what it has there with the lock, or without.
+            string at = about.Locked == (entry.Choices.Locked != null) ? entry.Folder.App : about.Locked ? Locking.Beside(entry.Folder) : Locking.Before(entry.Folder);
             foreach (ZipArchiveEntry item in zip.Entries)
             {
                 string[] parts = item.FullName.Split('/', 2);
                 if (item.FullName == Note || parts.Length < 2 || parts[1].Length == 0) continue;
-                string folder = parts[0] == Beside ? entry.Folder.App : int.TryParse(parts[0], out int place) && place >= 0 && place < about.Places.Count ? Long(about.Places[place], entry) : throw new Problem(Lang.Backups.Damaged);
+                string folder = parts[0] == Beside ? at : int.TryParse(parts[0], out int place) && place >= 0 && place < about.Places.Count ? Long(about.Places[place], entry) : throw new Problem(Lang.Backups.Damaged);
                 string to = Path.GetFullPath(Path.Combine(folder, parts[1]));
                 if (!Files.Inside(folder, to) || to.Length <= folder.Length) throw new Problem(Lang.Backups.Damaged);
                 if (!Files.Straight(folder, to) || Files.Linked(to)) continue; // Leads somewhere else by now.

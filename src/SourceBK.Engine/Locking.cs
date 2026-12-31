@@ -23,7 +23,18 @@ public static class Locking
     public static string Documents(ProgramFolder program) => Path.Combine(Home(program), "Documents");
 
     /// <summary>True if there's anything of it in there, also while the program isn't locked in anymore.</summary>
-    public static bool Used(ProgramFolder program) => Directory.Exists(Home(program)) && Files.List(Home(program)).Count > 0;
+    public static bool Used(ProgramFolder program) => Any(Home(program));
+
+    /// <summary>True also if there's only something that it had next to itself.</summary>
+    internal static bool Left(ProgramFolder program) => Used(program) || Any(Beside(program)) || Any(Before(program));
+
+    static bool Any(string folder) => Directory.Exists(folder) && Files.List(folder).Count > 0;
+
+    /// <summary>What it had next to itself while it was locked in. Only there while it isn't.</summary>
+    public static string Beside(ProgramFolder program) => Path.Combine(program.Locked, "beside");
+
+    /// <summary>What was next to it before it was locked in. Only there while it is.</summary>
+    public static string Before(ProgramFolder program) => Path.Combine(program.Locked, "before");
 
     /// <summary>True for the folder of any program that's locked in. It's shown as a drive for as long as the program is open.</summary>
     internal static bool Its(string folder) => Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)) == "locked";
@@ -103,7 +114,7 @@ public static class Locking
     }
 
     /// <summary>A program doesn't get into this folder, or to this file, anymore.</summary>
-    internal static void Keep(ProgramFolder program, string path)
+    internal static void Shut(ProgramFolder program, string path)
     {
         if (!OperatingSystem.IsWindows() || !Path.Exists(path)) return;
         try { WindowsProcess.Disallow(Cage(program), path); }
@@ -141,7 +152,7 @@ public static class Locking
     {
         string list = Path.Combine(program.Locked, Given);
         if (!File.Exists(list)) return;
-        foreach (string file in File.ReadAllLines(list)) try { Keep(program, file); } catch (Problem) { } // It's not the user's anymore, for example.
+        foreach (string file in File.ReadAllLines(list)) try { Shut(program, file); } catch (Problem) { } // It's not the user's anymore, for example.
         File.Delete(list);
     }
 
@@ -163,6 +174,62 @@ public static class Locking
             }
         }
         return count;
+    }
+
+    // ---- What's next to the program ----
+
+    // Programs find a lot next to themselves: settings, extensions, libraries. Any of it can decide what they do, or even
+    // runs. So what's there while a program is locked in is kept apart from what's there while it isn't, like its settings.
+
+    /// <summary>The program gets locked in. It begins with a copy, or goes on with what it had the last time.</summary>
+    internal static void Enter(Entry entry)
+    {
+        if (entry.Installed == null) return;
+        ProgramFolder f = entry.Folder;
+        List<string> links = [], there = Keep.Others(f.App, entry.Installed);
+        Files.List(f.App, links);
+        bool again = Directory.Exists(Beside(f));
+        foreach (string file in there) Take(f.App, file, Before(f), !again);
+        if (again)
+        {
+            foreach (string file in Files.List(Beside(f))) Take(Beside(f), file, f.App, false);
+            Files.Delete(Beside(f));
+        }
+        Files.Write(Path.Combine(f.Locked, Linked), string.Join('\n', links));
+    }
+
+    /// <summary>The program gets let out. What it has next to itself goes away.</summary>
+    internal static void Exit(Entry entry)
+    {
+        if (entry.Installed == null) return;
+        ProgramFolder f = entry.Folder;
+        List<string> links = [];
+        Files.List(f.App, links);
+        string known = Path.Combine(f.Locked, Linked);
+        foreach (string link in links.Except(File.Exists(known) ? File.ReadAllLines(known) : [], Files.Names)) Files.Delete(Path.Combine(f.App, link)); // Only the link.
+        Directory.CreateDirectory(Beside(f));
+        foreach (string file in Keep.Others(f.App, entry.Installed)) Take(f.App, file, Beside(f), false);
+    }
+
+    /// <summary>And what was there before comes back.</summary>
+    internal static void Return(ProgramFolder program)
+    {
+        if (!Directory.Exists(Before(program))) return;
+        foreach (string file in Files.List(Before(program))) Take(Before(program), file, program.App, false);
+        Files.Delete(Before(program));
+    }
+
+    const string Linked = "links.txt";
+
+    static void Take(string from, string file, string to, bool copy)
+    {
+        string source = Path.Combine(from, file), target = Path.Combine(to, file), folder = Path.GetDirectoryName(source)!;
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        if (!Files.Straight(to, target)) return; // Never through a link.
+        if (copy) { File.Copy(source, target, true); return; }
+        try { Files.Retry(() => File.Move(source, target, true)); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem(Lang.Locked.InTheWay(source, ex.Message)); }
+        while (folder.Length > from.Length && !Directory.EnumerateFileSystemEntries(folder).Any()) { Directory.Delete(folder); folder = Path.GetDirectoryName(folder)!; }
     }
 
     // ---- Starting ----
@@ -241,12 +308,13 @@ public sealed partial class Library
         entry = Now(entry);
         if (entry.Kind is Kinds.Command or Kinds.Files) throw new Problem(Lang.Locked.OnlyPrograms);
         foreach (string folder in how?.Folders ?? []) if (entry.Choices.Locked?.Folders.Contains(folder) != true && Locking.Against(folder, Home.Root) is { } why) throw new Problem(why);
-        if (how != null && entry.Choices.Locked == null) Locking.Bring(entry);
-        // It could have put something next to itself that runs once there's no lock.
-        if (how == null && entry.Choices.Locked != null && LookOver(entry).Count > 0) throw new Problem(Lang.Locked.Stays(entry.Recipe.Name));
-        foreach (string gone in (entry.Choices.Locked?.Folders ?? []).Except(how?.Folders ?? [], Files.Names)) Locking.Keep(entry.Folder, gone);
-        if (how == null) Locking.Closed(entry);
+        bool enters = how != null && entry.Choices.Locked == null, exits = how == null && entry.Choices.Locked != null;
+        if ((enters || exits) && Running(entry)) throw new Problem(Lang.Library.CloseFirst(entry.Recipe.Name));
+        if (enters) { Locking.Bring(entry); Locking.Enter(Now(entry)); }
+        foreach (string gone in (entry.Choices.Locked?.Folders ?? []).Except(how?.Folders ?? [], Files.Names)) Locking.Shut(entry.Folder, gone);
+        if (exits) { Locking.Closed(entry); Locking.Exit(Now(entry)); }
         entry = Change(entry, c => c with { Locked = how });
+        if (exits) Locking.Return(entry.Folder);
         if (entry.Installed != null) Put(entry); // Its shortcuts have to go through SourceBK now, or not anymore.
         return entry;
     }

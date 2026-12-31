@@ -40,7 +40,7 @@ static class Lockers
                 Directory.CreateDirectory(f.App);
                 File.WriteAllText(file, string.Join(windows ? "\r\n" : "\n", lines) + "\n");
                 if (!windows) File.SetUnixFileMode(file, (UnixFileMode)0b111_101_101);
-                Files.Write(Path.Combine(f.App, ProgramFolder.Record), Json.Text(new Built { Name = "Demo", Version = "1.0", Source = entry.Recipe.Source, Start = start, Files = Files.Fingerprints(f.App) }));
+                Files.Write(Path.Combine(f.App, ProgramFolder.Record), Json.Text(new Built { Name = "Demo", Version = "1.0", Source = entry.Recipe.Source, Start = start, Files = new(Files.Fingerprints(f.App).Where(p => p.Key is "demo" or "demo.exe" or "report.cmd").ToDictionary()) }));
             }
             string Its0() // Also while it's still being written.
             {
@@ -67,6 +67,7 @@ static class Lockers
             Program(("diary", "read", diary, ""), ("program", "read", Path.Combine(f.App, ProgramFolder.Record), ""));
             entry = library.Change(library.Find("demo")!, c => c with { Arguments = windows ? $"/d /c call \"{Path.Combine(f.App, "report.cmd")}\"" : null });
             equal("a program that isn't locked in has its usual settings", Backups.Places(entry).Count == 1 && Backups.Places(entry)[0].StartsWith(roaming, StringComparison.Ordinal), true);
+            Put(Path.Combine(f.App, "mine", "kept.txt"), "mine"); Put(Path.Combine(f.App, "kept.ini"), "before");
             entry = library.Lock(entry, new());
             equal("one that is begins with a copy of them, without what passes", (File.Exists(Path.Combine(places, "Demo", "settings.ini")), File.Exists(Path.Combine(places, "Demo", "Cache", "x"))), (true, false));
             equal("its shortcuts go through SourceBK", Apart.Starts(entry), (Home.Window, "--open demo"));
@@ -108,20 +109,22 @@ static class Lockers
                 equal("what it has put next to itself, it can change", (Run(), File.ReadAllText(Path.Combine(f.App, "kept.ini")).Trim()), ("kept=yes drive=no", "y"));
                 for (int i = 0; i < 60 && Drives.Shown(f.Locked) != null; i++) Thread.Sleep(200);
                 equal("its drive is gone once it's closed", Drives.Shown(f.Locked), No);
-                File.WriteAllText(Path.Combine(f.App, "version.dll"), "x");
-                equal("the lock stays if there's something next to it that would run without one", Said(() => library.Lock(library.Find("demo")!, null)), Lang.Locked.Stays("Demo"));
-                File.Delete(Path.Combine(f.App, "version.dll"));
             }
+            string dll = Path.Combine(f.App, "version.dll"), mine = Path.Combine(f.App, "mine", "kept.txt");
+            File.WriteAllText(dll, "x"); File.WriteAllText(Path.Combine(f.App, "kept.ini"), "changed"); File.Delete(mine);
+            Links.Create(Path.Combine(f.App, "trap"), Path.Combine(user, "Letters"));
             entry = library.Lock(library.Find("demo")!, null);
+            equal("let out, it has next to it what it had before, and nothing that it put there", (File.Exists(dll), Path.Exists(Path.Combine(f.App, "trap")), File.Exists(beside), File.ReadAllText(Path.Combine(f.App, "kept.ini")), File.ReadAllText(mine)), (false, false, true, "before", "mine"));
             Program(("diary", "read", diary, ""));
             string there = Path.Combine(user, "Documents", "report.txt");
             equal("without the lock, its shortcuts lead to it again", Apart.Starts(entry).File, entry.Exe);
             equal("and it has its settings from before", Backups.Places(entry)[0].StartsWith(roaming, StringComparison.Ordinal), true);
 
             entry = library.Lock(entry, new() { Folders = [art] });
-            equal("locked in once more, it has what it had then", File.Exists(Path.Combine(places, "Demo", "new.ini")), true);
+            equal("locked in once more, it has what it had then", (File.Exists(Path.Combine(places, "Demo", "new.ini")), File.Exists(dll), File.ReadAllText(Path.Combine(f.App, "kept.ini")), File.Exists(mine)), (true, true, "changed", false));
+            File.Delete(dll);
             Run();
-            equal("uninstalled, it leaves its settings if they aren't to go", (library.Remove(library.Find("demo")!), File.Exists(Path.Combine(places, "Demo", "settings.ini")), File.Exists(Path.Combine(art, "cat.txt"))), (home, true, true));
+            equal("uninstalled, it leaves its settings if they aren't to go", (library.Remove(library.Find("demo")!), File.Exists(Path.Combine(places, "Demo", "settings.ini")), File.Exists(Path.Combine(art, "cat.txt"))), (f.App, true, true)); // What was next to it is the user's, too.
             entry = library.Add(entry.Recipe);
             if (windows) File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), Path.Combine(Directory.CreateDirectory(f.App).FullName, start), true); else Directory.CreateDirectory(f.App);
             Program(("own", "read", Path.Combine(places, "Demo", "settings.ini"), ""));

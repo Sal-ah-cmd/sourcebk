@@ -1012,13 +1012,15 @@ public sealed partial class Library
         // What's the user's goes first, into the Recycle Bin. If that doesn't work, everything is still there.
         List<string> theirs = [];
         if (what.Settings && Sharing(entry).Count == 0) theirs.AddRange(SourceBK.Backups.Places(entry));
-        if (what.Own) theirs.AddRange(Theirs(entry).Select(f => Path.Combine(entry.Folder.App, f)));
+        if (what.Own) theirs.AddRange([.. Theirs(entry).Select(f => Path.Combine(entry.Folder.App, f)), Locking.Beside(entry.Folder), Locking.Before(entry.Folder)]);
         if (Directory.Exists(Locking.Home(entry.Folder))) Files.Unlink(Locking.Home(entry.Folder)); // Nothing in there leads to the user's own folders anymore.
         Files.Recycle(theirs);
         if (entry.Choices.Locked is { } locked)
         {
             Locking.Leave(entry.Folder);
-            foreach (string folder in locked.Folders) try { Locking.Keep(entry.Folder, folder); } catch (Problem) { } // There's no program anymore that could go there.
+            Locking.Exit(entry);
+            Locking.Return(entry.Folder);
+            foreach (string folder in locked.Folders) try { Locking.Shut(entry.Folder, folder); } catch (Problem) { } // There's no program anymore that could go there.
         }
         if (!what.Choices)
         {
@@ -1029,7 +1031,7 @@ public sealed partial class Library
         foreach (IDestination destination in destinations.Where(d => d.Placed(entry))) destination.Remove(entry);
         Interlocked.Increment(ref changes);
         ProgramFolder f = entry.Folder;
-        bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed), own = Locking.Used(f);
+        bool empty = entry.Installed == null || Keep.RemoveOurs(f.App, entry.Installed), own = Locking.Left(f);
         if (!own) Files.Delete(f.Locked);
         foreach (string folder in new[] { f.Fresh, f.Previous, f.Replaced }) Files.Delete(folder);
         if (what.Build) foreach (string folder in new[] { f.Work, f.Given }) Files.Delete(folder);
@@ -1039,7 +1041,7 @@ public sealed partial class Library
         foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Before, f.Times, Path.Combine(f.Root, "problems.json"), f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
         if (f.Far != null && (!Directory.Exists(f.Far) || Files.List(f.Far).Count == 0)) { Vacate(f.Far); f.Point(null); }
         if (what is { Build: true, Choices: true, Saved: true } && empty && !own) Files.Delete(f.Root);
-        return !empty ? f.App : own ? Locking.Home(f) : null;
+        return !empty ? f.App : own ? Locking.Used(f) ? Locking.Home(f) : f.Locked : null;
     }
 
     /// <summary>Files in a program's folder that didn't come with it, but from the user or the program itself. Without its settings, if those are in there.</summary>

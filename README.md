@@ -157,14 +157,16 @@ This finds changes, it doesn't stop them. A shortcut in the Start menu starts th
 
 "Lock it in" on the Launch tab, or `sourcebk lock <program>`, opens a finished program in the same kind of sandbox that builds run in. From then on:
 
-- It only gets to its own files, which it can't change, and to the folders that you add. In those it can read and change everything.
+- It only gets to its own files, which it can't change, and to the folders that you add. In those it can read and change everything. It can put new files next to its own, because many programs keep their settings there.
 - It can't go online unless you turn that on.
-- It has a folder of its own that it takes for yours, with its settings and its documents. It begins with a copy of the settings it had. The folders you add show up in its documents, because it can't find its way to them otherwise.
+- It has a folder of its own that it takes for yours, with its settings and its documents. It begins with a copy of the settings it had. The folders you add show up in its documents, because it can't find its way to them otherwise. While it's open, Windows shows this folder as a drive, such as B:.
 - A file that you open with it is let in as well, but nothing next to it. To save something next to it, add its folder.
 
 Its shortcuts and file types go through SourceBK then. If you uninstall SourceBK and keep your programs, they open without the lock again.
 
-What it doesn't do: the program is on your screen, so it can see what's on there and, while you work in it, what you copy. Windows' lock is made of file permissions, so files on drives without any, such as most USB sticks, are open to it. And not every program works like this. SourceBK shows whether it started well locked in when it was tried, but that doesn't say that everything in it works. Programs that keep their settings in the registry forget them. If something doesn't work, let it out again. Then it has its settings from before, and what it saved meanwhile stays in its own folder.
+What it doesn't do: the program is on your screen, so it can see what's on there and, while you work in it, what you copy. Windows' lock is made of file permissions, so files on drives without any, such as most USB sticks, are open to it. And not every program works like this. SourceBK shows whether it started well locked in when it was tried, but that doesn't say that everything in it works. Programs that keep their settings in the registry forget them. If something doesn't work, let it out again. Then it has its settings from before, also the ones next to it, and nothing that it put there meanwhile. That's kept for the next time you lock it in.
+
+A few programs can't be started locked in at all, because Windows refuses their old-fashioned files. SourceBK says so then.
 
 Command line tools can't be locked in yet.
 
