@@ -11,7 +11,7 @@ Holes.Get = (_, _, _) => throw new Problem("There's no answer."); // Nor is the 
 bool windows = OperatingSystem.IsWindows();
 string only = args.ElementAtOrDefault(0) ?? "";
 
-if (windows) Group("browser", Browser); // First, because what it's about is only made once.
+if (windows) Group("browser", BesideABrowser); // First, because what it's about is only made once.
 Group("words", Words);
 Group("versions", VersionChecks);
 Group("recipes", Recipes);
@@ -474,7 +474,7 @@ void Running()
 
 // Browsers have a hidden screen of their own for what they lock in, and Windows would give both of us the same one. Then
 // everything in our cage that needs a screen ends before it begins, with 0xC0000142.
-void Browser()
+void BesideABrowser()
 {
     string chrome = @"C:\Program Files\Google\Chrome\Application\chrome.exe";
     if (!File.Exists(chrome)) { Console.WriteLine("     Skipped: Chrome isn't here"); return; }
