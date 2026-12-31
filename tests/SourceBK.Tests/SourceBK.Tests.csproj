@@ -8,6 +8,7 @@
     <Content Include="..\..\recipes\*.json" LinkBase="recipes" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\types\*.json" LinkBase="types" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\tools\scons\*.py" LinkBase="bundled\scons" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\tools\python\*.py" LinkBase="bundled\python" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\tools\node\*.js" LinkBase="bundled\node" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\tools\bundled\**" LinkBase="bundled" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>

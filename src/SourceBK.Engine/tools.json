@@ -799,7 +799,10 @@
             "env": {
               "PYTHONDONTWRITEBYTECODE": "1",
               "PYTHONUTF8": "1"
-            }
+            },
+            "add": [
+              "bundled:python/sitecustomize.py -> python/Lib/site-packages/sitecustomize.py"
+            ]
           },
           "linux-x64": {
             "from": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",

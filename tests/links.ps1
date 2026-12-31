@@ -35,7 +35,7 @@ $results = foreach ($link in $Links) {
             if ($record.kind -eq 'files') { $state = 'built, only files' }
             # What isn't started: a browser, another program or Windows uses it.
             $kind = if ($record.kind) { $record.kind } else { (Get-Content "$app/recipe.json" | ConvertFrom-Json).kind }
-            if ($kind -in 'browser extension', 'add-on', 'font') { $said = @(cli/sourcebk.exe kind $id); $said | ForEach-Object { Write-Host $_ }; $state = "built, $kind$(if ($record.for) { " for $($record.for)" }): $(@($said | Where-Object { $_ -match '^  ' }).Trim() -join '; ')" }
+            if ($kind -in 'browser extension', 'add-on', 'font') { $said = @(cli/sourcebk.exe kind $id); $said | ForEach-Object { Write-Host $_ }; $state = "built, $kind$(if ($record.for) { " for $($record.for)" }): $(@($said | Where-Object { $_ -match '^  ' } | ForEach-Object { $_.Trim() }) -join '; ')" }
             if ($record.kind -eq 'command line') {
                 $first = & "$env:SOURCEBK_HOME/commands/$([IO.Path]::GetFileNameWithoutExtension($start)).exe" --version 2>&1 | Select-Object -First 1
                 $state = "built, and answers in a terminal: $first"

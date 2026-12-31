@@ -3,7 +3,7 @@
   "name": "VS Code extension",
   "summary": "an extension for VS Code (package.json)",
   "kind": "add-on",
-  "order": 11,
+  "order": 7,
   "read": {
     "code": { "in": "package.json", "find": "\"engines\"\\s*:\\s*\\{[^{}]*\"vscode\"\\s*:", "take": "file" },
     "lock": {
