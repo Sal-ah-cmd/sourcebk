@@ -39,9 +39,15 @@ Press $window 'Preview of Pixelify-Sans' 15
 Start-Sleep 2
 Picture 'used, a font in the window'
 Close-Window $window
+$files = @($list.PSObject.Properties | Where-Object Name -like 'Pixelify Sans*' | ForEach-Object Value)
 Show (Do-It remove $id)
 for ($i = 0; $i -lt 15 -and ($left = (Fonts) -match '^Pixelify Sans'); $i++) { Start-Sleep 1 }
 "     gone after $i looks$(if ($left) { ": still $($left -join ', ')" })"
+if ($left) {
+    $gdi = Add-Type -PassThru -Name Gdi -MemberDefinition '[DllImport("gdi32.dll", CharSet = CharSet.Unicode, SetLastError = true)] public static extern bool RemoveFontResourceW(string file);'
+    foreach ($file in $files) { "     once more: $($gdi::RemoveFontResourceW($file)) $file" }
+    Start-Sleep 2; "     then: $((Fonts) -match '^Pixelify Sans')"
+}
 Check 'and then it is gone again' (-not $left)
 Check 'also from the list and the folder' (-not ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts').PSObject.Properties.Name -like 'Pixelify Sans*') -and -not (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Windows\Fonts" -Filter 'Pixelify*' -ErrorAction SilentlyContinue))
 

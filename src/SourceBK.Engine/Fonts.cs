@@ -136,7 +136,8 @@ public sealed partial class FontDestination(Home home) : IDestination
     void Drop(string file)
     {
         if (!Files.Inside(There, file)) return;
-        for (int i = 0; i < 20 && RemoveFontResourceW(file); i++) { } // Windows counts how often it was added.
+        // Windows counts how often it was added. It also says no while something looks at its list of fonts.
+        for (int i = 0, gone = 0; i < 20; i++) if (RemoveFontResourceW(file)) gone++; else if (gone > 0 || i >= 5) break; else Thread.Sleep(50);
         for (int i = 0; i < 3 && !Gone(file); i++) Thread.Sleep(100);
         if (File.Exists(file)) Files.Write(Left(home), string.Join('\n', [.. File.Exists(Left(home)) ? File.ReadAllLines(Left(home)) : [], file]));
     }

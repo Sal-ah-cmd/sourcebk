@@ -671,7 +671,7 @@ void Compiler()
             room.Env["SOURCEBK_COMMIT"] = "0123456789012345678901234567890123456789";
             said.Clear();
             foreach (string question in new[] { "describe --tags --always --dirty", "rev-parse --short HEAD", "log" }) place.Run(room, "git " + question, false, said.Add, default);
-            Equal("a project can ask git for its version", string.Join(' ', said.Where(l => l[0] != '>')), "v1.2.3 0123456 fatal: SourceBK can't answer \"git log\" while building");
+            Equal("a project can ask git for its version", string.Join(' ', said.Where(l => l[0] != '>')), "v1.2.3 0123456 fatal: SourceBK can't answer \"git log\" while building It ended with 128.");
             said.Add("built 2");
             room.Values["build"] += "-debug";
             configure = place.Run(room, "cmake -G Ninja -S . -B {build} -DCMAKE_BUILD_TYPE=RelWithDebInfo", false, said.Add, default);
