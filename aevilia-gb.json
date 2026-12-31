@@ -1,0 +1,37 @@
+{
+  "recipe": 1,
+  "name": "Aevilia-GB",
+  "summary": "github.com/ISSOtm/Aevilia-GB",
+  "kind": "game",
+  "source": "https://github.com/ISSOtm/Aevilia-GB",
+  "type": "Game Boy",
+  "found": {},
+  "license": "Apache 2.0",
+  "category": "Games",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "rgbds": "0.3^",
+        "w64devkit": "any"
+      },
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [
+        "make -j{jobs}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 60
+      }
+    }
+  }
+}

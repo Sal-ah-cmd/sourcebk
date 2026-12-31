@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/mdsteele/big2small",
+  "State": "not built",
+  "Minutes": 0.3,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: error: Undefined macro `AREA_FOREST` (did you mean \"DEF AREA_FOREST RB ...\"?)"
+}

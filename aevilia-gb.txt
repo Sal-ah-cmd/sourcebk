@@ -1,0 +1,43 @@
+20:04:31 SourceBK building Aevilia-GB 2022-05-12 12:51 for windows-x64, 2026-12-31 20:04
+20:04:31 From https://github.com/ISSOtm/Aevilia-GB
+20:04:31  * [new ref]         5759e97089aa825e992317327cb850420728b93e -> refs/sourcebk/code
+20:04:32 HEAD is now at 5759e97 Update README.md
+20:04:35 Cloning into 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound'...
+20:04:35 fatal: transport 'http' not allowed
+20:04:35 fatal: clone of 'http://github.com/DevEd2/DevSound.git' into submodule path 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound' failed
+20:04:35 Failed to clone 'sound/DevSound'. Retry scheduled
+20:04:35 Cloning into 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound'...
+20:04:35 fatal: transport 'http' not allowed
+20:04:35 fatal: clone of 'http://github.com/DevEd2/DevSound.git' into submodule path 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound' failed
+20:04:35 Failed to clone 'sound/DevSound' a second time, aborting
+20:04:35 Will retry sound/DevSound
+20:04:35 Cloning into 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound'...
+20:04:35 fatal: transport 'http' not allowed
+20:04:35 fatal: clone of 'http://github.com/DevEd2/DevSound.git' into submodule path 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound' failed
+20:04:35 Failed to clone 'sound/DevSound'. Retry scheduled
+20:04:35 Cloning into 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound'...
+20:04:35 fatal: transport 'http' not allowed
+20:04:35 fatal: clone of 'http://github.com/DevEd2/DevSound.git' into submodule path 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound' failed
+20:04:35 Failed to clone 'sound/DevSound' a second time, aborting
+20:04:36 Updating the source failed. Downloading it again.
+20:04:36 From https://github.com/ISSOtm/Aevilia-GB
+20:04:36  * [new ref]         5759e97089aa825e992317327cb850420728b93e -> refs/sourcebk/code
+20:04:37 HEAD is now at 5759e97 Update README.md
+20:04:39 Cloning into 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound'...
+20:04:39 fatal: transport 'http' not allowed
+20:04:39 fatal: clone of 'http://github.com/DevEd2/DevSound.git' into submodule path 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound' failed
+20:04:39 Failed to clone 'sound/DevSound'. Retry scheduled
+20:04:39 Cloning into 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound'...
+20:04:39 fatal: transport 'http' not allowed
+20:04:39 fatal: clone of 'http://github.com/DevEd2/DevSound.git' into submodule path 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound' failed
+20:04:39 Failed to clone 'sound/DevSound' a second time, aborting
+20:04:39 Will retry sound/DevSound
+20:04:39 Cloning into 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound'...
+20:04:39 fatal: transport 'http' not allowed
+20:04:39 fatal: clone of 'http://github.com/DevEd2/DevSound.git' into submodule path 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound' failed
+20:04:39 Failed to clone 'sound/DevSound'. Retry scheduled
+20:04:39 Cloning into 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound'...
+20:04:39 fatal: transport 'http' not allowed
+20:04:39 fatal: clone of 'http://github.com/DevEd2/DevSound.git' into submodule path 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound' failed
+20:04:39 Failed to clone 'sound/DevSound' a second time, aborting
+20:04:39 Couldn't download the source from github.com.

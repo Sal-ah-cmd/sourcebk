@@ -1,0 +1,37 @@
+{
+  "recipe": 1,
+  "name": "ucity",
+  "summary": "github.com/AntonioND/ucity",
+  "kind": "game",
+  "source": "https://github.com/AntonioND/ucity",
+  "type": "Game Boy",
+  "found": {},
+  "license": "",
+  "category": "Games",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "rgbds": "any",
+        "w64devkit": "any"
+      },
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [
+        "make -j{jobs}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 60
+      }
+    }
+  }
+}

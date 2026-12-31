@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/AntonioND/back-to-color",
+  "State": "not built",
+  "Minutes": 0.2,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: back-to-color 1.2 didn't build. It stopped at: make -j{jobs}"
+}

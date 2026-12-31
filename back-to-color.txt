@@ -1,0 +1,25 @@
+20:04:29 SourceBK building back-to-color 1.2 for windows-x64, 2026-12-31 20:04
+20:04:30 From https://github.com/AntonioND/back-to-color
+20:04:30  * [new tag]         v1.2       -> v1.2
+20:04:30 HEAD is now at 1a8228f Update binary
+20:04:30 Source is commit 1a8228f9fa1b7e9a261788db7021e0f52ff3a374
+20:04:30 Worked out: make -j{jobs}
+20:04:38 Using rgbds 1.0.5
+20:04:38 Using w64devkit 1.23.0
+20:04:38 Using git-answers 1
+20:04:38 > make -j4
+20:04:38 rgbasm B:/source/source/gbt_player.obj B:/source/source/gbt_player.asm
+20:04:38 rgbasm B:/source/source/gbt_player_bank1.obj B:/source/source/gbt_player_bank1.asm
+20:04:38 process_begin: CreateProcess(NULL, ../rgbasm -IB:/source/source/ -oB:/source/source/gbt_player.obj B:/source/source/gbt_player.asm, ...) failed.
+20:04:38 rgbasm B:/source/source/init.obj B:/source/source/init.asm
+20:04:38 make (e=2): The system cannot find the file specified.
+20:04:38 make: *** [Makefile:48: B:/source/source/gbt_player.obj] Error 2
+20:04:38 make: *** Waiting for unfinished jobs....
+20:04:38 process_begin: CreateProcess(NULL, ../rgbasm -IB:/source/source/ -oB:/source/source/gbt_player_bank1.obj B:/source/source/gbt_player_bank1.asm, ...) failed.
+20:04:38 make (e=2): The system cannot find the file specified.
+20:04:38 make: *** [Makefile:48: B:/source/source/gbt_player_bank1.obj] Error 2
+20:04:38 process_begin: CreateProcess(NULL, ../rgbasm -IB:/source/source/ -oB:/source/source/init.obj B:/source/source/init.asm, ...) failed.
+20:04:38 make (e=2): The system cannot find the file specified.
+20:04:38 make: *** [Makefile:48: B:/source/source/init.obj] Error 2
+20:04:38 It ended with 2.
+20:04:38 back-to-color 1.2 didn't build. It stopped at: make -j{jobs}

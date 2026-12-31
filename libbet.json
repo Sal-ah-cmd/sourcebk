@@ -1,0 +1,38 @@
+{
+  "recipe": 1,
+  "name": "libbet",
+  "summary": "github.com/pinobatch/libbet",
+  "kind": "game",
+  "source": "https://github.com/pinobatch/libbet",
+  "type": "Game Boy",
+  "found": {},
+  "license": "Its own. See its license file.",
+  "category": "Games",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "rgbds": "0.7^",
+        "w64devkit": "any",
+        "python": "any"
+      },
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [
+        "make -j{jobs}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 60
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+20:04:31 SourceBK building geometrix 1.0.1 for windows-x64, 2026-12-31 20:04
+20:04:32 From https://github.com/AntonioND/geometrix
+20:04:32  * [new tag]         v1.0.1     -> v1.0.1
+20:04:33 HEAD is now at 9dce8c9 Cleanup code
+20:04:33 Source is commit 9dce8c9cf032d4fca353968c462741dac97b0345
+20:04:33 Worked out: make -j{jobs}
+20:04:42 Using rgbds 1.0.5
+20:04:42 Using w64devkit 1.23.0
+20:04:42 Using git-answers 1
+20:04:42 > make -j4
+20:04:43 rgbasm B:/source/./source/game_cursor.obj B:/source/./source/game_cursor.asm
+20:04:43 rgbasm B:/source/./source/main.obj B:/source/./source/main.asm
+20:04:43 process_begin: CreateProcess(NULL, ../rgbasm -iB:/source/./source/ -iB:/source/./source/data/ -iB:/source/./source/engine/ -iB:/source/./source/songs/ -oB:/source/./source/game_cursor.obj B:/source/./source/game_cursor.asm, ...) failed.
+20:04:43 make (e=2): The system cannot find the file specified.
+20:04:43 make: *** [Makefile:54: B:/source/./source/game_cursor.obj] Error 2
+20:04:43 make: *** Waiting for unfinished jobs....
+20:04:43 process_begin: CreateProcess(NULL, ../rgbasm -iB:/source/./source/ -iB:/source/./source/data/ -iB:/source/./source/engine/ -iB:/source/./source/songs/ -oB:/source/./source/main.obj B:/source/./source/main.asm, ...) failed.
+20:04:43 make (e=2): The system cannot find the file specified.
+20:04:43 make: *** [Makefile:54: B:/source/./source/main.obj] Error 2
+20:04:43 rgbasm B:/source/./source/room_credits.obj B:/source/./source/room_credits.asm
+20:04:43 process_begin: CreateProcess(NULL, ../rgbasm -iB:/source/./source/ -iB:/source/./source/data/ -iB:/source/./source/engine/ -iB:/source/./source/songs/ -oB:/source/./source/room_credits.obj B:/source/./source/room_credits.asm, ...) failed.
+20:04:43 make (e=2): The system cannot find the file specified.
+20:04:43 make: *** [Makefile:54: B:/source/./source/room_credits.obj] Error 2
+20:04:43 It ended with 2.
+20:04:43 geometrix 1.0.1 didn't build. It stopped at: make -j{jobs}
