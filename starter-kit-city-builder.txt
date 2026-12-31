@@ -1,0 +1,403 @@
+20:39:26 SourceBK building Starter Kit City Builder 2026-03-12 08:57 for windows-x64, 2026-12-31 20:39
+20:39:27 From https://github.com/KenneyNL/Starter-Kit-City-Builder
+20:39:27  * [new ref]         4535092b740b378b700efd9df9e27a631815b84a -> refs/sourcebk/code
+20:39:27 HEAD is now at 4535092 Upgrade to Godot 4.6
+20:39:27 Source is commit 4535092b740b378b700efd9df9e27a631815b84a
+20:39:27 Worked out: {godot} --headless --path "." --import
+20:39:27 Worked out: {godot} --headless --path "." --export-release "Windows Desktop" "{out}/Starter-Kit-City-Builder.exe"
+20:39:30 Using godot 4.6.3
+20:39:30 Using godot-templates 4.6.3
+20:39:30 Using git-answers 1
+20:39:30 Adding export_presets.cfg, which the project doesn't have
+20:39:30 > T:/godot-4.6.3/Godot_v4.6.3-stable_win64_console.exe --headless --path . --import
+20:39:31 Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+20:39:31 
+20:39:32 ERROR: Method/function failed. Returning: ""
+20:39:32    at: get_filesystem_type (drivers/windows/dir_access_windows.cpp:375)
+20:39:32 ERROR: Method/function failed. Returning: ""
+20:39:32    at: get_filesystem_type (drivers/windows/dir_access_windows.cpp:375)
+20:39:36 [   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+20:39:36 [   0% ] first_scan_filesystem | Scanning file structure...
+20:39:36 [  16% ] first_scan_filesystem | Loading global class names...
+20:39:36 [  33% ] first_scan_filesystem | Verifying GDExtensions...
+20:39:36 [  50% ] first_scan_filesystem | Creating autoload scripts...
+20:39:36 [  66% ] first_scan_filesystem | Initializing plugins...
+20:39:36 [  83% ] first_scan_filesystem | Starting file scan...
+20:39:36 [ DONE ] first_scan_filesystem
+20:39:36 
+20:39:36 [   0% ] update_scripts_classes | Started Registering global classes... (6 steps)
+20:39:36 [   0% ] update_scripts_classes | 
+20:39:36 [  14% ] update_scripts_classes | 
+20:39:36 [  28% ] update_scripts_classes | DataMap
+20:39:36 [  42% ] update_scripts_classes | DataStructure
+20:39:36 [  57% ] update_scripts_classes | Structure
+20:39:36 [  71% ] update_scripts_classes | 
+20:39:36 [ DONE ] update_scripts_classes
+20:39:36 
+20:39:36 [   0% ] _update_scan_actions | Started Scanning actions... (33 steps)
+20:39:36 [   0% ] _update_scan_actions | lilita_one_regular.ttf
+20:39:36 [   2% ] _update_scan_actions | colormap.png
+20:39:36 [   5% ] _update_scan_actions | building-garage.glb
+20:39:36 [   8% ] _update_scan_actions | building-small-a.glb
+20:39:36 [  11% ] _update_scan_actions | building-small-b.glb
+20:39:36 [  14% ] _update_scan_actions | building-small-c.glb
+20:39:36 [  17% ] _update_scan_actions | building-small-d.glb
+20:39:36 [  20% ] _update_scan_actions | grass-trees-tall.glb
+20:39:36 [  23% ] _update_scan_actions | grass-trees.glb
+20:39:36 [  26% ] _update_scan_actions | grass.glb
+20:39:36 [  29% ] _update_scan_actions | pavement-fountain.glb
+20:39:36 [  32% ] _update_scan_actions | pavement.glb
+20:39:36 [  35% ] _update_scan_actions | road-corner.glb
+20:39:36 [  38% ] _update_scan_actions | road-intersection.glb
+20:39:36 [  41% ] _update_scan_actions | road-split.glb
+20:39:36 [  44% ] _update_scan_actions | road-straight-lightposts.glb
+20:39:36 [  47% ] _update_scan_actions | road-straight.glb
+20:39:36 [  50% ] _update_scan_actions | ambience.ogg
+20:39:36 [  52% ] _update_scan_actions | placement-a.ogg
+20:39:36 [  55% ] _update_scan_actions | placement-b.ogg
+20:39:36 [  58% ] _update_scan_actions | placement-c.ogg
+20:39:36 [  61% ] _update_scan_actions | placement-d.ogg
+20:39:36 [  64% ] _update_scan_actions | removal-a.ogg
+20:39:36 [  67% ] _update_scan_actions | removal-b.ogg
+20:39:36 [  70% ] _update_scan_actions | removal-c.ogg
+20:39:36 [  73% ] _update_scan_actions | removal-d.ogg
+20:39:36 [  76% ] _update_scan_actions | rotate.ogg
+20:39:36 [  79% ] _update_scan_actions | toggle.ogg
+20:39:36 [  82% ] _update_scan_actions | coin.png
+20:39:36 [  85% ] _update_scan_actions | instructions.png
+20:39:36 [  88% ] _update_scan_actions | selector.png
+20:39:36 [  91% ] _update_scan_actions | icon.png
+20:39:36 [  94% ] _update_scan_actions | splash-screen.png
+20:39:36 [ DONE ] _update_scan_actions
+20:39:36 
+20:39:36 [   0% ] reimport | Started (Re)Importing Assets (33 steps)
+20:39:36 [   0% ] reimport | Preparing files to reimport...
+20:39:36 [   2% ] reimport | Preparing files to reimport...
+20:39:36 [   5% ] reimport | Preparing files to reimport...
+20:39:36 [   8% ] reimport | Preparing files to reimport...
+20:39:36 [  11% ] reimport | Preparing files to reimport...
+20:39:36 [  14% ] reimport | Preparing files to reimport...
+20:39:36 [  17% ] reimport | Preparing files to reimport...
+20:39:36 [  20% ] reimport | Preparing files to reimport...
+20:39:36 [  23% ] reimport | Preparing files to reimport...
+20:39:36 [  26% ] reimport | Preparing files to reimport...
+20:39:36 [  29% ] reimport | Preparing files to reimport...
+20:39:36 [  32% ] reimport | Preparing files to reimport...
+20:39:36 [  35% ] reimport | Preparing files to reimport...
+20:39:36 [  38% ] reimport | Preparing files to reimport...
+20:39:36 [  41% ] reimport | Preparing files to reimport...
+20:39:36 [  44% ] reimport | Preparing files to reimport...
+20:39:36 [  47% ] reimport | Preparing files to reimport...
+20:39:36 [  50% ] reimport | Preparing files to reimport...
+20:39:36 [  52% ] reimport | Preparing files to reimport...
+20:39:36 [  55% ] reimport | Preparing files to reimport...
+20:39:36 [  58% ] reimport | Preparing files to reimport...
+20:39:36 [  61% ] reimport | Preparing files to reimport...
+20:39:36 [  64% ] reimport | Preparing files to reimport...
+20:39:36 [  67% ] reimport | Preparing files to reimport...
+20:39:36 [  70% ] reimport | Preparing files to reimport...
+20:39:36 [  73% ] reimport | Preparing files to reimport...
+20:39:36 [  76% ] reimport | Preparing files to reimport...
+20:39:36 [  79% ] reimport | Preparing files to reimport...
+20:39:36 [  82% ] reimport | Preparing files to reimport...
+20:39:36 [  85% ] reimport | Preparing files to reimport...
+20:39:36 [  88% ] reimport | Preparing files to reimport...
+20:39:36 [  91% ] reimport | Preparing files to reimport...
+20:39:36 [  94% ] reimport | Preparing files to reimport...
+20:39:36 [   0% ] reimport | Executing pre-reimport operations...
+20:39:36 [   0% ] preload_reimporting_scene | Started Preparing scenes for reload (1 steps)
+20:39:36 [   0% ] preload_reimporting_scene | Analyzing scene [empty]
+20:39:36 [  50% ] preload_reimporting_scene | Preparation done.
+20:39:36 [ DONE ] preload_reimporting_scene
+20:39:36 
+20:39:36 [   0% ] reimport | lilita_one_regular.ttf
+20:39:36 [   2% ] reimport | lilita_one_regular.ttf
+20:39:36 [   5% ] reimport | ambience.ogg
+20:39:36 [   8% ] reimport | placement-a.ogg
+20:39:36 [  11% ] reimport | placement-b.ogg
+20:39:36 [  14% ] reimport | placement-c.ogg
+20:39:36 [  17% ] reimport | placement-d.ogg
+20:39:36 [  20% ] reimport | removal-a.ogg
+20:39:36 [  23% ] reimport | removal-b.ogg
+20:39:36 [  26% ] reimport | removal-c.ogg
+20:39:36 [  29% ] reimport | removal-d.ogg
+20:39:36 [  32% ] reimport | rotate.ogg
+20:39:36 [  35% ] reimport | lilita_one_regular.ttf
+20:39:36 [  38% ] reimport | ambience.ogg
+20:39:36 [  41% ] reimport | placement-a.ogg
+20:39:36 [  44% ] reimport | placement-b.ogg
+20:39:36 [  47% ] reimport | placement-c.ogg
+20:39:36 [  50% ] reimport | placement-d.ogg
+20:39:37 [  52% ] reimport | road-straight.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  55% ] reimport | road-straight-lightposts.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  58% ] reimport | road-split.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  61% ] reimport | road-intersection.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  64% ] reimport | road-corner.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  67% ] reimport | pavement.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  70% ] reimport | pavement-fountain.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  73% ] reimport | grass.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  76% ] reimport | grass-trees.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  79% ] reimport | grass-trees-tall.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  82% ] reimport | building-small-d.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  85% ] reimport | building-small-c.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  88% ] reimport | building-small-b.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  91% ] reimport | building-small-a.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  94% ] reimport | building-garage.glb
+20:39:37 [   0% ] import | Started Import Scene (104 steps)
+20:39:37 [   0% ] import | Importing Scene...
+20:39:37 [   1% ] import | Running Custom Script...
+20:39:37 [  99% ] import | Saving...
+20:39:37 [ DONE ] import
+20:39:37 
+20:39:37 [  97% ] reimport | Finalizing Asset Import...
+20:39:37 [ DONE ] reimport
+20:39:37 
+20:39:37 [   0% ] reimport | Started (Re)Importing Assets (33 steps)
+20:39:37 [   0% ] reimport | Executing post-reimport operations...
+20:39:37 [ DONE ] reimport
+20:39:37 
+20:39:37 [   0% ] loading_editor_layout | Started Loading editor (5 steps)
+20:39:37 [   0% ] loading_editor_layout | Loading editor layout...
+20:39:37 [  16% ] loading_editor_layout | Loading docks...
+20:39:37 [ DONE ] loading_editor_layout
+20:39:37 
+20:39:38 > T:/godot-4.6.3/Godot_v4.6.3-stable_win64_console.exe --headless --path . --export-release "Windows Desktop" B:/out/Starter-Kit-City-Builder.exe
+20:39:38 Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+20:39:38 
+20:39:38 ERROR: Method/function failed. Returning: ""
+20:39:38    at: get_filesystem_type (drivers/windows/dir_access_windows.cpp:375)
+20:39:38 ERROR: Method/function failed. Returning: ""
+20:39:38    at: get_filesystem_type (drivers/windows/dir_access_windows.cpp:375)
+20:39:42 [   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+20:39:42 [   0% ] first_scan_filesystem | Scanning file structure...
+20:39:42 [  16% ] first_scan_filesystem | Loading global class names...
+20:39:42 [  33% ] first_scan_filesystem | Verifying GDExtensions...
+20:39:42 [  50% ] first_scan_filesystem | Creating autoload scripts...
+20:39:42 [  66% ] first_scan_filesystem | Initializing plugins...
+20:39:42 [  83% ] first_scan_filesystem | Starting file scan...
+20:39:42 [ DONE ] first_scan_filesystem
+20:39:42 
+20:39:43 [   0% ] savepack | Started Packing (102 steps)
+20:39:43 [   1% ] savepack | Storing File: res://.godot/imported/lilita_one_regular.ttf-68cc4ab6825bdd499d1ad608190f5213.fontdata
+20:39:43 [   1% ] savepack | Storing File: res://fonts/lilita_one_regular.ttf.import
+20:39:43 [   2% ] savepack | Storing File: res://.godot/imported/colormap.png-c1bc3c3aabeec406ff4b53328583776a.ctex
+20:39:43 [   2% ] savepack | Storing File: res://models/Textures/colormap.png.import
+20:39:43 [   4% ] savepack | Storing File: res://.godot/imported/building-garage.glb-79efa6120b759910e8bd3785cd54e418.scn
+20:39:43 [   4% ] savepack | Storing File: res://models/building-garage.glb.import
+20:39:43 [   6% ] savepack | Storing File: res://.godot/imported/building-small-a.glb-ebf8430e523f14eba5266940674f54ed.scn
+20:39:43 [   6% ] savepack | Storing File: res://models/building-small-a.glb.import
+20:39:43 [   8% ] savepack | Storing File: res://.godot/imported/building-small-b.glb-437a13e47ceef14c49e1239f5579f287.scn
+20:39:43 [   8% ] savepack | Storing File: res://models/building-small-b.glb.import
+20:39:43 [   9% ] savepack | Storing File: res://.godot/imported/building-small-c.glb-73a68022181ffa29853dcbcb1d8aaef9.scn
+20:39:43 [   9% ] savepack | Storing File: res://models/building-small-c.glb.import
+20:39:43 [  11% ] savepack | Storing File: res://.godot/imported/building-small-d.glb-5e1b608dc43429cd8ce16f120ad53455.scn
+20:39:43 [  11% ] savepack | Storing File: res://models/building-small-d.glb.import
+20:39:43 [  13% ] savepack | Storing File: res://.godot/imported/grass-trees-tall.glb-7300613123c00a0615ded796764a0c0a.scn
+20:39:43 [  13% ] savepack | Storing File: res://models/grass-trees-tall.glb.import
+20:39:43 [  15% ] savepack | Storing File: res://.godot/imported/grass-trees.glb-0492608f30e8f36fd08db19dc56a2fc4.scn
+20:39:43 [  15% ] savepack | Storing File: res://models/grass-trees.glb.import
+20:39:43 [  16% ] savepack | Storing File: res://.godot/imported/grass.glb-0ce858eae1c69c894a569863f13e24f1.scn
+20:39:43 [  16% ] savepack | Storing File: res://models/grass.glb.import
+20:39:43 [  18% ] savepack | Storing File: res://.godot/imported/pavement-fountain.glb-0424db34de6f91479f6cbd7008475b67.scn
+20:39:43 [  18% ] savepack | Storing File: res://models/pavement-fountain.glb.import
+20:39:43 [  20% ] savepack | Storing File: res://.godot/imported/pavement.glb-e677d053825d20c1d08d69229498f8a6.scn
+20:39:43 [  20% ] savepack | Storing File: res://models/pavement.glb.import
+20:39:43 [  22% ] savepack | Storing File: res://.godot/imported/road-corner.glb-d7ee80907d88726297a071be68be1fc5.scn
+20:39:43 [  22% ] savepack | Storing File: res://models/road-corner.glb.import
+20:39:43 [  23% ] savepack | Storing File: res://.godot/imported/road-intersection.glb-8962e4b1c3c280c3abad7b8b01fadb0a.scn
+20:39:43 [  23% ] savepack | Storing File: res://models/road-intersection.glb.import
+20:39:43 [  25% ] savepack | Storing File: res://.godot/imported/road-split.glb-84d39fa6e15630686f271db254fa4ade.scn
+20:39:43 [  25% ] savepack | Storing File: res://models/road-split.glb.import
+20:39:43 [  27% ] savepack | Storing File: res://.godot/imported/road-straight-lightposts.glb-dce683910787213a109a4c442975fdb1.scn
+20:39:43 [  27% ] savepack | Storing File: res://models/road-straight-lightposts.glb.import
+20:39:43 [  29% ] savepack | Storing File: res://.godot/imported/road-straight.glb-31d31cca3c90d98620d476ef869ee90d.scn
+20:39:43 [  29% ] savepack | Storing File: res://models/road-straight.glb.import
+20:39:43 [  30% ] savepack | Storing File: res://sample map/map.res
+20:39:43 [  32% ] savepack | Storing File: res://.godot/exported/133200997/export-28bf1ccc4abadd0ff8843f0750409a65-main-environment.res
+20:39:43 [  33% ] savepack | Storing File: res://.godot/exported/133200997/export-3ad5c15c4f3250da0cc7c1af1770d85f-main.scn
+20:39:43 [  35% ] savepack | Storing File: res://scripts/audio.gdc
+20:39:43 [  36% ] savepack | Storing File: res://scripts/builder.gdc
+20:39:43 [  38% ] savepack | Storing File: res://scripts/data_map.gdc
+20:39:43 [  40% ] savepack | Storing File: res://scripts/data_structure.gdc
+20:39:43 [  42% ] savepack | Storing File: res://scripts/structure.gdc
+20:39:43 [  43% ] savepack | Storing File: res://scripts/view.gdc
+20:39:43 [  45% ] savepack | Storing File: res://.godot/imported/ambience.ogg-06f8005a28aaf7071eab8a3c7655940a.oggvorbisstr
+20:39:43 [  45% ] savepack | Storing File: res://sounds/ambience.ogg.import
+20:39:43 [  47% ] savepack | Storing File: res://.godot/imported/placement-a.ogg-bdb1e41ed026dd9d40a4cf95bf46f2f8.oggvorbisstr
+20:39:43 [  47% ] savepack | Storing File: res://sounds/placement-a.ogg.import
+20:39:43 [  49% ] savepack | Storing File: res://.godot/imported/placement-b.ogg-d700d7e7fe0800ffc3998bbf539d723e.oggvorbisstr
+20:39:43 [  49% ] savepack | Storing File: res://sounds/placement-b.ogg.import
+20:39:43 [  50% ] savepack | Storing File: res://.godot/imported/placement-c.ogg-0914c55e4166d68221b1f531bfaac866.oggvorbisstr
+20:39:43 [  50% ] savepack | Storing File: res://sounds/placement-c.ogg.import
+20:39:43 [  52% ] savepack | Storing File: res://.godot/imported/placement-d.ogg-e0662b91eb0812e10f48dc671192b2e6.oggvorbisstr
+20:39:43 [  52% ] savepack | Storing File: res://sounds/placement-d.ogg.import
+20:39:43 [  54% ] savepack | Storing File: res://.godot/imported/removal-a.ogg-d917c6911910529dc9d47d7785b2e382.oggvorbisstr
+20:39:43 [  54% ] savepack | Storing File: res://sounds/removal-a.ogg.import
+20:39:43 [  56% ] savepack | Storing File: res://.godot/imported/removal-b.ogg-c06a07f2ba569575112caae669ec8bc5.oggvorbisstr
+20:39:43 [  56% ] savepack | Storing File: res://sounds/removal-b.ogg.import
+20:39:43 [  57% ] savepack | Storing File: res://.godot/imported/removal-c.ogg-d4227e081d5850200b0d7221d5e128ef.oggvorbisstr
+20:39:43 [  57% ] savepack | Storing File: res://sounds/removal-c.ogg.import
+20:39:43 [  59% ] savepack | Storing File: res://.godot/imported/removal-d.ogg-a0f42199d9bdc9ce5fb842f46d43359d.oggvorbisstr
+20:39:43 [  59% ] savepack | Storing File: res://sounds/removal-d.ogg.import
+20:39:43 [  61% ] savepack | Storing File: res://.godot/imported/rotate.ogg-b4286264d3c0e679948714c50e420e7b.oggvorbisstr
+20:39:43 [  61% ] savepack | Storing File: res://sounds/rotate.ogg.import
+20:39:43 [  63% ] savepack | Storing File: res://.godot/imported/toggle.ogg-1f105799e2386c6ae75253b056c1336b.oggvorbisstr
+20:39:43 [  63% ] savepack | Storing File: res://sounds/toggle.ogg.import
+20:39:43 [  64% ] savepack | Storing File: res://.godot/imported/coin.png-54d5e156d7891d9603a51f76f85b4fd9.ctex
+20:39:43 [  64% ] savepack | Storing File: res://sprites/coin.png.import
+20:39:43 [  66% ] savepack | Storing File: res://.godot/imported/instructions.png-9c9313d48cdc2ce76399562162121c3a.ctex
+20:39:43 [  66% ] savepack | Storing File: res://sprites/instructions.png.import
+20:39:43 [  67% ] savepack | Storing File: res://.godot/imported/selector.png-a5b2e7bc2bf34414a6d0f4a4e1472988.s3tc.ctex
+20:39:43 [  67% ] savepack | Storing File: res://sprites/selector.png.import
+20:39:43 [  69% ] savepack | Storing File: res://.godot/exported/133200997/export-64cd2cce508f611e72c00310c2ee8fac-building-garage.res
+20:39:43 [  70% ] savepack | Storing File: res://.godot/exported/133200997/export-3958d471baad7ff22308f6d8ecd3019e-building-small-a.res
+20:39:43 [  72% ] savepack | Storing File: res://.godot/exported/133200997/export-b38e0a3e6f84e1ee0c9f71c5f02c5bef-building-small-b.res
+20:39:43 [  74% ] savepack | Storing File: res://.godot/exported/133200997/export-be651abab68444f2cb8784af703f84f9-building-small-c.res
+20:39:43 [  76% ] savepack | Storing File: res://.godot/exported/133200997/export-0571f5d90406d4ab13517fa5d614fca2-building-small-d.res
+20:39:43 [  77% ] savepack | Storing File: res://.godot/exported/133200997/export-cf7aa8381445015ebb2b5031ae3f147c-grass-trees-tall.res
+20:39:43 [  79% ] savepack | Storing File: res://.godot/exported/133200997/export-1be2d14bcdcc5bcfb957b63e8eb352ee-grass-trees.res
+20:39:43 [  81% ] savepack | Storing File: res://.godot/exported/133200997/export-434845cb45dbc2e23e73ad6ea181220d-grass.res
+20:39:43 [  83% ] savepack | Storing File: res://.godot/exported/133200997/export-f2259443a208fd1feb51547fe1c71ac2-pavement-fountain.res
+20:39:43 [  84% ] savepack | Storing File: res://.godot/exported/133200997/export-80cbf522dd0a9a5952de77dfb402889d-pavement.res
+20:39:43 [  86% ] savepack | Storing File: res://.godot/exported/133200997/export-0960d159c837e3d95e1b5811bbe9de2c-road-corner.res
+20:39:43 [  88% ] savepack | Storing File: res://.godot/exported/133200997/export-3f64faf45f6fadd8322c54c5f987168a-road-intersection.res
+20:39:43 [  90% ] savepack | Storing File: res://.godot/exported/133200997/export-7b906db1074b981ab2683d64f3917ff1-road-split.res
+20:39:43 [  91% ] savepack | Storing File: res://.godot/exported/133200997/export-2c469e9659bc28257bba0800bd15388e-road-straight-lightposts.res
+20:39:43 [  93% ] savepack | Storing File: res://.godot/exported/133200997/export-6429a2cdb35dcfede5a2197b6cb779ec-road-straight.res
+20:39:43 [  95% ] savepack | Storing File: res://.godot/imported/icon.png-487276ed1e3a0c39cad0279d744ee560.ctex
+20:39:43 [  95% ] savepack | Storing File: res://icon.png.import
+20:39:43 [  97% ] savepack | Storing File: res://.godot/imported/splash-screen.png-ae6c8b07e185ee8a074576008d9ccc5a.ctex
+20:39:43 [  97% ] savepack | Storing File: res://splash-screen.png.import
+20:39:43 [  97% ] savepack | Storing File: res://scenes/main-environment.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://scenes/main.tscn.remap
+20:39:43 [  97% ] savepack | Storing File: res://scripts/audio.gd.remap
+20:39:43 [  97% ] savepack | Storing File: res://scripts/builder.gd.remap
+20:39:43 [  97% ] savepack | Storing File: res://scripts/data_map.gd.remap
+20:39:43 [  97% ] savepack | Storing File: res://scripts/data_structure.gd.remap
+20:39:43 [  97% ] savepack | Storing File: res://scripts/structure.gd.remap
+20:39:43 [  97% ] savepack | Storing File: res://scripts/view.gd.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/building-garage.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/building-small-a.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/building-small-b.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/building-small-c.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/building-small-d.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/grass-trees-tall.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/grass-trees.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/grass.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/pavement-fountain.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/pavement.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/road-corner.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/road-intersection.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/road-split.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/road-straight-lightposts.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://structures/road-straight.tres.remap
+20:39:43 [  97% ] savepack | Storing File: res://.godot/global_script_class_cache.cfg
+20:39:43 [  97% ] savepack | Storing File: res://icon.png
+20:39:43 [  97% ] savepack | Storing File: res://splash-screen.png
+20:39:43 [  97% ] savepack | Storing File: res://.godot/uid_cache.bin
+20:39:44 [  97% ] savepack | Storing File: res://project.binary
+20:39:44 [ DONE ] savepack
+20:39:44 
+20:39:46 Windows Defender found nothing.
+20:39:47 Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+20:39:47 ERROR: Required extension VK_KHR_surface not found.
+20:39:47    at: _initialize_instance_extensions (drivers/vulkan/rendering_context_driver_vulkan.cpp:487)
+20:39:47 ERROR: Condition "err != OK" is true. Returning: err
+20:39:47    at: initialize (drivers/vulkan/rendering_context_driver_vulkan.cpp:928)
+20:39:47 D3D12 12_0 - Forward+ - Using Device #0: Microsoft - Microsoft Basic Render Driver
+20:39:47 WARNING: Your video card drivers seem not to support Vulkan, switching to Direct3D 12.
+20:39:47    at: DisplayServerWindows (platform/windows/display_server_windows.cpp:7309)
+20:39:49 ERROR: Condition "hr != ((HRESULT)0x00000000)" is true. Returning: ERR_CANT_OPEN
+20:39:49    at: audio_device_init (drivers/wasapi/audio_driver_wasapi.cpp:275)
+20:39:49 ERROR: WASAPI: init_output_device error.
+20:39:49    at: init (drivers/wasapi/audio_driver_wasapi.cpp:600)
+20:39:49 WARNING: All audio drivers failed, falling back to the dummy driver.
+20:39:49    at: initialize (servers/audio/audio_server.cpp:247)
+20:39:49 
+20:39:53 Started Starter-Kit-City-Builder.exe: it stayed open, with a window called "Starter Kit City Builder"
+20:39:53 Finished in 26 seconds
+20:39:53 Installed 2026-03-12 08:57

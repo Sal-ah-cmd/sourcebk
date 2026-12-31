@@ -1,0 +1,66 @@
+20:39:29 SourceBK building Caprine 2.61.0 for windows-x64, 2026-12-31 20:39
+20:39:30 From https://github.com/sindresorhus/caprine
+20:39:30  * [new tag]         v2.61.0    -> v2.61.0
+20:39:30 HEAD is now at c3cbcf9 2.61.0
+20:39:30 Source is commit c3cbcf94e0c2f964fc9a709a8192625e57ce5206
+20:39:30 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+20:39:30 Worked out: try: npm run postinstall
+20:39:30 Worked out: try: npm run build
+20:39:30 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+20:39:30 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+20:39:35 Using node 20.20.2
+20:39:35 Using git-answers 1
+20:39:35 Using door 1
+20:39:37 electron any has the expected fingerprint 627b10603c3d50f3
+20:39:37 > T:/node-20.20.2/node-v20.20.2-win-x64/node.exe T:/node-20.20.2/node-v20.20.2-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+20:39:43 Connected to registry.npmjs.org
+20:40:33 npm warn deprecated @npmcli/move-file@2.0.1: This functionality has been moved to @npmcli/fs
+20:43:51 
+20:43:51 added 1377 packages in 4m
+20:43:51 > T:/node-20.20.2/node-v20.20.2-win-x64/node.exe T:/node-20.20.2/node-v20.20.2-win-x64/node_modules/npm/bin/npm-cli.js run postinstall
+20:43:51 
+20:43:51 > caprine@2.61.0 postinstall
+20:43:51 > patch-package && electron-builder install-app-deps
+20:43:51 
+20:43:51 Access is denied.
+20:43:51 patch-package 8.0.0
+20:43:51 Applying patches...
+20:43:51 electron-debug/electron-is-dev@1.2.0 ✔
+20:43:51 electron-util/electron-is-dev@1.2.0 ✔
+20:43:51 Access is denied.
+20:43:52   • electron-builder  version=24.12.0
+20:43:52   • loaded configuration  file=package.json ("build" field)
+20:43:52 > T:/node-20.20.2/node-v20.20.2-win-x64/node.exe T:/node-20.20.2/node-v20.20.2-win-x64/node_modules/npm/bin/npm-cli.js run build
+20:43:53 
+20:43:53 > caprine@2.61.0 build
+20:43:53 > tsc
+20:43:53 
+20:43:53 Access is denied.
+20:43:55 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signAndEditExecutable=false
+20:43:56   • electron-builder  version=24.12.0 os=10.0.26100
+20:43:56   • loaded configuration  file=package.json ("build" field)
+20:43:57   • packaging       platform=win32 arch=x64 electron=29.0.1 appOutDir=B:\build\app\win-unpacked
+20:43:57   • copying Electron  source=B:\files\electron destination=B:\build\app\win-unpacked
+20:44:03 The program is app/win-unpacked/Caprine.exe in the build folder
+20:44:35 Scan starting...
+20:44:35 CmdTool: Failed with hr = 0x800106ba. Check C:\Users\RUNNER~1\AppData\Local\Temp\MpCmdRun.log for more information
+20:44:35 The scan couldn't run.
+20:44:37 
+20:44:38 Checking for update
+20:44:38 [9948:1231/204438.632:FATAL:platform_channel.cc(70)] Check failed: . : Access is denied. (0x5)
+20:44:38 Error: Error: ENOENT: no such file or directory, open 'B:\out\resources\app-update.yml'
+20:44:38 (node:9948) UnhandledPromiseRejectionWarning: Error: ENOENT: no such file or directory, open 'B:\out\resources\app-update.yml'
+20:44:38 (Use `Caprine --trace-warnings ...` to show where the warning was created)
+20:44:38 (node:9948) UnhandledPromiseRejectionWarning: Unhandled promise rejection. This error originated either by throwing inside of an async function without a catch block, or by rejecting a promise which was not handled with .catch(). To terminate the node process on unhandled promise rejection, use the CLI flag `--unhandled-rejections=strict` (see https://nodejs.org/api/cli.html#cli_unhandled_rejections_mode). (rejection id: 1)
+20:44:40 Started Caprine.exe: it ended with code 0x80000003
+20:44:42 
+20:44:43 Checking for update
+20:44:43 [6584:1231/204443.801:FATAL:platform_channel.cc(70)] Check failed: . : Access is denied. (0x5)
+20:44:43 Error: Error: ENOENT: no such file or directory, open 'B:\out\resources\app-update.yml'
+20:44:43 (node:6584) UnhandledPromiseRejectionWarning: Error: ENOENT: no such file or directory, open 'B:\out\resources\app-update.yml'
+20:44:43 (Use `Caprine --trace-warnings ...` to show where the warning was created)
+20:44:43 (node:6584) UnhandledPromiseRejectionWarning: Unhandled promise rejection. This error originated either by throwing inside of an async function without a catch block, or by rejecting a promise which was not handled with .catch(). To terminate the node process on unhandled promise rejection, use the CLI flag `--unhandled-rejections=strict` (see https://nodejs.org/api/cli.html#cli_unhandled_rejections_mode). (rejection id: 1)
+20:44:44 Started Caprine.exe: it ended with code 0x80000003
+20:44:44 That may only be so in the sandbox, so it's no reason not to install it.
+20:44:44 Finished in 315 seconds
+20:44:44 Installed 2.61.0

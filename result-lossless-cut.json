@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/mifi/lossless-cut",
+  "State": "not built",
+  "Minutes": 2.7,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: ⨯ B:\\build\\app\\win-unpacked\\resources\\ffmpeg.exe is missing. Did you run download-ffmpeg for win32-x64? failedTask=build stackTrace=AssertionError [ERR_ASSERTION]: B:\\build\\app\\win-unpacked\\resources\\ffmpeg.exe is missing. Did you run download-ffmpeg for win32-x64?"
+}
