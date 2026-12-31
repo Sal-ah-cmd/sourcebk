@@ -140,7 +140,7 @@ public sealed class LocalBuild : IBuildPlace
             }, line, cancel);
             room.Refused.UnionWith(keeper?.Refused ?? []);
         }
-        if (code != 0) line($"It ended with {(code is > -1000 and < 1000 ? $"{code}" : $"0x{(uint)code:X8}")}");
+        if (code != 0) line(Lang.Build.EndedWith(code));
         Guard?.Check();
         foreach (string own in Parts(room.Program)) if (Files.Linked(own)) throw new BuildProblem(Lang.Build.Swapped(Path.GetFileName(own)));
         return code;

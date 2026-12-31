@@ -1055,6 +1055,7 @@ public static class Lang
         public static string BadValue(string file) => $"{file} doesn't hold what the recipe expects.";
         public static string NoFingerprint(string name, string version) => $"This version needs {name} {version}, and the recipe doesn't know its fingerprint yet.";
         public static string WrongDownload(string name) => $"The download of {name} isn't the file it should be, so nothing was built.";
+        public static string EndedWith(int code) => $"It ended with {(code is > -1000 and < 1000 ? $"{code}" : $"0x{(uint)code:X8}")}.";
         public static string PartsFailed(string step) => $"Downloading the project's parts failed at: {step}";
         public static string NotMade(string file) => $"The build finished without making {file}.";
         public static string OtherKeeper(string version, string? was, string now) => $"This project was kept by {was} and is kept by {now} now, so {version} wasn't built.";

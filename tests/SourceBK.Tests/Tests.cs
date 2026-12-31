@@ -477,24 +477,32 @@ void Often()
 {
     (BuildRoom room, LocalBuild place) = Caged("often");
     Console.WriteLine($"Heaps: {Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\SubSystems", "Windows", "")}");
-    void Round(string what, string command, int times)
+    Toolbox tools = new(new Home(Path.Combine(temp, "often home")), Library.ThisSystem);
+    ReadyTool door = tools.Prepare(new Dictionary<string, string> { ["door"] = "any" }, _ => { }, default)[0];
+    room.Readable.Add(door.Root!);
+    string node = Path.GetDirectoryName(Runner.Find("node.exe", [@"C:\Program Files\nodejs", .. (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Where(Path.IsPathFullyQualified)])!)!;
+    room.Path.Add(node);
+    room = room with { Door = door.Exe! };
+    void Round(string what, string command, int times, bool internet = false)
     {
+        Stopwatch clock = Stopwatch.StartNew();
         Dictionary<string, int> codes = [];
         for (int i = 0; i < times; i++)
         {
             List<string> said = [];
-            int code = place.Run(room, command, false, said.Add, default);
-            string how = $"{(uint)code:X8} {(said.Skip(1).Any(s => s.Contains("hello")) ? "said it" : "said nothing")}";
+            int code = place.Run(room, command, internet, said.Add, default);
+            string how = $"{(uint)code:X8} {(said.Skip(1).Any(s => s.Contains("42")) ? "said it" : $"said {string.Join(" / ", said.Skip(1))}")}";
             codes[how] = codes.GetValueOrDefault(how) + 1;
         }
-        Console.WriteLine($"{what}: {string.Join(", ", codes.Select(c => $"{c.Key} {c.Value}x"))}");
+        Console.WriteLine($"{what}: {string.Join(", ", codes.Select(c => $"{c.Key} {c.Value}x"))}, {clock.Elapsed.TotalSeconds:0} s");
         Equal($"{what} always works", codes.Count == 1 && codes.ContainsKey("00000000 said it"), true);
     }
     void Rounds(string when)
     {
-        Round($"cmd{when}", "cmd /d /c echo hello", 150);
-        Round($"PowerShell{when}", "powershell -NoProfile -Command echo hello", 40);
-        if (Runner.Find("node.exe", [@"C:\Program Files\nodejs"]) is { } node) { if (!room.Path.Contains(Path.GetDirectoryName(node)!)) room.Path.Add(Path.GetDirectoryName(node)!); Round($"Node.js{when}", "node -e console.log('hello')", 60); }
+        Round($"cmd{when}", "cmd /d /c echo 42", 100);
+        Round($"PowerShell{when}", "powershell -NoProfile -Command [Console]::WriteLine(42)", 40);
+        Round($"Node.js{when}", "node -p 6*7", 100);
+        Round($"Node.js through the door{when}", "node -p 6*7", 100, true);
     }
     Rounds("");
     HashSet<int> before = [.. Process.GetProcessesByName("chrome").Select(p => p.Id)];
