@@ -1353,7 +1353,7 @@ if (Directory.GetFiles("/usr/share/fonts", "*.ttf", SearchOption.AllDirectories)
     shell.Open(shell.PageOf("letters", Part.Launch));
     Wait(1);
     Picture("font, preview", 700);
-    Check("a font shows what it looks like", Has(Face.Read(letters)!.Name) && Has(Lang.Fonts.NotInstalled) && shell.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null && i.Height == 40));
+    Check("a font shows what it looks like", Has(Face.Read(letters)!.Name) && Has(Lang.Fonts.NotInstalled) && shell.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null && i.Bounds.Height is > 25 and < 60));
 }
 
 // The next one's download while one is being built

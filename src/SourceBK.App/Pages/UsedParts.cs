@@ -146,7 +146,11 @@ sealed class FontPart(string id) : Page
 
     void Write()
     {
-        foreach ((Image image, string file) in shown) image.Source = Images.Written(file, text.Text ?? "", 26);
+        foreach ((Image image, string file) in shown)
+        {
+            image.Source = Images.Written(file, text.Text ?? "", 26);
+            image.MaxHeight = (image.Source as Avalonia.Media.Imaging.Bitmap)?.PixelSize.Height / Images.Sharp ?? 40;
+        }
     }
 
     public override Control Body()
@@ -161,7 +165,7 @@ sealed class FontPart(string id) : Page
         List<Control> rows = [];
         foreach ((string file, Face face) in (fonts ?? []).Take(Most))
         {
-            Image image = new() { Height = 40, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Stretch = Avalonia.Media.Stretch.None };
+            Image image = new() { MinHeight = 30, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Stretch = Avalonia.Media.Stretch.Uniform, StretchDirection = Avalonia.Media.StretchDirection.DownOnly }; // Long ones get smaller, so that all of it can be seen.
             AutomationProperties.SetName(image, face.Name);
             shown.Add((image, Path.Combine(entry.Folder.App, file)));
             rows.Add(Ui.Column(4, Ui.Quiet(face.Name, "Small"), image));
