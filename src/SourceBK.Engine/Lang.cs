@@ -777,6 +777,7 @@ public static class Lang
             Still = "It can still see your screen and, while you work in it, what you copy. It goes through SourceBK when you open it, so files you open with it are let in, too.",
             Good = "It started fine locked in when SourceBK tried it.", Bad = "It didn't start well locked in when SourceBK tried it, so it may not work like this.", Unknown = "Not every program works like this. If it doesn't, let it out again.",
             Field = "Can get to", OnlyOwn = "Only its own files",
+            Busy = "It's being opened or closed right now. Try again in a moment.",
             OnlyPrograms = "Only programs with a window can be locked in so far.", NotLocal = "Only folders on this PC can be added.", WholeDrive = "A whole drive is too much. Pick a folder on it.";
         public static string TooMuch(string place) => $"That's too much. It includes {place}, or is a part of it, and a program that's locked in shouldn't get there.";
         public static string CouldntLet(string path, string why) => $"Windows doesn't let SourceBK change who gets to {path}: {why}";

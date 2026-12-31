@@ -918,7 +918,7 @@ public sealed partial class Library
     internal static TimeSpan Settled { get; set; } = TimeSpan.FromSeconds(10);
 
     /// <summary>True if anything runs from this folder, whatever it's called.</summary>
-    static bool InUse(string folder)
+    internal static bool InUse(string folder)
     {
         foreach (Process process in Process.GetProcesses())
             using (process)

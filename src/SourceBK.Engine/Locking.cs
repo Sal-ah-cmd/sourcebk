@@ -107,6 +107,25 @@ public static class Locking
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { throw new Problem(Lang.Locked.CouldntLet(path, ex.Message)); }
     }
 
+    /// <summary>For one start or one end at a time, also in another SourceBK. Otherwise one could take away the drive that another has just made.</summary>
+    static T Alone<T>(ProgramFolder program, Func<T> what)
+    {
+        using Mutex one = new(false, Cage(program));
+        bool ours;
+        try { ours = one.WaitOne(TimeSpan.FromSeconds(20)); }
+        catch (AbandonedMutexException) { ours = true; } // The one before was ended.
+        if (!ours) throw new Problem(Lang.Locked.Busy);
+        try { return what(); }
+        finally { one.ReleaseMutex(); }
+    }
+
+    /// <summary>Clears up if the program is closed, with everything it has started. False if it isn't.</summary>
+    internal static bool Closed(Entry entry)
+    {
+        try { return Alone(entry.Folder, () => { if (Library.InUse(entry.Folder.App)) return false; Leave(entry.Folder); return true; }); }
+        catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { return false; }
+    }
+
     /// <summary>It's closed. Its drive goes, and the files it was opened with are closed to it again.</summary>
     internal static void Leave(ProgramFolder program)
     {
@@ -175,6 +194,11 @@ public static class Locking
     {
         ProgramFolder f = entry.Folder;
         string cage = Cage(f);
+        return Alone(f, () => Begin(entry, file, startIn, f, cage));
+    }
+
+    static Process? Begin(Entry entry, string? file, string startIn, ProgramFolder f, string cage)
+    {
         if (!Library.Running(entry)) // What's open already has everything it needs, and works in there right now.
         {
             Leave(f);
@@ -211,7 +235,7 @@ public sealed partial class Library
         // It could have put something next to itself that runs once there's no lock.
         if (how == null && entry.Choices.Locked != null && LookOver(entry).Count > 0) throw new Problem(Lang.Locked.Stays(entry.Recipe.Name));
         foreach (string gone in (entry.Choices.Locked?.Folders ?? []).Except(how?.Folders ?? [], Files.Names)) Locking.Keep(entry.Folder, gone);
-        if (how == null && !Running(entry)) Locking.Leave(entry.Folder);
+        if (how == null) Locking.Closed(entry);
         entry = Change(entry, c => c with { Locked = how });
         if (entry.Installed != null) Put(entry); // Its shortcuts have to go through SourceBK now, or not anymore.
         return entry;
@@ -220,14 +244,13 @@ public sealed partial class Library
     /// <summary>Waits until a program that's locked in is closed, with everything it has started, and clears up after it.</summary>
     public static async Task Leave(Entry entry)
     {
-        while (InUse(entry.Folder.App)) await Task.Delay(3000).ConfigureAwait(false);
-        Locking.Leave(entry.Folder);
+        while (!Locking.Closed(entry)) await Task.Delay(3000).ConfigureAwait(false);
     }
 
     /// <summary>Clears up after programs that were closed while no SourceBK was there to see it.</summary>
     public void Leave()
     {
-        foreach (Entry entry in Programs()) if (Drives.Shown(entry.Folder.Locked) != null && !InUse(entry.Folder.App)) Locking.Leave(entry.Folder);
+        foreach (Entry entry in Programs()) if (Drives.Shown(entry.Folder.Locked) != null) Locking.Closed(entry);
     }
 
     /// <summary>One more folder that a program may get into, or one less.</summary>
