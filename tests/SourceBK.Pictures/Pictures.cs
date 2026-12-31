@@ -1325,7 +1325,7 @@ Browser.Instead = null;
 
 // An add-on that goes into two of the user's projects
 Finished(Put("Talker", Kinds.AddOn, ["Development"], [], "v4.9", "v4.9"), "godot", ("addons/talker/plugin.cfg", "x"), ("addons/talker/talker.gd", "x"));
-string cave = Path.Combine(temp, "Godot", "Cave Story Maker"), town = Path.Combine(temp, "Godot", "Town");
+string cave = Path.Combine(temp, "Godot", "Cave Game"), town = Path.Combine(temp, "Godot", "Town");
 foreach (string project in new[] { cave, town }) Write(Path.Combine(project, "project.godot"), "");
 Write(Path.Combine(town, "addons", "talker", "plugin.cfg"), "from somewhere else");
 shell.Open(shell.PageOf("talker", Part.Launch));
@@ -1340,7 +1340,7 @@ Check("it says how it is with each one", Has(Lang.Addons.In) && Has(Lang.Addons.
 Click($"{Lang.Addons.Replace}, Town");
 Wait(1);
 Check("one that isn't from SourceBK can be replaced", File.ReadAllText(Path.Combine(town, "addons", "talker", "plugin.cfg")) == "x" && library.Find("talker")!.Choices.Places?.Count == 2);
-Click($"{Lang.Addons.Take}, Cave Story Maker");
+Click($"{Lang.Addons.Take}, Cave Game");
 Wait(1);
 Check("and taken out", !Directory.Exists(Path.Combine(cave, "addons")));
 

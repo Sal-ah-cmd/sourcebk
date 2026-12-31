@@ -137,11 +137,12 @@ public sealed partial class FontDestination(Home home) : IDestination
     {
         if (!Files.Inside(There, file)) return;
         // Windows counts how often it was added. It also says no while something looks at its list of fonts.
-        for (int i = 0, gone = 0; i < 20; i++) if (RemoveFontResourceW(file)) gone++; else if (gone > 0 || i >= 5) break; else Thread.Sleep(50);
+        for (int i = 0, gone = 0; i < 20; i++) if (RemoveFontResourceW(file) is var yes && Tell(file, yes)) gone++; else if (gone > 0 || i >= 5) break; else Thread.Sleep(50);
         for (int i = 0; i < 3 && !Gone(file); i++) Thread.Sleep(100);
         if (File.Exists(file)) Files.Write(Left(home), string.Join('\n', [.. File.Exists(Left(home)) ? File.ReadAllLines(Left(home)) : [], file]));
     }
 
+    static bool Tell(string file, bool yes) { Console.WriteLine($"     {Path.GetFileName(file)} {yes}"); return yes; }
     static bool Gone(string file)
     {
         try { File.Delete(file); return true; }

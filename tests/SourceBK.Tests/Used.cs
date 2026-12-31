@@ -39,6 +39,42 @@ static class Used
         equal("every word has something to say", Lang.Extensions.Can.All(c => c.Says.Length > 5) && Lang.Extensions.Can.Select(c => c.Word).Distinct().Count() == Lang.Extensions.Can.Length, true);
     }
 
+    /// <summary>Real ones, in and out of Windows. Made from one that's there, under names that nothing else has.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    static void InWindows(Action<string, object?, object?> equal, string temp)
+    {
+        Home home = new(temp);
+        ProgramFolder folder = home.Program("boxes");
+        Directory.CreateDirectory(folder.App);
+        string[] names = ["Boxaa", "Boxab", "Boxac", "Boxad"];
+        byte[] real = File.ReadAllBytes(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf")), was = Encoding.BigEndianUnicode.GetBytes("Arial");
+        foreach (string name in names)
+        {
+            byte[] own = [.. real], called = Encoding.BigEndianUnicode.GetBytes(name);
+            for (int at = 0; own.AsSpan(at).IndexOf(was) is >= 0 and var next; at += next + was.Length) called.CopyTo(own, at + next);
+            File.WriteAllBytes(Path.Combine(folder.App, $"{name}.ttf"), own);
+        }
+        Entry entry = new(folder, Recipe.Parse("""{ "recipe": 1, "name": "Boxes", "kind": "font", "source": "https://example.com/someone/boxes", "builds": { "any": {} } }"""), new(), new() { Version = "1.0" }, null, null);
+        string There() // Each program looks once, when it starts.
+        {
+            using System.Diagnostics.Process one = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powershell", "-NoProfile -Command \"Add-Type -AssemblyName System.Drawing; ([System.Drawing.Text.InstalledFontCollection]::new().Families.Name -like 'Boxa*') -join ' '\"") { RedirectStandardOutput = true })!;
+            string said = one.StandardOutput.ReadToEnd().Trim();
+            one.WaitForExit();
+            return said;
+        }
+        FontDestination fonts = new(home);
+        for (int round = 0; round < 8; round++)
+        {
+            fonts.Place(entry, new());
+            string with = There();
+            fonts.Remove(entry);
+            string without = There();
+            System.Threading.Thread.Sleep(2000);
+            Console.WriteLine($"     round {round}: {with} / {without} / {There()}");
+        }
+        equal("fonts go into Windows and leave it again", There(), "");
+    }
+
     public static void Extending(Action<string, object?, object?> equal, string temp)
     {
         const string package = """{ "name": "dimmer", "description": "Dims pages", "scripts": { "test": "x", "build": "vite build", "build:firefox": "y", "build:chrome": "z" }, "devDependencies": { "@types/chrome": "1" } }""";
@@ -231,5 +267,6 @@ static class Used
         Library library = new(new Home(Path.Combine(temp, "library")), "linux-x64", project, project); // Not for this system, so that nothing gets into Windows.
         library.Add(Recipe.Parse("""{ "recipe": 1, "name": "Box", "kind": "font", "source": "https://example.com/someone/box", "builds": { "any": {} } }"""));
         equal("without a font in it, that's said", Said(() => library.Build(library.Find("box")!, "v1.0", false, _ => { }, null, default)), Lang.Fonts.None);
+        if (OperatingSystem.IsWindows()) InWindows(equal, Path.Combine(temp, "windows"));
     }
 }
