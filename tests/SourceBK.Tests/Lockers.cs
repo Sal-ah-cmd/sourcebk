@@ -67,6 +67,10 @@ static class Lockers
             Program(("diary", "read", diary, ""), ("program", "read", Path.Combine(f.App, ProgramFolder.Record), ""));
             entry = library.Change(library.Find("demo")!, c => c with { Arguments = windows ? $"/d /c call \"{Path.Combine(f.App, "report.cmd")}\"" : null });
             equal("a program that isn't locked in has its usual settings", Backups.Places(entry).Count == 1 && Backups.Places(entry)[0].StartsWith(roaming, StringComparison.Ordinal), true);
+            string note = Path.Combine(f.App, ProgramFolder.Record), before = File.ReadAllText(note);
+            Files.Write(note, Json.Text(ProgramFolder.BuiltIn(f.App)! with { Trial = Trial.Of(new(Trial.NeverCode, [])) }));
+            equal("one that can't be started in a cage isn't locked in", (Said(() => library.Lock(library.Find("demo")!, new())), library.Find("demo")!.Choices.Locked == null), (Lang.Locked.CantStart("Demo"), true));
+            Files.Write(note, before);
             Put(Path.Combine(f.App, "mine", "kept.txt"), "mine"); Put(Path.Combine(f.App, "kept.ini"), "before");
             entry = library.Lock(entry, new());
             equal("one that is begins with a copy of them, without what passes", (File.Exists(Path.Combine(places, "Demo", "settings.ini")), File.Exists(Path.Combine(places, "Demo", "Cache", "x"))), (true, false));

@@ -364,7 +364,7 @@ sealed class ProgramPage(string id) : Page
         if (built.File != null) Done(built.Proven == true ? Lang.Makers.Proven : Lang.Makers.NotProven, built.Proven == true);
         if (built.Scanned is { } scanned) Done(scanned ? Lang.Tabs.Scanned : Lang.Tabs.NotScanned, scanned);
         if (built.Tried == true) Done(Lang.Tabs.Tried);
-        if (built.Trial is { } trial) Done(trial == Trial.Good ? Lang.Tabs.Started : Lang.Tabs.NotStarted, trial == Trial.Good);
+        if (built.Trial is { } trial and not Trial.Never) Done(trial == Trial.Good ? Lang.Tabs.Started : Lang.Tabs.NotStarted, trial == Trial.Good);
         string tools = string.Join(", ", built.Tools.Select(t => $"{Toolbox.Catalog.GetValueOrDefault(t.Key)?.Name ?? t.Key} {t.Value}"));
         string? commit = built.Commit.Length >= 40 && built.Commit.All(char.IsAsciiHexDigit) ? built.Commit[..7] : null;
         WrapPanel line = Ui.Flow([.. done]);

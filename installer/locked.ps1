@@ -41,7 +41,8 @@ foreach ($one in ('https://github.com/Orama-Interactive/Pixelorama', 'pixelorama
     if (-not $id) { $said | ForEach-Object { "     $_" }; Check "$link is there" $false; continue }
     & $sourcebk build $id | Select-Object -Last 2 | ForEach-Object { "     $_" }
     "     Tried in the sandbox: $((Get-Content "$home2\programs\$id\app\.sourcebk.json" -Raw | ConvertFrom-Json).trial)"
-    & $sourcebk lock $id add $art | ForEach-Object { "     $_" }
+    $lock = @(& $sourcebk lock $id add $art 2>&1 | ForEach-Object { "$_" }); $lock | ForEach-Object { "     $_" }
+    if ((Get-Content "$home2\programs\$id\app\.sourcebk.json" -Raw | ConvertFrom-Json).trial -eq 'never') { Check "$id can't be locked in, and that's said before" ("$lock" -match "Windows can't start"); continue }
     $link = Get-ChildItem "$menu\SourceBK" -Filter *.lnk | Where-Object { $_.BaseName -replace '[^a-z]' -like "*$($like -replace '[^a-z]')*" } | Select-Object -First 1
     $before = Get-Date
     if ($link) { Start-Process $link.FullName } else { Check "$id has a shortcut" $false; & $sourcebk open $id }

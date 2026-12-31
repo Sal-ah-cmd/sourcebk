@@ -316,11 +316,12 @@ sealed class LaunchPart : Page
                 AutomationProperties.SetName(away, $"{Lang.Locked.Remove}, {folder}"); // Not only the folder's name.
             }
         }
+        if (now == null && entry.Installed?.Trial == Trial.Never) rows[0].IsEnabled = false;
         string home = Locking.Home(entry.Folder);
         if (Directory.Exists(home)) rows.Add(Ui.Setting(Lang.Locked.Own, Lang.Locked.OwnAbout, Ui.Button(Lang.Common.OpenFolder, () => Shell.Show(home))));
         string? tried = entry.Installed?.Trial;
         return Ui.Column(8, Ui.Heading(Lang.Locked.Title), Ui.Rows(rows), now == null ? null : Ui.Flow(Ui.Button(Lang.Locked.Add, Let)),
-            Ui.Quiet(tried == Trial.Good ? Lang.Locked.Good : tried != null ? Lang.Locked.Bad : Lang.Locked.Unknown),
+            Ui.Quiet(tried == Trial.Never ? Lang.Locked.CantStart(name) : tried == Trial.Good ? Lang.Locked.Good : tried != null ? Lang.Locked.Bad : Lang.Locked.Unknown),
             now == null ? null : Ui.Quiet($"{Lang.Locked.Still} {Lang.Locked.Settings}"),
             now != null && drives is { Count: > 0 } open ? Ui.Note(Ui.Text(Lang.Locked.Drives(OpenDrive.Names(open)))) : null);
     }

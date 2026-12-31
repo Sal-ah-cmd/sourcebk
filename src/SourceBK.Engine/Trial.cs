@@ -19,6 +19,11 @@ public static class Trial
     /// <summary>It crashed.</summary>
     public const string Crashed = "crashed";
 
+    /// <summary>Windows can't start it in the sandbox at all. That says nothing about how it does outside of it.</summary>
+    public const string Never = "never";
+
+    internal const int NeverCode = unchecked((int)0xC0000269);
+
     /// <summary>How long a program is watched that shows no window. With one, it only takes a moment longer than that needs to come up.</summary>
     internal static TimeSpan Most { get; set; } = TimeSpan.FromSeconds(10);
 
@@ -35,7 +40,7 @@ public static class Trial
         ? unchecked((uint)code) is 0xC0000135 or 0xC0000138 or 0xC0000139 or 0xC000007B or (>= 0x80008080 and <= 0x800080AF)
         : code == 127;
 
-    public static string Of(Tried tried) => tried.Code is null or 0 ? Good : Crash(tried.Code.Value) || Incomplete(tried.Code.Value) ? Crashed : Ended;
+    public static string Of(Tried tried) => tried.Code is null or 0 ? Good : tried.Code == NeverCode ? Never : Crash(tried.Code.Value) || Incomplete(tried.Code.Value) ? Crashed : Ended;
 
     static int Rank(string how) => how == Good ? 2 : how == Ended ? 1 : 0;
 

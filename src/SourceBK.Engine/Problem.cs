@@ -3,6 +3,13 @@ namespace SourceBK;
 /// <summary>An expected failure. The message can be shown to the user as it is.</summary>
 public class Problem(string message) : Exception(message);
 
+/// <summary>Windows can't start this program in a cage, whatever it does.</summary>
+public sealed class NoCage(string message) : Problem(message)
+{
+    /// <summary>What Windows says if a program only works at one fixed place in memory. In a cage, it always picks another.</summary>
+    public const int Fixed = 623;
+}
+
 /// <summary>A file that a newer SourceBK has written. This one neither uses it nor writes over it.</summary>
 public sealed class TooNew() : Problem(Lang.Common.TooNew);
 

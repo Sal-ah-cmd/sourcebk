@@ -298,11 +298,8 @@ public static class Locking
         string folder = startIn.Length > 0 && Folders(entry).Any(d => Files.Inside(d, startIn)) ? startIn : letter == null ? Documents(f) : Path.Combine(letter + "\\", Path.GetRelativePath(f.Locked, Documents(f)));
         Launch launch = new(exe, words, folder, Surrounded(entry, letter)) { Cage = new(cage, entry.Choices.Locked!.Internet, write, file != null && File.Exists(file) ? [f.App, Path.GetFullPath(file)] : [f.App]) };
         try { return OperatingSystem.IsWindows() ? WindowsProcess.Open(launch) : LinuxProcess.Open(launch); }
-        catch (global::System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == Fixed) { throw new Problem(Lang.Locked.CantStart(entry.Recipe.Name)); }
+        catch (global::System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == NoCage.Fixed) { throw new Problem($"{Lang.Locked.CantStart(entry.Recipe.Name)} {Lang.Locked.LetOut}"); }
     }
-
-    /// <summary>What Windows says if a program only works at one fixed place in memory. In a cage, it always picks another.</summary>
-    const int Fixed = 623;
 }
 
 public sealed partial class Library
@@ -316,6 +313,7 @@ public sealed partial class Library
         entry = Now(entry);
         if (entry.Kind is Kinds.Command or Kinds.Files) throw new Problem(Lang.Locked.OnlyPrograms);
         foreach (string folder in how?.Folders ?? []) if (entry.Choices.Locked?.Folders.Contains(folder) != true && Locking.Against(folder, Home.Root) is { } why) throw new Problem(why);
+        if (how != null && entry.Installed?.Trial == Trial.Never) throw new Problem(Lang.Locked.CantStart(entry.Recipe.Name));
         bool enters = how != null && entry.Choices.Locked == null, exits = how == null && entry.Choices.Locked != null;
         if ((enters || exits) && Running(entry)) throw new Problem(Lang.Library.CloseFirst(entry.Recipe.Name));
         if (enters) { Locking.Bring(entry); Locking.Enter(Now(entry)); }

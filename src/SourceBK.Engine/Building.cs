@@ -94,6 +94,7 @@ public sealed class LocalBuild : IBuildPlace
         if (!Files.Inside(Seen(program, program.Work), exe)) throw new Problem(Lang.Recipe.StepOutside);
         Guard?.Pass(cancel);
         try { return Runner.Try(new(exe, Locking.Chromium(exe) ? Locking.Browsers : [], Path.GetDirectoryName(exe)!, env) { Guard = Guard, Cage = new(Cage(program), false, [program.Work], []) }, Trial.Most, line, cancel); }
+        catch (NoCage ex) { line(ex.Message); return new(Trial.NeverCode, []); }
         catch (Problem ex) { line(ex.Message); return null; } // It wants to be an administrator, for example.
         finally { Guard?.Check(); }
     }
@@ -627,6 +628,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         say(new(Lang.Build.Starting(name)));
         if (Once(program.Fresh, start, null) is not { } now) return null;
         string how = Trial.Of(now);
+        if (how == Trial.Never) return how;
         if (how != Trial.Good && Once(program.Fresh, start, null) is { } again) (now, how) = (again, Trial.Of(again)); // Once more, in case that was bad luck.
         if (how == Trial.Good || trusted) return how;
         string code = Lang.Common.Code(now.Code!.Value);
@@ -656,7 +658,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             using IDisposable seen = place.Try(program);
             Tried? tried = place.Start(program, Path.Combine(program.Out, exe), settings, log, cancel);
             if (only == null) windows |= tried?.Windows.Count > 0;
-            if (tried != null) log($"Started {exe}: {(tried.Code is { } ended ? $"it ended with {Lang.Common.Code(ended)}" : "it stayed open")}{(tried.Windows.Count > 0 ? $", with a window called \"{string.Join("\", \"", tried.Windows)}\"" : "")}");
+            if (tried is { Code: not Trial.NeverCode }) log($"Started {exe}: {(tried.Code is { } ended ? $"it ended with {Lang.Common.Code(ended)}" : "it stayed open")}{(tried.Windows.Count > 0 ? $", with a window called \"{string.Join("\", \"", tried.Windows)}\"" : "")}");
             Empty(program.Out);
             Empty(settings);
             return tried;

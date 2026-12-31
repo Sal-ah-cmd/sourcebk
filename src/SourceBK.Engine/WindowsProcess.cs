@@ -92,6 +92,7 @@ sealed unsafe partial class WindowsProcess : IRunning
                     SetErrorMode(usual);
                 }
             }
+            if (!ok && why == NoCage.Fixed && launch.Cage != null) throw new NoCage(Lang.Build.CouldntStart(exe, new Win32Exception(why).Message));
             if (!ok) throw new Problem(why == AppControl.Blocked ? Lang.Build.NotAllowed(Path.GetFileName(exe)) : Lang.Build.CouldntStart(exe, new Win32Exception(why).Message));
             CloseHandle(started.Thread);
 
