@@ -43,8 +43,8 @@ public static partial class Holes
     /// <summary>How something is gotten, and how much it may be at most. Tests put something else here.</summary>
     internal static Func<string, int, CancellationToken, byte[]> Get { get; set; } = (url, most, cancel) => Downloads.Small(url, cancel, most);
 
-    static string List(Home home) => Path.Combine(home.Root, "known problems.gz");
-    static string About(Home home) => Path.Combine(home.Root, "known problems.txt"); // What the list says about itself, and when it was looked at last.
+    public static string List(Home home) => Path.Combine(home.Root, "known problems.gz");
+    public static string About(Home home) => Path.Combine(home.Root, "known problems.txt"); // What the list says about itself, and when it was looked at last.
     static string TheirsFile(ProgramFolder program) => Path.Combine(program.Root, "problems.json");
 
     /// <summary>Where one problem is described.</summary>

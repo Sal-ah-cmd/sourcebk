@@ -109,7 +109,7 @@ static class InBackground
         if (library.Programs().Count > 0) return 1;
         library.DropKept();
         foreach (string folder in new[] { Here.Tools, Here.Themes, Here.Downloaded, Path.Combine(Here.Root, "update") }) Files.Delete(folder);
-        foreach (string file in new[] { Here.Settings, Path.Combine(Here.Root, "low"), Path.Combine(Here.Root, "sourcebk.log") }) File.Delete(file);
+        foreach (string file in new[] { Here.Settings, Path.Combine(Here.Root, "low"), Path.Combine(Here.Root, "sourcebk.log"), Holes.List(Here), Holes.About(Here) }) File.Delete(file);
         // Only goes if nothing of the user's is left in it.
         if (Directory.Exists(Here.Programs) && !Directory.EnumerateFileSystemEntries(Here.Programs).Any()) Directory.Delete(Here.Programs);
         if (!Directory.EnumerateFileSystemEntries(Here.Root).Any()) Directory.Delete(Here.Root);
