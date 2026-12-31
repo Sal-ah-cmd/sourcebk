@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/chathub-dev/chathub",
+  "State": "not built",
+  "Minutes": 0.1,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: Downloading the project's parts failed at: yarn install --mode=skip-build"
+}
