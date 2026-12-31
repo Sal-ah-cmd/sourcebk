@@ -64,7 +64,7 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
 
     // Nothing from the project runs here: no hooks, no local or ext transports, no filters.
     static readonly string[] Safe =
-        ["-c", "core.longpaths=true", "-c", "core.hooksPath=/dev/null", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "-c", "core.fsmonitor=false", "-c", "advice.detachedHead=false"];
+        ["-c", "core.longpaths=true", "-c", "core.hooksPath=/dev/null", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "-c", "core.fsmonitor=false", "-c", "core.hideDotFiles=false", "-c", "advice.detachedHead=false"];
 
     // A link in a project could point anywhere on this PC. As on most PCs with Windows, it becomes a plain text file.
     static string[] Links => OperatingSystem.IsWindows() ? ["-c", "core.symlinks=false"] : [];

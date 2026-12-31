@@ -785,15 +785,19 @@
     "sites": ["registry.npmjs.org", "npm.jsr.io", "github.com", "codeload.github.com"],
     "versions": [
       {
-        "version": "12.30.1",
+        "version": "11.29.1",
         "get": {
-          "windows-x64": {
-            "from": "https://registry.npmjs.org/@pnpm/exe.win32-x64/-/exe.win32-x64-12.30.1.tgz",
-            "sha256": "2de8b985f56187142edc8bba0d60bc884710f3e9aec4df53bd7dbf92abfd009a",
-            "megabytes": 27,
-            "bin": "package",
-            "exe": "pnpm.exe",
+          "any": {
+            "from": "https://registry.npmjs.org/pnpm/-/pnpm-11.29.1.tgz",
+            "sha256": "80db3c56a93e915268e9e0f44cf98df41be811a0014bc01bbb9c1a732fc211cf",
+            "megabytes": 6,
+            "bin": "package/bin",
+            "commands": {
+              "pnpm": "{node} '{folder}/package/bin/pnpm.mjs'"
+            },
             "env": {
+              "npm_config_package_import_method": "hardlink",
+              "pnpm_config_package_import_method": "hardlink",
               "npm_config_node_linker": "hoisted",
               "pnpm_config_node_linker": "hoisted",
               "npm_config_manage_package_manager_versions": "false",
@@ -802,23 +806,16 @@
               "pnpm_config_verify_deps_before_run": "false",
               "npm_config_confirm_modules_purge": "false",
               "pnpm_config_confirm_modules_purge": "false"
-            }
-          },
-          "linux-x64": {
-            "from": "https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-12.30.1.tgz",
-            "sha256": "a380c12cb70d0f40b1e632ca1d19d9c1be6b95bfa885df284e11b3e04c9eeeef",
-            "megabytes": 28,
-            "bin": "package",
-            "exe": "pnpm",
-            "env": {
-              "npm_config_node_linker": "hoisted",
-              "pnpm_config_node_linker": "hoisted",
-              "npm_config_manage_package_manager_versions": "false",
-              "npm_config_package_manager_strict": "false",
-              "pnpm_config_pm_on_fail": "ignore",
-              "pnpm_config_verify_deps_before_run": "false",
-              "npm_config_confirm_modules_purge": "false",
-              "pnpm_config_confirm_modules_purge": "false"
+            },
+            "add": [
+              "bundled:node/pnpm-11.cmd -> package/bin/pnpm.cmd",
+              "bundled:node/pnpm-11 -> package/bin/pnpm"
+            ],
+            "change": {
+              "package/dist/pnpm.mjs": {
+                "if ((err2 instanceof UnsupportedEngineError && err2.wanted.pnpm) ?? opts3.engineStrict)": "if (false)",
+                "throw new PnpmError(\"INVALID_SELECTOR\", `Cannot parse the \"${selector}\" selector`);": "return { name: \"-\", bareSpecifier: \"*\" };"
+              }
             }
           }
         }
@@ -835,6 +832,8 @@
               "pnpm": "{node} '{folder}/package/bin/pnpm.cjs'"
             },
             "env": {
+              "npm_config_package_import_method": "hardlink",
+              "pnpm_config_package_import_method": "hardlink",
               "npm_config_node_linker": "hoisted",
               "pnpm_config_node_linker": "hoisted",
               "npm_config_manage_package_manager_versions": "false",
@@ -847,7 +846,12 @@
             "add": [
               "bundled:node/pnpm.cmd -> package/bin/pnpm.cmd",
               "bundled:node/pnpm -> package/bin/pnpm"
-            ]
+            ],
+            "change": {
+              "package/dist/pnpm.cjs": {
+                "if ((err instanceof package_is_installable_1.UnsupportedEngineError && err.wanted.pnpm) ?? opts.engineStrict)": "if (false)"
+              }
+            }
           }
         }
       },
@@ -863,6 +867,8 @@
               "pnpm": "{node} '{folder}/package/bin/pnpm.cjs'"
             },
             "env": {
+              "npm_config_package_import_method": "hardlink",
+              "pnpm_config_package_import_method": "hardlink",
               "npm_config_node_linker": "hoisted",
               "pnpm_config_node_linker": "hoisted",
               "npm_config_manage_package_manager_versions": "false",
@@ -875,7 +881,12 @@
             "add": [
               "bundled:node/pnpm.cmd -> package/bin/pnpm.cmd",
               "bundled:node/pnpm -> package/bin/pnpm"
-            ]
+            ],
+            "change": {
+              "package/dist/pnpm.cjs": {
+                "if ((err instanceof package_is_installable_1.UnsupportedEngineError && err.wanted.pnpm) ?? opts.engineStrict)": "if (false)"
+              }
+            }
           }
         }
       },
@@ -891,6 +902,8 @@
               "pnpm": "{node} '{folder}/package/bin/pnpm.cjs'"
             },
             "env": {
+              "npm_config_package_import_method": "hardlink",
+              "pnpm_config_package_import_method": "hardlink",
               "npm_config_node_linker": "hoisted",
               "pnpm_config_node_linker": "hoisted",
               "npm_config_manage_package_manager_versions": "false",

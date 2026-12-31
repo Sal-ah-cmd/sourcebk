@@ -142,10 +142,11 @@ public sealed partial record ProjectType
             Keep = [.. model.Keep.Select(k => Fill(k, values)).Where(k => k.Length > 0).Concat(Packing.Beside(project, hints, model.Pack == null ? "" : Fill(model.Pack, values))).Distinct()],
             Start = model.Start == null ? null : Fill(model.Start, values), Pack = null,
         };
-        string summary = values.GetValueOrDefault("summary", "");
+        string summary = values.GetValueOrDefault("summary", ""), name = values.GetValueOrDefault("name", project.Name);
+        if (new Recipe { Name = name }.Id.Length is 0 or > 60) name = project.Name; // In signs that no folder can be called by.
         Recipe recipe = new()
         {
-            Name = values.GetValueOrDefault("name", project.Name), Type = Name, Kind = Kind, Category = Categories.Of(project), Found = Found(model, values, ours), Source = project.Link, License = project.License,
+            Name = name, Type = Name, Kind = Kind, Category = Categories.Of(project), Found = Found(model, values, ours), Source = project.Link, License = project.License,
             Summary = summary.Length is > 0 and <= 90 ? summary : Address.Local(project.Link) ? Address.Show(project.Link) : new Uri(project.Link) is var uri ? $"{uri.Host}/{uri.AbsolutePath.Trim('/')}" : "", Builds = new() { [system] = build },
         };
         return Recipe.Parse(Json.Text(recipe), true); // Through the same checks as any other recipe.
@@ -206,6 +207,7 @@ public sealed partial record ProjectType
             "pairs" => string.Join(reading.Join, hits.SelectMany(h => find!.Matches(h.Text)).Select(m => $"{m.Groups[1].Value}@{m.Groups[2].Value}").Distinct()),
             _ => find == null ? hits[0].Text : Group(find.Match(hits[0].Text)),
         }).Trim();
+        if (file.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) value = Regex.Replace(value, @"\\u([0-9a-fA-F]{4})", m => $"{(char)Convert.ToInt32(m.Groups[1].Value, 16)}");
         // MSYS2 calls its own folder that. Here it's a tool like any other.
         value = value.Replace("${MINGW_PREFIX}", "{msys2}").Replace("$MINGW_PREFIX", "{msys2}");
         return value.Length is > 0 and < 3000 && !value.Any(char.IsControl) && Harmless().IsMatch(value.Replace("&&", "").Replace("{msys2}", "")) ? value : null;

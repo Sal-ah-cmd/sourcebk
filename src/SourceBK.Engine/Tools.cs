@@ -37,6 +37,7 @@ public sealed record Portable
     public List<string>? Add { get; set; }                    // Files of our own that go into its folder: "bundled:from", or "bundled:from -> to".
     public Dictionary<string, string>? Patch { get; set; }    // Texts to replace in its program, by shorter ones.
     public Dictionary<string, string>? Commands { get; set; } // Scripts it brings, and how to start them.
+    public Dictionary<string, Dictionary<string, string>>? Change { get; set; } // Lines to replace in its scripts, for each file.
 }
 
 /// <summary>A tool that's ready to use.</summary>
@@ -226,6 +227,22 @@ public sealed class Toolbox(Home home, string system)
         File.WriteAllBytes(file, all);
     }
 
+    /// <summary>
+    /// The same for a tool that's a script. pnpm wants exactly the version of Node.js or of itself that a project names, and stops
+    /// over words of the version after it, even if none of that matters for getting what the project's list says.
+    /// </summary>
+    static void Change(string file, Dictionary<string, string> lines)
+    {
+        string text = File.ReadAllText(file);
+        foreach ((string find, string put) in lines)
+        {
+            int at = text.IndexOf(find, StringComparison.Ordinal);
+            if (at < 0 || text.IndexOf(find, at + 1, StringComparison.Ordinal) >= 0) throw new Problem(Lang.Tools.Unexpected(Path.GetFileName(file)));
+            text = string.Concat(text.AsSpan(0, at), put, text.AsSpan(at + find.Length));
+        }
+        File.WriteAllText(file, text);
+    }
+
     ReadyTool Unpacked(string key, Tool tool, string version, Portable get, Action<Progress> say, CancellationToken cancel)
     {
         string folder = Folder(key, version), title = Lang.Tools.Getting($"{tool.Name} {version}");
@@ -263,6 +280,7 @@ public sealed class Toolbox(Home home, string system)
             }
             foreach ((string own, string to) in add) File.Copy(Path.Combine(Home.Shipped("bundled"), own), Path.Combine(temp, to), true);
             foreach ((string find, string put) in get.Patch ?? []) Patch(Path.Combine(temp, get.Bin, get.Exe!), find, put);
+            foreach ((string file, Dictionary<string, string> lines) in get.Change ?? []) Change(Path.Combine(temp, file), lines);
             if (!OperatingSystem.IsWindows() && get.Exe != null) File.SetUnixFileMode(Path.Combine(temp, get.Bin, get.Exe), (UnixFileMode)0b111_101_101);
             Seal(temp, folder);
         }

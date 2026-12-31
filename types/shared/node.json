@@ -17,7 +17,7 @@
       { "in": "package.json", "find": "\"packageManager\"\\s*:\\s*\"pnpm@(?:9|10)\\.", "take": "file", "as": "10^" },
       { "in": "package.json", "find": "^\\s*\"pnpm\"\\s*:\\s*\\{", "take": "file", "as": "10^" }
     ],
-    "or": "12^"
+    "or": "11^"
   },
   "yarn": {
     "if": { "manager": "yarn" },

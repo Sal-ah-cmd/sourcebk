@@ -1,0 +1,3 @@
+#!/bin/sh
+# What "pnpm" is in the scripts of a project. pnpm's own package leaves that to whatever installs it.
+exec node "$(dirname "$0")/pnpm.mjs" "$@"

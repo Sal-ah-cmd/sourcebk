@@ -167,11 +167,13 @@ static class Guesses
         equal("and one in between", Work(new() { ["package.json"] = package, ["yarn.lock"] = "__metadata:\n  version: 6\n  cacheKey: 8\n\n\"electron@npm:^40.0.0\":\n  version: 40.1.2\n" }).Tools["yarn"], "3^");
         const string locks = "lockfileVersion: '9.0'\n\nimporters:\n\n  .:\n    devDependencies:\n      electron:\n        specifier: ^40.0.0\n        version: 40.1.2\n      electron-builder:\n        specifier: ^26.0.0\n        version: 26.15.7(electron@40.1.2)\n\npackages:\n\n  electron-builder@26.15.7:\n    hasBin: true\n\n  electron@40.1.2:\n    hasBin: true\n";
         entry = Work(new() { ["package.json"] = package.Replace("npm run", "pnpm").Replace("electron-builder -w", "pnpm electron-builder -w"), ["pnpm-lock.yaml"] = "---\n" + locks });
-        equal("Electron with pnpm", $"{string.Join('|', entry.Get.Concat(entry.Steps.Take(2)))} {entry.Tools["pnpm"]} {entry.Tools.ContainsKey("yarn")} {entry.Scripts}", "pnpm install --frozen-lockfile --ignore-scripts|pnpm a|pnpm b 12^ False npm rebuild *");
+        equal("Electron with pnpm", $"{string.Join('|', entry.Get.Concat(entry.Steps.Take(2)))} {entry.Tools["pnpm"]} {entry.Tools.ContainsKey("yarn")} {entry.Scripts}", "pnpm install --frozen-lockfile --ignore-scripts|pnpm a|pnpm b 11^ False npm rebuild *");
         equal("and its own version of it", entry.Files["electron"].From.Contains("/v40.1.2/") && entry.Steps[2].Run.EndsWith("-c.win.signExecutable=false", StringComparison.Ordinal), true);
         string Pnpm(string lockfile, string more = "") => Work(new() { ["package.json"] = package[..^1] + $", {more} \"x\": 1 }}", ["pnpm-lock.yaml"] = lockfile }).Tools["pnpm"];
         equal("the pnpm that a project was made with", string.Join(' ', Pnpm(locks, "\"packageManager\": \"pnpm@10.2.0\","), Pnpm(locks, "\"packageManager\": \"pnpm@12.2.0\","), Pnpm(locks, "\n  \"pnpm\": { \"overrides\": {} },"),
-            Pnpm("lockfileVersion: '6.0'\n\npackages:\n\n  /electron@40.1.2:\n    x: 1\n"), Pnpm("lockfileVersion: 5.4\n\npackages:\n\n  /electron/40.1.2:\n    x: 1\n")), "10^ 12^ 10^ 8^ 7^");
+            Pnpm("lockfileVersion: '6.0'\n\npackages:\n\n  /electron@40.1.2:\n    x: 1\n"), Pnpm("lockfileVersion: 5.4\n\npackages:\n\n  /electron/40.1.2:\n    x: 1\n")), "10^ 11^ 10^ 8^ 7^");
+        string Named(string name) => TypeBook.Bundled.Work(Made(new() { ["package.json"] = package.Replace("Paint Box", name), ["package-lock.json"] = "\"node_modules/electron\": { \"version\": \"40.1.2\" }" }, "https://example.com/someone/paint-box"), "windows-x64").Name;
+        equal("a name that no folder can have, and one in numbers", $"{Named("\u30DA\u30A4\u30F3\u30C8")}, {Named("\\u0050aint \\u0042ox")}", "paint-box, Paint Box");
         refused("Electron without a list of its parts", () => Work(new() { ["package.json"] = package }));
 
         entry = Work(new()
