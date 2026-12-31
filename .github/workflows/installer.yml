@@ -7,7 +7,7 @@ name: Installer
 on:
   workflow_dispatch:
     inputs:
-      what: { type: choice, options: [all, look, update, attack, versions, staying, moving, kinds, own, locked, used, used-short, makers], default: all }
+      what: { type: choice, options: [all, look, update, attack, versions, staying, moving, kinds, own, locked, used, used-short, fixing, makers], default: all }
 
 permissions:
   contents: read
@@ -83,6 +83,10 @@ jobs:
         if: ${{ inputs.what == 'all' || startsWith(inputs.what, 'used') }}
         shell: pwsh
         run: ${{ inputs.what == 'used' && 'installer/used.ps1 -Long' || 'installer/used.ps1' }}
+      - name: Failed builds and games
+        if: ${{ inputs.what == 'all' || inputs.what == 'fixing' }}
+        shell: pwsh
+        run: installer/fixing.ps1
       - name: What makers publish
         if: ${{ inputs.what == 'makers' }}
         shell: pwsh

@@ -40,7 +40,8 @@ $results = foreach ($link in $Links) {
                 $first = & "$env:SOURCEBK_HOME/commands/$([IO.Path]::GetFileNameWithoutExtension($start)).exe" --version 2>&1 | Select-Object -First 1
                 $state = "built, and answers in a terminal: $first"
             }
-            foreach ($driver in $(if ($kind -ne 'app') { } else { 'the one here', 'Mesa' })) {
+            if ($kind -eq 'game' -and $start -notlike '*.exe') { $state = "built, a game for another program to play: $start" }
+            foreach ($driver in $(if ($kind -notin 'app', 'game' -or $start -notlike '*.exe') { } else { 'the one here', 'Mesa' })) {
                 if ($driver -eq 'Mesa') {
                     # Without a graphics card some programs can't start. Mesa draws with the processor instead.
                     Copy-Item mesa/x64/*.dll (Split-Path "$app/app/$start")
