@@ -677,6 +677,7 @@ public sealed partial class Library
     public void Open(Entry entry, string? file = null, bool sure = false)
     {
         if (entry.Folder.Away) throw new Problem(Lang.Moving.Away(entry.Recipe.Name, entry.Folder.Far!));
+        if (entry.Installed is { Brief: true } && entry.Choices.Locked != null) entry = Now(entry); // The library's pages have programs without their lists of files.
         if (entry.Kind == Kinds.Files && entry.Installed != null && file == null)
         {
             using (Process.Start(new ProcessStartInfo(entry.Folder.App) { UseShellExecute = true })) { }

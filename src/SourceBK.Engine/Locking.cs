@@ -95,7 +95,7 @@ public static class Locking
         // Its own files stay as they are. Many programs keep their settings next to themselves, so it can put new ones there, and change those.
         WindowsProcess.Allow(cage, f.App, false);
         WindowsProcess.AllowNew(cage, f.App);
-        HashSet<string> its = new(Library.Theirs(entry), Files.Names);
+        HashSet<string> its = new(entry.Installed == null ? [] : Keep.Others(f.App, entry.Installed), Files.Names);
         foreach (string file in its.Where(t => !Library.Code(t))) WindowsProcess.Allow(cage, Path.Combine(f.App, file), true);
         string[] ours = [.. Files.List(f.App).Where(o => !its.Contains(o))];
         WindowsProcess.ForbidChanges(cage, ours.Concat(ours.Select(o => Path.GetDirectoryName(o)!).Where(d => d.Length > 0).Distinct(Files.Names)).Select(o => Path.Combine(f.App, o)));
@@ -139,7 +139,8 @@ public static class Locking
     internal static bool Closed(Entry entry)
     {
         try { return Alone(entry.Folder, () => { if (Library.InUse(entry.Folder.App)) return false; Leave(entry.Folder); return true; }); }
-        catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { return false; }
+        catch (Problem) { return false; } // It's being opened again.
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; } // The next start does the rest.
     }
 
     /// <summary>It's closed. Its drive goes, and the files it was opened with are closed to it again.</summary>
@@ -241,7 +242,7 @@ public static class Locking
     /// What it's started with. Of the user's own surroundings it gets nothing. Its own folder is on a drive of its own: many
     /// programs look at every folder on the way to theirs, and what's above it is closed to them. On a drive, nothing is.
     /// </summary>
-    internal static Dictionary<string, string> Surrounded(Entry entry, string? letter)
+    internal static Dictionary<string, string> Surrounded(Entry entry, string? letter, Func<string, string> near)
     {
         ProgramFolder f = entry.Folder;
         string Seen(string path) => letter == null ? path : Path.Combine(letter + "\\", Path.GetRelativePath(f.Locked, path));
@@ -252,7 +253,7 @@ public static class Locking
         Dictionary<string, string> places = Places(f).ToDictionary(p => p.Name, p => Seen(p.Folder));
         foreach (string key in new[] { "APPDATA", "XDG_CONFIG_HOME" }) env[key] = places["{appdata}"];
         foreach (string key in new[] { "LOCALAPPDATA", "XDG_DATA_HOME" }) env[key] = places["{localappdata}"];
-        foreach ((string name, string value) in Apart.Variables(entry)) env[name] = value;
+        foreach ((string name, string value) in Apart.Variables(entry)) env[name] = near(value);
         return env;
     }
 
@@ -286,17 +287,20 @@ public static class Locking
             Let(cage, full);
             File.AppendAllLines(Path.Combine(f.Locked, Given), [full]);
         }
-        List<string> write = [Home(f), .. Folders(entry)], words = [.. Runner.Words(Apart.Arguments(entry))];
-        if (entry.Choices.Own != null) write.Add(Apart.At(entry));
         string exe = entry.Exe!;
+        // One with Node.js in it looks at every folder on the way to its own files, and others do that on the way to their settings.
+        string? its = Chromium(exe) || entry.Choices.Own != null ? Drives.Show(f.App) : null;
+        string Near(string text) => its == null ? text : text.Replace(Apart.At(entry), Path.Combine(its + "\\", Apart.Folder));
+        List<string> write = [Home(f), .. Folders(entry)], words = [.. Runner.Words(Apart.Arguments(entry)).Select(Near)];
+        if (entry.Choices.Own != null) write.Add(Apart.At(entry));
         if (Chromium(exe))
         {
             words.InsertRange(0, Browsers);
-            if (Drives.Show(f.App) is { } its) exe = Path.Combine(its + "\\", Path.GetRelativePath(f.App, exe)); // It has Node.js in it. That looks at every folder on the way to its own files.
+            if (its != null) exe = Path.Combine(its + "\\", Path.GetRelativePath(f.App, exe));
         }
         if (file != null) words.Add(Path.GetFullPath(file));
         string folder = startIn.Length > 0 && Folders(entry).Any(d => Files.Inside(d, startIn)) ? startIn : letter == null ? Documents(f) : Path.Combine(letter + "\\", Path.GetRelativePath(f.Locked, Documents(f)));
-        Launch launch = new(exe, words, folder, Surrounded(entry, letter)) { Cage = new(cage, entry.Choices.Locked!.Internet, write, file != null && File.Exists(file) ? [f.App, Path.GetFullPath(file)] : [f.App]) };
+        Launch launch = new(exe, words, folder, Surrounded(entry, letter, Near)) { Cage = new(cage, entry.Choices.Locked!.Internet, write, file != null && File.Exists(file) ? [f.App, Path.GetFullPath(file)] : [f.App]) };
         try { return OperatingSystem.IsWindows() ? WindowsProcess.Open(launch) : LinuxProcess.Open(launch); }
         catch (global::System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == NoCage.Fixed) { throw new Problem($"{Lang.Locked.CantStart(entry.Recipe.Name)} {Lang.Locked.LetOut}"); }
     }

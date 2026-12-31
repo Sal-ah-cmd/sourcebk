@@ -50,7 +50,7 @@ static class Lockers
             string Run(string? file = null)
             {
                 if (File.Exists(report)) File.Delete(report);
-                library.Open(library.Find("demo")!, file);
+                library.Open(library.Programs().Single(p => p.Id == "demo"), file); // Without the list of its files, like the pages have it.
                 for (int i = 0; i < 100 && !Its0().EndsWith("done", StringComparison.Ordinal); i++) Thread.Sleep(100);
                 for (int i = 0; i < 50 && Library.Running(library.Find("demo")!); i++) Thread.Sleep(100);
                 return File.Exists(report) ? string.Join(' ', Its0().Split('\n').Select(l => l.Trim()).Where(l => l != "done")) : "nothing";
@@ -135,6 +135,11 @@ static class Lockers
             entry = library.Lock(library.Find("demo")!, new() { Folders = [art] });
             library.Change(entry, c => c with { Arguments = windows ? $"/d /c call \"{Path.Combine(f.App, "report.cmd")}\"" : null });
             equal("installed again, it finds them", Run(), "own=yes");
+            library.Change(library.Find("demo")!, c => c with { Own = new() { Set = new() { ["APPDATA"] = "{settings}" } } });
+            Program(("apart", "write", windows ? @"%APPDATA%\mine.txt" : "$APPDATA/mine.txt", "x"));
+            equal("settings that are kept next to it are open to it", (Run(), File.Exists(Path.Combine(f.App, Apart.Folder, "mine.txt"))), ("apart=yes", true));
+            library.Change(library.Find("demo")!, c => c with { Own = null });
+            Files.Delete(Path.Combine(f.App, Apart.Folder));
             equal("and they go if they're to go, but never what it had links to", (library.Remove(library.Find("demo")!, new() { Settings = true, Own = true }), Directory.Exists(f.Root), File.Exists(Path.Combine(art, "cat.txt")), File.Exists(beside)), (No, false, true, true));
         }
         finally { Backups.Homes = was; new LocalBuild().Forget(f); if (windows) Files.Delete(user); }
