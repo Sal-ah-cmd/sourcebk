@@ -34,12 +34,14 @@ pwsh -NoProfile -Command {
     $picture.Save("$($args[0])\shown\used, a font.png")
 } -args "$pwd"
 $window = Start-Process "$app\SourceBK.exe" -PassThru
-Press $window 'Preview of Pixelify-Sans' 30
+Press $window 'Pixelify-Sans' 30
+Press $window 'Preview of Pixelify-Sans' 15
 Start-Sleep 2
 Picture 'used, a font in the window'
 Close-Window $window
 Show (Do-It remove $id)
-Check 'and then it is gone again' (-not ((Fonts) -match '^Pixelify Sans') -and -not ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts').PSObject.Properties.Name -like 'Pixelify Sans*') -and -not (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Windows\Fonts" -Filter 'Pixelify*' -ErrorAction SilentlyContinue))
+Check 'and then it is gone again' (-not ((Fonts) -match '^Pixelify Sans'))
+Check 'also from the list and the folder' (-not ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts').PSObject.Properties.Name -like 'Pixelify Sans*') -and -not (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\Windows\Fonts" -Filter 'Pixelify*' -ErrorAction SilentlyContinue))
 
 "== An add-on in a Godot project"
 $from = ((Get-Content src/SourceBK.Engine/tools.json -Raw | ConvertFrom-Json).godot.versions | Select-Object -First 1).get.'windows-x64'.from
@@ -139,6 +141,7 @@ if ($load) {
     Start-Sleep 5
 }
 Picture 'used, loaded in Chrome'
+[void](New-Object -ComObject WScript.Shell).AppActivate((Chrome).Id); [System.Windows.Forms.SendKeys]::SendWait('^1'); Start-Sleep 2 # Dark Reader shows a page of its own first.
 Check 'Chrome shows the version' ($null -ne (Until $old 20))
 for ($i = 0; $i -lt 40 -and "$said" -notmatch 'Loaded in Chrome'; $i++) { Start-Sleep 1; $said = Do-It kind $id }
 Check 'SourceBK sees that' ("$said" -match 'Loaded in Chrome')
@@ -149,6 +152,7 @@ Start-Sleep 2
 Picture 'used, an extension in the window'
 Close-Window $window
 $said = Do-It build $id $new; Show ($said | Select-Object -Last 3)
+if ($code -ne 0) { Show (Get-Content "$home2\programs\$id\log.txt" -Tail 40) }
 Check 'the next version waits while Chrome is open' ((Get-Content "$folder\manifest.json" -Raw | ConvertFrom-Json).version -eq $old -and (Test-Path "$home2\programs\$id\new\manifest.json"))
 Close-Chrome
 Show (Do-It build $id $new | Select-Object -Last 2)

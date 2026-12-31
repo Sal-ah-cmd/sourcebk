@@ -118,8 +118,8 @@ public sealed partial class FontDestination(Home home) : IDestination
         }
         foreach (string old in had.Values.Except(now.Values, Files.Names)) Drop(old);
         Write(entry, now);
+        Sweep(now.Values);
         Refresh();
-        _ = home;
     }
 
     static void Write(Entry entry, SortedDictionary<string, string> now)
@@ -128,14 +128,31 @@ public sealed partial class FontDestination(Home home) : IDestination
         else Files.Write(Note(entry), Json.Text(new Put { Version = entry.Installed?.Version ?? "", Places = new() { ["fonts"] = now } }));
     }
 
-    /// <summary>Takes one from Windows. If a program still shows text with it, its file stays until the PC starts again.</summary>
+    /// <summary>Font files that couldn't be deleted yet, because something still used them.</summary>
+    public static string Left(Home home) => Path.Combine(home.Root, "fonts left.txt");
+
+    /// <summary>Takes one from Windows. If a program still shows text with it, its file stays for now, and is written down.</summary>
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    static void Drop(string file)
+    void Drop(string file)
     {
         if (!Files.Inside(There, file)) return;
-        RemoveFontResourceW(file);
-        try { File.Delete(file); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { MoveFileExW(file, null, 4); }
+        for (int i = 0; i < 20 && RemoveFontResourceW(file); i++) { } // Windows counts how often it was added.
+        for (int i = 0; i < 3 && !Gone(file); i++) Thread.Sleep(100);
+        if (File.Exists(file)) Files.Write(Left(home), string.Join('\n', [.. File.Exists(Left(home)) ? File.ReadAllLines(Left(home)) : [], file]));
+    }
+
+    static bool Gone(string file)
+    {
+        try { File.Delete(file); return true; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return false; }
+    }
+
+    /// <summary>Files of fonts that are long gone, but were in use at the time.</summary>
+    void Sweep(IEnumerable<string> used)
+    {
+        if (!File.Exists(Left(home))) return;
+        List<string> still = [.. File.ReadAllLines(Left(home)).Except(used, Files.Names).Where(f => Files.Inside(There, f) && File.Exists(f) && !Gone(f))];
+        if (still.Count > 0) Files.Write(Left(home), string.Join('\n', still)); else File.Delete(Left(home));
     }
 
     public void Remove(Entry entry)
@@ -146,6 +163,7 @@ public sealed partial class FontDestination(Home home) : IDestination
             foreach ((string name, string file) in had) if (list.GetValue(name) as string == file) list.DeleteValue(name, false);
         foreach (string file in had.Values) Drop(file);
         File.Delete(Note(entry));
+        Sweep([]);
         Refresh();
     }
 
@@ -157,6 +175,5 @@ public sealed partial class FontDestination(Home home) : IDestination
 
     [LibraryImport("gdi32.dll", StringMarshalling = StringMarshalling.Utf16)] private static partial int AddFontResourceW(string file);
     [LibraryImport("gdi32.dll", StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool RemoveFontResourceW(string file);
-    [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool MoveFileExW(string from, string? to, uint how);
     [LibraryImport("user32.dll")] private static partial nint SendMessageTimeoutW(nint window, uint message, nint a, nint b, uint flags, uint patience, out nint result);
 }

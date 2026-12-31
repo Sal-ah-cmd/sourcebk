@@ -50,6 +50,7 @@ sealed class BrowserPart(string id) : Page
         {
             static Control Step(int number, Control what) => Ui.Beside(Ui.Text($"{number}", bold: true), what);
             Button page = Ui.Button(Lang.Extensions.CopyAddress, () => Copy(next.Page)), where = Ui.Button(Lang.Extensions.CopyFolder, () => Copy(folder));
+            if (has.Count > 0) all.Add(Ui.Heading(Lang.Extensions.Another));
             all.Add(Ui.Rows([
                 Step(1, Ui.Column(8, Ui.Text(Lang.Extensions.OpenAt(next.Name, next.Page)), Ui.Flow(Ui.Button(Lang.Extensions.Start(next.Name), () => Start(next), has.Count == 0 ? "main" : ""), page))),
                 Step(2, Ui.Text(Lang.Extensions.Developer)),

@@ -619,7 +619,7 @@ public static class Lang
             NoBrowser = "SourceBK didn't find Chrome, Edge, Brave, Vivaldi or Opera on this PC. It's for one of those.", Developer = "Turn on \"Developer mode\" there. Leave it on. Without it, the browser switches the extension off.", Allow = "Allow and build", Moving = "If it's somewhere else later, the browser loses it.",
             LoadIt = "Click \"Load unpacked\" and pick this folder:", Asks = "An extension that you build yourself skips the store's review. So SourceBK asks you whenever a new version wants to be allowed more.", RemoveFirst = "Remove it in your browser, too. It only shows an error there once the files are gone.",
             Fox = "Firefox", FoxAbout = "The usual Firefox only keeps extensions that Mozilla has signed. You can load this one until you close Firefox: paste about:debugging#/runtime/this-firefox into the address bar, click \"Load Temporary Add-on\" and pick manifest.json in this folder.",
-            WantsAbout = "Only allow it if that fits what the extension does. Someone who has hijacked a project would ask for the same.", Copied = "Copied.", Look = "Look again";
+            WantsAbout = "Only allow it if that fits what the extension does. Someone who has hijacked a project would ask for the same.", Copied = "Copied.", Look = "Look again", Another = "In another browser, too";
         public static string OnSites(IReadOnlyList<string> sites) => $"Read and change everything on {Some(sites, 6)}";
         static string Some(IReadOnlyList<string> all, int most) => all.Count <= most ? All(all) : $"{string.Join(", ", all.Take(most))} and {all.Count - most} more";
         public static string Unknown(string word) => $"Something that SourceBK doesn't know: {word}";
