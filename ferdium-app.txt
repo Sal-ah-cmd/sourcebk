@@ -1,0 +1,25 @@
+19:07:24 SourceBK building Ferdium 7.2.3 for windows-x64, 2026-12-31 19:07
+19:07:25 From https://github.com/ferdium/ferdium-app
+19:07:25  * [new tag]         v7.2.3     -> v7.2.3
+19:07:26 HEAD is now at a44bc7d Merge branch 'develop' into release (bump Ferdium to 7.2.3)
+19:07:32 Cloning into 'D:/SourceBK home/programs/ferdium/work/source/recipes'...
+19:07:34 From https://github.com/ferdium/ferdium-recipes
+19:07:34  * branch            bc708f6aad02fc43168e976d1d65678eaf96f21b -> FETCH_HEAD
+19:07:34 Submodule path 'recipes': checked out 'bc708f6aad02fc43168e976d1d65678eaf96f21b'
+19:07:35 Submodule path 'recipes': checked out 'bc708f6aad02fc43168e976d1d65678eaf96f21b'
+19:07:35 Source is commit a44bc7d85dea106aaf7f7f6e2c9820597d38ebc6
+19:07:36 Worked out: pnpm install --frozen-lockfile --ignore-scripts
+19:07:36 Worked out: try: pnpm run prepare
+19:07:36 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signExecutable=false
+19:07:36 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+19:07:38 Using node 26.15.1
+19:07:38 Using pnpm 12.30.1
+19:07:38 Using git-answers 1
+19:07:38 Using door 1
+19:07:39 electron any has the expected fingerprint 18528bedc6a9b04b
+19:07:40 > pnpm install --frozen-lockfile --ignore-scripts
+19:07:40 Error:   × canonicalizing the `--dir` argument: B:\source
+19:07:40   ╰─▶ Access is denied. (os error 5)
+19:07:40 
+19:07:40 It ended with 1.
+19:07:40 Downloading the project's parts failed at: pnpm install --frozen-lockfile --ignore-scripts

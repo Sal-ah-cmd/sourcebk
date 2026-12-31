@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/webclipper/web-clipper",
+  "State": "not built",
+  "Minutes": 0.2,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: Downloading the project's parts failed at: pnpm install --frozen-lockfile --ignore-scripts"
+}

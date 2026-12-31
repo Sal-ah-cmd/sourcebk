@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/Eugeny/tabby",
+  "State": "not built",
+  "Minutes": 3.9,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: error Error: getaddrinfo ENOTFOUND registry.yarnpkg.com"
+}

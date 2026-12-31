@@ -1,0 +1,19 @@
+19:07:27 SourceBK building chathub-extension 1.44.3 for windows-x64, 2026-12-31 19:07
+19:07:28 From https://github.com/chathub-dev/chathub
+19:07:28  * [new tag]         v1.44.3    -> v1.44.3
+19:07:28 HEAD is now at fb490a6 Release v1.44.3
+19:07:28 Source is commit fb490a6cada4195a4f8d8e6315b6106f3c95020c
+19:07:28 Worked out: try: yarn install --immutable --mode=skip-build
+19:07:28 Worked out: or: yarn install --mode=skip-build
+19:07:28 Worked out: yarn run build
+19:07:30 Using node 26.15.1
+19:07:30 Using yarn 4.18.0
+19:07:30 Using git-answers 1
+19:07:30 Using door 1
+19:07:30 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/yarn-4.18.0/package/bin/yarn.js install --immutable --mode=skip-build
+19:07:31 ➤ YN0001: Error: EPERM: operation not permitted, open 'B:\source\.yarnrc.yml'
+19:07:31 It ended with 1.
+19:07:31 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/yarn-4.18.0/package/bin/yarn.js install --mode=skip-build
+19:07:31 ➤ YN0001: Error: EPERM: operation not permitted, open 'B:\source\.yarnrc.yml'
+19:07:31 It ended with 1.
+19:07:31 Downloading the project's parts failed at: yarn install --mode=skip-build

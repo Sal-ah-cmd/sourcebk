@@ -1,0 +1,21 @@
+19:07:20 SourceBK building HeroicGamesLauncher 2.22.4 for windows-x64, 2026-12-31 19:07
+19:07:21 From https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher
+19:07:21  * [new tag]         v2.22.4    -> v2.22.4
+19:07:21 HEAD is now at 59fd6cc [Release] 2.22.4
+19:07:22 Source is commit 59fd6cc39418415dec5c99339d63fd4d62f1d584
+19:07:22 Worked out: pnpm install --frozen-lockfile --ignore-scripts
+19:07:22 Worked out: try: pnpm run prepare
+19:07:22 Worked out: pnpm run build
+19:07:22 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+19:07:22 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+19:07:26 Using node 26.15.1
+19:07:26 Using pnpm 12.30.1
+19:07:26 Using git-answers 1
+19:07:26 Using door 1
+19:07:29 electron any has the expected fingerprint b4e9995cd3f65785
+19:07:31 > pnpm install --frozen-lockfile --ignore-scripts
+19:07:31 Error:   × canonicalizing the `--dir` argument: B:\source
+19:07:31   ╰─▶ Access is denied. (os error 5)
+19:07:31 
+19:07:31 It ended with 1.
+19:07:31 Downloading the project's parts failed at: pnpm install --frozen-lockfile --ignore-scripts
