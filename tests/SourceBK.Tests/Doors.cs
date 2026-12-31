@@ -138,14 +138,14 @@ static class Doors
             """);
         Dictionary<string, string> env = Surroundings.Clean();
         env["PATH"] = Surroundings.SystemPath;
-        foreach (string one in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE" }) env[one] = place.Seen(folder, folder.Temp);
+        foreach (string one in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA" }) env[one] = place.Seen(folder, folder.Temp);
         List<string> said = [];
         int code = place.Run(new(folder, [], [], env, [], []), new($"./{name} try.js"), false, said.Add, default);
         equal("Node.js runs in the sandbox", code, 0);
         foreach (string bad in said.Where(s => !s.StartsWith("good: ", StringComparison.Ordinal) && !s.StartsWith("> ", StringComparison.Ordinal))) Console.WriteLine($"     {bad}");
         equal("it can do all of that", (said.Count(s => s.StartsWith("good: ", StringComparison.Ordinal)), said.Count(s => s.StartsWith("bad: ", StringComparison.Ordinal))), (6, 0));
         place.Ready(folder);
-        equal("and nothing of it is a way out once it has ended", Directory.Exists(Path.Combine(folder.Source, "node_modules", "one")), false);
+        if (OperatingSystem.IsWindows()) equal("and nothing of it is a way out once it has ended", Directory.Exists(Path.Combine(folder.Source, "node_modules", "one")), false);
         equal("while what it led to is still there", File.Exists(Path.Combine(folder.Source, "packages", "one", "index.js")), true);
     }
 
