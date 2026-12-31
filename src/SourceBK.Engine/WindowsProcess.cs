@@ -262,7 +262,7 @@ sealed unsafe partial class WindowsProcess : IRunning
         string me = WindowsIdentity.GetCurrent().User!.Value, name = $"SourceBK-{Environment.ProcessId}-{Interlocked.Increment(ref screens)}";
         lock (gate)
         {
-            if (station == 0) station = With($"D:(A;;GA;;;{me})(A;;GA;;;S-1-15-2-1)S:(ML;;NW;;;LW)", rules => CreateWindowStationW(null, 0, 0x02000000, rules));
+            if (station == 0) station = With($"D:(A;;GA;;;{me})(A;;GA;;;S-1-15-2-1)S:(ML;;NW;;;LW)", rules => Station(rules));
             char* room = stackalloc char[256];
             Must(GetUserObjectInformationW(station, 2, room, 512, out _), Lang.Build.PrepareScreen);
             // A new screen always lands on the station that the program is on at the moment.
@@ -284,6 +284,25 @@ sealed unsafe partial class WindowsProcess : IRunning
             }
             finally { LocalFree(rules); }
         }
+    }
+
+    /// <summary>
+    /// Without administrator rights, Windows itself names a station, after the user's sign-in. Browsers and many other programs
+    /// make one for what they lock in, too. Then this would get theirs, which nothing in our cage may use, and every program
+    /// that needs a screen would end before it begins. So it's made under a sign-in of its own, which ends right away. That one
+    /// only stands for the user on this PC, needs no password and opens nothing.
+    /// </summary>
+    static nint Station(SecurityAttributes rules)
+    {
+        nint made = 0;
+        if (LogonUserW(Environment.UserName, Environment.UserDomainName, "", 9, 3, out nint other))
+        {
+            if (ImpersonateLoggedOnUser(other))
+                try { made = CreateWindowStationW(null, 1, 0x02000000, rules); } // 1: never one that's there already.
+                finally { if (!RevertToSelf()) Environment.FailFast(Lang.Build.PrepareScreen); }
+            CloseHandle(other);
+        }
+        return made != 0 ? made : CreateWindowStationW(null, 0, 0x02000000, rules);
     }
 
     static string Text(nint sid) => new SecurityIdentifier(sid).Value;
@@ -551,6 +570,9 @@ sealed unsafe partial class WindowsProcess : IRunning
     [LibraryImport("advapi32.dll")] private static partial nint FreeSid(nint sid);
     [LibraryImport("user32.dll")] private static partial nint GetProcessWindowStation();
     [LibraryImport("user32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool GetUserObjectInformationW(nint thing, int what, void* room, uint size, out uint needed);
+    [LibraryImport("advapi32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool LogonUserW(string user, string domain, string password, uint kind, uint provider, out nint token);
+    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool ImpersonateLoggedOnUser(nint token);
+    [LibraryImport("advapi32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool RevertToSelf();
     [LibraryImport("user32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] private static partial nint CreateDesktopW(string name, nint device, nint mode, uint flags, uint access, in SecurityAttributes attributes);
     [LibraryImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool CloseDesktop(nint screen);
     [LibraryImport("user32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] private static partial nint CreateWindowStationW(string? name, uint flags, uint access, in SecurityAttributes attributes);
