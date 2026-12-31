@@ -101,7 +101,7 @@ static class Fixings
         foreach ((string said, string tool) in new[]
         {
             ("'cmake' is not recognized as an internal or external command,", "cmake"), ("/bin/sh: 1: ninja: not found", "ninja"), ("Error: spawn python ENOENT", "python"), ("'cl.exe' is not recognized as an internal or external command", "msvc"),
-            (Lang.Build.NeedsTool("cmake"), "cmake"), ("make: command not found", "msys2"),
+            (Lang.Build.NeedsTool("cmake"), "cmake"), ("make: command not found", "w64devkit"), ("'rm' is not recognized as an internal or external command,", "w64devkit"),
         }) equal($"needs {tool}", For(said)?.Tool, tool);
         equal("one that SourceBK doesn't have", (For("'frobnicate' is not recognized as an internal or external command")?.Text, For("'frobnicate' is not recognized as an internal or external command")?.Tool), (Lang.Fixing.NeedsOther("frobnicate"), (string?)null));
         equal("one that's there already isn't offered again", For("'npm' is not recognized as an internal or external command")?.Tool, null);

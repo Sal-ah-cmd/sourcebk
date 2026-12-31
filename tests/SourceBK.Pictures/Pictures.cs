@@ -1347,6 +1347,23 @@ Picture("extension, it wants more", 1000);
 Check("a version that wants more asks", Has(Lang.Extensions.Wants("Dimmer 5.0")) && Has("Talk to programs on your PC") && Has(Lang.Extensions.Allow));
 Browser.Instead = null;
 
+// A game for a console. Another program plays it, here one from the library
+Finished(Put("Tiny City", Kinds.Game, ["Games"], [], "v4.9", "v4.9"), null, ("tiny-city.gbc", "x"));
+Built city = ProgramFolder.BuiltIn(library.Find("tiny-city")!.Folder.App)!;
+Write(Path.Combine(library.Find("tiny-city")!.Folder.App, ProgramFolder.Record), Json.Text(city with { Start = "tiny-city.gbc" }));
+shell.Open(shell.PageOf("tiny-city"));
+Check("a game is played, not opened", Has("Play Tiny City"));
+Click("Play Tiny City");
+Wait(1);
+Picture("game, nothing plays it", 700);
+Check("the first time, it asks what plays it", Has(Lang.Games.PlaysIn("Game Boy Color")) && Has(Lang.Games.Pick));
+library.Plays("a.gbc", null, "tiled");
+shell.Open(shell.PageOf("tiny-city", Part.Launch));
+Wait(1);
+Picture("game, played by another program", 700);
+Check("then it's known for all of them", Has(Lang.Games.Play) && !Has(Lang.Games.PlaysIn("Game Boy Color")));
+library.Plays("a.gbc", null);
+
 // An add-on that goes into two of the user's projects
 Finished(Put("Talker", Kinds.AddOn, ["Development"], [], "v4.9", "v4.9"), "godot", ("addons/talker/plugin.cfg", "x"), ("addons/talker/talker.gd", "x"));
 string cave = Path.Combine(temp, "Godot", "Cave Game"), town = Path.Combine(temp, "Godot", "Town");

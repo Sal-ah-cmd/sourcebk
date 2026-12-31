@@ -332,6 +332,7 @@ sealed class ProgramPage(string id) : Page
         if (entry.Choices.Locked is { } locked) facts.Add((Lang.Locked.Field, Ui.Text(Lang.Locked.Reach(locked.Folders.Count, locked.Internet))));
         if (entry.Kind == Kinds.Extension && Manifest.In(entry.Folder.App) is { } manifest) facts.Insert(0, (Lang.Extensions.May, BrowserPart.May(manifest)));
         if (AddonDestination.HostOf(entry) is { } host) facts.Insert(0, (Lang.Addons.Title, Ui.Text($"{Lang.Addons.For(host.Name)}. {(host.Mark != null ? Lang.Addons.Projects(AddonDestination.In(entry).Count) : Lang.Addons.Into(AddonDestination.In(entry).Count))}")));
+        if (Games.Rom(entry.Exe)) facts.Insert(0, (Lang.Games.With, Ui.Row(12, Ui.Text(Library.Player(entry.Exe!)?.Name ?? Lang.Games.None), Ui.Button(Lang.Games.Change, () => Shell.Where(entry)))));
         if (entry.Kind == Kinds.Font && FontDestination.Of(entry) is { Count: > 0 } fonts) facts.Insert(0, (Lang.Fonts.Title, Ui.Text(string.Join(", ", fonts.Take(8).Select(f => f.Face.Name)) + (fonts.Count > 8 ? $", {Lang.Odd.More(fonts.Count - 8)}" : ""))));
         if (entry.Kind == Kinds.Command && entry.Installed != null) facts.Add((Lang.Kind.Commands, Ui.Text(string.Join(", ", CommandDestination.Of(entry)) is { Length: > 0 } names ? names : Lang.Kind.NoCommands)));
         if (entry.Previous is { } before) facts.Add((Lang.Tabs.Before, Ui.Row(12, Ui.Text(Ui.Called(before.Version)), Ui.Button(Lang.Tabs.GoBack, () =>

@@ -357,6 +357,7 @@ public sealed record Settings : IFormatted
     public string View { get; set; } = "list";
     public List<CategoryLook> Categories { get; set; } = []; // Empty until the user changes something about them.
     public Dictionary<string, string> Drives { get; set; } = []; // The ones that Windows can't lock and the user allows anyway: their ids, and what they were called.
+    public Dictionary<string, string> Players { get; set; } = []; // What plays games for a console: ".gb" and a program, or "library:" and its place there.
     public int SpaceLimit { get; set; }          // In GB. Zero is none.
     public string? KeyFile { get; set; }         // Only for whoever makes the releases: where the key is. Never what's in it.
 }

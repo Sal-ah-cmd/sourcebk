@@ -109,7 +109,10 @@ public sealed partial record Help(string Text, string? Tool = null, bool Online 
     [GeneratedRegex(@"EPERM: operation not permitted, symlink")] private static partial Regex Unlinked();
 
     // What a tool is called when it's started, where that's another name than in the list.
-    static readonly Dictionary<string, string> Other = new(StringComparer.OrdinalIgnoreCase) { ["npm"] = "node", ["npx"] = "node", ["python3"] = "python", ["py"] = "python", ["pip"] = "python", ["cl"] = "msvc", ["nmake"] = "msvc", ["msbuild"] = "msvc", ["clang-cl"] = "clang", ["gcc"] = "msys2", ["g++"] = "msys2", ["make"] = "msys2", ["bash"] = "msys2", ["sh"] = "msys2", ["pnpx"] = "pnpm" };
+    static readonly Dictionary<string, string> Other = new(StringComparer.OrdinalIgnoreCase) { ["npm"] = "node", ["npx"] = "node", ["python3"] = "python", ["py"] = "python", ["pip"] = "python", ["cl"] = "msvc", ["nmake"] = "msvc", ["msbuild"] = "msvc", ["clang-cl"] = "clang", ["pnpx"] = "pnpm" };
+
+    // What every Linux and Mac has. Scripts often count on it, and one small download brings all of these to Windows.
+    static readonly HashSet<string> Usual = new(["make", "gcc", "g++", "cc", "c++", "sh", "bash", "rm", "cp", "mv", "cat", "ls", "touch", "sed", "awk", "grep", "tar", "gzip", "unzip", "find", "xargs", "head", "tail", "cut", "tr", "chmod", "ln", "test", "true", "false", "env", "which", "uname", "pwd", "seq", "wc", "patch", "diff", "install", "dirname", "basename", "realpath", "nasm"], StringComparer.OrdinalIgnoreCase);
 
     public static Help? For(Stop stop, IReadOnlyList<string> said, IReadOnlyDictionary<string, string> tools)
     {
@@ -120,7 +123,7 @@ public sealed partial record Help(string Text, string? Tool = null, bool Online 
             if (stop.Part == Stop.Steps && Away().IsMatch(line)) return new(Lang.Fixing.Away, Online: true);
             if (Missing().Match(line) is not { Success: true } m) continue;
             string name = m.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value;
-            string key = Other.GetValueOrDefault(name, name).ToLowerInvariant();
+            string key = Usual.Contains(name) ? "w64devkit" : Other.GetValueOrDefault(name, name).ToLowerInvariant();
             if (Toolbox.Catalog.ContainsKey(key) && !Toolbox.Helper(key) && !tools.ContainsKey(key)) return new(Lang.Fixing.NeedsTool(name, Toolbox.Catalog[key].Name), Tool: key);
             return new(Lang.Fixing.NeedsOther(name));
         }

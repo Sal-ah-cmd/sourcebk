@@ -340,6 +340,7 @@ sealed class LaunchPart : Page
     {
         if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
         if (entry.Kind == Kinds.Files) return Ui.Note(Ui.Text(Lang.Kind.NothingToStart), Ui.Flow(Ui.Button(Lang.Kind.OpenFolder, () => Rows.Open(Shell, entry))));
+        if (Games.Rom(entry.Exe)) return PlayPart.Body(this, Shell, entry, entry.Exe!);
         if (entry.Kind == Kinds.Command) return Terminal(entry);
         (options.Parent as Panel)?.Children.Remove(options);
         Choices now = entry.Choices;

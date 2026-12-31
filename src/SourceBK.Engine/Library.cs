@@ -14,7 +14,7 @@ public sealed record Entry(ProgramFolder Folder, Recipe Recipe, Choices Choices,
     public List<string> Tags => Choices.Tags ?? Recipe.Tags;
 
     /// <summary>What it is, one of Kinds: what the user says, or else the recipe, or else what the build turned out to be.</summary>
-    public string Kind => Choices.Kind ?? (Recipe.Kind != Kinds.App ? Recipe.Kind : (Installed ?? Waiting)?.Kind ?? Recipe.Kind);
+    public string Kind => Choices.Kind ?? (Recipe.Kind != Kinds.App ? Recipe.Kind : Games.Rom(Installed?.Start) ? Kinds.Game : (Installed ?? Waiting)?.Kind ?? (Recipe.Category.Contains(Categories.Games) ? Kinds.Game : Recipe.Kind));
     public string? Exe => Installed?.Start == null ? null : Path.Combine(Folder.App, Installed.Start);
 }
 
@@ -711,6 +711,7 @@ public sealed partial class Library
         }
         if (Settings.CheckFiles && !sure && entry.Installed != null && LookOver(entry) is { Count: > 0 } odd) throw new NotOurs(entry.Recipe.Name, odd);
         if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name));
+        if (Games.Rom(entry.Exe)) { Play(entry, sure); return; }
         if (entry.Kind == Kinds.Command)
         {
             using (Process.Start(Terminal(entry))) { }

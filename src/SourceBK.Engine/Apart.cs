@@ -51,7 +51,7 @@ public static class Apart
     /// can't do either. Without SourceBK, the small script next to the program does it.
     /// </summary>
     public static (string File, string Arguments) Starts(Entry entry) =>
-        entry.Choices.Locked != null && !Alone ? (Home.Window, $"--open {entry.Id}") : entry.Choices.Own?.Set is not { Count: > 0 } ? (entry.Exe!, Arguments(entry)) : Alone ? (Path.Combine(entry.Folder.App, Carry.Script(entry.Recipe.Name)), entry.Choices.Arguments ?? "") : (Home.Window, $"--open {entry.Id}");
+        (entry.Choices.Locked != null || Games.Rom(entry.Exe)) && !Alone ? (Home.Window, $"--open {entry.Id}") : entry.Choices.Own?.Set is not { Count: > 0 } ? (entry.Exe!, Arguments(entry)) : Alone ? (Path.Combine(entry.Folder.App, Carry.Script(entry.Recipe.Name)), entry.Choices.Arguments ?? "") : (Home.Window, $"--open {entry.Id}");
 
     /// <summary>
     /// Copies the settings a program has now to where another one will look for them. Without caches and the like. Returns how

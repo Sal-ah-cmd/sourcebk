@@ -51,6 +51,8 @@ public static partial class Backups
         List<(string, string)> all = [("{appdata}", Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)), ("{localappdata}", Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData))];
         if (OperatingSystem.IsWindows()) all.Add(("{locallow}", Path.Combine(user, "AppData", "LocalLow")));
         all.Add(("{user}", user));
+        // Where many games save.
+        if (OperatingSystem.IsWindows()) all.AddRange([("{savedgames}", Path.Combine(user, "Saved Games")), ("{mygames}", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games"))]);
         return all;
     }
 

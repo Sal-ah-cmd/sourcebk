@@ -83,6 +83,18 @@ try
             }
             Console.WriteLine(Json.Text(Load(Need(1))));
             return 0;
+        case "player":
+        {
+            Entry game = Get(Need(1));
+            if (!Games.Rom(game.Exe)) throw new Problem(Lang.Games.OwnFeet(game.Recipe.Name));
+            if (args.ElementAtOrDefault(2) is { } with)
+            {
+                if (File.Exists(with)) library.Plays(game.Exe!, with); else library.Plays(game.Exe!, null, with == "none" ? null : Get(with).Id);
+                library.Shortcuts();
+            }
+            Console.WriteLine(Lang.Games.Now(Games.Console(game.Exe!), library.Player(game.Exe!)?.Name));
+            return 0;
+        }
         case "report":
         {
             Entry entry = Get(Need(1));
@@ -233,7 +245,7 @@ try
         case "kind":
         {
             Entry entry = Get(Need(1));
-            if (args.ElementAtOrDefault(2) is { } what) entry = library.Be(entry, what switch { "original" => null, "command" => Kinds.Command, "extension" => Kinds.Extension, _ => what });
+            if (args.ElementAtOrDefault(2) is { } what) entry = library.Be(entry, what switch { "original" => null, "game" => Kinds.Game, "command" => Kinds.Command, "extension" => Kinds.Extension, _ => what });
             Console.WriteLine(Lang.Kind.Is(entry.Recipe.Name, entry.Kind));
             if (entry.Kind == Kinds.Extension && Manifest.In(entry.Folder.App) is { } manifest)
             {

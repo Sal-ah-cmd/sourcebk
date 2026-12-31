@@ -320,7 +320,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         At = (Stop.Try, 0, null);
         Test(program, recipe, entry, room, name, say, log, cancel);
         windows = false;
-        string? trial = start == null ? null : Begin(program, start, release, choices.Trust == release, name, say, log, cancel);
+        string? trial = start == null || Games.Rom(start) ? null : Begin(program, start, release, choices.Trust == release, name, say, log, cancel);
 
         Built built = new()
         {
@@ -548,7 +548,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         if (start == null) return null;
         string exe = Path.Combine(program.Fresh, start);
         if (!File.Exists(exe)) throw new BuildProblem(Lang.Build.NotMade(start));
-        if (!system.StartsWith("windows", StringComparison.Ordinal) || !OperatingSystem.IsWindows()) return start;
+        if (!system.StartsWith("windows", StringComparison.Ordinal) || !OperatingSystem.IsWindows() || Games.Rom(start)) return start;
         Bring(program, exe, ready, log);
         Complete(program.Fresh, exe, [.. ready.Where(t => t.Root != null && t.Folder.Length > 0).Select(t => t.Folder)], Environment.SystemDirectory, log);
         if (Imports.Missing(exe, Environment.SystemDirectory) is { Count: > 0 } missing)
@@ -627,6 +627,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
     {
         string[] names = [recipe.Name, Address.Name(recipe.Source)];
         bool windows = system.StartsWith("windows", StringComparison.Ordinal);
+        HashSet<string> old = new(came, Files.Names);
+        if (recipe.Kind == Kinds.Game && Rom() is { } made) return made; // Whatever tools of the project came out next to it.
         if (Finder.Best(program.Fresh, Files.List(program.Fresh), names, windows) is { } there)
         {
             // An install step can sort everything into "bin" and "share", as Linux wants it. On Windows most programs look for
@@ -636,7 +638,6 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             log("The installed copy is sorted the way Linux does it. Taking the one from the build folder.");
             Empty(program.Fresh);
         }
-        HashSet<string> old = new(came, Files.Names);
         foreach (string folder in new[] { program.Build, program.Source })
         {
             if (Finder.Best(folder, Files.List(folder).Where(f => folder == program.Build || !old.Contains(f.Replace('\\', '/'))), names, windows) is not { } found) continue;
@@ -648,9 +649,24 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             }
             return Path.GetFileName(found);
         }
+        if (Rom() is { } only) return only;
         // A library, for example, or a font. It has no kind of its own yet, but someone may want its files.
         if (Files.List(program.Fresh).Any(f => !Finder.IsLeftover(Path.GetFileName(f)) || f.EndsWith(".lib", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".a", StringComparison.Ordinal))) { log("There's no program in it, only files"); return null; }
         throw new BuildProblem(Lang.Build.NoResult);
+
+        // A game for a console, which another program plays.
+        string? Rom()
+        {
+            foreach (string folder in new[] { program.Fresh, program.Build, program.Source })
+            {
+                if (Games.Best(Files.List(folder).Where(f => folder != program.Source || !old.Contains(f.Replace('\\', '/'))), names) is not { } game || !Files.Stays(Path.Combine(folder, game), program.Work)) continue;
+                log($"It's a game for the {Games.Console(game)}: {game}");
+                if (folder == program.Fresh) return game;
+                File.Copy(Path.Combine(folder, game), Path.Combine(program.Fresh, Path.GetFileName(game)), true);
+                return Path.GetFileName(game);
+            }
+            return null;
+        }
     }
 
     /// <summary>Puts libraries next to the program that it needs and that came from the build or from one of our own tools.</summary>

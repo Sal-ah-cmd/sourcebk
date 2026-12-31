@@ -641,15 +641,29 @@ public static class Lang
         public static string FromCopy(string name) => $"Copied the source from {name}, so only what's different has to be downloaded";
     }
 
+    public static class Games
+    {
+        public static string NoPlayer(string name, string console) => $"{name} is a game for the {console}. Pick a program that plays those first.";
+        public static string NotAProgram(string file) => $"{file} isn't a program.";
+        public static string OwnFeet(string name) => $"{name} doesn't need another program to run.";
+        public const string LockPlayer = "This game runs inside another program. Lock that one in.";
+        public static string PlaysIn(string console) => $"This is a game for the {console}";
+        public static string PlaysAbout(string console) => $"Another program has to play it. What you pick here plays all your games for the {console}.";
+        public static string PlayedBy(string name) => $"Played by {name}";
+        public const string With = "Play it with", None = "Nothing yet", Pick = "Another program on this PC", PickTitle = "Pick a program that plays this game", Programs = "Programs", Play = "Play", Change = "Change",
+            Saves = "What it saves next to the game is kept when a new version goes in, and is in its backups.";
+        public static string Now(string console, string? player) => player == null ? $"No program plays games for the {console} yet." : $"{player} plays games for the {console}.";
+    }
+
     /// <summary>What the user makes of a program.</summary>
     public static class Kind
     {
         public const string Title = "What it is", About = "SourceBK finds that out when it builds it. If it's wrong, change it here.", OpenTerminal = "Open terminal", OpenFolder = "Open folder", Commands = "Commands",
             InTerminals = "These work in every terminal that you open from now on.", OnlyHere = "These only work in the terminal that opens from here, because it isn't installed.", NoCommands = "None that could be typed.",
             NothingToStart = "There's nothing in it to start. It has files that other programs use.", OpenBrowser = "Open browser", WhereItGoes = "Where it goes", Preview = "Preview";
-        public static string One(string kind) => kind switch { Kinds.Command => "Command line tool", Kinds.Files => "Files only", Kinds.Extension => "Browser extension", Kinds.AddOn => "Add-on for another program", Kinds.Font => "Font", _ => "Program with windows" };
-        public static string OpenFor(string kind) => kind switch { Kinds.Command => OpenTerminal, Kinds.Files => OpenFolder, Kinds.Extension => OpenBrowser, Kinds.AddOn => WhereItGoes, Kinds.Font => Preview, _ => Programs.Open };
-        public static string For(string kind, string name) => kind switch { Kinds.Command => $"Open a terminal for {name}", Kinds.Files => $"Open {name}'s folder", Kinds.Extension => $"Open the browser for {name}", Kinds.AddOn => $"Where {name} goes", Kinds.Font => $"Preview of {name}", _ => Common.Open(name) };
+        public static string One(string kind) => kind switch { Kinds.Command => "Command line tool", Kinds.Files => "Files only", Kinds.Extension => "Browser extension", Kinds.AddOn => "Add-on for another program", Kinds.Font => "Font", Kinds.Game => "Game", _ => "Program with windows" };
+        public static string OpenFor(string kind) => kind switch { Kinds.Command => OpenTerminal, Kinds.Files => OpenFolder, Kinds.Extension => OpenBrowser, Kinds.AddOn => WhereItGoes, Kinds.Font => Preview, Kinds.Game => Games.Play, _ => Programs.Open };
+        public static string For(string kind, string name) => kind switch { Kinds.Command => $"Open a terminal for {name}", Kinds.Files => $"Open {name}'s folder", Kinds.Extension => $"Open the browser for {name}", Kinds.AddOn => $"Where {name} goes", Kinds.Font => $"Preview of {name}", Kinds.Game => $"Play {name}", _ => Common.Open(name) };
         public static string Tab(string kind) => kind switch { Kinds.Extension => "Browser", Kinds.AddOn => "Places", Kinds.Font => Preview, _ => Tabs.Name(4) };
         public static string Before(string name, string place) => $"If you type {name}, you get another one first: {place}.";
         public static string Is(string name, string kind) => $"{name}: {One(kind)}";
@@ -1197,9 +1211,11 @@ public static class Lang
                                                        moved. With "anew", the build steps are worked out again.
                                                        "back" instead of a source takes that back.
             sourcebk move <program> <drive>            Moves it to another drive, and with "back" into the library again
-            sourcebk kind <program> [what]             Shows what it is, or changes that to "app", "command", "files", "extension",
-                                                       "add-on" or "font". "original" is what SourceBK found. Commands
+            sourcebk kind <program> [what]             Shows what it is, or changes that to "app", "game", "command", "files",
+                                                       "extension", "add-on" or "font". "original" is what SourceBK found. Commands
                                                        work in every terminal.
+            sourcebk player <game> [program]           Which program plays a game that was made for a console. With a program's
+                                                       file or the name of one from your library, that one does from now on.
             sourcebk places <add-on>                   Shows where it goes. "add <folder>" and "remove <folder>" change that,
                                                        and "replace <folder>" also if there's one that SourceBK didn't put there.
             sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its

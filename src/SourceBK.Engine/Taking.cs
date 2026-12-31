@@ -192,7 +192,7 @@ public static class Taking
         Desktop = c.Desktop, NotOpens = [.. c.NotOpens], NoBackups = c.NoBackups, Category = c.Category, Tags = c.Tags, Access = [.. c.Access], Steps = c.Steps == null ? null : c.Steps with { Before = null }, // Nobody has seen what was before on the new PC.
     };
 
-    static Settings Plain(Settings s) => s with { Drives = [], KeyFile = null, Library = null, SpaceLimit = 0 };
+    static Settings Plain(Settings s) => s with { Drives = [], Players = [], KeyFile = null, Library = null, SpaceLimit = 0 };
 }
 
 public sealed partial class Library

@@ -144,9 +144,14 @@ public sealed partial record ProjectType
         };
         string summary = values.GetValueOrDefault("summary", ""), name = values.GetValueOrDefault("name", project.Name);
         if (new Recipe { Name = name }.Id.Length is 0 or > 60) name = project.Name; // In signs that no folder can be called by.
+        List<string> category = Categories.Of(project);
+        string kind = Fill(Kind, values);
+        if (kind == Kinds.Game && category.Count > 0 && !category.Contains(Categories.Games)) kind = Kinds.App; // It says itself that it's for something else.
+        if (kind == Kinds.App && category.Contains(Categories.Games)) kind = Kinds.Game;
+        if (kind == Kinds.Game && category.Count == 0) category = [Categories.Games];
         Recipe recipe = new()
         {
-            Name = name, Type = Name, Kind = Kind, Category = Categories.Of(project), Found = Found(model, values, ours), Source = project.Link, License = project.License,
+            Name = name, Type = Name, Kind = kind, Category = category, Found = Found(model, values, ours), Source = project.Link, License = project.License,
             Summary = summary.Length is > 0 and <= 90 ? summary : Address.Local(project.Link) ? Address.Show(project.Link) : new Uri(project.Link) is var uri ? $"{uri.Host}/{uri.AbsolutePath.Trim('/')}" : "", Builds = new() { [system] = build },
         };
         return Recipe.Parse(Json.Text(recipe), true); // Through the same checks as any other recipe.

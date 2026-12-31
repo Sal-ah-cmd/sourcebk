@@ -320,7 +320,7 @@ sealed class Shell : Window
     public void Where(Entry entry)
     {
         if (pages.TryPeek(out Page? now) && now is TabsPage tabs && tabs.Id == entry.Id) { tabs.Go(Part.Launch); return; }
-        Open(Full ? new TabsPage(entry.Id, Part.Launch) : entry.Kind switch { Kinds.Extension => new BrowserPart(entry.Id), Kinds.Font => new FontPart(entry.Id), _ => new PlacesPart(entry.Id) });
+        Open(Full ? new TabsPage(entry.Id, Part.Launch) : entry.Kind switch { Kinds.Extension => new BrowserPart(entry.Id), Kinds.Font => new FontPart(entry.Id), Kinds.Game => new PlayPart(entry.Id), _ => new PlacesPart(entry.Id) });
     }
 
     void Count()

@@ -8,6 +8,9 @@ public static partial class Categories
     /// <summary>The ones SourceBK knows. The user can add any others.</summary>
     public static IReadOnlyList<string> Known => Lang.Shelf.Categories;
 
+    /// <summary>The one for games, which SourceBK treats a little differently than other programs.</summary>
+    public static string Games => Known[5];
+
     /// <summary>What a category can be marked with. In the middle between light and dark, so they show on both.</summary>
     public static readonly IReadOnlyList<(string Name, string Value)> Colors =
         [("red", "#D9534A"), ("orange", "#D9822B"), ("yellow", "#B8960C"), ("green", "#3E9B5F"), ("teal", "#2A9D9D"), ("blue", "#4A7BD9"), ("purple", "#8B62D1"), ("pink", "#CC5C9B")];
@@ -60,6 +63,7 @@ public static partial class Categories
         // "Audio" and "AudioVideo" both stand for sound. Only what's left without a finer word is taken by the wide one.
         List<int> fit = [.. Words.Where(w => w.Says.Any(all.Contains)).Select(w => w.Name)];
         if (all.Contains("AudioVideo") && fit.Contains(3) && !all.Contains("Video")) fit.Remove(2);
+        if (all.Contains("Emulator")) fit.Remove(5); // It plays games, but it isn't one.
         return [.. fit.Distinct().Take(2).Select(i => Known[i])];
     }
 

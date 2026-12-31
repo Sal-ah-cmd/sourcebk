@@ -1,0 +1,24 @@
+{
+  "type": 1,
+  "name": "Game Boy",
+  "summary": "a Game Boy game (Makefile with RGBDS)",
+  "kind": "game",
+  "order": 25,
+  "read": {
+    "file": { "in": ["Makefile", "makefile", "GNUmakefile"], "take": "folder" },
+    "assembler": { "in": ["<file>/Makefile", "<file>/makefile", "<file>/GNUmakefile", "*.mk", "*/*.mk"], "find": "\\brgbasm\\b", "take": "file" },
+    "rgbds": {
+      "in": [".rgbds-version", "INSTALL.md", "README.md", "readme.*", "docs/*.md", ".github/workflows/*.yml"],
+      "find": ["\\A\\s*v?(\\d+\\.\\d+)", "(?i)rgbds[^\\n\\d]{0,60}v?(\\d+\\.\\d+)", "(?i)rgbds[\\s\\S]{0,120}?version[\"']?\\s*[:=]\\s*[\"']?v?(\\d+\\.\\d+)"], "as": "<it>^", "or": "any"
+    },
+    "python": { "in": ["<file>/Makefile", "<file>/makefile", "<file>/GNUmakefile", "*.mk"], "find": "\\bpython3?\\b", "as": "any", "or": "" }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": ["windows"],
+      "takes": { "minutes": [1], "megabytes": 60 },
+      "tools": { "rgbds": "<rgbds>", "w64devkit": "any", "python": "<python>" },
+      "steps": ["make -j{jobs}"]
+    }
+  }
+}
