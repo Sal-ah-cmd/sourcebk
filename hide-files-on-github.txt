@@ -1,0 +1,41 @@
+07:21:43 SourceBK building Hide Files on GitHub 21.9.16 for windows-x64, 2026-12-31 07:21
+07:21:44 From https://github.com/sindresorhus/hide-files-on-github
+07:21:44  * [new tag]         21.9.16    -> 21.9.16
+07:21:44 HEAD is now at d605205 Add `pnpm-lock.yaml` to ignored files (#105)
+07:21:44 Source is commit d6052059802ccefc92617a6fbd72298c2b12d65f
+07:21:44 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+07:21:44 Worked out: npm run build
+07:21:46 Using node 26.15.1
+07:21:46 Using git-answers 1
+07:21:46 Using door 1
+07:21:46 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+07:21:46 npm warn EBADENGINE Unsupported engine {
+07:21:46 npm warn EBADENGINE   package: 'eslint-import-resolver-webpack@0.13.1',
+07:21:46 npm warn EBADENGINE   required: {
+07:21:46 npm warn EBADENGINE     node: '^16 || ^15 || ^14 || ^13 || ^12 || ^11 || ^10 || ^9 || ^8 || ^7 || ^6'
+07:21:46 npm warn EBADENGINE   },
+07:21:46 npm warn EBADENGINE   current: { node: 'v26.15.1', npm: '11.21.3' }
+07:21:46 npm warn EBADENGINE }
+07:21:47 Connected to registry.npmjs.org
+07:21:53 
+07:21:53 added 791 packages in 7s
+07:21:53 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js run build
+07:21:53 
+07:21:53 > build
+07:21:53 > webpack --mode=production
+07:21:53 
+07:21:53 Access is denied.
+07:21:56 Error: error:0308010C:digital envelope routines::unsupported
+07:21:56     at Hash (node:internal/crypto/hash:136:21)
+07:21:56     at Object.createHash (node:crypto:151:10)
+07:21:56     at BulkUpdateDecorator.hashFactory (B:\source\node_modules\webpack\lib\util\createHash.js:145:18)
+07:21:56     at BulkUpdateDecorator.update (B:\source\node_modules\webpack\lib\util\createHash.js:46:50)
+07:21:56     at OriginalSource.updateHash (B:\source\node_modules\webpack-sources\lib\OriginalSource.js:104:8)
+07:21:56     at NormalModule._initBuildHash (B:\source\node_modules\webpack\lib\NormalModule.js:868:17)
+07:21:56     at handleParseResult (B:\source\node_modules\webpack\lib\NormalModule.js:934:10)
+07:21:56     at B:\source\node_modules\webpack\lib\NormalModule.js:1026:4
+07:21:56     at processResult (B:\source\node_modules\webpack\lib\NormalModule.js:743:11)
+07:21:56     at B:\source\node_modules\webpack\lib\NormalModule.js:807:5
+07:21:56 It ended with 1.
+07:21:56 Hide Files on GitHub 21.9.16 didn't build. It stopped at: npm run build
+It says: Error: error:0308010C:digital envelope routines::unsupported

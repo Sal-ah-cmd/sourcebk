@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/gorhill/uBlock",
+  "State": "not built",
+  "Minutes": 0.2,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: There's no browser extension in what was built, or parts of it are missing."
+}

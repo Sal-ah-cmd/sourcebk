@@ -1,0 +1,33 @@
+{
+  "recipe": 1,
+  "name": "Beehave",
+  "summary": "github.com/bitbrain/beehave",
+  "kind": "add-on",
+  "source": "https://github.com/bitbrain/beehave",
+  "type": "Godot add-on",
+  "found": {},
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {},
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      },
+      "goes to": "godot"
+    }
+  }
+}

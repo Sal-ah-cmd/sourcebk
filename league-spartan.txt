@@ -1,0 +1,196 @@
+07:21:48 SourceBK building league-spartan 2.220 for windows-x64, 2026-12-31 07:21
+07:21:48 From https://github.com/theleagueof/league-spartan
+07:21:48  * [new tag]         2.220      -> 2.220
+07:21:49 HEAD is now at a17c327 Merge pull request #31 from theleagueof/reset-axis-in-glyphs
+07:21:49 Source is commit a17c327227a7f07ee96e7bdbb14b50c229631be6
+07:21:49 Worked out: python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --only-binary :all: --upgrade --target sourcebk-fontmake -r sourcebk-fontmake.txt
+07:21:49 Worked out: try: python -m fontmake "sources/LeagueSpartan.glyphs" -i -o ttf --no-autohint --no-production-names --output-dir "{out}/sources/LeagueSpartan.glyphs"
+07:21:49 Worked out: or: python -m fontmake "sources/LeagueSpartan.glyphs" -o variable --no-production-names --output-dir "{out}/sources/LeagueSpartan.glyphs"
+07:21:50 Using python 3.14.11
+07:21:50 Using git-answers 1
+07:21:50 Using door 1
+07:21:50 Adding sourcebk-fontmake.txt, which the project doesn't have
+07:21:50 > python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --only-binary :all: --upgrade --target sourcebk-fontmake -r sourcebk-fontmake.txt
+07:21:50 Failed to find real location of T:\python-3.14.11\python\python.exe
+07:21:52 Connected to pypi.org
+07:21:52 Connected to files.pythonhosted.org
+07:21:55 > python -m fontmake sources/LeagueSpartan.glyphs -i -o ttf --no-autohint --no-production-names --output-dir B:/out/sources/LeagueSpartan.glyphs
+07:21:55 Failed to find real location of T:\python-3.14.11\python\python.exe
+07:21:56 INFO:fontmake.font_project:Building master UFOs and designspace from Glyphs source
+07:21:56 INFO:glyphsLib.parser:Parsing .glyphs file
+07:21:56 INFO:glyphsLib.builder:Running 'apply_origin_anchor' transformation
+07:21:56 INFO:glyphsLib.builder:Running 'resolve_reverse_bracket_layers' transformation
+07:21:56 INFO:glyphsLib.builder:Running 'align_alternate_layers' transformation
+07:21:56 INFO:glyphsLib.builder:Running 'propagate_all_anchors' transformation
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.G found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern1.Icircumflex found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.d found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.C found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.r found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.C found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.G found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.r found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.C found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.colon found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.d found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.r found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern1.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern1.b found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.Icircumflex found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.r found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.C found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.d found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.quotesingle found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.G found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern1.Icircumflex found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.d found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.C found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.r found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.C found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.G found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.r found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.C found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.colon found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.d found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.r found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern1.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern1.b found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.Icircumflex found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.r found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.C found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.d found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.aacute found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.c found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.comma found in kerning rules.
+07:21:56 WARNING:glyphsLib.builder.builders.UFOBuilder:Non-existent glyph class public.kern2.quotesingle found in kerning rules.
+07:21:56 INFO:fontmake.font_project:Loading 3 DesignSpace source UFOs
+07:21:56 INFO:fontmake.font_project:Interpolating master UFOs from designspace
+07:21:56 INFO:fontmake.font_project:Generating instance UFO for 'League Spartan ExtraLight'
+07:21:56 INFO:fontmake.font_project:Generating instance UFO for 'League Spartan Light'
+07:21:56 INFO:fontmake.font_project:Generating instance UFO for 'League Spartan Regular'
+07:21:56 INFO:fontmake.font_project:Generating instance UFO for 'League Spartan Medium'
+07:21:56 INFO:fontmake.font_project:Generating instance UFO for 'League Spartan SemiBold'
+07:21:56 INFO:fontmake.font_project:Generating instance UFO for 'League Spartan Bold'
+07:21:56 INFO:fontmake.font_project:Generating instance UFO for 'League Spartan ExtraBold'
+07:21:57 INFO:fontmake.font_project:Generating instance UFO for 'League Spartan Black'
+07:21:57 INFO:fontmake.font_project:Building TTF for LeagueSpartan-ExtraLight
+07:21:57 INFO:ufo2ft:Pre-processing glyphs
+07:21:57 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on LeagueSpartan-ExtraLight
+07:21:57 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on LeagueSpartan-ExtraLight
+07:21:57 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on LeagueSpartan-ExtraLight
+07:21:57 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on LeagueSpartan-ExtraLight
+07:21:57 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 1: 33, 2: 429, 3: 403, 4: 72, 5: 2, 6: 2
+07:21:57 INFO:ufo2ft:Building OpenType tables
+07:21:57 INFO:fontmake.font_project:Saving B:/out/sources/LeagueSpartan.glyphs\LeagueSpartan-ExtraLight.ttf
+07:21:57 INFO:fontmake.font_project:Building TTF for LeagueSpartan-Light
+07:21:57 INFO:ufo2ft:Pre-processing glyphs
+07:21:57 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on LeagueSpartan-Light
+07:21:57 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on LeagueSpartan-Light
+07:21:57 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on LeagueSpartan-Light
+07:21:58 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on LeagueSpartan-Light
+07:21:58 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 1: 36, 2: 442, 3: 398, 4: 60, 5: 1, 6: 2
+07:21:58 INFO:ufo2ft:Building OpenType tables
+07:21:58 INFO:fontmake.font_project:Saving B:/out/sources/LeagueSpartan.glyphs\LeagueSpartan-Light.ttf
+07:21:58 INFO:fontmake.font_project:Building TTF for LeagueSpartan-Regular
+07:21:58 INFO:ufo2ft:Pre-processing glyphs
+07:21:58 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on LeagueSpartan-Regular
+07:21:58 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on LeagueSpartan-Regular
+07:21:58 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on LeagueSpartan-Regular
+07:21:58 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on LeagueSpartan-Regular
+07:21:58 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 1: 40, 2: 460, 3: 385, 4: 50, 5: 1, 6: 2
+07:21:58 INFO:ufo2ft:Building OpenType tables
+07:21:58 INFO:fontmake.font_project:Saving B:/out/sources/LeagueSpartan.glyphs\LeagueSpartan-Regular.ttf
+07:21:59 INFO:fontmake.font_project:Building TTF for LeagueSpartan-Medium
+07:21:59 INFO:ufo2ft:Pre-processing glyphs
+07:21:59 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on LeagueSpartan-Medium
+07:21:59 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on LeagueSpartan-Medium
+07:21:59 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on LeagueSpartan-Medium
+07:21:59 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on LeagueSpartan-Medium
+07:21:59 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 1: 45, 2: 502, 3: 342, 4: 45, 5: 1, 6: 2
+07:21:59 INFO:ufo2ft:Building OpenType tables
+07:21:59 INFO:fontmake.font_project:Saving B:/out/sources/LeagueSpartan.glyphs\LeagueSpartan-Medium.ttf
+07:21:59 INFO:fontmake.font_project:Building TTF for LeagueSpartan-SemiBold
+07:21:59 INFO:ufo2ft:Pre-processing glyphs
+07:21:59 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on LeagueSpartan-SemiBold
+07:21:59 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on LeagueSpartan-SemiBold
+07:21:59 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on LeagueSpartan-SemiBold
+07:21:59 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on LeagueSpartan-SemiBold
+07:21:59 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 1: 51, 2: 538, 3: 298, 4: 47, 5: 1, 6: 2
+07:21:59 INFO:ufo2ft:Building OpenType tables
+07:22:00 INFO:fontmake.font_project:Saving B:/out/sources/LeagueSpartan.glyphs\LeagueSpartan-SemiBold.ttf
+07:22:00 INFO:fontmake.font_project:Building TTF for LeagueSpartan-Bold
+07:22:00 INFO:ufo2ft:Pre-processing glyphs
+07:22:00 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on LeagueSpartan-Bold
+07:22:00 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on LeagueSpartan-Bold
+07:22:00 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on LeagueSpartan-Bold
+07:22:00 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on LeagueSpartan-Bold
+07:22:00 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 1: 53, 2: 541, 3: 292, 4: 46, 5: 2, 6: 1
+07:22:00 INFO:ufo2ft:Building OpenType tables
+07:22:00 INFO:fontmake.font_project:Saving B:/out/sources/LeagueSpartan.glyphs\LeagueSpartan-Bold.ttf
+07:22:00 INFO:fontmake.font_project:Building TTF for LeagueSpartan-ExtraBold
+07:22:00 INFO:ufo2ft:Pre-processing glyphs
+07:22:00 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on LeagueSpartan-ExtraBold
+07:22:00 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on LeagueSpartan-ExtraBold
+07:22:00 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on LeagueSpartan-ExtraBold
+07:22:01 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on LeagueSpartan-ExtraBold
+07:22:01 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 1: 70, 2: 532, 3: 286, 4: 44, 5: 2, 6: 1
+07:22:01 INFO:ufo2ft:Building OpenType tables
+07:22:01 INFO:fontmake.font_project:Saving B:/out/sources/LeagueSpartan.glyphs\LeagueSpartan-ExtraBold.ttf
+07:22:01 INFO:fontmake.font_project:Building TTF for LeagueSpartan-Black
+07:22:01 INFO:ufo2ft:Pre-processing glyphs
+07:22:01 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on LeagueSpartan-Black
+07:22:01 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on LeagueSpartan-Black
+07:22:01 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on LeagueSpartan-Black
+07:22:01 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on LeagueSpartan-Black
+07:22:01 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 1: 68, 2: 524, 3: 290, 4: 45, 5: 3, 6: 1
+07:22:01 INFO:ufo2ft:Building OpenType tables
+07:22:01 INFO:fontmake.font_project:Saving B:/out/sources/LeagueSpartan.glyphs\LeagueSpartan-Black.ttf
+07:22:02 Found 8 fonts: League Spartan Black, League Spartan Bold, League Spartan ExtraBold, League Spartan ExtraLight, League Spartan Light, League Spartan Medium, League Spartan Regular, League Spartan SemiBold
+07:22:02 Windows Defender found nothing.
+07:22:02 Finished in 14 seconds
+07:22:03 Installed 2.220

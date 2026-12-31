@@ -1,0 +1,10 @@
+07:21:49 SourceBK building Phantom Camera 0.12.1.1 for windows-x64, 2026-12-31 07:21
+07:21:50 From https://github.com/ramokz/phantom-camera
+07:21:50  * [new tag]         v0.12.1.1  -> v0.12.1.1
+07:21:50 HEAD is now at eca3b05 Updated plugin.cfg to 0.12.1.1
+07:21:50 Source is commit eca3b05b2124e6936b284b170eacd981b57da414
+07:21:50 Using git-answers 1
+07:21:50 It's an add-on for Godot with 143 files
+07:21:51 Windows Defender found nothing.
+07:21:51 Finished in 1 seconds
+07:21:51 Installed 0.12.1.1

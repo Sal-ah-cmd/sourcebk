@@ -1,0 +1,10 @@
+07:21:40 SourceBK building RedHatFont 5.0.0 for windows-x64, 2026-12-31 07:21
+07:21:41 From https://github.com/RedHatOfficial/RedHatFont
+07:21:41  * [new tag]         5.0.0      -> 5.0.0
+07:21:41 HEAD is now at 6bb1048 Merge pull request #75 from RedHatOfficial/weight-update
+07:21:41 Source is commit 6bb1048a6402b0076ea04f42951ec66263cd1437
+07:21:41 Using git-answers 1
+07:21:41 Found 34 fonts: Red Hat Display Black, Red Hat Display Black Italic, Red Hat Display Bold, Red Hat Display Bold Italic, Red Hat Display ExtraBold, Red Hat Display ExtraBold Italic, Red Hat Display Italic, Red Hat Display Light, Red Hat Display Light Italic, Red Hat Display Medium, Red Hat Display Medium Italic, Red Hat Display Regular
+07:21:42 Windows Defender found nothing.
+07:21:42 Finished in 1 seconds
+07:21:44 Installed 5.0.0

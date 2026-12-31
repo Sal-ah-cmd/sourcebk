@@ -1,0 +1,166 @@
+07:21:45 SourceBK building DeArrow 2.3.13 for windows-x64, 2026-12-31 07:21
+07:21:46 From https://github.com/ajayyy/DeArrow
+07:21:46  * [new tag]         2.3.13     -> 2.3.13
+07:21:46 HEAD is now at f4900d3  Back to old tsconfig
+07:21:48 Cloning into 'D:/SourceBK home/programs/dearrow/work/source/public/_locales'...
+07:21:48 Cloning into 'D:/SourceBK home/programs/dearrow/work/source/maze-utils'...
+07:21:49 From https://github.com/ajayyy/maze-utils
+07:21:49  * branch            6ed7bd71b64c14b1c94f634b6669f8be90f06af9 -> FETCH_HEAD
+07:21:49 Submodule path 'maze-utils': checked out '6ed7bd71b64c14b1c94f634b6669f8be90f06af9'
+07:21:50 Submodule path 'public/_locales': checked out 'a9b57c5d19ae2ce3a6be05e3d3f6d51321e5198f'
+07:21:50 Submodule path 'maze-utils': checked out '6ed7bd71b64c14b1c94f634b6669f8be90f06af9'
+07:21:50 Submodule path 'public/_locales': checked out 'a9b57c5d19ae2ce3a6be05e3d3f6d51321e5198f'
+07:21:50 Source is commit f4900d3d5cd4b02d0ed2ac954feee71423e75fb5
+07:21:51 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+07:21:51 Worked out: npm run build:chrome
+07:21:52 Using node 26.15.1
+07:21:52 Using git-answers 1
+07:21:52 Using door 1
+07:21:52 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+07:21:54 Connected to registry.npmjs.org
+07:21:55 npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+07:21:58 npm warn deprecated @humanwhocodes/config-array@0.13.0: Use @eslint/config-array instead
+07:21:58 npm warn deprecated @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+07:22:04 npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+07:22:12 
+07:22:12 added 869 packages in 19s
+07:22:12 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js run build:chrome
+07:22:12 
+07:22:12 > dearrow@1.0.0 build:chrome
+07:22:12 > webpack --env browser=chrome --config webpack/webpack.prod.js
+07:22:12 
+07:22:12 Access is denied.
+07:22:25 assets by status 5.26 MiB [cached] 94 assets
+07:22:25 runtime modules 248 bytes 3 modules
+07:22:25 modules by path ./src/ 594 KiB 79 modules
+07:22:25 modules by path ./maze-utils/src/ 155 KiB
+07:22:25   modules by path ./maze-utils/src/*.ts 148 KiB 21 modules
+07:22:25   ./maze-utils/src/components/Tooltip.tsx 7.45 KiB [built] [code generated]
+07:22:25   ./maze-utils/src/version.json 30 bytes [built] [code generated]
+07:22:25 modules by path ./node_modules/ 168 KiB
+07:22:25   modules by path ./node_modules/seedrandom/ 26.5 KiB 8 modules
+07:22:25   modules by path ./node_modules/react-dom/ 131 KiB 3 modules
+07:22:25   modules by path ./node_modules/react/ 6.94 KiB 2 modules
+07:22:25   modules by path ./node_modules/scheduler/ 4.33 KiB 2 modules
+07:22:25 ./dist/js/document.js 19.1 KiB [built] [code generated]
+07:22:25 ./ci/invidiouslist.json 488 bytes [built] [code generated]
+07:22:25 crypto (ignored) 15 bytes [optional] [built] [code generated]
+07:22:25 
+07:22:25 ERROR in ./src/background.ts 17:22-47
+07:22:25 Module not found: Error: Can't resolve '../config.json' in 'B:\source\src'
+07:22:25 
+07:22:25 ERROR in ./src/config/config.ts 6:22-50
+07:22:25 Module not found: Error: Can't resolve '../../config.json' in 'B:\source\src\config'
+07:22:25  @ ./src/background.ts 15:17-43
+07:22:25 
+07:22:25 ERROR in ./src/dataFetching.ts 22:22-47
+07:22:25 Module not found: Error: Can't resolve '../config.json' in 'B:\source\src'
+07:22:25  @ ./src/video.ts 18:23-48
+07:22:25  @ ./src/content.ts 4:16-34
+07:22:25 
+07:22:25 ERROR in ./src/options.ts 15:22-47
+07:22:25 Module not found: Error: Can't resolve '../config.json' in 'B:\source\src'
+07:22:25 
+07:22:25 ERROR in ./src/thumbnails/thumbnailRenderer.ts 29:22-50
+07:22:25 Module not found: Error: Can't resolve '../../config.json' in 'B:\source\src\thumbnails'
+07:22:25  @ ./src/videoBranding/videoBranding.ts 16:28-70
+07:22:25  @ ./src/content.ts 3:24-64
+07:22:25 
+07:22:25 ERROR in ./src/utils/logger.ts 4:22-50
+07:22:25 Module not found: Error: Can't resolve '../../config.json' in 'B:\source\src\utils'
+07:22:25  @ ./src/background.ts 19:17-42
+07:22:25 
+07:22:25 ERROR in ./src/utils/requests.ts 6:22-50
+07:22:25 Module not found: Error: Can't resolve '../../config.json' in 'B:\source\src\utils'
+07:22:25  @ ./src/options.ts 23:19-46
+07:22:25 
+07:22:25 ERROR in ./src/videoBranding/onboarding.tsx 19:22-50
+07:22:25 Module not found: Error: Can't resolve '../../config.json' in 'B:\source\src\videoBranding'
+07:22:25  @ ./src/videoBranding/videoBranding.ts 22:21-44
+07:22:25  @ ./src/content.ts 3:24-64
+07:22:25 
+07:22:25 ERROR in ./src/background.ts:6:32
+07:22:25 TS2307: Cannot find module '../config.json' or its corresponding type declarations.
+07:22:25     4 | import Config from "./config/config";
+07:22:25     5 | import { isSafari } from "../maze-utils/src/config";
+07:22:25   > 6 | import * as CompileConfig from "../config.json";
+07:22:25       |                                ^^^^^^^^^^^^^^^^
+07:22:25     7 | import { isFirefoxOrSafari } from "../maze-utils/src";
+07:22:25     8 | import { logError } from "./utils/logger";
+07:22:25     9 | import { injectUpdatedScripts } from "../maze-utils/src/cleanup";
+07:22:25 
+07:22:25 ERROR in ./src/config/config.ts:5:32
+07:22:25 TS2307: Cannot find module '../../config.json' or its corresponding type declarations.
+07:22:25     3 | import { ThumbnailSubmission } from "../thumbnails/thumbnailData";
+07:22:25     4 | import { logError } from "../utils/logger";
+07:22:25   > 5 | import * as CompileConfig from "../../config.json";
+07:22:25       |                                ^^^^^^^^^^^^^^^^^^^
+07:22:25     6 | import { casualVoteCategories } from "../submission/casualVote.const";
+07:22:25     7 | import { chromeP } from "../../maze-utils/src/browserApi";
+07:22:25     8 |
+07:22:25 
+07:22:25 ERROR in ./src/dataFetching.ts:13:32
+07:22:25 TS2307: Cannot find module '../config.json' or its corresponding type declarations.
+07:22:25     11 | import { extensionUserAgent, objectToURI, timeoutPomise } from "../maze-utils/src";
+07:22:25     12 | import { isCachedThumbnailLoaded, setupPreRenderedThumbnail, thumbnailCacheDownloaded } from "./thumbnails/thumbnailRenderer";
+07:22:25   > 13 | import * as CompileConfig from "../config.json";
+07:22:25        |                                ^^^^^^^^^^^^^^^^
+07:22:25     14 | import { alea } from "seedrandom";
+07:22:25     15 | import { getThumbnailFallbackOption, getThumbnailFallbackOptionFastCheck, shouldReplaceThumbnails, shouldReplaceThumbnailsFastCheck } from "./config/channelOverrides";
+07:22:25     16 | import { updateSubmitButton } from "./video";
+07:22:25 
+07:22:25 ERROR in ./src/options.ts:5:32
+07:22:25 TS2307: Cannot find module '../config.json' or its corresponding type declarations.
+07:22:25     3 |
+07:22:25     4 | import Config from "./config/config";
+07:22:25   > 5 | import * as CompileConfig from "../config.json";
+07:22:25       |                                ^^^^^^^^^^^^^^^^
+07:22:25     6 | import * as invidiousList from "../ci/invidiouslist.json";
+07:22:25     7 |
+07:22:25     8 | // Make the config public for debugging purposes
+07:22:25 
+07:22:25 ERROR in ./src/thumbnails/thumbnailRenderer.ts:18:32
+07:22:25 TS2307: Cannot find module '../../config.json' or its corresponding type declarations.
+07:22:25     16 | import { RenderedThumbnailVideo, ThumbnailVideo, thumbnailDataCache } from "./thumbnailDataCache";
+07:22:25     17 | import { isOnCorrectVideo } from "../titles/titleRenderer";
+07:22:25   > 18 | import * as CompileConfig from "../../config.json";
+07:22:25        |                                ^^^^^^^^^^^^^^^^^^^
+07:22:25     19 | import { fetchVideoMetadata, Format, getPlaybackFormats, isLiveOrUpcoming } from "../../maze-utils/src/metadataFetcher";
+07:22:25     20 |
+07:22:25     21 | const activeRendersMax = isFirefoxOrSafari() ? 3 : 6;
+07:22:25 
+07:22:25 ERROR in ./src/utils/logger.ts:1:32
+07:22:25 TS2307: Cannot find module '../../config.json' or its corresponding type declarations.
+07:22:25   > 1 | import * as CompileConfig from "../../config.json";
+07:22:25       |                                ^^^^^^^^^^^^^^^^^^^
+07:22:25     2 |
+07:22:25     3 | export function logError(...vals: unknown[]): void {
+07:22:25     4 |     console.error("[CB]", ...vals);
+07:22:25 
+07:22:25 ERROR in ./src/utils/requests.ts:3:32
+07:22:25 TS2307: Cannot find module '../../config.json' or its corresponding type declarations.
+07:22:25     1 | import { FetchResponse, sendRequestToCustomServer } from "../../maze-utils/src/background-request-proxy";
+07:22:25     2 | import Config from "../config/config";
+07:22:25   > 3 | import * as CompileConfig from "../../config.json";
+07:22:25       |                                ^^^^^^^^^^^^^^^^^^^
+07:22:25     4 |
+07:22:25     5 | export function sendRequestToServer(type: string, url: string, data = {}): Promise<FetchResponse> {
+07:22:25     6 |     return sendRequestToCustomServer(type, (Config.config?.serverAddress ?? CompileConfig.serverAddress) + url, data);
+07:22:25 
+07:22:25 ERROR in ./src/videoBranding/onboarding.tsx:8:32
+07:22:25 TS2307: Cannot find module '../../config.json' or its corresponding type declarations.
+07:22:25      6 | import { Tooltip } from "../utils/tooltip";
+07:22:25      7 | import { BrandingLocation, ShowCustomBrandingInfo, getActualShowCustomBranding } from "./videoBranding";
+07:22:25   >  8 | import * as CompileConfig from "../../config.json"
+07:22:25        |                                ^^^^^^^^^^^^^^^^^^^
+07:22:25      9 | import { isLiveOrUpcoming } from "../../maze-utils/src/metadataFetcher";
+07:22:25     10 |
+07:22:25     11 | export async function handleOnboarding(element: HTMLElement, videoID: VideoID,
+07:22:25 
+07:22:25 8 errors have detailed information that is not shown.
+07:22:25 Use 'stats.errorDetails: true' resp. '--stats-error-details' to show it.
+07:22:25 
+07:22:25 webpack 5.105.0 compiled with 16 errors in 12086 ms
+07:22:25 It ended with 1.
+07:22:25 DeArrow 2.3.13 didn't build. It stopped at: npm run build:chrome
+It says: Module not found: Error: Can't resolve '../config.json' in 'B:\source\src'

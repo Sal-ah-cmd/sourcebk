@@ -1,0 +1,16 @@
+07:21:53 SourceBK building uBlock Origin 1.78.2 for windows-x64, 2026-12-31 07:21
+07:21:54 From https://github.com/gorhill/uBlock
+07:21:54  * [new tag]         1.78.2     -> 1.78.2
+07:21:55 HEAD is now at 6e0acf8 New revision for stable release
+07:21:57 Cloning into 'D:/SourceBK home/programs/ublock-origin/work/source/publish-extension'...
+07:21:57 Cloning into 'D:/SourceBK home/programs/ublock-origin/work/source/platform/mv3/extension/lib/s14e-serializer'...
+07:21:57 Cloning into 'D:/SourceBK home/programs/ublock-origin/work/source/platform/mv3/extension/lib/codemirror/codemirror-ubol'...
+07:21:57 Submodule path 'publish-extension': checked out '9f60f73580e593dfa2172fc68c942b995b328bce'
+07:21:57 Submodule path 'platform/mv3/extension/lib/s14e-serializer': checked out '1f028eb315c14bb11f23f0ef6c4bf6c339d3b0b1'
+07:21:57 Submodule path 'platform/mv3/extension/lib/codemirror/codemirror-ubol': checked out 'b270fb6299980d898856ead2b03bc5f52788f00e'
+07:21:58 Submodule path 'platform/mv3/extension/lib/codemirror/codemirror-ubol': checked out 'b270fb6299980d898856ead2b03bc5f52788f00e'
+07:21:58 Submodule path 'platform/mv3/extension/lib/s14e-serializer': checked out '1f028eb315c14bb11f23f0ef6c4bf6c339d3b0b1'
+07:21:58 Submodule path 'publish-extension': checked out '9f60f73580e593dfa2172fc68c942b995b328bce'
+07:21:58 Source is commit 6e0acf8de00de87d8982f14ae58a4fdcab258b19
+07:21:58 Using git-answers 1
+07:21:58 There's no browser extension in what was built, or parts of it are missing.

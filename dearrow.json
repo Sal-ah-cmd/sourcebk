@@ -1,0 +1,43 @@
+{
+  "recipe": 1,
+  "name": "DeArrow",
+  "summary": "github.com/ajayyy/DeArrow",
+  "kind": "browser extension",
+  "source": "https://github.com/ajayyy/DeArrow",
+  "type": "Browser extension",
+  "found": {
+    "script": "build:chrome"
+  },
+  "license": "GPL 3",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "any"
+      },
+      "files": {},
+      "set": {
+        "PUPPETEER_SKIP_DOWNLOAD": "1",
+        "HUSKY": "0"
+      },
+      "get": [
+        "npm ci --no-audit --no-fund --ignore-scripts"
+      ],
+      "steps": [
+        "npm run build:chrome"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 700
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/ajayyy/DeArrow",
+  "State": "not built",
+  "Minutes": 0.7,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: Module not found: Error: Can't resolve '../config.json' in 'B:\\source\\src'"
+}
