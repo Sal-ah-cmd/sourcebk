@@ -72,9 +72,9 @@ static class Lockers
             equal("its shortcuts go through SourceBK", Apart.Starts(entry), (Home.Window, "--open demo"));
             equal("it runs, but doesn't get to the user's files", Run(), "diary=no program=yes");
 
-            Program(("own", "write", Path.Combine(places, "Demo", "new.ini"), "x"), ("itself", "write", Path.Combine(f.App, "evil.txt"), "x"), ("art", "read", Path.Combine(art, "cat.txt"), ""), ("work", "write", f.Choices, "x"));
+            Program(("own", "write", Path.Combine(places, "Demo", "new.ini"), "x"), ("itself", "write", Path.Combine(f.App, ProgramFolder.Record), "x"), ("beside", "write", Path.Combine(f.App, "kept.ini"), "x"), ("art", "read", Path.Combine(art, "cat.txt"), ""), ("work", "write", f.Choices, "x"));
             string ran = Run();
-            equal("it can write in its own folder, but not change itself or what was picked for it", (ran.Contains("own=yes itself=no art=no"), File.ReadAllText(f.Choices).Length > 10), (true, true)); // On Linux it has a file of its own in that place.
+            equal("it can write in its own folder, but not change itself or what was picked for it", (ran.Contains($"own=yes itself=no beside={(windows ? "yes" : "no")} art=no"), File.ReadAllText(f.Choices).Length > 10), (true, true)); // On Linux it has a file of its own in that place.
 
             entry = library.Let(library.Find("demo")!, art, true);
             Program(("art", "read", Path.Combine(art, "cat.txt"), ""), ("change", "write", Path.Combine(art, "dog.txt"), "a dog"), ("documents", "read", Path.Combine(Locking.Documents(f), "Art", "cat.txt"), ""), ("diary", "read", diary, ""));
@@ -102,6 +102,16 @@ static class Lockers
             entry = library.Let(library.Find("demo")!, art, false);
             Program(("art", "read", Path.Combine(art, "cat.txt"), ""));
             equal("what's taken away is closed again", (Run(), Files.Linked(Path.Combine(Locking.Documents(f), "Art"))), ("art=no", false));
+            if (windows)
+            {
+                Program(("kept", "write", Path.Combine(f.App, "kept.ini"), "y"), ("drive", "read", @"B:\home\Documents\none.txt", ""));
+                equal("what it has put next to itself, it can change", (Run(), File.ReadAllText(Path.Combine(f.App, "kept.ini")).Trim()), ("kept=yes drive=no", "y"));
+                for (int i = 0; i < 60 && Drives.Shown(f.Locked) != null; i++) Thread.Sleep(200);
+                equal("its drive is gone once it's closed", Drives.Shown(f.Locked), No);
+                File.WriteAllText(Path.Combine(f.App, "version.dll"), "x");
+                equal("the lock stays if there's something next to it that would run without one", Said(() => library.Lock(library.Find("demo")!, null)), Lang.Locked.Stays("Demo"));
+                File.Delete(Path.Combine(f.App, "version.dll"));
+            }
             entry = library.Lock(library.Find("demo")!, null);
             Program(("diary", "read", diary, ""));
             string there = Path.Combine(user, "Documents", "report.txt");
