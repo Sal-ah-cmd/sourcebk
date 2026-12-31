@@ -74,6 +74,7 @@ Group("signing", Signing);
 Group("running", Running);
 Group("sandbox", Sandbox);
 Group("lingering", Lingering);
+if (windows && only == "often") Group("often", Often);
 Group("origins", () =>
 {
     Origins.Warnings(Equal);
@@ -469,6 +470,40 @@ void Running()
     Dictionary<string, string> env = Surroundings.Clean();
     foreach (string key in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA" }) env[key] = place.Seen(program, program.Temp);
     return (new(program, new() { ["report"] = "ok%{http_code}" }, [], env, [.. Surroundings.SystemPath.Split(Path.PathSeparator)], []), place);
+}
+
+// Now and then, Windows starts a program in the cage and it ends at once, without a word. How often, and what does it say about it?
+void Often()
+{
+    (BuildRoom room, LocalBuild place) = Caged("often");
+    Console.WriteLine($"Heaps: {Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\SubSystems", "Windows", "")}");
+    void Round(string what, string command, int times)
+    {
+        Dictionary<string, int> codes = [];
+        for (int i = 0; i < times; i++)
+        {
+            List<string> said = [];
+            int code = place.Run(room, command, false, said.Add, default);
+            string how = $"{(uint)code:X8} {(said.Skip(1).Any(s => s.Contains("hello")) ? "said it" : "said nothing")}";
+            codes[how] = codes.GetValueOrDefault(how) + 1;
+        }
+        Console.WriteLine($"{what}: {string.Join(", ", codes.Select(c => $"{c.Key} {c.Value}x"))}");
+        Equal($"{what} always works", codes.Count == 1 && codes.ContainsKey("00000000 said it"), true);
+    }
+    void Rounds(string when)
+    {
+        Round($"cmd{when}", "cmd /d /c echo hello", 150);
+        Round($"PowerShell{when}", "powershell -NoProfile -Command echo hello", 40);
+        if (Runner.Find("node.exe", [@"C:\Program Files\nodejs"]) is { } node) { if (!room.Path.Contains(Path.GetDirectoryName(node)!)) room.Path.Add(Path.GetDirectoryName(node)!); Round($"Node.js{when}", "node -e console.log('hello')", 60); }
+    }
+    Rounds("");
+    HashSet<int> before = [.. Process.GetProcessesByName("chrome").Select(p => p.Id)];
+    using (Process? chrome = Process.Start(new ProcessStartInfo(@"C:\Program Files\Google\Chrome\Application\chrome.exe", "--no-first-run --no-default-browser-check chrome://extensions")))
+    {
+        Thread.Sleep(8000);
+        Rounds(" with Chrome open");
+        foreach (Process one in Process.GetProcessesByName("chrome").Where(p => !before.Contains(p.Id))) try { one.Kill(); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+    }
 }
 
 void Sandbox()
