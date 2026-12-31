@@ -1,0 +1,10 @@
+07:46:01 SourceBK building Screencast Keys 4.3.0 for windows-x64, 2026-12-31 07:46
+07:46:02 From https://github.com/nutti/Screencast-Keys
+07:46:02  * [new tag]         v4.3.0     -> v4.3.0
+07:46:02 HEAD is now at b0e4ed4 Fix: GitHub Release author is not correct
+07:46:02 Source is commit b0e4ed412bde7a5347ae1650eaec164a98ba13a2
+07:46:02 Using git-answers 1
+07:46:02 It's an add-on for Blender with 40 files
+07:46:03 Windows Defender found nothing.
+07:46:03 Finished in 1 seconds
+07:46:03 Installed 4.3.0

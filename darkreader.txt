@@ -1,0 +1,38 @@
+07:45:58 SourceBK building Dark Reader 4.9.138 for windows-x64, 2026-12-31 07:45
+07:45:59 From https://github.com/darkreader/darkreader
+07:45:59  * [new tag]         v4.9.138   -> v4.9.138
+07:45:59 HEAD is now at ea142c7 4.9.138
+07:45:59 Source is commit ea142c7a5029df3fa38110c35a43539a3d126cf0
+07:45:59 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+07:45:59 Worked out: npm run build
+07:46:01 Using node 26.15.1
+07:46:01 Using git-answers 1
+07:46:01 Using door 1
+07:46:01 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+07:46:03 Connected to registry.npmjs.org
+07:46:07 npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+07:46:10 
+07:46:10 added 654 packages in 9s
+07:46:11 Not run, because nobody has agreed to it: npm rebuild @parcel/watcher@2.6.0
+07:46:11 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js run build
+07:46:11 
+07:46:11 > darkreader@4.9.138 build
+07:46:11 > node --max-old-space-size=3072 tasks/cli.js build --release
+07:46:11 
+07:46:11 07:46:11 BUILD
+07:46:11 07:46:11 clean (2ms)
+07:46:11 07:46:11 bundle-html (10ms)
+07:47:13 07:47:13 bundle-js (61678ms)
+07:47:14 07:47:14 bundle-css (422ms)
+07:47:14 07:47:14 bundle-locales (277ms)
+07:47:14 07:47:14 bundle-manifest (2ms)
+07:47:14 07:47:14 copy (73ms)
+07:47:14 07:47:14 logging (0ms)
+07:47:19 07:47:19 code-style (5544ms)
+07:47:20 07:47:20 zip (351ms)
+07:47:20 07:47:20 MISSION PASSED! RESPECT +
+07:47:20 The extension is in build/release/chrome-mv3
+07:47:20 It wants to be allowed: site *
+07:47:21 Windows Defender found nothing.
+07:47:21 Finished in 82 seconds
+07:47:21 Installed 4.9.138

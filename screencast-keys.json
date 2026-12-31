@@ -1,0 +1,33 @@
+{
+  "recipe": 1,
+  "name": "Screencast Keys",
+  "summary": "Display keys pressed in Blender",
+  "kind": "add-on",
+  "source": "https://github.com/nutti/Screencast-Keys",
+  "type": "Blender add-on",
+  "found": {},
+  "license": "GPL 3",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {},
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      },
+      "goes to": "blender"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "recipe": 1,
+  "name": "Dark Reader",
+  "summary": "Dark mode for every website",
+  "kind": "browser extension",
+  "source": "https://github.com/darkreader/darkreader",
+  "type": "Browser extension",
+  "found": {
+    "script": "build"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "any"
+      },
+      "files": {},
+      "set": {
+        "PUPPETEER_SKIP_DOWNLOAD": "1",
+        "HUSKY": "0"
+      },
+      "get": [
+        "npm ci --no-audit --no-fund --ignore-scripts"
+      ],
+      "scripts": "npm rebuild @parcel/watcher@2.6.0",
+      "steps": [
+        "npm run build"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 700
+      }
+    }
+  }
+}
