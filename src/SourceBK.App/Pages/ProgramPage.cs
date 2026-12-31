@@ -414,7 +414,7 @@ sealed class ProgramPage(string id) : Page
         Button bear = Ui.Button(Lang.Holes.Fine, () => { Library.Bear(entry); Redraw(); });
         return Ui.Note([Ui.Heading(Lang.Holes.Several(Ui.Named(entry, entry.Installed!.Version), holes.Count)), .. holes.Take(4).Select(Line), holes.Count > 4 ? Ui.Text(Lang.Holes.More(holes.Count - 4)) : null,
             Ui.Quiet($"{(fix != null ? Lang.Holes.Without(Versions.Pretty(fix)) : Lang.Holes.NoFix)} {Lang.Holes.Advice(fix)}"),
-            Ui.Flow(fix == null ? null : Ui.Button(Lang.Notes.Update(Versions.Pretty(fix)), () => { if (entry.Choices.Version != null) Library.Change(entry, c => c with { Version = null }); Shell.Work.Start(entry, fix); }, "main"), bear)]);
+            Ui.Flow(fix == null || found != null ? null : Ui.Button(Lang.Notes.Update(Versions.Pretty(fix)), () => { if (entry.Choices.Version != null) Library.Change(entry, c => c with { Version = null }); Shell.Work.Start(entry, fix); }, "main"), bear)]);
     }
 
     Border Odd(Entry entry)
