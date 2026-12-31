@@ -72,7 +72,7 @@ public sealed class Toolbox(Home home, string system)
     {
         Dictionary<string, string> own = [];
         if (OperatingSystem.IsWindows()) own["git-answers"] = "any";
-        if ((build.Get.Count > 0 || build.Scripts != null) && (OperatingSystem.IsWindows() || Directory.Exists(Path.Combine(Home.Shipped("bundled"), "door")))) own["door"] = "any";
+        if (build.Online && (OperatingSystem.IsWindows() || Directory.Exists(Path.Combine(Home.Shipped("bundled"), "door")))) own["door"] = "any";
         return own;
     }
 
@@ -88,7 +88,7 @@ public sealed class Toolbox(Home home, string system)
     static (ToolVersion Version, Portable Get)? Pick(Tool tool, string wanted, string system)
     {
         // "8.0^" is 8.0, or the closest newer one if that's not to be had anymore.
-        IEnumerable<ToolVersion> order = tool.Versions.OrderByDescending(v => v.Version, Comparer<string>.Create(Versions.Compare));
+        IEnumerable<ToolVersion> order = tool.Versions.OrderByDescending(v => v.Version, Comparer<string>.Create(SourceBK.Versions.Compare));
         if (wanted.EndsWith('^')) { if (Pick(tool, wanted.TrimEnd('^'), system) is { } exact) return exact; wanted = wanted.TrimEnd('^') + "+"; order = order.Reverse(); }
         foreach (ToolVersion version in order)
             if (Fits(version.Version, wanted) && (version.Get.GetValueOrDefault(system) ?? version.Get.GetValueOrDefault("any")) is { } get) return (version, get);
@@ -97,8 +97,14 @@ public sealed class Toolbox(Home home, string system)
 
     /// <summary>"3.20+" is that or newer, "4.8" is 4.8 and 4.8.x, "any" is anything.</summary>
     public static bool Fits(string version, string wanted) =>
-        wanted is "" or "any" || (wanted.EndsWith('+') ? Versions.Compare(version, wanted.TrimEnd('+')) >= 0
+        wanted is "" or "any" || (wanted.EndsWith('+') ? SourceBK.Versions.Compare(version, wanted.TrimEnd('+')) >= 0
             : version == wanted || version.StartsWith(wanted + ".", StringComparison.Ordinal));
+
+    /// <summary>True if there's such a version of a tool. "wanted" is written as in a recipe.</summary>
+    public static bool Has(string key, string wanted, string system) => Named(key) is var tool && (tool.Special != null || tool.Versions.Count == 0 || Pick(tool, wanted, system) != null);
+
+    /// <summary>The versions of a tool, the newest first.</summary>
+    public static IEnumerable<string> Versions(string key, string system) => Named(key).Versions.Where(v => v.Get.ContainsKey(system) || v.Get.ContainsKey("any")).Select(v => v.Version).OrderByDescending(v => v, Comparer<string>.Create(SourceBK.Versions.Compare));
 
     string Folder(string key, string version) => Path.Combine(home.Tools, $"{key}-{version}");
 

@@ -370,6 +370,29 @@ sealed unsafe partial class WindowsProcess : IRunning
         Allow(Identity(name), folder, write);
     }
 
+    /// <summary>
+    /// Opens a folder to the builds of one program. They need a little more than files do: Node.js only makes a linked folder
+    /// where it could also change who gets to it, and the parts of a project in several pieces are such links. And what
+    /// SourceBK puts there as an administrator belongs to all of those, who don't count in a cage. So the user is let in by name.
+    /// </summary>
+    public static void AllowBuilds(string name, string folder)
+    {
+        Allow(name, folder, true);
+        const InheritanceFlags all = InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit;
+        DirectoryInfo info = new(folder);
+        DirectorySecurity security = info.GetAccessControl(AccessControlSections.Access);
+        SecurityIdentifier who = Identity(name), user = WindowsIdentity.GetCurrent().User!;
+        const FileSystemRights links = FileSystemRights.ChangePermissions | FileSystemRights.TakeOwnership;
+        List<FileSystemAccessRule> there = [.. security.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>()], more = [];
+        if (!there.Any(r => r.IdentityReference == user && r.AccessControlType == AccessControlType.Allow && r.FileSystemRights == FileSystemRights.FullControl && r.InheritanceFlags == all))
+            more.Add(new(user, FileSystemRights.FullControl, all, PropagationFlags.None, AccessControlType.Allow));
+        if (!there.Any(r => r.IdentityReference == who && (r.FileSystemRights & links) == links))
+            more.Add(new(who, links, InheritanceFlags.ContainerInherit, PropagationFlags.InheritOnly, AccessControlType.Allow)); // For the folders in there, not for this one.
+        if (more.Count == 0) return;
+        foreach (FileSystemAccessRule rule in more) security.AddAccessRule(rule);
+        info.SetAccessControl(security);
+    }
+
     /// <summary>Lets every cage read a folder: the shared tools, which hold nothing private.</summary>
     public static void AllowAll(string folder) => Allow(new SecurityIdentifier("S-1-15-2-1"), folder, false);
 

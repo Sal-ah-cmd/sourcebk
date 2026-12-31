@@ -247,9 +247,36 @@ Wait(2);
 Check("updated", library.Find("furnace")?.Installed?.Version == "v0.6.9");
 made.Tags.Insert(0, "v0.7");
 made.Broken = true;
+made.Says = ["> cmake --build B:/build", "[823/1294] Building CXX object src/gui/about.cpp.obj", "[824/1294] Building CXX object src/gui/patchManager.cpp.obj", "FAILED: src/gui/patchManager.cpp.obj", "B:/source/src/gui/patchManager.cpp(212,9): error C2065: 'visibleSystems': undeclared identifier", "B:/source/src/gui/patchManager.cpp(219,16): error C2228: left of '.size' must have class/struct/union", "'python' is not recognized as an internal or external command,", "operable program or batch file.", "ninja: build stopped: subcommand failed."];
 Click("Check for updates");
 Wait(2);
-Picture("failed");
+Picture("failed", 900);
+Check("the failed step, what it said, and what could help", Has("What it said") && Has("Copy report") && Has("Full log") && Has("Add Python") && !Has("Give it internet"));
+Click("Edit steps");
+Wait(0.5);
+Picture("edit steps", 1180);
+Find<TextBox>("Commands that build").Text = "make {prefix}";
+Click("Save");
+Wait(0.5);
+Picture("edit steps, a mistake", 1180);
+Check("what's wrong is said before anything is saved", Has("SourceBK doesn't know what {prefix} stands for.", true) && library.Find("furnace")!.Choices.Steps == null);
+Find<TextBox>("Commands that build").Text = "cmake -S {source} -B {build}\nonline: cmake --build {build}";
+Click("Save");
+Wait(0.5);
+Check("the user's own steps are kept", library.Find("furnace")!.Choices.Steps?.Steps.Count == 2);
+Click("Build");
+Click("See the steps");
+Wait(0.5);
+Picture("own steps", 1000);
+Check("it says so, and which has internet", Has("These are your own steps. They stay for new versions.") && Has("With internet, but only to sites that are known for packages, and those you allow."));
+Click("Edit steps");
+Wait(0.5);
+Click("Back to the recipe's steps");
+Wait(0.5);
+Check("and there's a way back", library.Find("furnace")!.Choices.Steps == null);
+shell.Home();
+Click("Furnace");
+Wait(0.5);
 Click("Versions");
 Wait(1);
 Picture("versions");
@@ -1568,6 +1595,7 @@ sealed class Made : ISource, IBuildPlace
 {
     public List<string> Tags { get; } = ["v0.6.8.3", "v0.6.8.2", "v0.6.8.1", "v0.6.8", "v0.6.7"];
     public bool Broken { get; set; }
+    public string[] Says { get; set; } = []; // What the step that fails has to say.
     public bool Away { get; set; }
     public int Built { get; private set; }
     public Func<string, Tried?> Starts { get; set; } = _ => new(null, []);
@@ -1617,7 +1645,7 @@ sealed class Made : ISource, IBuildPlace
     public int Run(BuildRoom room, Step step, bool internet, Action<string> line, CancellationToken cancel)
     {
         if (!step.Run.Contains("--build")) return 0;
-        line("[824/1294] Building CXX object");
+        if (Broken) foreach (string one in Says) line(one); else line("[824/1294] Building CXX object");
         Hold.Wait(cancel);
         Built++;
         File.WriteAllText(Path.Combine(room.Program.Build, "furnace"), "x");

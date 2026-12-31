@@ -135,6 +135,7 @@ sealed class ProgramPage(string id) : Page
         Control? note = null;
         bool busy = Shell.Work.Busy, asks = false, tab = Host != null; // As a tab, the name, the picture and "Open" are above it.
         bool git = !Address.Local(source) && !Address.Archive(source);
+        Control? more = null; // What takes more room than a note.
         bar = new();
 
         Button Main(string text, Action click, bool on = true)
@@ -207,9 +208,9 @@ sealed class ProgramPage(string id) : Page
                 Main(Lang.Program.SeeProject, () => Shell.Show(source));
                 Main(Lang.Program.ViewLog, Log);
             }
-            else if (asked.Access is { } more)
+            else if (asked.Access is { } wanted)
             {
-                note = Ui.Note([.. Manifest.Say(more).Select(m => Ui.Text(m)), Ui.Quiet(Lang.Extensions.WantsAbout)]);
+                note = Ui.Note([.. Manifest.Say(wanted).Select(m => Ui.Text(m)), Ui.Quiet(Lang.Extensions.WantsAbout)]);
                 Main(Lang.Extensions.Allow, () => Agree(entry, asked));
                 if (Say.Tell(Shell, entry) is { } tell) Main(Lang.Program.WhatsNew, tell);
                 Main(Lang.Program.SeeProject, () => Shell.Show(source));
@@ -228,18 +229,30 @@ sealed class ProgramPage(string id) : Page
             }
             if (Skip(entry, asked.Release) is { } skip) buttons.Add(skip);
         }
-        else if (job?.Problem is { } problem)
+        else if ((job == null ? entry.Stopped?.Said : job.Problem) is { } problem) // Also one that stopped before SourceBK was closed.
         {
-            title = job.Missing != null ? Lang.Program.NeedsMore(name) : Lang.Program.DidntBuild(job.Name);
+            string release = job?.Release ?? entry.Stopped!.Release;
+            title = job?.Missing != null ? Lang.Program.NeedsMore(name) : Lang.Program.DidntBuild(Versions.IsCode(release) || release.Length == 0 ? name : Ui.Named(entry, release));
             about = have.Length > 0 ? Lang.Program.StillHave(have) : Lang.Program.NothingInstalled;
-            bool own = entry.Recipe.Type != null && job.Missing == null && !entry.Choices.Makers;
+            bool own = entry.Recipe.Type != null && job?.Missing == null && !entry.Choices.Makers && entry.Choices.Steps == null;
+            Stop? stopped = entry.Stopped is { } last && last.Release == release && job?.Missing == null ? last : null;
             note = Ui.Note(Ui.Text(problem), own ? Ui.Quiet(Lang.Program.OwnSteps) : null);
-            if (job.Missing != null) Main(Lang.Common.InstallIt, () => Install(job));
-            Main(Lang.Program.TryAgain, () => Shell.Work.Start(entry, job.Release));
+            if (job?.Missing != null) Main(Lang.Common.InstallIt, () => Install(job));
+            Main(Lang.Program.TryAgain, () => Shell.Work.Start(entry, release.Length == 0 ? null : release));
             if (have.Length > 0) Start();
-            if (job.Missing == null && Skip(entry, job.Release) is { } skip) buttons.Add(skip);
-            Main(Lang.Program.ViewLog, Log);
-            if (own) Main(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(entry.Recipe)));
+            if (job?.Missing == null && Skip(entry, release) is { } skip) buttons.Add(skip);
+            if (!entry.Choices.Makers && job?.Missing == null) Main(Lang.Fixing.Edit, () => Shell.Open(new FixPage(entry.Recipe, id)));
+            Main(stopped != null ? Lang.Fixing.FullLog : Lang.Program.ViewLog, Log);
+            if (stopped != null)
+            {
+                Main(Lang.Fixing.Copy, () => Failed.Copy(Shell, entry, stopped));
+                more = Failed.Body(Library, entry, stopped, async steps =>
+                {
+                    if (!await Shell.Try(() => entry = Library.Way(entry, steps))) return;
+                    Shell.Work.Clear(id);
+                    Shell.Work.Start(entry, release, true);
+                });
+            }
         }
         else if (entry.Waiting != null && entry.Installed != null)
         {
@@ -304,8 +317,8 @@ sealed class ProgramPage(string id) : Page
         held = Library.Held;
         if (job is { Running: true }) { note = Rows.Standing(Shell) as Border ?? note; Tick(); }
         bar.IsVisible = !asks && !Library.Shaky(entry) && entry.Choices.Odd.Count == 0 && Library.Risks(entry).Count == 0 && (job is not { Running: false } || note == null);
-        if (tab) return Ui.Column(16, Ui.Column(4, Ui.Heading(title), detail), job is { Running: true } || entry.Waiting != null ? bar : null, note, buttons.Count > 0 ? Ui.Flow([.. buttons]) : null, Ui.Rule(), Ui.Fields(Facts(entry)), entry.Installed == null ? null : How(entry, entry.Installed));
-        return Ui.Column(16, Ui.Beside(Images.For(entry, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage(id)))));
+        if (tab) return Ui.Column(16, Ui.Column(4, Ui.Heading(title), detail), job is { Running: true } || entry.Waiting != null ? bar : null, note, buttons.Count > 0 ? Ui.Flow([.. buttons]) : null, more, Ui.Rule(), Ui.Fields(Facts(entry)), entry.Installed == null ? null : How(entry, entry.Installed));
+        return Ui.Column(16, Ui.Beside(Images.For(entry, 60), Ui.Column(4, Ui.Title(title), detail)), bar, note, Ui.Ends(Ui.Flow([.. buttons]), Ui.Button(Lang.Common.Settings, () => Shell.Open(new SettingsPage(id)))), more);
     }
 
     /// <summary>What there is to know about a program, and to decide.</summary>
@@ -369,7 +382,7 @@ sealed class ProgramPage(string id) : Page
         if (built.Sandbox is "AppContainer" or "bubblewrap")
         {
             Done(Lang.Tabs.LockedIn);
-            Done(build?.Get.Count > 0 ? Lang.Tabs.PartlyOnline : Lang.Tabs.Offline);
+            Done(build?.Online == true ? Lang.Tabs.PartlyOnline : Lang.Tabs.Offline);
         }
         if (built.File != null) Done(built.Proven == true ? Lang.Makers.Proven : Lang.Makers.NotProven, built.Proven == true);
         if (built.Scanned is { } scanned) Done(scanned ? Lang.Tabs.Scanned : Lang.Tabs.NotScanned, scanned);

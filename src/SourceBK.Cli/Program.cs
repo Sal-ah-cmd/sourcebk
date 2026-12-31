@@ -72,8 +72,23 @@ try
             Look(File.Exists(Need(1)) || Directory.Exists(Need(1)) ? Address.For(Need(1)) : RecipeBook.Bundled.For(Need(1))?.Source ?? Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe));
             return 0;
         case "steps":
+            if (args.ElementAtOrDefault(2) is { } way) // "own <file>" or "reset"
+            {
+                Entry mine = Get(Need(1));
+                if (way is not ("own" or "reset")) throw new Problem(Lang.Command.StepsHow);
+                OwnSteps? steps = way == "reset" ? null : OwnSteps.Of(Recipe.Parse(File.ReadAllText(Need(3)), true).For(library.System) ?? throw new Problem(Lang.Recipe.NotHere(mine.Recipe.Name)));
+                library.Way(mine, steps);
+                Console.WriteLine(steps == null ? Lang.Fixing.WentBack : Lang.Fixing.Saved);
+                return 0;
+            }
             Console.WriteLine(Json.Text(Load(Need(1))));
             return 0;
+        case "report":
+        {
+            Entry entry = Get(Need(1));
+            Console.WriteLine(entry.Stopped is { } stopped ? Report.Of(library, entry, stopped) : Lang.Command.NoReport(entry.Recipe.Name));
+            return 0;
+        }
         case "build":
         {
             Entry entry = Get(Need(1));
@@ -353,7 +368,7 @@ try
                 Console.WriteLine(what == "allow" ? Lang.Sites.Allowed(entry.Recipe.Name, site) : Lang.Sites.Forbidden(entry.Recipe.Name, site));
                 return 0;
             }
-            if (entry.Recipe.For(library.System) is not { } build || build.Get.Count == 0 && build.Scripts == null) { Console.WriteLine(Lang.Sites.None); return 0; }
+            if (entry.Recipe.For(library.System) is not { } build || !build.Online) { Console.WriteLine(Lang.Sites.None); return 0; }
             foreach (string site in Toolbox.Sites(build, entry.Choices, Packages.Allowed(entry, build))) Console.WriteLine(entry.Choices.Sites.Contains(site) ? $"{site}  {Lang.Sites.Yours}" : site);
             foreach (string site in Library.Refused(entry)) Console.WriteLine($"{site}  {Lang.Sites.Refused}");
             return 0;

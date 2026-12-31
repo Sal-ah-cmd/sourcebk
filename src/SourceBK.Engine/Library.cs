@@ -5,7 +5,7 @@ namespace SourceBK;
 public enum Outcome { UpToDate, Installed, Waiting }
 
 /// <summary>One program in the library, as it is on disk right now.</summary>
-public sealed record Entry(ProgramFolder Folder, Recipe Recipe, Choices Choices, Built? Installed, Built? Previous, Built? Waiting, Question? Question = null)
+public sealed record Entry(ProgramFolder Folder, Recipe Recipe, Choices Choices, Built? Installed, Built? Previous, Built? Waiting, Question? Question = null, Stop? Stopped = null)
 {
     public string Id => Folder.Id;
 
@@ -67,7 +67,7 @@ public sealed partial class Library
         List<string> files = [Home.Settings];
         if (Directory.Exists(Home.Programs))
             foreach (string folder in Directory.GetDirectories(Home.Programs))
-                if (ProgramFolder.At(folder) is var f) files.AddRange(f.Recipe, f.Choices, f.Question, f.Kept, Path.Combine(f.App, ProgramFolder.Record));
+                if (ProgramFolder.At(folder) is var f) files.AddRange(f.Recipe, f.Choices, f.Question, f.Stopped, f.Kept, Path.Combine(f.App, ProgramFolder.Record));
         return files.Any(f => File.Exists(f) && Json.FromNewer(File.ReadAllText(f)));
     }
 
@@ -93,7 +93,8 @@ public sealed partial class Library
             Recipe recipe = Recipe.Parse(File.ReadAllText(folder.Recipe), true);
             Choices choices = File.Exists(folder.Choices) ? Json.Read(File.ReadAllText(folder.Choices), Json.Default.Choices) : new();
             Question? question = File.Exists(folder.Question) ? Json.Read(File.ReadAllText(folder.Question), Json.Default.Question) : null;
-            return new(folder, recipe, choices, ProgramFolder.BuiltIn(folder.App, brief), ProgramFolder.BuiltIn(folder.Previous, brief), ProgramFolder.BuiltIn(folder.Fresh, brief), question);
+            Stop? stopped = File.Exists(folder.Stopped) ? Json.Read(File.ReadAllText(folder.Stopped), Json.Default.Stop) : null;
+            return new(folder, recipe, choices, ProgramFolder.BuiltIn(folder.App, brief), ProgramFolder.BuiltIn(folder.Previous, brief), ProgramFolder.BuiltIn(folder.Fresh, brief), question, stopped);
         }
         catch (Problem) { return null; }
     }
@@ -151,6 +152,21 @@ public sealed partial class Library
         Entry entry = Find(recipe.Id)!;
         string shape = recipe.Shape(System);
         return Change(entry, c => c with { Approved = Builder.Print(recipe), Shapes = c.Shapes.Contains(shape) ? c.Shapes : [.. c.Shapes, shape], Failed = null });
+    }
+
+    /// <summary>
+    /// Builds a program with steps of the user's own from now on. Null goes back to those that SourceBK or its recipe had. If
+    /// those aren't known, because the program came from another PC, they're worked out by the next build, which asks first.
+    /// </summary>
+    public Entry Way(Entry entry, OwnSteps? steps)
+    {
+        entry = Now(entry);
+        if (steps == null && entry.Choices.Steps == null) return entry;
+        // It can have got another name or address since, as a copy or because the project moved.
+        Recipe before = (entry.Choices.Steps?.Before ?? entry.Recipe) with { Name = entry.Recipe.Name, Source = entry.Recipe.Source };
+        entry = Add(steps?.Into(before, System) ?? before);
+        File.Delete(entry.Folder.Stopped);
+        return Change(entry, c => c with { Steps = steps == null ? null : steps with { Before = entry.Choices.Steps is { Before: null } ? null : before } });
     }
 
     /// <summary>The user has seen what's different about a version and wants it. It can be built now.</summary>
@@ -359,6 +375,8 @@ public sealed partial class Library
         if (!makers && entry.Choices.Approved != Builder.Print(entry.Recipe)) throw new Problem(Lang.Library.RecipeChanged(entry.Recipe.Name));
         if (!again && entry.Installed?.Version == release && Ours(entry, entry.Installed) && Same(entry, entry.Installed)) return Outcome.UpToDate;
         File.Delete(entry.Folder.Question); // If it still matters, it comes up again.
+        File.Delete(entry.Folder.Stopped);
+        void Stopped(string message) => Files.Write(entry.Folder.Stopped, Json.Text(new Stop { Release = release, Date = DateTimeOffset.Now, Part = builder.At.Part, Step = builder.At.Step, Command = builder.At.Command, Said = message }));
         using StreamWriter log = StartLog(entry.Folder);
         object gate = new();
         void Write(string line)
@@ -438,11 +456,13 @@ public sealed partial class Library
             if (!makers && Builder.Refused(entry.Folder) is { Count: > 0 } sites) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Sites = sites }));
             else if (!makers && Packages.Named(entry.Folder, entry.Recipe.For(System)?.Scripts) is { } scripts && scripts.Run != entry.Choices.Scripts) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Scripts = scripts.Run }));
             Change(entry, c => c with { Failed = release }); // Only tried again by hand, not every few hours.
+            if (!makers) Stopped(ex.Message);
             throw;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             Write(ex is Problem ? ex.Message : ex.ToString());
+            if (!makers && ex is Problem and not MissingTool && builder.At.Part != Stop.Source) Stopped(ex.Message); // Before that, it's about the internet, the room on the drive and such.
             throw;
         }
         finally
@@ -476,8 +496,11 @@ public sealed partial class Library
     /// </summary>
     (Entry Entry, Recipe Recipe) Fresh(Entry entry, string release, IReadOnlyList<string> files)
     {
-        Recipe recipe = TypeBook.Bundled.Work(Project.In(entry.Folder.Source, entry.Recipe.Source, release, files), System);
+        Recipe recipe;
+        try { recipe = TypeBook.Bundled.Work(Project.In(entry.Folder.Source, entry.Recipe.Source, release, files), System); }
+        catch (Problem) when (entry.Choices.Steps != null) { recipe = entry.Recipe; } // Then the user's steps are all that's needed.
         recipe = recipe with { Name = entry.Recipe.Name, Summary = entry.Recipe.Summary, Category = recipe.Category.Count > 0 ? recipe.Category : entry.Recipe.Category, Tags = entry.Recipe.Tags, Opens = entry.Recipe.Opens };
+        if (entry.Choices.Steps is { } own) recipe = own.Into(recipe, System);
         if (!entry.Choices.Shapes.Contains(recipe.Shape(System))) throw new Unanswered(new() { Release = release, Steps = recipe }, Lang.Build.OtherSteps(Versions.Pretty(release)));
         string? scripts = recipe.For(System)?.Scripts is { } step && !Packages.Open(step) ? step.Run : null;
         if (scripts != null && entry.Choices.Scripts != null && scripts != entry.Choices.Scripts) throw new Unanswered(new() { Release = release, Scripts = scripts }, Lang.Build.OtherScripts(Versions.Pretty(release)));
@@ -858,7 +881,7 @@ public sealed partial class Library
         return Change(made, c => pick(c with
         {
             CopyOf = had.CopyOf ?? entry.Recipe.Name, Own = own, TakeSettings = take && own != null, SettingsAt = had.SettingsAt, NoBackups = had.NoBackups,
-            Options = new(had.Options), Shapes = [.. had.Shapes.Union(c.Shapes)], Scripts = had.Scripts, Sites = [.. had.Sites], Origin = had.Origin, Keeper = had.Keeper, Ids = new(had.Ids),
+            Options = new(had.Options), Steps = had.Steps, Shapes = [.. had.Shapes.Union(c.Shapes)], Scripts = had.Scripts, Sites = [.. had.Sites], Origin = had.Origin, Keeper = had.Keeper, Ids = new(had.Ids),
             Auto = had.Auto, WaitDays = had.WaitDays, Betas = had.Betas, Icon = had.Icon, IconInside = had.IconInside, Arguments = had.Arguments, StartIn = had.StartIn,
             NotOpens = [.. entry.Recipe.Opens], // A double click still opens the one that did before.
         }));
@@ -1041,7 +1064,7 @@ public sealed partial class Library
         if (what.Choices) { Files.Delete(f.Own); File.Delete(f.Kept); }
         if (what.Saved) Files.Delete(f.Backups);
         if (what.Build) place.Forget(f);
-        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Before, f.Times, Path.Combine(f.Root, "problems.json"), f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
+        foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Stopped, f.Before, f.Times, Path.Combine(f.Root, "problems.json"), f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
         if (f.Far != null && (!Directory.Exists(f.Far) || Files.List(f.Far).Count == 0)) { Vacate(f.Far); f.Point(null); }
         if (what is { Build: true, Choices: true, Saved: true } && empty && !own) Files.Delete(f.Root);
         return !empty ? f.App : own ? Locking.Used(f) ? Locking.Home(f) : f.Locked : null;

@@ -260,7 +260,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
             (Lang.Add.Recipe, found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text(Lang.Add.HasRecipe, "Good", bold: true)) : Ui.Text(Lang.Add.NoRecipe(found.Type))),
             (newest != null && Versions.IsCode(newest) && pick == null && !code ? Lang.Add.Source : Lang.Add.Version, newest != null && Offer(found, there) is { } offer ? offer : newest != null ? Ui.Text(Kind(found.Source, newest) + (address != null && Versions.IsCode(newest) && !Address.Local(address) && !Address.Archive(address) && !releases!.Exists(Versions.IsRelease) ? Lang.Add.NoReleases : "")) : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet(Lang.Common.Looking)),
             .. Address.Local(found.Source) ? [] : new (string, Control)[] { (Lang.Check.Name, asked || origin != null ? Ui.Text(SourceCheck.About(found.Source, origin)) : Ui.Quiet(Lang.Common.Looking)) },
-            (Lang.Add.BuildsOn, Ui.Text(build.Get.Count == 0 ? Lang.Add.Offline : Lang.Add.PartlyOnline)),
+            (Lang.Add.BuildsOn, Ui.Text(build.Online ? Lang.Add.PartlyOnline : Lang.Add.Offline)),
         ];
         if (into != null)
         {
@@ -445,7 +445,10 @@ sealed class AddPage(string start = "", string? into = null) : Page
         return Ui.Note(Ui.Heading(Lang.Add.Unknown), Ui.Text(Lang.Add.UnknownAbout(First(link))), Ui.Flow(Ui.Button(Lang.Add.LookAtIt, () => WorkOut(link, looking.Token), "main")));
     }
 
-    Border Cant() => Ui.Note(Ui.Heading(Lang.Add.Cant), Ui.Text(trouble!), anew ? Anew() : null, address != null && !Address.Local(address) ? Ui.Text(Lang.Add.CantAbout) : null, address != null && !Address.Local(address) && !Address.Archive(address) ? Ui.Flow(Other()) : null);
+    Border Cant() => Ui.Note(Ui.Heading(Lang.Add.Cant), Ui.Text(trouble!), anew ? Anew() : null, address != null && !Address.Local(address) ? Ui.Text(Lang.Add.CantAbout) : null, Ui.Flow(address != null && !Address.Local(address) && !Address.Archive(address) ? Other() : null, Own() is not { } self ? null : Ui.Button(Lang.Fixing.Own, () => Shell.Open(new FixPage(self, null)))));
+
+    /// <summary>To begin with for someone who knows how a project is built that SourceBK doesn't recognize.</summary>
+    Recipe? Own() => into != null || address is not { } link || new Recipe { Name = Address.Name(link), Source = link } is not { Id.Length: > 0 and <= 60 } self || Library.Find(self.Id) != null ? null : self;
 
     async void Folder()
     {

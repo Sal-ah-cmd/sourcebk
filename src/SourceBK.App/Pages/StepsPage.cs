@@ -17,28 +17,29 @@ sealed class StepsPage(Recipe recipe, bool ask = false, Entry? asked = null) : P
         [!TextBlock.FontSizeProperty] = Look.Of("Small"), [!TextBlock.ForegroundProperty] = Look.Of("Text"),
     };
 
-    static string May(Step step) => step.MayFail ? Lang.Steps.MayFail : step.Otherwise ? Lang.Steps.Otherwise : "";
+    static string May(Step step) => string.Join(' ', new[] { step.Online ? Lang.Steps.OnlineToo : "", step.MayFail ? Lang.Steps.MayFail : step.Otherwise ? Lang.Steps.Otherwise : "" }.Where(t => t.Length > 0));
 
     public override Control Body()
     {
         BuildEntry build = recipe.For(Library.System)!;
         bool own = Address.Local(recipe.Source); // A recipe is for passing on, and nobody else has this folder.
+        Entry? there = ask || asked != null || Library.Find(recipe.Id, true) is not { } found || found.Recipe.Source != recipe.Source ? null : found;
         List<(string, Control)> gets = [(Lang.Steps.Source, Code(Address.Show(recipe.Source)))];
         foreach ((string key, Download file) in build.Files) gets.Add((key, Ui.Column(2, Code(file.From), Ui.Quiet(file.Sums != null ? Lang.Steps.Published : Lang.Steps.Known(file.Sha256.Count), "Small"))));
         foreach ((string key, string version) in build.Tools)
             gets.Add((Toolbox.Catalog.GetValueOrDefault(key)?.Name ?? key, Ui.Text(version == "any" ? Lang.Steps.AnyVersion : Lang.Steps.Version(version))));
         return Ui.Column(16,
             asked == null ? null : Different(asked),
-            recipe.Type != null && asked == null ? Ui.Quiet(own ? Lang.Steps.WorkedOut(recipe.Type) : $"{Lang.Steps.WorkedOut(recipe.Type)} {Lang.Steps.CorrectThem}") : null,
+            asked != null ? null : there?.Choices.Steps != null ? Ui.Quiet(Lang.Fixing.Yours) : recipe.Type != null ? Ui.Quiet(there == null ? Lang.Steps.WorkedOut(recipe.Type) : $"{Lang.Steps.WorkedOut(recipe.Type)} {Lang.Steps.CorrectThem}") : null,
             ask ? Ui.Note(Ui.Heading(Lang.Steps.Trust), Ui.Text(Lang.Steps.TrustAbout),
                 Ui.Flow(Ui.Button(Lang.Steps.Add(recipe.Name), Add, "main"), Ui.Button(Lang.Common.Cancel, Shell.Back))) : null,
             Ui.Heading(own ? Lang.Steps.Uses : Lang.Steps.Downloads), Ui.Card(Ui.Fields([.. gets])),
             Ui.Heading(Lang.Steps.Runs),
-            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet($"{Lang.Steps.Online} {May(s)}".TrimEnd(), "Small"))), Scripts(build, Library.Find(recipe.Id)), .. build.Steps.Select(s => s.MayFail || s.Otherwise ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s), "Small")) : (Control)Code(s.Command)),
+            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet($"{Lang.Steps.Online} {May(s)}".TrimEnd(), "Small"))), Scripts(build, Library.Find(recipe.Id)), .. build.Steps.Select(s => s.MayFail || s.Otherwise || s.Online ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s), "Small")) : (Control)Code(s.Command)),
                 build.Check == null ? null : Ui.Column(2, Code(build.Check.Run), Ui.Quiet(Lang.Steps.TriesOut, "Small"))])),
             Ui.Heading(Lang.Steps.Reach),
-            Ui.Card(Ui.Column(8, Ui.Text(Address.Folder(recipe.Source) ? Lang.Steps.ReachCopy : Lang.Steps.ReachOwn), Ui.Text(build.Get.Count > 0 ? Lang.Steps.PartlyOnline : Lang.Steps.Offline))),
-            own ? null : Ui.Flow(Ui.Button(Lang.Steps.Save, Save)));
+            Ui.Card(Ui.Column(8, Ui.Text(Address.Folder(recipe.Source) ? Lang.Steps.ReachCopy : Lang.Steps.ReachOwn), Ui.Text(build.Online ? Lang.Steps.PartlyOnline : Lang.Steps.Offline))),
+            Ui.Flow(there == null ? null : Ui.Button(Lang.Fixing.Edit, () => Shell.Open(new FixPage(there.Recipe, there.Id))), own ? null : Ui.Button(Lang.Steps.Save, Save)));
     }
 
     static StackPanel? Scripts(BuildEntry build, Entry? entry)
@@ -51,7 +52,7 @@ sealed class StepsPage(Recipe recipe, bool ask = false, Entry? asked = null) : P
     Border Different(Entry entry)
     {
         (List<string> fresh, List<string> gone) = entry.Recipe.Changes(recipe, Library.System);
-        static StackPanel? Lines(string title, List<string> lines, List<string> others) => lines.Count == 0 ? null : Ui.Column(4, [Ui.Quiet(title, "Small"), .. lines.Select(l => Marked(new Step(l).Command, others))]);
+        static StackPanel? Lines(string title, List<string> lines, List<string> others) => lines.Count == 0 ? null : Ui.Column(4, [Ui.Quiet(title, "Small"), .. lines.Select(l => new Step(l)).Select(s => s.Online ? Ui.Column(2, Marked(s.Command, others), Ui.Text(Lang.Steps.OnlineToo, "Problem", "Small")) : (Control)Marked(s.Command, others))]);
         Button go = Ui.Button(Lang.Common.BuildIt, Agree, "main");
         return Ui.Note(Ui.Heading(Lang.Steps.Different), Lines(Lang.Steps.New, fresh, gone), Lines(Lang.Steps.Gone, gone, fresh), Ui.Text(fresh.Count + gone.Count == 0 ? Lang.Steps.DifferentElsewhere : Lang.Steps.DifferentAbout),
             Ui.Flow(go, Ui.Button(Lang.Steps.NotNow, Shell.Back)));

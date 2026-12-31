@@ -123,7 +123,7 @@ public sealed record BuildEntry
     public List<Step> Get { get; set; } = [];                    // Only downloads. Internet on.
     public List<string>? Sites { get; set; }                     // What those may reach besides the places that its tools get packages from.
     public Step? Scripts { get; set; }                           // Runs the scripts that the parts themselves bring. Internet on. Only once the user has agreed to exactly this.
-    public List<Step> Steps { get; set; } = [];                  // Builds. Internet off.
+    public List<Step> Steps { get; set; } = [];                  // Builds. Internet off, unless a step says "online:".
     public List<string> Keep { get; set; } = [];
     public string? Start { get; set; }                           // Without it, the program is looked for after building.
     public string? Pack { get; set; }                            // Project types only: where the project's own script puts the program.
@@ -131,21 +131,26 @@ public sealed record BuildEntry
     public Takes? Takes { get; set; }                            // How long it takes and how much room, to say it before the first build.
     [JsonPropertyName("goes to")] public string? GoesTo { get; set; }
     [JsonPropertyName("own settings")] public OwnSettings? OwnSettings { get; set; } // How the program can be told to keep its settings elsewhere.
+
+    /// <summary>True if any of it has internet.</summary>
+    [JsonIgnore] public bool Online => Get.Count > 0 || Scripts != null || Steps.Any(s => s.Online);
 }
 
 /// <summary>
 /// One command. Never given to a shell: it's split into words here, then started directly. "try: ..." is a step that may
-/// fail, "or: ..." only runs if the one before it did, and "in folder: ..." runs in a folder of the project.
+/// fail, "or: ..." only runs if the one before it did, "online: ..." has internet even if it isn't one that downloads, and
+/// "in folder: ..." runs in a folder of the project.
 /// </summary>
 [JsonConverter(typeof(StepConverter))]
 public sealed partial record Step(string Run)
 {
-    [GeneratedRegex(@"^(?:(try:\s+)|(or:\s+))?(?:in\s+(?:""([^""]+)""|(\S+)):\s+)?(.*)$", RegexOptions.Singleline)] private static partial Regex Parts();
+    [GeneratedRegex(@"^(?:(try:\s+)|(or:\s+))?(online:\s+)?(?:in\s+(?:""([^""]+)""|(\S+)):\s+)?(.*)$", RegexOptions.Singleline)] private static partial Regex Parts();
 
     public bool MayFail => Parts().Match(Run).Groups[1].Success;
     public bool Otherwise => Parts().Match(Run).Groups[2].Success;
-    public string Folder => Parts().Match(Run) is var m && m.Groups[3].Success ? m.Groups[3].Value : m.Groups[4].Value;
-    public string Command => Parts().Match(Run).Groups[5].Value;
+    public bool Online => Parts().Match(Run).Groups[3].Success; // Of the ones that build. Those that download always are.
+    public string Folder => Parts().Match(Run) is var m && m.Groups[4].Success ? m.Groups[4].Value : m.Groups[5].Value;
+    public string Command => Parts().Match(Run).Groups[6].Value;
     public override string ToString() => Run;
     public static implicit operator Step(string run) => new(run);
 }
@@ -199,6 +204,7 @@ public sealed record Choices : IFormatted
     public string? Origin { get; set; }          // The project and its owner, as its site knows them. If that changes, the user is asked.
     public string? Keeper { get; set; }          // The owner's name back then.
     public string? Scripts { get; set; }         // The step with its parts' own scripts that the user has agreed to.
+    public OwnSteps? Steps { get; set; }         // How the user wants it built. Unset, it's the way that SourceBK or its recipe says.
     public List<string> Sites { get; set; } = []; // What its builds may download from besides the known places, because the user said so.
     public List<string> Access { get; set; } = []; // What a browser extension may do besides what it could before, because the user said so.
     public List<string>? Places { get; set; }    // The folders of other programs that an add-on is put into. Unset, wherever its program is found.
@@ -367,6 +373,7 @@ public sealed record Settings : IFormatted
 [JsonSerializable(typeof(Times))]
 [JsonSerializable(typeof(Taken))]
 [JsonSerializable(typeof(Question))]
+[JsonSerializable(typeof(Stop))]
 [JsonSerializable(typeof(Put))]
 [JsonSerializable(typeof(Changed))]
 [JsonSerializable(typeof(Swapped))]

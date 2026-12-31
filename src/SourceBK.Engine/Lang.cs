@@ -232,7 +232,7 @@ public static class Lang
         public static string DidntBuild(string name) => $"{name} didn't build";
         public static string StillHave(string version) => $"You still have {version}.";
         public const string NothingInstalled = "Nothing was installed.", TryAgain = "Try again", ViewLog = "View the log", NoLog = "There's no log yet.",
-            OwnSteps = "There's no recipe for this program. SourceBK worked the steps out by itself, and they can be wrong. The log has the details.";
+            OwnSteps = "There's no recipe for this program. SourceBK worked the steps out by itself, and they can be wrong. If you know better, change them.";
 
         // Waits for an answer
         public static string Moved(string name) => $"{name} was changed after it came out";
@@ -373,17 +373,60 @@ public static class Lang
         public static string Known(int count) => $"Only used if its fingerprint is one of {count} known ones";
         public static string Version(string wanted) => $"Version {wanted.Replace("+", " or newer")}";
         public static string WorkedOut(string type) => $"This project uses {type}. SourceBK worked these steps out from its files, and does so again for each new version.";
-        public const string CorrectThem = "If they're wrong, save them as a recipe, change that and add it instead.";
+        public const string CorrectThem = "If they're wrong, you can change them.";
         public const string Trust = "Do you trust this recipe?",
             TrustAbout = "It didn't come with SourceBK. While building it's locked in, but the finished program runs like any other, with access to your files. Check that the source is the project you mean.";
         public static string Add(string name) => $"Add {name}";
-        public const string Uses = "What it uses", Downloads = "What it downloads", Runs = "What it runs", Online = "Downloads parts. With internet.", TriesOut = "Tries the finished program out";
+        public const string Uses = "What it uses", Downloads = "What it downloads", Runs = "What it runs", Online = "Downloads parts. With internet.", OnlineToo = "With internet, but only to sites that are known for packages, and those you allow.", TriesOut = "Tries the finished program out";
         public const string PartsLater = "If its parts bring scripts of their own, those don't run unless you allow them. Which ones they are only shows after the first download.", PartsScripts = "Scripts that its parts bring along. They don't run unless you allow them.", PartsAllowed = "Scripts that its parts bring along. You allowed them. With internet.";
         public const string Different = "What's different", New = "New", Gone = "Not anymore", NotNow = "Not now", DifferentAbout = "Look at what's new. If it runs or downloads something you wouldn't expect from this project, leave it.",
             DifferentElsewhere = "The commands are the same, but SourceBK sets something else for them. All the steps are below.";
         public const string Reach = "What these steps can reach", ReachCopy = "Only a copy of this folder. Not the folder itself, your other files, your passwords or other programs.",
-            ReachOwn = "Only this program's own build folder. Not your files, your passwords or other programs.", PartlyOnline = "No internet, apart from the steps that download parts.", Offline = "No internet.";
+            ReachOwn = "Only this program's own build folder. Not your files, your passwords or other programs.", PartlyOnline = "No internet, apart from the steps where it says so.", Offline = "No internet.";
         public const string Save = "Save as a recipe file", SaveTitle = "Save the recipe", Recipes = "Recipes";
+    }
+
+    public static class Fixing
+    {
+        // What the user typed
+        public static string NoTool(string name, IEnumerable<string> known) => $"SourceBK has no tool called {name}. It knows {All(known)}.";
+        public static string NoVersion(string name, string wanted, IEnumerable<string> there) => $"There's no {name} {wanted}. There's {All(there)}. \"3.20+\" means that or newer, and \"any\" the newest.";
+        public static string BadVariable(string line) => $"\"{line}\" isn't a variable. Write it like NAME=value.";
+        public static string NoBlank(string name, IEnumerable<string> known) => $"SourceBK doesn't know what {{{name}}} stands for. These always work: {string.Join(", ", known.Select(k => $"{{{k}}}"))}.";
+        public static string EmptyStep(string line) => $"\"{line}\" has no command.";
+        public const string NoSteps = "There has to be at least one command that builds it.";
+
+        // What could help
+        public const string Away = "This step wanted to download something, but steps that build have no internet. You can give this one some. It still only gets to sites that are known for packages, and SourceBK asks about any other.";
+        public static string NeedsTool(string name, string tool) => $"It needs {name}, which comes with {tool}. SourceBK can get that and build again.";
+        public static string NeedsOther(string name) => $"It needs {name}, and SourceBK has no tool with that. The project's page may say where it comes from.";
+
+        // The report
+        public static string ReportTitle(string version) => $"Report from SourceBK {version}";
+        public static string ReportProgram(string name, string? link) => $"Program: {name}, {link ?? "from a folder or file on this PC"}";
+        public static string ReportSystem(string system, string kind) => $"PC: {system}, {kind}";
+        public static string ReportWay(string? type, bool own, string tools) => $"Built {(own ? "with the user's own steps" : type != null ? $"as {type}" : "with a recipe")}{(tools.Length > 0 ? $", with {tools}" : "")}";
+        public static string Left(int lines) => $"... {lines} lines left out ...";
+
+        // The page
+        public static string StoppedAt(int step, int of, string command) => $"Stopped at step {step} of {of}: {command}";
+        public static string StoppedGetting(int step, int of, string command) => $"Stopped while downloading its parts, at step {step} of {of}: {command}";
+        public const string StoppedBefore = "Stopped before the first step", StoppedCollecting = "Every step worked, but what came out isn't a program that SourceBK can use", StoppedTrying = "It was built, but it doesn't start";
+        public const string Said = "What it said", Nothing = "It didn't say anything.", Steps = "Steps", GetSource = "Get the source", CollectFiles = "Collect the program's files", TryIt = "Try it out", Done = "Done", Here = "Stopped here", NotYet = "Not reached";
+        public const string Edit = "Edit steps", Copy = "Copy report", Copied = "Copied. Your name, folders and PC aren't in it.", FullLog = "Full log", Online = "Give it internet";
+        public static string AddTool(string name) => $"Add {name}";
+
+        // The editor
+        public static string Title(string name) => $"Steps for {name}";
+        public const string About = "One thing on each line. They run in this order, locked in like every build, and stay for new versions until you go back to SourceBK's own.";
+        public const string Tools = "Tools", ToolsAbout = "What SourceBK gets before it builds, with a version if it matters: \"node 24\", \"cmake 3.20+\" or \"ninja any\".";
+        public const string Gets = "Commands that download", GetsAbout = "They run first and have internet, but only to the sites that are known for packages, and to those you allow.";
+        public const string Builds = "Commands that build", BuildsAbout = "They have no internet, unless there's \"online: \" in front. \"try: \" means that it may fail, \"or: \" that it only runs if the one before it did, and \"in folder: \" runs it in that folder of the project.";
+        public const string Variables = "Variables", VariablesAbout = "For every command. Write them like NAME=value.";
+        public const string Program = "The program to open", ProgramAbout = "Its file in what was built, such as bin/box.exe. Leave it empty, and SourceBK looks for it.";
+        public const string Words = "{source} is the project's folder, {build} is for build files, and what's in {out} at the end is the program. {version} and {jobs} work, too.";
+        public const string SaveBuild = "Save and build", Save = "Save", Reset = "Back to SourceBK's steps", ResetRecipe = "Back to the recipe's steps", Yours = "These are your own steps. They stay for new versions.", Own = "Write the steps yourself",
+            OwnAbout = "If you know how this project is built, you can type in the commands.", AddOne = "Add a tool", Saved = "Saved.", WentBack = "It's built the way it was before.", Changed = "You've changed something here. It isn't saved yet.";
     }
 
     public static class Picking
@@ -1130,6 +1173,9 @@ public static class Lang
             sourcebk steps <source>                    Shows how a program would be built
                                                        A source is a link to a project, a link to a zip or tar.gz, a zip,
                                                        tar.gz or folder on this PC, a name, or a recipe file.
+            sourcebk steps <program> own <file>        Builds it with steps of your own from now on: what "steps" shows, saved
+                                                       to a file and changed. "reset" instead goes back.
+            sourcebk report <program>                  Where its last build failed, as a short text without your name or folders
             sourcebk look <source>                     Shows what stands out about where a program comes from
             sourcebk build <program> [version]         Builds and installs it. The version "code" or a branch follows its
                                                        newest code from now on, and "releases" its releases again.
@@ -1198,6 +1244,8 @@ public static class Lang
             sourcebk key <file>                        Makes a signing key
             sourcebk sign <installer> <version> <key>  Signs an installer
             """;
+        public const string StepsHow = "Write \"own\" and a file, or \"reset\".";
+        public static string NoReport(string name) => $"The last build of {name} didn't fail.";
 
         public const string Missing = "Something is missing. Run sourcebk without anything to see how it works.", NoRecipe = "There's no recipe with that name, and it isn't a link to a project.", Stopped = "Stopped.",
             NotBuilt = "not built", NotInstalled = "isn't installed", UpdateReady = "update ready", KeepsClosing = "keeps closing", ProjectGone = "project gone", NotHere = "(not on this computer yet)";

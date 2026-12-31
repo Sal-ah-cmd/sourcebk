@@ -68,6 +68,7 @@ public sealed record ProgramFolder(string Root)
     public string Left => Path.Combine(Root, "left.txt");         // Where it was before it was moved, as long as that isn't deleted.
     public string Times => Path.Combine(Root, "times.json");      // How long its last builds took, part by part.
     public string Log => Path.Combine(Root, "log.txt");
+    public string Stopped => Path.Combine(Root, "stopped.json"); // Where the last build stopped, if it did.
     public string App => Path.Combine(Large, "app");               // The version in use.
     public string Previous => Path.Combine(Large, "previous");
     public string Replaced => Path.Combine(Large, "replaced");    // The version in use, for the moment in which the same one takes its place.

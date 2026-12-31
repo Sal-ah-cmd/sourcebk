@@ -30,6 +30,7 @@ public sealed partial class Library
         return Change(entry, c => About(c, new()
         {
             Origin = origin?.Id, Keeper = origin?.Keeper, Approved = Builder.Print(recipe), Shapes = [recipe.Shape(System)],
+            Steps = recipe.Shape(System) == was.Shape(System) ? entry.Choices.Steps : null,
         }) with { Options = c.Options.Where(o => recipe.Options.ContainsKey(o.Key)).ToDictionary() });
     }
 
@@ -77,7 +78,7 @@ public sealed partial class Library
     static Choices About(Choices c, Choices from) => c with
     {
         Version = from.Version, Code = from.Code, Branch = from.Branch, Failed = null, Skip = from.Skip, Passed = from.Passed, Trust = from.Trust, Calm = from.Calm, Gone = null, Approved = from.Approved, Shapes = from.Shapes,
-        Origin = from.Origin, Keeper = from.Keeper, Scripts = from.Scripts, Sites = from.Sites, Checked = from.Checked, Latest = from.Latest, Seen = from.Seen, Ids = from.Ids, Makers = from.Makers, Like = from.Like, Prints = from.Prints,
+        Origin = from.Origin, Keeper = from.Keeper, Scripts = from.Scripts, Sites = from.Sites, Checked = from.Checked, Latest = from.Latest, Seen = from.Seen, Ids = from.Ids, Makers = from.Makers, Like = from.Like, Prints = from.Prints, Steps = from.Steps,
     };
 
     /// <summary>Takes away what was made of the project so far, apart from the versions that are in use.</summary>
@@ -85,6 +86,7 @@ public sealed partial class Library
     {
         foreach (string folder in new[] { f.Fresh, f.Work }) Files.Delete(folder);
         File.Delete(f.Question);
+        File.Delete(f.Stopped);
         if (Directory.Exists(f.Given)) foreach (string note in new[] { "last.txt", "parts.txt" }) File.Delete(Path.Combine(f.Given, note));
     }
 

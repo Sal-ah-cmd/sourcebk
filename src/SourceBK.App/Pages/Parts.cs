@@ -65,7 +65,7 @@ sealed class BuildPart(string id) : Page
     /// <summary>Which sites the build gets to while it downloads packages, and the ones it wanted to get to.</summary>
     Control? Sites(Entry entry)
     {
-        if (entry.Recipe.For(Library.System) is not { } build || build.Get.Count == 0 && build.Scripts == null) return null;
+        if (entry.Recipe.For(Library.System) is not { } build || !build.Online) return null;
         Control Line(string site, string about, string says, bool on)
         {
             Button button = Ui.Button(says, async () => { if (await Shell.Try(() => Library.Allow(entry, site, on))) { Redraw(); Shell.Say(on ? Lang.Sites.Allowed(entry.Recipe.Name, site) : Lang.Sites.Forbidden(entry.Recipe.Name, site), true); } });

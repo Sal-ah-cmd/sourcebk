@@ -66,7 +66,7 @@ public sealed class LocalBuild : IBuildPlace
         else foreach (string own in Parts(program)) if (Files.Linked(own)) File.Delete(own);
         if (!OperatingSystem.IsWindows()) return;
         // First of all, while the folder is empty: everything that lands in it later inherits this.
-        WindowsProcess.Allow(Cage(program), program.Work, true);
+        WindowsProcess.AllowBuilds(Cage(program), program.Work);
     }
 
     public IDisposable Enter(ProgramFolder program)
@@ -177,11 +177,15 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
 
     bool windows; // The program that was just built has shown one.
 
+    /// <summary>How far the build got: one of the words of "Stop", which step, and its command.</summary>
+    public (string Part, int Step, string? Command) At { get; private set; } = (Stop.Source, 0, null);
+
     public ISource SourceOf(Recipe recipe) => sources.FirstOrDefault(s => s.Handles(recipe.Source)) ?? throw new Problem(Lang.Source.UnknownLink);
 
     /// <summary>"here" is the commit of a version whose source is still on this PC. Then nothing has to be downloaded for it. Throws Damaged if that turns out to be of no use.</summary>
     public Built Build(ProgramFolder program, Recipe recipe, string release, Choices choices, string processor, Action<Progress> say, Action<string> log, CancellationToken cancel, Func<IReadOnlyList<string>, Recipe>? work = null, string? here = null)
     {
+        At = (Stop.Source, 0, null);
         DateTimeOffset began = DateTimeOffset.Now;
         BuildEntry entry = recipe.For(system) ?? throw new Problem(Lang.Recipe.NotHere(recipe.Name));
         string name = Versions.Named(recipe.Name, release);
@@ -253,10 +257,11 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
                 foreach (Step step in steps)
                 {
                     if (step.Otherwise && !before) continue;
+                    At = (Stop.Get, entry.Get.IndexOf(step) is >= 0 and int at ? at : entry.Get.Count, step.Command);
                     say(new(Lang.Build.DownloadingParts));
                     before = place.Run(room, step, true, log, cancel) != 0;
-                    if (room.Refused.Count > 0) Files.Write(RefusedFile(program), string.Join('\n', room.Refused));
-                    if (before && !step.MayFail) throw room.Refused.Count > 0 ? new Unanswered(new() { Release = release, Sites = [.. room.Refused] }, Lang.Build.OtherSites(name, [.. room.Refused])) : new Problem(Lang.Build.PartsFailed(Short(step.Command)));
+                    if (room.Refused.Count > 0) Refuse(room, release, name, before && !step.MayFail);
+                    if (before && !step.MayFail) throw new Problem(Lang.Build.PartsFailed(Short(step.Command)));
                 }
             }
             Get(entry.Get);
@@ -290,7 +295,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             Empty(program.Out);
             HashSet<string> lost = [];
             Reason reason = new();
-            string? stopped = Steps(entry, room, name, say, line => { log(line); reason.Hear(line); if (!mended) Msys2.Lost(line, lost); }, cancel);
+            string? stopped = Steps(entry, room, release, name, say, line => { log(line); reason.Hear(line); if (!mended) Msys2.Lost(line, lost); }, cancel);
             if (stopped == null) break;
             if (!mended && tools.Mend(ready, lost, say, log, cancel)) { mended = true; attempt--; continue; }
             bool fresh = false;
@@ -306,11 +311,13 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             log("Building on top of the last version failed. Starting clean.");
         }
 
+        At = (Stop.Collect, 0, null);
         say(new(Lang.Build.Collecting(name)));
         Files.Delete(program.Fresh);
         string? start = Collect(program, choices.CopyOf == null ? recipe : recipe with { Name = choices.CopyOf }, entry, room, options, ready, came, log); // The copy's name says nothing about its files.
         if (recipe.Kind == Kinds.Extension) Wants(program, name, release, choices, log);
         bool scanned = Scan(program.Fresh, name, say, log, cancel);
+        At = (Stop.Try, 0, null);
         Test(program, recipe, entry, room, name, say, log, cancel);
         windows = false;
         string? trial = start == null ? null : Begin(program, start, release, choices.Trust == release, name, say, log, cancel);
@@ -475,17 +482,25 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         System.Text.Encoding.UTF8.GetString(Downloads.Small(list, cancel)).Split('\n').Select(l => l.Split((char[])[' ', '*', '\r'], StringSplitOptions.RemoveEmptyEntries))
             .FirstOrDefault(l => l.Length == 2 && l[0].Length == 64 && l[1] == url.Split('/')[^1])?[0].ToLowerInvariant();
 
-    string? Steps(BuildEntry entry, BuildRoom room, string name, Action<Progress> say, Action<string> log, CancellationToken cancel)
+    /// <summary>Notes which sites a step wasn't let into, and asks about them if that's why it failed.</summary>
+    static void Refuse(BuildRoom room, string release, string name, bool failed)
+    {
+        Files.Write(RefusedFile(room.Program), string.Join('\n', room.Refused));
+        if (failed) throw new Unanswered(new() { Release = release, Sites = [.. room.Refused] }, Lang.Build.OtherSites(name, [.. room.Refused]));
+    }
+
+    string? Steps(BuildEntry entry, BuildRoom room, string release, string name, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
         bool failed = false; // The step before, if it was one that may.
         for (int i = 0; i < entry.Steps.Count; i++)
         {
             if (entry.Steps[i].Otherwise && !failed) continue;
+            At = (Stop.Steps, i, entry.Steps[i].Command);
             string title = Lang.Build.Building(name), part = entry.Steps.Count == 1 ? "" : Lang.Build.Step(i + 1, entry.Steps.Count);
             int last = -1;
             string? count = part.Length == 0 ? null : part;
             say(new(title, part) { Step = count });
-            int code = place.Run(room, entry.Steps[i], false, line =>
+            int code = place.Run(room, entry.Steps[i], entry.Steps[i].Online, line =>
             {
                 log(line);
                 Match m = Count().Match(line);
@@ -497,6 +512,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
                 last = now;
                 say(new(title, percent ? part : Lang.Build.Pieces(step, all), now) { Step = count });
             }, cancel);
+            if (entry.Steps[i].Online && room.Refused.Count > 0) Refuse(room, release, name, code != 0 && !entry.Steps[i].MayFail);
             if (code != 0 && !entry.Steps[i].MayFail) return entry.Steps[i].Command;
             failed = code != 0;
             if (failed) log("That step may fail. Going on without it.");

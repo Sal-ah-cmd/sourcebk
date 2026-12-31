@@ -122,6 +122,7 @@ Group("ahead", () => Mine.Coming(Equal, Path.Combine(temp, "ahead")));
 Group("door", () => { Doors.Words(Equal); Doors.Through(Equal, Path.Combine(temp, "door")); });
 Group("news", () => { Telling.Read(Equal); Telling.Between(Equal, Path.Combine(temp, "news")); });
 Group("locked", () => Lockers.Kept(Equal, Path.Combine(temp, "locked")));
+Group("fixing", () => { Fixings.Helps(Equal); Fixings.Reads(Equal); Fixings.Stops(Equal, Path.Combine(temp, "fixing")); Fixings.Owns(Equal, Path.Combine(temp, "owns")); });
 Group("extensions", () => { Used.Allowed(Equal); Used.Extending(Equal, Path.Combine(temp, "extensions")); });
 Group("add-ons", () => Used.Adding(Equal, Path.Combine(temp, "add-ons")));
 Group("fonts", () => Used.Fonts(Equal, Path.Combine(temp, "fonts")));
