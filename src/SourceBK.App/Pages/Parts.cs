@@ -312,8 +312,8 @@ sealed class LaunchPart : Page
             foreach (string folder in now.Folders)
             {
                 Button away = Ui.Button(Lang.Locked.Remove, () => Lock(e => Library.Let(e, folder, false)));
-                AutomationProperties.SetName(away, $"{Lang.Locked.Remove}, {folder}");
                 rows.Add(Ui.Setting(folder, Directory.Exists(folder) ? Lang.Locked.FolderAbout : Lang.Locked.FolderGone, away));
+                AutomationProperties.SetName(away, $"{Lang.Locked.Remove}, {folder}"); // Not only the folder's name.
             }
         }
         string home = Locking.Home(entry.Folder);
