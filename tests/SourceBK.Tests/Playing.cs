@@ -34,7 +34,7 @@ static class Playing
         equal("which file is the game", (Games.Best(["tools/x.exe", "bin/box_compat.gbc", "bin/box.gbc", "bin/box.sym"], ["Box"]), Games.Best(["a.txt"], ["Box"]), Games.Best(["test.gb", "other.gb"], ["Box"])), ("bin/box.gbc", (string?)null, "other.gb"));
         equal("what it's for", (Games.Console("a/B.GBC"), Games.Rom("a.exe"), Games.Rom(null)), ("Game Boy Color", false, false));
 
-        Pretend project = new() { Tags = ["v1.0"], Project = new() { ["Makefile"] = "all: box.gb\n\trgbasm -o box.o box.asm\n" } };
+        Pretend project = new() { Tags = ["v1.0"], Project = new() { ["Makefile"] = "all: box.gb\n\trgbasm -o box.o box.asm\n", ["box.gb"] = "made by someone else" } };
         Making place = new();
         Library library = new(new Home(temp), "windows-x64", place, project);
         void Build(string id) => library.Build(library.Find(id)!, "v1.0", false, _ => { }, null, default, true);
@@ -45,6 +45,7 @@ static class Playing
         Build("box");
         Entry game = library.Find("box")!;
         equal("the game is taken, and not its tools", (game.Installed?.Start, game.Kind, string.Join('|', Directory.GetFiles(game.Folder.App).Select(Path.GetFileName).Where(f => f![0] != '.').Order())), ("box.gbc", Kinds.Game, "box.gbc"));
+        equal("one that came with the project isn't", File.ReadAllText(game.Exe!), "MZ");
         equal("nobody has tried to start it", game.Installed!.Trial, null);
         equal("without a program that plays it, it says so", Said(() => library.Open(game)), nameof(NoPlayer));
         equal("it can't be locked in by itself", Said(() => library.Lock(game, new())), nameof(Problem));

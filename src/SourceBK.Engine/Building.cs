@@ -279,6 +279,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             if (entry.Get.Count > 0 || scripts) Files.Write(partsFile, partsOf);
         }
         if (named != null && !scripts) log($"Not run, because nobody has agreed to it: {named}");
+        // Some projects have the finished game among their files. Without that one, it's the build's own that's taken, or none.
+        if (recipe.Kind == Kinds.Game) foreach (string game in came.Where(Games.Rom).Select(f => Path.Combine(program.Source, f)).Where(File.Exists)) { log($"Leaving out {Path.GetFileName(game)}, which was made before"); File.Delete(game); }
 
         // Files that only a build may write start empty. Compiled leftovers stay, as long as they were made the same way.
         string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), $"{scripts}", .. ready.Where(t => !Toolbox.Helper(t.Key)).Select(t => $"{t.Key} {t.Version}"), place.Seen(program, program.Build)]);
@@ -659,7 +661,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         {
             foreach (string folder in new[] { program.Fresh, program.Build, program.Source })
             {
-                if (Games.Best(Files.List(folder).Where(f => folder != program.Source || !old.Contains(f.Replace('\\', '/'))), names) is not { } game || !Files.Stays(Path.Combine(folder, game), program.Work)) continue;
+                if (Games.Best(Files.List(folder), names) is not { } game || !Files.Stays(Path.Combine(folder, game), program.Work)) continue;
                 log($"It's a game for the {Games.Console(game)}: {game}");
                 if (folder == program.Fresh) return game;
                 File.Copy(Path.Combine(folder, game), Path.Combine(program.Fresh, Path.GetFileName(game)), true);

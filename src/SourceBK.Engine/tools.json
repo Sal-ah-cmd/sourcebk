@@ -754,7 +754,7 @@
               "bundled:node/cage.js"
             ],
             "patch": {
-              "\\\\?\\pipe\\uv\\%llu-%lu": "\\\\?\\pipe\\LOCAL\\%llu"
+              "\\\\?\\pipe\\uv\\%p-%lu": "\\\\?\\pipe\\LOCAL\\%p"
             }
           },
           "linux-x64": {
