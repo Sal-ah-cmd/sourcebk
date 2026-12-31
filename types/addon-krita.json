@@ -4,7 +4,7 @@
   "summary": "a plugin for Krita (Krita/PythonPlugin)",
   "kind": "add-on",
   "order": 13,
-  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "go.mod", "Cargo.toml"],
+  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "*.pro", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "Cargo.toml"],
   "read": {
     "what": { "in": ["*.desktop", "*/*.desktop", "*/*/*.desktop"], "find": "Krita/PythonPlugin", "take": "file" },
     "name": { "in": ["<what>"], "find": "^Name\\s*=\\s*(.+?)\\s*$", "or": "<repo>" },

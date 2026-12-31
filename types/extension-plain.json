@@ -4,7 +4,7 @@
   "summary": "a browser extension (manifest.json)",
   "kind": "browser extension",
   "order": 26,
-  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "go.mod", "Cargo.toml"],
+  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "*.pro", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "Cargo.toml"],
   "read": {
     "what": { "in": ["manifest.json", "*/manifest.json", "*/*/manifest.json"], "find": "\"manifest_version\"\\s*:\\s*[23]", "take": "file" },
     "name": { "in": ["<what>"], "find": "^\\s*\"name\"\\s*:\\s*\"(?!__MSG_)([^\"]{2,60})\"", "or": "<repo>" },

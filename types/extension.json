@@ -4,7 +4,7 @@
   "summary": "a browser extension (manifest.json)",
   "kind": "browser extension",
   "order": 25,
-  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "go.mod"],
+  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "*.pro", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts"],
   "read": {
     "script": {
       "in": "package.json",
