@@ -816,6 +816,9 @@
                 "if ((err2 instanceof UnsupportedEngineError && err2.wanted.pnpm) ?? opts3.engineStrict)": "if (false)",
                 "return createCloneOrCopyImporter(opts3);": "return copyPkg;",
                 "throw new PnpmError(\"INVALID_SELECTOR\", `Cannot parse the \"${selector}\" selector`);": "return { name: \"-\", bareSpecifier: \"*\" };"
+              },
+              "package/dist/worker.js": {
+                "return createCloneOrCopyImporter(opts2);": "return copyPkg;"
               }
             }
           }
@@ -852,6 +855,9 @@
               "package/dist/pnpm.cjs": {
                 "if ((err instanceof package_is_installable_1.UnsupportedEngineError && err.wanted.pnpm) ?? opts.engineStrict)": "if (false)",
                 "return createCloneOrCopyImporter();": "return copyPkg;"
+              },
+              "package/dist/worker.js": {
+                "return createCloneOrCopyImporter();": "return copyPkg;"
               }
             }
           }
@@ -887,6 +893,9 @@
             "change": {
               "package/dist/pnpm.cjs": {
                 "if ((err instanceof package_is_installable_1.UnsupportedEngineError && err.wanted.pnpm) ?? opts.engineStrict)": "if (false)",
+                "return createCloneOrCopyImporter();": "return copyPkg;"
+              },
+              "package/dist/worker.js": {
                 "return createCloneOrCopyImporter();": "return copyPkg;"
               }
             }

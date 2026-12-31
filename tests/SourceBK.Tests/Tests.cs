@@ -119,6 +119,7 @@ Group("swapping", () => Mine.Swapping(Equal, Path.Combine(temp, "swapping")));
 Group("editing", () => Mine.Editing(Equal, Path.Combine(temp, "editing")));
 Group("odd", () => Mine.Watching(Equal, Path.Combine(temp, "odd")));
 Group("ahead", () => Mine.Coming(Equal, Path.Combine(temp, "ahead")));
+Group("links", () => Doors.Linked(Equal, Path.Combine(temp, "links")));
 Group("door", () => { Doors.Words(Equal); Doors.Through(Equal, Path.Combine(temp, "door")); });
 Group("news", () => { Telling.Read(Equal); Telling.Between(Equal, Path.Combine(temp, "news")); });
 Group("locked", () => Lockers.Kept(Equal, Path.Combine(temp, "locked")));

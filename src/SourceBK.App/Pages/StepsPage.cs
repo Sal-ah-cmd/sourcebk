@@ -34,12 +34,12 @@ sealed class StepsPage(Recipe recipe, bool ask = false, Entry? asked = null) : P
             ask ? Ui.Note(Ui.Heading(Lang.Steps.Trust), Ui.Text(Lang.Steps.TrustAbout),
                 Ui.Flow(Ui.Button(Lang.Steps.Add(recipe.Name), Add, "main"), Ui.Button(Lang.Common.Cancel, Shell.Back))) : null,
             Ui.Heading(own ? Lang.Steps.Uses : Lang.Steps.Downloads), Ui.Card(Ui.Fields([.. gets])),
-            Ui.Heading(Lang.Steps.Runs),
+            there == null ? Ui.Heading(Lang.Steps.Runs) : Ui.Sides(Ui.Heading(Lang.Steps.Runs), Ui.Button(Lang.Fixing.Edit, () => Shell.Open(new FixPage(there.Recipe, there.Id)))),
             Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet($"{Lang.Steps.Online} {May(s)}".TrimEnd(), "Small"))), Scripts(build, Library.Find(recipe.Id)), .. build.Steps.Select(s => s.MayFail || s.Otherwise || s.Online ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s), "Small")) : (Control)Code(s.Command)),
                 build.Check == null ? null : Ui.Column(2, Code(build.Check.Run), Ui.Quiet(Lang.Steps.TriesOut, "Small"))])),
             Ui.Heading(Lang.Steps.Reach),
             Ui.Card(Ui.Column(8, Ui.Text(Address.Folder(recipe.Source) ? Lang.Steps.ReachCopy : Lang.Steps.ReachOwn), Ui.Text(build.Online ? Lang.Steps.PartlyOnline : Lang.Steps.Offline))),
-            Ui.Flow(there == null ? null : Ui.Button(Lang.Fixing.Edit, () => Shell.Open(new FixPage(there.Recipe, there.Id))), own ? null : Ui.Button(Lang.Steps.Save, Save)));
+            own ? null : Ui.Flow(Ui.Button(Lang.Steps.Save, Save)));
     }
 
     static StackPanel? Scripts(BuildEntry build, Entry? entry)

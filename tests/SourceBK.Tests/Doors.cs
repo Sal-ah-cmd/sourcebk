@@ -110,6 +110,45 @@ static class Doors
         equal("npm gets real packages through the door", (code, File.Exists(Path.Combine(folder.Source, "node_modules", "left-pad", "index.js")), room.Refused.Count), (0, true, 0));
     }
 
+    /// <summary>
+    /// Projects in several pieces link those to each other, and package managers keep links of their own. With the real Node.js,
+    /// where there's one, because the way it makes them is what has to work.
+    /// </summary>
+    public static void Linked(Action<string, object?, object?> equal, string temp)
+    {
+        string name = OperatingSystem.IsWindows() ? "node.exe" : "node";
+        if ((Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Select(p => Path.Combine(p, name)).FirstOrDefault(File.Exists) is not { } node) { Console.WriteLine("skipped: there's no Node.js here"); return; }
+        ProgramFolder folder = new Home(Path.Combine(temp, "library")).Program("demo");
+        LocalBuild place = new();
+        using IDisposable inside = place.Enter(folder);
+        foreach (string needed in new[] { folder.Temp, folder.Build, Path.Combine(folder.Source, "packages", "one") }) Directory.CreateDirectory(needed);
+        File.Copy(new FileInfo(node).ResolveLinkTarget(true)?.FullName ?? node, Path.Combine(folder.Source, name));
+        File.WriteAllText(Path.Combine(folder.Source, "packages", "one", "index.js"), "module.exports = 1");
+        File.WriteAllText(Path.Combine(folder.Source, ".settings"), "before");
+        File.WriteAllText(Path.Combine(folder.Source, "try.js"), """
+            const fs = require('fs'), path = require('path'), here = process.cwd(), temp = process.env.TEMP;
+            const tried = (name, what) => { try { what(); console.log('good: ' + name); } catch (e) { console.log(`bad: ${name}: ${e.code} ${e.syscall} ${e.message}`); } };
+            const link = (to, at) => () => { fs.mkdirSync(path.dirname(at), { recursive: true }); fs.symlinkSync(to, at, 'junction'); fs.readdirSync(at); };
+            tried('changes a file of the project', () => fs.writeFileSync('.settings', 'after'));
+            tried('a piece of the project', link(path.join(here, 'packages', 'one'), path.join(here, 'node_modules', 'one')));
+            tried('and it is found there', () => { if (require(path.join(here, 'node_modules', 'one')) !== 1) throw new Error('no'); });
+            tried('the build folder', link(path.join(here, '..', 'build'), path.join(temp, 'a', 'build')));
+            tried('a new folder', () => { fs.mkdirSync(path.join(here, 'fresh')); link(path.join(here, 'fresh'), path.join(temp, 'b', 'fresh'))(); });
+            tried('the project itself', link(here, path.join(temp, 'c', 'project')));
+            """);
+        Dictionary<string, string> env = Surroundings.Clean();
+        env["PATH"] = Surroundings.SystemPath;
+        foreach (string one in new[] { "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE" }) env[one] = place.Seen(folder, folder.Temp);
+        List<string> said = [];
+        int code = place.Run(new(folder, [], [], env, [], []), new($"./{name} try.js"), false, said.Add, default);
+        equal("Node.js runs in the sandbox", code, 0);
+        foreach (string bad in said.Where(s => !s.StartsWith("good: ", StringComparison.Ordinal) && !s.StartsWith("> ", StringComparison.Ordinal))) Console.WriteLine($"     {bad}");
+        equal("it can do all of that", (said.Count(s => s.StartsWith("good: ", StringComparison.Ordinal)), said.Count(s => s.StartsWith("bad: ", StringComparison.Ordinal))), (6, 0));
+        place.Ready(folder);
+        equal("and nothing of it is a way out once it has ended", Directory.Exists(Path.Combine(folder.Source, "node_modules", "one")), false);
+        equal("while what it led to is still there", File.Exists(Path.Combine(folder.Source, "packages", "one", "index.js")), true);
+    }
+
     /// <summary>With a real program in the real sandbox, and a site that's made up.</summary>
     public static void Through(Action<string, object?, object?> equal, string temp)
     {

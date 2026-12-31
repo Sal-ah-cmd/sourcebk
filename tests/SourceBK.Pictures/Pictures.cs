@@ -264,8 +264,7 @@ Find<TextBox>("Commands that build").Text = "cmake -S {source} -B {build}\nonlin
 Click("Save");
 Wait(0.5);
 Check("the user's own steps are kept", library.Find("furnace")!.Choices.Steps?.Steps.Count == 2);
-Click("Build");
-Click("See the steps");
+shell.Open(new StepsPage(library.Find("furnace")!.Recipe));
 Wait(0.5);
 Picture("own steps", 1000);
 Check("it says so, and which has internet", Has("These are your own steps. They stay for new versions.") && Has("With internet, but only to sites that are known for packages, and those you allow."));
