@@ -1251,13 +1251,13 @@ Check("and it can be let out again", library.Find("pencil")!.Choices.Locked == n
 
 // What's new
 Makers.Forget();
-Makers.Get = (_, _) => System.Text.Encoding.UTF8.GetBytes("""[{"tag_name":"v0.6.9","published_at":"2026-12-12T10:00:00Z","assets":[],"body":"## Drawing\r\n- Brushes can have **two colors** now, see [the manual](https://example.com)\r\n  - Their sizes follow the pressure of a pen\r\n- Large pictures open much faster\r\n\r\n## Fixed\r\n* Undo after closing a tab by @someone in https://github.com/a/pencil/pull/412\r\n\r\nThanks to everyone who helped!\r\n\r\n**Full Changelog**: https://github.com/a/pencil/compare/v0.6.8.3...v0.6.9"}]""");
-library.Change(library.Find("pencil")!, c => c with { Latest = "v0.6.9", Version = null, Skip = null });
+Makers.Get = (_, _) => System.Text.Encoding.UTF8.GetBytes("""[{"tag_name":"v1.0","published_at":"2026-12-12T10:00:00Z","assets":[],"body":"## Drawing\r\n- Brushes can have **two colors** now, see [the manual](https://example.com)\r\n  - Their sizes follow the pressure of a pen\r\n- Large pictures open much faster\r\n\r\n## Fixed\r\n* Undo after closing a tab by @someone in https://github.com/a/pencil/pull/412\r\n\r\nThanks to everyone who helped!\r\n\r\n**Full Changelog**: https://github.com/a/pencil/compare/v0.6.8.3...v1.0"}]""");
+library.Change(library.Find("pencil")!, c => c with { Latest = "v1.0", Version = null, Skip = null });
 shell.Go(Tab.Updates);
 Click(Lang.Program.WhatsNew);
 Wait(1);
 Picture("what's new", 800);
-Check("what its makers wrote is shown, without links", Has("Brushes can have two colors now, see the manual") && Has("Undo after closing a tab by @someone in #412") && Has(Lang.Notes.Update("0.6.9")));
+Check("what its makers wrote is shown, without links", Has("Brushes can have two colors now, see the manual") && Has("Undo after closing a tab by @someone in #412") && Has(Lang.Notes.Update("1.0")));
 Makers.Forget();
 Makers.Get = (_, _) => throw new Problem("There's no answer.");
 shell.Open(new NewsPage("pencil"));
@@ -1283,12 +1283,12 @@ Check("and taken back", library.Find("chat-window")!.Choices.Sites.Count == 0 &&
 
 // A version that has a known security problem
 Makers.Get = (_, _) => "[]"u8.ToArray();
-library.Change(library.Find("pencil")!, c => c with { Holes = [new() { Id = "CVE-2026-31337", About = "Opening a picture that someone made for it can run their code.", Fix = "v0.6.9" }] });
+library.Change(library.Find("pencil")!, c => c with { Holes = [new() { Id = "CVE-2026-31337", About = "Opening a picture that someone made for it can run their code.", Fix = "v1.0" }] });
 shell.Go(Tab.Library);
 Check("the library says so", Has(Lang.Programs.Risky(library.Find("pencil")!.Installed!.Version.TrimStart('v')), true));
 shell.Open(shell.PageOf("pencil"));
 Picture("program, a known problem", 1000);
-Check("and its page says what it is, and what ends it", Has(Lang.Holes.Has("Pencil " + Versions.Pretty(library.Find("pencil")!.Installed!.Version))) && Has(Lang.Notes.Update("0.6.9")) && Has($"{Lang.Holes.See}, CVE-2026-31337"));
+Check("and its page says what it is, and what ends it", Has(Lang.Holes.Has("Pencil " + Versions.Pretty(library.Find("pencil")!.Installed!.Version))) && Has(Lang.Notes.Update("1.0")) && Has($"{Lang.Holes.See}, CVE-2026-31337"));
 Click(Lang.Holes.Fine);
 Wait(0.5);
 Check("the user can know about it", !Has(Lang.Holes.Fine) && Library.Risks(library.Find("pencil")!).Count == 0);

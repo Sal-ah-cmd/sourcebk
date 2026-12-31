@@ -24,12 +24,8 @@ public sealed record Hole
 /// </summary>
 public static partial class Holes
 {
-    /// <summary>One line of the small list: these releases of this project have this problem.</summary>
-    internal sealed record Line(string Project, string Id, string About, IReadOnlyList<string> Releases)
-    {
-        public override string ToString() => $"{Project}\t{Id}\t{About}\t{string.Join(' ', Releases)}";
-        public static Line? Of(string text) => text.Split('\t') is [var project, var id, var about, var releases] ? new(project, id, about, releases.Split(' ', StringSplitOptions.RemoveEmptyEntries)) : null;
-    }
+    /// <summary>These releases of this project have this problem.</summary>
+    internal sealed record Line(string Project, string Id, string About, IReadOnlyList<string> Releases);
 
     /// <summary>What a program's makers have published themselves. "Range" says which versions have it, such as ">= 2.1.0, &lt; 2.8.0".</summary>
     public sealed record Told
@@ -70,7 +66,7 @@ public static partial class Holes
     {
         List<Line> lines = [];
         if (SourceCheck.Text(record, "id") is not { Length: > 0 and < 60 } id || id.Any(char.IsWhiteSpace) || SourceCheck.Text(record, "withdrawn") != null || SourceCheck.Part(record, "affected") is not { ValueKind: JsonValueKind.Array } affected) return lines;
-        string about = Notes.Short(SourceCheck.Text(record, "summary") ?? SourceCheck.Text(record, "details") ?? "", 200);
+        string about = Notes.Short(SourceCheck.Text(record, "summary") ?? SourceCheck.Text(record, "details") ?? "", 140);
         foreach (JsonElement one in affected.EnumerateArray())
         {
             if (SourceCheck.Part(one, "versions") is not { ValueKind: JsonValueKind.Array } versions || SourceCheck.Part(one, "ranges") is not { ValueKind: JsonValueKind.Array } ranges) continue;
@@ -88,21 +84,44 @@ public static partial class Holes
     /// </summary>
     public static int Make(string zip, string folder, DateTimeOffset now)
     {
-        List<string> lines = [];
+        List<Line> all = [];
         using (ZipArchive from = ZipFile.OpenRead(zip))
             foreach (ZipArchiveEntry entry in from.Entries.Where(e => e.Name.EndsWith(".json", StringComparison.Ordinal)))
             {
                 using Stream open = entry.Open();
-                try { using JsonDocument document = JsonDocument.Parse(open); lines.AddRange(Read(document.RootElement).Where(l => !l.Project.StartsWith("git.kernel.org/", StringComparison.Ordinal) && !l.Project.EndsWith("/linux", StringComparison.Ordinal)).Select(l => l.ToString())); }
+                try { using JsonDocument document = JsonDocument.Parse(open); all.AddRange(Read(document.RootElement).Where(l => !l.Project.StartsWith("git.kernel.org/", StringComparison.Ordinal) && !l.Project.EndsWith("/linux", StringComparison.Ordinal))); }
                 catch (JsonException) { }
             }
-        lines.Sort(StringComparer.Ordinal); // Those of one project next to each other, which also makes it smaller.
         Directory.CreateDirectory(folder);
         string list = Path.Combine(folder, "known.gz");
-        using (StreamWriter to = new(new GZipStream(File.Create(list), CompressionLevel.SmallestSize))) foreach (string line in lines) { to.Write(line); to.Write('\n'); }
-        File.WriteAllText(Path.Combine(folder, "known.txt"), $"{now:yyyy-MM-dd}\n{Files.Hash(list)}\n{lines.Count}\n");
-        return lines.Count;
+        using (StreamWriter to = new(new GZipStream(File.Create(list), CompressionLevel.SmallestSize)))
+            foreach (IGrouping<string, Line> project in all.GroupBy(l => l.Project).OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                // Most problems of a project are in a hundred of its releases or more, and in nearly the same ones. So those are written down once, in order, and each problem says from which to which.
+                List<string> releases = [.. project.SelectMany(l => l.Releases).Distinct().OrderBy(r => r, Comparer<string>.Create((a, b) => Versions.Compare(a, b) is not 0 and var way ? way : string.CompareOrdinal(a, b)))];
+                Dictionary<string, int> at = releases.Select((r, i) => (r, i)).ToDictionary(r => r.r, r => r.i);
+                to.Write($"{project.Key}\t{string.Join(' ', releases)}\n");
+                foreach (Line line in project.OrderBy(l => l.Id, StringComparer.Ordinal)) to.Write($"\t{line.Id}\t{line.About}\t{string.Join(' ', Spans(line.Releases.Select(r => at[r])))}\n");
+            }
+        File.WriteAllText(Path.Combine(folder, "known.txt"), $"{now:yyyy-MM-dd}\n{Files.Hash(list)}\n{all.Count}\n");
+        return all.Count;
     }
+
+    /// <summary>"3-58" for all from 3 to 58.</summary>
+    static IEnumerable<string> Spans(IEnumerable<int> numbers)
+    {
+        int from = -1, to = -2;
+        foreach (int number in numbers.Distinct().Order())
+        {
+            if (number == to + 1) { to = number; continue; }
+            if (from >= 0) yield return from == to ? $"{from}" : $"{from}-{to}";
+            from = to = number;
+        }
+        if (from >= 0) yield return from == to ? $"{from}" : $"{from}-{to}";
+    }
+
+    /// <summary>The same back again. What makes no sense is left out.</summary>
+    static List<string> Those(string spans, string[] releases) => [.. spans.Split(' ').SelectMany(span => span.Split('-') is var ends && int.TryParse(ends[0], out int from) && int.TryParse(ends[^1], out int to) && from >= 0 && to < releases.Length && from <= to ? releases[from..(to + 1)] : [])];
 
     /// <summary>The day the list on this PC was made, or null if there's none yet.</summary>
     public static DateTimeOffset? Made(Home home) => File.Exists(List(home)) && File.Exists(About(home)) && DateTimeOffset.TryParse(File.ReadLines(About(home)).FirstOrDefault(), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out DateTimeOffset made) ? made : null;
@@ -129,7 +148,7 @@ public static partial class Holes
             string part = List(home) + ".new";
             File.WriteAllBytes(part, list);
             Files.Retry(() => File.Move(part, List(home), true));
-            log($"Got the list of known security problems of {fresh[0]}, with {fresh[2]} lines");
+            log($"Got the list of known security problems of {fresh[0]}, with {fresh[2]} of them");
         }
         Files.Write(About(home), $"{fresh[0]}\n{fresh[1]}\n{fresh[2]}\n{now:O}\n");
     }
@@ -144,7 +163,15 @@ public static partial class Holes
         {
             if (!File.Exists(List(home))) yield break;
             using StreamReader from = new(new GZipStream(File.OpenRead(List(home)), CompressionMode.Decompress));
-            while (from.ReadLine() is { } text) if (text.IndexOf('\t') is > 0 and var end && projects.Contains(text[..end]) && Line.Of(text) is { } line) yield return line;
+            string project = "";
+            string[]? releases = null;
+            while (from.ReadLine() is { } text)
+                if (text.Length > 0 && text[0] != '\t')
+                {
+                    project = text[..Math.Max(0, text.IndexOf('\t'))];
+                    releases = projects.Contains(project) ? text[(project.Length + 1)..].Split(' ') : null;
+                }
+                else if (releases != null && text.Split('\t') is [_, var id, var said, var spans]) yield return new(project, id, said, Those(spans, releases));
         }
     }
 

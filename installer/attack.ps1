@@ -265,7 +265,8 @@ Get-Process Hostile -ErrorAction SilentlyContinue | Stop-Process -Force
 Next 'leave=1' 'five'
 & $sourcebk build hostile
 & $sourcebk remove hostile
-Check 'removing it leaves nothing of it' (-not (Test-Path $hostile))
+Check 'removing it leaves nothing but the folder it had while it was locked in' (-not (Get-ChildItem $hostile -Recurse -File -Force | Where-Object FullName -NotLike "$hostile\locked\*"))
+Remove-Item -Recurse -Force $hostile
 Check 'and the user''s files are as they were' ((Own) -eq $own)
 
 $other | Stop-Process -Force

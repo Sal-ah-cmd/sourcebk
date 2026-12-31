@@ -15,7 +15,7 @@ static class Listed
     public static void Problems(Action<string, object?, object?> equal, string temp)
     {
         equal("an address is the same however it's written", string.Join(' ', new[] { "https://github.com/Godot/Demo", "https://github.com/godot/demo.git", "https://github.com/godot/demo/", "git://github.com/godot/demo" }.Select(Holes.Project).Distinct()), "github.com/godot/demo");
-        static string Said(string json) { using JsonDocument all = JsonDocument.Parse(json); return string.Join(" | ", Holes.Read(all.RootElement).Select(l => l.ToString().Replace('\t', ';'))); }
+        static string Said(string json) { using JsonDocument all = JsonDocument.Parse(json); return string.Join(" | ", Holes.Read(all.RootElement).Select(l => $"{l.Project};{l.Id};{l.About};{string.Join(' ', l.Releases)}")); }
         equal("a record is read", Said(Record("CVE-2026-1", "https://github.com/a/Demo.git", "A **bad** picture\\nlets `anyone` in", "v1.0", "v1.1")), "github.com/a/demo;CVE-2026-1;A bad picture lets anyone in;v1.0 v1.1");
         equal("one that was taken back isn't", Said("""{"id":"CVE-1","withdrawn":"2026-01-01T00:00:00Z","affected":[{"ranges":[{"type":"GIT","repo":"https://github.com/a/b"}],"versions":["1"]}]}"""), "");
         equal("nor is one about a package, or one that names no version", Said("""{"id":"CVE-1","affected":[{"ranges":[{"type":"SEMVER","events":[]}],"versions":["1"]},{"ranges":[{"type":"GIT","repo":"https://github.com/a/b"}]}]}"""), "");
@@ -50,10 +50,12 @@ static class Listed
             string Its() => string.Join(' ', library.Find("demo")!.Choices.Holes.OrderBy(h => h.Id, StringComparer.Ordinal).Select(h => $"{h.Id}:{h.Fix ?? "none"}"));
             Have("v1.1");
             string first = Record("CVE-2026-1", "https://github.com/a/demo", "Bad pictures", "v1.0", "v1.1"), other = Record("CVE-2026-2", "https://github.com/a/other", "Something else", "v1.1"), kernel = Record("CVE-2026-9", "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux", "Not here", "v6.1");
-            Publish(now, first, other, kernel);
-            equal("the small list has no Linux kernel in it", server.Values.Last().Split('\n')[2], "2");
+            Publish(now, first, other, kernel, Record("CVE-2026-5", "https://github.com/a/many", "Many", "v1.10", "v1.2", "v0.9", "v0.9-beta1"), Record("CVE-2026-6", "https://github.com/a/many", "Fewer", "v1.0", "v1.10"));
+            equal("the small list has no Linux kernel in it", server.Values.Last().Split('\n')[2], "4");
             equal("without a list, nothing is said", library.Compare().Count, 0);
             Holes.Refresh(library, now, _ => { }, default);
+            Holes.Line whole = Holes.For(library.Home, ["https://github.com/A/Many"])["github.com/a/many"].First();
+            equal("releases come out of it as they went in", (whole.Id, whole.About, string.Join(' ', whole.Releases)), ("CVE-2026-5", "Many", "v0.9-beta1 v0.9 v1.2 v1.10"));
             equal("the makers' own page is asked, and the list comes", Asked(), "security-advisories known.txt known.gz");
             equal("a program that has a problem is found", (library.Compare().Count, library.Find("demo")!.Choices.Holes is [{ Id: "CVE-2026-1", About: "Bad pictures", Fix: null }]), (1, true));
             equal("and that's said once", library.Compare().Count, 0);

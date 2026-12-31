@@ -164,17 +164,20 @@ This finds changes, it doesn't stop them. A shortcut in the Start menu starts th
 
 Its shortcuts and file types go through SourceBK then. If you uninstall SourceBK and keep your programs, they open without the lock again.
 
-What it doesn't do: the program is on your screen, so it can see what's on there, and what you copy. Windows' lock is made of file permissions, so files on drives without any, such as most USB sticks, are open to it. And not every program works like this. SourceBK shows whether it started well locked in when it was tried, but that doesn't say that everything in it works. Programs that keep their settings in the registry forget them. If something doesn't work, let it out again. Then it has its settings from before, and what it saved meanwhile stays in its own folder.
+What it doesn't do: the program is on your screen, so it can see what's on there and, while you work in it, what you copy. Windows' lock is made of file permissions, so files on drives without any, such as most USB sticks, are open to it. And not every program works like this. SourceBK shows whether it started well locked in when it was tried, but that doesn't say that everything in it works. Programs that keep their settings in the registry forget them. If something doesn't work, let it out again. Then it has its settings from before, and what it saved meanwhile stays in its own folder.
 
 Command line tools can't be locked in yet.
 
 ## Known security problems
 
-Once a day, the background check gets a public list from [OSV](https://osv.dev), which collects such reports from many places. It's compared on your PC, so nobody learns which programs you have. If the version you use is on it, SourceBK says so and shows what it's about. If the newest version doesn't have the problem, it goes in without the usual wait of three days. A version that you picked yourself stays, but SourceBK still tells you.
+Once a day, the background check looks in two places:
 
-The first time, all of the list has to be downloaded. Later, it's only what changed. `sourcebk known` does it at once. A switch in the settings turns it off.
+- **What the makers say.** Projects on GitHub can publish security problems themselves, and which versions have them. SourceBK asks GitHub for that, as it does for new versions.
+- **A public list.** [OSV](https://osv.dev) collects such reports for all projects. That's 250 MB, so a small list is made of it on the `known` branch of this repo. Every copy of SourceBK gets the same list and compares it on its own PC, so it tells nobody which programs you have.
 
-For small projects, hardly anyone reports such problems. So no warning doesn't mean that there's none. Only releases can be looked up, not the newest code of a project, and not the packages that a program was built with.
+If the version you use has one, SourceBK says so and shows what it's about. If the newest version doesn't have it, that one goes in without the usual wait of three days. A version that you picked yourself stays, but SourceBK still tells you. `sourcebk known` looks at once. A switch in the settings turns it off.
+
+For small projects, hardly anyone reports such problems. So no warning doesn't mean that there's none. Records can also be wrong about versions, because people write them by hand. Only releases can be looked up, not the newest code of a project, and not the packages that a program was built with.
 
 ## What isn't a program with windows
 

@@ -42,13 +42,18 @@ static class Lockers
                 if (!windows) File.SetUnixFileMode(file, (UnixFileMode)0b111_101_101);
                 Files.Write(Path.Combine(f.App, ProgramFolder.Record), Json.Text(new Built { Name = "Demo", Version = "1.0", Source = entry.Recipe.Source, Start = start, Files = Files.Fingerprints(f.App) }));
             }
+            string Its0() // Also while it's still being written.
+            {
+                try { using StreamReader open = new(new FileStream(report, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)); return open.ReadToEnd().TrimEnd(); }
+                catch (IOException) { return ""; }
+            }
             string Run(string? file = null)
             {
                 if (File.Exists(report)) File.Delete(report);
                 library.Open(library.Find("demo")!, file);
-                for (int i = 0; i < 100 && !(File.Exists(report) && File.ReadAllText(report).TrimEnd().EndsWith("done", StringComparison.Ordinal)); i++) Thread.Sleep(100);
+                for (int i = 0; i < 100 && !Its0().EndsWith("done", StringComparison.Ordinal); i++) Thread.Sleep(100);
                 for (int i = 0; i < 50 && Library.Running(library.Find("demo")!); i++) Thread.Sleep(100);
-                return File.Exists(report) ? string.Join(' ', File.ReadAllLines(report).Select(l => l.Trim()).Where(l => l != "done")) : "nothing";
+                return File.Exists(report) ? string.Join(' ', Its0().Split('\n').Select(l => l.Trim()).Where(l => l != "done")) : "nothing";
             }
             string Its(params string[] parts) => Path.Combine([home, .. parts]);
             string places = windows ? Its("AppData", "Roaming") : Its(".config");
