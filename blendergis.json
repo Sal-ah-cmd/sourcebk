@@ -1,0 +1,33 @@
+{
+  "recipe": 1,
+  "name": "BlenderGIS",
+  "summary": "github.com/domlysz/BlenderGIS",
+  "kind": "add-on",
+  "source": "https://github.com/domlysz/BlenderGIS",
+  "type": "Blender add-on",
+  "found": {},
+  "license": "GPL 3",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {},
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      },
+      "goes to": "blender"
+    }
+  }
+}

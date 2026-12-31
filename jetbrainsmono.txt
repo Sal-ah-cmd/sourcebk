@@ -1,0 +1,202 @@
+04:38:24 SourceBK building JetBrainsMono 2.304 for windows-x64, 2026-12-31 04:38
+04:38:26 From https://github.com/JetBrains/JetBrainsMono
+04:38:26  * [new tag]         v2.304     -> v2.304
+04:38:26 HEAD is now at cd5227b 2.304 - reverting the change in dot accent #589
+04:38:26 Source is commit cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9
+04:38:26 Worked out: python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --only-binary :all: --upgrade --target sourcebk-fontmake -r sourcebk-fontmake.txt
+04:38:26 Worked out: try: python -m fontmake "sources/JetBrainsMono-Italic.glyphs" -i -o ttf --output-dir {out} --no-production-names
+04:38:26 Worked out: or: python -m fontmake "sources/JetBrainsMono-Italic.glyphs" -o variable --output-dir {out}
+04:38:26 Worked out: try: python -m fontmake "sources/JetBrainsMono.glyphs" -i -o ttf --output-dir {out} --no-production-names
+04:38:26 Worked out: or: python -m fontmake "sources/JetBrainsMono.glyphs" -o variable --output-dir {out}
+04:38:28 Using python 3.14.11
+04:38:28 Using git-answers 1
+04:38:28 Using door 1
+04:38:28 Adding sourcebk-fontmake.txt, which the project doesn't have
+04:38:28 > python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --only-binary :all: --upgrade --target sourcebk-fontmake -r sourcebk-fontmake.txt
+04:38:28 Failed to find real location of T:\python-3.14.11\python\python.exe
+04:38:30 Connected to pypi.org
+04:38:30 Connected to files.pythonhosted.org
+04:38:34 > python -m fontmake sources/JetBrainsMono-Italic.glyphs -i -o ttf --output-dir B:/out --no-production-names
+04:38:34 Failed to find real location of T:\python-3.14.11\python\python.exe
+04:38:35 INFO:fontmake.font_project:Building master UFOs and designspace from Glyphs source
+04:38:35 INFO:glyphsLib.parser:Parsing .glyphs file
+04:38:35 INFO:glyphsLib.builder:Running 'apply_origin_anchor' transformation
+04:38:35 INFO:glyphsLib.builder:Running 'resolve_reverse_bracket_layers' transformation
+04:38:35 INFO:glyphsLib.builder:Running 'align_alternate_layers' transformation
+04:38:35 INFO:glyphsLib.builder:Running 'propagate_all_anchors' transformation
+04:38:37 INFO:fontmake.font_project:Loading 3 DesignSpace source UFOs
+04:38:37 INFO:fontmake.font_project:Interpolating master UFOs from designspace
+04:38:37 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono Thin Italic'
+04:38:38 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono ExtraLight Italic'
+04:38:38 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono Light Italic'
+04:38:38 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono Italic'
+04:38:38 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono Medium Italic'
+04:38:39 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono SemiBold Italic'
+04:38:39 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono Bold Italic'
+04:38:39 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono ExtraBold Italic'
+04:38:39 INFO:fontmake.font_project:Building TTF for JetBrainsMono-ThinItalic
+04:38:39 INFO:ufo2ft:Pre-processing glyphs
+04:38:39 INFO:ufo2ft.filters:Running SkipExportGlyphsFilter on JetBrainsMono-ThinItalic
+04:38:39 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on JetBrainsMono-ThinItalic
+04:38:40 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on JetBrainsMono-ThinItalic
+04:38:40 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on JetBrainsMono-ThinItalic
+04:38:41 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on JetBrainsMono-ThinItalic
+04:38:41 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 1: 260, 2: 3594, 3: 518, 4: 51, 5: 77, 6: 2
+04:38:41 INFO:ufo2ft:Building OpenType tables
+04:38:42 INFO:fontmake.font_project:Saving B:\temp\tmpjwx05414.ttf
+04:38:43 INFO:fontmake.font_project:Autohinting B:/out\JetBrainsMono-ThinItalic.ttf
+04:38:43 fontmake: Error: In 'sources\\JetBrainsMono-Italic.glyphs' -> 'master_ufo\\JetBrainsMono.designspace' -> '..\\temp\\tmpjwx05414.ttf': ttfautohint not found; try `pip install ttfautohint-py`
+04:38:43 That step may fail. Going on without it.
+04:38:43 > python -m fontmake sources/JetBrainsMono-Italic.glyphs -o variable --output-dir B:/out
+04:38:43 Failed to find real location of T:\python-3.14.11\python\python.exe
+04:38:44 INFO:fontmake.font_project:Building master UFOs and designspace from Glyphs source
+04:38:44 INFO:glyphsLib.parser:Parsing .glyphs file
+04:38:44 INFO:glyphsLib.builder:Running 'apply_origin_anchor' transformation
+04:38:44 INFO:glyphsLib.builder:Running 'resolve_reverse_bracket_layers' transformation
+04:38:44 INFO:glyphsLib.builder:Running 'align_alternate_layers' transformation
+04:38:44 INFO:glyphsLib.builder:Running 'propagate_all_anchors' transformation
+04:38:46 INFO:fontmake.font_project:Loading 3 DesignSpace source UFOs
+04:38:46 INFO:fontmake.font_project:Building variable fonts B:/out\JetBrainsMono-VF.ttf
+04:38:46 INFO:ufo2ft:Features are compatible across masters; building later
+04:38:46 INFO:ufo2ft:Pre-processing glyphs
+04:38:46 INFO:ufo2ft.filters:Running interpolatable SkipExportGlyphsIFilter
+04:38:46 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on JetBrainsMono-ThinItalic
+04:38:46 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on JetBrainsMono-Italic
+04:38:46 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on JetBrainsMono-ExtraBold
+04:38:46 INFO:ufo2ft.filters:Running interpolatable DecomposeComponentsIFilter
+04:38:47 INFO:fontTools.cu2qu.ufo:New spline lengths: 1: 119, 2: 3272, 3: 913, 4: 55, 5: 88, 6: 3
+04:38:47 INFO:ufo2ft:Building OpenType tables for JetBrainsMono-ThinItalic
+04:38:47 INFO:ufo2ft:Building OpenType tables for JetBrainsMono-Italic
+04:38:47 INFO:ufo2ft:Building OpenType tables for JetBrainsMono-ExtraBold
+04:38:47 INFO:ufo2ft:Building variable font: JetBrainsMono-VF
+04:38:47 INFO:fontTools.varLib:Axes:
+04:38:47 [{'axisLabels': [],
+04:38:47   'axisOrdering': None,
+04:38:47   'default': 400.0,
+04:38:47   'hidden': False,
+04:38:47   'labelNames': {'en': 'Weight'},
+04:38:47   'map': [(100.0, 100),
+04:38:47           (200.0, 220),
+04:38:47           (300.0, 320),
+04:38:47           (400.0, 400),
+04:38:47           (500.0, 460),
+04:38:47           (600.0, 520),
+04:38:47           (700.0, 634),
+04:38:47           (800.0, 800)],
+04:38:47   'maximum': 800.0,
+04:38:47   'minimum': 100.0,
+04:38:47   'name': 'Weight',
+04:38:47   'tag': 'wght'}]
+04:38:47 INFO:fontTools.varLib:Internal master locations:
+04:38:47 [{'Weight': 100}, {'Weight': 400}, {'Weight': 800}]
+04:38:47 INFO:fontTools.varLib:Internal axis supports:
+04:38:47 {'Weight': [100, 400, 800]}
+04:38:47 INFO:fontTools.varLib:Normalized master locations:
+04:38:47 [{'Weight': -1.0}, {'Weight': 0.0}, {'Weight': 1.0}]
+04:38:47 INFO:fontTools.varLib:Index of base master: 1
+04:38:47 INFO:fontTools.varLib:Building variable font
+04:38:47 INFO:fontTools.varLib:Loading master fonts
+04:38:47 INFO:fontTools.varLib:Generating fvar
+04:38:47 INFO:fontTools.varLib:Building variations tables
+04:38:47 INFO:fontTools.varLib:Generating avar
+04:38:47 INFO:fontTools.varLib:Generating MVAR
+04:38:47 INFO:fontTools.varLib:Generating HVAR
+04:38:47 INFO:fontTools.varLib:Generating gvar
+04:38:48 INFO:fontTools.varLib:Merging TT hinting
+04:38:48 INFO:ufo2ft:Compiling variable features for JetBrainsMono-VF
+04:38:49 INFO:ufo2ft.postProcessor:Renaming glyphs to final production names
+04:38:49 INFO:fontmake.font_project:Saving B:/out\JetBrainsMono-VF.ttf
+04:38:50 > python -m fontmake sources/JetBrainsMono.glyphs -i -o ttf --output-dir B:/out --no-production-names
+04:38:50 Failed to find real location of T:\python-3.14.11\python\python.exe
+04:38:51 INFO:fontmake.font_project:Building master UFOs and designspace from Glyphs source
+04:38:51 INFO:glyphsLib.parser:Parsing .glyphs file
+04:38:51 INFO:glyphsLib.builder:Running 'apply_origin_anchor' transformation
+04:38:51 INFO:glyphsLib.builder:Running 'resolve_reverse_bracket_layers' transformation
+04:38:51 INFO:glyphsLib.builder:Running 'align_alternate_layers' transformation
+04:38:51 INFO:glyphsLib.builder:Running 'propagate_all_anchors' transformation
+04:38:53 INFO:fontmake.font_project:Loading 3 DesignSpace source UFOs
+04:38:53 INFO:fontmake.font_project:Interpolating master UFOs from designspace
+04:38:53 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono Thin'
+04:38:54 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono ExtraLight'
+04:38:54 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono Light'
+04:38:54 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono Regular'
+04:38:54 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono Medium'
+04:38:55 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono SemiBold'
+04:38:55 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono Bold'
+04:38:55 INFO:fontmake.font_project:Generating instance UFO for 'JetBrains Mono ExtraBold'
+04:38:55 INFO:fontmake.font_project:Building TTF for JetBrainsMono-Thin
+04:38:55 INFO:ufo2ft:Pre-processing glyphs
+04:38:55 INFO:ufo2ft.filters:Running SkipExportGlyphsFilter on JetBrainsMono-Thin
+04:38:55 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on JetBrainsMono-Thin
+04:38:55 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on JetBrainsMono-Thin
+04:38:55 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on JetBrainsMono-Thin
+04:38:57 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on JetBrainsMono-Thin
+04:38:57 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 1: 263, 2: 3591, 3: 496, 4: 49, 5: 78, 6: 2
+04:38:57 INFO:ufo2ft:Building OpenType tables
+04:38:58 INFO:fontmake.font_project:Saving B:\temp\tmprf4cegtk.ttf
+04:38:58 INFO:fontmake.font_project:Autohinting B:/out\JetBrainsMono-Thin.ttf
+04:38:58 fontmake: Error: In 'sources\\JetBrainsMono.glyphs' -> 'master_ufo\\JetBrainsMono.designspace' -> '..\\temp\\tmprf4cegtk.ttf': ttfautohint not found; try `pip install ttfautohint-py`
+04:38:58 That step may fail. Going on without it.
+04:38:58 > python -m fontmake sources/JetBrainsMono.glyphs -o variable --output-dir B:/out
+04:38:58 Failed to find real location of T:\python-3.14.11\python\python.exe
+04:38:59 INFO:fontmake.font_project:Building master UFOs and designspace from Glyphs source
+04:38:59 INFO:glyphsLib.parser:Parsing .glyphs file
+04:39:00 INFO:glyphsLib.builder:Running 'apply_origin_anchor' transformation
+04:39:00 INFO:glyphsLib.builder:Running 'resolve_reverse_bracket_layers' transformation
+04:39:00 INFO:glyphsLib.builder:Running 'align_alternate_layers' transformation
+04:39:00 INFO:glyphsLib.builder:Running 'propagate_all_anchors' transformation
+04:39:01 INFO:fontmake.font_project:Loading 3 DesignSpace source UFOs
+04:39:02 INFO:fontmake.font_project:Building variable fonts B:/out\JetBrainsMono-VF.ttf
+04:39:02 INFO:ufo2ft:Features are compatible across masters; building later
+04:39:02 INFO:ufo2ft:Pre-processing glyphs
+04:39:02 INFO:ufo2ft.filters:Running interpolatable SkipExportGlyphsIFilter
+04:39:02 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on JetBrainsMono-Thin
+04:39:02 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on JetBrainsMono-Regular
+04:39:02 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on JetBrainsMono-ExtraBold
+04:39:02 INFO:ufo2ft.filters:Running interpolatable DecomposeComponentsIFilter
+04:39:02 INFO:fontTools.cu2qu.ufo:New spline lengths: 1: 118, 2: 3284, 3: 875, 4: 56, 5: 89, 6: 2
+04:39:02 INFO:ufo2ft:Building OpenType tables for JetBrainsMono-Thin
+04:39:03 INFO:ufo2ft:Building OpenType tables for JetBrainsMono-Regular
+04:39:03 INFO:ufo2ft:Building OpenType tables for JetBrainsMono-ExtraBold
+04:39:03 INFO:ufo2ft:Building variable font: JetBrainsMono-VF
+04:39:03 INFO:fontTools.varLib:Axes:
+04:39:03 [{'axisLabels': [],
+04:39:03   'axisOrdering': None,
+04:39:03   'default': 400.0,
+04:39:03   'hidden': False,
+04:39:03   'labelNames': {'en': 'Weight'},
+04:39:03   'map': [(100.0, 100),
+04:39:03           (200.0, 220),
+04:39:03           (300.0, 320),
+04:39:03           (400.0, 400),
+04:39:03           (500.0, 460),
+04:39:03           (600.0, 520),
+04:39:03           (700.0, 634),
+04:39:03           (800.0, 800)],
+04:39:03   'maximum': 800.0,
+04:39:03   'minimum': 100.0,
+04:39:03   'name': 'Weight',
+04:39:03   'tag': 'wght'}]
+04:39:03 INFO:fontTools.varLib:Internal master locations:
+04:39:03 [{'Weight': 100}, {'Weight': 400}, {'Weight': 800}]
+04:39:03 INFO:fontTools.varLib:Internal axis supports:
+04:39:03 {'Weight': [100, 400, 800]}
+04:39:03 INFO:fontTools.varLib:Normalized master locations:
+04:39:03 [{'Weight': -1.0}, {'Weight': 0.0}, {'Weight': 1.0}]
+04:39:03 INFO:fontTools.varLib:Index of base master: 1
+04:39:03 INFO:fontTools.varLib:Building variable font
+04:39:03 INFO:fontTools.varLib:Loading master fonts
+04:39:03 INFO:fontTools.varLib:Generating fvar
+04:39:03 INFO:fontTools.varLib:Building variations tables
+04:39:03 INFO:fontTools.varLib:Generating avar
+04:39:03 INFO:fontTools.varLib:Generating MVAR
+04:39:03 INFO:fontTools.varLib:Generating HVAR
+04:39:03 INFO:fontTools.varLib:Generating gvar
+04:39:03 INFO:fontTools.varLib:Merging TT hinting
+04:39:03 INFO:ufo2ft:Compiling variable features for JetBrainsMono-VF
+04:39:05 INFO:ufo2ft.postProcessor:Renaming glyphs to final production names
+04:39:05 INFO:fontmake.font_project:Saving B:/out\JetBrainsMono-VF.ttf
+04:39:05 Found 1 fonts: JetBrains Mono Regular
+04:39:05 Windows Defender found nothing.
+04:39:05 Finished in 40 seconds
+04:39:05 Installed 2.304

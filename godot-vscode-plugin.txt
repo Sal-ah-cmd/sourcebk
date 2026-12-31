@@ -1,0 +1,85 @@
+04:38:24 SourceBK building godot-tools 2.7.1 for windows-x64, 2026-12-31 04:38
+04:38:24 From https://github.com/godotengine/godot-vscode-plugin
+04:38:24  * [new tag]         2.7.1      -> 2.7.1
+04:38:25 HEAD is now at 7317ea2 Bump to version 2.7.1
+04:38:25 Source is commit 7317ea204260dfa0ba9165e52c599f7fb71fa14d
+04:38:25 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+04:38:25 Worked out: node node_modules/@vscode/vsce/vsce package --allow-missing-repository --skip-license --allow-star-activation -o {out}/godot-vscode-plugin.vsix
+04:38:26 Using node 22.24.0
+04:38:26 Using git-answers 1
+04:38:26 Using door 1
+04:38:26 > T:/node-22.24.0/node-v22.24.0-win-x64/node.exe T:/node-22.24.0/node-v22.24.0-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+04:38:26 (node:7244) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+04:38:26 (Use `node --trace-warnings ...` to show where the warning was created)
+04:38:27 Connected to registry.npmjs.org
+04:38:28 npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+04:38:29 npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+04:38:29 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+04:38:30 npm warn deprecated chai-subset@1.6.0: functionality of this lib is built-in to chai now. see more details here: https://github.com/debitoor/chai-subset/pull/85
+04:38:30 npm warn deprecated @humanwhocodes/config-array@0.13.0: Use @eslint/config-array instead
+04:38:31 npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+04:38:31 npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+04:38:31 npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+04:38:31 npm warn deprecated glob@8.1.0: Glob versions prior to v9 are no longer supported
+04:38:31 npm warn deprecated @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+04:38:31 npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+04:38:35 npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+04:38:39 
+04:38:39 added 558 packages in 12s
+04:38:39 Not run, because nobody has agreed to it: npm rebuild @biomejs/biome@1.9.4
+04:38:39 > node node_modules/@vscode/vsce/vsce package --allow-missing-repository --skip-license --allow-star-activation -o B:/out/godot-vscode-plugin.vsix
+04:38:39 Executing prepublish script 'npm run vscode:prepublish'...
+04:38:40 
+04:38:40 > godot-tools@2.7.1 vscode:prepublish
+04:38:40 > npm run esbuild-base -- --minify
+04:38:40 
+04:38:40 
+04:38:40 > godot-tools@2.7.1 esbuild-base
+04:38:40 > esbuild ./src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --minify
+04:38:40 
+04:38:40 Access is denied.
+04:38:40 
+04:38:40   out\extension.js  672.7kb
+04:38:40 
+04:38:40 Done in 57ms
+04:38:41  INFO  Files included in the VSIX:
+04:38:41 godot-tools-2.7.1.vsix
+04:38:41 ├─ [Content_Types].xml 
+04:38:41 ├─ extension.vsixmanifest 
+04:38:41 └─ extension/
+04:38:41    ├─ CHANGELOG.md [24.02 KB]
+04:38:41    ├─ LICENSE.txt 
+04:38:41    ├─ README.md [8.85 KB]
+04:38:41    ├─ icon.png [4.42 KB]
+04:38:41    ├─ package.json [26.96 KB]
+04:38:41    ├─ configurations/
+04:38:41    │  ├─ gdresource.language-configuration.json [0.32 KB]
+04:38:41    │  ├─ gdscript.language-configuration.json [0.75 KB]
+04:38:41    │  ├─ gdshader.language-configuration.json [0.35 KB]
+04:38:41    │  └─ snippets.json [5.72 KB]
+04:38:41    ├─ media/
+04:38:41    │  ├─ docs.css [0.75 KB]
+04:38:41    │  ├─ pagemap.js [10.61 KB]
+04:38:41    │  └─ prism.css [2.01 KB]
+04:38:41    ├─ out/
+04:38:41    │  └─ extension.js [672.75 KB]
+04:38:41    ├─ resources/
+04:38:41    │  ├─ InstanceOptions.svg [0.47 KB]
+04:38:41    │  ├─ godot_icon.svg [7.81 KB]
+04:38:41    │  ├─ onig.wasm [462.06 KB]
+04:38:41    │  ├─ pin_off.svg [0.42 KB]
+04:38:41    │  ├─ pin_on.svg [0.42 KB]
+04:38:41    │  ├─ godot_icons/ (1018 files) [392.71 KB]
+04:38:41    │  └─ other_icons/ (4 files) [4.07 KB]
+04:38:41    └─ syntaxes/
+04:38:41       ├─ GDResource.tmLanguage.json [6.3 KB]
+04:38:41       ├─ GDScript.tmLanguage.json [23.39 KB]
+04:38:41       └─ GDShader.tmLanguage.json [7.61 KB]
+04:38:41 
+04:38:41 => Run vsce ls --tree to see all included files.
+04:38:41 
+04:38:42  DONE  Packaged: B:/out/godot-vscode-plugin.vsix (1045 files, 798.48 KB)
+04:38:42 It's an add-on for VS Code with 1 files
+04:38:46 Windows Defender found nothing.
+04:38:46 Finished in 22 seconds
+04:38:46 Installed 2.7.1

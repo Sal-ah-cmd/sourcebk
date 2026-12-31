@@ -1,0 +1,70 @@
+04:38:27 SourceBK building Pixelify-Sans 2023-10-12 05:32 for windows-x64, 2026-12-31 04:38
+04:38:28 From https://github.com/eifetx/Pixelify-Sans
+04:38:28  * [new ref]         39df74aba80df8157546034b878e8be1eb565ced -> refs/sourcebk/code
+04:38:28 HEAD is now at 39df74a Update README.md
+04:38:28 Source is commit 39df74aba80df8157546034b878e8be1eb565ced
+04:38:28 Worked out: python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --only-binary :all: --upgrade --target sourcebk-fontmake -r sourcebk-fontmake.txt
+04:38:28 Worked out: try: python -m fontmake "sources/PixelifySans.glyphs" -i -o ttf --output-dir {out} --no-production-names
+04:38:28 Worked out: or: python -m fontmake "sources/PixelifySans.glyphs" -o variable --output-dir {out}
+04:38:29 Using python 3.14.11
+04:38:29 Using git-answers 1
+04:38:29 Using door 1
+04:38:29 Adding sourcebk-fontmake.txt, which the project doesn't have
+04:38:29 > python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --only-binary :all: --upgrade --target sourcebk-fontmake -r sourcebk-fontmake.txt
+04:38:29 Failed to find real location of T:\python-3.14.11\python\python.exe
+04:38:31 Connected to pypi.org
+04:38:31 Connected to files.pythonhosted.org
+04:38:35 > python -m fontmake sources/PixelifySans.glyphs -i -o ttf --output-dir B:/out --no-production-names
+04:38:35 Failed to find real location of T:\python-3.14.11\python\python.exe
+04:38:36 INFO:fontmake.font_project:Building master UFOs and designspace from Glyphs source
+04:38:36 INFO:glyphsLib.parser:Parsing .glyphs file
+04:38:36 INFO:glyphsLib.builder:Running 'apply_origin_anchor' transformation
+04:38:36 INFO:glyphsLib.builder:Running 'resolve_reverse_bracket_layers' transformation
+04:38:36 INFO:glyphsLib.builder:Running 'align_alternate_layers' transformation
+04:38:36 INFO:glyphsLib.builder:Running 'propagate_all_anchors' transformation
+04:38:37 INFO:fontmake.font_project:Loading 2 DesignSpace source UFOs
+04:38:37 INFO:fontmake.font_project:Interpolating master UFOs from designspace
+04:38:37 INFO:fontmake.font_project:Generating instance UFO for 'Pixelify Sans Regular'
+04:38:37 INFO:fontmake.font_project:Generating instance UFO for 'Pixelify Sans Medium'
+04:38:37 INFO:fontmake.font_project:Generating instance UFO for 'Pixelify Sans SemiBold'
+04:38:37 INFO:fontmake.font_project:Generating instance UFO for 'Pixelify Sans Bold'
+04:38:37 INFO:fontmake.font_project:Building TTF for PixelifySans-Regular
+04:38:37 INFO:ufo2ft:Pre-processing glyphs
+04:38:37 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on PixelifySans-Regular
+04:38:37 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on PixelifySans-Regular
+04:38:37 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on PixelifySans-Regular
+04:38:38 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on PixelifySans-Regular
+04:38:38 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 
+04:38:38 INFO:ufo2ft:Building OpenType tables
+04:38:38 INFO:fontmake.font_project:Saving B:/out\PixelifySans-Regular.ttf
+04:38:38 INFO:fontmake.font_project:Building TTF for PixelifySans-Medium
+04:38:38 INFO:ufo2ft:Pre-processing glyphs
+04:38:38 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on PixelifySans-Medium
+04:38:38 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on PixelifySans-Medium
+04:38:38 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on PixelifySans-Medium
+04:38:38 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on PixelifySans-Medium
+04:38:38 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 
+04:38:38 INFO:ufo2ft:Building OpenType tables
+04:38:38 INFO:fontmake.font_project:Saving B:/out\PixelifySans-Medium.ttf
+04:38:38 INFO:fontmake.font_project:Building TTF for PixelifySans-SemiBold
+04:38:38 INFO:ufo2ft:Pre-processing glyphs
+04:38:38 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on PixelifySans-SemiBold
+04:38:38 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on PixelifySans-SemiBold
+04:38:38 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on PixelifySans-SemiBold
+04:38:39 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on PixelifySans-SemiBold
+04:38:39 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 
+04:38:39 INFO:ufo2ft:Building OpenType tables
+04:38:39 INFO:fontmake.font_project:Saving B:/out\PixelifySans-SemiBold.ttf
+04:38:39 INFO:fontmake.font_project:Building TTF for PixelifySans-Bold
+04:38:39 INFO:ufo2ft:Pre-processing glyphs
+04:38:39 INFO:ufo2ft.filters:Running EraseOpenCornersFilter on PixelifySans-Bold
+04:38:39 INFO:ufo2ft.filters:Running DecomposeComponentsFilter on PixelifySans-Bold
+04:38:39 INFO:ufo2ft.filters:Running RemoveOverlapsFilter on PixelifySans-Bold
+04:38:39 INFO:ufo2ft.filters:Running CubicToQuadraticFilter on PixelifySans-Bold
+04:38:39 INFO:ufo2ft.filters.cubicToQuadratic:New spline lengths: 
+04:38:39 INFO:ufo2ft:Building OpenType tables
+04:38:39 INFO:fontmake.font_project:Saving B:/out\PixelifySans-Bold.ttf
+04:38:40 Found 4 fonts: Pixelify Sans Bold, Pixelify Sans Medium, Pixelify Sans Regular, Pixelify Sans SemiBold
+04:38:40 Windows Defender found nothing.
+04:38:40 Finished in 12 seconds
+04:38:40 Installed 2023-10-12 05:32
