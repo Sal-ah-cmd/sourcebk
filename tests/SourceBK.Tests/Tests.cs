@@ -491,7 +491,7 @@ void Often()
         {
             List<string> said = [];
             int code = place.Run(room, command, internet, said.Add, default);
-            string how = $"{(uint)code:X8} {(said.Skip(1).Any(s => s.Contains("42")) ? "said it" : $"said {string.Join(" / ", said.Skip(1))}")}";
+            string how = $"{(uint)code:X8} {(said.Skip(1).Any(s => s.Contains("1764")) ? "said it" : $"said {string.Join(" / ", said.Skip(1))}")}";
             codes[how] = codes.GetValueOrDefault(how) + 1;
         }
         Console.WriteLine($"{what}: {string.Join(", ", codes.Select(c => $"{c.Key} {c.Value}x"))}, {clock.Elapsed.TotalSeconds:0} s");
@@ -499,9 +499,9 @@ void Often()
     }
     void Rounds(string when)
     {
-        Round($"cmd{when}", "cmd /d /c echo 42", 20);
-        Round($"PowerShell{when}", "powershell -NoProfile -Command [Console]::WriteLine(42)", 20);
-        Round($"Node.js{when}", "node -p 6*7", 20);
+        Round($"cmd{when}", "cmd /d /c echo 1764", 20);
+        Round($"PowerShell{when}", "powershell -NoProfile -Command [Console]::WriteLine(1764)", 20);
+        Round($"Node.js{when}", "node -p 42*42", 20);
     }
     HashSet<int> before = [.. Process.GetProcessesByName("chrome").Select(p => p.Id)];
     using (Process? chrome = Process.Start(new ProcessStartInfo(@"C:\Program Files\Google\Chrome\Application\chrome.exe", "--no-first-run --no-default-browser-check chrome://extensions")))
