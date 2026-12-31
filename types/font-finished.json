@@ -4,6 +4,7 @@
   "summary": "a font (.ttf or .otf)",
   "kind": "font",
   "order": 95,
+  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "*.sln", "*.slnx", "*.csproj", "*/*.csproj", "project.godot", "*.qbs", "go.mod", "Cargo.toml", "package.json"],
   "read": {
     "file": {
       "in": [
@@ -15,7 +16,7 @@
         "**/otf/*.otf",
         "dist/**/*.ttf"
       ],
-      "take": "file"
+      "take": "file", "akin": true
     }
   },
   "builds": {

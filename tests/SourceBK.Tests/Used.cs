@@ -261,6 +261,8 @@ static class Used
         (string type, string kind, string steps, _) = Guess(new() { ["sources/Box.glyphs"] = "", ["sources/Box Italic.glyphs"] = "", ["sources/old/Box.glyphs"] = "", ["fonts/ttf/Box.ttf"] = "" });
         equal("a font is built from what it was drawn in", (type, kind, steps.Split(" | ").Length, steps.Contains("\"sources/Box Italic.glyphs\" -i"), steps.Contains("old")), ("Font", Kinds.Font, 4, true, false));
         equal("a font that's only there as a font", Guess(new() { ["fonts/ttf/Box.ttf"] = "", ["OFL.txt"] = "" }), ("Finished font", Kinds.Font, "", No));
+        equal("a program's own font doesn't make it one", Said(() => Guess(new() { ["fonts/Other.ttf"] = "", ["main.py"] = "" })).Length > 0, true);
+        equal("nor does an extension or an add-on that a program brings along", (Guess(new() { ["CMakeLists.txt"] = "project(Box)\nadd_executable(Box main.c)", ["browser/manifest.json"] = Manifest3(), ["browser/back.js"] = "", ["export/__init__.py"] = "bl_info = {" }, system: "windows-x64").Kind), Kinds.App);
 
         Pretend project = new() { Tags = ["v1.0"], Project = new() { ["fonts/ttf/x"] = "", ["OFL.txt"] = "terms" } };
         Library library = new(new Home(Path.Combine(temp, "library")), "linux-x64", project, project); // Not for this system, so that nothing gets into Windows.

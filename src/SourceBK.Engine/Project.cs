@@ -73,7 +73,7 @@ public sealed record Reading
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> Find { get; set; } = [];
     public string Take { get; set; } = "text"; // Or "all", "pairs" (all, as "name@version"), "file", "folder", "files" (all, each as "each" says).
     public string? Each { get; set; }          // For "files": what to make of every one of them.
-    public bool Akin { get; set; }             // Only a folder that's called like the project. A project can also have those of others in it.
+    public bool Akin { get; set; }             // Only a folder, or for "file" a file, that's called like the project. A project can also have those of others in it.
     public string? Unless { get; set; }        // Any folder will do if the project doesn't have this file.
     public string? Prefer { get; set; }        // Which file to take if several fit: one that has this in it,
     public string? Avoid { get; set; }         // and not this.
@@ -94,6 +94,7 @@ public sealed partial record ProjectType
     public string Summary { get; set; } = "";
     public string Kind { get; set; } = Kinds.App;
     public int Order { get; set; } = 100;
+    public List<string> Unless { get; set; } = []; // It's another kind if one of these files is there. Programs can bring along an extension, an add-on or a font.
     public Dictionary<string, Reading> Read { get; set; } = [];
     public Dictionary<string, BuildEntry> Builds { get; set; } = [];
 
@@ -110,6 +111,7 @@ public sealed partial record ProjectType
     public Recipe? Work(Project project, string system)
     {
         string at = Builds.ContainsKey(system) ? system : "any";
+        if (Unless.Exists(u => project.Find(u).Any())) return null;
         if (!Builds.ContainsKey(at)) return null;
         Hints hints = project.Hints(system);
         Dictionary<string, string> values = new() { ["repo"] = Odd().Replace(project.Name, "_"), ["version"] = Versions.Number(project.Release) };
@@ -172,7 +174,7 @@ public sealed partial record ProjectType
         })] : [.. project.Find(place).Take(200).Select(f => (f, find == null ? "" : project.Read(f)))];
         if (place[0] == '@' && texts[0].Text.Length == 0) return null;
         List<(string File, string Text)> hits = find == null ? texts : texts.FindAll(t => find.IsMatch(t.Text));
-        if (reading.Akin && (reading.Unless == null || project.Has(reading.Unless))) hits = hits.FindAll(h => AddonDestination.Akin(Path.GetFileName(Path.GetDirectoryName(h.File)) ?? "", project.Name) > 0);
+        if (reading.Akin && (reading.Unless == null || project.Has(reading.Unless))) hits = hits.FindAll(h => AddonDestination.Akin((reading.Take == "file" ? Path.GetFileName(h.File).Split('-', '.', '[')[0] : Path.GetFileName(Path.GetDirectoryName(h.File))) ?? "", project.Name) > 0);
         if (hits.Count == 0) return null;
         if (reading.Take == "files")
         {
