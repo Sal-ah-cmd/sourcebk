@@ -93,7 +93,7 @@ public sealed class LocalBuild : IBuildPlace
         exe = Seen(program, exe);
         if (!Files.Inside(Seen(program, program.Work), exe)) throw new Problem(Lang.Recipe.StepOutside);
         Guard?.Pass(cancel);
-        try { return Runner.Try(new(exe, [], Path.GetDirectoryName(exe)!, env) { Guard = Guard, Cage = new(Cage(program), false, [program.Work], []) }, Trial.Most, line, cancel); }
+        try { return Runner.Try(new(exe, Locking.Chromium(exe) ? Locking.Browsers : [], Path.GetDirectoryName(exe)!, env) { Guard = Guard, Cage = new(Cage(program), false, [program.Work], []) }, Trial.Most, line, cancel); }
         catch (Problem ex) { line(ex.Message); return null; } // It wants to be an administrator, for example.
         finally { Guard?.Check(); }
     }

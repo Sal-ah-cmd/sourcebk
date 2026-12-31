@@ -782,6 +782,7 @@ public static class Lang
         public static string TooMuch(string place) => $"That's too much. It includes {place}, or is a part of it, and a program that's locked in shouldn't get there.";
         public static string CouldntLet(string path, string why) => $"Windows doesn't let SourceBK change who gets to {path}: {why}";
         public static string Not(string name) => $"{name} isn't locked in.";
+        public static string CantStart(string name) => $"Windows can't start {name} locked in. The file it starts with is too old-fashioned for that. Let it out again under Launch.";
         public static string Stays(string name) => $"{name} stays locked in. Some of its files aren't what SourceBK installed, and without the lock they could do anything. Its Overview shows them.";
         public static string Drives(string drives) => $"Windows can't lock the files on {drives}. While that's plugged in, this program gets to them.";
         public static string Reach(int folders, bool internet) => $"{(folders == 0 ? OnlyOwn : folders == 1 ? "Its own files and 1 folder" : $"Its own files and {folders} folders")}{(internet ? ", and the internet" : "")}";

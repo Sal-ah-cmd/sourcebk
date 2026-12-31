@@ -74,7 +74,7 @@ static class Lockers
 
             Program(("own", "write", Path.Combine(places, "Demo", "new.ini"), "x"), ("itself", "write", Path.Combine(f.App, ProgramFolder.Record), "x"), ("beside", "write", Path.Combine(f.App, "kept.ini"), "x"), ("art", "read", Path.Combine(art, "cat.txt"), ""), ("work", "write", f.Choices, "x"));
             string ran = Run();
-            equal("it can write in its own folder, but not change itself or what was picked for it", (ran.Contains($"own=yes itself=no beside={(windows ? "yes" : "no")} art=no"), File.ReadAllText(f.Choices).Length > 10), (true, true)); // On Linux it has a file of its own in that place.
+            equal("it can write in its own folder, but not change itself or what was picked for it", (ran[..ran.IndexOf(" work", StringComparison.Ordinal)], File.ReadAllText(f.Choices).Length > 10), ($"own=yes itself=no beside={(windows ? "yes" : "no")} art=no", true)); // On Linux it has a file of its own in that place.
 
             entry = library.Let(library.Find("demo")!, art, true);
             Program(("art", "read", Path.Combine(art, "cat.txt"), ""), ("change", "write", Path.Combine(art, "dog.txt"), "a dog"), ("documents", "read", Path.Combine(Locking.Documents(f), "Art", "cat.txt"), ""), ("diary", "read", diary, ""));

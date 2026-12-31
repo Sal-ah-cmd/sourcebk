@@ -93,13 +93,17 @@ if (Test-Path "$home2\programs\pixelorama") {
     Check 'and nothing next to it' (-not ((Get-Acl "$private\diary.txt").Access.IdentityReference.Value -match '^S-1-15-2-'))
     Stop 'pixelorama'
     & $sourcebk lock pixelorama off | ForEach-Object { "     $_" }
-    Check 'then nobody is let in anymore' (-not ((Get-Acl "$private\secret.png").Access.IdentityReference.Value -match '^S-1-15-2-') -and -not ((Get-Acl $art).Access.IdentityReference.Value -match '^S-1-15-2-') -and -not ((Get-Acl "$art\square.png").Access.IdentityReference.Value -match '^S-1-15-2-'))
-    Start-Process (Get-ChildItem "$menu\SourceBK" -Filter 'Pixelorama*.lnk' | Select-Object -First 1).FullName
+    Check 'then the file is closed to it again' (-not ((Get-Acl "$private\secret.png").Access.IdentityReference.Value -match '^S-1-15-2-'))
+    explorer.exe (Get-ChildItem "$menu\SourceBK" -Filter 'Pixelorama*.lnk' | Select-Object -First 1).FullName # The way a click opens it. If Windows asks something, this doesn't wait.
     $window = Shown 'pixelorama' 60
+    Start-Sleep 2
+    Picture 'locked, let out again'
     Check 'without the lock it opens as before' ($window -and [Win.Token]::Caged($window.Id) -eq 'no')
     Stop 'pixelorama'
 }
 foreach ($id in (Get-ChildItem "$home2\programs" -Directory).Name) { & $sourcebk remove $id | Out-Null }
+Check 'nobody is let in anymore' (-not ((Get-Acl $art).Access.IdentityReference.Value -match '^S-1-15-2-') -and -not ((Get-Acl "$art\square.png").Access.IdentityReference.Value -match '^S-1-15-2-'))
+Check 'no drive is left' (-not (& subst.exe))
 Check 'the user''s files are as they were' ((Get-ChildItem $art).Count -ge 1 -and (Get-Content "$private\diary.txt") -eq 'a diary')
 Get-ChildItem "$home2\programs" -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 5 | ForEach-Object { "     Left: $($_.FullName)" }
 if (Test-Path "$home2\sourcebk.log") { Get-Content "$home2\sourcebk.log" | Select-Object -Last 10 | ForEach-Object { "     $_" } }

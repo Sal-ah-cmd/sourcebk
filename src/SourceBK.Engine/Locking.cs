@@ -82,7 +82,10 @@ public static class Locking
         // Its own files stay as they are. Many programs keep their settings next to themselves, so it can put new ones there, and change those.
         WindowsProcess.Allow(cage, f.App, false);
         WindowsProcess.AllowNew(cage, f.App);
-        foreach (string file in Library.Theirs(entry).Where(t => !Library.Code(t))) WindowsProcess.Allow(cage, Path.Combine(f.App, file), true);
+        HashSet<string> its = new(Library.Theirs(entry), Files.Names);
+        foreach (string file in its.Where(t => !Library.Code(t))) WindowsProcess.Allow(cage, Path.Combine(f.App, file), true);
+        string[] ours = [.. Files.List(f.App).Where(o => !its.Contains(o))];
+        WindowsProcess.ForbidChanges(cage, ours.Concat(ours.Select(o => Path.GetDirectoryName(o)!).Where(d => d.Length > 0).Distinct(Files.Names)).Select(o => Path.Combine(f.App, o)));
         if (entry.Choices.Own != null) { Directory.CreateDirectory(Apart.At(entry)); WindowsProcess.Allow(cage, Apart.At(entry), true); }
         foreach (string folder in Folders(entry)) Let(cage, folder);
     }
@@ -187,7 +190,10 @@ public static class Locking
     /// True for a program made with a whole browser, such as one with Electron. Those lock parts of themselves in, too, and
     /// Windows doesn't let them do that from inside of a cage. All of it is in this one anyway.
     /// </summary>
-    static bool Chromium(string exe) => Path.GetDirectoryName(exe) is { } folder && File.Exists(Path.Combine(folder, "icudtl.dat")) && (File.Exists(Path.Combine(folder, "chrome_100_percent.pak")) || File.Exists(Path.Combine(folder, "resources", "app.asar")));
+    internal static bool Chromium(string exe) => Path.GetDirectoryName(exe) is { } folder && File.Exists(Path.Combine(folder, "icudtl.dat")) && (File.Exists(Path.Combine(folder, "chrome_100_percent.pak")) || File.Exists(Path.Combine(folder, "resources", "app.asar")));
+
+    /// <summary>What those are started with in a cage. The second one is for Electron. It wants to open "NUL", and Windows has that closed there.</summary>
+    internal static readonly string[] Browsers = ["--no-sandbox", "--no-stdio-init"];
 
     /// <summary>Starts it, with a file of the user's if there's one. That one file is let in, too, until it's opened with another.</summary>
     internal static Process? Start(Entry entry, string? file, string startIn)
@@ -212,12 +218,16 @@ public static class Locking
         }
         List<string> write = [Home(f), .. Folders(entry)], words = [.. Runner.Words(Apart.Arguments(entry))];
         if (entry.Choices.Own != null) write.Add(Apart.At(entry));
-        if (Chromium(entry.Exe!)) words.Insert(0, "--no-sandbox");
+        if (Chromium(entry.Exe!)) words.InsertRange(0, Browsers);
         if (file != null) words.Add(Path.GetFullPath(file));
         string folder = startIn.Length > 0 && Folders(entry).Any(d => Files.Inside(d, startIn)) ? startIn : letter == null ? Documents(f) : Path.Combine(letter + "\\", Path.GetRelativePath(f.Locked, Documents(f)));
         Launch launch = new(entry.Exe!, words, folder, Surrounded(entry, letter)) { Cage = new(cage, entry.Choices.Locked!.Internet, write, file != null && File.Exists(file) ? [f.App, Path.GetFullPath(file)] : [f.App]) };
-        return OperatingSystem.IsWindows() ? WindowsProcess.Open(launch) : LinuxProcess.Open(launch);
+        try { return OperatingSystem.IsWindows() ? WindowsProcess.Open(launch) : LinuxProcess.Open(launch); }
+        catch (global::System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == Fixed) { throw new Problem(Lang.Locked.CantStart(entry.Recipe.Name)); }
     }
+
+    /// <summary>What Windows says if a program only works at one fixed place in memory. In a cage, it always picks another.</summary>
+    const int Fixed = 623;
 }
 
 public sealed partial class Library

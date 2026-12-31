@@ -361,17 +361,43 @@ sealed unsafe partial class WindowsProcess : IRunning
     {
         const int add = 0x2 | 0x4; // Files, and folders.
         SecurityIdentifier who = Identity(name);
-        RawSecurityDescriptor rules = new(new DirectoryInfo(folder).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), 0);
+        RawSecurityDescriptor rules = Rules(folder);
         RawAcl list = rules.DiscretionaryAcl!;
         if (list.Cast<GenericAce>().Any(a => a is CommonAce { AceType: AceType.AccessAllowed } own && own.SecurityIdentifier == who && (own.AccessMask & add) == add && (own.AceFlags & AceFlags.InheritOnly) == 0)) return;
         int at = 0; // After refusals, before what was inherited.
         while (at < list.Count && (list[at].AceFlags & AceFlags.Inherited) == 0 && list[at].AceType != AceType.AccessAllowed) at++;
         list.InsertAce(at, new CommonAce(AceFlags.None, AceQualifier.AccessAllowed, add, who, false, null));
         list.InsertAce(at, new CommonAce(AceFlags.ContainerInherit | AceFlags.ObjectInherit | AceFlags.InheritOnly, AceQualifier.AccessAllowed, (int)(FileSystemRights.Modify | FileSystemRights.DeleteSubdirectoriesAndFiles | FileSystemRights.Synchronize), who, false, null));
+        Set(folder, rules);
+    }
+
+    /// <summary>
+    /// Makes sure that one cage can't change these files and folders. What SourceBK puts into a folder with "AllowNew" is
+    /// new there, too, and Windows opens that to the cage like anything else that's new.
+    /// </summary>
+    public static void ForbidChanges(string name, IEnumerable<string> paths)
+    {
+        SecurityIdentifier who = Identity(name);
+        Parallel.ForEach(paths, path =>
+        {
+            RawSecurityDescriptor rules = Rules(path);
+            RawAcl list = rules.DiscretionaryAcl!;
+            bool open = false;
+            for (int i = list.Count - 1; i >= 0; i--)
+                if (list[i] is CommonAce { AceType: AceType.AccessAllowed } own && own.SecurityIdentifier == who && (own.AccessMask & ~(int)(FileSystemRights.ReadAndExecute | FileSystemRights.Synchronize)) != 0) { list.RemoveAce(i); open = true; }
+            if (open) Set(path, rules);
+        });
+    }
+
+    static RawSecurityDescriptor Rules(string path) =>
+        new((File.Exists(path) ? new FileInfo(path).GetAccessControl(AccessControlSections.Access) : (FileSystemSecurity)new DirectoryInfo(path).GetAccessControl(AccessControlSections.Access)).GetSecurityDescriptorBinaryForm(), 0);
+
+    static void Set(string path, RawSecurityDescriptor rules)
+    {
         if ((rules.ControlFlags & ControlFlags.DiscretionaryAclAutoInherited) != 0) rules.SetFlags(rules.ControlFlags | ControlFlags.DiscretionaryAclAutoInheritRequired);
         byte[] bytes = new byte[rules.BinaryLength];
         rules.GetBinaryForm(bytes, 0);
-        Must(SetFileSecurityW(folder, 4, bytes), Lang.Build.PrepareSandbox); // The plain function. It touches only this one folder.
+        Must(SetFileSecurityW(path, 4, bytes), Lang.Build.PrepareSandbox); // The plain function. It touches only this one.
     }
 
     [LibraryImport("advapi32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
