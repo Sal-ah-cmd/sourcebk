@@ -106,6 +106,7 @@ static class Fixings
         equal("one that SourceBK doesn't have", (For("'frobnicate' is not recognized as an internal or external command")?.Text, For("'frobnicate' is not recognized as an internal or external command")?.Tool), (Lang.Fixing.NeedsOther("frobnicate"), (string?)null));
         equal("one that's there already isn't offered again", For("'npm' is not recognized as an internal or external command")?.Tool, null);
         equal("a header that's missing isn't a tool", For("fatal error C1083: Cannot open include file: 'zlib.h': No such file or directory"), null);
+        equal("a drive where nothing can be linked", For("[EPERM] EPERM: operation not permitted, symlink 'B:\\source\\a' -> 'B:\\source\\node_modules\\a'")?.Text, Lang.Fixing.NoLinks);
         equal("nothing to say about a plain error", For("src/a.ts(3,1): error TS2304: Cannot find name 'x'."), null);
     }
 

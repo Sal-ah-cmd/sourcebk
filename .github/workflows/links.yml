@@ -51,7 +51,7 @@ jobs:
       matrix:
         link: ${{ fromJSON(inputs.links) }}
     env:
-      SOURCEBK_HOME: D:\SourceBK home
+      SOURCEBK_HOME: C:\SourceBK home # Where most people have theirs. On some of these machines, Windows doesn't let the sandbox link folders on D:.
       LINK: ${{ matrix.link }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

@@ -398,7 +398,8 @@ public static class Lang
 
         // What could help
         public const string Away = "This step wanted to download something, but steps that build have no internet. You can give this one some. It still only gets to sites that are known for packages, and SourceBK asks about any other.";
-        public static string NeedsTool(string name, string tool) => $"It needs {name}, which comes with {tool}. SourceBK can get that and build again.";
+        public static string NeedsTool(string name, string tool) => $"It needs {(name.Equals(tool, StringComparison.OrdinalIgnoreCase) ? tool : $"{name}, which comes with {tool}")}. SourceBK can get that and build again.";
+        public const string NoLinks = "It wanted to link folders to each other, as projects in several pieces do. On some drives, Windows doesn't let anything that's locked in do that. It works on the drive that Windows is on, so having the library there helps.";
         public static string NeedsOther(string name) => $"It needs {name}, and SourceBK has no tool with that. The project's page may say where it comes from.";
 
         // The report

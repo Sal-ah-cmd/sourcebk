@@ -106,12 +106,15 @@ public sealed partial record Help(string Text, string? Tool = null, bool Online 
     [GeneratedRegex(@"ENOTFOUND|EAI_AGAIN|getaddrinfo|Could not resolve host|Temporary failure in name resolution|No such host is known|Name or service not known|network is unreachable|NU1301|WinError 11001|WINHTTP_|Failed to connect to|unable to access 'http", RegexOptions.IgnoreCase)] private static partial Regex Away();
     [GeneratedRegex(@"(?:^|[\s'""])([\w.+-]+?)(?:\.exe)?['""]? is not recognized as an internal|(?:^|[\s/])([\w.+-]+): (?:command )?not found\s*$|spawn ([\w.+-]+?)(?:\.exe|\.cmd)? ENOENT|The build needs ([\w.+-]+), which none", RegexOptions.IgnoreCase)] private static partial Regex Missing();
 
+    [GeneratedRegex(@"EPERM: operation not permitted, symlink")] private static partial Regex Unlinked();
+
     // What a tool is called when it's started, where that's another name than in the list.
     static readonly Dictionary<string, string> Other = new(StringComparer.OrdinalIgnoreCase) { ["npm"] = "node", ["npx"] = "node", ["python3"] = "python", ["py"] = "python", ["pip"] = "python", ["cl"] = "msvc", ["nmake"] = "msvc", ["msbuild"] = "msvc", ["clang-cl"] = "clang", ["gcc"] = "msys2", ["g++"] = "msys2", ["make"] = "msys2", ["bash"] = "msys2", ["sh"] = "msys2", ["pnpx"] = "pnpm" };
 
     public static Help? For(Stop stop, IReadOnlyList<string> said, IReadOnlyDictionary<string, string> tools)
     {
         if (stop.Part is not (Stop.Steps or Stop.Get)) return null;
+        if (said.Any(l => Unlinked().IsMatch(l))) return new(Lang.Fixing.NoLinks);
         foreach (string line in said)
         {
             if (stop.Part == Stop.Steps && Away().IsMatch(line)) return new(Lang.Fixing.Away, Online: true);

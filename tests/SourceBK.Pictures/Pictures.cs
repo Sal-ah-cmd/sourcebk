@@ -274,8 +274,6 @@ Click("Back to the recipe's steps");
 Wait(0.5);
 Check("and there's a way back", library.Find("furnace")!.Choices.Steps == null);
 shell.Home();
-Click("Furnace");
-Wait(0.5);
 Click("Versions");
 Wait(1);
 Picture("versions");

@@ -814,6 +814,7 @@
             "change": {
               "package/dist/pnpm.mjs": {
                 "if ((err2 instanceof UnsupportedEngineError && err2.wanted.pnpm) ?? opts3.engineStrict)": "if (false)",
+                "if (isSubdir(projectDir, storeDir)) {": "if (true) {",
                 "return createCloneOrCopyImporter(opts3);": "return copyPkg;",
                 "throw new PnpmError(\"INVALID_SELECTOR\", `Cannot parse the \"${selector}\" selector`);": "return { name: \"-\", bareSpecifier: \"*\" };"
               },

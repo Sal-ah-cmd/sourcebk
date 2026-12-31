@@ -121,7 +121,7 @@ sealed class FixPage(Recipe recipe, string? id) : Page
     {
         Entry? entry = id == null ? null : Library.Find(id, true);
         if (tools == null) Fill(recipe.For(Library.System) ?? new());
-        static StackPanel Field(string name, string about, params Control?[] inside) => Ui.Column(6, [Ui.Column(2, Ui.Heading(name), Ui.Quiet(about, "Small")), .. inside]);
+        static StackPanel Field(string name, string about, params Control?[] inside) => Ui.Column(8, [Ui.Column(2, Ui.Heading(name), Ui.Quiet(about, "Small")), .. inside]);
         // Loose from where they were before, because the page is put together anew.
         foreach (TextBox? box in new[] { tools, gets, builds, variables, program }) (box!.Parent as Panel)?.Children.Remove(box);
         ComboBox more = Ui.Small(Lang.Fixing.AddOne, [(Lang.Fixing.AddOne, ""), .. OwnSteps.Known().Select(k => (Toolbox.Catalog[k].Name, k))], "", key =>
@@ -132,7 +132,7 @@ sealed class FixPage(Recipe recipe, string? id) : Page
         });
         more.HorizontalAlignment = HorizontalAlignment.Left;
         Button save = Ui.Button(entry == null ? Lang.Steps.Add(recipe.Name) : Lang.Fixing.SaveBuild, () => Save(true), "main");
-        return Ui.Column(20,
+        return Ui.Column(24,
             Ui.Text(entry == null ? Lang.Fixing.OwnAbout : entry.Choices.Steps != null ? Lang.Fixing.Yours : Lang.Fixing.About),
             wrong == null ? null : Ui.Note(Ui.Text(wrong, "Problem")),
             Field(Lang.Fixing.Tools, Lang.Fixing.ToolsAbout, tools, more),
