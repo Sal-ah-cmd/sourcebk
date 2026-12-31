@@ -63,16 +63,15 @@ static class Used
             return said;
         }
         FontDestination fonts = new(home);
-        for (int round = 0; round < 8; round++)
+        List<string> seen = [];
+        for (int round = 0; round < 3; round++)
         {
             fonts.Place(entry, new());
-            string with = There();
+            seen.Add(There());
             fonts.Remove(entry);
-            string without = There();
-            System.Threading.Thread.Sleep(2000);
-            Console.WriteLine($"     round {round}: {with} / {without} / {There()}");
+            seen.Add(There());
         }
-        equal("fonts go into Windows and leave it again", There(), "");
+        equal("fonts go into Windows and leave it again", string.Join('|', seen), string.Join('|', Enumerable.Repeat($"{string.Join(' ', names)}|", 3)));
     }
 
     public static void Extending(Action<string, object?, object?> equal, string temp)
