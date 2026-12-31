@@ -25,15 +25,18 @@ function Press($window, $name, $seconds = 10) {
     # The text next to a button can say the same as the button.
     $both = [System.Windows.Automation.AndCondition]::new([System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $name), [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::IsInvokePatternAvailableProperty, $true))
     $end = (Get-Date).AddSeconds($seconds)
-    $button = $null
-    while ((Get-Date) -lt $end -and -not ($button -and $button.Current.IsEnabled)) {
+    $seen = $false
+    while ((Get-Date) -lt $end) {
         $window.Refresh()
-        try { if ($window.MainWindowHandle -ne 0) { $button = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $both) } }
-        catch { $button = $null } # The tree can change mid-read; keep polling.
-        if (-not ($button -and $button.Current.IsEnabled)) { Start-Sleep -Milliseconds 300 }
+        # A page can be drawn anew between finding the button and pressing it. Then it's another button, and it has to be found again.
+        try {
+            if ($window.MainWindowHandle -ne 0) { $button = [System.Windows.Automation.AutomationElement]::FromHandle($window.MainWindowHandle).FindFirst([System.Windows.Automation.TreeScope]::Descendants, $both) } else { $button = $null }
+            if ($button) { $seen = $true }
+            if ($button -and $button.Current.IsEnabled) { $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); return }
+        } catch { $last = $_ }
+        Start-Sleep -Milliseconds 300
     }
-    if (-not $button) { Check "there's a ""$name"" to press" $false; return }
-    $button.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+    if ($seen) { Check "there's a ""$name"" that can be pressed ($last)" $false } else { Check "there's a ""$name"" to press" $false }
 }
 # Turns a switch on or off.
 function Switch-On($window, $name) {

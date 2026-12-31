@@ -135,6 +135,13 @@ function Until($name, $seconds = 15, $use) { for ($i = 0; $i -lt $seconds; $i++)
 Open-Chrome 'chrome://extensions'
 Picture 'used, Chrome before'
 $switch = Until 'Developer mode' 15 $flip
+# What was typed goes nowhere if Chrome wasn't ready for it yet.
+for ($i = 0; $i -lt 3 -and -not $switch; $i++) {
+    [void](New-Object -ComObject WScript.Shell).AppActivate((Chrome).Id); Start-Sleep 1
+    [System.Windows.Forms.SendKeys]::SendWait('{ESC}^l'); Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait('chrome://extensions{ENTER}'); Start-Sleep 5
+    Picture 'used, Chrome before'
+    $switch = Until 'Developer mode' 15 $flip
+}
 if ($switch) { $switch.GetCurrentPattern($flip).Toggle(); Start-Sleep 2 }
 $load = Until 'Load unpacked' 15 $press
 Check 'the buttons are called what SourceBK says' ($switch -and $load)
