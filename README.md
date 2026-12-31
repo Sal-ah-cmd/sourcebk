@@ -175,7 +175,7 @@ Command line tools can't be locked in yet.
 Once a day, the background check looks in two places:
 
 - **What the makers say.** Projects on GitHub can publish security problems themselves, and which versions have them. SourceBK asks GitHub for that, as it does for new versions.
-- **A public list.** [OSV](https://osv.dev) collects such reports for all projects. That's 250 MB, so a small list is made of it on the `known` branch of this repo. Every copy of SourceBK gets the same list and compares it on its own PC, so it tells nobody which programs you have.
+- **A public list.** [OSV](https://osv.dev) collects such reports for all projects. That's 250 MB, so a small list is made of it on the `known` branch of this repo, once a day. Every copy of SourceBK gets the same list and compares it on its own PC, so it tells nobody which programs you have.
 
 If the version you use has one, SourceBK says so and shows what it's about. If the newest version doesn't have it, that one goes in without the usual wait of three days. A version that you picked yourself stays, but SourceBK still tells you. `sourcebk known` looks at once. A switch in the settings turns it off.
 

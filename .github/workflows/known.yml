@@ -2,7 +2,11 @@ name: Known problems
 
 # Makes a small list of all publicly known security problems in projects that are built from source, out of the large one at
 # osv.dev, and puts it on the "known" branch. Every copy of SourceBK gets the same list and compares it on its own PC.
+#
+# It runs once a day. To stop that, take out the two lines with "schedule", or switch the workflow off on the Actions page.
 on:
+  schedule:
+    - cron: '41 4 * * *' # 4:41 in the morning, UTC. Not on the hour: GitHub is busiest then.
   workflow_dispatch:
 
 permissions:
