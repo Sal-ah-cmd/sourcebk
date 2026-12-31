@@ -1,0 +1,33 @@
+{
+  "recipe": 1,
+  "name": "MetSys",
+  "summary": "General-purpose framework for creating metroidvania games in Godot.",
+  "kind": "add-on",
+  "source": "https://github.com/KoBeWi/Metroidvania-System",
+  "type": "Godot add-on",
+  "found": {},
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {},
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      },
+      "goes to": "godot"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "recipe": 1,
+  "name": "Monocraft",
+  "summary": "github.com/IdreesInc/Monocraft",
+  "kind": "font",
+  "source": "https://github.com/IdreesInc/Monocraft",
+  "type": "Finished font",
+  "found": {},
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {},
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      }
+    }
+  }
+}

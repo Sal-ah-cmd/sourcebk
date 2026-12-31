@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/armory3d/armorpaint",
+  "State": "not recognized",
+  "Minutes": 0.0,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: SourceBK doesn't recognize how armorpaint is built. It looked for an extension for VS Code (package.json), an add-on for Godot (plugin.cfg), a Godot game or app (project.godot), an add-on for Blender (blender_manifest.toml or bl_info), a plugin for Krita (Krita/PythonPlugin), an extension for Aseprite (package.json), an Electron app (package.json), a browser extension (manifest.json), a .NET program (.csproj), a font (.glyphs, .designspace or .ufo), a program built with SCons (SConstruct), a program built with CMake (CMakeLists.txt), a font (.ttf or .otf)."
+}

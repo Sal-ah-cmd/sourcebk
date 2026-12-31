@@ -1,0 +1,11 @@
+07:38:13 SourceBK building XDM Integration Module 9.0.13 for windows-x64, 2026-12-31 07:38
+07:38:14 From https://github.com/subhra74/xdm
+07:38:14  * [new tag]         9.0.13     -> 9.0.13
+07:38:14 HEAD is now at 38600fc Binaries (Certum): MSIs from Certum-signed natives, no release
+07:38:14 Source is commit 38600fc30b34e05235edaecd102950ef9aec814d
+07:38:15 Using git-answers 1
+07:38:15 The extension is in browser-extension/chrome-extension
+07:38:15 It wants to be allowed: cookies, downloads, site *, webRequest
+07:38:15 Windows Defender found nothing.
+07:38:15 Finished in 1 seconds
+07:38:15 Installed 9.0.13

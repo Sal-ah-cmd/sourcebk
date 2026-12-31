@@ -1,0 +1,32 @@
+{
+  "recipe": 1,
+  "name": "XDM Integration Module",
+  "summary": "Grab all links for this page with XDM",
+  "kind": "browser extension",
+  "source": "https://github.com/subhra74/xdm",
+  "type": "Browser extension without a build",
+  "found": {},
+  "license": "GPL 3",
+  "category": "Internet",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {},
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      }
+    }
+  }
+}

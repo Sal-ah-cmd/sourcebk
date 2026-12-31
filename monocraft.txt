@@ -1,0 +1,10 @@
+07:38:13 SourceBK building Monocraft 4.2.1 for windows-x64, 2026-12-31 07:38
+07:38:17 From https://github.com/IdreesInc/Monocraft
+07:38:17  * [new tag]         v4.2.1     -> v4.2.1
+07:38:18 HEAD is now at 04d8a6f Merge branch 'main' of https://github.com/IdreesInc/Monocraft
+07:38:18 Source is commit 04d8a6f3c0fcddf9ab0ec6c21aefcf6302392464
+07:38:18 Using git-answers 1
+07:38:18 Found 12 fonts: Monocraft, Monocraft Black, Monocraft Black Italic, Monocraft Bold, Monocraft Bold Italic, Monocraft ExtraLight, Monocraft ExtraLight Italic, Monocraft Italic, Monocraft Light, Monocraft Light Italic, Monocraft SemiBold, Monocraft SemiBold Italic
+07:38:18 Windows Defender found nothing.
+07:38:18 Finished in 5 seconds
+07:38:19 Installed 4.2.1
