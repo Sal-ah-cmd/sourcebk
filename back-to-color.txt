@@ -1,0 +1,46 @@
+20:30:32 SourceBK building back-to-color 1.2 for windows-x64, 2026-12-31 20:30
+20:30:33 From https://github.com/AntonioND/back-to-color
+20:30:33  * [new tag]         v1.2       -> v1.2
+20:30:33 HEAD is now at 1a8228f Update binary
+20:30:33 Source is commit 1a8228f9fa1b7e9a261788db7021e0f52ff3a374
+20:30:33 Worked out: make -j{jobs} RGBASM=rgbasm RGBLINK=rgblink RGBFIX=rgbfix
+20:30:47 Using rgbds 1.0.5
+20:30:47 Using w64devkit 1.23.0
+20:30:47 Using git-answers 1
+20:30:47 Leaving out demo.gbc, which was made before
+20:30:47 > make -j4 RGBASM=rgbasm RGBLINK=rgblink RGBFIX=rgbfix
+20:30:47 rgbasm B:/source/source/gbt_player.obj B:/source/source/gbt_player.asm
+20:30:47 rgbasm B:/source/source/gbt_player_bank1.obj B:/source/source/gbt_player_bank1.asm
+20:30:47 rgbasm B:/source/source/init.obj B:/source/source/init.asm
+20:30:47 rgbasm B:/source/source/luts.obj B:/source/source/luts.asm
+20:30:47 rgbasm B:/source/source/main.obj B:/source/source/main.asm
+20:30:47 rgbasm B:/source/source/scene_blobs.obj B:/source/source/scene_blobs.asm
+20:30:47 rgbasm B:/source/source/scene_bouncing_balls.obj B:/source/source/scene_bouncing_balls.asm
+20:30:47 rgbasm B:/source/source/scene_bump.obj B:/source/source/scene_bump.asm
+20:30:47 rgbasm B:/source/source/scene_credits.obj B:/source/source/scene_credits.asm
+20:30:47 rgbasm B:/source/source/scene_fake3d.obj B:/source/source/scene_fake3d.asm
+20:30:47 rgbasm B:/source/source/scene_fire.obj B:/source/source/scene_fire.asm
+20:30:47 rgbasm B:/source/source/scene_horizontal_bars.obj B:/source/source/scene_horizontal_bars.asm
+20:30:47 rgbasm B:/source/source/scene_matrix.obj B:/source/source/scene_matrix.asm
+20:30:47 rgbasm B:/source/source/scene_pentagon.obj B:/source/source/scene_pentagon.asm
+20:30:47 rgbasm B:/source/source/scene_plasma_lines.obj B:/source/source/scene_plasma_lines.asm
+20:30:47 rgbasm B:/source/source/scene_rgb_scroller.obj B:/source/source/scene_rgb_scroller.asm
+20:30:47 rgbasm B:/source/source/scene_sine_plasma.obj B:/source/source/scene_sine_plasma.asm
+20:30:47 rgbasm B:/source/source/scene_train.obj B:/source/source/scene_train.asm
+20:30:47 rgbasm B:/source/source/scene_tunnel.obj B:/source/source/scene_tunnel.asm
+20:30:47 rgbasm B:/source/source/scene_zoom_bar.obj B:/source/source/scene_zoom_bar.asm
+20:30:47 rgbasm B:/source/source/sfx_pentagon.obj B:/source/source/sfx_pentagon.asm
+20:30:47 rgbasm B:/source/source/sfx_zoom.obj B:/source/source/sfx_zoom.asm
+20:30:47 rgbasm B:/source/source/song_credits.obj B:/source/source/song_credits.asm
+20:30:47 rgbasm B:/source/source/song_fire.obj B:/source/source/song_fire.asm
+20:30:47 rgbasm B:/source/source/song_second.obj B:/source/source/song_second.asm
+20:30:47 rgbasm B:/source/source/song_start.obj B:/source/source/song_start.asm
+20:30:47 rgbasm B:/source/source/song_third.obj B:/source/source/song_third.asm
+20:30:47 rgbasm B:/source/source/utilities.obj B:/source/source/utilities.asm
+20:30:47 rgbasm B:/source/source/video.obj B:/source/source/video.asm
+20:30:48 rgblink demo.gbc
+20:30:48 rgbfix demo.gbc
+20:30:48 It's a game for the Game Boy Color: demo.gbc
+20:30:48 Windows Defender found nothing.
+20:30:48 Finished in 15 seconds
+20:30:48 Installed 1.2

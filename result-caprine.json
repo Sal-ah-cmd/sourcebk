@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/sindresorhus/caprine",
+  "State": "not built",
+  "Minutes": 5.0,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: ⨯ Application entry file \"dist-js\" in the \"B:\\build\\app\\win-unpacked\\resources\\app.asar\" does not exist. Seems like a wrong configuration. failedTask=build stackTrace=Error: Application entry file \"dist-js\" in the \"B:\\build\\app\\win-unpacked\\resources\\app.asar\" does not exist. Seems like a wrong ..."
+}

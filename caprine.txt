@@ -1,0 +1,70 @@
+20:30:29 SourceBK building Caprine 2.61.0 for windows-x64, 2026-12-31 20:30
+20:30:30 From https://github.com/sindresorhus/caprine
+20:30:30  * [new tag]         v2.61.0    -> v2.61.0
+20:30:30 HEAD is now at c3cbcf9 2.61.0
+20:30:30 Source is commit c3cbcf94e0c2f964fc9a709a8192625e57ce5206
+20:30:30 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+20:30:30 Worked out: try: npm run postinstall
+20:30:30 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+20:30:30 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+20:30:35 Using node 20.20.2
+20:30:35 Using git-answers 1
+20:30:35 Using door 1
+20:30:37 electron any has the expected fingerprint 627b10603c3d50f3
+20:30:38 > T:/node-20.20.2/node-v20.20.2-win-x64/node.exe T:/node-20.20.2/node-v20.20.2-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+20:30:44 Connected to registry.npmjs.org
+20:31:40 npm warn deprecated @npmcli/move-file@2.0.1: This functionality has been moved to @npmcli/fs
+20:35:07 
+20:35:07 added 1377 packages in 4m
+20:35:07 > T:/node-20.20.2/node-v20.20.2-win-x64/node.exe T:/node-20.20.2/node-v20.20.2-win-x64/node_modules/npm/bin/npm-cli.js run postinstall
+20:35:08 
+20:35:08 > caprine@2.61.0 postinstall
+20:35:08 > patch-package && electron-builder install-app-deps
+20:35:08 
+20:35:08 Access is denied.
+20:35:08 patch-package 8.0.0
+20:35:08 Applying patches...
+20:35:08 electron-debug/electron-is-dev@1.2.0 ✔
+20:35:08 electron-util/electron-is-dev@1.2.0 ✔
+20:35:08 Access is denied.
+20:35:09   • electron-builder  version=24.12.0
+20:35:09   • loaded configuration  file=package.json ("build" field)
+20:35:09 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signAndEditExecutable=false
+20:35:10   • electron-builder  version=24.12.0 os=10.0.26100
+20:35:10   • loaded configuration  file=package.json ("build" field)
+20:35:10   • packaging       platform=win32 arch=x64 electron=29.0.1 appOutDir=B:\build\app\win-unpacked
+20:35:10   • copying Electron  source=B:\files\electron destination=B:\build\app\win-unpacked
+20:35:17   ⨯ Application entry file "dist-js" in the "B:\build\app\win-unpacked\resources\app.asar" does not exist. Seems like a wrong configuration.  failedTask=build stackTrace=Error: Application entry file "dist-js" in the "B:\build\app\win-unpacked\resources\app.asar" does not exist. Seems like a wrong configuration.
+20:35:17     at error (B:\source\node_modules\app-builder-lib\src\asar\asarFileChecker.ts:7:12)
+20:35:17     at checkFileInArchive (B:\source\node_modules\app-builder-lib\src\asar\asarFileChecker.ts:31:11)
+20:35:17     at WinPackager.checkFileInPackage (B:\source\node_modules\app-builder-lib\src\platformPackager.ts:510:7)
+20:35:17     at WinPackager.sanityCheckPackage (B:\source\node_modules\app-builder-lib\src\platformPackager.ts:558:5)
+20:35:17     at WinPackager.doPack (B:\source\node_modules\app-builder-lib\src\platformPackager.ts:315:5)
+20:35:17     at WinPackager.pack (B:\source\node_modules\app-builder-lib\src\platformPackager.ts:136:5)
+20:35:17     at Packager.doBuild (B:\source\node_modules\app-builder-lib\src\packager.ts:442:9)
+20:35:17     at executeFinally (B:\source\node_modules\builder-util\src\promise.ts:12:14)
+20:35:17     at Packager._build (B:\source\node_modules\app-builder-lib\src\packager.ts:376:31)
+20:35:17     at Packager.build (B:\source\node_modules\app-builder-lib\src\packager.ts:337:12)
+20:35:17     at executeFinally (B:\source\node_modules\builder-util\src\promise.ts:12:14)
+20:35:17 It ended with 1.
+20:35:17 That step may fail. Going on without it.
+20:35:17 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signAndEditExecutable=false
+20:35:18   • electron-builder  version=24.12.0 os=10.0.26100
+20:35:18   • loaded configuration  file=package.json ("build" field)
+20:35:18   • packaging       platform=win32 arch=x64 electron=29.0.1 appOutDir=B:\build\app\win-unpacked
+20:35:18   • copying Electron  source=B:\files\electron destination=B:\build\app\win-unpacked
+20:35:23   ⨯ Application entry file "dist-js" in the "B:\build\app\win-unpacked\resources\app.asar" does not exist. Seems like a wrong configuration.  failedTask=build stackTrace=Error: Application entry file "dist-js" in the "B:\build\app\win-unpacked\resources\app.asar" does not exist. Seems like a wrong configuration.
+20:35:23     at error (B:\source\node_modules\app-builder-lib\src\asar\asarFileChecker.ts:7:12)
+20:35:23     at checkFileInArchive (B:\source\node_modules\app-builder-lib\src\asar\asarFileChecker.ts:31:11)
+20:35:23     at WinPackager.checkFileInPackage (B:\source\node_modules\app-builder-lib\src\platformPackager.ts:510:7)
+20:35:23     at WinPackager.sanityCheckPackage (B:\source\node_modules\app-builder-lib\src\platformPackager.ts:558:5)
+20:35:23     at WinPackager.doPack (B:\source\node_modules\app-builder-lib\src\platformPackager.ts:315:5)
+20:35:23     at WinPackager.pack (B:\source\node_modules\app-builder-lib\src\platformPackager.ts:136:5)
+20:35:23     at Packager.doBuild (B:\source\node_modules\app-builder-lib\src\packager.ts:442:9)
+20:35:23     at executeFinally (B:\source\node_modules\builder-util\src\promise.ts:12:14)
+20:35:23     at Packager._build (B:\source\node_modules\app-builder-lib\src\packager.ts:376:31)
+20:35:23     at Packager.build (B:\source\node_modules\app-builder-lib\src\packager.ts:337:12)
+20:35:23     at executeFinally (B:\source\node_modules\builder-util\src\promise.ts:12:14)
+20:35:23 It ended with 1.
+20:35:23 Caprine 2.61.0 didn't build. It stopped at: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directorie...
+It says: ⨯ Application entry file "dist-js" in the "B:\build\app\win-unpacked\resources\app.asar" does not exist. Seems like a wrong configuration.  failedTask=build stackTrace=Error: Application entry file "dist-js" in the "B:\build\app\win-unpacked\resources\app.asar" does not exist. Seems like a wrong ...

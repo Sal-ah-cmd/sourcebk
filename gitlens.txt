@@ -1,0 +1,338 @@
+20:30:50 SourceBK building gitlens 19.8.0 for windows-x64, 2026-12-31 20:30
+20:30:53 From https://github.com/gitkraken/vscode-gitlens
+20:30:53  * [new tag]         v19.8.0    -> v19.8.0
+20:31:00 HEAD is now at eaf8210 Bumps to v19.8.0
+20:31:00 Source is commit eaf82107e61c9068671a8d07e116b0cfa7a7fd90
+20:31:01 Worked out: pnpm install --frozen-lockfile --ignore-scripts
+20:31:01 Worked out: node node_modules/@vscode/vsce/vsce package --allow-missing-repository --skip-license --allow-star-activation --no-dependencies -o {out}/vscode-gitlens.vsix
+20:31:09 Using node 26.15.1
+20:31:09 Using pnpm 11.29.1
+20:31:09 Using git-answers 1
+20:31:09 Using door 1
+20:31:09 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/pnpm-11.29.1/package/bin/pnpm.mjs install --frozen-lockfile --ignore-scripts
+20:31:10 Scope: all 15 workspace projects
+20:31:10 Connected to registry.npmjs.org
+20:31:10 ? Verifying lockfile against supply-chain policies (1635 entries)...
+20:31:10 Lockfile is up to date, resolution step is skipped
+20:31:11 Packages: +1430
+20:31:11 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+20:31:11 Progress: resolved 0, reused 0, downloaded 1, added 0
+20:31:12 Update available! 11.29.1 → 12.31.0.
+20:31:12 Changelog: https://pnpm.io/v/12.31.0
+20:31:12 To update, run: Invoke-WebRequest https://get.pnpm.io/install.ps1 -UseBasicParsing | Invoke-Expression
+20:31:12 Progress: resolved 0, reused 0, downloaded 13, added 0
+20:31:13 Progress: resolved 0, reused 0, downloaded 47, added 0
+20:31:14 Progress: resolved 0, reused 0, downloaded 53, added 0
+20:31:15 Progress: resolved 0, reused 0, downloaded 61, added 0
+20:31:15 Packages are hard linked from the content-addressable store to the virtual store.
+20:31:15   Content-addressable store is at: B:\temp\data\pnpm\store\v11
+20:31:15   Virtual store is at:             ../temp/data/pnpm/store/v11/links
+20:31:16 Progress: resolved 0, reused 0, downloaded 81, added 4
+20:31:17 ✓ Lockfile passes supply-chain policies (1635 entries in 6.3s)
+20:31:17 Progress: resolved 0, reused 0, downloaded 112, added 4
+20:31:18 Progress: resolved 0, reused 0, downloaded 144, added 8
+20:31:19 Progress: resolved 0, reused 0, downloaded 154, added 8
+20:31:20 Progress: resolved 0, reused 0, downloaded 175, added 8
+20:31:21 Progress: resolved 0, reused 0, downloaded 176, added 8
+20:31:23 Progress: resolved 0, reused 0, downloaded 188, added 10
+20:31:26 Progress: resolved 0, reused 0, downloaded 189, added 10
+20:31:27 Progress: resolved 0, reused 0, downloaded 192, added 11
+20:31:28 Progress: resolved 0, reused 0, downloaded 192, added 12
+20:31:29 Progress: resolved 0, reused 0, downloaded 218, added 12
+20:31:31 Progress: resolved 0, reused 0, downloaded 219, added 12
+20:31:32 Progress: resolved 0, reused 0, downloaded 226, added 12
+20:31:33 Progress: resolved 0, reused 0, downloaded 228, added 12
+20:31:34 Progress: resolved 0, reused 0, downloaded 243, added 12
+20:31:35 Progress: resolved 0, reused 0, downloaded 306, added 16
+20:31:37 Progress: resolved 0, reused 0, downloaded 307, added 16
+20:31:38 Progress: resolved 0, reused 0, downloaded 343, added 20
+20:31:39 Progress: resolved 0, reused 0, downloaded 359, added 20
+20:31:40 Progress: resolved 0, reused 0, downloaded 380, added 23
+20:31:41 Progress: resolved 0, reused 0, downloaded 428, added 24
+20:31:42 Progress: resolved 0, reused 0, downloaded 430, added 24
+20:31:44 Progress: resolved 0, reused 0, downloaded 431, added 24
+20:31:45 Progress: resolved 0, reused 0, downloaded 439, added 27
+20:31:46 Progress: resolved 0, reused 0, downloaded 458, added 27
+20:31:47 Progress: resolved 0, reused 0, downloaded 459, added 27
+20:31:49 Progress: resolved 0, reused 0, downloaded 459, added 28
+20:31:50 Progress: resolved 0, reused 0, downloaded 499, added 30
+20:31:52 Progress: resolved 0, reused 0, downloaded 499, added 31
+20:31:53 Progress: resolved 0, reused 0, downloaded 578, added 35
+20:31:54 Progress: resolved 0, reused 0, downloaded 579, added 35
+20:31:55 Progress: resolved 0, reused 0, downloaded 586, added 35
+20:31:56 Progress: resolved 0, reused 0, downloaded 587, added 35
+20:31:57 Progress: resolved 0, reused 0, downloaded 708, added 42
+20:31:58 Progress: resolved 0, reused 0, downloaded 717, added 42
+20:31:59 Progress: resolved 0, reused 0, downloaded 732, added 43
+20:32:00 Progress: resolved 0, reused 0, downloaded 792, added 47
+20:32:01 Progress: resolved 0, reused 0, downloaded 808, added 50
+20:32:02 Progress: resolved 0, reused 0, downloaded 813, added 50
+20:32:03 Progress: resolved 0, reused 0, downloaded 814, added 50
+20:32:04 Progress: resolved 0, reused 0, downloaded 831, added 50
+20:32:05 Progress: resolved 0, reused 0, downloaded 938, added 57
+20:32:06 Progress: resolved 0, reused 0, downloaded 1007, added 62
+20:32:07 Progress: resolved 0, reused 0, downloaded 1012, added 62
+20:32:09 Progress: resolved 0, reused 0, downloaded 1012, added 63
+20:32:10 Progress: resolved 0, reused 0, downloaded 1018, added 63
+20:32:11 Progress: resolved 0, reused 0, downloaded 1211, added 76
+20:32:12 Progress: resolved 0, reused 0, downloaded 1262, added 79
+20:32:13 Progress: resolved 0, reused 0, downloaded 1263, added 79
+20:32:16 Progress: resolved 0, reused 0, downloaded 1264, added 79
+20:32:17 Progress: resolved 0, reused 0, downloaded 1341, added 85
+20:32:18 Progress: resolved 0, reused 0, downloaded 1347, added 85
+20:32:19 Progress: resolved 0, reused 0, downloaded 1348, added 94
+20:32:21 Progress: resolved 0, reused 0, downloaded 1348, added 105
+20:32:22 Progress: resolved 0, reused 0, downloaded 1348, added 108
+20:32:23 Progress: resolved 0, reused 0, downloaded 1348, added 138
+20:32:24 Progress: resolved 0, reused 0, downloaded 1348, added 154
+20:32:25 Progress: resolved 0, reused 0, downloaded 1348, added 201
+20:32:26 Progress: resolved 0, reused 0, downloaded 1348, added 215
+20:32:27 Progress: resolved 0, reused 0, downloaded 1348, added 244
+20:32:28 Progress: resolved 0, reused 0, downloaded 1348, added 320
+20:32:29 Progress: resolved 0, reused 0, downloaded 1348, added 321
+20:32:30 Progress: resolved 0, reused 0, downloaded 1348, added 344
+20:32:31 Progress: resolved 0, reused 0, downloaded 1348, added 427
+20:32:32 Progress: resolved 0, reused 0, downloaded 1348, added 449
+20:32:33 Progress: resolved 0, reused 0, downloaded 1348, added 501
+20:32:34 Progress: resolved 0, reused 0, downloaded 1348, added 520
+20:32:35 Progress: resolved 0, reused 0, downloaded 1348, added 593
+20:32:36 Progress: resolved 0, reused 0, downloaded 1348, added 597
+20:32:37 Progress: resolved 0, reused 0, downloaded 1348, added 642
+20:32:38 Progress: resolved 0, reused 0, downloaded 1348, added 653
+20:32:39 Progress: resolved 0, reused 0, downloaded 1348, added 758
+20:32:40 Progress: resolved 0, reused 0, downloaded 1348, added 761
+20:32:41 Progress: resolved 0, reused 0, downloaded 1348, added 762
+20:32:42 Progress: resolved 0, reused 0, downloaded 1348, added 898
+20:32:43 Progress: resolved 0, reused 0, downloaded 1348, added 971
+20:32:44 Progress: resolved 0, reused 0, downloaded 1348, added 1089
+20:32:45 Progress: resolved 0, reused 0, downloaded 1348, added 1112
+20:32:46 Progress: resolved 0, reused 0, downloaded 1348, added 1170
+20:32:47 Progress: resolved 0, reused 0, downloaded 1348, added 1193
+20:32:48 Progress: resolved 0, reused 0, downloaded 1348, added 1261
+20:32:49 Progress: resolved 0, reused 0, downloaded 1348, added 1321
+20:32:50 Progress: resolved 0, reused 0, downloaded 1348, added 1349
+20:32:51 Progress: resolved 0, reused 0, downloaded 1348, added 1361
+20:32:52 Progress: resolved 0, reused 0, downloaded 1348, added 1430
+20:32:52 Progress: resolved 0, reused 0, downloaded 1348, added 1430, done
+20:32:54 
+20:32:54 dependencies:
+20:32:54 + @configcat/sdk 1.1.0
+20:32:54 + @eamodio/supertalk 0.1.4
+20:32:54 + @eamodio/supertalk-core 0.1.4
+20:32:54 + @eamodio/supertalk-signals 0.0.7
+20:32:54 + @gitkraken/commit-graph 0.5.6 <- packages\plus\commit-graph
+20:32:54 + @gitkraken/commit-graph-ui 0.5.6 <- packages\plus\commit-graph-ui
+20:32:54 + @gitkraken/compose-tools 0.8.1
+20:32:54 + @gitkraken/conflict-tools 0.2.3
+20:32:54 + @gitkraken/shared-tools 0.2.0
+20:32:54 + @gitlens/agents 0.0.1 <- packages\plus\agents
+20:32:54 + @gitlens/ai 0.0.1 <- packages\plus\ai
+20:32:54 + @gitlens/components 0.1.0 <- packages\components
+20:32:54 + @gitlens/git 0.0.1 <- packages\git
+20:32:54 + @gitlens/git-cli 0.0.1 <- packages\git-cli
+20:32:54 + @gitlens/git-github 0.0.1 <- packages\plus\git-github
+20:32:54 + @gitlens/integrations 0.0.1 <- packages\plus\integrations
+20:32:54 + @gitlens/ipc 0.0.1 <- packages\ipc
+20:32:54 + @gitlens/notifications 0.0.1 <- packages\plus\notifications
+20:32:54 + @gitlens/utils 0.1.0 <- packages\utils
+20:32:54 + @lit-labs/signals 0.3.0
+20:32:54 + @lit-labs/virtualizer 2.1.1
+20:32:54 + @lit/context 1.1.6
+20:32:54 + @opentelemetry/api 1.9.1
+20:32:54 + @opentelemetry/exporter-trace-otlp-http 0.222.0
+20:32:54 + @opentelemetry/resources 2.11.0
+20:32:54 + @opentelemetry/sdk-trace-base 2.11.0
+20:32:54 + @opentelemetry/semantic-conventions 1.43.0
+20:32:54 + @vscode/codicons 0.0.45
+20:32:54 + @vscode/l10n 0.0.18
+20:32:54 + diff2html 3.4.56
+20:32:54 + fflate 0.8.3
+20:32:54 + ignore 7.0.9
+20:32:54 + lit 3.3.3
+20:32:54 + marked 18.0.13
+20:32:54 + os-browserify 0.3.0
+20:32:54 + path-browserify 1.0.1
+20:32:54 + signal-polyfill 0.2.2
+20:32:54 + signal-utils 0.21.1
+20:32:54 + slug 12.0.1
+20:32:54 + sortablejs 1.15.7
+20:32:54 + vscode-uri 3.2.0
+20:32:54 
+20:32:54 devDependencies:
+20:32:54 + @custom-elements-manifest/analyzer 0.11.0
+20:32:54 + @e18e/eslint-plugin 0.8.0
+20:32:54 + @modelcontextprotocol/sdk 1.32.1
+20:32:54 + @octokit/request-error 7.1.1
+20:32:54 + @oxlint/plugins 1.83.0
+20:32:54 + @playwright/test 1.63.0
+20:32:54 + @profoundlogic/hogan 3.0.4
+20:32:54 + @swc/core 1.16.2
+20:32:54 + @types/mocha 10.0.10
+20:32:54 + @types/node 22.15.35
+20:32:54 + @types/sinon 22.0.0
+20:32:54 + @types/slug 5.0.9
+20:32:54 + @types/sortablejs 1.15.9
+20:32:54 + @types/vscode 1.101.0
+20:32:54 + @vscode/l10n-dev 0.0.35
+20:32:54 + @vscode/test-cli 0.0.15
+20:32:54 + @vscode/test-electron 3.1.0
+20:32:54 + @vscode/test-web 0.0.81
+20:32:54 + @vscode/vsce 3.9.2
+20:32:54 + @wc-toolkit/cem-sorter 1.0.1
+20:32:54 + circular-dependency-plugin 5.2.2
+20:32:54 + copy-webpack-plugin 14.0.0
+20:32:54 + css-loader 7.1.5
+20:32:54 + css-minimizer-webpack-plugin 8.0.0
+20:32:54 + cssnano-preset-advanced 9.0.4
+20:32:54 + esbuild 0.28.2
+20:32:54 + esbuild-loader 4.5.0
+20:32:54 + esbuild-node-externals 2.0.0
+20:32:54 + esbuild-sass-plugin 3.7.0
+20:32:54 + eslint-plugin-anti-trojan-source 1.1.7
+20:32:54 + eslint-plugin-lit 2.3.1
+20:32:54 + eslint-plugin-wc 3.1.0
+20:32:54 + fantasticon 4.1.0
+20:32:54 + glob 13.0.6
+20:32:54 + html-loader 5.1.0
+20:32:54 + html-webpack-plugin 5.6.8
+20:32:54 + husky 9.1.7
+20:32:54 + image-minimizer-webpack-plugin 5.0.0
+20:32:54 + license-checker-rseidelsohn 5.0.1
+20:32:54 + lint-staged 17.5.1
+20:32:54 + lz-string 1.5.0
+20:32:54 + mini-css-extract-plugin 2.10.2
+20:32:54 + minify-html-literals 1.3.5
+20:32:54 + ovsx 1.2.0
+20:32:54 + oxc-parser 0.158.0
+20:32:54 + oxfmt 0.67.0
+20:32:54 + oxlint 1.83.0
+20:32:54 + oxlint-tsgolint 7.0.2001
+20:32:54 + playwright 1.63.0
+20:32:54 + postcss 8.5.28
+20:32:54 + postcss-lit 1.4.1
+20:32:54 + postcss-scss 4.0.9
+20:32:54 + regex-to-strings 2.1.0
+20:32:54 + sass-embedded 1.104.1
+20:32:54 + sass-loader 17.0.1
+20:32:54 + schema-utils 4.5.0
+20:32:54 + sharp 0.35.5
+20:32:54 + sinon 22.1.0
+20:32:54 + stylelint 17.15.0
+20:32:54 + stylelint-config-recess-order 7.8.0
+20:32:54 + stylelint-config-standard 40.0.0
+20:32:54 + stylelint-config-standard-scss 17.0.0
+20:32:54 + stylelint-no-unsupported-browser-features 8.1.2
+20:32:54 + svgo 4.1.0
+20:32:54 + terser-webpack-plugin 5.6.1
+20:32:54 + tinybench 6.2.0
+20:32:54 + typescript 7.0.2
+20:32:54 + typescript-beta <- typescript 7.1.0-beta
+20:32:54 + webpack 5.111.0
+20:32:54 + webpack-bundle-analyzer 5.3.3
+20:32:54 + webpack-cli 7.2.3
+20:32:54 + webpack-node-externals 3.0.0
+20:32:54 + webpack-require-from 1.8.6
+20:32:54 + yaml 2.9.1
+20:32:54 + zod 4.6.7
+20:32:54 
+20:32:54 Done in 1m 44.4s using pnpm v11.29.1
+20:32:54 Not run, because nobody has agreed to it: npm rebuild keytar@7.9.0 ttf2woff2@8.0.1
+20:32:54 > node node_modules/@vscode/vsce/vsce package --allow-missing-repository --skip-license --allow-star-activation --no-dependencies -o B:/out/vscode-gitlens.vsix
+20:32:55 Executing prepublish script 'npm run vscode:prepublish'...
+20:32:55 npm warn Unknown env config "confirm-modules-purge". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:32:55 npm warn Unknown env config "manage-package-manager-versions". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:32:55 npm warn Unknown env config "node-linker". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:32:55 npm warn Unknown env config "package-import-method". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:32:55 npm warn Unknown env config "package-manager-strict". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:32:55 
+20:32:55 > gitlens@19.8.0 vscode:prepublish
+20:32:55 > node ./scripts/prepublish.mjs
+20:32:55 
+20:32:55 $ node ./scripts/build.mjs --mode production
+20:32:55 Running: pnpm run fmt
+20:32:56 $ oxfmt
+20:33:02 Finished in 5789ms on 2973 files using 4 threads.
+20:33:02 Running: webpack --mode production --fail-on-warnings --config-name extension:node
+20:33:02 Running: webpack --mode production --fail-on-warnings --config-name extension:webworker
+20:33:02 Running: webpack --mode production --fail-on-warnings --config-name common
+20:33:02 Running: webpack --mode production --fail-on-warnings --config-name webviews:common --config-name webviews
+20:33:02 Running: webpack --mode production --fail-on-warnings --config-name unit-tests
+20:33:02 Running: oxlint --type-aware --type-check --deny-warnings
+20:33:02 Running: node ./scripts/check-deps.mjs
+20:33:02 Running: node ./scripts/check-color-tokens.mjs
+20:33:02 Running: node ./scripts/localization.mjs check
+20:33:02 [check-deps] 14 manifests, 27 catalogued dependencies — no drift
+20:33:05 [build] Compilation starting...
+20:33:05 [build] Compilation starting...
+20:33:06 [build] Compilation starting...
+20:33:10 Failed to canonicalize path 'B:\source\node_modules\sass-embedded-win32-x64\dart-sass\src\sass.snapshot'. OS error: '(null)' (5).
+20:33:10 [check-color-tokens] 46 tokens, 44 adopted (810 uses), 2 reserved
+20:33:10 [check-color-tokens]   1 awaiting migration
+20:33:10 [check-color-tokens]   1 awaiting the HC companion policy
+20:33:16 [build] Compilation starting...
+20:33:38 [webpack-cli] ✖ Error: [docs] Failed to run docs: failed to create pipe transport: open \\.\pipe\tsgo-sync-6396-2059194bb6aa4e1d08d247c094435a0f: Access is denied.
+20:33:38 file:///B:/source/node_modules/typescript-beta/dist/api/syncChannel.js:123
+20:33:38                 throw new Error("SyncRpcChannel: timed out connecting to named pipe");
+20:33:38                       ^
+20:33:38 
+20:33:38 Error: SyncRpcChannel: timed out connecting to named pipe
+20:33:38     at new SyncRpcChannel (file:///B:/source/node_modules/typescript-beta/dist/api/syncChannel.js:123:23)
+20:33:38     at new Client (file:///B:/source/node_modules/typescript-beta/dist/api/sync/client.js:31:25)
+20:33:38     at new API (file:///B:/source/node_modules/typescript-beta/dist/api/sync/api.js:71:23)
+20:33:38     at file:///B:/source/scripts/generateTelemetryDocs.mjs:31:13
+20:33:38     at #evaluateSync (node:internal/modules/esm/module_job:702:24)
+20:33:38     at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)
+20:33:38     at node:internal/modules/esm/loader:383:11
+20:33:38     at TracingChannel.traceSync (node:diagnostics_channel:557:14)
+20:33:38     at ModuleLoader.importForEntryPoint (node:internal/modules/esm/loader:372:21)
+20:33:38     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:184:34)
+20:33:38 
+20:33:38 Node.js v26.15.1
+20:33:38     at ChildProcess.<anonymous> (file:///B:/source/webpack.config.mjs:1169:8)
+20:33:38     at ChildProcess.emit (node:events:514:20)
+20:33:38     at maybeClose (node:internal/child_process:1157:16)
+20:33:38     at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+20:33:49 extension:node:
+20:33:49   asset agents.js 8.02 KiB [emitted] [minimized] (name: agents)
+20:33:49   asset ai.js 47.5 KiB [emitted] [minimized] (name: ai)
+20:33:49   asset annotations.js 23 KiB [emitted] [minimized] (name: annotations)
+20:33:49   asset codelens.js 11.8 KiB [emitted] [minimized] (name: codelens)
+20:33:49   asset core-tools.js 225 KiB [emitted] [minimized] (name: core-tools)
+20:33:49   asset feature-flags.js 99.2 KiB [emitted] [minimized] (name: feature-flags)
+20:33:49   asset gitlens.js 3.41 MiB [emitted] [minimized] (name: extension)
+20:33:49   asset integrations.js 544 KiB [emitted] [minimized] (name: integrations)
+20:33:49   asset lib-unzip.js 31.5 KiB [emitted] [minimized] (name: lib-unzip)
+20:33:49   asset quick-wizard.js 355 KiB [emitted] [minimized] (name: quick-wizard)
+20:33:49   asset rebaseMessageEditor.sh 1.37 KiB [emitted] [from: src/git/utils/rebaseMessageEditor.sh] [copied]
+20:33:49   asset rebaseTodoEditor.cmd 371 bytes [emitted] [from: src/git/utils/rebaseTodoEditor.cmd] [copied]
+20:33:49   asset rebaseTodoEditor.js 1.06 KiB [emitted] [minimized] (name: rebaseTodoEditor)
+20:33:49   asset rebaseTodoEditor.sh 461 bytes [emitted] [from: src/git/utils/rebaseTodoEditor.sh] [copied]
+20:33:49   asset telemetry.js 57.3 KiB [emitted] [minimized] (name: telemetry)
+20:33:49   asset webview-allowedSigners.js 19.8 KiB [emitted] [minimized] (name: webview-allowedSigners)
+20:33:49   asset webview-commitDetails.js 44.5 KiB [emitted] [minimized] (name: webview-commitDetails)
+20:33:49   asset webview-graph.js 439 KiB [emitted] [minimized] (name: webview-graph)
+20:33:49   asset webview-patchDetails.js 53.1 KiB [emitted] [minimized] (name: webview-patchDetails)
+20:33:49   asset webview-rebase.js 44.6 KiB [emitted] [minimized] (name: webview-rebase)
+20:33:49   asset webview-settings.js 73.9 KiB [emitted] [minimized] (name: webview-settings)
+20:33:49   asset webview-shared.js 68.6 KiB [emitted] [minimized] (name: webview-shared) (id hint: webviewShared)
+20:33:49   asset webview-timeline.js 29.6 KiB [emitted] [minimized] (name: webview-timeline)
+20:33:49   asset webview-welcome.js 13.5 KiB [emitted] [minimized] (name: webview-welcome)
+20:33:49   extension:node compiled successfully in 43125 ms
+20:33:49 extension:webworker:
+20:33:49   asset gitlens.js 4.53 MiB [emitted] [minimized] (name: extension)
+20:33:49   extension:webworker compiled successfully in 43619 ms
+20:33:49 [build] Compiled successfully
+20:33:49 [build] Compiled successfully
+20:34:12 [build] Compilation starting...
+20:34:17 unit-tests:
+20:34:17   unit-tests compiled successfully
+20:34:17 [build] Compiled successfully
+20:34:52 Validated 7533 runtime and 2353 manifest messages
+20:35:08 Found 0 warnings and 0 errors.
+20:35:08 Finished in 126.1s on 2624 files with 223 rules using 4 threads.
+20:35:14 [build] Compiled with problems
+20:35:14 [ELIFECYCLE] Command failed with exit code 2.
+20:35:15  ERROR  npm failed with exit code 2
+20:35:15 It ended with 1.
+20:35:15 gitlens 19.8.0 didn't build. It stopped at: node node_modules/@vscode/vsce/vsce package --allow-missing-repository --skip-license -...
+It says: Failed to canonicalize path 'B:\source\node_modules\sass-embedded-win32-x64\dart-sass\src\sass.snapshot'. OS error: '(null)' (5).

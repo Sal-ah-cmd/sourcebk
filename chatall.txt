@@ -1,0 +1,41 @@
+20:30:28 SourceBK building ChatALL 1.85.110 for windows-x64, 2026-12-31 20:30
+20:30:28 From https://github.com/ai-shifu/ChatALL
+20:30:28  * [new tag]         v1.85.110  -> v1.85.110
+20:30:29 HEAD is now at 6456ef0 Bump version to v1.85.110
+20:30:29 Source is commit 6456ef0646bdcc4f9f5724a0f16b02821f5e6f13
+20:30:29 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+20:30:29 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+20:30:29 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+20:30:33 Using node 20.20.2
+20:30:33 Using git-answers 1
+20:30:33 Using door 1
+20:30:34 electron any has the expected fingerprint f64c8a5a81d9b420
+20:30:35 > T:/node-20.20.2/node-v20.20.2-win-x64/node.exe T:/node-20.20.2/node-v20.20.2-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+20:30:35 npm warn EBADENGINE Unsupported engine {
+20:30:35 npm warn EBADENGINE   package: '@electron/osx-sign@2.0.0',
+20:30:35 npm warn EBADENGINE   required: { node: '>=22.12.0' },
+20:30:35 npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+20:30:35 npm warn EBADENGINE }
+20:30:39 Connected to registry.npmjs.org
+20:31:28 npm warn deprecated npmlog@6.0.2: This package is no longer supported.
+20:31:40 npm warn deprecated @npmcli/move-file@2.0.1: This functionality has been moved to @npmcli/fs
+20:32:08 npm warn deprecated @humanwhocodes/config-array@0.13.0: Use @eslint/config-array instead
+20:33:01 npm warn deprecated glob@8.1.0: Glob versions prior to v9 are no longer supported
+20:33:11 npm warn deprecated are-we-there-yet@3.0.1: This package is no longer supported.
+20:33:14 npm warn deprecated @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+20:34:04 npm warn deprecated gauge@4.0.4: This package is no longer supported.
+20:37:53 npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+20:42:52 
+20:42:52 added 2033 packages in 12m
+20:42:52 Not run, because nobody has agreed to it: npm rebuild @apollo/protobufjs@1.2.7 @apollo/protobufjs@1.2.6 sharp@0.33.5 yorkie@2.0.0
+20:42:52 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signAndEditExecutable=false
+20:42:53   • electron-builder  version=25.1.8 os=10.0.26100
+20:42:53   ⨯ Package "electron-builder" is only allowed in "devDependencies". Please remove it from the "dependencies" section in your package.json.
+20:42:53 It ended with 1.
+20:42:53 That step may fail. Going on without it.
+20:42:53 > node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output=B:/build/app -c.electronDist=B:/files/electron -c.forceCodeSigning=false -c.npmRebuild=true -c.win.signAndEditExecutable=false
+20:42:53   • electron-builder  version=25.1.8 os=10.0.26100
+20:42:53   ⨯ Package "electron-builder" is only allowed in "devDependencies". Please remove it from the "dependencies" section in your package.json.
+20:42:53 It ended with 1.
+20:42:53 ChatALL 1.85.110 didn't build. It stopped at: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directorie...
+It says: ⨯ Package "electron-builder" is only allowed in "devDependencies". Please remove it from the "dependencies" section in your package.json.

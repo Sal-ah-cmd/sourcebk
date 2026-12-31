@@ -1,0 +1,170 @@
+20:30:36 SourceBK building nuclear 0.6.48 for windows-x64, 2026-12-31 20:30
+20:30:37 From https://github.com/nukeop/nuclear
+20:30:37  * [new tag]         v0.6.48    -> v0.6.48
+20:30:38 HEAD is now at ac3052b v0.6.48
+20:30:39 Source is commit ac3052b26ba58f1457b4264535d6637553b16d53
+20:30:39 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+20:30:39 Worked out: try: npm run postinstall
+20:30:39 Worked out: lerna run build
+20:30:39 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+20:30:39 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+20:30:44 Using node 26.15.1
+20:30:44 Using git-answers 1
+20:30:44 Using door 1
+20:30:48 electron any has the expected fingerprint 9ab7670bb6060285
+20:30:49 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+20:30:49 npm warn Unknown env config "disturl". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:30:49 npm warn Unknown env config "runtime". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:30:49 npm warn Unknown env config "target". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:30:52 npm warn skipping integrity check for git dependency ssh://git@github.com/electron/node-gyp.git
+20:30:54 Connected to registry.npmjs.org
+20:30:54 Connected to codeload.github.com
+20:32:17 npm warn deprecated @types/electron-devtools-installer@4.0.0: This is a stub types definition. electron-devtools-installer provides its own type definitions, so you do not need this installed.
+20:32:28 npm warn deprecated read-package-json@6.0.4: This package is no longer supported. Please use @npmcli/package-json instead.
+20:32:29 npm warn deprecated phin@2.9.3: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+20:32:39 npm warn deprecated npmlog@6.0.2: This package is no longer supported.
+20:32:39 npm warn deprecated source-map-url@0.4.1: See https://github.com/lydell/source-map-url#deprecated
+20:32:42 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+20:32:47 npm warn deprecated @npmcli/move-file@1.1.2: This functionality has been moved to @npmcli/fs
+20:32:51 npm warn deprecated @npmcli/move-file@2.0.1: This functionality has been moved to @npmcli/fs
+20:32:51 npm warn deprecated @babel/plugin-proposal-dynamic-import@7.18.6: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-dynamic-import instead.
+20:32:51 npm warn deprecated @babel/plugin-proposal-class-properties@7.18.6: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-class-properties instead.
+20:32:51 npm warn deprecated @babel/plugin-proposal-optional-catch-binding@7.18.6: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-catch-binding instead.
+20:32:54 npm warn deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+20:32:55 npm warn deprecated urix@0.1.0: Please see https://github.com/lydell/urix#deprecated
+20:32:57 npm warn deprecated @humanwhocodes/config-array@0.5.0: Use @eslint/config-array instead
+20:33:13 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+20:33:14 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+20:33:14 npm warn deprecated npmlog@4.1.2: This package is no longer supported.
+20:33:29 npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+20:33:30 npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+20:33:30 npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+20:33:30 npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+20:33:31 npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+20:33:31 npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+20:33:34 npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+20:33:36 npm warn deprecated @babel/plugin-proposal-object-rest-spread@7.20.7: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-object-rest-spread instead.
+20:33:38 npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+20:33:41 npm warn deprecated glob@8.1.0: Glob versions prior to v9 are no longer supported
+20:33:43 npm warn deprecated har-validator@5.1.5: this library is no longer supported
+20:33:43 npm warn deprecated glob@8.1.0: Glob versions prior to v9 are no longer supported
+20:33:44 npm warn deprecated glob@8.1.0: Glob versions prior to v9 are no longer supported
+20:33:59 npm warn deprecated abab@2.0.6: Use your platform's native atob() and btoa() methods instead
+20:34:01 npm warn deprecated glob@7.1.4: Glob versions prior to v9 are no longer supported
+20:34:05 npm warn deprecated abab@1.0.4: Use your platform's native atob() and btoa() methods instead
+20:34:06 npm warn deprecated abab@1.0.4: Use your platform's native atob() and btoa() methods instead
+20:34:10 npm warn deprecated resolve-url@0.2.1: https://github.com/lydell/resolve-url#deprecated
+20:34:15 npm warn deprecated @babel/plugin-proposal-async-generator-functions@7.20.7: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-async-generator-functions instead.
+20:34:16 npm warn deprecated source-map-resolve@0.5.3: See https://github.com/lydell/source-map-resolve#deprecated
+20:34:23 npm warn deprecated are-we-there-yet@1.1.7: This package is no longer supported.
+20:34:23 npm warn deprecated querystring@0.2.1: The querystring API is considered Legacy. new code should use the URLSearchParams API instead.
+20:34:33 npm warn deprecated w3c-hr-time@1.0.2: Use your platform's native performance.now() and performance.timeOrigin.
+20:34:34 npm warn deprecated are-we-there-yet@3.0.1: This package is no longer supported.
+20:34:39 npm warn deprecated domexception@2.0.1: Use your platform's native DOMException instead
+20:35:39 npm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.
+20:35:41 npm warn deprecated @humanwhocodes/object-schema@1.2.1: Use @eslint/object-schema instead
+20:35:42 npm warn deprecated @babel/polyfill@7.12.1: 🚨 This package has been deprecated in favor of separate inclusion of a polyfill and regenerator-runtime (when needed). See the @babel/polyfill docs (https://babeljs.io/docs/en/babel-polyfill) for more information.
+20:35:45 npm warn deprecated gauge@2.7.4: This package is no longer supported.
+20:35:53 npm warn deprecated uuid@3.4.0: Please upgrade  to version 7 or higher.  Older versions may use Math.random() in certain circumstances, which is known to be problematic.  See https://v8.dev/blog/math-random for details.
+20:36:08 npm warn deprecated boolean@3.2.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+20:36:09 npm warn deprecated request@2.88.2: request has been deprecated, see https://github.com/request/request/issues/3142
+20:36:11 npm warn deprecated babel-eslint@10.1.0: babel-eslint is now @babel/eslint-parser. This package will no longer receive updates.
+20:36:12 npm warn deprecated gauge@4.0.4: This package is no longer supported.
+20:40:17 npm warn deprecated popper.js@1.16.1: You can find the new Popper v2 at @popperjs/core, this package is dedicated to the legacy v1
+20:41:50 npm warn deprecated highlight.js@9.13.1: Version no longer supported. Upgrade to @latest
+20:41:58 npm warn deprecated react-beautiful-dnd@13.1.1: react-beautiful-dnd is now deprecated. Context and options: https://github.com/atlassian/react-beautiful-dnd/issues/2672
+20:42:16 npm warn deprecated highlight.js@9.18.5: Support has ended for 9.x series. Upgrade to @latest
+20:42:34 npm warn deprecated eslint@7.32.0: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+20:43:22 npm warn deprecated core-js@1.2.7: core-js@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js.
+20:43:53 npm warn deprecated core-js@2.6.12: core-js@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js.
+20:44:55 
+20:44:55 added 3449 packages in 14m
+20:44:57 Not run, because nobody has agreed to it: npm rebuild @parcel/watcher@2.0.4 abstract-socket@2.1.1 bufferutil@4.0.9 deasync@0.1.30 es5-ext@0.10.64 ffmpeg-static@5.2.0 husky@3.1.0 nx@16.10.0 highlight.js@9.18.5 register-scheme@0.0.2 @parcel/watcher@2.5.0 sqlite3@5.1.7 styled-components@4.4.1 utf-8-validate@5.0.10
+20:44:57 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js run postinstall
+20:44:57 npm warn Unknown env config "disturl". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:44:57 npm warn Unknown env config "runtime". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:44:57 npm warn Unknown env config "target". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:44:57 
+20:44:57 > nuclear@0.6.48 postinstall
+20:44:57 > electron-builder install-app-deps && lerna run build --scope @nuclear/scanner
+20:44:57 
+20:44:57 Access is denied.
+20:44:58   • electron-builder  version=25.1.8
+20:44:58   • loaded configuration  file=package.json ("build" field)
+20:44:58   • executing @electron/rebuild  electronVersion=33.3.2 arch=x64 buildFromSource=false appDir=./
+20:44:58   • installing native dependencies  arch=x64
+20:44:58   • preparing       moduleName=sqlite3 arch=x64
+20:44:59   ⨯ (node:2540) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+20:44:59 (Use `node --trace-deprecation ...` to show where the warning was created)
+20:44:59 (node:2540) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+20:44:59 Error: Could not find any Python installation to use
+20:44:59     at PythonFinder.fail (B:\source\node_modules\node-gyp\lib\find-python.js:330:47)
+20:44:59     at PythonFinder.runChecks (B:\source\node_modules\node-gyp\lib\find-python.js:159:21)
+20:44:59     at PythonFinder.<anonymous> (B:\source\node_modules\node-gyp\lib\find-python.js:228:18)
+20:44:59     at PythonFinder.execFileCallback (B:\source\node_modules\node-gyp\lib\find-python.js:294:16)
+20:44:59     at ChildProcess.exithandler (node:child_process:430:5)
+20:44:59     at ChildProcess.emit (node:events:514:20)
+20:44:59     at maybeClose (node:internal/child_process:1157:16)
+20:44:59     at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+20:44:59 
+20:44:59 
+20:44:59   ⨯ node-gyp failed to rebuild 'B:\source\node_modules\sqlite3'  failedTask=installAppDeps stackTrace=Error: node-gyp failed to rebuild 'B:\source\node_modules\sqlite3'
+20:44:59     at ChildProcess.<anonymous> (B:\source\node_modules\@electron\rebuild\lib\module-type\node-gyp\node-gyp.js:121:24)
+20:44:59     at ChildProcess.emit (node:events:514:20)
+20:44:59     at ChildProcess._handle.onexit (node:internal/child_process:324:12)
+20:44:59 It ended with 1.
+20:44:59 That step may fail. Going on without it.
+20:44:59 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js exec --offline -- lerna run build
+20:44:59 npm warn Unknown env config "disturl". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:44:59 npm warn Unknown env config "runtime". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:44:59 npm warn Unknown env config "target". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:44:59 Access is denied.
+20:45:00 lerna notice cli v7.4.2
+20:45:01 
+20:45:01  >  Lerna (powered by Nx)   Running target build for 3 projects:
+20:45:01 
+20:45:01     - @nuclear/app
+20:45:01     - @nuclear/main
+20:45:01     - @nuclear/scanner
+20:45:01 
+20:45:01  
+20:45:02 
+20:45:02 > @nuclear/scanner:build
+20:45:02 
+20:45:02 npm warn Unknown env config "disturl". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:45:02 npm warn Unknown env config "runtime". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:45:02 npm warn Unknown env config "target". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+20:45:02 
+20:45:02 > @nuclear/scanner@0.6.48 build
+20:45:02 > cargo-cp-artifact -nc index.node -- cargo build --message-format=json-render-diagnostics
+20:45:02 
+20:45:02 Access is denied.
+20:45:02 (node:3992) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+20:45:02 (Use `node --trace-deprecation ...` to show where the warning was created)
+20:45:02 'cargo' is not recognized as an internal or external command,
+20:45:02 operable program or batch file.
+20:45:02 Did not copy "cdylib:scanner"
+20:45:02 npm error Lifecycle script `build` failed with error:
+20:45:02 npm error code 1
+20:45:02 npm error path B:\source\packages\scanner
+20:45:02 npm error workspace @nuclear/scanner@0.6.48
+20:45:02 npm error location B:\source\packages\scanner
+20:45:02 npm error command failed
+20:45:02 npm error command C:\Windows\system32\cmd.exe /d /s /c cargo-cp-artifact -nc index.node -- cargo build --message-format=json-render-diagnostics
+20:45:02 
+20:45:02  
+20:45:02 
+20:45:02  >  Lerna (powered by Nx)   Running target build for 3 projects failed
+20:45:02 
+20:45:02    Tasks not run because their dependencies failed or --nx-bail=true:
+20:45:02    
+20:45:02    - @nuclear/app:build
+20:45:02    - @nuclear/main:build
+20:45:02    
+20:45:02    Failed tasks:
+20:45:02    
+20:45:02    - @nuclear/scanner:build
+20:45:02 
+20:45:02 It ended with 1.
+20:45:02 nuclear 0.6.48 didn't build. It stopped at: lerna run build
+It says: Error: Could not find any Python installation to use

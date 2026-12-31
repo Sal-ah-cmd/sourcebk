@@ -1,0 +1,68 @@
+{
+  "recipe": 1,
+  "name": "nuclear",
+  "summary": "Streaming music player that finds music sources automatically.",
+  "kind": "app",
+  "source": "https://github.com/nukeop/nuclear",
+  "type": "Electron",
+  "found": {
+    "electron": "33.3.2",
+    "own": "try: npm run postinstall",
+    "prepare": "lerna run build &&",
+    "sign": "-c.win.signAndEditExecutable=false"
+  },
+  "license": "AGPL 3",
+  "category": [
+    "Audio and music",
+    "Internet"
+  ],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [
+        "windows",
+        "linux"
+      ],
+      "tools": {
+        "node": "any"
+      },
+      "files": {
+        "electron": {
+          "from": "https://github.com/electron/electron/releases/download/v33.3.2/electron-v33.3.2-win32-x64.zip",
+          "sha256": {},
+          "sums": "https://github.com/electron/electron/releases/download/v33.3.2/SHASUMS256.txt"
+        }
+      },
+      "set": {
+        "ELECTRON_SKIP_BINARY_DOWNLOAD": "1",
+        "CSC_IDENTITY_AUTO_DISCOVERY": "false",
+        "npm_config_runtime": "electron",
+        "npm_config_target": "33.3.2",
+        "npm_config_disturl": "https://electronjs.org/headers"
+      },
+      "get": [
+        "npm ci --no-audit --no-fund --ignore-scripts"
+      ],
+      "scripts": "npm rebuild @parcel/watcher@2.0.4 abstract-socket@2.1.1 bufferutil@4.0.9 deasync@0.1.30 es5-ext@0.10.64 ffmpeg-static@5.2.0 husky@3.1.0 nx@16.10.0 highlight.js@9.18.5 register-scheme@0.0.2 @parcel/watcher@2.5.0 sqlite3@5.1.7 styled-components@4.4.1 utf-8-validate@5.0.10",
+      "steps": [
+        "try: npm run postinstall",
+        "lerna run build",
+        "try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false",
+        "or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 2000
+      },
+      "own settings": {
+        "start": "--user-data-dir={settings}"
+      }
+    }
+  }
+}

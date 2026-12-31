@@ -1,0 +1,39 @@
+20:30:32 SourceBK building i18n Ally 2.13.2 for windows-x64, 2026-12-31 20:30
+20:30:33 From https://github.com/lokalise/i18n-ally
+20:30:33  * [new tag]         2.13.2     -> 2.13.2
+20:30:34 HEAD is now at 4c504c9 chore(release): 2.13.1
+20:30:34 Source is commit 4c504c93cec6c4697134eca379f1476d0eb1c9f6
+20:30:34 Worked out: yarn install --frozen-lockfile --ignore-scripts --ignore-engines --non-interactive
+20:30:34 Worked out: node node_modules/vsce/vsce package --allow-missing-repository --skip-license --allow-star-activation -o {out}/i18n-ally.vsix
+20:30:38 Using node 20.20.2
+20:30:38 Using yarn 1.22.22
+20:30:38 Using git-answers 1
+20:30:38 Using door 1
+20:30:38 > T:/node-20.20.2/node-v20.20.2-win-x64/node.exe T:/yarn-1.22.22/package/bin/yarn.js install --frozen-lockfile --ignore-scripts --ignore-engines --non-interactive
+20:30:38 yarn install v1.22.22
+20:30:39 [1/4] Resolving packages...
+20:30:39 [2/4] Fetching packages...
+20:30:39 Connected to registry.yarnpkg.com
+20:31:23 [3/4] Linking dependencies...
+20:31:57 [4/4] Building fresh packages...
+20:31:57 warning Ignored scripts due to flag.
+20:31:57 Done in 78.50s.
+20:31:58 Not run, because nobody has agreed to it: npm rebuild deasync@0.1.22 nodejieba@2.5.2 nodemon@2.0.12 parcel-bundler@1.12.5
+20:31:58 > node node_modules/vsce/vsce package --allow-missing-repository --skip-license --allow-star-activation -o B:/out/i18n-ally.vsix
+20:31:58 node:internal/modules/cjs/loader:1210
+20:31:58   throw err;
+20:31:58   ^
+20:31:58 
+20:31:58 Error: Cannot find module 'B:\source\node_modules\vsce\vsce'
+20:31:58     at Module._resolveFilename (node:internal/modules/cjs/loader:1207:15)
+20:31:58     at Module._load (node:internal/modules/cjs/loader:1038:27)
+20:31:58     at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:164:12)
+20:31:58     at node:internal/main/run_main_module:28:49 {
+20:31:58   code: 'MODULE_NOT_FOUND',
+20:31:58   requireStack: []
+20:31:58 }
+20:31:58 
+20:31:58 Node.js v20.20.2
+20:31:58 It ended with 1.
+20:31:58 i18n Ally 2.13.2 didn't build. It stopped at: node node_modules/vsce/vsce package --allow-missing-repository --skip-license --allow-s...
+It says: Error: Cannot find module 'B:\source\node_modules\vsce\vsce'

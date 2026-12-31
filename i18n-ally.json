@@ -1,0 +1,44 @@
+{
+  "recipe": 1,
+  "name": "i18n Ally",
+  "summary": "github.com/lokalise/i18n-ally",
+  "kind": "add-on",
+  "source": "https://github.com/lokalise/i18n-ally",
+  "type": "VS Code extension",
+  "found": {
+    "repo": "i18n-ally",
+    "vsce": "vsce"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "18^",
+        "yarn": "1^"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "yarn install --frozen-lockfile --ignore-scripts --ignore-engines --non-interactive"
+      ],
+      "scripts": "npm rebuild *",
+      "steps": [
+        "node node_modules/vsce/vsce package --allow-missing-repository --skip-license --allow-star-activation -o {out}/i18n-ally.vsix"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 700
+      },
+      "goes to": "vscode"
+    }
+  }
+}
