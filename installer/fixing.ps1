@@ -46,7 +46,8 @@ Start-Sleep 1
 Picture 'fixing, edit steps'
 Press $window 'Cancel' 10
 Press $window 'Add Make and GCC (w64devkit)' 10
-Check 'one press gets it and builds it' ($null -ne (WaitFor $window 'Open Broken box' 240) -or (Test-Path "$home2\programs\broken-box\app\.sourcebk.json"))
+for ($i = 0; $i -lt 120 -and -not (Test-Path "$home2\programs\broken-box\app\.sourcebk.json"); $i++) { Start-Sleep 2 }
+Check 'one press gets it and builds it' (Test-Path "$home2\programs\broken-box\app\.sourcebk.json")
 Start-Sleep 2
 Picture 'fixing, it builds'
 Close-Window $window
@@ -88,7 +89,8 @@ Check 'it is a real one' (([IO.File]::ReadAllBytes("$home2\programs\ucity\app\uc
 Said (& $sourcebk open ucity 2>&1)
 Check 'nothing plays it yet, and it says so' ($LASTEXITCODE -ne 0)
 $window = Start-Process "$app\SourceBK.exe" -PassThru
-Press $window 'Play ucity' 30
+Press $window 'ucity' 30
+Press $window 'Play ucity' 20
 Check 'the window asks what plays it' ($null -ne (WaitFor $window 'This is a game for the Game Boy Color' 20))
 Start-Sleep 1
 Picture 'fixing, a game that nothing plays'

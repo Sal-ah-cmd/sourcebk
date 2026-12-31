@@ -35,6 +35,6 @@
       { "if": { "manager": "yarn" }, "as": "try: yarn install --immutable --mode=skip-build && or: yarn install --mode=skip-build" }
     ]
   },
-  "node": { "in": "@node", "find": "^v?(\\d+)", "as": "<it>^", "or": "any" },
+  "node": { "in": "@node", "find": "^v?(\\d+)", "as": "<it>^", "or": "24" },
   "unix": { "in": "package.json", "find": "\"[^\"\\n]+\"\\s*:\\s*\"[^\"\\n]*(?<![\\w./-]|shx )(?:rm -[rf]|cp -|sed -|chmod [+\\d]|mkdir -p|touch [\\w.]|cat [\\w.]+ ?[|>])", "take": "file", "as": "any", "or": "" }
 }
