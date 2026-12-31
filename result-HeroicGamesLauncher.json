@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher",
+  "State": "not built",
+  "Minutes": 2.1,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: HeroicGamesLauncher 2.22.4 didn't build. It stopped at: pnpm run build"
+}

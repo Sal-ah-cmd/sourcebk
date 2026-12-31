@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/violentmonkey/violentmonkey",
+  "State": "built, browser extension: Read and change everything on all websites; Read and change cookies, also the ones that keep you signed in; Something that SourceBK doesn't know: publicSuffix; See the addresses and titles of your open tabs; See which pages you go to; See what websites load; Block and change what websites load; Run scripts on websites that you or others add to it; Change what you've copied; Sign you in to other services; C:\\SourceBK home\\programs\\violentmonkey\\app",
+  "Minutes": 1.4,
+  "MB": 2.0,
+  "Work": 805.0,
+  "Seconds": 80,
+  "Trial": null,
+  "Start": null,
+  "Window": "",
+  "Said": " C:\\SourceBK home\\programs\\violentmonkey\\app"
+}

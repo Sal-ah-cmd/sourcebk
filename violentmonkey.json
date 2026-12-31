@@ -1,0 +1,47 @@
+{
+  "recipe": 1,
+  "name": "violentmonkey",
+  "summary": "Violentmonkey",
+  "kind": "browser extension",
+  "source": "https://github.com/violentmonkey/violentmonkey",
+  "type": "Browser extension",
+  "found": {
+    "own": "try: pnpm run preinstall",
+    "script": "build:mv3"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "any",
+        "pnpm": "11^"
+      },
+      "files": {},
+      "set": {
+        "PUPPETEER_SKIP_DOWNLOAD": "1",
+        "HUSKY": "0"
+      },
+      "get": [
+        "pnpm install --frozen-lockfile --ignore-scripts"
+      ],
+      "scripts": "npm rebuild *",
+      "steps": [
+        "try: pnpm run preinstall",
+        "pnpm run build:mv3"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 700
+      }
+    }
+  }
+}

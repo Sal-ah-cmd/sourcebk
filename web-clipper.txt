@@ -1,0 +1,111 @@
+19:51:45 SourceBK building web-clipper 1.43.1 for windows-x64, 2026-12-31 19:51
+19:51:45 From https://github.com/webclipper/web-clipper
+19:51:45  * [new tag]         v1.43.1    -> v1.43.1
+19:51:45 HEAD is now at 33a3f3a chore(release): 发布 1.43.1 并更新中英文 changelog
+19:51:45 Source is commit 33a3f3a09b02d114d61fdc84e465f310ecf39e7c
+19:51:46 Worked out: pnpm install --frozen-lockfile --ignore-scripts
+19:51:46 Worked out: pnpm run webpack
+19:51:51 Using node 26.15.1
+19:51:51 Using pnpm 8.15.9
+19:51:51 Using git-answers 1
+19:51:51 Using door 1
+19:51:51 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/pnpm-8.15.9/package/bin/pnpm.cjs install --frozen-lockfile --ignore-scripts
+19:51:51 (node:8448) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+19:51:51 (Use `node --trace-deprecation ...` to show where the warning was created)
+19:51:51 Lockfile is up to date, resolution step is skipped
+19:51:52 Packages: +1227
+19:51:52 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+19:51:52 Connected to registry.npmjs.org
+19:51:52 Progress: resolved 0, reused 0, downloaded 1, added 0
+19:51:53 Progress: resolved 0, reused 0, downloaded 12, added 0
+19:51:54 Progress: resolved 0, reused 0, downloaded 17, added 1
+19:51:55 Progress: resolved 0, reused 0, downloaded 19, added 3
+19:51:56 Progress: resolved 0, reused 0, downloaded 20, added 4
+19:51:57 Progress: resolved 0, reused 0, downloaded 23, added 4
+19:51:58 Progress: resolved 0, reused 0, downloaded 29, added 10
+19:51:59 Progress: resolved 0, reused 0, downloaded 31, added 14
+19:52:00 Progress: resolved 0, reused 0, downloaded 34, added 17
+19:52:01 Progress: resolved 0, reused 0, downloaded 39, added 24
+19:52:02 Progress: resolved 0, reused 0, downloaded 45, added 28
+19:52:03 Progress: resolved 0, reused 0, downloaded 49, added 29
+19:52:04 Progress: resolved 0, reused 0, downloaded 61, added 41
+19:52:06 Progress: resolved 0, reused 0, downloaded 62, added 41
+19:52:07 Progress: resolved 0, reused 0, downloaded 69, added 48
+19:52:08 Progress: resolved 0, reused 0, downloaded 83, added 58
+19:52:09 Progress: resolved 0, reused 0, downloaded 86, added 66
+19:52:10 Progress: resolved 0, reused 0, downloaded 98, added 73
+19:52:11 Progress: resolved 0, reused 0, downloaded 120, added 99
+19:52:12 Progress: resolved 0, reused 0, downloaded 146, added 126
+19:52:13 Progress: resolved 0, reused 0, downloaded 154, added 139
+19:52:14 Progress: resolved 0, reused 0, downloaded 162, added 146
+19:52:15 Progress: resolved 0, reused 0, downloaded 176, added 162
+19:52:16 Progress: resolved 0, reused 0, downloaded 181, added 172
+19:52:17 Progress: resolved 0, reused 0, downloaded 190, added 178
+19:52:18 Progress: resolved 0, reused 0, downloaded 198, added 190
+19:52:19 Progress: resolved 0, reused 0, downloaded 207, added 196
+19:52:20 Progress: resolved 0, reused 0, downloaded 210, added 203
+19:52:21 Progress: resolved 0, reused 0, downloaded 212, added 206
+19:52:22 Progress: resolved 0, reused 0, downloaded 224, added 214
+19:52:23 Progress: resolved 0, reused 0, downloaded 234, added 228
+19:52:24 Progress: resolved 0, reused 0, downloaded 238, added 230
+19:52:25 Progress: resolved 0, reused 0, downloaded 238, added 235
+19:52:26 Progress: resolved 0, reused 0, downloaded 240, added 240
+19:52:28 Progress: resolved 0, reused 0, downloaded 241, added 240
+19:52:29 Progress: resolved 0, reused 0, downloaded 252, added 251
+19:52:30 Progress: resolved 0, reused 0, downloaded 253, added 255
+19:52:33 Progress: resolved 0, reused 0, downloaded 254, added 255
+19:52:34 Progress: resolved 0, reused 0, downloaded 257, added 256
+19:52:35 Progress: resolved 0, reused 0, downloaded 272, added 270
+19:52:36 Progress: resolved 0, reused 0, downloaded 272, added 274
+19:52:37 Progress: resolved 0, reused 0, downloaded 273, added 274
+19:52:39 Progress: resolved 0, reused 0, downloaded 273, added 275
+19:52:40 Progress: resolved 0, reused 0, downloaded 288, added 288
+19:52:41 Progress: resolved 0, reused 0, downloaded 289, added 289
+19:52:42 Progress: resolved 0, reused 0, downloaded 292, added 292
+19:52:43 Progress: resolved 0, reused 0, downloaded 315, added 315
+19:52:44 Progress: resolved 0, reused 0, downloaded 340, added 336
+19:52:45 Progress: resolved 0, reused 0, downloaded 354, added 351
+19:52:46 Progress: resolved 0, reused 0, downloaded 403, added 401
+19:52:47 Progress: resolved 0, reused 0, downloaded 464, added 483
+19:52:48 Progress: resolved 0, reused 0, downloaded 502, added 513
+19:52:49 Progress: resolved 0, reused 0, downloaded 521, added 533
+19:52:50 Progress: resolved 0, reused 0, downloaded 543, added 554
+19:52:51 Progress: resolved 0, reused 0, downloaded 544, added 558
+19:52:52 Progress: resolved 0, reused 0, downloaded 570, added 581
+19:52:53 Progress: resolved 0, reused 0, downloaded 589, added 597
+19:52:54 Progress: resolved 0, reused 0, downloaded 612, added 617
+19:52:55 Progress: resolved 0, reused 0, downloaded 626, added 633
+19:52:56 Progress: resolved 0, reused 0, downloaded 653, added 665
+19:52:57 Progress: resolved 0, reused 0, downloaded 683, added 702
+19:52:58 Progress: resolved 0, reused 0, downloaded 684, added 702
+19:52:59 Progress: resolved 0, reused 0, downloaded 724, added 744
+19:53:00 Progress: resolved 0, reused 0, downloaded 774, added 792
+19:53:01 Progress: resolved 0, reused 0, downloaded 789, added 807
+19:53:02 Progress: resolved 0, reused 0, downloaded 804, added 823
+19:53:03 Progress: resolved 0, reused 0, downloaded 806, added 833
+19:53:04 Progress: resolved 0, reused 0, downloaded 825, added 847
+19:53:05 Progress: resolved 0, reused 0, downloaded 835, added 857
+19:53:06 Progress: resolved 0, reused 0, downloaded 838, added 860
+19:53:07 Progress: resolved 0, reused 0, downloaded 859, added 879
+19:53:08 Progress: resolved 0, reused 0, downloaded 864, added 881
+19:53:09 Progress: resolved 0, reused 0, downloaded 896, added 920
+19:53:10 Progress: resolved 0, reused 0, downloaded 901, added 923
+19:53:11 Progress: resolved 0, reused 0, downloaded 901, added 924
+19:53:12 Progress: resolved 0, reused 0, downloaded 922, added 951
+19:53:13 Progress: resolved 0, reused 0, downloaded 943, added 970
+19:53:14 Progress: resolved 0, reused 0, downloaded 970, added 995
+19:53:15 Progress: resolved 0, reused 0, downloaded 972, added 998
+19:53:16 Progress: resolved 0, reused 0, downloaded 982, added 1006
+19:53:17 Progress: resolved 0, reused 0, downloaded 1042, added 1074
+19:53:18 Progress: resolved 0, reused 0, downloaded 1084, added 1119
+19:53:19 Progress: resolved 0, reused 0, downloaded 1120, added 1158
+19:53:20 Progress: resolved 0, reused 0, downloaded 1162, added 1227, done
+19:53:21 
+19:53:21 Done in 1m 29.9s
+19:53:21 Not run, because nobody has agreed to it: npm rebuild tldjs@2.3.1
+19:53:21 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/pnpm-8.15.9/package/bin/pnpm.cjs run webpack
+19:53:22  ERR_PNPM_NO_SCRIPT  Missing script: webpack
+19:53:22 
+19:53:22 Command "webpack" not found.
+19:53:22 It ended with 1.
+19:53:22 web-clipper 1.43.1 didn't build. It stopped at: pnpm run webpack

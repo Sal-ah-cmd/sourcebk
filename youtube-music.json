@@ -1,0 +1,67 @@
+{
+  "recipe": 1,
+  "name": "YouTube Music",
+  "summary": "github.com/th-ch/youtube-music",
+  "kind": "app",
+  "source": "https://github.com/th-ch/youtube-music",
+  "type": "Electron",
+  "found": {
+    "electron": "45.3.2",
+    "own": "try: pnpm run postinstall",
+    "prepare": "pnpm clean && pnpm build &&",
+    "sign": "-c.win.signExecutable=false"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [
+        "windows",
+        "linux"
+      ],
+      "tools": {
+        "node": "24^",
+        "pnpm": "11^"
+      },
+      "files": {
+        "electron": {
+          "from": "https://github.com/electron/electron/releases/download/v45.3.2/electron-v45.3.2-win32-x64.zip",
+          "sha256": {},
+          "sums": "https://github.com/electron/electron/releases/download/v45.3.2/SHASUMS256.txt"
+        }
+      },
+      "set": {
+        "ELECTRON_SKIP_BINARY_DOWNLOAD": "1",
+        "CSC_IDENTITY_AUTO_DISCOVERY": "false",
+        "npm_config_runtime": "electron",
+        "npm_config_target": "45.3.2",
+        "npm_config_disturl": "https://electronjs.org/headers"
+      },
+      "get": [
+        "pnpm install --frozen-lockfile --ignore-scripts"
+      ],
+      "scripts": "npm rebuild *",
+      "steps": [
+        "try: pnpm run postinstall",
+        "pnpm clean",
+        "pnpm build",
+        "try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signExecutable=false",
+        "or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 2000
+      },
+      "own settings": {
+        "start": "--user-data-dir={settings}"
+      }
+    }
+  }
+}
