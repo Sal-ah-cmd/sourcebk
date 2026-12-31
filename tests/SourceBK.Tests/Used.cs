@@ -262,6 +262,7 @@ static class Used
         equal("a font is built from what it was drawn in", (type, kind, steps.Split(" | ").Length, steps.Contains("\"sources/Box Italic.glyphs\" -i"), steps.Contains("old")), ("Font", Kinds.Font, 4, true, false));
         equal("a font that's only there as a font", Guess(new() { ["fonts/ttf/Box.ttf"] = "", ["OFL.txt"] = "" }), ("Finished font", Kinds.Font, "", No));
         equal("a program's own font doesn't make it one", Said(() => Guess(new() { ["fonts/Other.ttf"] = "", ["main.py"] = "" })).Length > 0, true);
+        equal("also if the program is further down", Said(() => Guess(new() { ["app/Box/Box.App/Box.App.csproj"] = "", ["app/Box/Box.sln"] = "", ["browser/manifest.json"] = Manifest3(), ["browser/back.js"] = "" })).Contains("doesn't recognize") || Guess(new() { ["app/Box/Box.App/Box.App.csproj"] = "", ["app/Box/Box.sln"] = "", ["browser/manifest.json"] = Manifest3(), ["browser/back.js"] = "" }).Kind == Kinds.App, true);
         equal("nor does an extension or an add-on that a program brings along", (Guess(new() { ["CMakeLists.txt"] = "project(Box)\nadd_executable(Box main.c)", ["browser/manifest.json"] = Manifest3(), ["browser/back.js"] = "", ["export/__init__.py"] = "bl_info = {" }, system: "windows-x64").Kind), Kinds.App);
 
         Pretend project = new() { Tags = ["v1.0"], Project = new() { ["fonts/ttf/x"] = "", ["OFL.txt"] = "terms" } };

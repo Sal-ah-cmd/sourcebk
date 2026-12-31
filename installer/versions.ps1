@@ -98,16 +98,16 @@ Check 'and it can be a normal one again' ((Link 'Blockbench').TargetPath -eq "$b
 & $sourcebk remove blockbench
 
 # A branch, only to try, and one of its commits next to it
-$said = & $sourcebk add https://github.com/KoBeWi/Metroidvania-System/tree/4.8 try
+$said = & $sourcebk add https://github.com/nezvers/Godot-GameTemplate/tree/file_loader try
 $said
-Check 'a link to a branch is that branch' ($said -match '^The branch 4\.8\. Its code is from')
-& $sourcebk build metroidvania-system
-$game = "$home2\programs\metroidvania-system"
-Check 'its newest code was built' ((Get-Content "$game\app\.sourcebk.json" -Raw) -match '6f84b061933164099313faf9a0a907f02c6cab14' -or (Get-Content "$game\choices.json" -Raw) -match '"branch": "4.8"')
-Check 'one that is only tried has no shortcut' (-not (Test-Path "$menu\SourceBK\Metroidvania*.lnk"))
-& $sourcebk beside metroidvania-system https://github.com/KoBeWi/Metroidvania-System/commit/94fd3c273431b3d43561474a3c6a95905e68936b 'Metroidvania System, before'
-Check 'one exact commit' ((Get-Content "$home2\programs\metroidvania-system-before\app\.sourcebk.json" -Raw) -match '"commit": "94fd3c273431b3d43561474a3c6a95905e68936b"')
-& $sourcebk open metroidvania-system
+Check 'a link to a branch is that branch' ($said -match '^The branch file_loader\. Its code is from')
+& $sourcebk build game-template
+$game = "$home2\programs\game-template"
+Check 'its newest code was built' ((Get-Content "$game\app\.sourcebk.json" -Raw) -match 'a393a48df7a1a4916b9c6d28baf5c5afba7cb61f' -or (Get-Content "$game\choices.json" -Raw) -match '"branch": "file_loader"')
+Check 'one that is only tried has no shortcut' (-not (Test-Path "$menu\SourceBK\Game Template*.lnk"))
+& $sourcebk beside game-template https://github.com/nezvers/Godot-GameTemplate/commit/089530dbb3e722630f14fc6c74c3803e3bf1f1e3 'Game Template, before'
+Check 'one exact commit' ((Get-Content "$home2\programs\game-template-before\app\.sourcebk.json" -Raw) -match '"commit": "089530dbb3e722630f14fc6c74c3803e3bf1f1e3"')
+& $sourcebk open game-template
 Check 'it runs' (WaitRunning "$game\app")
 Start-Sleep 12
 & $sourcebk check | Out-Null
@@ -115,8 +115,8 @@ Check 'it stays while it is open' (Test-Path "$game\app\.sourcebk.json")
 Stop-In "$game\app"
 & $sourcebk check | Out-Null
 Check 'and is gone after it was closed' (-not (Test-Path $game))
-Check 'the other one is not' (Test-Path "$home2\programs\metroidvania-system-before\app\.sourcebk.json")
-& $sourcebk remove metroidvania-system-before
+Check 'the other one is not' (Test-Path "$home2\programs\game-template-before\app\.sourcebk.json")
+& $sourcebk remove game-template-before
 
 # Commits that GitHub shows under a project's address, though they aren't part of it
 $ours = & $sourcebk add https://github.com/octocat/Hello-World/commit/7fd1a60b01f91b314f59955a4e4d4e80d8edf11d

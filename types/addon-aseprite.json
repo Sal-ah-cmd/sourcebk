@@ -4,7 +4,7 @@
   "summary": "an extension for Aseprite (package.json)",
   "kind": "add-on",
   "order": 14,
-  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "*.sln", "*.slnx", "*.csproj", "*/*.csproj", "project.godot", "*.qbs", "go.mod", "Cargo.toml"],
+  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "go.mod", "Cargo.toml"],
   "read": {
     "what": {
       "in": ["package.json", "*/package.json", "*/*/package.json"],

@@ -4,7 +4,7 @@
   "summary": "an add-on for Blender (blender_manifest.toml or bl_info)",
   "kind": "add-on",
   "order": 12,
-  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "*.sln", "*.slnx", "*.csproj", "*/*.csproj", "project.godot", "*.qbs", "go.mod", "Cargo.toml"],
+  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "go.mod", "Cargo.toml"],
   "read": {
     "what": {
       "in": ["blender_manifest.toml", "*/blender_manifest.toml", "*/*/blender_manifest.toml", "__init__.py", "*/__init__.py", "*/*/__init__.py", "*.py"],

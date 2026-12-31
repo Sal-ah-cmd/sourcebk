@@ -254,9 +254,9 @@ Start-Sleep 2
 Check 'a zip is built, next to the other one' ((Get-Content $said) -eq 'zipped')
 & $sourcebk update hello
 Check 'and does not need the zip anymore' ($LASTEXITCODE -eq 0)
-foreach ($link in 'https://github.com/KoBeWi/Metroidvania-System', 'https://github.com/KoBeWi/Metroidvania-System/archive/refs/heads/master.zip') {
+foreach ($link in 'https://github.com/KenneyNL/Starter-Kit-City-Builder', 'https://github.com/KenneyNL/Starter-Kit-City-Builder/archive/refs/heads/main.zip') {
     & $sourcebk add $link
-    $id = if ($link -like '*.zip') { 'metroidvania-system-my-copy' } else { 'metroidvania-system' }
+    $id = if ($link -like '*.zip') { 'starter-kit-city-builder-my-copy' } else { 'starter-kit-city-builder' }
     & $sourcebk build $id
     $game = Get-ChildItem "$home2\programs\$id\app\*.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($game) { $running = Start-Process $game.FullName -PassThru; Start-Sleep 10; Picture $id }
@@ -307,7 +307,7 @@ Check 'and is back when it is added again' ((Get-Content "$home2\programs\hello-
 & $sourcebk build hello-there
 Check 'with the icon in it' ((Color $built) -eq $worn -and (Link 'Hello there').IconLocation -like '*\own\icon-*.ico,0')
 & $sourcebk space
-foreach ($id in 'hello-there', 'metroidvania-system', 'metroidvania-system-my-copy') { & $sourcebk remove $id }
+foreach ($id in 'hello-there', 'starter-kit-city-builder', 'starter-kit-city-builder-my-copy') { & $sourcebk remove $id }
 Check 'removing them leaves nothing' ((Get-ChildItem "$home2\programs").Name -join ' ' -eq 'blockbench pixelorama')
 Check 'and the folder is still there' (Test-Path "$mine\main.c")
 

@@ -78,11 +78,11 @@ Tried on GitHub's Windows machines in December 2026, with nothing but the link, 
 
 SourceBK was adjusted until those worked, so they flatter it. Of six others that it had never seen, osu! and SolveSpace ran right away, and draw.io after one more general fix. ScreenToGif and ImageGlass don't build, and Marble has a file whose name Windows doesn't allow. So expect about half.
 
-Of four Godot projects without releases that it had never seen, Metroidvania System, Starter Kit City Builder and Godot-GameTemplate built from their newest code right away, and GDQuest's 3D Characters after one more general fix. Only the first was also opened on Windows.
+Of four Godot projects without releases that it had never seen, Starter Kit City Builder and Godot-GameTemplate built from their newest code right away and ran, and GDQuest's 3D Characters built after one more general fix. The fourth, Metroidvania System, is an add-on with a demo game around it. Since 0.15.0, SourceBK takes it for that.
 
 It can't do these yet: Godot 3 and Godot with C#, anything with yarn or pnpm, vcpkg, Qt, Rust, Go and programs in Python.
 
-Of what isn't a program, these were built from nothing but their link: the extensions Dark Reader, Vimium, Privacy Badger, Refined GitHub and Buster, the Godot add-ons Dialogue Manager, Dialogic 1.5.1, GUT and Phantom Camera, Screencast Keys and BlenderGIS for Blender, godot-tools for VS Code, and the fonts Pixelify Sans, JetBrains Mono, Lexend and Space Mono. Stylus, SponsorBlock, Saka Key and Return YouTube Dislike couldn't be, and neither could Terrain3D, Inter and Source Code Pro.
+Of what isn't a program, these were built from nothing but their link: the extensions Dark Reader, Vimium, Privacy Badger, Refined GitHub, Buster and Saka Key, the Godot add-ons Dialogue Manager, Dialogic 1.5.1, GUT and Phantom Camera, Screencast Keys and BlenderGIS for Blender, godot-tools for VS Code, and the fonts Pixelify Sans, JetBrains Mono, Lexend, Space Mono and Monocraft. SourceBK was adjusted until those worked, too. Of seven that it had never seen, Beehave, Red Hat's fonts and League Spartan were built right away, and Hide Files on GitHub after one more general fix. uBlock Origin, DeArrow and Error Lens weren't. Neither were Stylus, SponsorBlock, Return YouTube Dislike, Terrain3D, Inter and Source Code Pro. So here, too, expect about half.
 
 Build scripts that write to `NUL` fail. Windows doesn't let anything in its sandbox open that. None of the programs above need it.
 
