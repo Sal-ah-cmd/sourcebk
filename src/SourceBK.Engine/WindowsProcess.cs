@@ -383,8 +383,9 @@ sealed unsafe partial class WindowsProcess : IRunning
             RawSecurityDescriptor rules = Rules(path);
             RawAcl list = rules.DiscretionaryAcl!;
             bool open = false;
-            for (int i = list.Count - 1; i >= 0; i--)
-                if (list[i] is CommonAce { AceType: AceType.AccessAllowed } own && own.SecurityIdentifier == who && (own.AccessMask & ~(int)(FileSystemRights.ReadAndExecute | FileSystemRights.Synchronize)) != 0) { list.RemoveAce(i); open = true; }
+            const int look = (int)(FileSystemRights.ReadAndExecute | FileSystemRights.Synchronize);
+            foreach (GenericAce one in list)
+                if (one is CommonAce { AceType: AceType.AccessAllowed } own && own.SecurityIdentifier == who && (own.AccessMask & ~look) != 0) { own.AccessMask &= look; open = true; } // Not taken out: .NET sums up what Windows has in several, so this can also be what lets it read.
             if (open) Set(path, rules);
         });
     }

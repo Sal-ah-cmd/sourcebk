@@ -566,7 +566,7 @@ public sealed partial class Library
         foreach (Process process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(entry.Exe)))
             using (process)
             {
-                try { if (process.MainModule?.FileName is { } file && Files.Inside(folder, file)) return true; }
+                try { if (process.MainModule?.FileName is { } file && Files.Inside(folder, Drives.Real(file))) return true; }
                 catch (Exception ex) when (ex is global::System.ComponentModel.Win32Exception or InvalidOperationException) { } // Ended meanwhile, or not ours to look at.
             }
         return false;
@@ -923,7 +923,7 @@ public sealed partial class Library
         foreach (Process process in Process.GetProcesses())
             using (process)
             {
-                try { if (process.Id > 4 && process.MainModule?.FileName is { } file && Files.Inside(folder, file)) return true; }
+                try { if (process.Id > 4 && process.MainModule?.FileName is { } file && Files.Inside(folder, Drives.Real(file))) return true; }
                 catch (Exception ex) when (ex is global::System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException) { }
             }
         return false;

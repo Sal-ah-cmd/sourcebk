@@ -46,6 +46,10 @@ public sealed partial class Drives : IDisposable
 
     public static string? Shown(string folder) => !OperatingSystem.IsWindows() ? null : Order.Select(c => $"{c}:").FirstOrDefault(l => Files.Names.Equals(Target(l), @"\??\" + Path.GetFullPath(folder)));
 
+    /// <summary>The usual path of a file that was found through a drive like that. Any other path stays as it is.</summary>
+    public static string Real(string path) =>
+        OperatingSystem.IsWindows() && path.Length > 3 && path[1] == ':' && Target(path[..2]) is { } there && there.StartsWith(@"\??\", StringComparison.Ordinal) ? Path.Combine(there[4..], path[3..]) : path;
+
     public static void Hide(string folder)
     {
         folder = Path.GetFullPath(folder);

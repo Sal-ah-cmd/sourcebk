@@ -36,8 +36,10 @@ public static class Locking
     /// <summary>What was next to it before it was locked in. Only there while it is.</summary>
     public static string Before(ProgramFolder program) => Path.Combine(program.Locked, "before");
 
-    /// <summary>True for the folder of any program that's locked in. It's shown as a drive for as long as the program is open.</summary>
-    internal static bool Its(string folder) => Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)) == "locked";
+    /// <summary>True for what's shown as a drive for as long as a program that's locked in is open.</summary>
+    internal static bool Its(string folder) => Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)) is "locked" or "app";
+
+    internal static bool Shown(ProgramFolder program) => Drives.Shown(program.Locked) != null || Drives.Shown(program.App) != null;
 
     internal static string Cage(ProgramFolder program) => LocalBuild.Cage(program, "SourceBK.Locked.");
 
@@ -144,6 +146,7 @@ public static class Locking
     internal static void Leave(ProgramFolder program)
     {
         Drives.Hide(program.Locked);
+        Drives.Hide(program.App);
         TakeBack(program);
     }
 
@@ -285,10 +288,15 @@ public static class Locking
         }
         List<string> write = [Home(f), .. Folders(entry)], words = [.. Runner.Words(Apart.Arguments(entry))];
         if (entry.Choices.Own != null) write.Add(Apart.At(entry));
-        if (Chromium(entry.Exe!)) words.InsertRange(0, Browsers);
+        string exe = entry.Exe!;
+        if (Chromium(exe))
+        {
+            words.InsertRange(0, Browsers);
+            if (Drives.Show(f.App) is { } its) exe = Path.Combine(its + "\\", Path.GetRelativePath(f.App, exe)); // It has Node.js in it. That looks at every folder on the way to its own files.
+        }
         if (file != null) words.Add(Path.GetFullPath(file));
         string folder = startIn.Length > 0 && Folders(entry).Any(d => Files.Inside(d, startIn)) ? startIn : letter == null ? Documents(f) : Path.Combine(letter + "\\", Path.GetRelativePath(f.Locked, Documents(f)));
-        Launch launch = new(entry.Exe!, words, folder, Surrounded(entry, letter)) { Cage = new(cage, entry.Choices.Locked!.Internet, write, file != null && File.Exists(file) ? [f.App, Path.GetFullPath(file)] : [f.App]) };
+        Launch launch = new(exe, words, folder, Surrounded(entry, letter)) { Cage = new(cage, entry.Choices.Locked!.Internet, write, file != null && File.Exists(file) ? [f.App, Path.GetFullPath(file)] : [f.App]) };
         try { return OperatingSystem.IsWindows() ? WindowsProcess.Open(launch) : LinuxProcess.Open(launch); }
         catch (global::System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == Fixed) { throw new Problem(Lang.Locked.CantStart(entry.Recipe.Name)); }
     }
@@ -328,7 +336,7 @@ public sealed partial class Library
     /// <summary>Clears up after programs that were closed while no SourceBK was there to see it.</summary>
     public void Leave()
     {
-        foreach (Entry entry in Programs()) if (Drives.Shown(entry.Folder.Locked) != null) Locking.Closed(entry);
+        foreach (Entry entry in Programs()) if (Locking.Shown(entry.Folder)) Locking.Closed(entry);
     }
 
     /// <summary>One more folder that a program may get into, or one less.</summary>

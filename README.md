@@ -166,7 +166,7 @@ Its shortcuts and file types go through SourceBK then. If you uninstall SourceBK
 
 What it doesn't do: the program is on your screen, so it can see what's on there and, while you work in it, what you copy. Windows' lock is made of file permissions, so files on drives without any, such as most USB sticks, are open to it. And not every program works like this. SourceBK shows whether it started well locked in when it was tried, but that doesn't say that everything in it works. Programs that keep their settings in the registry forget them. If something doesn't work, let it out again. Then it has its settings from before, also the ones next to it, and nothing that it put there meanwhile. That's kept for the next time you lock it in.
 
-A few programs can't be started locked in at all, because Windows refuses their old-fashioned files. SourceBK says so then.
+A few programs can't be started locked in at all, because Windows refuses their old-fashioned files. SourceBK says so then. And if you use the makers' own download, Windows asks before you open an unknown one for the first time. It doesn't ask if the program is locked in, because then SourceBK starts it. Defender still looks at it.
 
 Command line tools can't be locked in yet.
 

@@ -17,7 +17,9 @@ public static string Caged(int id) {
     return !ok ? "unknown" : answer != 0 ? "yes" : "no";
 }
 '@
-function Running($id) { @(Get-Process | Where-Object { $_.Path -like "$home2\programs\$id\app\*" }) }
+# Some run from a drive that SourceBK shows them: "T:\: => C:\Users\..."
+function Usual($path) { foreach ($line in & subst.exe) { $letter, $folder = $line -split '\\: => '; if ($path -like "$letter\*") { return $folder + $path.Substring(2) } }; $path }
+function Running($id) { @(Get-Process | Where-Object { (Usual $_.Path) -like "$home2\programs\$id\app\*" }) }
 function Shown($id, $seconds) {
     $end = (Get-Date).AddSeconds($seconds)
     while ((Get-Date) -lt $end) { if ($found = Running $id | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle }) { return $found[0] }; Start-Sleep -Milliseconds 500 }
