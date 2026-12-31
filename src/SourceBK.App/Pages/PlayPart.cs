@@ -8,15 +8,15 @@ sealed class PlayPart(string id) : Page
 {
     public override string Title => Library.Find(id, true)?.Recipe.Name ?? "";
 
-    public override Control Body() => Library.Find(id, true) is not { Exe: { } file } entry ? Ui.Text(Lang.Common.NotHere) : Body(this, Shell, entry, file);
+    public override Control Body() => Library.Find(id, true) is not { Exe: { } file } entry ? Ui.Text(Lang.Common.NotHere) : Body(Redraw, Shell, entry, file);
 
-    public static Control Body(Page page, Shell shell, Entry entry, string file)
+    public static Control Body(Action redraw, Shell shell, Entry entry, string file)
     {
         string console = Games.Console(file);
         var now = shell.Library.Player(file);
         async void Take(string? program, string? id)
         {
-            if (await shell.Try(() => { shell.Library.Plays(file, program, id); shell.Library.Shortcuts(); })) page.Redraw();
+            if (await shell.Try(() => { shell.Library.Plays(file, program, id); shell.Library.Shortcuts(); })) redraw();
         }
         async void Pick()
         {
