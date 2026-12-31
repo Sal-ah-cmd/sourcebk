@@ -1,0 +1,32 @@
+{
+  "recipe": 1,
+  "name": "Vimium",
+  "summary": "github.com/philc/vimium",
+  "kind": "browser extension",
+  "source": "https://github.com/philc/vimium",
+  "type": "Browser extension without a build",
+  "found": {},
+  "license": "",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {},
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      }
+    }
+  }
+}

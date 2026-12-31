@@ -1,0 +1,43 @@
+{
+  "recipe": 1,
+  "name": "Saka Key",
+  "summary": "A keyboard interface to the web",
+  "kind": "browser extension",
+  "source": "https://github.com/lusakasa/saka-key",
+  "type": "Browser extension",
+  "found": {
+    "script": "build:chrome"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "any"
+      },
+      "files": {},
+      "set": {
+        "PUPPETEER_SKIP_DOWNLOAD": "1",
+        "HUSKY": "0"
+      },
+      "get": [
+        "npm ci --no-audit --no-fund --ignore-scripts"
+      ],
+      "steps": [
+        "npm run build:chrome"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 700
+      }
+    }
+  }
+}

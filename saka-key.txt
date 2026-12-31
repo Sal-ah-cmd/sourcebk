@@ -1,0 +1,218 @@
+07:30:37 SourceBK building Saka Key 1.26.3 for windows-x64, 2026-12-31 07:30
+07:30:38 From https://github.com/lusakasa/saka-key
+07:30:38  * [new tag]         v1.26.3    -> v1.26.3
+07:30:38 HEAD is now at 83c0b9e v1.26.3
+07:30:38 Source is commit 83c0b9e2554c798c0de0711a9f0999c9c3795cdb
+07:30:38 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+07:30:38 Worked out: npm run build:chrome
+07:30:40 Using node 26.15.1
+07:30:40 Using git-answers 1
+07:30:40 Using door 1
+07:30:40 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+07:30:41 npm warn old lockfile
+07:30:41 npm warn old lockfile The package-lock.json file was created with an old version of npm,
+07:30:41 npm warn old lockfile so supplemental metadata must be fetched from the registry.
+07:30:41 npm warn old lockfile
+07:30:41 npm warn old lockfile This is a one-time fix-up, please be patient...
+07:30:41 npm warn old lockfile
+07:30:41 Connected to registry.npmjs.org
+07:30:50 npm warn deprecated urix@0.1.0: Please see https://github.com/lydell/urix#deprecated
+07:30:51 npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+07:30:51 npm warn deprecated path-dirname@1.0.2: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+07:30:51 npm warn deprecated source-map-resolve@0.5.3: See https://github.com/lydell/source-map-resolve#deprecated
+07:30:51 npm warn deprecated source-map-url@0.4.0: See https://github.com/lydell/source-map-url#deprecated
+07:30:51 npm warn deprecated move-concurrently@1.0.1: This package is no longer supported.
+07:30:51 npm warn deprecated resolve-url@0.2.1: https://github.com/lydell/resolve-url#deprecated
+07:30:51 npm warn deprecated is-data-descriptor@0.1.4: Please upgrade to v0.1.5
+07:30:51 npm warn deprecated is-accessor-descriptor@0.1.6: Please upgrade to v0.1.7
+07:30:51 npm warn deprecated ini@1.3.5: Please update to ini >=1.3.6 to avoid a prototype pollution issue
+07:30:51 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+07:30:52 npm warn deprecated figgy-pudding@3.5.1: This module is no longer supported.
+07:30:52 npm warn deprecated glob@7.1.2: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+07:30:52 npm warn deprecated copy-concurrently@1.0.5: This package is no longer supported.
+07:30:52 npm warn deprecated querystring@0.2.0: The querystring API is considered Legacy. new code should use the URLSearchParams API instead.
+07:30:52 npm warn deprecated uuid@3.4.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+07:30:53 npm warn deprecated fs-write-stream-atomic@1.0.10: This package is no longer supported.
+07:30:53 npm warn deprecated circular-json@0.3.3: CircularJSON is in maintenance only, flatted is its successor.
+07:30:53 npm warn deprecated @babel/plugin-proposal-optional-chaining@7.8.3: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-chaining instead.
+07:30:53 npm warn deprecated @babel/plugin-proposal-unicode-property-regex@7.8.3: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-unicode-property-regex instead.
+07:30:53 npm warn deprecated @babel/plugin-proposal-optional-catch-binding@7.8.3: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-catch-binding instead.
+07:30:53 npm warn deprecated @babel/plugin-proposal-json-strings@7.8.3: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-json-strings instead.
+07:30:53 npm warn deprecated @babel/plugin-proposal-dynamic-import@7.8.3: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-dynamic-import instead.
+07:30:53 npm warn deprecated @babel/plugin-proposal-nullish-coalescing-operator@7.8.3: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-nullish-coalescing-operator instead.
+07:30:53 npm warn deprecated @babel/plugin-proposal-object-rest-spread@7.8.3: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-object-rest-spread instead.
+07:30:53 npm warn deprecated @babel/plugin-proposal-async-generator-functions@7.8.3: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-async-generator-functions instead.
+07:30:53 npm warn deprecated @babel/plugin-proposal-class-properties@7.8.3: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-class-properties instead.
+07:30:53 npm warn deprecated babel-eslint@7.2.3: babel-eslint is now @babel/eslint-parser. This package will no longer receive updates.
+07:30:54 npm warn deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+07:30:54 npm warn deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+07:30:54 npm warn deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+07:30:54 npm warn deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+07:30:54 npm warn deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+07:30:54 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+07:30:54 npm warn deprecated glob@7.1.6: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+07:30:54 npm warn deprecated glob@7.1.6: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+07:30:54 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+07:30:54 npm warn deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+07:30:54 npm warn deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+07:30:54 npm warn deprecated glob@7.1.6: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+07:30:54 npm warn deprecated mkdirp@0.5.1: Legacy versions of mkdirp are no longer supported. Please update to mkdirp 1.x. (Note that the API surface has changed to use Promises in 1.x.)
+07:30:54 npm warn deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+07:30:54 npm warn deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+07:30:54 npm warn deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+07:30:54 npm warn deprecated glob@7.1.6: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+07:30:54 npm warn deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+07:30:55 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+07:30:55 npm warn deprecated glob@7.1.6: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+07:30:55 npm warn deprecated glob@7.1.6: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+07:30:55 npm warn deprecated deep-diff@0.3.8: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+07:30:55 npm warn deprecated debug@3.2.6: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+07:30:55 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+07:30:55 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+07:30:55 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+07:30:56 npm warn deprecated uuid@7.0.3: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+07:30:58 npm warn deprecated eslint@4.19.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+07:30:58 npm warn deprecated eslint@7.1.0: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+07:30:59 npm warn deprecated core-js@2.5.0: core-js@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js.
+07:31:01 
+07:31:01 added 1147 packages in 21s
+07:31:02 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js run build:chrome
+07:31:02 
+07:31:02 > build:chrome
+07:31:02 > webpack --mode=production --optimize-minimize --env=chrome
+07:31:02 
+07:31:02 Access is denied.
+07:31:02 chrome
+07:31:03 Browserslist: caniuse-lite is outdated. Please run the following command: `npm update`
+07:31:07 Hash: 41bf9cad35e9e1575aa7
+07:31:07 Version: webpack 4.43.0
+07:31:07 Time: 4097ms
+07:31:07 Built at: 12/31/2026 7:31:07 AM
+07:31:07                        Asset       Size  Chunks                          Chunk Names
+07:31:07           Roboto-Regular.ttf    159 KiB          [emitted]               
+07:31:07           background_page.js   49.8 KiB       0  [emitted]               background_page
+07:31:07       background_page.js.map    181 KiB       0  [emitted] [dev]         background_page
+07:31:07       config_Appearance.json   4.44 KiB          [emitted]               
+07:31:07        config_Blacklist.json  167 bytes          [emitted]               
+07:31:07          config_General.json   1.08 KiB          [emitted]               
+07:31:07      config_Keybindings.json   10.9 KiB          [emitted]               
+07:31:07            content_script.js     57 KiB       1  [emitted]               content_script
+07:31:07        content_script.js.map    208 KiB       1  [emitted] [dev]         content_script
+07:31:07     content_script_loader.js   12.8 KiB       2  [emitted]               content_script_loader
+07:31:07 content_script_loader.js.map     66 KiB       2  [emitted] [dev]         content_script_loader
+07:31:07      default_Appearance.json   5.88 KiB          [emitted]               
+07:31:07       default_Blacklist.json  146 bytes          [emitted]               
+07:31:07         default_General.json  970 bytes          [emitted]               
+07:31:07     default_Keybindings.json   30.5 KiB          [emitted]               
+07:31:07              extensions.html  183 bytes          [emitted]               
+07:31:07                    help.html  161 bytes          [emitted]               
+07:31:07                    info.html  171 bytes          [emitted]               
+07:31:07                      info.js    362 KiB       3  [emitted]        [big]  info
+07:31:07                  info.js.map    538 KiB       3  [emitted] [dev]         info
+07:31:07                     logo.png   8.47 KiB          [emitted]               
+07:31:07          logo_with_title.png   29.9 KiB          [emitted]               
+07:31:07                manifest.json   1.84 KiB          [emitted]               
+07:31:07                 options.html  177 bytes          [emitted]               
+07:31:07                   options.js    465 KiB       4  [emitted]        [big]  options
+07:31:07               options.js.map    840 KiB       4  [emitted] [dev]         options
+07:31:07                   popup.html  157 bytes          [emitted]               
+07:31:07 Entrypoint background_page = background_page.js background_page.js.map
+07:31:07 Entrypoint content_script = content_script.js content_script.js.map
+07:31:07 Entrypoint content_script_loader = content_script_loader.js content_script_loader.js.map
+07:31:07 Entrypoint info [big] = info.js info.js.map
+07:31:07 Entrypoint options [big] = options.js options.js.map
+07:31:07  [2] ./src/lib/dom.js 5.06 KiB {0} {1} {2} {3} {4} [built]
+07:31:07  [3] ./src/storage/storage.js 646 bytes {0} {4} [built]
+07:31:07 [11] ./src/client/interceptedEventTypes.js 375 bytes {1} {2} {3} {4} [built]
+07:31:07 [13] ./src/storage/transform.js + 5 modules 7.85 KiB {0} {4} [built]
+07:31:07      | ./src/storage/transform.js 1.28 KiB [built]
+07:31:07      | ./src/options/General/index.js 387 bytes [built]
+07:31:07      | ./src/options/Keybindings/index.js 1.39 KiB [built]
+07:31:07      | ./src/options/Appearance/index.js 2.1 KiB [built]
+07:31:07      | ./src/options/Blacklist/index.js 304 bytes [built]
+07:31:07      | ./src/options/Keybindings/trie.js 2.4 KiB [built]
+07:31:07 [15] ./src/client/index.js + 25 modules 42.4 KiB {1} {3} {4} [built]
+07:31:07      | ./src/client/index.js 1.12 KiB [built]
+07:31:07      | ./src/client/modes.js 6.43 KiB [built]
+07:31:07      | ./src/modes/disabled/client.js 18 bytes [built]
+07:31:07      | ./src/modes/command/client/index.js 767 bytes [built]
+07:31:07      | ./src/modes/pass/client.js 781 bytes [built]
+07:31:07      | ./src/modes/text/client.js 512 bytes [built]
+07:31:07      | ./src/modes/hints/client/index.js 1.65 KiB [built]
+07:31:07      | ./src/client/middleware.js 1.49 KiB [built]
+07:31:07      | ./src/lib/regex.js 473 bytes [built]
+07:31:07      | ./src/modes/command/client/commands/scroll/utils.js 5.51 KiB [built]
+07:31:07      | ./src/modes/command/client/trie.js 709 bytes [built]
+07:31:07      | ./src/modes/pass/trie.js 647 bytes [built]
+07:31:07      | ./src/modes/hints/client/activate.js 2.54 KiB [built]
+07:31:07      | ./src/modes/hints/client/findHints.js 6.5 KiB [built]
+07:31:07      | ./src/modes/hints/client/HintRenderer.js 3.8 KiB [built]
+07:31:07      |     + 11 hidden modules
+07:31:07 [16] ./src/storage/procedures.js 10.1 KiB {0} {4} [built]
+07:31:07 [20] ./src/pages/layout/StandardLayout/index.js + 3 modules 1.58 KiB {3} {4} [built]
+07:31:07      | ./src/pages/layout/StandardLayout/index.js 329 bytes [built]
+07:31:07      | ./src/pages/layout/StandardLayout/Header/index.js 818 bytes [built]
+07:31:07      | ./src/pages/layout/StandardLayout/Content/index.js 165 bytes [built]
+07:31:07      | ./src/pages/layout/StandardLayout/Header/Tab/index.js 272 bytes [built]
+07:31:07 [35] ./docs/docs/about/release-notes.md 9.67 KiB {3} [built]
+07:31:07 [37] ./src/content_script/index.js 66 bytes {1} [built]
+07:31:07 [40] ./src/pages/info/style.css 573 bytes {3} [built]
+07:31:07 [73] ./src/pages/options/style.css 573 bytes {4} [built]
+07:31:07 [75] ./src/pages/options/index.js + 60 modules 119 KiB {4} [built]
+07:31:07      | ./src/pages/options/index.js 133 bytes [built]
+07:31:07      | ./src/pages/options/Main.js 373 bytes [built]
+07:31:07      | ./src/pages/options/store.js 2.24 KiB [built]
+07:31:07      | ./src/pages/options/Drawer/index.js 2.63 KiB [built]
+07:31:07      | ./src/pages/options/Content/index.js 494 bytes [built]
+07:31:07      | ./src/pages/options/reducers.js 4.29 KiB [built]
+07:31:07      | ./src/pages/options/actions.js 1.37 KiB [built]
+07:31:07      | ./src/pages/options/Content/OptionsCard/index.js 1.15 KiB [built]
+07:31:07      | ./src/pages/options/Content/OptionsCard/Header/index.js 1.59 KiB [built]
+07:31:07      | ./src/pages/options/Content/OptionsCard/OptionsList/index.js 3.29 KiB [built]
+07:31:07      | ./src/pages/options/Content/OptionsCard/Header/ProfileDropdownMenu/index.js 2.5 KiB [built]
+07:31:07      | ./src/pages/options/Content/OptionsCard/Header/ProfileSelect/index.js 670 bytes [built]
+07:31:07      | ./src/pages/options/Content/OptionsCard/Header/ProfileNameInput/index.js 1.16 KiB [built]
+07:31:07      | ./src/pages/options/Content/OptionsCard/OptionsList/ErrorItem/index.js 280 bytes [built]
+07:31:07      | ./src/pages/options/Content/OptionsCard/OptionsList/OptionItem/index.js 727 bytes [built]
+07:31:07      |     + 46 hidden modules
+07:31:07 [76] ./src/background_page/index.js + 7 modules 30.2 KiB {0} [built]
+07:31:07      | ./src/background_page/index.js 670 bytes [built]
+07:31:07      | ./src/background_page/modes.js 5.03 KiB [built]
+07:31:07      | ./src/modes/command/background/index.js 184 bytes [built]
+07:31:07      | ./src/modes/hints/background/index.js 3.61 KiB [built]
+07:31:07      | ./src/modes/command/background/commands/tab.js 7.88 KiB [built]
+07:31:07      | ./src/modes/command/background/commands/clipboard.js 730 bytes [built]
+07:31:07      | ./src/modes/hints/background/hintStrings.js 317 bytes [built]
+07:31:07      |     + 1 hidden module
+07:31:07 [77] ./src/content_script/loader.js + 2 modules 2.95 KiB {2} [built]
+07:31:07      | ./src/content_script/loader.js 695 bytes [built]
+07:31:07      | ./src/content_script/eventListeners.js 1.49 KiB [built]
+07:31:07      |     + 1 hidden module
+07:31:07 [78] ./src/pages/info/index.js + 2 modules 2.93 KiB {3} [built]
+07:31:07      | ./src/pages/info/index.js 157 bytes [built]
+07:31:07      | ./src/pages/info/Main.js 2.59 KiB [built]
+07:31:07      | ./src/pages/layout/StandardContentCard/index.js 161 bytes [built]
+07:31:07     + 64 hidden modules
+07:31:07 
+07:31:07 WARNING in asset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
+07:31:07 This can impact web performance.
+07:31:07 Assets: 
+07:31:07   info.js (362 KiB)
+07:31:07   options.js (465 KiB)
+07:31:07 
+07:31:07 WARNING in entrypoint size limit: The following entrypoint(s) combined asset size exceeds the recommended limit (244 KiB). This can impact web performance.
+07:31:07 Entrypoints:
+07:31:07   info (362 KiB)
+07:31:07       info.js
+07:31:07   options (465 KiB)
+07:31:07       options.js
+07:31:07 
+07:31:07 
+07:31:07 WARNING in webpack performance recommendations: 
+07:31:07 You can limit the size of your bundles by using import() or require.ensure to lazy load some parts of your application.
+07:31:07 For more info visit https://webpack.js.org/guides/code-splitting/
+07:31:07 The extension is in dist
+07:31:07 It wants to be allowed: clipboardRead, downloads, sessions, site *, tabs
+07:31:07 Windows Defender found nothing.
+07:31:07 Finished in 29 seconds
+07:31:07 Installed 1.26.3

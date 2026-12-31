@@ -1,0 +1,32 @@
+{
+  "recipe": 1,
+  "name": "privacybadger",
+  "summary": "github.com/EFForg/privacybadger",
+  "kind": "browser extension",
+  "source": "https://github.com/EFForg/privacybadger",
+  "type": "Browser extension without a build",
+  "found": {},
+  "license": "Its own. See its license file.",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {},
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      }
+    }
+  }
+}

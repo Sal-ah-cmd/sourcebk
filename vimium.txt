@@ -1,0 +1,11 @@
+07:30:36 SourceBK building Vimium 2.4.2 for windows-x64, 2026-12-31 07:30
+07:30:37 From https://github.com/philc/vimium
+07:30:37  * [new tag]         v2.4.2     -> v2.4.2
+07:30:37 HEAD is now at eb737ab Bump version to v2.4.2
+07:30:37 Source is commit eb737abdd65b070c05ef06d39f1d78751aa7f738
+07:30:37 Using git-answers 1
+07:30:37 The extension is in the folder itself
+07:30:37 It wants to be allowed: bookmarks, files, history, sessions, site *, tabs, webNavigation
+07:30:38 Windows Defender found nothing.
+07:30:38 Finished in 1 seconds
+07:30:38 Installed 2.4.2

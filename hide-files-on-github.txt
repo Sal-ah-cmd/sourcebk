@@ -1,0 +1,42 @@
+07:30:41 SourceBK building Hide Files on GitHub 21.9.16 for windows-x64, 2026-12-31 07:30
+07:30:42 From https://github.com/sindresorhus/hide-files-on-github
+07:30:42  * [new tag]         21.9.16    -> 21.9.16
+07:30:42 HEAD is now at d605205 Add `pnpm-lock.yaml` to ignored files (#105)
+07:30:42 Source is commit d6052059802ccefc92617a6fbd72298c2b12d65f
+07:30:42 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+07:30:42 Worked out: npm run build
+07:30:45 Using node 26.15.1
+07:30:45 Using git-answers 1
+07:30:45 Using door 1
+07:30:45 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+07:30:45 npm warn EBADENGINE Unsupported engine {
+07:30:45 npm warn EBADENGINE   package: 'eslint-import-resolver-webpack@0.13.1',
+07:30:45 npm warn EBADENGINE   required: {
+07:30:45 npm warn EBADENGINE     node: '^16 || ^15 || ^14 || ^13 || ^12 || ^11 || ^10 || ^9 || ^8 || ^7 || ^6'
+07:30:45 npm warn EBADENGINE   },
+07:30:45 npm warn EBADENGINE   current: { node: 'v26.15.1', npm: '11.21.3' }
+07:30:45 npm warn EBADENGINE }
+07:30:46 Connected to registry.npmjs.org
+07:30:55 
+07:30:55 added 791 packages in 10s
+07:30:55 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js run build
+07:30:55 
+07:30:55 > build
+07:30:55 > webpack --mode=production
+07:30:55 
+07:30:55 Access is denied.
+07:30:58 
+07:30:58   hide-files-on-github.js ⏤  4.97 kB (+4.97 kB)
+07:30:58             background.js ⏤  3.56 kB (+3.56 kB)
+07:30:58                options.js ⏤  2.96 kB (+2.96 kB)
+07:30:58           webext-base.css ⏤  1.02 kB (+1.02 kB)
+07:30:58  hide-files-on-github.css ⏤  637 B (+637 B)
+07:30:58               options.css ⏤  411 B (+411 B)
+07:30:58              options.html ⏤  523 B (+523 B)
+07:30:58 
+07:30:58 2026-12-31 07:30:58: webpack compiled
+07:30:59 The extension is in distribution
+07:30:59 It wants to be allowed: site github.com
+07:30:59 Windows Defender found nothing.
+07:30:59 Finished in 17 seconds
+07:30:59 Installed 21.9.16

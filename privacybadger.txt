@@ -1,0 +1,11 @@
+07:30:38 SourceBK building privacybadger 2026.9.15 for windows-x64, 2026-12-31 07:30
+07:30:39 From https://github.com/EFForg/privacybadger
+07:30:39  * [new tag]         release-2026.9.15 -> release-2026.9.15
+07:30:39 HEAD is now at 347c830 Update changelog; bump version to 2026.9.15
+07:30:39 Source is commit 347c830772c69e6886ac1a406f50d46c4337a0fa
+07:30:39 Using git-answers 1
+07:30:39 The extension is in src
+07:30:39 It wants to be allowed: privacy, site *, tabs, webNavigation, webRequest, webRequestBlocking
+07:30:40 Windows Defender found nothing.
+07:30:40 Finished in 2 seconds
+07:30:40 Installed 2026.9.15
