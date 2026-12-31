@@ -79,7 +79,7 @@ public sealed partial class FontDestination(Home home) : IDestination
         entry.Kind != Kinds.Font || entry.Installed == null || !Directory.Exists(entry.Folder.App) ? [] : [.. Directory.GetFiles(entry.Folder.App).Where(f => Path.GetExtension(f).ToLowerInvariant() is ".ttf" or ".otf").Select(f => (Path.GetFileName(f), Face.Read(f))).Where(f => f.Item2 != null).Select(f => (f.Item1, f.Item2!)).OrderBy(f => f.Item2.Name, StringComparer.OrdinalIgnoreCase)];
 
     static string Entry(Face face) => $"{face.Name} ({(face.Curves ? "OpenType" : "TrueType")})";
-    static string Note(Entry entry) => Path.Combine(entry.Folder.Root, "put.json");
+    static string Note(Entry entry) => Path.Combine(entry.Folder.Root, "fonts.json"); // Not the one of the add-ons, or that would think they are its.
     static SortedDictionary<string, string> Noted(Entry entry) => File.Exists(Note(entry)) ? Json.Read(File.ReadAllText(Note(entry)), Json.Default.Put).Places.GetValueOrDefault("fonts") ?? new() : new(); // What Windows calls it, and its file.
 
     public bool Handles(Entry entry) => OperatingSystem.IsWindows() && entry.Kind == Kinds.Font && entry.Choices.Install == null;

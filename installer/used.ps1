@@ -141,7 +141,9 @@ if ($load) {
     Start-Sleep 5
 }
 Picture 'used, loaded in Chrome'
-[void](New-Object -ComObject WScript.Shell).AppActivate((Chrome).Id); [System.Windows.Forms.SendKeys]::SendWait('^1'); Start-Sleep 2 # Dark Reader shows a page of its own first.
+# Dark Reader shows a page of its own first.
+for ($i = 0; $i -lt 3 -and -not (Until $old 5); $i++) { [void](New-Object -ComObject WScript.Shell).AppActivate((Chrome).Id); [System.Windows.Forms.SendKeys]::SendWait('^1'); Start-Sleep 2 }
+Picture 'used, its version in Chrome'
 Check 'Chrome shows the version' ($null -ne (Until $old 20))
 for ($i = 0; $i -lt 40 -and "$said" -notmatch 'Loaded in Chrome'; $i++) { Start-Sleep 1; $said = Do-It kind $id }
 Check 'SourceBK sees that' ("$said" -match 'Loaded in Chrome')
