@@ -24,7 +24,7 @@ public sealed class ProgramDestination(Home home) : IDestination
     const string Classes = @"Software\Classes\";
     static readonly string Menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "SourceBK");
 
-    public bool Handles(Entry entry) => OperatingSystem.IsWindows() && entry.Kind is not (Kinds.Command or Kinds.Files);
+    public bool Handles(Entry entry) => OperatingSystem.IsWindows() && entry.Kind != Kinds.Command && !Kinds.Used(entry.Kind);
     public bool Placed(Entry entry) => OperatingSystem.IsWindows() && (File.Exists(Shortcut(entry)) || File.Exists(Mark(entry)) || Registry.CurrentUser.OpenSubKey(Classes + Type(entry)) is { } key && Closed(key));
     static bool Closed(RegistryKey key) { key.Dispose(); return true; }
 

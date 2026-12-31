@@ -20,7 +20,7 @@ public static class Own
     const string Note = "changed.json";
 
     /// <summary>True for a file that SourceBK put next to a program. It isn't part of the build, and not the user's either.</summary>
-    public static bool Aside(string file) => file.StartsWith(Originals + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+    public static bool Aside(string file) => file.StartsWith(Originals + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Extensions.Aside(file);
 
     static string Name(string icon) => $"icon-{icon}.ico";
     public static string PathOf(Entry entry, string icon) => Path.Combine(entry.Folder.Own, Name(icon));

@@ -35,7 +35,7 @@ public sealed partial class Library
         Tools = new(home, ThisSystem);
         this.place = place ?? new LocalBuild();
         builder = new(Tools, source != null ? [source] : [new DownloadSource(home), new LocalSource(home), new GitSource(Tools)], this.place, System);
-        destinations = [new ProgramDestination(home), new CommandDestination(home)];
+        destinations = [new ProgramDestination(home), new CommandDestination(home), new AddonDestination(home), new FontDestination(home)];
     }
 
     public static string ThisSystem => (OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux") +
@@ -160,7 +160,7 @@ public sealed partial class Library
         if (entry.Question is not { } asked) return entry;
         if (asked.Steps != null) entry = Add(asked.Steps);
         foreach (string path in asked.Edits ?? []) Edits.Drop(entry.Folder, path); // This version goes without them.
-        entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Sites = [.. c.Sites.Union(asked.Sites ?? [])], Ids = asked.Moved == null || c.Makers ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Prints = asked.Moved == null || !c.Makers ? c.Prints : new(c.Prints) { [asked.Release] = asked.Moved }, Trust = asked.Trial == null ? c.Trust : asked.Release, Origin = asked.Origin ?? c.Origin, Keeper = asked.Origin == null ? c.Keeper : asked.Keeper, Failed = null });
+        entry = Change(entry, c => c with { Scripts = asked.Scripts ?? c.Scripts, Sites = [.. c.Sites.Union(asked.Sites ?? [])], Access = [.. c.Access.Union(asked.Access ?? [])], Ids = asked.Moved == null || c.Makers ? c.Ids : new(c.Ids) { [asked.Release] = asked.Moved }, Prints = asked.Moved == null || !c.Makers ? c.Prints : new(c.Prints) { [asked.Release] = asked.Moved }, Trust = asked.Trial == null ? c.Trust : asked.Release, Origin = asked.Origin ?? c.Origin, Keeper = asked.Origin == null ? c.Keeper : asked.Keeper, Failed = null });
         File.Delete(entry.Folder.Question);
         Interlocked.Increment(ref changes);
         return Now(entry);
@@ -588,7 +588,7 @@ public sealed partial class Library
         Recover(f);
         entry = Now(entry);
         if (entry.Waiting == null) return Outcome.UpToDate;
-        if (Running(entry)) return Outcome.Waiting;
+        if (Running(entry) || Extensions.Using(entry).Count > 0) return Outcome.Waiting;
         // The same version once more only takes the place of itself. The one before stays, or there'd be nothing to go back to.
         bool same = entry is { Installed: { } now, Previous: { } before } && now.Version == entry.Waiting.Version && Ours(entry, now) && Ours(entry, entry.Waiting) && (before.Version != now.Version || (before.File == null) != (now.File == null));
         string old = same ? f.Replaced : f.Previous;
@@ -678,9 +678,11 @@ public sealed partial class Library
     {
         if (entry.Folder.Away) throw new Problem(Lang.Moving.Away(entry.Recipe.Name, entry.Folder.Far!));
         if (entry.Installed is { Brief: true } && entry.Choices.Locked != null) entry = Now(entry); // The library's pages have programs without their lists of files.
-        if (entry.Kind == Kinds.Files && entry.Installed != null && file == null)
+        if (Kinds.Used(entry.Kind) && entry.Installed != null && file == null)
         {
-            using (Process.Start(new ProcessStartInfo(entry.Folder.App) { UseShellExecute = true })) { }
+            // A browser, Windows' own window for fonts, or the folder.
+            if (entry.Kind == Kinds.Extension && (Extensions.Loaded(entry).Concat(Browser.Here())).FirstOrDefault() is { } browser) browser.Start();
+            else using (Process.Start(new ProcessStartInfo(entry.Kind == Kinds.Font && FontDestination.Of(entry) is [var first, ..] ? Path.Combine(entry.Folder.App, first.File) : entry.Kind == Kinds.AddOn && AddonDestination.In(entry).Find(Directory.Exists) is { } place ? place : entry.Folder.App) { UseShellExecute = true })) { }
             Change(entry, c => c with { Opened = DateTimeOffset.UtcNow });
             return;
         }
@@ -905,7 +907,7 @@ public sealed partial class Library
     public List<(string Id, string Name)> Sweep()
     {
         List<(string, string)> gone = [];
-        foreach (Entry entry in Programs().Where(p => p.Choices is { Install: Installs.Try, Opened: { } opened } && p.Kind is not (Kinds.Command or Kinds.Files) && DateTimeOffset.UtcNow - opened > Settled))
+        foreach (Entry entry in Programs().Where(p => p.Choices is { Install: Installs.Try, Opened: { } opened } && p.Kind != Kinds.Command && !Kinds.Used(p.Kind) && DateTimeOffset.UtcNow - opened > Settled))
         {
             if (InUse(entry.Folder.App)) continue;
             try { Remove(entry, new() { Settings = entry.Choices.Own != null || entry.Choices.NoSettings, Own = true }); }

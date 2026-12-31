@@ -61,6 +61,12 @@ static class Rows
     /// <summary>Starts a program. If a finished build waits for it, that goes in first.</summary>
     public static async void Open(Shell shell, Entry entry)
     {
+        // These have a page of their own for it: an extension that isn't in a browser yet, the places of an add-on, and what a font looks like.
+        if (entry.Kind is Kinds.AddOn or Kinds.Font || entry.Kind == Kinds.Extension && await Task.Run(() => Extensions.Loaded(entry).Count == 0))
+        {
+            shell.Where(entry);
+            return;
+        }
         bool odd = false;
         await shell.Try(() =>
         {

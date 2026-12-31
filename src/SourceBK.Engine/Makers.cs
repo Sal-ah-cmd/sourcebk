@@ -138,14 +138,15 @@ public static partial class Makers
 
     /// <summary>True if there's something for this PC, but only in a form that SourceBK can't look after.</summary>
     public static bool OnlyInstaller(MakersRelease release, IReadOnlyList<string> names, string system) =>
-        system.StartsWith("windows", StringComparison.Ordinal) && Fitting(release.Files, names, system).Count == 0 && release.Files.Any(f => Installs(f.Name) && Ours(f.Name.ToLowerInvariant(), system) != false);
+        system.StartsWith("windows", StringComparison.Ordinal) && Fitting(release.Files, names, system, Kinds.App).Count == 0 && release.Files.Any(f => Installs(f.Name) && Ours(f.Name.ToLowerInvariant(), system) != false);
 
     /// <summary>
     /// The files that are most likely the program for this PC, the best one first. All there is to go by are their names, so
     /// this can be wrong. Then the user picks another one. "names" is what the program is called.
     /// </summary>
-    public static List<MakersFile> Fitting(IReadOnlyList<MakersFile> files, IReadOnlyList<string> names, string system)
+    public static List<MakersFile> Fitting(IReadOnlyList<MakersFile> files, IReadOnlyList<string> names, string system, string kind = Kinds.App)
     {
+        if (Kinds.Used(kind)) return [.. files.Select(f => (File: f, Worth: Loose(f.Name.ToLowerInvariant(), names, kind))).Where(f => f.Worth != null).OrderByDescending(f => f.Worth).Select(f => f.File)];
         bool windows = system.StartsWith("windows", StringComparison.Ordinal), arm = system.EndsWith("arm64", StringComparison.Ordinal), sorted = files.Any(f => Ours(f.Name.ToLowerInvariant(), system) != null);
         // A name can have words in it that mean something here: "Command Line Tools", "Legacy Update".
         string Rest(string name) => names.Aggregate(name.ToLowerInvariant(), (all, n) => n.Length > 2 ? all.Replace(n.ToLowerInvariant(), " ").Replace(n.ToLowerInvariant().Replace(' ', '-'), " ").Replace(n.ToLowerInvariant().Replace(' ', '_'), " ") : all);
@@ -162,6 +163,15 @@ public static partial class Makers
         return [.. files.Select(f => (File: f, Worth: Worth(f))).Where(f => f.Worth != null).OrderByDescending(f => f.Worth).Select(f => f.File)];
     }
 
+    [GeneratedRegex(@"(?<![a-z])(chrome|chromium|crx|mv3)(?![a-z])")] private static partial Regex Chrome();
+    [GeneratedRegex(@"(?<![a-z])(firefox|gecko|xpi|safari|edge|opera|thunderbird)(?![a-z])")] private static partial Regex OtherBrowser();
+    [GeneratedRegex(@"(?<![a-z])(web[-_ ]?fonts?|woff2?|variable|vf|mac|linux)(?![a-z])")] private static partial Regex NotDesktop();
+
+    /// <summary>The same for what no program is in: a zip for any PC.</summary>
+    static double? Loose(string name, IReadOnlyList<string> names, string kind) =>
+        !name.EndsWith(".zip", StringComparison.Ordinal) || Aside().IsMatch(name) || kind == Kinds.Extension && OtherBrowser().IsMatch(name) && !Chrome().IsMatch(name) ? null
+            : (kind == Kinds.Extension && Chrome().IsMatch(name) ? 40 : 0) - (kind == Kinds.Font && NotDesktop().IsMatch(name) ? 20 : 0) + names.Max(n => Finder.Alike(Path.GetFileNameWithoutExtension(name), n)) / 5.0 - name.Length / 50.0;
+
     // A number of its own, or one with dots. Not the one in "x64", "win32", "qt6" or "64bit", because those tell files apart.
     [GeneratedRegex(@"(?<!\d\.?)(?:(?<![A-Za-z])v?\d+(?:\.\d+)*|(?<=[A-Za-z])\d+(?:\.\d+)+)(?!\d|\.\d|[-_ ]?bits?(?![a-z]))", RegexOptions.IgnoreCase)] private static partial Regex Version();
 
@@ -169,9 +179,9 @@ public static partial class Makers
     public static string Like(string name) => Version().Replace(name, "#");
 
     /// <summary>The file to take from a release: the one that's like what the user picked before, or else the best guess.</summary>
-    public static MakersFile? Pick(MakersRelease release, IReadOnlyList<string> names, string system, string? like)
+    public static MakersFile? Pick(MakersRelease release, IReadOnlyList<string> names, string system, string? like, string kind = Kinds.App)
     {
-        List<MakersFile> all = Fitting(release.Files, names, system);
+        List<MakersFile> all = Fitting(release.Files, names, system, kind);
         return like == null ? all.FirstOrDefault() : all.Find(f => Like(f.Name) == like) ?? all.FirstOrDefault();
     }
 
@@ -354,6 +364,26 @@ public sealed partial class Builder
         File.Delete(Path.Combine(program.Fresh, ProgramFolder.Record)); // Never one that someone else wrote.
         Files.Delete(Path.Combine(program.Fresh, Own.Originals));
 
+        goes = null;
+        string? found = null;
+        // For a project without steps nobody knows what it is yet. If there's no program in the download, it can still be one of the others.
+        if (!Kinds.Used(recipe.Kind) && Files.List(program.Fresh) is var there && Finder.Best(program.Fresh, there, [recipe.Name], system.StartsWith("windows", StringComparison.Ordinal)) == null)
+        {
+            found = Extensions.Best(program.Fresh, there) != null ? Kinds.Extension : AddonDestination.Lay(program.Fresh, Address.Name(recipe.Source), null) != null ? Kinds.AddOn : FontDestination.Best(program.Fresh, there).Count > 0 ? Kinds.Font : null;
+            if (found != null) { recipe = recipe with { Kind = found }; log($"There's no program in it, but it's this: {found}"); }
+        }
+        if (Kinds.Used(recipe.Kind))
+        {
+            Settle(program, recipe, recipe.For(system)?.GoesTo, [], log);
+            if (recipe.Kind == Kinds.Extension) Wants(program, name, release, choices, log);
+            Built other = new()
+            {
+                Name = recipe.Name, Version = release, Commit = commit, Source = recipe.Source, File = called, Proven = proven, System = system, Date = began, For = goes, Kind = found,
+                Scanned = Scan(program.Fresh, name, say, log, cancel), Files = Files.Fingerprints(program.Fresh),
+            };
+            other.Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds;
+            return Done(other);
+        }
         string? known = recipe.For(system)?.Start?.Replace('\\', '/');
         string? start = known != null && File.Exists(Path.Combine(program.Fresh, known)) ? known : Finder.Best(program.Fresh, Files.List(program.Fresh), [recipe.Name, Address.Name(recipe.Source)], system.StartsWith("windows", StringComparison.Ordinal));
         if (start == null) { Files.Delete(program.Fresh); throw new BuildProblem(Lang.Makers.NoProgram(called)); }
@@ -370,10 +400,15 @@ public sealed partial class Builder
             Kind = recipe.Type != null && !windows && trial is Trial.Good or Trial.Ended && Finder.InConsole(exe) ? Kinds.Command : null,
             Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Trial = trial,
         };
-        Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built));
-        Makers.Hold(program, commit);
-        log($"Finished in {built.Seconds} seconds");
-        return built;
+        return Done(built);
+
+        Built Done(Built built)
+        {
+            Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built));
+            Makers.Hold(program, commit);
+            log($"Finished in {built.Seconds} seconds");
+            return built;
+        }
     }
 }
 
@@ -391,12 +426,12 @@ public sealed partial class Library
         DateTimeOffset? since = OnlyInstaller(recipe, cancel) ? (Newest(recipe, cancel)?.Date ?? DateTimeOffset.MaxValue.AddYears(-1)).AddYears(-1) : null;
         foreach (MakersRelease one in Makers.Releases(recipe.Source, cancel).Where(r => since == null || r.Date > since))
             // What its makers call an early version is one, also if its name doesn't say so.
-            if (Versions.IsRelease(one.Release) && (!one.Early || Versions.IsBeta(one.Release) || choices?.Betas == true) && Makers.Pick(one, names, System, choices?.Like) is { } file && !all.Exists(a => a.Release.Release == one.Release) && (since == null || Makers.Kind(file.Name) != "exe" || Makers.Portable(file.Name))) all.Add((one, file));
+            if (Versions.IsRelease(one.Release) && (!one.Early || Versions.IsBeta(one.Release) || choices?.Betas == true) && Makers.Pick(one, names, System, choices?.Like, recipe.Kind) is { } file && !all.Exists(a => a.Release.Release == one.Release) && (since == null || Makers.Kind(file.Name) != "exe" || Makers.Portable(file.Name))) all.Add((one, file));
         return all;
     }
 
     /// <summary>All files of a release that could be the program, the best guess first.</summary>
-    public List<MakersFile> Choice(Recipe recipe, MakersRelease release) => Makers.Fitting(release.Files, Names(recipe), System);
+    public List<MakersFile> Choice(Recipe recipe, MakersRelease release) => Makers.Fitting(release.Files, Names(recipe), System, recipe.Kind);
 
     static MakersRelease? Newest(Recipe recipe, CancellationToken cancel)
     {
@@ -406,7 +441,7 @@ public sealed partial class Library
 
     /// <summary>True if the newest release has something for this PC, but only an installer.</summary>
     public bool OnlyInstaller(Recipe recipe, CancellationToken cancel) =>
-        Makers.Asks(recipe.Source) && Newest(recipe, cancel) is { } newest && (Makers.OnlyInstaller(newest, Names(recipe), System) || Makers.Pick(newest, Names(recipe), System, null) is { } file && Makers.Hidden(file, cancel));
+        !Kinds.Used(recipe.Kind) && Makers.Asks(recipe.Source) && Newest(recipe, cancel) is { } newest && (Makers.OnlyInstaller(newest, Names(recipe), System) || Makers.Pick(newest, Names(recipe), System, null) is { } file && Makers.Hidden(file, cancel));
 
     /// <summary>The file behind a release, if it's still the one that was there when SourceBK first saw it. Otherwise the user is asked.</summary>
     (MakersRelease, MakersFile) Offered(Entry entry, string release, Action<string> log, CancellationToken cancel)

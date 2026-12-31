@@ -8,7 +8,7 @@ enum Part { Overview, Versions, Build, Customize, Launch, Files, Log }
 /// <summary>Everything about one program: its name and what to do with it on top, and seven tabs below.</summary>
 sealed class TabsPage(string id, Part start = Part.Overview) : Page
 {
-    readonly Dictionary<Part, Page> parts = [];
+    readonly Dictionary<(Part, string), Page> parts = []; // What it is can change, and then so does what "Launch" is about.
     Part here = start;
 
     public string Id => id;
@@ -17,11 +17,12 @@ sealed class TabsPage(string id, Part start = Part.Overview) : Page
     {
         get
         {
-            if (parts.TryGetValue(here, out Page? page)) return page;
-            parts[here] = page = here switch
+            string kind = here == Part.Launch ? Library.Find(id, true)?.Kind ?? "" : "";
+            if (parts.TryGetValue((here, kind), out Page? page)) return page;
+            parts[(here, kind)] = page = here switch
             {
                 Part.Overview => new ProgramPage(id), Part.Versions => new VersionsPage(id), Part.Build => new BuildPart(id), Part.Customize => new CustomizePart(id),
-                Part.Launch => new LaunchPart(id), Part.Files => new FilesPart(id), _ => new LogPart(id),
+                Part.Launch => kind switch { Kinds.Extension => new BrowserPart(id), Kinds.AddOn => new PlacesPart(id), Kinds.Font => new FontPart(id), _ => new LaunchPart(id) }, Part.Files => new FilesPart(id), _ => new LogPart(id),
             };
             (page.Shell, page.Host) = (Shell, this);
             return page;
@@ -59,14 +60,14 @@ sealed class TabsPage(string id, Part start = Part.Overview) : Page
         Button? open = null;
         if (entry.Installed is { } built)
         {
-            open = Ui.Button(Lang.Kind.OpenFor(entry.Kind), () => { Rows.Open(Shell, entry); }, "main");
+            open = Ui.Button(Lang.Kind.OpenFor(entry.Kind), () => { if (entry.Kind is Kinds.AddOn or Kinds.Font) Go(Part.Launch); else Rows.Open(Shell, entry); }, "main");
             AutomationProperties.SetName(open, Lang.Kind.For(entry.Kind, name));
         }
         StackPanel names = Ui.Column(2, Ui.Title(name), entry.Installed is { } there ? Ui.Quiet(Lang.Tabs.Sub(Ui.Called(there.Version), Lang.Tabs.System(there.System), Ui.When(there.Date), there.File == null)) : entry.Recipe.Summary.Length > 0 ? Ui.Quiet(entry.Recipe.Summary) : null);
         WrapPanel strip = new();
         foreach (Part part in Enum.GetValues<Part>())
         {
-            Button tab = Ui.Button(Lang.Tabs.Name((int)part), () => Go(part), "sub");
+            Button tab = Ui.Button(part == Part.Launch ? Lang.Kind.Tab(entry.Kind) : Lang.Tabs.Name((int)part), () => Go(part), "sub");
             tab.Classes.Set("here", part == here);
             // "Launch" and the like are also said elsewhere, and a screen reader should know which of them is a tab.
             AutomationProperties.SetItemStatus(tab, Lang.Pages.Status(part == here, 0));

@@ -21,7 +21,7 @@ public sealed class Project(string link, string release, IReadOnlyList<string> f
     });
 
     /// <summary>Files that say how a project is built. Pointing at one means the folder it's in.</summary>
-    public static readonly Regex[] Names = [.. new[] { "CMakeLists.txt", "project.godot", "SConstruct", "SConstruct.py", "package.json", "*.sln", "*.slnx", "*.csproj", "*.fsproj", "*.vbproj" }.Select(Pattern)];
+    public static readonly Regex[] Names = [.. new[] { "CMakeLists.txt", "project.godot", "SConstruct", "SConstruct.py", "package.json", "manifest.json", "blender_manifest.toml", "*.sln", "*.slnx", "*.csproj", "*.fsproj", "*.vbproj" }.Select(Pattern)];
 
     public string Name => Address.Name(link);
 
@@ -71,7 +71,10 @@ public sealed record Reading
 {
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> In { get; set; } = [];
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> Find { get; set; } = [];
-    public string Take { get; set; } = "text"; // Or "all", "pairs" (all, as "name@version"), "file", "folder".
+    public string Take { get; set; } = "text"; // Or "all", "pairs" (all, as "name@version"), "file", "folder", "files" (all, each as "each" says).
+    public string? Each { get; set; }          // For "files": what to make of every one of them.
+    public bool Akin { get; set; }             // Only a folder that's called like the project. A project can also have those of others in it.
+    public string? Unless { get; set; }        // Any folder will do if the project doesn't have this file.
     public string? Prefer { get; set; }        // Which file to take if several fit: one that has this in it,
     public string? Avoid { get; set; }         // and not this.
     public string Join { get; set; } = " ";    // Goes between the values for "all".
@@ -89,6 +92,7 @@ public sealed partial record ProjectType
     [System.Text.Json.Serialization.JsonPropertyName("type")] public int Version { get; set; } = 1;
     public string Name { get; set; } = "";
     public string Summary { get; set; } = "";
+    public string Kind { get; set; } = Kinds.App;
     public int Order { get; set; } = 100;
     public Dictionary<string, Reading> Read { get; set; } = [];
     public Dictionary<string, BuildEntry> Builds { get; set; } = [];
@@ -105,7 +109,8 @@ public sealed partial record ProjectType
     /// <summary>The recipe for this project, or null if it's another kind. Throws a Problem if it's this kind but can't be built.</summary>
     public Recipe? Work(Project project, string system)
     {
-        if (!Builds.ContainsKey(system)) return null;
+        string at = Builds.ContainsKey(system) ? system : "any";
+        if (!Builds.ContainsKey(at)) return null;
         Hints hints = project.Hints(system);
         Dictionary<string, string> values = new() { ["repo"] = Odd().Replace(project.Name, "_"), ["version"] = Versions.Number(project.Release) };
         foreach ((string key, Reading reading) in Read)
@@ -116,7 +121,7 @@ public sealed partial record ProjectType
             values[key] = value ?? Fill(reading.Or!, values);
         }
 
-        BuildEntry model = Builds[system];
+        BuildEntry model = Builds[at];
         BuildEntry build = model with
         {
             Tools = model.Tools.ToDictionary(t => t.Key, t => Fill(t.Value, values)).Where(t => t.Value.Length > 0).ToDictionary(),
@@ -130,7 +135,7 @@ public sealed partial record ProjectType
         string summary = values.GetValueOrDefault("summary", "");
         Recipe recipe = new()
         {
-            Name = values.GetValueOrDefault("name", project.Name), Type = Name, Category = Categories.Of(project), Found = Found(model, values), Source = project.Link, License = project.License,
+            Name = values.GetValueOrDefault("name", project.Name), Type = Name, Kind = Kind, Category = Categories.Of(project), Found = Found(model, values), Source = project.Link, License = project.License,
             Summary = summary.Length is > 0 and <= 90 ? summary : Address.Local(project.Link) ? Address.Show(project.Link) : new Uri(project.Link) is var uri ? $"{uri.Host}/{uri.AbsolutePath.Trim('/')}" : "", Builds = new() { [system] = build },
         };
         return Recipe.Parse(Json.Text(recipe), true); // Through the same checks as any other recipe.
@@ -167,11 +172,18 @@ public sealed partial record ProjectType
         })] : [.. project.Find(place).Take(200).Select(f => (f, find == null ? "" : project.Read(f)))];
         if (place[0] == '@' && texts[0].Text.Length == 0) return null;
         List<(string File, string Text)> hits = find == null ? texts : texts.FindAll(t => find.IsMatch(t.Text));
+        if (reading.Akin && (reading.Unless == null || project.Has(reading.Unless))) hits = hits.FindAll(h => AddonDestination.Akin(Path.GetFileName(Path.GetDirectoryName(h.File)) ?? "", project.Name) > 0);
         if (hits.Count == 0) return null;
+        if (reading.Take == "files")
+        {
+            // Each one by itself, so that an odd name in one of them is no reason to leave out the others. A UFO is a folder with a list in it.
+            IEnumerable<string> all = hits.Select(h => h.File.EndsWith(".ufo/metainfo.plist", StringComparison.OrdinalIgnoreCase) ? h.File[..h.File.LastIndexOf('/')] : h.File).Where(f => Harmless().IsMatch(f) && !f.Contains("..") && !Regex.IsMatch(f, "(^|[/ _-])(old|archive|backup|test)", RegexOptions.IgnoreCase)).Take(12);
+            return string.Join(" && ", all.Select(f => (reading.Each ?? "<it>").Replace("<it>", f))) is { Length: > 0 } made ? made : null;
+        }
         // Several files can fit. The one that's called like the project is the program; the others are parts or tests of it.
         static bool Has(string text, string? find) => find != null && Regex.IsMatch(text, find, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
         int Score((string File, string Text) hit) => Path.GetFileNameWithoutExtension(hit.File) is var name && hits.Count == 1 ? 0 :
-            Finder.Alike(name, project.Name) - (Finder.IsSide(name) ? 50 : 0) - (Regex.IsMatch(hit.File, @"(^|/)(tests?|fuzz|samples?|examples?|benchmarks?|tools?|build)/", RegexOptions.IgnoreCase) ? 80 : 0) + (Has(hit.Text, reading.Prefer) ? 30 : 0) - (Has(hit.Text, reading.Avoid) ? 200 : 0);
+            Math.Max(Finder.Alike(name, project.Name), Finder.Alike(Path.GetFileName(Path.GetDirectoryName(hit.File)) ?? "", project.Name)) - (Finder.IsSide(name) ? 50 : 0) - (Regex.IsMatch(hit.File, @"(^|/)(tests?|fuzz|samples?|examples?|benchmarks?|tools?|build)/", RegexOptions.IgnoreCase) ? 80 : 0) + (Has(hit.Text, reading.Prefer) ? 30 : 0) - (Has(hit.Text, reading.Avoid) ? 200 : 0);
         string file = hits.OrderByDescending(Score).First().File;
         string value = (reading.Take switch
         {
@@ -198,7 +210,7 @@ public sealed class TypeBook(string folder)
         !Directory.Exists(folder) ? [] : [.. Directory.GetFiles(folder, "*.json").Order(StringComparer.Ordinal).Select(f => Json.Read(File.ReadAllText(f), Json.Default.ProjectType)).OrderBy(t => t.Order)];
 
     /// <summary>The files a look at a project needs. Everything else can wait until it's really built.</summary>
-    public List<string> Wanted() => [.. All().SelectMany(t => t.Read.Values).SelectMany(r => r.In).Select(Anywhere).OfType<string>().Concat(Categories.Files).Append("*.md").Append("LICENSE*").Append("COPYING*").Append("EULA*").Append(".github/workflows/*.yml").Append(".github/workflows/*.yaml").Distinct()];
+    public List<string> Wanted() => [.. All().SelectMany(t => t.Read.Values).Where(r => r.Find.Count > 0 || r.Take == "text").SelectMany(r => r.In).Select(Anywhere).OfType<string>().Concat(Categories.Files).Append("*.md").Append("LICENSE*").Append("COPYING*").Append("EULA*").Append(".github/workflows/*.yml").Append(".github/workflows/*.yaml").Distinct()];
 
     /// <summary>
     /// "&lt;folder&gt;/project.godot" is only known once the project has been looked at. So before that, it's wanted from any folder.

@@ -315,7 +315,7 @@ public sealed partial class Library
     public Entry Lock(Entry entry, Locked? how)
     {
         entry = Now(entry);
-        if (entry.Kind is Kinds.Command or Kinds.Files) throw new Problem(Lang.Locked.OnlyPrograms);
+        if (entry.Kind == Kinds.Command || Kinds.Used(entry.Kind)) throw new Problem(Lang.Locked.OnlyPrograms);
         foreach (string folder in how?.Folders ?? []) if (entry.Choices.Locked?.Folders.Contains(folder) != true && Locking.Against(folder, Home.Root) is { } why) throw new Problem(why);
         if (how != null && entry.Installed?.Trial == Trial.Never) throw new Problem(Lang.Locked.CantStart(entry.Recipe.Name));
         bool enters = how != null && entry.Choices.Locked == null, exits = how == null && entry.Choices.Locked != null;

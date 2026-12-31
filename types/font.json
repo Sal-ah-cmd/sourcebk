@@ -1,0 +1,58 @@
+{
+  "type": 1,
+  "name": "Font",
+  "summary": "a font (.glyphs, .designspace or .ufo)",
+  "kind": "font",
+  "order": 30,
+  "read": {
+    "make": {
+      "in": [
+        "sources/*.designspace",
+        "source/*.designspace",
+        "src/*.designspace",
+        "*.designspace",
+        "sources/*.glyphs",
+        "source/*.glyphs",
+        "src/*.glyphs",
+        "*.glyphs",
+        "sources/*/*.glyphs",
+        "sources/*/*.designspace",
+        "sources/*.ufo/metainfo.plist",
+        "source/*.ufo/metainfo.plist",
+        "src/*.ufo/metainfo.plist",
+        "*.ufo/metainfo.plist"
+      ],
+      "take": "files",
+      "each": "try: python -m fontmake \"<it>\" -i -o ttf --output-dir {out} --no-production-names && or: python -m fontmake \"<it>\" -o variable --output-dir {out}"
+    },
+    "name": {
+      "in": "@none",
+      "or": "<repo>"
+    }
+  },
+  "builds": {
+    "any": {
+      "takes": {
+        "minutes": [
+          2
+        ],
+        "megabytes": 300
+      },
+      "tools": {
+        "python": "any"
+      },
+      "set": {
+        "PYTHONPATH": "{source}/sourcebk-fontmake"
+      },
+      "write": {
+        "sourcebk-fontmake.txt": "attrs==26.1.0 --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309\nbooleanoperations==0.10.0 --hash=sha256:7d2537ec0c3763214bcfa2981a2a70995eb7bec2f76c9fb9eacac30545ba5808\ncffsubr==0.4.0 --hash=sha256:4e1788e503cfd12c00820ba8a61b55090b8380d359d5be538e57f96f477983a5 --hash=sha256:d80dc418b8babacd7c68a7cfca6d67fb2949671c80d95783e8f025c68ff683c6\ncompreffor==0.6.0 --hash=sha256:42dfa8cafb3e76593e47e0d37ce3c9d70225bd79cdbb6865bd2b45727cfe8dea --hash=sha256:9bdd04264eebeae58d722b4cf4cf22661ba906cc09beca52f5a81b4440e7c7f1\nfontmake==3.12.2 --hash=sha256:fcf9fffe9be146e7af8a9a52abbaf709a32f8cf3e228086b7d3e5b90c7eab054\nfontmath==0.11.0 --hash=sha256:6d2546e91490758788ff36c3617d3bef576cc7ee0ddf999e4a3099257e62a6a4\nfonttools==4.69.1 --hash=sha256:84f2d9610b216bd13d2b9a2a26f0e7d31791f4564a7d5a8bc3048919ec2b678a --hash=sha256:b8049f31d648732458a4b1c7b2e68b5ce90c7f033961990bf3dbfecfe688343c\nglyphslib==6.17.2 --hash=sha256:46084f54db945321cf95ffcc3d7308ed637ad34ab08397fd8bddd9c5011bee8d\nlxml==6.2.1 --hash=sha256:2f42f649a9d5939a73f2a09da4fce97f18f4017a7c54e07f14dcda3e710550a8 --hash=sha256:4507e3c6e0586c7d26aae76afe0c397a438f428ec8b9924ed60b2a482b6c24c7\nopenstep-plist==0.5.2 --hash=sha256:35ec8cd488877de6d337628fec280790db743615ec4dcbfbc85a31db1e0e9dee --hash=sha256:4f7143ab145b0fc17ccdeb4027e245b0d4683a4e94aea9ad74e9a3d6b1ec5eb5\npyclipper==1.4.0 --hash=sha256:6c317e182590c88ec0194149995e3d71a979cfef3b246383f4e035f9d4a11826 --hash=sha256:773c0e06b683214dcfc6711be230c83b03cddebe8a57eae053d4603dd63582f9\nufo2ft==3.11.0 --hash=sha256:2797f4128f29e04e3881593be5da3b99b003748b7c5c3d5321c94f08fc82dd4e\nufolib2==0.19.1 --hash=sha256:6486ea31d3b6c9ba4b2d9829baabff83920dbec81e73c88af6880f63f9e4ef27\nunicodedata2==18.0.0 --hash=sha256:10b7d43f7ebd9afdb9ad666ecd3529a4ab3204fb9ab34144d0e1894f16997be2 --hash=sha256:7e59edc910f160843ee6007c1ebda001f730c689e67b45fdcf099e6d4af3c7d3\n"
+      },
+      "get": [
+        "python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --only-binary :all: --upgrade --target sourcebk-fontmake -r sourcebk-fontmake.txt"
+      ],
+      "steps": [
+        "<make>"
+      ]
+    }
+  }
+}

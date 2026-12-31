@@ -782,6 +782,10 @@
   },
   "python": {
     "name": "Python",
+    "sites": [
+      "pypi.org",
+      "files.pythonhosted.org"
+    ],
     "versions": [
       {
         "version": "3.14.11",

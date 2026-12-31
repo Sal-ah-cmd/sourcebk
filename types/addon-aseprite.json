@@ -1,0 +1,16 @@
+{
+  "type": 1,
+  "name": "Aseprite extension",
+  "summary": "an extension for Aseprite (package.json)",
+  "kind": "add-on",
+  "order": 14,
+  "read": {
+    "what": {
+      "in": ["package.json", "*/package.json", "*/*/package.json"],
+      "find": "\\A(?![\\s\\S]*\"engines\"\\s*:)(?=[\\s\\S]*\"contributes\"\\s*:\\s*\\{[\\s\\S]*?\"(?:scripts|themes|palettes|languages|ditheringMatrices|keys)\"\\s*:\\s*\\[)", "take": "file"
+    },
+    "name": { "in": ["<what>"], "find": ["\"displayName\"\\s*:\\s*\"([^\"]+)\"", "\"name\"\\s*:\\s*\"([^\"]+)\""], "or": "<repo>" },
+    "summary": { "in": ["<what>"], "find": "\"description\"\\s*:\\s*\"([^\"]{1,90})\"", "or": "" }
+  },
+  "builds": { "any": { "takes": { "minutes": [0], "megabytes": 50 }, "goes to": "aseprite" } }
+}

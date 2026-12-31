@@ -281,6 +281,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         say(new(Lang.Build.Collecting(name)));
         Files.Delete(program.Fresh);
         string? start = Collect(program, choices.CopyOf == null ? recipe : recipe with { Name = choices.CopyOf }, entry, room, options, ready, came, log); // The copy's name says nothing about its files.
+        if (recipe.Kind == Kinds.Extension) Wants(program, name, release, choices, log);
         bool scanned = Scan(program.Fresh, name, say, log, cancel);
         Test(program, recipe, entry, room, name, say, log, cancel);
         windows = false;
@@ -290,7 +291,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         {
             Name = recipe.Name, Version = release, Commit = commit, Source = recipe.Source, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = start, Date = began,
             // Made for a terminal, and nothing to see when it was started: that's a tool to type commands for.
-            Kind = start == null ? Kinds.Files : recipe.Type != null && !windows && trial is Trial.Good or Trial.Ended && Finder.InConsole(Path.Combine(program.Fresh, start)) ? Kinds.Command : null,
+            For = goes, Kind = start == null ? Kinds.Used(recipe.Kind) ? null : Kinds.Of(program.Fresh) : recipe.Type != null && !windows && trial is Trial.Good or Trial.Ended && Finder.InConsole(Path.Combine(program.Fresh, start)) ? Kinds.Command : null,
             Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Edits = edits, Refused = Refused(program), Tools = ready.Where(t => !Toolbox.Helper(t.Key)).ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null, Trial = trial,
         };
         if (edited.Count > 0) { Edits.GoOn(program, edited); built.Edits = Edits.Print(program); }
@@ -481,7 +482,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         // Whatever the steps put into {out} belongs to the program. "keep" adds things from elsewhere.
         if (Directory.EnumerateFileSystemEntries(program.Out).Any()) Files.Copy(program.Out, program.Fresh, program.Work);
         Directory.CreateDirectory(program.Fresh);
-        string? start = entry.Start ?? (recipe.Type != null ? Look(program, recipe, came, log) : null);
+        string? start = entry.Start ?? (recipe.Type != null && !Kinds.Used(recipe.Kind) ? Look(program, recipe, came, log) : null);
         foreach (string line in entry.Keep)
         {
             (string what, string name, string? part, bool optional) = Keep.Parse(line);
@@ -498,7 +499,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             else if (optional) log($"There's no {what}. Going on without it.");
             else throw new BuildProblem(Lang.Build.NotMade(Path.GetFileName(from)));
         }
-        if (recipe.Kind == Kinds.Files) return Directory.EnumerateFileSystemEntries(program.Fresh).Any() ? null : throw new BuildProblem(Lang.Build.NoResult);
+        if (Kinds.Used(recipe.Kind)) { Settle(program, recipe, entry.GoesTo, came, log); return null; }
         start ??= Look(program, recipe, came, log);
         if (start == null) return null;
         string exe = Path.Combine(program.Fresh, start);
@@ -509,6 +510,67 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         if (Imports.Missing(exe, Environment.SystemDirectory) is { Count: > 0 } missing)
             throw new BuildProblem(Lang.Build.NotIncluded(missing));
         return start;
+    }
+
+    string? goes; // What the add-on that was just built is for.
+
+    /// <summary>Leaves only what a browser, another program or Windows wants of it: an extension with its manifest on top, an add-on the way its program has it, or the fonts.</summary>
+    void Settle(ProgramFolder program, Recipe recipe, string? goesTo, IReadOnlyList<string> came, Action<string> log)
+    {
+        goes = null;
+        bool any = Directory.EnumerateFileSystemEntries(program.Fresh).Any();
+        if (recipe.Kind == Kinds.Files && !any) throw new BuildProblem(Lang.Build.NoResult);
+        if (recipe.Kind == Kinds.Files) return;
+        if (recipe.Kind == Kinds.AddOn)
+        {
+            if (!any) Files.Copy(program.Source, program.Fresh, program.Work);
+            Laid laid = AddonDestination.Arrange(program.Fresh, Address.Name(recipe.Source), goesTo);
+            goes = $"{laid.Host.Id} {laid.Place}".Trim();
+            log($"It's an add-on for {laid.Host.Name} with {laid.Files.Count} files");
+            return;
+        }
+        // What was put together for it, then what the build has made, and only then what was in the source already.
+        HashSet<string> old = new(came, Files.Names);
+        foreach ((string folder, bool made) in new[] { (program.Fresh, false), (program.Out, false), (program.Build, false), (program.Source, true), (program.Source, false) }.Where(f => Directory.Exists(f.Item1)))
+        {
+            IEnumerable<string> files = Files.List(folder).Where(f => !made || !old.Contains(f.Replace('\\', '/')));
+            string other = program.Fresh + ".laid";
+            if (recipe.Kind == Kinds.Font)
+            {
+                List<(string File, Face Face)> fonts = FontDestination.Best(folder, files);
+                if (fonts.Count == 0) continue;
+                Empty(other);
+                foreach ((string file, _) in fonts) File.Copy(Path.Combine(folder, file), Path.Combine(other, Path.GetFileName(file)), true);
+                foreach (string terms in new[] { program.Source, program.Fresh }.Where(Directory.Exists).SelectMany(Directory.GetFiles).Where(f => Regex.IsMatch(Path.GetFileName(f), "^(ofl|licen[sc]e|copying)", RegexOptions.IgnoreCase))) File.Copy(terms, Path.Combine(other, Path.GetFileName(terms)), true);
+                log($"Found {fonts.Count} fonts: {string.Join(", ", fonts.Take(12).Select(f => f.Face.Name))}");
+            }
+            else
+            {
+                if (Extensions.Best(folder, files) is not { } where) continue;
+                if (folder == program.Fresh && where.Length == 0) return;
+                Files.Delete(other);
+                Files.Copy(Path.Combine(folder, where), other, folder == program.Fresh ? program.Fresh : program.Work);
+                foreach (string hidden in Directory.GetFileSystemEntries(other, ".*")) if (Directory.Exists(hidden)) Files.Delete(hidden); else File.Delete(hidden); // ".git" and the like.
+                log($"The extension is in {(where.Length == 0 ? "the folder itself" : where)}");
+            }
+            Files.Delete(program.Fresh);
+            Files.Retry(() => Directory.Move(other, program.Fresh));
+            return;
+        }
+        throw new BuildProblem(recipe.Kind == Kinds.Font ? Lang.Fonts.None : Lang.Extensions.None);
+    }
+
+    /// <summary>
+    /// An extension that's built here skips the review of the browser's store. So if a new version wants to be allowed more than
+    /// the one in use, the user is asked first. That's also what a project does that someone has hijacked.
+    /// </summary>
+    static void Wants(ProgramFolder program, string name, string release, Choices choices, Action<string> log)
+    {
+        if (Manifest.In(program.Fresh) is not { } now) return;
+        log($"It wants to be allowed: {(now.Access.Count == 0 ? "nothing" : string.Join(", ", now.Access))}");
+        if (Manifest.In(program.App) is not { } before || Manifest.More(now.Access, [.. before.Access, .. choices.Access]) is not { Count: > 0 } more) return;
+        Files.Delete(program.Fresh);
+        throw new Unanswered(new() { Release = release, Access = more }, Lang.Extensions.WantsMore(name, Manifest.Say(more)));
     }
 
     /// <summary>Finds the program if the recipe doesn't name it: in "out", then in the build folder, then among the new files in the source.</summary>

@@ -8,8 +8,14 @@ namespace SourceBK;
 /// <summary>What kinds of software there are a place for so far. Others are shown, but treated like a program.</summary>
 public static class Kinds
 {
-    public const string App = "app", Command = "command line", Files = "files";
-    public static readonly IReadOnlyList<string> All = [App, Command, Files];
+    public const string App = "app", Command = "command line", Files = "files", Extension = "browser extension", AddOn = "add-on", Font = "font";
+    public static readonly IReadOnlyList<string> All = [App, Command, Files, Extension, AddOn, Font];
+
+    /// <summary>What isn't started by itself. A browser, another program or Windows uses it.</summary>
+    public static bool Used(string kind) => kind is Files or Extension or AddOn or Font;
+
+    /// <summary>What some finished files are that have no program among them, if they say so themselves.</summary>
+    public static string Of(string folder) => Manifest.In(folder) != null ? Extension : FontDestination.Best(folder, Directory.GetFiles(folder).Select(f => Path.GetFileName(f))).Count > 0 ? Font : Files;
 }
 
 /// <summary>

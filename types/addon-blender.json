@@ -1,0 +1,16 @@
+{
+  "type": 1,
+  "name": "Blender add-on",
+  "summary": "an add-on for Blender (blender_manifest.toml or bl_info)",
+  "kind": "add-on",
+  "order": 12,
+  "read": {
+    "what": {
+      "in": ["blender_manifest.toml", "*/blender_manifest.toml", "*/*/blender_manifest.toml", "__init__.py", "*/__init__.py", "*/*/__init__.py", "*.py"],
+      "find": ["^\\s*schema_version\\s*=", "^bl_info\\s*=\\s*\\{"], "take": "file"
+    },
+    "name": { "in": ["<what>"], "find": ["^\\s*name\\s*=\\s*\"([^\"]+)\"", "[\"']name[\"']\\s*:\\s*[\"']([^\"'\\n]+)[\"']"], "or": "<repo>" },
+    "summary": { "in": ["<what>"], "find": ["^\\s*tagline\\s*=\\s*\"([^\"]{1,90})\"", "[\"']description[\"']\\s*:\\s*\"([^\"\\n]{1,90})\""], "or": "" }
+  },
+  "builds": { "any": { "takes": { "minutes": [0], "megabytes": 50 }, "goes to": "blender" } }
+}

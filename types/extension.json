@@ -1,0 +1,51 @@
+{
+  "type": 1,
+  "name": "Browser extension",
+  "summary": "a browser extension (manifest.json)",
+  "kind": "browser extension",
+  "order": 25,
+  "read": {
+    "script": {
+      "in": "package.json",
+      "find": [
+        "\"(build[:_-](?:prod[:_-])?(?:chrome|chromium|crx)(?:[:_-](?:prod|mv3|release))?)\"\\s*:",
+        "\"(build[:_-](?:mv3|prod|production|release|extension|ext|webext|web-ext))\"\\s*:",
+        "\"(build)\"\\s*:",
+        "\"((?:bundle|dist|compile|prod|production|package|pack|webpack)(?:[:_-](?:chrome|chromium|prod|build))?)\"\\s*:"
+      ]
+    },
+    "what": {
+      "in": ["manifest.json", "*/manifest.json", "*/*/manifest.json", "*/*/*/manifest.json", "manifest/*.json", "*/manifest/*.json", "package.json"],
+      "find": [
+        "\"manifest_version\"\\s*:\\s*[23]",
+        "\"(?:wxt|plasmo|@crxjs/vite-plugin|vite-plugin-web-extension|webextension-toolbox|webextension-polyfill|web-ext|@types/chrome|@types/webextension-polyfill|@types/firefox-webext-browser)\"\\s*:"
+      ],
+      "take": "file"
+    },
+    "lock": {
+      "in": "package-lock.json", "take": "file",
+      "else": "This extension gets its parts with yarn or pnpm, or doesn't say which versions of them it needs. SourceBK only knows npm so far."
+    },
+    "name": { "in": ["<what>"], "find": "^\\s*\"name\"\\s*:\\s*\"(?!__MSG_)([^\"]{2,60})\"", "or": "<repo>" },
+    "summary": { "in": "package.json", "find": "\"description\"\\s*:\\s*\"([^\"]{1,90})\"", "or": "" },
+    "node": { "in": "@node", "find": "^v?(\\d+)", "as": "<it>^", "or": "any" },
+    "own": {
+      "in": "package.json", "find": "\"(preinstall|install|postinstall|prepare)\"\\s*:\\s*\"(?![\\^~*\\d]|husky|npx husky|simple-git-hooks|lefthook)", "take": "all", "join": " && try: npm run ", "as": "try: npm run <it>", "or": ""
+    },
+    "scripts": {
+      "in": "package-lock.json",
+      "find": "\"(?:[^\"]*/)?node_modules/(?!(?:esbuild|fsevents|core-js|core-js-pure|puppeteer|playwright|chromedriver|geckodriver|spawn-sync|nx|husky|unrs-resolver)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
+      "take": "pairs", "or": ""
+    }
+  },
+  "builds": {
+    "any": {
+      "takes": { "minutes": [1], "megabytes": 700 },
+      "tools": { "node": "<node>" },
+      "set": { "PUPPETEER_SKIP_DOWNLOAD": "1", "HUSKY": "0" },
+      "get": ["npm ci --no-audit --no-fund --ignore-scripts"],
+      "scripts": "npm rebuild <scripts>",
+      "steps": ["<own>", "npm run <script>"]
+    }
+  }
+}

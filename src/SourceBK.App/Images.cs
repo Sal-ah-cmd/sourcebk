@@ -52,6 +52,24 @@ static class Images
         catch (Exception ex) when (ex is Problem or ArgumentException or InvalidOperationException) { return null; } // An icon that can't be drawn isn't worth more than the tile.
     }
 
+    /// <summary>Some text in a font that's only a file so far. It's drawn in the color of the text around it. Null if the font can't be drawn.</summary>
+    public static Bitmap? Written(string file, string text, float size)
+    {
+        const float sharp = 2; // For screens with small pixels.
+        using SKTypeface? face = File.Exists(file) ? SKTypeface.FromFile(file) : null;
+        if (face == null || text.Length == 0) return null;
+        if (text.Length > 200) text = text[..200];
+        using SKFont font = new(face, size * sharp) { Subpixel = true, Edging = SKFontEdging.Antialias };
+        using SKPaint paint = new() { Color = Avalonia.Application.Current?.FindResource("Text") is ISolidColorBrush { Color: var c } ? new(c.R, c.G, c.B, c.A) : SKColors.Gray, IsAntialias = true };
+        SKFontMetrics about = font.Metrics;
+        int width = (int)Math.Clamp(Math.Ceiling(font.MeasureText(text)) + 8, 1, 4000), height = (int)Math.Clamp(Math.Ceiling(about.Descent - about.Ascent) + 4, 1, 400);
+        using SKSurface surface = SKSurface.Create(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        surface.Canvas.DrawText(text, 2, 2 - about.Ascent, font, paint);
+        using SKImage picture = surface.Snapshot();
+        using SKPixmap pixels = picture.PeekPixels();
+        return new Bitmap(Avalonia.Platform.PixelFormat.Bgra8888, Avalonia.Platform.AlphaFormat.Premul, pixels.GetPixels(), new(width, height), new(96 * sharp, 96 * sharp), pixels.RowBytes);
+    }
+
     static Image Show(Bitmap picture, double size)
     {
         Image image = new() { Source = picture, Width = size, Height = size, Stretch = Stretch.Uniform };

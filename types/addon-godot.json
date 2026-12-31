@@ -1,0 +1,13 @@
+{
+  "type": 1,
+  "name": "Godot add-on",
+  "summary": "an add-on for Godot (plugin.cfg)",
+  "kind": "add-on",
+  "order": 8,
+  "read": {
+    "plugin": { "in": ["addons/*/plugin.cfg", "*/addons/*/plugin.cfg"], "take": "folder", "akin": true, "unless": "project.godot" },
+    "name": { "in": "<plugin>/plugin.cfg", "find": "^name\\s*=\\s*\"([^\"]+)\"", "or": "<repo>" },
+    "summary": { "in": "<plugin>/plugin.cfg", "find": "^description\\s*=\\s*\"([^\"]{1,90})\"", "or": "" }
+  },
+  "builds": { "any": { "takes": { "minutes": [0], "megabytes": 50 }, "goes to": "godot" } }
+}

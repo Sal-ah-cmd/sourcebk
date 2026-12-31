@@ -64,7 +64,7 @@ public static class Checker
                 }
                 log($"{name}: building {version}");
                 Outcome outcome = library.Build(entry, release, true, _ => { }, null, cancel);
-                news.Add(outcome == Outcome.Waiting ? new(Lang.News.Ready(Versions.Named(name, release)), Lang.News.OnceClosed(name), entry.Id) : new(Lang.News.Installed(Versions.Named(name, release)), entry.Choices.Makers ? Lang.Makers.FromMakers : Lang.News.FromSource, entry.Id));
+                news.Add(outcome == Outcome.Waiting ? new(Lang.News.Ready(Versions.Named(name, release)), Extensions.Waits(library.Find(entry.Id) ?? entry), entry.Id) : new(Lang.News.Installed(Versions.Named(name, release)), entry.Choices.Makers ? Lang.Makers.FromMakers : Lang.News.FromSource, entry.Id));
                 log($"{name}: {version} {(outcome == Outcome.Waiting ? "waits for the program to close" : "installed")}");
             }
             catch (Unanswered ex)

@@ -1,0 +1,36 @@
+{
+  "type": 1,
+  "name": "VS Code extension",
+  "summary": "an extension for VS Code (package.json)",
+  "kind": "add-on",
+  "order": 11,
+  "read": {
+    "code": { "in": "package.json", "find": "\"engines\"\\s*:\\s*\\{[^{}]*\"vscode\"\\s*:", "take": "file" },
+    "lock": {
+      "in": "package-lock.json", "take": "file",
+      "else": "This extension gets its parts with yarn or pnpm, or doesn't say which versions of them it needs. SourceBK only knows npm so far."
+    },
+    "vsce": {
+      "in": "package-lock.json", "find": "\"node_modules/((?:@vscode/)?vsce)\"\\s*:\\s*\\{",
+      "else": "This VS Code extension doesn't bring the tool that packs it, and SourceBK doesn't have one of its own yet."
+    },
+    "name": { "in": "package.json", "find": ["\"displayName\"\\s*:\\s*\"(?!%)([^\"]+)\"", "\"name\"\\s*:\\s*\"([^\"]+)\""], "or": "<repo>" },
+    "summary": { "in": "package.json", "find": "\"description\"\\s*:\\s*\"(?!%)([^\"]{1,90})\"", "or": "" },
+    "node": { "in": "@node", "find": "^v?(\\d+)", "as": "<it>^", "or": "any" },
+    "scripts": {
+      "in": "package-lock.json",
+      "find": "\"(?:[^\"]*/)?node_modules/(?!(?:esbuild|fsevents|core-js|keytar|playwright|puppeteer|@vscode/vsce-sign|unrs-resolver)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
+      "take": "pairs", "or": ""
+    }
+  },
+  "builds": {
+    "any": {
+      "takes": { "minutes": [1], "megabytes": 700 },
+      "tools": { "node": "<node>" },
+      "goes to": "vscode",
+      "get": ["npm ci --no-audit --no-fund --ignore-scripts"],
+      "scripts": "npm rebuild <scripts>",
+      "steps": ["node node_modules/<vsce>/vsce package --allow-missing-repository --skip-license --allow-star-activation -o {out}/<repo>.vsix"]
+    }
+  }
+}

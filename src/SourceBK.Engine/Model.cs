@@ -63,7 +63,7 @@ public sealed partial record Recipe
             if (!Regex.IsMatch(extension, @"^\.[A-Za-z0-9_-]{1,20}$")) throw new Problem(Lang.Recipe.BadType(extension));
         foreach ((string system, BuildEntry build) in recipe.Builds)
         {
-            if (build.Steps.Count == 0) throw new Problem(Lang.Recipe.NoStepsFor(system));
+            if (build.Steps.Count == 0 && (!Kinds.Used(recipe.Kind) || recipe.Kind == Kinds.Files)) throw new Problem(Lang.Recipe.NoStepsFor(system));
             if (build.OwnSettings is { Fine: false }) throw new Problem(Lang.Recipe.BadSettings);
             foreach (string path in recipe.Read.Values.Append(build.Start ?? "").Concat(build.Keep.Select(SourceBK.Keep.Parse).SelectMany(k => new[] { k.From, k.To })).Concat(build.Write?.Keys.Select(k => k.Replace("instead: ", "")) ?? []).Concat(build.Get.Concat(build.Steps).Append(build.Scripts ?? "").Select(s => s.Folder)))
                 if (Path.IsPathRooted(path) || path.Split('/', '\\').Contains("..")) throw new Problem(Lang.Recipe.PathOutside(path));
@@ -200,6 +200,8 @@ public sealed record Choices : IFormatted
     public string? Keeper { get; set; }          // The owner's name back then.
     public string? Scripts { get; set; }         // The step with its parts' own scripts that the user has agreed to.
     public List<string> Sites { get; set; } = []; // What its builds may download from besides the known places, because the user said so.
+    public List<string> Access { get; set; } = []; // What a browser extension may do besides what it could before, because the user said so.
+    public List<string>? Places { get; set; }    // The folders of other programs that an add-on is put into. Unset, wherever its program is found.
     public string? Kind { get; set; }            // What the user says it is, one of Kinds.
     public string? Install { get; set; }         // One of Installs. Unset, it's installed like any program.
     public string? CopyOf { get; set; }          // The name of the program that this is another version of, side by side.
@@ -246,6 +248,7 @@ public sealed record Question : IFormatted
     public string? Trial { get; set; }     // It was built, but closes right after it starts, with this code. The one in use doesn't.
     public List<string>? Edits { get; set; } // The user's changes to these files don't fit this version.
     public List<string>? Sites { get; set; } // It wanted to download something from here, and packages don't come from there.
+    public List<string>? Access { get; set; } // A browser extension that wants to be allowed more than the version before. In the words of Manifest.
 
     /// <summary>Those parts by name, "sound-box@2.1.1".</summary>
     [JsonIgnore] public string Parts => Scripts == null ? "" : string.Join(", ", Scripts.Split(' ').Where(w => w.LastIndexOf('@') > 0)) is { Length: > 0 } names ? names : Scripts;
@@ -299,6 +302,7 @@ public record Head : IFormatted
     public Dictionary<string, bool> Options { get; set; } = [];
     public string? Edits { get; set; }           // Which of the user's own changes to the code are in it, as a fingerprint of them all.
     public Dictionary<string, string> Tools { get; set; } = [];
+    public string? For { get; set; }             // Of an add-on: which program it's for, one of Host, and the folder that it belongs into.
     public List<string>? Refused { get; set; }   // The sites that it wanted to download from while it was built, and wasn't let to.
     public bool? Scanned { get; set; }           // Windows Defender looked through it and found nothing.
     public bool? Tried { get; set; }             // It did a small job before it went in. Only with a recipe that has one.
@@ -362,6 +366,7 @@ public sealed record Settings : IFormatted
 [JsonSerializable(typeof(Times))]
 [JsonSerializable(typeof(Taken))]
 [JsonSerializable(typeof(Question))]
+[JsonSerializable(typeof(Put))]
 [JsonSerializable(typeof(Changed))]
 [JsonSerializable(typeof(Swapped))]
 [JsonSerializable(typeof(List<Holes.Told>))]

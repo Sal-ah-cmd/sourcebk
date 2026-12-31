@@ -1296,6 +1296,66 @@ library.Change(library.Find("pencil")!, c => c with { Holes = [], Latest = libra
 Makers.Forget();
 Makers.Get = (url, _) => System.Text.Encoding.UTF8.GetBytes(url.Contains("/pencil/") || url.Contains("/brush/") ? Published(url.Contains("/brush/") ? "brush" : "pencil") : "[]");
 
+// An extension for browsers, first not loaded, then loaded, and then wanting more
+void Finished(Entry of, string? host, params (string File, string Text)[] files)
+{
+    foreach (string old in Files.List(of.Folder.App)) File.Delete(Path.Combine(of.Folder.App, old));
+    foreach ((string file, string text) in files) Write(Path.Combine(of.Folder.App, file), text);
+    Write(Path.Combine(of.Folder.App, ProgramFolder.Record), Json.Text(new Built { Name = of.Recipe.Name, Version = "v4.9", System = library.System, Recipe = Builder.Print(of.Recipe), For = host, Date = DateTimeOffset.Now.AddDays(-1), Files = Files.Fingerprints(of.Folder.App) }));
+}
+Finished(Put("Dimmer", Kinds.Extension, ["Internet"], [], "v4.9", "v4.9"), null, ("manifest.json", """{ "manifest_version": 3, "name": "Dimmer", "version": "4.9", "permissions": ["storage", "tabs"], "optional_permissions": ["history"], "host_permissions": ["<all_urls>"] }"""));
+string browser = Path.Combine(root, "browser"), dimmer = library.Find("dimmer")!.Folder.App;
+Browser.Instead = () => [new("Chrome", "/none/chrome", browser, "chrome://extensions"), new("Firefox", "/none/firefox", browser, "about:debugging#/runtime/this-firefox")];
+shell.Open(shell.PageOf("dimmer"));
+Check("an extension says what it may do", Has(Lang.Extensions.May) && Has(Lang.Extensions.AllSites) && Has("See the addresses and titles of your open tabs"));
+Click(Lang.Kind.For(Kinds.Extension, "Dimmer"));
+Wait(1);
+Picture("extension, how to load it", 1150);
+Check("its button leads to the steps if no browser has it", Has(Lang.Extensions.NotIn("Dimmer")) && Has(Lang.Extensions.OpenAt("Chrome", "chrome://extensions")) && Has(dimmer) && Has(Lang.Extensions.Fox) && Has("Browser"));
+Write(Path.Combine(browser, "Default", "Secure Preferences"), "{\"path\":\"" + dimmer + "\"}");
+Click(Lang.Extensions.Look);
+Wait(1);
+Picture("extension, loaded", 900);
+Check("once it's loaded, that's seen", Has(Lang.Extensions.In(["Chrome"])) && !Has(Lang.Extensions.LoadIt));
+Files.Write(library.Find("dimmer")!.Folder.Question, Json.Text(new Question { Release = "v5.0", Access = ["cookies", "nativeMessaging"] }));
+shell.Open(shell.PageOf("dimmer"));
+Picture("extension, it wants more", 1000);
+Check("a version that wants more asks", Has(Lang.Extensions.Wants("Dimmer 5.0")) && Has("Talk to programs on your PC") && Has(Lang.Extensions.Allow));
+Browser.Instead = null;
+
+// An add-on that goes into two of the user's projects
+Finished(Put("Talker", Kinds.AddOn, ["Development"], [], "v4.9", "v4.9"), "godot", ("addons/talker/plugin.cfg", "x"), ("addons/talker/talker.gd", "x"));
+string cave = Path.Combine(root, "Godot", "Cave Story Maker"), town = Path.Combine(root, "Godot", "Town");
+foreach (string project in new[] { cave, town }) Write(Path.Combine(project, "project.godot"), "");
+Write(Path.Combine(town, "addons", "talker", "plugin.cfg"), "from somewhere else");
+shell.Open(shell.PageOf("talker", Part.Launch));
+Wait(1);
+Check("an add-on for Godot asks for a project", Has(Lang.Addons.For("Godot")) && Has(Lang.Addons.Projects(0)) && Has(Lang.Addons.Pick));
+library.Into(library.Find("talker")!, cave, true);
+library.Change(library.Find("talker")!, c => c with { Places = [cave, town] });
+shell.Open(shell.PageOf("talker", Part.Launch));
+Wait(1);
+Picture("add-on, its places", 700);
+Check("it says how it is with each one", Has(Lang.Addons.In) && Has(Lang.Addons.Another) && Has(Lang.Addons.Next("godot")) && Has("Places"));
+Click($"{Lang.Addons.Replace}, Town");
+Wait(1);
+Check("one that isn't from SourceBK can be replaced", File.ReadAllText(Path.Combine(town, "addons", "talker", "plugin.cfg")) == "x" && library.Find("talker")!.Choices.Places?.Count == 2);
+Click($"{Lang.Addons.Take}, Cave Story Maker");
+Wait(1);
+Check("and taken out", !Directory.Exists(Path.Combine(cave, "addons")));
+
+// A font, with whatever someone types
+if (Directory.GetFiles("/usr/share/fonts", "*.ttf", SearchOption.AllDirectories).FirstOrDefault(f => f.Contains("Bold")) is { } letters)
+{
+    Entry font = Put("Letters", Kinds.Font, ["Art and design"], [], "v4.9", "v4.9");
+    Finished(font, null, ("OFL.txt", "x"));
+    File.Copy(letters, Path.Combine(font.Folder.App, "Letters.ttf"));
+    shell.Open(shell.PageOf("letters", Part.Launch));
+    Wait(1);
+    Picture("font, preview", 700);
+    Check("a font shows what it looks like", Has(Face.Read(letters)!.Name) && Has(Lang.Fonts.NotInstalled) && shell.GetVisualDescendants().OfType<Image>().Any(i => i.Source != null && i.Height == 40));
+}
+
 // The next one's download while one is being built
 made.Hold.Reset();
 Entry one = Put("First", "app", [], [], null, "v1.0"), two = Put("Second", "app", [], [], null, "v1.0");

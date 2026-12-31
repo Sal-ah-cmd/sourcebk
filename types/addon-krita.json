@@ -1,0 +1,13 @@
+{
+  "type": 1,
+  "name": "Krita plugin",
+  "summary": "a plugin for Krita (Krita/PythonPlugin)",
+  "kind": "add-on",
+  "order": 13,
+  "read": {
+    "what": { "in": ["*.desktop", "*/*.desktop", "*/*/*.desktop"], "find": "Krita/PythonPlugin", "take": "file" },
+    "name": { "in": ["<what>"], "find": "^Name\\s*=\\s*(.+?)\\s*$", "or": "<repo>" },
+    "summary": { "in": ["<what>"], "find": "^Comment\\s*=\\s*(.{1,90}?)\\s*$", "or": "" }
+  },
+  "builds": { "any": { "takes": { "minutes": [0], "megabytes": 50 }, "goes to": "krita" } }
+}

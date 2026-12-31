@@ -67,7 +67,7 @@ public static class Lang
         // How long, and how much room
         public const string Takes = "Takes", NoTime = "Nobody knows how long before the first time. Small projects take a minute, large ones an hour.";
         public static string Mine(string time) => $"About {time}, like the last time on this PC";
-        public static string Time(int least, int most, bool known) => $"{(least == most ? $"About {Builds.Minutes(least)}" : $"{least} to {Builds.Minutes(most)}")} on a PC with 4 processor cores{(known ? "" : ". That's how long projects of this kind took in our tests, so yours can take longer")}";
+        public static string Time(int least, int most, bool known) => most == 0 ? "A few seconds. There's nothing to compile" : $"{(least == most ? $"About {Builds.Minutes(least)}" : $"{least} to {Builds.Minutes(most)}")} on a PC with 4 processor cores{(known ? "" : ". That's how long projects of this kind took in our tests, so yours can take longer")}";
         public static string Room(string all, string? tools, string? build) => $"Needs {all} of room{(tools != null && build != null ? $": {tools} for tools that all programs share, and {build} for source and build files" : tools != null ? " for tools that all programs share" : " for source and build files")}.";
         public static string Besides(string tool, string size) => $"{tool} come on top of that, {size}.";
         public static string NoRoom(string free, string drive) => $"There's only {free} free on {drive}. Make some room first, or it can stop in the middle.";
@@ -524,7 +524,6 @@ public static class Lang
         public const string OpenToDecide = "That can be an update that it made itself, or something that shouldn't be there. Open SourceBK to decide.", OtherEdits = "It changed the same places in its code as you. Open SourceBK to decide.";
         public static string LowSpace(string free, string drive) => $"Only {free} left on {drive}";
         public static string LowSpaceAbout(string builds) => $"SourceBK's build files take up {builds}. Open SourceBK to clear some.";
-        public static string OnceClosed(string name) => $"It goes in once you close {name}.";
         public static string DriveIn(string drives) => $"It's built once {drives} is unplugged. Windows can't lock the files there.";
         public static string StillHave(string version) => $"You still have {version}. The log says why.";
         public const string FromSource = "Built from its source on this PC.", WaitedForYou = "It was waiting for you to close the old one.", OnceOldClosed = "It goes in once you close the old one.",
@@ -603,12 +602,82 @@ public static class Lang
     {
         public const string Title = "What it is", About = "SourceBK finds that out when it builds it. If it's wrong, change it here.", OpenTerminal = "Open terminal", OpenFolder = "Open folder", Commands = "Commands",
             InTerminals = "These work in every terminal that you open from now on.", OnlyHere = "These only work in the terminal that opens from here, because it isn't installed.", NoCommands = "None that could be typed.",
-            NothingToStart = "There's nothing in it to start. It has files that other programs use.";
-        public static string One(string kind) => kind switch { Kinds.Command => "Command line tool", Kinds.Files => "Files only", _ => "Program with windows" };
-        public static string OpenFor(string kind) => kind switch { Kinds.Command => OpenTerminal, Kinds.Files => OpenFolder, _ => Programs.Open };
-        public static string For(string kind, string name) => kind switch { Kinds.Command => $"Open a terminal for {name}", Kinds.Files => $"Open {name}'s folder", _ => Common.Open(name) };
+            NothingToStart = "There's nothing in it to start. It has files that other programs use.", OpenBrowser = "Open browser", WhereItGoes = "Where it goes", Preview = "Preview";
+        public static string One(string kind) => kind switch { Kinds.Command => "Command line tool", Kinds.Files => "Files only", Kinds.Extension => "Browser extension", Kinds.AddOn => "Add-on for another program", Kinds.Font => "Font", _ => "Program with windows" };
+        public static string OpenFor(string kind) => kind switch { Kinds.Command => OpenTerminal, Kinds.Files => OpenFolder, Kinds.Extension => OpenBrowser, Kinds.AddOn => WhereItGoes, Kinds.Font => Preview, _ => Programs.Open };
+        public static string For(string kind, string name) => kind switch { Kinds.Command => $"Open a terminal for {name}", Kinds.Files => $"Open {name}'s folder", Kinds.Extension => $"Open the browser for {name}", Kinds.AddOn => $"Where {name} goes", Kinds.Font => $"Preview of {name}", _ => Common.Open(name) };
+        public static string Tab(string kind) => kind switch { Kinds.Extension => "Browser", Kinds.AddOn => "Places", Kinds.Font => Preview, _ => Tabs.Name(4) };
         public static string Before(string name, string place) => $"If you type {name}, you get another one first: {place}.";
         public static string Is(string name, string kind) => $"{name}: {One(kind)}";
+    }
+
+    /// <summary>Browser extensions.</summary>
+    public static class Extensions
+    {
+        public const string AllSites = "Read and change everything on all websites", None = "There's no browser extension in what was built, or parts of it are missing.", May = "What it may do", MayLater = "It can ask for this later. Your browser then asks you",
+            Nothing = "Nothing that your browser would ask you about. It only gets to its own things, or to a page when you click its button there.", Title = "In your browser", Copy = "Copy", CopyAddress = "Copy the address", CopyFolder = "Copy the folder",
+            NoBrowser = "SourceBK didn't find Chrome, Edge, Brave, Vivaldi or Opera on this PC. It's for one of those.", Developer = "Turn on \"Developer mode\" there. Leave it on. Without it, the browser switches the extension off.", Allow = "Allow and build", Moving = "If it's somewhere else later, the browser loses it.",
+            LoadIt = "Click \"Load unpacked\" and pick this folder:", Asks = "An extension that you build yourself skips the store's review. So SourceBK asks you whenever a new version wants to be allowed more.", RemoveFirst = "Remove it in your browser, too. It only shows an error there once the files are gone.",
+            Fox = "Firefox", FoxAbout = "The usual Firefox only keeps extensions that Mozilla has signed. You can load this one until you close Firefox: paste about:debugging#/runtime/this-firefox into the address bar, click \"Load Temporary Add-on\" and pick manifest.json in this folder.",
+            WantsAbout = "Only allow it if that fits what the extension does. Someone who has hijacked a project would ask for the same.", Copied = "Copied.", Look = "Look again";
+        public static string OnSites(IReadOnlyList<string> sites) => $"Read and change everything on {Some(sites, 6)}";
+        static string Some(IReadOnlyList<string> all, int most) => all.Count <= most ? All(all) : $"{string.Join(", ", all.Take(most))} and {all.Count - most} more";
+        public static string Unknown(string word) => $"Something that SourceBK doesn't know: {word}";
+        public static string WantsMore(string name, IReadOnlyList<string> what) => $"{name} wants to be allowed more: {string.Join("; ", what)}.";
+        public static string Wants(string name) => $"{name} wants to be allowed more";
+        public static string OpenAt(string browser, string page) => $"Open {browser} and paste {page} into the address bar.";
+        public static string In(IReadOnlyList<string> browsers) => $"Loaded in {All(browsers)}";
+        public static string InAbout(string browser) => $"New versions go in while {browser} is closed. It uses them from its next start.";
+        public static string OnceClosed(IReadOnlyList<string> browsers) => $"It goes in once {All(browsers)} is closed.";
+        public static string Start(string browser) => $"Open {browser}";
+        public static string NotIn(string name) => $"{name} isn't loaded in a browser yet";
+
+        /// <summary>What each permission lets an extension do. The ones that matter most come first.</summary>
+        public static readonly (string Word, string Says)[] Can =
+        [
+            ("debugger", "Control your browser and read every page"), ("nativeMessaging", "Talk to programs on your PC"), ("proxy", "Send everything you do online through another computer"), ("cookies", "Read and change cookies, also the ones that keep you signed in"),
+            ("history", "Read and change your browsing history"), ("tabs", "See the addresses and titles of your open tabs"), ("webNavigation", "See which pages you go to"), ("webRequest", "See what websites load"), ("webRequestBlocking", "Block and change what websites load"),
+            ("declarativeNetRequest", "Block and change what websites load"), ("declarativeNetRequestWithHostAccess", "Block and change what websites load"), ("userScripts", "Run scripts on websites that you or others add to it"), ("clipboardRead", "Read what you copy"), ("clipboardWrite", "Change what you've copied"),
+            ("bookmarks", "Read and change your bookmarks"), ("downloads", "Start and manage downloads"), ("downloads.open", "Open files that you've downloaded"), ("files", "Read files on your PC, if you allow that in the browser"), ("management", "Manage your other extensions"),
+            ("privacy", "Change your privacy settings"), ("browsingData", "Delete your browsing data"), ("contentSettings", "Change what websites are allowed to do"), ("desktopCapture", "Record your screen, once you've picked what"), ("tabCapture", "Record what a tab shows and plays"), ("pageCapture", "Save whole pages"),
+            ("identity", "Sign you in to other services"), ("identity.email", "See the email address you use in the browser"), ("geolocation", "See where you are"), ("sessions", "See your recently closed tabs and your other devices"), ("topSites", "See which websites you visit most"), ("readingList", "Read and change your reading list"),
+            ("devtools", "Add to the developer tools and read the page that they're opened on"), ("instead newtab", "Show its own page in new tabs"), ("instead history", "Replace the history page"), ("instead bookmarks", "Replace the bookmarks page"), ("instead settings", "Change your start page or your search engine"),
+            ("ttsEngine", "Read text aloud, and see what's read"), ("processes", "See what your browser is running"), ("system.cpu", "See which processor you have"), ("system.memory", "See how much memory you have"), ("system.storage", "See which drives you have"), ("accessibilityFeatures.modify", "Change accessibility settings"),
+        ];
+    }
+
+    /// <summary>Add-ons for other programs.</summary>
+    public static class Addons
+    {
+        public const string NeedsBuilding = "This add-on has parts in C++ that have to be built first. SourceBK can't do that yet. If its makers publish it finished, you can use theirs.", NoProgram = "SourceBK doesn't know which program this add-on is for.", Title = "Where it goes",
+            NotForCode = "This isn't an extension for VS Code.", Pick = "Pick a project", PickTitle = "Pick the folder of your project", Add = "Put it in", Take = "Take it out", Replace = "Replace it", In = "It's in there.", Out = "It's not in there.", Old = "An older version is in there.",
+            Lost = "It was in there, but someone has removed it.", Another = "There's one already that SourceBK didn't put there. If you replace it, that one goes into the Recycle Bin.", Again = "Put it in again", PickFolder = "Pick another folder";
+        public static string None(string? program) => program == null ? "There's no add-on in what was built." : $"There's no add-on for {program} in what was built.";
+        public static string For(string program) => $"An add-on for {program}";
+        public static string NoProject(string folder, string program) => $"{folder} isn't a {program} project.";
+        public static string LeadsAway(string file) => $"{file} leads to another place on this PC, so nothing was put there.";
+        public static string Foreign(string file) => $"{file} is there already, and it isn't from SourceBK.";
+        public static string CodeSaid(string said) => said.Length == 0 ? "VS Code didn't take it, and didn't say why." : $"VS Code didn't take it: {said}";
+        public static string Apart(string name) => $"{name}, with its own settings";
+        public static string LockedIn(string name) => $"{name}, locked in";
+        public static string NotFound(string program) => $"SourceBK didn't find {program} on this PC. Start it once, so that it makes its folder, or pick the folder yourself.";
+        public static string Next(string host) => host switch
+        {
+            "godot" => "Then turn it on in Godot: Project > Project Settings > Plugins.", "blender" => "Then turn it on in Blender: Edit > Preferences > Add-ons. If Blender is open, start it again first.", "krita" => "Then turn it on in Krita: Settings > Configure Krita > Python Plugin Manager, and start Krita again.",
+            "aseprite" => "Aseprite uses it from its next start. It's listed under Edit > Preferences > Extensions.", "vscode" => "VS Code uses it right away, or after \"Developer: Reload Window\".", _ => "",
+        };
+        public static string How(There state) => state switch { There.Yes => In, There.Older => Old, There.Foreign => Another, There.Gone => Lost, _ => Out };
+        public static string Projects(int count) => count == 0 ? "It isn't in any of your projects yet." : count == 1 ? "In 1 project" : $"In {count} projects";
+        public static string Into(int count) => count == 0 ? "Not put in yet" : count == 1 ? "In 1 place" : $"In {count} places";
+        public static string Now(string name, string folder, bool on) => on ? $"{name} is in {folder} now." : $"{name} isn't in {folder} anymore.";
+    }
+
+    public static class Fonts
+    {
+        public const string None = "There's no font in what was built that Windows can use.", Title = "Its fonts", Sample = "The quick brown fox jumps over the lazy dog. 0123456789", Installed = "They're installed for you, so every program that you start from now on has them.", NotInstalled = "They aren't installed.",
+            Try = "Type something to see it in this font", Size = "Size";
+        public static string Taken(IReadOnlyList<string> names) => $"Windows has {All(names)} from somewhere else already. That one stays as it is.";
+        public static string Count(int count) => count == 1 ? "1 font" : $"{count} fonts";
     }
 
     public static class Sorting
@@ -1079,7 +1148,9 @@ public static class Lang
                                                        moved. With "anew", the build steps are worked out again.
                                                        "back" instead of a source takes that back.
             sourcebk move <program> <drive>            Moves it to another drive, and with "back" into the library again
-            sourcebk kind <program> [what]             Shows what it is, or changes that to "app", "command" or "files".
+            sourcebk kind <program> [what]             Shows what it is, or changes that to "app", "command", "files", "extension",
+                                                       "add-on" or "font".
+            sourcebk places <add-on>                   Shows where it goes. "add <folder>" and "remove <folder>" change that.
                                                        Commands work in every terminal. "original" is what SourceBK found.
             sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its
                                                        project says. "tags" does the same with its tags.

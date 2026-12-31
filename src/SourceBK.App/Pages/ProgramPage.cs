@@ -176,7 +176,7 @@ sealed class ProgramPage(string id) : Page
             string what = Versions.IsCode(asked.Release) ? name : Ui.Named(entry, asked.Release);
             asks = true;
             bool others = asked.Scripts != null && entry.Choices.Scripts != null;
-            title = asked.Trial != null ? Lang.Program.ClosesAtOnce(what) : asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : asked.Edits != null ? Lang.Edits.Heading1(what) : asked.Sites != null ? Lang.Sites.Question(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
+            title = asked.Access != null ? Lang.Extensions.Wants(what) : asked.Trial != null ? Lang.Program.ClosesAtOnce(what) : asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : asked.Edits != null ? Lang.Edits.Heading1(what) : asked.Sites != null ? Lang.Sites.Question(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
             about = have.Length > 0 ? Lang.Program.StillHave(have) : Lang.Program.NothingInstalled;
             if (asked.Steps != null) Main(Lang.Program.SeeDifferent, () => Shell.Open(new StepsPage(asked.Steps, false, entry)));
             if (have.Length > 0) Start();
@@ -206,6 +206,13 @@ sealed class ProgramPage(string id) : Page
                 Main(Lang.Sites.Allow, () => Agree(entry, asked));
                 Main(Lang.Program.SeeProject, () => Shell.Show(source));
                 Main(Lang.Program.ViewLog, Log);
+            }
+            else if (asked.Access is { } more)
+            {
+                note = Ui.Note([.. Manifest.Say(more).Select(m => Ui.Text(m)), Ui.Quiet(Lang.Extensions.WantsAbout)]);
+                Main(Lang.Extensions.Allow, () => Agree(entry, asked));
+                if (Say.Tell(Shell, entry) is { } tell) Main(Lang.Program.WhatsNew, tell);
+                Main(Lang.Program.SeeProject, () => Shell.Show(source));
             }
             else if (asked.Trial != null)
             {
@@ -237,7 +244,7 @@ sealed class ProgramPage(string id) : Page
         else if (entry.Waiting != null && entry.Installed != null)
         {
             title = Versions.IsCode(entry.Waiting.Version) ? Lang.Program.NewerReady(name) : Lang.Program.Ready(Ui.Named(entry, entry.Waiting.Version));
-            about = Lang.Program.OnceClosed(name);
+            about = Extensions.Waits(entry);
             bar.Percent = 100;
             Start();
         }
@@ -310,6 +317,9 @@ sealed class ProgramPage(string id) : Page
         string own = entry.Choices.Own != null ? entry.Choices.Install == Installs.Portable ? Lang.Installing.OwnFolder : Lang.Installing.OwnSettings : entry.Choices.Install == Installs.Portable ? Lang.Installing.SharedFolder : "";
         if (entry.Choices.Install != null || own.Length > 0) facts.Add((Lang.Installing.How, Ui.Text(Lang.Installing.Named(entry.Choices.Install, own))));
         if (entry.Choices.Locked is { } locked) facts.Add((Lang.Locked.Field, Ui.Text(Lang.Locked.Reach(locked.Folders.Count, locked.Internet))));
+        if (entry.Kind == Kinds.Extension && Manifest.In(entry.Folder.App) is { } manifest) facts.Insert(0, (Lang.Extensions.May, BrowserPart.May(manifest)));
+        if (AddonDestination.HostOf(entry) is { } host) facts.Insert(0, (Lang.Addons.Title, Ui.Text($"{Lang.Addons.For(host.Name)}. {(host.Mark != null ? Lang.Addons.Projects(AddonDestination.In(entry).Count) : Lang.Addons.Into(AddonDestination.In(entry).Count))}")));
+        if (entry.Kind == Kinds.Font && FontDestination.Of(entry) is { Count: > 0 } fonts) facts.Insert(0, (Lang.Fonts.Title, Ui.Text(string.Join(", ", fonts.Take(8).Select(f => f.Face.Name)) + (fonts.Count > 8 ? $", {Lang.Odd.More(fonts.Count - 8)}" : ""))));
         if (entry.Kind == Kinds.Command && entry.Installed != null) facts.Add((Lang.Kind.Commands, Ui.Text(string.Join(", ", CommandDestination.Of(entry)) is { Length: > 0 } names ? names : Lang.Kind.NoCommands)));
         if (entry.Previous is { } before) facts.Add((Lang.Tabs.Before, Ui.Row(12, Ui.Text(Ui.Called(before.Version)), Ui.Button(Lang.Tabs.GoBack, () =>
         {

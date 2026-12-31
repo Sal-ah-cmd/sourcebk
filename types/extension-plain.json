@@ -1,0 +1,13 @@
+{
+  "type": 1,
+  "name": "Browser extension without a build",
+  "summary": "a browser extension (manifest.json)",
+  "kind": "browser extension",
+  "order": 26,
+  "read": {
+    "what": { "in": ["manifest.json", "*/manifest.json", "*/*/manifest.json"], "find": "\"manifest_version\"\\s*:\\s*[23]", "take": "file" },
+    "name": { "in": ["<what>"], "find": "^\\s*\"name\"\\s*:\\s*\"(?!__MSG_)([^\"]{2,60})\"", "or": "<repo>" },
+    "summary": { "in": ["<what>"], "find": "^\\s*\"description\"\\s*:\\s*\"(?!__MSG_)([^\"]{1,90})\"", "or": "" }
+  },
+  "builds": { "any": { "takes": { "minutes": [0], "megabytes": 50 } } }
+}

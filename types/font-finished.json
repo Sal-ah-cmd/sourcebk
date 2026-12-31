@@ -1,0 +1,31 @@
+{
+  "type": 1,
+  "name": "Finished font",
+  "summary": "a font (.ttf or .otf)",
+  "kind": "font",
+  "order": 95,
+  "read": {
+    "file": {
+      "in": [
+        "fonts/**/*.ttf",
+        "fonts/**/*.otf",
+        "*.ttf",
+        "*.otf",
+        "**/ttf/*.ttf",
+        "**/otf/*.otf",
+        "dist/**/*.ttf"
+      ],
+      "take": "file"
+    }
+  },
+  "builds": {
+    "any": {
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      }
+    }
+  }
+}

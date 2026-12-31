@@ -45,7 +45,7 @@ sealed class UninstallPage(string id) : Page
         if (facts is { Places.Count: > 0, Sharing.Count: > 0 } shared) rows.Add(Row(Lang.Parting.Settings(name), $"{string.Join('\n', shared.Places)}\n{Lang.Installing.SharedWith(shared.Sharing)}", "", false, null, true));
         else if (facts is { Places.Count: > 0 } own) rows.Add(Row(Lang.Parting.Settings(name), $"{string.Join('\n', own.Places)}\n{Lang.Parting.Bin}", Size(own.Settings), what.Settings, on => what = what with { Settings = on }));
         if (facts is { Own.Count: > 0 } files) rows.Add(Row(Lang.Parting.Own(files.Own.Count), $"{string.Join(", ", files.Own.Take(4))}{(files.Own.Count > 4 ? ", ..." : "")}\n{Lang.Parting.Bin}", "", what.Own, on => what = what with { Own = on }));
-        return Ui.Column(16, Ui.Column(4, Ui.Title(Lang.Parting.Title(name)), Ui.Quiet(Lang.Parting.About)), Ui.Rows(rows));
+        return Ui.Column(16, Ui.Column(4, Ui.Title(Lang.Parting.Title(name)), Ui.Quiet(Lang.Parting.About)), Ui.Rows(rows), entry.Kind == Kinds.Extension ? Ui.Text(Lang.Extensions.RemoveFirst) : null);
     }
 
     /// <summary>A tick, what it's about, and how much that is. Without anything to change, it always goes.</summary>

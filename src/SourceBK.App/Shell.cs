@@ -316,6 +316,13 @@ sealed class Shell : Window
     /// <summary>A program's page: all of its tabs, or in the light version just how it's doing.</summary>
     public Page PageOf(string id, Part part = Part.Overview) => Full ? new TabsPage(id, part) : new ProgramPage(id);
 
+    /// <summary>The page about how something that isn't started gets to where it's used.</summary>
+    public void Where(Entry entry)
+    {
+        if (pages.TryPeek(out Page? now) && now is TabsPage tabs && tabs.Id == entry.Id) { tabs.Go(Part.Launch); return; }
+        Open(Full ? new TabsPage(entry.Id, Part.Launch) : entry.Kind switch { Kinds.Extension => new BrowserPart(entry.Id), Kinds.Font => new FontPart(entry.Id), _ => new PlacesPart(entry.Id) });
+    }
+
     void Count()
     {
         bool shown = Full && !pages.Any(p => p.Alone);

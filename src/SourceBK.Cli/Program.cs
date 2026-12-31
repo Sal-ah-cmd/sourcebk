@@ -218,10 +218,41 @@ try
         case "kind":
         {
             Entry entry = Get(Need(1));
-            if (args.ElementAtOrDefault(2) is { } what) entry = library.Be(entry, what switch { "original" => null, "command" => Kinds.Command, _ => what });
+            if (args.ElementAtOrDefault(2) is { } what) entry = library.Be(entry, what switch { "original" => null, "command" => Kinds.Command, "extension" => Kinds.Extension, _ => what });
             Console.WriteLine(Lang.Kind.Is(entry.Recipe.Name, entry.Kind));
+            if (entry.Kind == Kinds.Extension && Manifest.In(entry.Folder.App) is { } manifest)
+            {
+                Console.WriteLine($"{Lang.Extensions.May}:");
+                foreach (string can in manifest.Access.Count == 0 ? [Lang.Extensions.Nothing] : Manifest.Say(manifest.Access)) Console.WriteLine($"  {can}");
+                if (Extensions.Loaded(entry) is { Count: > 0 } browsers) Console.WriteLine(Lang.Extensions.In([.. browsers.Select(b => b.Name)]));
+                else if (Browser.Here().Find(b => !b.IsFirefox) is { } one) Console.WriteLine($"{Lang.Extensions.OpenAt(one.Name, one.Page)}\n{Lang.Extensions.Developer}\n{Lang.Extensions.LoadIt}\n  {entry.Folder.App}");
+                else Console.WriteLine($"{Lang.Extensions.NoBrowser}\n  {entry.Folder.App}");
+            }
+            if (entry.Kind == Kinds.Font)
+            {
+                foreach ((_, Face face) in FontDestination.Of(entry)) Console.WriteLine($"  {face.Name}");
+                Console.WriteLine(FontDestination.Installed(entry) ? Lang.Fonts.Installed : Lang.Fonts.NotInstalled);
+                if (FontDestination.Taken(entry) is { Count: > 0 } taken) Console.WriteLine(Lang.Fonts.Taken(taken));
+            }
             if (entry.Kind != Kinds.Command) return 0;
             foreach ((string name, string? before) in library.Commands(entry)) Console.WriteLine($"{name}{(before == null ? "" : $"  ({Lang.Kind.Before(name, before)})")}");
+            return 0;
+        }
+        case "places":
+        {
+            Entry entry = Get(Need(1));
+            if (args.ElementAtOrDefault(2) is { } what)
+            {
+                if (what is not ("add" or "remove" or "replace")) throw new Problem(Lang.Command.NoWord(what));
+                entry = library.Into(entry, Need(3), what != "remove", what == "replace");
+                Console.WriteLine(Lang.Addons.Now(entry.Recipe.Name, Path.GetFullPath(args[3]), what != "remove"));
+            }
+            if (AddonDestination.HostOf(entry) is not { } host) throw new Problem(Lang.Addons.NoProgram);
+            Console.WriteLine(Lang.Addons.For(host.Name));
+            List<(string Name, string Folder, There State)> places = library.Places(entry);
+            foreach ((string name, string folder, There state) in places) Console.WriteLine($"  {name}: {Lang.Addons.How(state)}\n    {folder}");
+            if (places.Count == 0) Console.WriteLine(host.Mark != null ? Lang.Addons.Projects(0) : Lang.Addons.NotFound(host.Name));
+            if (places.Exists(p => p.State == There.Yes)) Console.WriteLine(Lang.Addons.Next(host.Id));
             return 0;
         }
         case "category" or "tags":
@@ -534,6 +565,7 @@ void Asked(Entry entry)
     if (question.Trial != null) Console.WriteLine(Lang.Program.ClosesAtOnceAbout(question.Trial, entry.Installed != null));
     if (question.Moved != null) Console.WriteLine(Lang.Command.MovedTo(question.Moved));
     if (question.Sites is { } sites) Console.WriteLine($"{Lang.Sites.Wants(sites)} {Lang.Sites.QuestionAbout}");
+    if (question.Access is { } more) Console.WriteLine($"{Lang.Extensions.Wants(entry.Recipe.Name)}:\n  {string.Join("\n  ", Manifest.Say(more))}\n{Lang.Extensions.WantsAbout}");
     if (question.Scripts != null) Console.WriteLine(Lang.Command.Scripts(question.Scripts));
     if (question.Edits is { } edits)
     {
