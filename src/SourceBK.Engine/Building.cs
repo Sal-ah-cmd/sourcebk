@@ -540,7 +540,12 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
                 List<(string File, Face Face)> fonts = FontDestination.Best(folder, files);
                 if (fonts.Count == 0) continue;
                 Empty(other);
-                foreach ((string file, _) in fonts) File.Copy(Path.Combine(folder, file), Path.Combine(other, Path.GetFileName(file)), true);
+                foreach ((string file, Face face) in fonts)
+                {
+                    string to = Path.Combine(other, Path.GetFileName(file));
+                    if (File.Exists(to)) to = Path.Combine(other, string.Concat(face.Name.Split(Path.GetInvalidFileNameChars())).Trim(' ', '.') + Path.GetExtension(file)); // From another folder, and called the same.
+                    File.Copy(Path.Combine(folder, file), to, true);
+                }
                 foreach (string terms in new[] { program.Source, program.Fresh }.Where(Directory.Exists).SelectMany(Directory.GetFiles).Where(f => Regex.IsMatch(Path.GetFileName(f), "^(ofl|licen[sc]e|copying)", RegexOptions.IgnoreCase))) File.Copy(terms, Path.Combine(other, Path.GetFileName(terms)), true);
                 log($"Found {fonts.Count} fonts: {string.Join(", ", fonts.Take(12).Select(f => f.Face.Name))}");
             }

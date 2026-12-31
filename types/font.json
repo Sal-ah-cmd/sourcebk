@@ -23,7 +23,7 @@
         "*.ufo/metainfo.plist"
       ],
       "take": "files",
-      "each": "try: python -m fontmake \"<it>\" -i -o ttf --output-dir {out} --no-production-names && or: python -m fontmake \"<it>\" -o variable --output-dir {out}"
+      "each": "try: python -m fontmake \"<it>\" -i -o ttf --no-autohint --no-production-names --output-dir \"{out}/<it>\" && or: python -m fontmake \"<it>\" -o variable --no-production-names --output-dir \"{out}/<it>\""
     },
     "name": {
       "in": "@none",
