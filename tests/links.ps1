@@ -33,11 +33,14 @@ $results = foreach ($link in $Links) {
             $size = [math]::Round((Get-ChildItem "$app/app" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
             $state = "built, but didn't start"
             if ($record.kind -eq 'files') { $state = 'built, only files' }
+            # What isn't started: a browser, another program or Windows uses it.
+            $kind = if ($record.kind) { $record.kind } else { (Get-Content "$app/recipe.json" | ConvertFrom-Json).kind }
+            if ($kind -in 'browser extension', 'add-on', 'font') { $said = @(cli/sourcebk.exe kind $id); $said | ForEach-Object { Write-Host $_ }; $state = "built, $kind$(if ($record.for) { " for $($record.for)" }): $(@($said | Where-Object { $_ -match '^  ' }).Trim() -join '; ')" }
             if ($record.kind -eq 'command line') {
                 $first = & "$env:SOURCEBK_HOME/commands/$([IO.Path]::GetFileNameWithoutExtension($start)).exe" --version 2>&1 | Select-Object -First 1
                 $state = "built, and answers in a terminal: $first"
             }
-            foreach ($driver in $(if ($record.kind) { } else { 'the one here', 'Mesa' })) {
+            foreach ($driver in $(if ($kind -ne 'app') { } else { 'the one here', 'Mesa' })) {
                 if ($driver -eq 'Mesa') {
                     # Without a graphics card some programs can't start. Mesa draws with the processor instead.
                     Copy-Item mesa/x64/*.dll (Split-Path "$app/app/$start")
