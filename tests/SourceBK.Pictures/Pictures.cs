@@ -1304,7 +1304,7 @@ void Finished(Entry of, string? host, params (string File, string Text)[] files)
     Write(Path.Combine(of.Folder.App, ProgramFolder.Record), Json.Text(new Built { Name = of.Recipe.Name, Version = "v4.9", System = library.System, Recipe = Builder.Print(of.Recipe), For = host, Date = DateTimeOffset.Now.AddDays(-1), Files = Files.Fingerprints(of.Folder.App) }));
 }
 Finished(Put("Dimmer", Kinds.Extension, ["Internet"], [], "v4.9", "v4.9"), null, ("manifest.json", """{ "manifest_version": 3, "name": "Dimmer", "version": "4.9", "permissions": ["storage", "tabs"], "optional_permissions": ["history"], "host_permissions": ["<all_urls>"] }"""));
-string browser = Path.Combine(root, "browser"), dimmer = library.Find("dimmer")!.Folder.App;
+string browser = Path.Combine(temp, "browser"), dimmer = library.Find("dimmer")!.Folder.App;
 Browser.Instead = () => [new("Chrome", "/none/chrome", browser, "chrome://extensions"), new("Firefox", "/none/firefox", browser, "about:debugging#/runtime/this-firefox")];
 shell.Open(shell.PageOf("dimmer"));
 Check("an extension says what it may do", Has(Lang.Extensions.May) && Has(Lang.Extensions.AllSites) && Has("See the addresses and titles of your open tabs"));
@@ -1325,7 +1325,7 @@ Browser.Instead = null;
 
 // An add-on that goes into two of the user's projects
 Finished(Put("Talker", Kinds.AddOn, ["Development"], [], "v4.9", "v4.9"), "godot", ("addons/talker/plugin.cfg", "x"), ("addons/talker/talker.gd", "x"));
-string cave = Path.Combine(root, "Godot", "Cave Story Maker"), town = Path.Combine(root, "Godot", "Town");
+string cave = Path.Combine(temp, "Godot", "Cave Story Maker"), town = Path.Combine(temp, "Godot", "Town");
 foreach (string project in new[] { cave, town }) Write(Path.Combine(project, "project.godot"), "");
 Write(Path.Combine(town, "addons", "talker", "plugin.cfg"), "from somewhere else");
 shell.Open(shell.PageOf("talker", Part.Launch));
