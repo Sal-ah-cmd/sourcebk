@@ -47,10 +47,15 @@
       "or": ""
     },
     "prepare": {
-      "in": "package.json",
-      "find": [
-        "\"[\\w:.-]*win[\\w:.-]*\"\\s*:\\s*\"((?:[^\"&]+&&\\s*)+?)(?:(?:npx|pnpm exec|pnpm|yarn run|yarn) )?electron-builder\\b",
-        "\"[\\w:.-]*(?:dist|pack|release|publish|build|make)[\\w:.-]*\"\\s*:\\s*\"((?:[^\"&]+&&\\s*)+?)(?:(?:npx|pnpm exec|pnpm|yarn run|yarn) )?electron-builder\\b"
+      "first": [
+        {
+          "in": "package.json",
+          "find": [
+            "\"[\\w:.-]*win[\\w:.-]*\"\\s*:\\s*\"((?:[^\"&]+&&\\s*)+?)(?:(?:npx|pnpm exec|pnpm|yarn run|yarn) )?electron-builder\\b",
+            "\"[\\w:.-]*(?:dist|pack|release|publish|build|make)[\\w:.-]*\"\\s*:\\s*\"((?:[^\"&]+&&\\s*)+?)(?:(?:npx|pnpm exec|pnpm|yarn run|yarn) )?electron-builder\\b"
+          ]
+        },
+        { "in": "package.json", "find": "\"(build|compile)\"\\s*:\\s*\"(?![^\"]*\\belectron-(?:builder|forge|packager)\\b)", "as": "try: <manager> run <it>" }
       ],
       "or": ""
     }
