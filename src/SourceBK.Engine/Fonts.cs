@@ -102,13 +102,19 @@ public sealed partial class FontDestination(Home home) : IDestination
         SortedDictionary<string, string> had = Noted(entry), now = new(StringComparer.Ordinal);
         Directory.CreateDirectory(There);
         List<string> taken = Taken(entry);
+        List<(string From, string To, string Name)> all = [];
+        foreach ((string file, Face face) in Of(entry).Where(f => !taken.Contains(f.Face.Name)))
+        {
+            // Each version has a file of its own. The old one can't be written over while something shows text with it.
+            string from = Path.Combine(entry.Folder.App, file), to = Path.Combine(There, $"{Path.GetFileNameWithoutExtension(file)}-{Files.Hash(from)[..8]}{Path.GetExtension(file)}");
+            all.Add((from, to, Entry(face)));
+        }
+        List<string> old = [.. had.Values.Except(all.Select(f => f.To), Files.Names)];
+        Unload(old);
         using (RegistryKey list = Registry.CurrentUser.CreateSubKey(List))
         {
-            foreach ((string file, Face face) in Of(entry).Where(f => !taken.Contains(f.Face.Name)))
+            foreach ((string from, string to, string name) in all)
             {
-                string from = Path.Combine(entry.Folder.App, file), name = Entry(face);
-                // Each version has a file of its own. The old one can't be written over while something shows text with it.
-                string to = Path.Combine(There, $"{Path.GetFileNameWithoutExtension(file)}-{Files.Hash(from)[..8]}{Path.GetExtension(file)}");
                 if (!File.Exists(to)) File.Copy(from, to);
                 if (list.GetValue(name) as string != to) list.SetValue(name, to);
                 if (had.GetValueOrDefault(name) != to) AddFontResourceW(to);
@@ -116,7 +122,7 @@ public sealed partial class FontDestination(Home home) : IDestination
             }
             foreach ((string name, string file) in had.Where(h => !now.ContainsKey(h.Key))) if (list.GetValue(name) as string == file) list.DeleteValue(name, false);
         }
-        foreach (string old in had.Values.Except(now.Values, Files.Names)) Drop(old);
+        Drop(old);
         Write(entry, now);
         Sweep(now.Values);
         Refresh();
@@ -131,18 +137,25 @@ public sealed partial class FontDestination(Home home) : IDestination
     /// <summary>Font files that couldn't be deleted yet, because something still used them.</summary>
     public static string Left(Home home) => Path.Combine(home.Root, "fonts left.txt");
 
-    /// <summary>Takes one from Windows. If a program still shows text with it, its file stays for now, and is written down.</summary>
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    void Drop(string file)
+    /// <summary>Has Windows forget them. It counts how often each was added.</summary>
+    static void Unload(IEnumerable<string> files)
     {
-        if (!Files.Inside(There, file)) return;
-        // Windows counts how often it was added. It also says no while something looks at its list of fonts.
-        for (int i = 0, gone = 0; i < 20; i++) if (RemoveFontResourceW(file) is var yes && Tell(file, yes)) gone++; else if (gone > 0 || i >= 5) break; else Thread.Sleep(50);
-        for (int i = 0; i < 3 && !Gone(file); i++) Thread.Sleep(100);
-        if (File.Exists(file)) Files.Write(Left(home), string.Join('\n', [.. File.Exists(Left(home)) ? File.ReadAllLines(Left(home)) : [], file]));
+        foreach (string file in files.Where(f => Files.Inside(There, f))) for (int i = 0; i < 20 && RemoveFontResourceW(file); i++) { }
     }
 
-    static bool Tell(string file, bool yes) { Console.WriteLine($"     {Path.GetFileName(file)} {yes}"); return yes; }
+    /// <summary>
+    /// Deletes their files. Windows also looks at the list in the registry by itself, a little later, and does the same with what's
+    /// gone from there. It needs the files for that. A program that still shows text with one keeps its file for now, and that's written down.
+    /// </summary>
+    void Drop(List<string> files)
+    {
+        if (files.Count == 0) return;
+        Thread.Sleep(500);
+        Unload(files);
+        List<string> still = [.. files.Where(f => Files.Inside(There, f) && !Gone(f))];
+        if (still.Count > 0) Files.Write(Left(home), string.Join('\n', [.. File.Exists(Left(home)) ? File.ReadAllLines(Left(home)) : [], .. still]));
+    }
+
     static bool Gone(string file)
     {
         try { File.Delete(file); return true; }
@@ -161,9 +174,10 @@ public sealed partial class FontDestination(Home home) : IDestination
     {
         if (!OperatingSystem.IsWindows()) return;
         SortedDictionary<string, string> had = Noted(entry);
+        Unload(had.Values);
         using (RegistryKey list = Registry.CurrentUser.CreateSubKey(List))
             foreach ((string name, string file) in had) if (list.GetValue(name) as string == file) list.DeleteValue(name, false);
-        foreach (string file in had.Values) Drop(file);
+        Drop([.. had.Values]);
         File.Delete(Note(entry));
         Sweep([]);
         Refresh();
