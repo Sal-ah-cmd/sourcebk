@@ -1,0 +1,66 @@
+20:15:28 SourceBK building libbet 0.08 for windows-x64, 2026-12-31 20:15
+20:15:29 From https://github.com/pinobatch/libbet
+20:15:29  * [new tag]         v0.08      -> v0.08
+20:15:29 HEAD is now at 46a765a Happy New Year! 0.08 imminent
+20:15:29 Source is commit 46a765a2c01701bffb8c0b7dd6e4be3a6b193090
+20:15:30 Worked out: make -j{jobs}
+20:15:40 Using rgbds 0.7.0
+20:15:40 Using w64devkit 1.23.0
+20:15:40 Using python 3.14.11
+20:15:40 Using git-answers 1
+20:15:40 > make -j4
+20:15:40 rgbasm -h -o obj/gb/header.o src/header.z80
+20:15:40 rgbasm -h -o obj/gb/init.o src/init.z80
+20:15:40 python3 tools/savescan.py src/achievements.z80 src/audio.z80 src/bcd.z80 src/debrief.z80 src/fade.z80 src/floormodel.z80 src/floorvram.z80 src/header.z80 src/init.z80 src/instructions.z80 src/intro.z80 src/main.z80 src/metasprite.z80 src/pads.z80 src/popslide.z80 src/ppuclear.z80 src/prevcombo.z80 src/rand.z80 src/rolling.z80 src/sgb.z80 src/statusbar.z80 src/unpb16.z80 src/vwfdraw.z80 -o obj/gb/localvars.z80
+20:15:40 python3 tools/extractcels.py tilesets/Libbet.ec tilesets/Libbet.png obj/gb/Libbet.2bpp obj/gb/Libbet.z80
+20:15:40 rgbasm -h -o obj/gb/floormodel.o src/floormodel.z80
+20:15:40 rgbasm -h -o obj/gb/rolling.o src/rolling.z80
+20:15:40 rgbasm -h -o obj/gb/prevcombo.o src/prevcombo.z80
+20:15:40 rgbasm -h -o obj/gb/instructions.o src/instructions.z80
+20:15:40 rgbasm -h -o obj/gb/debrief.o src/debrief.z80
+20:15:40 rgbasm -h -o obj/gb/achievements.o src/achievements.z80
+20:15:40 Failed to find real location of T:\python-3.14.11\python\python3.exe
+20:15:40 Failed to find real location of T:\python-3.14.11\python\python3.exe
+20:15:40 rgbgfx -Z -o obj/gb/roll32-h.2bpp tilesets/roll32.png
+20:15:40 rgbgfx -d1 -Z -o obj/gb/bigdigits-h.chr1 tilesets/bigdigits.png
+20:15:40 rgbgfx -Z -o obj/gb/floorpieces-h.2bpp tilesets/floorpieces.png
+20:15:40 rgbgfx -Z -o obj/gb/floorborder-h.2bpp tilesets/floorborder.png
+20:15:40 rgbgfx -Z -o obj/gb/floorborder-sgb-h.2bpp tilesets/floorborder-sgb.png
+20:15:40 rgbasm -h -o obj/gb/fade.o src/fade.z80
+20:15:40 rgbasm -h -o obj/gb/audio.o src/audio.z80
+20:15:40 python3 tools/pitchtable.py > obj/gb/pitchtable.z80
+20:15:40 rgbasm -h -o obj/gb/ppuclear.o src/ppuclear.z80
+20:15:40 rgbasm -h -o obj/gb/pads.o src/pads.z80
+20:15:40 rgbasm -h -o obj/gb/unpb16.o src/unpb16.z80
+20:15:40 rgbasm -h -o obj/gb/rand.o src/rand.z80
+20:15:40 Failed to find real location of T:\python-3.14.11\python\python3.exe
+20:15:40 rgbasm -h -o obj/gb/bcd.o src/bcd.z80
+20:15:40 rgbasm -h -o obj/gb/vwfdraw.o src/vwfdraw.z80
+20:15:40 python3 tools/vwfbuild.py tilesets/vwf7_cp144p.png obj/gb/vwf7.z80
+20:15:40 rgbasm -h -o obj/gb/popslide.o src/popslide.z80
+20:15:40 Failed to find real location of T:\python-3.14.11\python\python3.exe
+20:15:40 python3 tools/makeborder.py tilesets/sgbborder.png obj/gb/sgbborder.border
+20:15:40 Failed to find real location of T:\python-3.14.11\python\python3.exe
+20:15:41 Traceback (most recent call last):
+20:15:41   File "B:\source\tools\extractcels.py", line 81, in <module>
+20:15:41     from PIL import Image, ImageDraw
+20:15:41 ModuleNotFoundError: No module named 'PIL'
+20:15:41 make: *** [makefile:138: obj/gb/Libbet.2bpp] Error 1
+20:15:41 make: *** Waiting for unfinished jobs....
+20:15:41 src/instructions.z80:65: warning: unknown instruction ldxy
+20:15:41 src/intro.z80:382: warning: unknown instruction drgb
+20:15:41 src/ppuclear.z80:289: warning: unknown instruction drgb
+20:15:41 Traceback (most recent call last):
+20:15:41   File "B:\source\tools\vwfbuild.py", line 22, in <module>
+20:15:41     from PIL import Image
+20:15:41 ModuleNotFoundError: No module named 'PIL'
+20:15:41 make: *** [makefile:132: obj/gb/vwf7.z80] Error 1
+20:15:41 Traceback (most recent call last):
+20:15:41   File "B:\source\tools\makeborder.py", line 5, in <module>
+20:15:41     from PIL import Image
+20:15:41 ModuleNotFoundError: No module named 'PIL'
+20:15:41 make: *** [makefile:147: obj/gb/sgbborder.border] Error 1
+20:15:41 rm obj/gb/floorpieces-h.2bpp obj/gb/floorborder-h.2bpp obj/gb/floorborder-sgb-h.2bpp obj/gb/roll32-h.2bpp
+20:15:41 It ended with 2.
+20:15:41 libbet 0.08 didn't build. It stopped at: make -j{jobs}
+It says: ModuleNotFoundError: No module named 'PIL'

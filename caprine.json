@@ -1,0 +1,62 @@
+{
+  "recipe": 1,
+  "name": "Caprine",
+  "summary": "Elegant Facebook Messenger desktop app",
+  "kind": "app",
+  "source": "https://github.com/sindresorhus/caprine",
+  "type": "Electron",
+  "found": {
+    "electron": "29.0.1",
+    "own": "try: npm run postinstall",
+    "sign": "-c.win.signAndEditExecutable=false"
+  },
+  "license": "MIT",
+  "category": "Internet",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [
+        "windows",
+        "linux"
+      ],
+      "tools": {
+        "node": "20^"
+      },
+      "files": {
+        "electron": {
+          "from": "https://github.com/electron/electron/releases/download/v29.0.1/electron-v29.0.1-win32-x64.zip",
+          "sha256": {},
+          "sums": "https://github.com/electron/electron/releases/download/v29.0.1/SHASUMS256.txt"
+        }
+      },
+      "set": {
+        "ELECTRON_SKIP_BINARY_DOWNLOAD": "1",
+        "CSC_IDENTITY_AUTO_DISCOVERY": "false",
+        "npm_config_runtime": "electron",
+        "npm_config_target": "29.0.1",
+        "npm_config_disturl": "https://electronjs.org/headers"
+      },
+      "get": [
+        "npm ci --no-audit --no-fund --ignore-scripts"
+      ],
+      "steps": [
+        "try: npm run postinstall",
+        "try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false",
+        "or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 2000
+      },
+      "own settings": {
+        "start": "--user-data-dir={settings}"
+      }
+    }
+  }
+}

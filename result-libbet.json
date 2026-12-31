@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/pinobatch/libbet",
+  "State": "not built",
+  "Minutes": 0.3,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: ModuleNotFoundError: No module named 'PIL'"
+}

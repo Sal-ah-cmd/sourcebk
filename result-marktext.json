@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/marktext/marktext",
+  "State": "not recognized",
+  "Minutes": 0.1,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: This Electron app isn't packed with electron-builder, the only way SourceBK knows so far."
+}

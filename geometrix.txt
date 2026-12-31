@@ -1,0 +1,90 @@
+20:15:27 SourceBK building geometrix 1.0.1 for windows-x64, 2026-12-31 20:15
+20:15:28 From https://github.com/AntonioND/geometrix
+20:15:28  * [new tag]         v1.0.1     -> v1.0.1
+20:15:28 HEAD is now at 9dce8c9 Cleanup code
+20:15:28 Source is commit 9dce8c9cf032d4fca353968c462741dac97b0345
+20:15:28 Worked out: make -j{jobs} RGBASM=rgbasm RGBLINK=rgblink RGBFIX=rgbfix
+20:15:37 Using rgbds 1.0.5
+20:15:37 Using w64devkit 1.23.0
+20:15:37 Using git-answers 1
+20:15:37 > make -j4 RGBASM=rgbasm RGBLINK=rgblink RGBFIX=rgbfix
+20:15:37 rgbasm B:/source/./source/game_cursor.obj B:/source/./source/game_cursor.asm
+20:15:37 rgbasm B:/source/./source/main.obj B:/source/./source/main.asm
+20:15:37 rgbasm B:/source/./source/room_credits.obj B:/source/./source/room_credits.asm
+20:15:37 error: Unrecognized option '-iB:/source/./source/'
+20:15:37 Usage: rgbasm [-EhVvw] [-B depth] [-b chars] [-D name[=value]] [-g chars]
+20:15:37               [-I path] [-M depend_file] [-MC] [-MG] [-MP] [-MT target_file]
+20:15:37               [-MQ target_file] [-o out_file] [-P include_file] [-p pad_value]
+20:15:37               [-Q precision] [-r depth] [-s features:state_file] [-W warning]
+20:15:37               [-X max_errors] <file>
+20:15:37 
+20:15:37 Useful options:
+20:15:37     -E, --export-all               export all labels
+20:15:37     -M, --dependfile <path>        set the output dependency file
+20:15:37     -o, --output <path>            set the output object file
+20:15:37     -p, --pad-value <value>        set the value to use for `DS`
+20:15:37     -s, error: --state <features>:<path>Unrecognized option '-iB:/source/./source/'
+20:15:37   set an output state file
+20:15:37     -V, --version                  print RGBASM version and exit
+20:15:37     -W, --warning <warning>        enable or disable warnings
+20:15:37 
+20:15:37 For more help, use "man rgbasm" or go to https://rgbds.gbdev.io/docs/
+20:15:37 Usage: rgbasm [-EhVvw] [-B depth] [-b chars] [-D name[=value]] [-g chars]
+20:15:37               [-I path] [-M depend_file] [-MC] [-MG] [-MP] [-MT target_file]
+20:15:37               [-MQ target_file] [-o out_file] [-P include_file] [-p pad_value]
+20:15:37               [-Q precision] [-r depth] [-s features:state_file] [-W warning]
+20:15:37               [-X max_errors] <file>
+20:15:37 
+20:15:37 Useful options:
+20:15:37     -E, --export-all               export all labels
+20:15:37     -M, --dependfile <path>        set the output dependency file
+20:15:37     -o, --output <path>            set the output object file
+20:15:37     -p, --pad-value <value>        set the value to use for `DS`
+20:15:37     -s, --state <features>:<path>  set an output state file
+20:15:37     -V, --version                  print RGBASM version and exit
+20:15:37     -W, --warning <warning>        enable or disable warnings
+20:15:37 
+20:15:37 For more help, use "man rgbasm" or go to https://rgbds.gbdev.io/docs/
+20:15:37 make: *** [Makefile:54: B:/source/./source/game_cursor.obj] Error 1
+20:15:37 make: *** Waiting for unfinished jobs....
+20:15:37 make: *** [Makefile:54: B:/source/./source/main.obj] Error 1
+20:15:37 error: Unrecognized option '-iB:/source/./source/'
+20:15:37 Usage: rgbasm [-EhVvw] [-B depth] [-b chars] [-D name[=value]] [-g chars]
+20:15:37               [-I path] [-M depend_file] [-MC] [-MG] [-MP] [-MT target_file]
+20:15:37               [-MQ target_file] [-o out_file] [-P include_file] [-p pad_value]
+20:15:37               [-Q precision] [-r depth] [-s features:state_file] [-W warning]
+20:15:37               [-X max_errors] <file>
+20:15:37 
+20:15:37 Useful options:
+20:15:37     -E, --export-all               export all labels
+20:15:37     -M, --dependfile <path>        set the output dependency file
+20:15:37     -o, --output <path>            set the output object file
+20:15:37     -p, --pad-value <value>        set the value to use for `DS`
+20:15:37     -s, --state <features>:<path>  set an output state file
+20:15:37     -V, --version                  print RGBASM version and exit
+20:15:37     -W, --warning <warning>        enable or disable warnings
+20:15:37 
+20:15:37 For more help, use "man rgbasm" or go to https://rgbds.gbdev.io/docs/
+20:15:37 rgbasm B:/source/./source/room_game.obj B:/source/./source/room_game.asm
+20:15:37 make: *** [Makefile:54: B:/source/./source/room_credits.obj] Error 1
+20:15:37 error: Unrecognized option '-iB:/source/./source/'
+20:15:37 Usage: rgbasm [-EhVvw] [-B depth] [-b chars] [-D name[=value]] [-g chars]
+20:15:37               [-I path] [-M depend_file] [-MC] [-MG] [-MP] [-MT target_file]
+20:15:37               [-MQ target_file] [-o out_file] [-P include_file] [-p pad_value]
+20:15:37               [-Q precision] [-r depth] [-s features:state_file] [-W warning]
+20:15:37               [-X max_errors] <file>
+20:15:37 
+20:15:37 Useful options:
+20:15:37     -E, --export-all               export all labels
+20:15:37     -M, --dependfile <path>        set the output dependency file
+20:15:37     -o, --output <path>            set the output object file
+20:15:37     -p, --pad-value <value>        set the value to use for `DS`
+20:15:37     -s, --state <features>:<path>  set an output state file
+20:15:37     -V, --version                  print RGBASM version and exit
+20:15:37     -W, --warning <warning>        enable or disable warnings
+20:15:37 
+20:15:37 For more help, use "man rgbasm" or go to https://rgbds.gbdev.io/docs/
+20:15:37 make: *** [Makefile:54: B:/source/./source/room_game.obj] Error 1
+20:15:37 It ended with 2.
+20:15:37 geometrix 1.0.1 didn't build. It stopped at: make -j{jobs} RGBASM=rgbasm RGBLINK=rgblink RGBFIX=rgbfix
+It says: error: Unrecognized option '-iB:/source/./source/'

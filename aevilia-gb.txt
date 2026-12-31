@@ -1,0 +1,32 @@
+20:15:30 SourceBK building Aevilia-GB 2022-05-12 12:51 for windows-x64, 2026-12-31 20:15
+20:15:31 From https://github.com/ISSOtm/Aevilia-GB
+20:15:31  * [new ref]         5759e97089aa825e992317327cb850420728b93e -> refs/sourcebk/code
+20:15:33 HEAD is now at 5759e97 Update README.md
+20:15:38 Cloning into 'C:/SourceBK home/programs/aevilia-gb/work/source/sound/DevSound'...
+20:15:40 From https://github.com/DevEd2/DevSound
+20:15:40  * branch            bd181be5194a89d8ae6a5e590d9a81e2d3ca8aec -> FETCH_HEAD
+20:15:40 Submodule path 'sound/DevSound': checked out 'bd181be5194a89d8ae6a5e590d9a81e2d3ca8aec'
+20:15:41 Submodule path 'sound/DevSound': checked out 'bd181be5194a89d8ae6a5e590d9a81e2d3ca8aec'
+20:15:41 Source is commit 5759e97089aa825e992317327cb850420728b93e
+20:15:41 Worked out: make -j{jobs}
+20:15:50 Using rgbds 0.4.2
+20:15:50 Using w64devkit 1.23.0
+20:15:50 Using git-answers 1
+20:15:50 > make -j4
+20:15:51 mkdir: can't create directory 'obj': File exists
+20:15:51 make: *** [Makefile:84: obj/battle.o] Error 1
+20:15:51 make: *** Waiting for unfinished jobs....
+20:15:51 rgbasm -E -p 0xFF -i sound/DevSound/ -D DebugMode -o obj/main.o main.asm
+20:15:51 process_begin: CreateProcess(T:\rgbds-0.4.2\rgbasm.exe, rgbasm -E -p 0xFF -i sound/DevSound/ -D DebugMode -o obj/main.o main.asm, ...) failed.
+20:15:51 make (e=623): Error 623
+20:15:51 make: *** [Makefile:85: obj/main.o] Error 623
+20:15:51 rgbasm -E -p 0xFF -i sound/DevSound/ -D DebugMode -o obj/engine.o engine.asm
+20:15:51 process_begin: CreateProcess(T:\rgbds-0.4.2\rgbasm.exe, rgbasm -E -p 0xFF -i sound/DevSound/ -D DebugMode -o obj/engine.o engine.asm, ...) failed.
+20:15:51 make (e=623): Error 623
+20:15:51 make: *** [Makefile:85: obj/engine.o] Error 623
+20:15:51 rgbasm -E -p 0xFF -i sound/DevSound/ -D DebugMode -o obj/home.o home.asm
+20:15:51 process_begin: CreateProcess(T:\rgbds-0.4.2\rgbasm.exe, rgbasm -E -p 0xFF -i sound/DevSound/ -D DebugMode -o obj/home.o home.asm, ...) failed.
+20:15:51 make (e=623): Error 623
+20:15:51 make: *** [Makefile:85: obj/home.o] Error 623
+20:15:51 It ended with 2.
+20:15:51 Aevilia-GB 2022-05-12 12:51 didn't build. It stopped at: make -j{jobs}

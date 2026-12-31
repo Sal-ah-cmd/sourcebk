@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/ISSOtm/Aevilia-GB",
+  "State": "not built",
+  "Minutes": 0.4,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: Aevilia-GB 2022-05-12 12:51 didn't build. It stopped at: make -j{jobs}"
+}

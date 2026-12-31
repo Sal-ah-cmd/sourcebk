@@ -1,0 +1,10 @@
+20:15:26 SourceBK building Caprine 2.61.0 for windows-x64, 2026-12-31 20:15
+20:15:27 From https://github.com/sindresorhus/caprine
+20:15:27  * [new tag]         v2.61.0    -> v2.61.0
+20:15:27 HEAD is now at c3cbcf9 2.61.0
+20:15:27 Source is commit c3cbcf94e0c2f964fc9a709a8192625e57ce5206
+20:15:27 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+20:15:27 Worked out: try: npm run postinstall
+20:15:27 Worked out: try: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+20:15:27 Worked out: or: node node_modules/electron-builder/cli.js --win dir --x64 --publish never -c.directories.output={build}/app -c.electronDist={files}/electron -c.forceCodeSigning=false -c.npmRebuild={strict} -c.win.signAndEditExecutable=false
+20:15:31 node.exe isn't the program SourceBK expected.
