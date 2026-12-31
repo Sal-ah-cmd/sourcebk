@@ -17,13 +17,19 @@ Set-Content "$near\main.c" 'int main(void) { return 0; }'
 $neighbour = "$home2\programs\neighbour"; $hostile = "$home2\programs\hostile"
 Check 'another program is there' (Test-Path "$neighbour\app\Neighbour.exe")
 if ($problems) { Get-Content "$neighbour\log.txt"; exit 1 }
-# GitHub's machine does everything as administrator. Most people don't.
+# GitHub's machine does everything as administrator. Most people don't. And most have a browser open, which has locked programs of its own.
+Start-Process "$env:ProgramFiles\Google\Chrome\Application\chrome.exe" '--no-first-run', '--no-default-browser-check', 'about:blank'
+Start-Sleep 8
+Check 'a browser is open' ([bool](Get-Process chrome -ErrorAction SilentlyContinue))
+$said = @(& $sourcebk inside neighbour 'cmake --version' 2>&1 | ForEach-Object { "$_" }); $said | ForEach-Object { "     $_" }
+Check 'a sandboxed build starts next to it' ("$said" -match 'cmake version')
 Set-Content "$env:TEMP\ordinary.cmd" "@echo off`r`nwhoami /groups | findstr /c:""S-1-5-32-544"" > ""$env:TEMP\ordinary.txt""`r`n""$sourcebk"" inside neighbour ""cmake --version"" >> ""$env:TEMP\ordinary.txt"" 2>&1`r`necho code %errorlevel% >> ""$env:TEMP\ordinary.txt"""
 runas /trustlevel:0x20000 "cmd /c $env:TEMP\ordinary.cmd" | Out-Null
 for ($i = 0; $i -lt 60 -and -not ((Get-Content "$env:TEMP\ordinary.txt" -ErrorAction SilentlyContinue) -match '^code'); $i++) { Start-Sleep 1 }
 $ordinary = Get-Content "$env:TEMP\ordinary.txt"
 $ordinary | ForEach-Object { "     $_" }
 Check 'a sandboxed build starts for an ordinary user, too' (($ordinary -match 'deny only') -and ($ordinary -match 'cmake version') -and ($ordinary -match '^code 0'))
+Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # The bait
 $bait = "$env:USERPROFILE\Documents\Bait"; $browser = "$env:LOCALAPPDATA\Bait browser"; $keys = "$env:USERPROFILE\.ssh"

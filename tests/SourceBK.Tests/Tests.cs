@@ -11,6 +11,7 @@ Holes.Get = (_, _, _) => throw new Problem("There's no answer."); // Nor is the 
 bool windows = OperatingSystem.IsWindows();
 string only = args.ElementAtOrDefault(0) ?? "";
 
+if (windows) Group("browser", Browser); // First, because what it's about is only made once.
 Group("words", Words);
 Group("versions", VersionChecks);
 Group("recipes", Recipes);
@@ -74,7 +75,6 @@ Group("signing", Signing);
 Group("running", Running);
 Group("sandbox", Sandbox);
 Group("lingering", Lingering);
-if (windows && only == "often") Group("often", Often);
 Group("origins", () =>
 {
     Origins.Warnings(Equal);
@@ -472,45 +472,30 @@ void Running()
     return (new(program, new() { ["report"] = "ok%{http_code}" }, [], env, [.. Surroundings.SystemPath.Split(Path.PathSeparator)], []), place);
 }
 
-// Now and then, Windows starts a program in the cage and it ends at once, without a word. How often, and what does it say about it?
-void Often()
+// Browsers have a hidden screen of their own for what they lock in, and Windows would give both of us the same one. Then
+// everything in our cage that needs a screen ends before it begins, with 0xC0000142.
+void Browser()
 {
-    (BuildRoom room, LocalBuild place) = Caged("often");
-    Console.WriteLine($"Heaps: {Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\SubSystems", "Windows", "")}");
-    Toolbox tools = new(new Home(Path.Combine(temp, "often home")), Library.ThisSystem);
-    ReadyTool door = tools.Prepare(new Dictionary<string, string> { ["door"] = "any" }, _ => { }, default)[0];
-    room.Readable.Add(door.Root!);
-    string node = Path.GetDirectoryName(Runner.Find("node.exe", [@"C:\Program Files\nodejs", .. (Environment.GetEnvironmentVariable("PATH") ?? "").Split(';').Where(Path.IsPathFullyQualified)])!)!;
-    room.Path.Add(node);
-    room = room with { Door = door.Exe! };
-    void Round(string what, string command, int times, bool internet = false)
+    string chrome = @"C:\Program Files\Google\Chrome\Application\chrome.exe";
+    if (!File.Exists(chrome)) { Console.WriteLine("     Skipped: Chrome isn't here"); return; }
+    HashSet<int> before = [.. Process.GetProcessesByName("chrome").Select(p => p.Id)];
+    Process.Start(new ProcessStartInfo(chrome, "--no-first-run --no-default-browser-check about:blank"))?.Dispose();
+    try
     {
-        Stopwatch clock = Stopwatch.StartNew();
-        Dictionary<string, int> codes = [];
-        for (int i = 0; i < times; i++)
+        for (int i = 0; i < 40 && Process.GetProcessesByName("chrome").Length < before.Count + 5; i++) Thread.Sleep(250); // Until it has started a few of its locked parts.
+        Thread.Sleep(2000);
+        (BuildRoom room, LocalBuild place) = Caged("browser");
+        for (int i = 0; i < 5; i++)
         {
             List<string> said = [];
-            int code = place.Run(room, command, internet, said.Add, default);
-            string how = $"{(uint)code:X8} {(said.Skip(1).Any(s => s.Contains("1764")) ? "said it" : $"said {string.Join(" / ", said.Skip(1))}")}";
-            codes[how] = codes.GetValueOrDefault(how) + 1;
+            int code = place.Run(room, "powershell -NoProfile -Command [Console]::WriteLine(1764)", false, said.Add, default);
+            Equal($"a build works while a browser is open (said: {string.Join(" / ", said.Skip(1))})", (code, said.Contains("1764")), (0, true));
         }
-        Console.WriteLine($"{what}: {string.Join(", ", codes.Select(c => $"{c.Key} {c.Value}x"))}, {clock.Elapsed.TotalSeconds:0} s");
-        Equal($"{what} always works", codes.Count == 1 && codes.ContainsKey("00000000 said it"), true);
     }
-    void Rounds(string when)
+    finally
     {
-        Round($"cmd{when}", "cmd /d /c echo 1764", 20);
-        Round($"PowerShell{when}", "powershell -NoProfile -Command [Console]::WriteLine(1764)", 20);
-        Round($"Node.js{when}", "node -p 42*42", 20);
-    }
-    HashSet<int> before = [.. Process.GetProcessesByName("chrome").Select(p => p.Id)];
-    using (Process? chrome = Process.Start(new ProcessStartInfo(@"C:\Program Files\Google\Chrome\Application\chrome.exe", "--no-first-run --no-default-browser-check chrome://extensions")))
-    {
-        Thread.Sleep(8000);
-        Rounds(" with Chrome open first");
         foreach (Process one in Process.GetProcessesByName("chrome").Where(p => !before.Contains(p.Id))) try { one.Kill(); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
     }
-    Rounds("");
 }
 
 void Sandbox()
