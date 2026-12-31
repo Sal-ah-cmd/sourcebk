@@ -35,6 +35,7 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - What you have can be built again without the internet, also when its project is gone. See below.
 - Your own categories and tags for every program. A project's own come from its files, if they say what it's for. Categories can be moved, colored, hidden and renamed.
 - Command line tools work in every terminal, and a build that only makes files is fine, too. See below.
+- Browser extensions, add-ons for Godot, Blender, Krita, Aseprite and VS Code, and fonts. For an extension, it shows what it may do, and asks before a new version may do more. See below.
 - Before the first build, SourceBK says how long it takes and how much room it needs. While it builds, it shows how long each part took and, from the second build on, how much time is left.
 - Any version can be skipped. The next one is offered again.
 - A program can come from another address, go to another drive, and your whole library can go to another PC. See below.
@@ -57,7 +58,7 @@ Other kinds of archives, such as .7z and .tar.xz, have to be unpacked first. A G
 
 ## Links without a recipe
 
-SourceBK looks at the project's own files: what kind of project it is, and how its build scripts on GitHub build it for Windows. It knows Godot 4, Electron with npm, .NET, CMake and SCons, the last two with Microsoft's compiler or with MSYS2. The result is marked "Not tried yet" and can be wrong. It's worked out again for every new version.
+SourceBK looks at the project's own files: what kind of project it is, and how its build scripts on GitHub build it for Windows. It knows Godot 4, Electron with npm, .NET, CMake and SCons, the last two with Microsoft's compiler or with MSYS2, and browser extensions, add-ons and fonts. The result is marked "Not tried yet" and can be wrong. It's worked out again for every new version.
 
 Tried on GitHub's Windows machines in December 2026, with nothing but the link, and opened without any of the tools that those machines have:
 
@@ -79,14 +80,16 @@ SourceBK was adjusted until those worked, so they flatter it. Of six others that
 
 Of four Godot projects without releases that it had never seen, Metroidvania System, Starter Kit City Builder and Godot-GameTemplate built from their newest code right away, and GDQuest's 3D Characters after one more general fix. Only the first was also opened on Windows.
 
-It can't do these yet: Godot 3 and Godot with C#, Electron with yarn or pnpm, vcpkg, Qt, Rust, Go and Python.
+It can't do these yet: Godot 3 and Godot with C#, anything with yarn or pnpm, vcpkg, Qt, Rust, Go and programs in Python.
+
+Of what isn't a program, these were built from nothing but their link: the extensions Dark Reader, Vimium, Privacy Badger, Refined GitHub and Buster, the Godot add-ons Dialogue Manager, Dialogic 1.5.1, GUT and Phantom Camera, Screencast Keys and BlenderGIS for Blender, godot-tools for VS Code, and the fonts Pixelify Sans, JetBrains Mono, Lexend and Space Mono. Stylus, SponsorBlock, Saka Key and Return YouTube Dislike couldn't be, and neither could Terrain3D, Inter and Source Code Pro.
 
 Build scripts that write to `NUL` fail. Windows doesn't let anything in its sandbox open that. None of the programs above need it.
 
 ## What protects you
 
 - Every build is locked into its own folder by Windows (an AppContainer). It can't read your files or another program's.
-- Building has no internet. Some projects have a step before it that gets their parts, for example from npm or NuGet. That one runs in the same locked folder, and it only gets to sites that are known for such packages: npm's, NuGet's, and GitHub for what comes from there. Everything else is refused. If a build wants to go anywhere else, SourceBK names the site and asks. You can allow it for that one program, and take it back on its Build tab.
+- Building has no internet. Some projects have a step before it that gets their parts, for example from npm or NuGet. That one runs in the same locked folder, and it only gets to sites that are known for such packages: npm's, NuGet's, PyPI for Python, and GitHub for what comes from there. Everything else is refused. If a build wants to go anywhere else, SourceBK names the site and asks. You can allow it for that one program, and take it back on its Build tab.
 - Packages from npm can bring scripts that run as soon as they're downloaded, and that's how most attacks through them spread. Those stay off. If a build fails and some of its packages have such scripts, SourceBK names them and asks. What you allow is one version of them. A newer one is asked about again.
 - Steps that SourceBK worked out by itself don't change unseen. If a new version would run another command or download from another place, nothing of it runs until you've seen what's different. A new number, such as a newer Electron, doesn't count.
 - SourceBK remembers what each release pointed to when it first saw it. If that changes, the release isn't built until you say so.
@@ -187,7 +190,19 @@ For small projects, hardly anyone reports such problems. So no warning doesn't m
 
 **Only files.** Some projects make no program, such as a library for other programs. Then you get a folder with what the build made, and "Open folder".
 
-SourceBK can be wrong about this. "What it is" on the Customize tab, or `sourcebk kind <program>`, changes it. Extensions, add-ons, fonts and web apps have no place of their own yet.
+SourceBK can be wrong about this. "What it is" on the Customize tab, or `sourcebk kind <program>`, changes it. Web apps have no place of their own yet.
+
+**Browser extensions.** SourceBK builds them, or takes them as they are if nothing has to be built, and shows in plain words what they may do. No program is allowed to put an extension into your browser, so the first time is up to you. The "Browser" tab has the four steps, with buttons that copy the address and the folder: open Chrome, Edge, Brave, Vivaldi or Opera at its page for extensions, turn on "Developer mode", click "Load unpacked", and pick the folder. "Developer mode" has to stay on, because the browser switches such extensions off without it. After that, new versions go in by themselves while the browser is closed, and it uses them from its next start. To know when that is, SourceBK looks in the browser's own list of extensions for its folder, and only for that. It changes nothing there.
+
+An extension that you build yourself skips the store's review. So SourceBK asks you before a new version goes in that wants to be allowed more than the one you have, and shows what's new. Until you've agreed, the old one stays.
+
+Firefox only keeps extensions that Mozilla has signed. You can load your own there, but only until you close it.
+
+**Add-ons for other programs.** It knows those for Godot, Blender, Krita, Aseprite and VS Code. The "Places" tab, or `sourcebk places <add-on>`, shows where one goes: into the Godot projects you pick, into the folder that Blender, Krita or Aseprite have for them, or into VS Code through its own command. Blender, Krita, Aseprite and VS Code are found by themselves, also the ones that SourceBK built. A new version goes to every place where the old one is. If there's one already that didn't come from SourceBK, it stays until you say "Replace it", and then goes into the Recycle Bin. Uninstalling takes the add-on out of every place. Files that you added there stay, and ones of it that you changed go into the Recycle Bin. You turn it on in the program itself, and SourceBK says where. An add-on runs with the rights of the program it's in. No lock is around it, and there's no list of what it may do.
+
+Godot add-ons with parts in C++ can't be built yet, and neither can extensions for VS Code that don't bring the tool that packs them.
+
+**Fonts.** Built from what they were drawn in (.glyphs, .designspace or .ufo) with fontmake, or taken as finished if the project only has those. They're installed for you alone, without administrator rights, and every program that you start from then on has them. If Windows has one of the same name from somewhere else, that one stays. The "Preview" tab shows every style with a text of yours. Fonts made with FontForge, FontLab or a project's own scripts aren't built, only taken as finished.
 
 ## How long it takes, and how much room
 
@@ -237,6 +252,7 @@ A recipe is a text file in `recipes/` that says how one program is built.
 | `sites` | Sites that those need besides the ones their tools get packages from, such as `cdn.example.com` |
 | `scripts` | One step that runs the scripts those parts bring. Left out until the user has agreed to exactly this step |
 | `steps` | The build. `try: ...` may fail, `or: ...` only runs if the one before it did, `in folder: ...` runs in a folder of the project |
+| `goes to` | For an add-on: `godot`, `blender`, `krita`, `aseprite` or `vscode` |
 | `keep`, `start` | What to keep, as `folder` or `folder -> new name`, and what to start. Without `start` SourceBK looks for the program |
 | `check` | A small job the finished program has to manage |
 
@@ -246,7 +262,7 @@ Steps can use `{source}`, `{build}`, `{out}`, `{files}`, `{sample}`, `{temp}`, `
 
 ## A kind of project
 
-The files in `types/` describe the kinds of projects SourceBK recognizes. Each is a recipe with blanks, such as `<preset>`, and says where to find what goes into them: `in` is a file of the project, or `@commands`, `@packages` and others for what its build scripts on GitHub say. `find` is a regular expression. If a value can't be found, the project is of another kind, unless there's an `or`, or an `else` that says why it can't be built.
+The files in `types/` describe the kinds of projects SourceBK recognizes. Each is a recipe with blanks, such as `<preset>`, and says where to find what goes into them. `kind` says what comes out of it, if that isn't a program, and `goes to` which program an add-on is for: `in` is a file of the project, or `@commands`, `@packages` and others for what its build scripts on GitHub say. `find` is a regular expression. If a value can't be found, the project is of another kind, unless there's an `or`, or an `else` that says why it can't be built.
 
 ## The parts
 
