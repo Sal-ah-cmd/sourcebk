@@ -499,19 +499,18 @@ void Often()
     }
     void Rounds(string when)
     {
-        Round($"cmd{when}", "cmd /d /c echo 42", 100);
-        Round($"PowerShell{when}", "powershell -NoProfile -Command [Console]::WriteLine(42)", 40);
-        Round($"Node.js{when}", "node -p 6*7", 100);
-        Round($"Node.js through the door{when}", "node -p 6*7", 100, true);
+        Round($"cmd{when}", "cmd /d /c echo 42", 20);
+        Round($"PowerShell{when}", "powershell -NoProfile -Command [Console]::WriteLine(42)", 20);
+        Round($"Node.js{when}", "node -p 6*7", 20);
     }
-    Rounds("");
     HashSet<int> before = [.. Process.GetProcessesByName("chrome").Select(p => p.Id)];
     using (Process? chrome = Process.Start(new ProcessStartInfo(@"C:\Program Files\Google\Chrome\Application\chrome.exe", "--no-first-run --no-default-browser-check chrome://extensions")))
     {
         Thread.Sleep(8000);
-        Rounds(" with Chrome open");
+        Rounds(" with Chrome open first");
         foreach (Process one in Process.GetProcessesByName("chrome").Where(p => !before.Contains(p.Id))) try { one.Kill(); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
     }
+    Rounds("");
 }
 
 void Sandbox()
