@@ -96,12 +96,17 @@ if (Test-Path "$home2\programs\pixelorama") {
     Stop 'pixelorama'
     & $sourcebk lock pixelorama off | ForEach-Object { "     $_" }
     Check 'then the file is closed to it again' (-not ((Get-Acl "$private\secret.png").Access.IdentityReference.Value -match '^S-1-15-2-'))
-    explorer.exe (Get-ChildItem "$menu\SourceBK" -Filter 'Pixelorama*.lnk' | Select-Object -First 1).FullName # The way a click opens it. If Windows asks something, this doesn't wait.
-    $window = Shown 'pixelorama' 60
+}
+# Not with Pixelorama: its makers don't sign it, so Windows asks before it's opened in the usual way.
+if ($id = (Get-ChildItem "$home2\programs" -Directory -Filter 'notepad*' | Select-Object -First 1).Name) {
+    & $sourcebk lock $id off | ForEach-Object { "     $_" }
+    Check 'what it has put next to itself went away with the lock' (-not (Test-Path "$home2\programs\$id\app\config.xml") -and (Test-Path "$home2\programs\$id\locked\beside\config.xml"))
+    explorer.exe (Get-ChildItem "$menu\SourceBK" -Filter 'Notepad*.lnk' | Select-Object -First 1).FullName # The way a click opens it. If Windows asks something, this doesn't wait.
+    $window = Shown $id 60
     Start-Sleep 2
     Picture 'locked, let out again'
     Check 'without the lock it opens as before' ($window -and [Win.Token]::Caged($window.Id) -eq 'no')
-    Stop 'pixelorama'
+    Stop $id
 }
 foreach ($id in (Get-ChildItem "$home2\programs" -Directory).Name) { & $sourcebk remove $id | Out-Null }
 Check 'nobody is let in anymore' (-not ((Get-Acl $art).Access.IdentityReference.Value -match '^S-1-15-2-') -and -not ((Get-Acl "$art\square.png").Access.IdentityReference.Value -match '^S-1-15-2-'))
