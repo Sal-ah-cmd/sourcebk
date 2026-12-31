@@ -151,7 +151,10 @@ static partial class WindowsShell
             if (icon != null) item.SetIconLocation(icon, 0);
             item.SetWorkingDirectory(folder);
             item.SetDescription(about);
-            ((IPersistFile)shell).Save(file, true);
+            // Windows may be reading the old one at the same moment, for the Start menu or its search.
+            for (int i = 0; ; i++)
+                try { ((IPersistFile)shell).Save(file, true); break; }
+                catch (Exception ex) when (i < 20 && (ex is COMException or IOException)) { Thread.Sleep(100); }
         }
         finally { Marshal.Release(pointer); }
     }

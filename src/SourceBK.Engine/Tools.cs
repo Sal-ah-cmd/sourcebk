@@ -231,8 +231,9 @@ public sealed class Toolbox(Home home, string system)
         string folder = Folder(key, version), title = Lang.Tools.Getting($"{tool.Name} {version}");
         // "bundled:node/cage.js" goes next to it, and with "-> bin/x.js" after that into a folder of its own.
         (string From, string To)[] add = [.. (get.Add ?? []).Select(a => a["bundled:".Length..].Split(" -> ")).Select(a => (a[0], a.ElementAtOrDefault(1) ?? Path.GetFileName(a[0])))];
-        // One that an earlier SourceBK got can be without the files that this one adds.
-        if (!Untouched(folder, tool.Name, say) || add.Any(a => !File.Exists(Path.Combine(folder, a.To))))
+        // One that an earlier SourceBK got can be without the files that this one adds, or have older ones.
+        bool Has((string From, string To) one) => Path.Combine(folder, one.To) is var there && File.Exists(there) && Path.Combine(Home.Shipped("bundled"), one.From) is var ours && (!File.Exists(ours) || Files.Hash(ours) == Files.Hash(there));
+        if (!Untouched(folder, tool.Name, say) || !add.All(Has))
         {
             say(new(title));
             string temp = Empty(folder), archive = folder + ".download";
