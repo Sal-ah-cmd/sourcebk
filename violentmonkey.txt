@@ -1,0 +1,94 @@
+19:33:21 SourceBK building violentmonkey 2.50.8 for windows-x64, 2026-12-31 19:33
+19:33:21 From https://github.com/violentmonkey/violentmonkey
+19:33:21  * [new tag]         v2.50.8    -> v2.50.8
+19:33:22 HEAD is now at 26ed29b v2.50.8
+19:33:22 Source is commit 26ed29bfe11fbd918aa4e286e1303b8f6f91b7e9
+19:33:22 Worked out: pnpm install --frozen-lockfile --ignore-scripts
+19:33:22 Worked out: try: pnpm run preinstall
+19:33:22 Worked out: pnpm run build:mv3
+19:33:25 Using node 26.15.1
+19:33:25 Using pnpm 11.29.1
+19:33:25 Using git-answers 1
+19:33:25 Using door 1
+19:33:25 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/pnpm-11.29.1/package/bin/pnpm.mjs install --frozen-lockfile --ignore-scripts
+19:33:25 Connected to registry.npmjs.org
+19:33:26 ? Verifying lockfile against supply-chain policies (1196 entries)...
+19:33:26 Lockfile is up to date, resolution step is skipped
+19:33:26 Packages: +1190
+19:33:26 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+19:33:27 Update available! 11.29.1 → 12.31.0.
+19:33:27 Changelog: https://pnpm.io/v/12.31.0
+19:33:27 To update, run: Invoke-WebRequest https://get.pnpm.io/install.ps1 -UseBasicParsing | Invoke-Expression
+19:33:28 Progress: resolved 0, reused 0, downloaded 1, added 0
+19:33:28 Connected to codeload.github.com
+19:33:29 Packages are hard linked from the content-addressable store to the virtual store.
+19:33:29   Content-addressable store is at: B:\temp\data\pnpm\store\v11
+19:33:29   Virtual store is at:             node_modules/.pnpm
+19:33:29 Progress: resolved 0, reused 0, downloaded 63, added 1
+19:33:30 Progress: resolved 0, reused 0, downloaded 131, added 7
+19:33:31 Progress: resolved 0, reused 0, downloaded 185, added 11
+19:33:32 Progress: resolved 0, reused 0, downloaded 293, added 18
+19:33:33 Progress: resolved 0, reused 0, downloaded 391, added 24
+19:33:33 ✓ Lockfile passes supply-chain policies (1196 entries in 7.5s)
+19:33:34 Progress: resolved 0, reused 0, downloaded 429, added 28
+19:33:35 Progress: resolved 0, reused 0, downloaded 662, added 44
+19:33:36 Progress: resolved 0, reused 0, downloaded 819, added 56
+19:33:37 Progress: resolved 0, reused 0, downloaded 1130, added 86
+19:33:38 Progress: resolved 0, reused 0, downloaded 1131, added 332
+19:33:39 Progress: resolved 0, reused 0, downloaded 1131, added 751
+19:33:39 thread '<unnamed>' panicked at C:\Users\runneradmin/.cargo\registry\src\index.crates.io-6f17d22bba15001f\copy_on_write-0.1.3\src\platform\windows.rs:39:55:
+19:33:39 Failed to get source volume info: Error { code: HRESULT(0x80070090), message: "The directory is not a subdirectory of the root directory." }
+19:33:39 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+19:33:39 thread '<unnamed>' panicked at core\src\panicking.rs:221:5:
+19:33:39 panic in a function that cannot unwind
+19:33:39 stack backtrace:
+19:33:39    0:     0x7ffb02cf607a - napi_register_module_v1
+19:33:39    1:     0x7ffb02cc9809 - <unknown>
+19:33:39    2:     0x7ffb02cf0977 - napi_register_module_v1
+19:33:39    3:     0x7ffb02cf8806 - napi_register_module_v1
+19:33:39    4:     0x7ffb02cf7daf - napi_register_module_v1
+19:33:39    5:     0x7ffb02cf7d3f - napi_register_module_v1
+19:33:39    6:     0x7ffb02cf7d26 - napi_register_module_v1
+19:33:39    7:     0x7ffb02cfcc53 - napi_register_module_v1
+19:33:39    8:     0x7ffb02cfccd5 - napi_register_module_v1
+19:33:39    9:     0x7ffb02cfcc8f - napi_register_module_v1
+19:33:39   10:     0x7ffb02ce522b - napi_register_module_v1
+19:33:39   11:     0x7ffb208fa4a0 - _CxxFrameHandler3
+19:33:39   12:     0x7ffb208e33f5 - is_exception_typeof
+19:33:39   13:     0x7ffb2ee20c76 - RtlCaptureContext2
+19:33:39   14:     0x7ffb02ce4f53 - napi_register_module_v1
+19:33:39   15:     0x7ff6a9faf7b4 - napi_is_detached_arraybuffer
+19:33:39   16:      0x23ebd9d01e9 - <unknown>
+19:33:39   17:      0x23ebd9ce764 - <unknown>
+19:33:39   18:      0x23ebd9ce764 - <unknown>
+19:33:39   19:      0x23ebd9ce764 - <unknown>
+19:33:39   20:      0x23ebd9ce764 - <unknown>
+19:33:39   21:      0x23ebd9ce764 - <unknown>
+19:33:39   22:      0x23ebd9cf240 - <unknown>
+19:33:39   23:      0x23e9dd07e53 - <unknown>
+19:33:39   24:      0x23e9dd0846d - <unknown>
+19:33:39   25:      0x23ebd9ce764 - <unknown>
+19:33:39   26:      0x23ebd9ce764 - <unknown>
+19:33:39   27:      0x23ebd9ce764 - <unknown>
+19:33:39   28:      0x23e9dd08e05 - <unknown>
+19:33:39   29:      0x23e9dce69a4 - <unknown>
+19:33:39   30:      0x23e9dca712a - <unknown>
+19:33:39   31:      0x23e9dd0942f - <unknown>
+19:33:39   32:      0x23e9dcf66fe - <unknown>
+19:33:39   33:      0x23e9dcf5de9 - <unknown>
+19:33:39   34:      0x23ebd9cb8dc - <unknown>
+19:33:39   35:      0x23ebd9cb43b - <unknown>
+19:33:39   36:     0x7ff6a95da519 - v8::ArrayBuffer::New
+19:33:39   37:     0x7ff6a95d3023 - v8::ArrayBuffer::New
+19:33:39   38:     0x7ff6a8ed5cc0 - v8::Object::Wrap
+19:33:39   39:     0x7ff6a95cc172 - uv_run
+19:33:39   40:     0x7ff6a8d671d1 - node::CreateEnvironment
+19:33:39   41:     0x7ff6a8d5d44c - uv_sem_post
+19:33:39   42:     0x7ff6a8d5c1a2 - uv_sem_post
+19:33:39   43:     0x7ff6a9184fbd - uv_write2
+19:33:39   44:     0x7ff6a9c602a3 - v8::base::bits::SignedSaturatedAdd64
+19:33:39   45:     0x7ffb2dc7dd37 - BaseThreadInitThunk
+19:33:39   46:     0x7ffb2ed3f2dc - RtlUserThreadStart
+19:33:39 thread caused non-unwinding panic. aborting.
+19:33:40 It ended with 0xC0000409.
+19:33:40 Downloading the project's parts failed at: pnpm install --frozen-lockfile --ignore-scripts

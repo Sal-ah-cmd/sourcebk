@@ -1,0 +1,45 @@
+{
+  "recipe": 1,
+  "name": "web-clipper",
+  "summary": "Universal open source web clipper.",
+  "kind": "browser extension",
+  "source": "https://github.com/webclipper/web-clipper",
+  "type": "Browser extension",
+  "found": {
+    "script": "webpack"
+  },
+  "license": "GPL 2",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "any",
+        "pnpm": "8^"
+      },
+      "files": {},
+      "set": {
+        "PUPPETEER_SKIP_DOWNLOAD": "1",
+        "HUSKY": "0"
+      },
+      "get": [
+        "pnpm install --frozen-lockfile --ignore-scripts"
+      ],
+      "scripts": "npm rebuild *",
+      "steps": [
+        "pnpm run webpack"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 700
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+19:33:22 SourceBK building gitlens 19.8.0 for windows-x64, 2026-12-31 19:33
+19:33:25 From https://github.com/gitkraken/vscode-gitlens
+19:33:25  * [new tag]         v19.8.0    -> v19.8.0
+19:33:26 HEAD is now at eaf8210 Bumps to v19.8.0
+19:33:26 Source is commit eaf82107e61c9068671a8d07e116b0cfa7a7fd90
+19:33:27 Worked out: pnpm install --frozen-lockfile --ignore-scripts
+19:33:27 Worked out: node node_modules/@vscode/vsce/vsce package --allow-missing-repository --skip-license --allow-star-activation --no-dependencies -o {out}/vscode-gitlens.vsix
+19:33:29 Using node 26.15.1
+19:33:29 Using pnpm 11.29.1
+19:33:29 Using git-answers 1
+19:33:29 Using door 1
+19:33:29 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/pnpm-11.29.1/package/bin/pnpm.mjs install --frozen-lockfile --ignore-scripts
+19:33:30 Scope: all 15 workspace projects
+19:33:30 Connected to registry.npmjs.org
+19:33:30 ? Verifying lockfile against supply-chain policies (1635 entries)...
+19:33:30 Lockfile is up to date, resolution step is skipped
+19:33:30 Packages: +1430
+19:33:30 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+19:33:32 Update available! 11.29.1 → 12.31.0.
+19:33:32 Changelog: https://pnpm.io/v/12.31.0
+19:33:32 To update, run: Invoke-WebRequest https://get.pnpm.io/install.ps1 -UseBasicParsing | Invoke-Expression
+19:33:34 Progress: resolved 0, reused 0, downloaded 1, added 0
+19:33:35 ✓ Lockfile passes supply-chain policies (1635 entries in 4.9s)
+19:33:35 Progress: resolved 0, reused 0, downloaded 56, added 0
+19:33:35 Packages are hard linked from the content-addressable store to the virtual store.
+19:33:35   Content-addressable store is at: B:\temp\data\pnpm\store\v11
+19:33:35   Virtual store is at:             ../temp/data/pnpm/store/v11/links
+19:33:36 Progress: resolved 0, reused 0, downloaded 187, added 10
+19:33:37 Progress: resolved 0, reused 0, downloaded 243, added 12
+19:33:38 Progress: resolved 0, reused 0, downloaded 365, added 20
+19:33:39 Progress: resolved 0, reused 0, downloaded 451, added 27
+19:33:40 Progress: resolved 0, reused 0, downloaded 587, added 35
+19:33:40 thread '<unnamed>' panicked at C:\Users\runneradmin/.cargo\registry\src\index.crates.io-6f17d22bba15001f\copy_on_write-0.1.3\src\platform\windows.rs:39:55:
+19:33:40 Failed to get source volume info: Error { code: HRESULT(0x80070090), message: "The directory is not a subdirectory of the root directory." }
+19:33:40 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+19:33:40 thread '<unnamed>' panicked at core\src\panicking.rs:221:5:
+19:33:40 panic in a function that cannot unwind
+19:33:40 stack backtrace:
+19:33:40    0:     0x7ff87bbe607a - napi_register_module_v1
+19:33:40    1:     0x7ff87bbb9809 - <unknown>
+19:33:40    2:     0x7ff87bbe0977 - napi_register_module_v1
+19:33:40    3:     0x7ff87bbe8806 - napi_register_module_v1
+19:33:40    4:     0x7ff87bbe7daf - napi_register_module_v1
+19:33:40    5:     0x7ff87bbe7d3f - napi_register_module_v1
+19:33:40    6:     0x7ff87bbe7d26 - napi_register_module_v1
+19:33:40    7:     0x7ff87bbecc53 - napi_register_module_v1
+19:33:40    8:     0x7ff87bbeccd5 - napi_register_module_v1
+19:33:40    9:     0x7ff87bbecc8f - napi_register_module_v1
+19:33:40   10:     0x7ff87bbd522b - napi_register_module_v1
+19:33:40   11:     0x7ff88e83a4a0 - _CxxFrameHandler3
+19:33:40   12:     0x7ff88e8233f5 - is_exception_typeof
+19:33:40   13:     0x7ff89dc40c76 - RtlCaptureContext2
+19:33:40   14:     0x7ff87bbd4f53 - napi_register_module_v1
+19:33:40   15:     0x7ff69175f7b4 - napi_is_detached_arraybuffer
+19:33:40   16:      0x158b0b901e9 - <unknown>
+19:33:40   17:      0x158b0b8e764 - <unknown>
+19:33:40   18:      0x158b0b8e764 - <unknown>
+19:33:40   19:      0x158b0b8e764 - <unknown>
+19:33:40   20:      0x158b0b8e764 - <unknown>
+19:33:40   21:      0x15890e989ca - <unknown>
+19:33:40   22:      0x15890e991d4 - <unknown>
+19:33:40   23:      0x158b0b8e764 - <unknown>
+19:33:40   24:      0x158b0b8e764 - <unknown>
+19:33:40   25:      0x158b0b8e764 - <unknown>
+19:33:40   26:      0x158b0b8e764 - <unknown>
+19:33:40   27:      0x158b0b8e764 - <unknown>
+19:33:40   28:      0x158b0b8e764 - <unknown>
+19:33:40   29:      0x158b0b8e764 - <unknown>
+19:33:40   30:      0x15890e6712a - <unknown>
+19:33:40   31:      0x15890e7062f - <unknown>
+19:33:40   32:      0x15890e659e5 - <unknown>
+19:33:40   33:      0x15890e16dcf - <unknown>
+19:33:40   34:      0x158b0b8b8dc - <unknown>
+19:33:40   35:      0x158b0b8b43b - <unknown>
+19:33:40   36:     0x7ff690d8a519 - v8::ArrayBuffer::New
+19:33:40   37:     0x7ff690d83023 - v8::ArrayBuffer::New
+19:33:40   38:     0x7ff690685cc0 - v8::Object::Wrap
+19:33:40   39:     0x7ff690d7c172 - uv_run
+19:33:40   40:     0x7ff6905171d1 - node::CreateEnvironment
+19:33:40   41:     0x7ff69050d44c - uv_sem_post
+19:33:40   42:     0x7ff69050c1a2 - uv_sem_post
+19:33:40   43:     0x7ff690934fbd - uv_write2
+19:33:40   44:     0x7ff6914102a3 - v8::base::bits::SignedSaturatedAdd64
+19:33:40   45:     0x7ff89c8fdd37 - BaseThreadInitThunk
+19:33:40   46:     0x7ff89db5f2dc - RtlUserThreadStart
+19:33:40 thread caused non-unwinding panic. aborting.
+19:33:41 It ended with 0xC0000409.
+19:33:41 Downloading the project's parts failed at: pnpm install --frozen-lockfile --ignore-scripts

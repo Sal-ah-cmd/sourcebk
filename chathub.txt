@@ -1,0 +1,142 @@
+19:33:21 SourceBK building chathub-extension 1.44.3 for windows-x64, 2026-12-31 19:33
+19:33:22 From https://github.com/chathub-dev/chathub
+19:33:22  * [new tag]         v1.44.3    -> v1.44.3
+19:33:22 HEAD is now at fb490a6 Release v1.44.3
+19:33:22 Source is commit fb490a6cada4195a4f8d8e6315b6106f3c95020c
+19:33:22 Worked out: try: yarn install --immutable --mode=skip-build
+19:33:22 Worked out: or: yarn install --mode=skip-build
+19:33:22 Worked out: yarn run build
+19:33:24 Using node 26.15.1
+19:33:24 Using yarn 4.18.0
+19:33:24 Using git-answers 1
+19:33:24 Using door 1
+19:33:24 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/yarn-4.18.0/package/bin/yarn.js install --immutable --mode=skip-build
+19:33:25 ➤ YN0087: Migrated your project to the latest Yarn version 🚀
+19:33:25 
+19:33:25 ➤ YN0000: · Yarn 4.18.0
+19:33:25 ➤ YN0000: ┌ Resolution step
+19:33:25 Connected to registry.yarnpkg.com
+19:33:33 ➤ YN0085: │ + resolve@patch:resolve@npm%3A1.22.1#optional!builtin<compat/resolve>::version=1.22.1&hash=9bd1a5, and 2 more.
+19:33:33 ➤ YN0085: │ - resolve@patch:resolve@npm%3A1.22.1#optional!builtin<compat/resolve>::version=1.22.1&hash=c3c19d, and 2 more.
+19:33:33 ➤ YN0000: └ Completed in 8s 242ms
+19:33:33 ➤ YN0000: ┌ Post-resolution validation
+19:33:33 ➤ YN0086: │ Some peer dependencies are incorrectly met by dependencies; run yarn explain peer-requirements for details.
+19:33:33 ➤ YN0028: │ The lockfile would have been modified by this install, which is explicitly forbidden.
+19:33:33 ➤ YN0000: └ Completed
+19:33:33 ➤ YN0000: · Failed with errors in 8s 281ms
+19:33:33 It ended with 1.
+19:33:33 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/yarn-4.18.0/package/bin/yarn.js install --mode=skip-build
+19:33:34 ➤ YN0000: · Yarn 4.18.0
+19:33:34 ➤ YN0000: ┌ Resolution step
+19:33:34 Connected to registry.yarnpkg.com
+19:33:42 ➤ YN0085: │ + resolve@patch:resolve@npm%3A1.22.1#optional!builtin<compat/resolve>::version=1.22.1&hash=9bd1a5, and 2 more.
+19:33:42 ➤ YN0085: │ - resolve@patch:resolve@npm%3A1.22.1#optional!builtin<compat/resolve>::version=1.22.1&hash=c3c19d, and 2 more.
+19:33:42 ➤ YN0000: └ Completed in 7s 976ms
+19:33:42 ➤ YN0000: ┌ Post-resolution validation
+19:33:42 ➤ YN0086: │ Some peer dependencies are incorrectly met by dependencies; run yarn explain peer-requirements for details.
+19:33:42 ➤ YN0000: └ Completed
+19:33:42 ➤ YN0000: ┌ Fetch step
+19:33:52 ➤ YN0013: │ 815 packages were added to the project (+ 361.11 MiB).
+19:33:52 ➤ YN0000: └ Completed in 10s 204ms
+19:33:52 ➤ YN0000: ┌ Link step
+19:34:02 ➤ YN0000: └ Completed in 9s 815ms
+19:34:02 ➤ YN0000: · Done with warnings in 28s 75ms
+19:34:02 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/yarn-4.18.0/package/bin/yarn.js run build
+19:34:02 Access is denied.
+19:34:07 Access is denied.
+19:34:07 vite v4.5.0 building for production...
+19:34:07 transforming...
+19:34:08 Browserslist: caniuse-lite is outdated. Please run:
+19:34:08   npx update-browserslist-db@latest
+19:34:08   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+19:34:18 ✓ 3628 modules transformed.
+19:34:18 rendering chunks...
+19:34:18 computing gzip size...
+19:34:18 dist/service-worker-loader.js                             0.04 kB
+19:34:18 dist/_locales/zh_CN/messages.json                         0.17 kB │ gzip:   0.16 kB
+19:34:18 dist/_locales/de/messages.json                            0.18 kB │ gzip:   0.15 kB
+19:34:18 dist/_locales/in/messages.json                            0.18 kB │ gzip:   0.13 kB
+19:34:18 dist/_locales/en/messages.json                            0.19 kB │ gzip:   0.15 kB
+19:34:18 dist/_locales/pt_BR/messages.json                         0.19 kB │ gzip:   0.15 kB
+19:34:18 dist/_locales/pt_PT/messages.json                         0.19 kB │ gzip:   0.15 kB
+19:34:18 dist/_locales/fr/messages.json                            0.19 kB │ gzip:   0.15 kB
+19:34:18 dist/_locales/zh_TW/messages.json                         0.19 kB │ gzip:   0.17 kB
+19:34:18 dist/_locales/es/messages.json                            0.20 kB │ gzip:   0.16 kB
+19:34:18 dist/_locales/ru/messages.json                            0.24 kB │ gzip:   0.19 kB
+19:34:18 dist/_locales/ja/messages.json                            0.25 kB │ gzip:   0.21 kB
+19:34:18 dist/assets/layout-two-2908e198.svg                       0.26 kB │ gzip:   0.18 kB
+19:34:18 dist/_locales/th/messages.json                            0.27 kB │ gzip:   0.19 kB
+19:34:18 dist/assets/dropdown-8f1eb1d6.svg                         0.32 kB │ gzip:   0.23 kB
+19:34:18 dist/assets/layout-four-33731d67.svg                      0.34 kB │ gzip:   0.19 kB
+19:34:18 dist/assets/layout-three-f2d119c1.svg                     0.34 kB │ gzip:   0.19 kB
+19:34:18 dist/assets/collapse-130729fd.svg                         0.35 kB │ gzip:   0.21 kB
+19:34:18 dist/assets/chatgpt-inpage-proxy.ts-loader-d2239ed1.js    0.36 kB
+19:34:18 dist/assets/layout-six-e35472f3.svg                       0.41 kB │ gzip:   0.21 kB
+19:34:18 dist/src/rules/ddg.json                                   0.48 kB │ gzip:   0.23 kB
+19:34:18 dist/assets/share-66d12308.svg                            0.48 kB │ gzip:   0.29 kB
+19:34:18 dist/src/rules/qianwen.json                               0.53 kB │ gzip:   0.23 kB
+19:34:18 dist/src/rules/baichuan.json                              0.53 kB │ gzip:   0.23 kB
+19:34:18 dist/src/rules/bing.json                                  0.55 kB │ gzip:   0.25 kB
+19:34:18 dist/src/rules/pplx.json                                  0.56 kB │ gzip:   0.29 kB
+19:34:18 dist/assets/feedback-95fc0638.svg                         0.63 kB │ gzip:   0.34 kB
+19:34:18 dist/assets/layout-image-input-69b0c80b.svg               0.65 kB │ gzip:   0.36 kB
+19:34:18 dist/app.html                                             0.65 kB │ gzip:   0.33 kB
+19:34:18 dist/sidepanel.html                                       0.73 kB │ gzip:   0.35 kB
+19:34:18 dist/assets/close-288da14c.svg                            0.80 kB │ gzip:   0.35 kB
+19:34:18 dist/assets/yi-logo-572d9c79.svg                          0.99 kB │ gzip:   0.49 kB
+19:34:18 dist/assets/theme-22116999.svg                            1.01 kB │ gzip:   0.49 kB
+19:34:18 dist/assets/check-41027fdd.svg                            1.05 kB │ gzip:   0.49 kB
+19:34:18 dist/assets/history-e53ede82.svg                          1.11 kB │ gzip:   0.52 kB
+19:34:18 dist/assets/premium-7a0a18ab.svg                          1.32 kB │ gzip:   0.65 kB
+19:34:18 dist/assets/clear-75fa57be.svg                            1.51 kB │ gzip:   0.79 kB
+19:34:18 dist/assets/minimal-logo-0d02316e.svg                     1.52 kB │ gzip:   0.53 kB
+19:34:18 dist/assets/bard-logo-a48be273.svg                        2.21 kB │ gzip:   0.86 kB
+19:34:18 dist/manifest.json                                        2.25 kB │ gzip:   0.75 kB
+19:34:18 dist/assets/setting-480ea08c.svg                          2.76 kB │ gzip:   1.21 kB
+19:34:18 dist/assets/anthropic-logo-0d64384b.png                   4.70 kB
+19:34:18 dist/assets/santa-logo-ca7c8f09.png                       4.99 kB
+19:34:18 dist/assets/qianwen-logo-799249f7.png                     5.22 kB
+19:34:18 dist/assets/pi-logo-e6f2d204.png                          5.97 kB
+19:34:18 dist/assets/chatgpt-logo-09c7e83f.svg                     6.09 kB │ gzip:   2.51 kB
+19:34:18 dist/assets/all-in-one-33358454.svg                       6.56 kB │ gzip:   1.35 kB
+19:34:18 dist/assets/bing-logo-60c0c591.svg                        6.78 kB │ gzip:   1.79 kB
+19:34:18 dist/assets/xunfei-logo-8ceb1a34.png                      8.21 kB
+19:34:18 dist/assets/llama-logo-4765aeec.png                      12.64 kB
+19:34:18 dist/assets/pplx-logo-cc9683d3.jpg                       13.41 kB
+19:34:18 dist/src/assets/icon.png                                 16.21 kB
+19:34:18 dist/assets/discount-bg-09d70368.png                     18.21 kB
+19:34:18 dist/assets/chatglm-logo-abd45cfa.svg                    23.88 kB │ gzip:   8.98 kB
+19:34:18 dist/assets/worker-bffd943b.js                           53.19 kB
+19:34:18 dist/assets/vicuna-logo-56c088a3.jpg                     53.98 kB
+19:34:18 dist/assets/falcon-logo-e2eb26ef.jpeg                    65.81 kB
+19:34:18 dist/assets/github-290d6eee.svg                          71.92 kB │ gzip:  50.67 kB
+19:34:18 dist/assets/Inter-Regular-d612f121.woff2                 98.87 kB
+19:34:18 dist/assets/Inter-SemiBold-15226129.woff2               105.80 kB
+19:34:18 dist/assets/Inter-Medium-1b498b95.woff2                 105.92 kB
+19:34:18 dist/assets/Inter-Bold-c63158ba.woff2                   106.14 kB
+19:34:18 dist/assets/Inter-Regular-ef1f23c0.woff                 133.84 kB
+19:34:18 dist/assets/Inter-Medium-53deda46.woff                  142.55 kB
+19:34:18 dist/assets/Inter-SemiBold-653fed7a.woff                142.93 kB
+19:34:18 dist/assets/Inter-Bold-3e242080.woff                    143.21 kB
+19:34:18 dist/assets/Inter-roman.var-17fe38ab.woff2              227.18 kB
+19:34:18 dist/assets/wizardlm-logo-6ba577db.png                  494.79 kB
+19:34:18 dist/assets/sidepanel-5c78d306.css                        0.04 kB │ gzip:   0.06 kB
+19:34:18 dist/assets/ChatbotName-ef0322d0.css                     58.69 kB │ gzip:  11.60 kB
+19:34:18 dist/assets/chatgpt-inpage-proxy.ts-91eda58c.js           0.73 kB │ gzip:   0.47 kB
+19:34:18 dist/assets/sidepanel.html-64b1eeb6.js                    2.45 kB │ gzip:   1.10 kB
+19:34:18 dist/assets/index.ts-61b7fa35.js                          4.35 kB │ gzip:   1.91 kB
+19:34:18 dist/assets/proxy-fetch-1e856b05.js                      33.06 kB │ gzip:  10.61 kB
+19:34:18 dist/assets/app-8fee8d53.js                             370.90 kB │ gzip: 115.02 kB
+19:34:18 dist/assets/index-4989ab75.js                           463.27 kB │ gzip: 154.44 kB
+19:34:18 dist/assets/ChatbotName-e95182f3.js                     903.28 kB │ gzip: 298.24 kB
+19:34:18 
+19:34:18 (!) Some chunks are larger than 500 kBs after minification. Consider:
+19:34:18 - Using dynamic import() to code-split the application
+19:34:18 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+19:34:18 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+19:34:18 ✓ built in 11.06s
+19:34:19 The extension is in dist
+19:34:19 It wants to be allowed: declarativeNetRequestWithHostAccess, site *.anthropic.com, site *.bing.com, site *.chathub.gg, site *.claude.ai, site *.duckduckgo.com, site *.openai.com, site *.poe.com, site bard.google.com, site chat.openai.com
+19:34:20 Windows Defender found nothing.
+19:34:20 Finished in 58 seconds
+19:34:20 Installed 1.44.3
