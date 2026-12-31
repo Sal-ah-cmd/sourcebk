@@ -1055,6 +1055,7 @@ public static class Lang
         public static string BadValue(string file) => $"{file} doesn't hold what the recipe expects.";
         public static string NoFingerprint(string name, string version) => $"This version needs {name} {version}, and the recipe doesn't know its fingerprint yet.";
         public static string WrongDownload(string name) => $"The download of {name} isn't the file it should be, so nothing was built.";
+        public static string NoScreen(string program) => $"Windows ended {program} before it could begin (0xC0000142). If a browser or a similar program is open, close it and try again.";
         public static string EndedWith(int code) => $"It ended with {(code is > -1000 and < 1000 ? $"{code}" : $"0x{(uint)code:X8}")}.";
         public static string PartsFailed(string step) => $"Downloading the project's parts failed at: {step}";
         public static string NotMade(string file) => $"The build finished without making {file}.";

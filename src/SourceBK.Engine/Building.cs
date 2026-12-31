@@ -141,6 +141,7 @@ public sealed class LocalBuild : IBuildPlace
             room.Refused.UnionWith(keeper?.Refused ?? []);
         }
         if (code != 0) line(Lang.Build.EndedWith(code));
+        if (OperatingSystem.IsWindows() && unchecked((uint)code) == 0xC0000142) throw new Problem(Lang.Build.NoScreen(Path.GetFileName(exe)));
         Guard?.Check();
         foreach (string own in Parts(room.Program)) if (Files.Linked(own)) throw new BuildProblem(Lang.Build.Swapped(Path.GetFileName(own)));
         return code;

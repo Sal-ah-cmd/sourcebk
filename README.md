@@ -216,6 +216,8 @@ For the tested recipes and most kinds of projects, SourceBK knows from tests on 
 
 **The project is gone.** The source of the version you have and of the one before stays on this PC, and clearing build files doesn't touch it. `sourcebk build <program> again` and "Build it again" use that and download nothing. If the project's server says that there's nothing at its address anymore, SourceBK tells you once, and says so on the program's page. There's nothing to update from then. A project that gets parts from npm or NuGet needs the internet again for those once its build files were cleared. Of a folder on your PC, there's only the copy that was built in, and clearing build files removes it.
 
+**You use a version from before 0.15.0.** From 0.7.0 to 0.14.0, almost no build got anywhere while Chrome was open, and probably the same with other programs that lock parts of themselves in the way Chrome does. Its log ends right after the first step, without a reason. Windows had put the sandbox on the same hidden screen as the browser's own locked parts, and nothing in the sandbox may use that one. Update, or close the browser before you build.
+
 **You go back to an older SourceBK.** Its files say in which way they're written. If a newer SourceBK has ever written them in another way, an older one leaves the whole library alone and says so, instead of losing what it doesn't know about. That starts with 0.12.0. Older ones don't look.
 
 **Windows blocks it.** Smart App Control, a part of Windows 11, blocks programs without a signature, and that's everything you build. If it's on, SourceBK says so before the first build. It never changes the setting.
