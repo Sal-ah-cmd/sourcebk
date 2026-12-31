@@ -24,13 +24,14 @@ static class Lockers
         if (windows) File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), Path.Combine(Directory.CreateDirectory(f.App).FullName, start));
         try
         {
+            // Windows' own commands look for a file in its folder first, and that's closed. This way, one is just opened.
             // What it does is written down again for each start: the lines are tries, and each says how it went.
             void Program(params (string Name, string Way, string Path, string Text)[] tries)
             {
                 List<string> lines = [windows ? "@echo off" : "#!/bin/sh"];
                 foreach ((string name, string way, string path, string text) in tries)
                     lines.Add(windows
-                        ? way == "read" ? $"(type \"{path}\">\"%TEMP%\\said.txt\" 2>\"%TEMP%\\why.txt\") && (echo {name}=yes>>\"%USERPROFILE%\\Documents\\report.txt\") || (echo {name}=no>>\"%USERPROFILE%\\Documents\\report.txt\")"
+                        ? way == "read" ? $"(set /p said=<\"{path}\") 2>\"%TEMP%\\why.txt\" && (echo {name}=yes>>\"%USERPROFILE%\\Documents\\report.txt\") || (echo {name}=no>>\"%USERPROFILE%\\Documents\\report.txt\")"
                             : $"(echo {text}>\"{path}\") 2>\"%TEMP%\\why.txt\" && (echo {name}=yes>>\"%USERPROFILE%\\Documents\\report.txt\") || (echo {name}=no>>\"%USERPROFILE%\\Documents\\report.txt\")"
                         : way == "read" ? $"cat \"{path}\" >/dev/null 2>&1 && echo {name}=yes >>\"$HOME/Documents/report.txt\" || echo {name}=no >>\"$HOME/Documents/report.txt\""
                             : $"(echo {text} >\"{path}\") 2>/dev/null && echo {name}=yes >>\"$HOME/Documents/report.txt\" || echo {name}=no >>\"$HOME/Documents/report.txt\"");
