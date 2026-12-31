@@ -106,6 +106,9 @@ public sealed partial record Help(string Text, string? Tool = null, bool Online 
     [GeneratedRegex(@"ENOTFOUND|EAI_AGAIN|getaddrinfo|Could not resolve host|Temporary failure in name resolution|No such host is known|Name or service not known|network is unreachable|NU1301|WinError 11001|WINHTTP_|Failed to connect to|unable to access 'http", RegexOptions.IgnoreCase)] private static partial Regex Away();
     [GeneratedRegex(@"(?:^|[\s'""])([\w.+-]+?)(?:\.exe)?['""]? is not recognized as an internal|(?:^|[\s/])([\w.+-]+): (?:command )?not found\s*$|spawn ([\w.+-]+?)(?:\.exe|\.cmd)? ENOENT|The build needs ([\w.+-]+), which none", RegexOptions.IgnoreCase)] private static partial Regex Missing();
 
+    // Tools that look for another one themselves and say so in their own words.
+    [GeneratedRegex(@"(?<python>Could not find any Python installation|Can't find Python executable|Could NOT find Python)|(?<msvc>Could not find any Visual Studio installation|No CMAKE_CX{0,2}_COMPILER could be found)|(?<ninja>build program corresponding to ""Ninja"")|(?<cmake>CMake executable is not found)")] private static partial Regex Wanted();
+
     [GeneratedRegex(@"EPERM: operation not permitted, symlink")] private static partial Regex Unlinked();
 
     // What a tool is called when it's started, where that's another name than in the list.
@@ -121,6 +124,7 @@ public sealed partial record Help(string Text, string? Tool = null, bool Online 
         foreach (string line in said)
         {
             if (stop.Part == Stop.Steps && Away().IsMatch(line)) return new(Lang.Fixing.Away, Online: true);
+            if (Wanted().Match(line) is { Success: true } w && w.Groups.Cast<Group>().Skip(1).First(g => g.Success).Name is var wanted && !tools.ContainsKey(wanted)) return new(Lang.Fixing.NeedsTool(Toolbox.Catalog[wanted].Name, Toolbox.Catalog[wanted].Name), Tool: wanted);
             if (Missing().Match(line) is not { Success: true } m) continue;
             string name = m.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value;
             string key = Usual.Contains(name) ? "w64devkit" : Other.GetValueOrDefault(name, name).ToLowerInvariant();

@@ -7,7 +7,7 @@ public sealed partial class Reason
 {
     [GeneratedRegex(@"^CMake Error( at |:)")] private static partial Regex CMake();
     [GeneratedRegex(@"(^|[\s:(])(fatal )?error( [A-Z]+\d+)?\s*:|^\s*(⨯|npm error|SCRIPT ERROR:|scons: \*\*\*|\w*Error:)", RegexOptions.IgnoreCase)] private static partial Regex Plain();
-    [GeneratedRegex(@"\bwarning\b|^npm warn|-Werror", RegexOptions.IgnoreCase)] private static partial Regex Harmless();
+    [GeneratedRegex(@"\bwarning\b|DeprecationWarning|^npm warn|-Werror", RegexOptions.IgnoreCase)] private static partial Regex Harmless();
 
     bool follows; // CMake says where first, and what in the lines after that.
 

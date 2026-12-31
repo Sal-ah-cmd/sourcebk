@@ -27,6 +27,7 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Light goes without all that and shows just the one program. A switch in the settings brings the library in.
 - Builds three programs from tested recipes: Aseprite, Furnace and Pixelorama.
 - Works the steps out by itself for anything that has no recipe. See below for how well that goes.
+- When a build fails, it shows the step, what that said and what could help, and you can change the steps yourself. "Copy report" makes a short text about it without your name or folders. See below.
 - Builds from a project's releases, its newest code, a link to a zip, a zip on this PC, or a folder.
 - Pick any version, a branch or one exact commit, go back to the one before in seconds, or stay on one. "A branch or commit" takes a name or the link of its page. So does the box for adding a program.
 - Two versions side by side: "Keep both" next to a version builds it as a program of its own, with its own name and shortcut.
@@ -35,6 +36,7 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - What you have can be built again without the internet, also when its project is gone. See below.
 - Your own categories and tags for every program. A project's own come from its files, if they say what it's for. Categories can be moved, colored, hidden and renamed.
 - Command line tools work in every terminal, and a build that only makes files is fine, too. See below.
+- Games have a "Play" button, and one that was made for a console is played by the emulator you pick. See below.
 - Browser extensions, add-ons for Godot, Blender, Krita, Aseprite and VS Code, and fonts. For an extension, it shows what it may do, and asks before a new version may do more. See below.
 - Before the first build, SourceBK says how long it takes and how much room it needs. While it builds, it shows how long each part took and, from the second build on, how much time is left.
 - Any version can be skipped. The next one is offered again.
@@ -58,7 +60,7 @@ Other kinds of archives, such as .7z and .tar.xz, have to be unpacked first. A G
 
 ## Links without a recipe
 
-SourceBK looks at the project's own files: what kind of project it is, and how its build scripts on GitHub build it for Windows. It knows Godot 4, Electron with npm, .NET, CMake and SCons, the last two with Microsoft's compiler or with MSYS2, and browser extensions, add-ons and fonts. The result is marked "Not tried yet" and can be wrong. It's worked out again for every new version.
+SourceBK looks at the project's own files: what kind of project it is, and how its build scripts on GitHub build it for Windows. It knows Godot 4, Electron, .NET, CMake and SCons, the last two with Microsoft's compiler or with MSYS2, Game Boy games, and browser extensions, add-ons and fonts. Projects in JavaScript can use npm, yarn or pnpm. The result is marked "Not tried yet" and can be wrong. It's worked out again for every new version.
 
 Tried on GitHub's Windows machines in December 2026, with nothing but the link, and opened without any of the tools that those machines have:
 
@@ -80,7 +82,9 @@ SourceBK was adjusted until those worked, so they flatter it. Of six others that
 
 Of four Godot projects without releases that it had never seen, Starter Kit City Builder and Godot-GameTemplate built from their newest code right away and ran, and GDQuest's 3D Characters built after one more general fix. The fourth, Metroidvania System, is an add-on with a demo game around it. Since 0.15.0, SourceBK takes it for that.
 
-It can't do these yet: Godot 3 and Godot with C#, anything with yarn or pnpm, vcpkg, Qt, Rust, Go and programs in Python.
+YARNPNPM
+
+It can't do these yet: Godot 3 and Godot with C#, vcpkg, Qt, Rust, Go and programs in Python.
 
 Of what isn't a program, these were built from nothing but their link: the extensions Dark Reader, Vimium, Privacy Badger, Refined GitHub, Buster and Saka Key, the Godot add-ons Dialogue Manager, Dialogic 1.5.1, GUT and Phantom Camera, Screencast Keys and BlenderGIS for Blender, godot-tools for VS Code, and the fonts Pixelify Sans, JetBrains Mono, Lexend, Space Mono and Monocraft. SourceBK was adjusted until those worked, too. Of seven that it had never seen, Beehave, Red Hat's fonts and League Spartan were built right away, and Hide Files on GitHub after one more general fix. uBlock Origin, DeArrow and Error Lens weren't. Neither were Stylus, SponsorBlock, Return YouTube Dislike, Terrain3D, Inter and Source Code Pro. So here, too, expect about half.
 
@@ -192,6 +196,8 @@ For small projects, hardly anyone reports such problems. So no warning doesn't m
 
 SourceBK can be wrong about this. "What it is" on the Customize tab, or `sourcebk kind <program>`, changes it. Web apps have no place of their own yet.
 
+**Games.** A project made with Godot counts as one, unless its own files say that it's for something else or it only draws when something happens, as tools do. So does any project that calls itself a game. It gets "Play" instead of "Open", and nothing else about it is different. If it was made for a console, what comes out is a file such as `box.gbc`, and an emulator has to play it. The "Launch" tab, or `sourcebk player <game> <program>`, is where you pick one, from your library or anywhere on this PC. It then plays all your games for that console. SourceBK comes with no emulator. The emulator runs like any program of yours. If it's from your library, you can lock it in. What it saves next to the game stays when a new version goes in. Backups also look into `Saved Games` and `Documents\My Games`.
+
 **Browser extensions.** SourceBK builds them, or takes them as they are if nothing has to be built, and shows in plain words what they may do. No program is allowed to put an extension into your browser, so the first time is up to you. The "Browser" tab has the steps, with buttons that copy the address and the folder: open Chrome, Edge, Brave, Vivaldi or Opera at its page for extensions, turn on "Developer mode", click "Load unpacked", and pick the folder. "Developer mode" has to stay on, because the browser switches such extensions off without it. After that, new versions go in by themselves while the browser is closed, and it uses them from its next start. To know when that is, SourceBK looks in the browser's own list of extensions for its folder, and only for that. It changes nothing there.
 
 An extension that you build yourself skips the store's review. So SourceBK asks you before a new version goes in that wants to be allowed more than the one you have, and shows what's new. Until you've agreed, the old one stays.
@@ -209,6 +215,12 @@ Godot add-ons with parts in C++ can't be built yet, and neither can extensions f
 For the tested recipes and most kinds of projects, SourceBK knows from tests on a PC with four processor cores. For anything else it says that it doesn't know. Yours can be faster or slower, and a large project of the same kind takes longer than the ones that were tested. After the first build it goes by your own PC. The time that's left comes from the build before, and later on from how quickly this one gets on.
 
 ## When things go wrong
+
+**A build fails.** The program's page shows how far it got, what the failed step said, and what could help, if that's something SourceBK knows: a tool that's missing, which it can add, or a step that wanted the internet. It's still there after a restart. "Edit steps", also on the Build tab, opens everything as text: tools, commands that download, commands that build, variables, and the program to open. What you change is checked before it's saved, stays for new versions, and can be taken back. A step with `online:` in front has internet although it isn't one that downloads. It only gets to sites that are known for packages, and to those you allow. If SourceBK doesn't recognize a project at all, "Write the steps yourself" starts with empty boxes. `sourcebk steps <program> own <file>` does the same from a terminal.
+
+"Copy report", or `sourcebk report <program>`, makes a text for the project's makers: the program, its version, the step, and its last lines. Your user name, your folders, your PC's name and mail addresses are taken out. Read it before you send it all the same, because a build can say other things that you'd rather keep to yourself.
+
+**Linked folders on another drive.** Projects in several pieces link those to each other. On some drives, Windows doesn't let anything in its sandbox do that. In our tests it always worked on the drive with Windows, and on others only on some PCs. If that's why a build failed, SourceBK says so.
 
 **A new version doesn't start.** Every new version is started once before it goes in: in the sandbox, without internet, on a screen that nobody sees, and with an empty folder for its settings. It's watched until it has shown a window for three seconds, or for ten seconds without one. If it crashes or ends with an error, it gets a second try. If the version you have does better in the same place, the new one isn't installed, and SourceBK asks you. "Use it anyway" installs it. If both do badly, it says nothing, because some programs don't like the sandbox. If a library is missing, the version you have doesn't matter, because then it can't start anywhere. A program that plays music when it starts can be heard for that moment. This only shows that a program starts. It doesn't show that it works, or that it's safe.
 
@@ -247,13 +259,13 @@ A recipe is a text file in `recipes/` that says how one program is built.
 | `source`, `versions` | Where the code is, and which releases this recipe fits, such as `1.3.14+` |
 | `read` | Values to read from files in the source |
 | `options` | Choices for the user, and what each adds to a step |
-| `tools` | What's needed: `msvc`, `clang`, `cmake`, `ninja`, `scons`, `python`, `node`, `dotnet`, `godot`, `godot-templates`, or `msys2` with a list of its packages |
+| `tools` | What's needed: `msvc`, `clang`, `cmake`, `ninja`, `scons`, `python`, `node`, `pnpm`, `yarn`, `dotnet`, `godot`, `godot-templates`, `rgbds`, `w64devkit` (Make, GCC and the small tools that scripts from Linux count on), or `msys2` with a list of its packages |
 | `files` | Extra downloads, each with its fingerprint |
 | `write` | Small files the project should have but doesn't |
-| `get` | Steps that download parts. The only ones that get to the internet |
+| `get` | Steps that download parts, with internet |
 | `sites` | Sites that those need besides the ones their tools get packages from, such as `cdn.example.com` |
-| `scripts` | One step that runs the scripts those parts bring. Left out until the user has agreed to exactly this step |
-| `steps` | The build. `try: ...` may fail, `or: ...` only runs if the one before it did, `in folder: ...` runs in a folder of the project |
+| `scripts` | One step that runs the scripts those parts bring. Left out until the user has agreed to exactly this step. If it ends with ` *`, which parts those are is filled in after the download, as with yarn and pnpm |
+| `steps` | The build, without internet. `online: ...` has it, `try: ...` may fail, `or: ...` only runs if the one before it did, `in folder: ...` runs in a folder of the project |
 | `goes to` | For an add-on: `godot`, `blender`, `krita`, `aseprite` or `vscode` |
 | `keep`, `start` | What to keep, as `folder` or `folder -> new name`, and what to start. Without `start` SourceBK looks for the program |
 | `check` | A small job the finished program has to manage |
@@ -264,7 +276,7 @@ Steps can use `{source}`, `{build}`, `{out}`, `{files}`, `{sample}`, `{temp}`, `
 
 ## A kind of project
 
-The files in `types/` describe the kinds of projects SourceBK recognizes. Each is a recipe with blanks, such as `<preset>`, and says where to find what goes into them. `kind` says what comes out of it, if that isn't a program, and `goes to` which program an add-on is for: `in` is a file of the project, or `@commands`, `@packages` and others for what its build scripts on GitHub say. `find` is a regular expression. If a value can't be found, the project is of another kind, unless there's an `or`, or an `else` that says why it can't be built.
+The files in `types/` describe the kinds of projects SourceBK recognizes. Each is a recipe with blanks, such as `<preset>`, and says where to find what goes into them. `kind` says what comes out of it, if that isn't a program, and `goes to` which program an add-on is for: `in` is a file of the project, or `@commands`, `@packages` and others for what its build scripts on GitHub say. `find` is a regular expression. If a value can't be found, the project is of another kind, unless there's an `or`, or an `else` that says why it can't be built. `first` is a list of ways to find it, of which the first one that fits counts, and `if` says which other values it's for. What several kinds share is in `types/shared`, and `with` brings it in.
 
 ## The parts
 
