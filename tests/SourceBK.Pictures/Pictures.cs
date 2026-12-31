@@ -1357,7 +1357,7 @@ Click("Play Tiny City");
 Wait(1);
 Picture("game, nothing plays it", 700);
 Check("the first time, it asks what plays it", Has(Lang.Games.PlaysIn("Game Boy Color")) && Has(Lang.Games.Pick));
-library.Plays("a.gbc", null, "tiled");
+library.Plays("a.gbc", null, library.Players().First().Id);
 shell.Open(shell.PageOf("tiny-city", Part.Launch));
 Wait(1);
 Picture("game, played by another program", 700);
