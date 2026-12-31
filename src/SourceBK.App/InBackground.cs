@@ -81,6 +81,7 @@ static class InBackground
             Entry entry = library.Find(id) ?? throw new Problem(Lang.Library.Gone(id));
             if (entry.Waiting != null) library.Swap(entry);
             library.Open(library.Find(id)!, file);
+            if (library.Find(id, true) is { Choices.Locked: not null } locked) Library.Leave(locked).GetAwaiter().GetResult(); // Without a window, and only until it's closed.
             return 0;
         }
         catch (Problem ex) { Notice.Show("SourceBK", ex.Message, TimeSpan.FromSeconds(10)); return 1; }

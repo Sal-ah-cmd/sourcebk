@@ -353,6 +353,30 @@ sealed unsafe partial class WindowsProcess : IRunning
     /// <summary>Lets every cage read a folder: the shared tools, which hold nothing private.</summary>
     public static void AllowAll(string folder) => Allow(new SecurityIdentifier("S-1-15-2-1"), folder, false);
 
+    /// <summary>
+    /// Lets one cage put new files and folders into a folder and do what it wants with those. What's in there already stays
+    /// as it is for it. So this may not be handed on to that, as Windows usually does.
+    /// </summary>
+    public static void AllowNew(string name, string folder)
+    {
+        const int add = 0x2 | 0x4; // Files, and folders.
+        SecurityIdentifier who = Identity(name);
+        RawSecurityDescriptor rules = new(new DirectoryInfo(folder).GetAccessControl(AccessControlSections.Access).GetSecurityDescriptorBinaryForm(), 0);
+        RawAcl list = rules.DiscretionaryAcl!;
+        if (list.Cast<GenericAce>().Any(a => a is CommonAce { AceType: AceType.AccessAllowed } own && own.SecurityIdentifier == who && (own.AccessMask & add) == add && (own.AceFlags & AceFlags.InheritOnly) == 0)) return;
+        int at = 0; // After refusals, before what was inherited.
+        while (at < list.Count && (list[at].AceFlags & AceFlags.Inherited) == 0 && list[at].AceType != AceType.AccessAllowed) at++;
+        list.InsertAce(at, new CommonAce(AceFlags.None, AceQualifier.AccessAllowed, add, who, false, null));
+        list.InsertAce(at, new CommonAce(AceFlags.ContainerInherit | AceFlags.ObjectInherit | AceFlags.InheritOnly, AceQualifier.AccessAllowed, (int)(FileSystemRights.Modify | FileSystemRights.DeleteSubdirectoriesAndFiles | FileSystemRights.Synchronize), who, false, null));
+        if ((rules.ControlFlags & ControlFlags.DiscretionaryAclAutoInherited) != 0) rules.SetFlags(rules.ControlFlags | ControlFlags.DiscretionaryAclAutoInheritRequired);
+        byte[] bytes = new byte[rules.BinaryLength];
+        rules.GetBinaryForm(bytes, 0);
+        Must(SetFileSecurityW(folder, 4, bytes), Lang.Build.PrepareSandbox); // The plain function. It touches only this one folder.
+    }
+
+    [LibraryImport("advapi32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetFileSecurityW(string file, uint what, byte[] rules);
+
     /// <summary>Takes back whatever one cage may do in a folder, or with a file.</summary>
     public static void Disallow(string name, string path)
     {

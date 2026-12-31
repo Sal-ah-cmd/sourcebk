@@ -772,7 +772,7 @@ public static class Lang
     {
         public const string Title = "What it can get to", Lock = "Lock it in", LockAbout = "It only gets to its own files and the folders you pick, and has its settings to itself.", Open = "It can get to everything that you can get to, like any program you install.",
             Internet = "Internet", InternetOn = "It can go online.", InternetOff = "It can't go online.", Add = "Add a folder", PickTitle = "Pick a folder that it can use", Remove = "Take it away", FolderAbout = "It can read and change everything in here.", FolderGone = "This folder isn't there right now.",
-            Own = "Its own folder", OwnAbout = "Its settings and what you save there. It shows up in the program as your documents.",
+            Own = "Its own folder", OwnAbout = "Its settings and what you save there. It shows up in the program as your documents. While it's open, Windows shows this folder as a drive, such as B:.",
             Settings = "It started with a copy of its settings. If you let it out, it uses the ones from before again.",
             Still = "It can still see your screen and, while you work in it, what you copy. It goes through SourceBK when you open it, so files you open with it are let in, too.",
             Good = "It started fine locked in when SourceBK tried it.", Bad = "It didn't start well locked in when SourceBK tried it, so it may not work like this.", Unknown = "Not every program works like this. If it doesn't, let it out again.",
@@ -781,6 +781,7 @@ public static class Lang
         public static string TooMuch(string place) => $"That's too much. It includes {place}, or is a part of it, and a program that's locked in shouldn't get there.";
         public static string CouldntLet(string path, string why) => $"Windows doesn't let SourceBK change who gets to {path}: {why}";
         public static string Not(string name) => $"{name} isn't locked in.";
+        public static string Stays(string name) => $"{name} stays locked in. Some of its files aren't what SourceBK installed, and without the lock they could do anything. Its Overview shows them.";
         public static string Drives(string drives) => $"Windows can't lock the files on {drives}. While that's plugged in, this program gets to them.";
         public static string Reach(int folders, bool internet) => $"{(folders == 0 ? OnlyOwn : folders == 1 ? "Its own files and 1 folder" : $"Its own files and {folders} folders")}{(internet ? ", and the internet" : "")}";
         public static string Now(string name, bool on) => on ? $"{name} is locked in from the next time you open it." : $"{name} isn't locked in anymore from the next time you open it.";

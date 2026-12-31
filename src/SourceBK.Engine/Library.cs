@@ -713,6 +713,7 @@ public sealed partial class Library
             int code;
             try { await process.WaitForExitAsync(); code = process.ExitCode; }
             catch (Exception ex) when (ex is InvalidOperationException or global::System.ComponentModel.Win32Exception) { return; } // It handed over to one that was open already.
+            if (entry.Choices.Locked != null) try { await Leave(entry); } catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { }
             try { Ended(entry, code, DateTimeOffset.UtcNow); }
             catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { }
         }
@@ -1016,7 +1017,7 @@ public sealed partial class Library
         Files.Recycle(theirs);
         if (entry.Choices.Locked is { } locked)
         {
-            Locking.TakeBack(entry.Folder);
+            Locking.Leave(entry.Folder);
             foreach (string folder in locked.Folders) try { Locking.Keep(entry.Folder, folder); } catch (Problem) { } // There's no program anymore that could go there.
         }
         if (!what.Choices)

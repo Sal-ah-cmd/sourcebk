@@ -25,6 +25,9 @@ public static class Locking
     /// <summary>True if there's anything of it in there, also while the program isn't locked in anymore.</summary>
     public static bool Used(ProgramFolder program) => Directory.Exists(Home(program)) && Files.List(Home(program)).Count > 0;
 
+    /// <summary>True for the folder of any program that's locked in. It's shown as a drive for as long as the program is open.</summary>
+    internal static bool Its(string folder) => Path.GetFileName(Path.TrimEndingDirectorySeparator(folder)) == "locked";
+
     internal static string Cage(ProgramFolder program) => LocalBuild.Cage(program, "SourceBK.Locked.");
 
     static (string Name, string Folder)[] Places(ProgramFolder program) => OperatingSystem.IsWindows()
@@ -75,7 +78,11 @@ public static class Locking
             Links.Create(at, folder);
         }
         if (!OperatingSystem.IsWindows()) return;
+        WindowsProcess.Allow(cage, f.Locked, false);
+        // Its own files stay as they are. Many programs keep their settings next to themselves, so it can put new ones there, and change those.
         WindowsProcess.Allow(cage, f.App, false);
+        WindowsProcess.AllowNew(cage, f.App);
+        foreach (string file in Library.Theirs(entry).Where(t => !Library.Code(t))) WindowsProcess.Allow(cage, Path.Combine(f.App, file), true);
         if (entry.Choices.Own != null) { Directory.CreateDirectory(Apart.At(entry)); WindowsProcess.Allow(cage, Apart.At(entry), true); }
         foreach (string folder in Folders(entry)) Let(cage, folder);
     }
@@ -100,7 +107,14 @@ public static class Locking
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { throw new Problem(Lang.Locked.CouldntLet(path, ex.Message)); }
     }
 
-    /// <summary>The files it was opened with before are its own no longer.</summary>
+    /// <summary>It's closed. Its drive goes, and the files it was opened with are closed to it again.</summary>
+    internal static void Leave(ProgramFolder program)
+    {
+        Drives.Hide(program.Locked);
+        TakeBack(program);
+    }
+
+    /// <summary>The files it was opened with before are closed to it again.</summary>
     internal static void TakeBack(ProgramFolder program)
     {
         string list = Path.Combine(program.Locked, Given);
@@ -131,15 +145,19 @@ public static class Locking
 
     // ---- Starting ----
 
-    /// <summary>What it's started with. Of the user's own surroundings it gets nothing.</summary>
-    internal static Dictionary<string, string> Surrounded(Entry entry)
+    /// <summary>
+    /// What it's started with. Of the user's own surroundings it gets nothing. Its own folder is on a drive of its own: many
+    /// programs look at every folder on the way to theirs, and what's above it is closed to them. On a drive, nothing is.
+    /// </summary>
+    internal static Dictionary<string, string> Surrounded(Entry entry, string? letter)
     {
         ProgramFolder f = entry.Folder;
+        string Seen(string path) => letter == null ? path : Path.Combine(letter + "\\", Path.GetRelativePath(f.Locked, path));
         Dictionary<string, string> env = Surroundings.Clean();
         env["PATH"] = Surroundings.SystemPath;
-        foreach (string key in new[] { "HOME", "USERPROFILE" }) env[key] = Home(f);
-        foreach (string key in new[] { "TEMP", "TMP", "TMPDIR" }) env[key] = Temp(f);
-        Dictionary<string, string> places = Places(f).ToDictionary(p => p.Name, p => p.Folder);
+        foreach (string key in new[] { "HOME", "USERPROFILE" }) env[key] = Seen(Home(f));
+        foreach (string key in new[] { "TEMP", "TMP", "TMPDIR" }) env[key] = Seen(Temp(f));
+        Dictionary<string, string> places = Places(f).ToDictionary(p => p.Name, p => Seen(p.Folder));
         foreach (string key in new[] { "APPDATA", "XDG_CONFIG_HOME" }) env[key] = places["{appdata}"];
         foreach (string key in new[] { "LOCALAPPDATA", "XDG_DATA_HOME" }) env[key] = places["{localappdata}"];
         foreach ((string name, string value) in Apart.Variables(entry)) env[name] = value;
@@ -159,9 +177,10 @@ public static class Locking
         string cage = Cage(f);
         if (!Library.Running(entry)) // What's open already has everything it needs, and works in there right now.
         {
-            TakeBack(f);
+            Leave(f);
             Furnish(entry);
         }
+        string? letter = Drives.Show(f.Locked);
         if (file != null && Path.GetFullPath(file) is var full && File.Exists(full) && !Folders(entry).Any(d => Files.Inside(d, full)))
         {
             Let(cage, full);
@@ -171,8 +190,8 @@ public static class Locking
         if (entry.Choices.Own != null) write.Add(Apart.At(entry));
         if (Chromium(entry.Exe!)) words.Insert(0, "--no-sandbox");
         if (file != null) words.Add(Path.GetFullPath(file));
-        string folder = startIn.Length > 0 && Folders(entry).Any(d => Files.Inside(d, startIn)) ? startIn : Documents(f);
-        Launch launch = new(entry.Exe!, words, folder, Surrounded(entry)) { Cage = new(cage, entry.Choices.Locked!.Internet, write, file != null && File.Exists(file) ? [f.App, Path.GetFullPath(file)] : [f.App]) };
+        string folder = startIn.Length > 0 && Folders(entry).Any(d => Files.Inside(d, startIn)) ? startIn : letter == null ? Documents(f) : Path.Combine(letter + "\\", Path.GetRelativePath(f.Locked, Documents(f)));
+        Launch launch = new(entry.Exe!, words, folder, Surrounded(entry, letter)) { Cage = new(cage, entry.Choices.Locked!.Internet, write, file != null && File.Exists(file) ? [f.App, Path.GetFullPath(file)] : [f.App]) };
         return OperatingSystem.IsWindows() ? WindowsProcess.Open(launch) : LinuxProcess.Open(launch);
     }
 }
@@ -189,11 +208,26 @@ public sealed partial class Library
         if (entry.Kind is Kinds.Command or Kinds.Files) throw new Problem(Lang.Locked.OnlyPrograms);
         foreach (string folder in how?.Folders ?? []) if (entry.Choices.Locked?.Folders.Contains(folder) != true && Locking.Against(folder, Home.Root) is { } why) throw new Problem(why);
         if (how != null && entry.Choices.Locked == null) Locking.Bring(entry);
+        // It could have put something next to itself that runs once there's no lock.
+        if (how == null && entry.Choices.Locked != null && LookOver(entry).Count > 0) throw new Problem(Lang.Locked.Stays(entry.Recipe.Name));
         foreach (string gone in (entry.Choices.Locked?.Folders ?? []).Except(how?.Folders ?? [], Files.Names)) Locking.Keep(entry.Folder, gone);
-        if (how == null) Locking.TakeBack(entry.Folder);
+        if (how == null && !Running(entry)) Locking.Leave(entry.Folder);
         entry = Change(entry, c => c with { Locked = how });
         if (entry.Installed != null) Put(entry); // Its shortcuts have to go through SourceBK now, or not anymore.
         return entry;
+    }
+
+    /// <summary>Waits until a program that's locked in is closed, with everything it has started, and clears up after it.</summary>
+    public static async Task Leave(Entry entry)
+    {
+        while (InUse(entry.Folder.App)) await Task.Delay(3000).ConfigureAwait(false);
+        Locking.Leave(entry.Folder);
+    }
+
+    /// <summary>Clears up after programs that were closed while no SourceBK was there to see it.</summary>
+    public void Leave()
+    {
+        foreach (Entry entry in Programs()) if (Drives.Shown(entry.Folder.Locked) != null && !InUse(entry.Folder.App)) Locking.Leave(entry.Folder);
     }
 
     /// <summary>One more folder that a program may get into, or one less.</summary>

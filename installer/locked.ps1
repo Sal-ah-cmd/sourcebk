@@ -45,7 +45,23 @@ foreach ($one in ('https://github.com/Orama-Interactive/Pixelorama', 'pixelorama
     if ($link) { Start-Process $link.FullName } else { Check "$id has a shortcut" $false; & $sourcebk open $id }
     $window = Shown $id 60
     Check "$id opens locked in" ($null -ne $window)
-    if (-not $window) { Running $id | ForEach-Object { "     $($_.Name) $($_.MainWindowTitle)" }; Picture "locked, $id"; Stop $id; continue }
+    if (-not $window) {
+        Running $id | ForEach-Object { "     $($_.Name) $($_.MainWindowTitle)" }
+        Picture "locked, $id"
+        Stop $id
+        Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'Application Error'; StartTime = $before } -MaxEvents 3 -ErrorAction SilentlyContinue | ForEach-Object { "     $($_.Message -replace '\s+', ' ')" }
+        # What programs made with a browser write down about themselves
+        $file = "$home2\programs\$id\choices.json"; $choices = Get-Content $file -Raw | ConvertFrom-Json -AsHashtable
+        $choices.arguments = '--enable-logging=file --log-file=B:\home\said.txt --v=0'
+        $choices | ConvertTo-Json -Depth 9 | Set-Content $file
+        & $sourcebk open $id | ForEach-Object { "     $_" }
+        Start-Sleep 15
+        Running $id | ForEach-Object { "     $($_.Name) $($_.MainWindowTitle)" }
+        Stop $id
+        Get-ChildItem "$home2\programs\$id\locked" -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 15 | ForEach-Object { "     $($_.FullName.Substring("$home2\programs\$id".Length))" }
+        Get-ChildItem "$home2\programs\$id\locked" -Recurse -Include said.txt, chrome_debug.log, debug.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_ | Select-Object -First 40 | ForEach-Object { "     | $_" } }
+        continue
+    }
     "     ""$($window.MainWindowTitle)"" after $([int]((Get-Date) - $before).TotalSeconds) seconds"
     Start-Sleep 4
     $caged = @(Running $id | ForEach-Object { [Win.Token]::Caged($_.Id) })
@@ -68,7 +84,7 @@ Close-Window $window
 
 # With a file, and without the lock
 if (Test-Path "$home2\programs\pixelorama") {
-    Start-Process "$app\SourceBK.exe" '--open', 'pixelorama', "`"$private\secret.png`"" -Wait
+    Start-Process "$app\SourceBK.exe" '--open', 'pixelorama', "`"$private\secret.png`"" # Not -Wait. That also waits for the program it opens.
     $window = Shown 'pixelorama' 60
     Start-Sleep 4
     Picture 'locked, with a file'

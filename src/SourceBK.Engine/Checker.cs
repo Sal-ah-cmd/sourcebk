@@ -12,6 +12,7 @@ public static class Checker
         Settings settings = library.Settings;
         if (settings.WaitForFullScreen && Power.FullScreen) { log("Something is running in full screen. Trying again next time."); return news; }
         HashSet<string> before = [.. library.Programs().SelectMany(p => p.Choices.Holes.Select(h => $"{p.Id} {h.Id}"))]; // What was said already.
+        library.Leave();
         foreach ((_, string name) in library.Sweep()) log($"{name}: it was only there to try, and is gone again");
         foreach (Entry shaky in library.Watch(DateTimeOffset.UtcNow))
         {

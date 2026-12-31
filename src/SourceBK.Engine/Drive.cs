@@ -20,7 +20,7 @@ public sealed partial class Drives : IDisposable
         if (!OperatingSystem.IsWindows()) return;
         foreach (char c in Order)
             // One build runs at a time, so a drive that still points into our folder was left behind by a crash.
-            if (Target($"{c}:") is { } there && there.StartsWith(@"\??\", StringComparison.Ordinal) && ours.Any(o => Files.Inside(o, there[4..]))) DefineDosDeviceW(Remove | Exact | Quiet, $"{c}:", there[4..]);
+            if (Target($"{c}:") is { } there && there.StartsWith(@"\??\", StringComparison.Ordinal) && !Locking.Its(there[4..]) && ours.Any(o => Files.Inside(o, there[4..]))) DefineDosDeviceW(Remove | Exact | Quiet, $"{c}:", there[4..]);
         foreach (string folder in folders.Select(Path.GetFullPath))
             foreach (char c in Order)
                 if (Target($"{c}:") == null && DefineDosDeviceW(Quiet, $"{c}:", folder)) { all.Add(($"{c}:", folder)); break; } // If every letter is taken: most builds work without one.
@@ -32,6 +32,24 @@ public sealed partial class Drives : IDisposable
         foreach ((string letter, string folder) in all)
             if (Files.Inside(folder, path)) return Path.GetRelativePath(folder, path) is var rest && rest == "." ? letter + "\\" : Path.Combine(letter + "\\", rest);
         return path;
+    }
+
+    /// <summary>Shows one folder as a drive until it's hidden again, or the user signs out. Null if there's no letter left.</summary>
+    public static string? Show(string folder)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        folder = Path.GetFullPath(folder);
+        if (Shown(folder) is { } there) return there;
+        foreach (char c in Order) if (Target($"{c}:") == null && DefineDosDeviceW(Quiet, $"{c}:", folder)) return $"{c}:";
+        return null;
+    }
+
+    public static string? Shown(string folder) => !OperatingSystem.IsWindows() ? null : Order.Select(c => $"{c}:").FirstOrDefault(l => Files.Names.Equals(Target(l), @"\??\" + Path.GetFullPath(folder)));
+
+    public static void Hide(string folder)
+    {
+        folder = Path.GetFullPath(folder);
+        while (Shown(folder) is { } letter && DefineDosDeviceW(Remove | Exact | Quiet, letter, folder)) { }
     }
 
     static unsafe string? Target(string letter)

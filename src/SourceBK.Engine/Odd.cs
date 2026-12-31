@@ -18,7 +18,7 @@ public sealed partial class Library
         ".ps1", ".psm1", ".bat", ".cmd", ".vbs", ".vbe", ".jse", ".wsf", ".hta", ".msi",
     };
 
-    static bool Code(string file) => Runs.Contains(Path.GetExtension(file)) || !OperatingSystem.IsWindows() && Path.GetExtension(file).Length == 0;
+    internal static bool Code(string file) => Runs.Contains(Path.GetExtension(file)) || !OperatingSystem.IsWindows() && Path.GetExtension(file).Length == 0;
 
     /// <summary>
     /// Compares everything that a program runs with what was installed. Also finds libraries that turned up next to its own,
