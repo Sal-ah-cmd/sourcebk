@@ -11,6 +11,7 @@
       "in": [".rgbds-version", "INSTALL.md", "README.md", "readme.*", "docs/*.md", ".github/workflows/*.yml"],
       "find": ["\\A\\s*v?(\\d+\\.\\d+)", "(?i)rgbds[^\\n\\d]{0,60}v?(\\d+\\.\\d+)", "(?i)rgbds[\\s\\S]{0,120}?version[\"']?\\s*[:=]\\s*[\"']?v?(\\d+\\.\\d+)"], "as": "<it>^", "or": "any"
     },
+    "from": { "in": ["<file>/Makefile", "<file>/makefile", "<file>/GNUmakefile"], "find": "^RGBASM\\s*[:?]?=\\s*\\S*/rgbasm\\s*$", "as": "RGBASM=rgbasm RGBLINK=rgblink RGBFIX=rgbfix", "or": "" },
     "python": { "in": ["<file>/Makefile", "<file>/makefile", "<file>/GNUmakefile", "*.mk"], "find": "\\bpython3?\\b", "as": "any", "or": "" }
   },
   "builds": {
@@ -18,7 +19,7 @@
       "on": ["windows"],
       "takes": { "minutes": [1], "megabytes": 60 },
       "tools": { "rgbds": "<rgbds>", "w64devkit": "any", "python": "<python>" },
-      "steps": ["make -j{jobs}"]
+      "steps": ["make -j{jobs} <from>"]
     }
   }
 }

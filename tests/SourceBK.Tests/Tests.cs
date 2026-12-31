@@ -808,7 +808,7 @@ sealed class Exported(Pretend pretend) : IBuildPlace
             {
                 string folder = Path.Combine(home.Tools, $"{tool}-{version.Version}");
                 Files.Write(Path.Combine(folder, "x"), "x");
-                foreach (string[] own in version.Get.Values.SelectMany(g => g.Add ?? []).Distinct().Select(a => a["bundled:".Length..].Split(" -> "))) Files.Write(Path.Combine(folder, own.ElementAtOrDefault(1) ?? Path.GetFileName(own[0])), File.ReadAllText(Path.Combine(Home.Shipped("bundled"), own[0])));
+                foreach (string[] own in version.Get.Values.SelectMany(g => g.Add ?? []).Where(a => !a.StartsWith("own:", StringComparison.Ordinal)).Distinct().Select(a => a["bundled:".Length..].Split(" -> "))) Files.Write(Path.Combine(folder, own.ElementAtOrDefault(1) ?? Path.GetFileName(own[0])), File.ReadAllText(Path.Combine(Home.Shipped("bundled"), own[0])));
                 Files.Write(Path.Combine(folder, ".fingerprints.json"), Json.Text(Files.Fingerprints(folder)));
             }
     }

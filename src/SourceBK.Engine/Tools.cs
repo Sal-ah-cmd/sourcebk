@@ -252,10 +252,11 @@ public sealed class Toolbox(Home home, string system)
     ReadyTool Unpacked(string key, Tool tool, string version, Portable get, Action<Progress> say, CancellationToken cancel)
     {
         string folder = Folder(key, version), title = Lang.Tools.Getting($"{tool.Name} {version}");
-        // "bundled:node/cage.js" goes next to it, and with "-> bin/x.js" after that into a folder of its own.
-        (string From, string To)[] add = [.. (get.Add ?? []).Select(a => a["bundled:".Length..].Split(" -> ")).Select(a => (a[0], a.ElementAtOrDefault(1) ?? Path.GetFileName(a[0])))];
+        // "bundled:node/cage.js" goes next to it, and with "-> bin/x.js" after that into a folder of its own. "own:" is a file of the tool that's to be there under another name, too.
+        (string From, string To, bool Own)[] add = [.. (get.Add ?? []).Select(a => (Parts: a[(a.IndexOf(':') + 1)..].Split(" -> "), Own: a.StartsWith("own:", StringComparison.Ordinal))).Select(a => (a.Parts[0], a.Parts.ElementAtOrDefault(1) ?? Path.GetFileName(a.Parts[0]), a.Own))];
+        string From((string From, string To, bool Own) one, string root) => Path.Combine(one.Own ? root : Home.Shipped("bundled"), one.From);
         // One that an earlier SourceBK got can be without the files that this one adds, or have older ones.
-        bool Has((string From, string To) one) => Path.Combine(folder, one.To) is var there && File.Exists(there) && Path.Combine(Home.Shipped("bundled"), one.From) is var ours && (!File.Exists(ours) || Files.Hash(ours) == Files.Hash(there));
+        bool Has((string From, string To, bool Own) one) => Path.Combine(folder, one.To) is var there && File.Exists(there) && From(one, folder) is var ours && (!File.Exists(ours) || Files.Hash(ours) == Files.Hash(there));
         if (!Untouched(folder, tool.Name, say) || !add.All(Has))
         {
             say(new(title));
@@ -284,7 +285,7 @@ public sealed class Toolbox(Home home, string system)
                 }
                 finally { File.Delete(archive); }
             }
-            foreach ((string own, string to) in add) File.Copy(Path.Combine(Home.Shipped("bundled"), own), Path.Combine(temp, to), true);
+            foreach (var one in add) File.Copy(From(one, temp), Path.Combine(temp, one.To), true);
             foreach ((string find, string put) in get.Patch ?? []) Patch(Path.Combine(temp, get.Bin, get.Exe!), find, put);
             foreach ((string file, Dictionary<string, string> lines) in get.Change ?? []) Change(Path.Combine(temp, file), lines);
             if (!OperatingSystem.IsWindows() && get.Exe != null) File.SetUnixFileMode(Path.Combine(temp, get.Bin, get.Exe), (UnixFileMode)0b111_101_101);

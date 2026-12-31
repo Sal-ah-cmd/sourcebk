@@ -157,6 +157,9 @@ static class Guesses
         equal("Electron: only what comes before packing", string.Join('|', entry.Steps.Take(2)), "npm run a|npm run b");
         equal("Electron: its own version", entry.Files["electron"].From.EndsWith("/v40.1.2/electron-v40.1.2-win32-x64.zip", StringComparison.Ordinal), true);
         equal("Electron: keeps the icon where it can", entry.Steps[2].MayFail && entry.Steps[3].Otherwise && entry.Steps[2].Run.EndsWith("-c.win.signExecutable=false", StringComparison.Ordinal), true);
+        const string locked = "{ \"node_modules/electron\": { \"version\": \"40.1.2\" }, \"node_modules/electron-builder\": { \"version\": \"26.15.7\" } }";
+        string Unix(string script) => Work(new() { ["package.json"] = package.Replace("npm run a &&", script + " &&"), ["package-lock.json"] = locked }).Tools.GetValueOrDefault("w64devkit", "none");
+        equal("scripts that count on Linux get what they need, and others don't", string.Join(' ', new[] { "rm -rf build", "cp -r a b", "mkdir -p out", "npm run a", "shx rm -rf build", "rimraf build", "npm run confirm -rf" }.Select(Unix)), "any any any none none none none");
         equal("Electron: older ones", Work(new() { ["package.json"] = package, ["package-lock.json"] = "{ \"node_modules/electron\": { \"version\": \"40.1.2\" }, \"node_modules/electron-builder\": { \"version\": \"26.4.0\" } }" }).Steps[2].Run.EndsWith("signAndEditExecutable=false", StringComparison.Ordinal), true);
         const string classic = "# yarn lockfile v1\n\n\nelectron-builder@^26.0.0:\n  version \"26.15.7\"\n\nelectron-to@1:\n  version \"9.9.9\"\n\nelectron@^40.0.0:\n  version \"40.1.2\"\n";
         entry = Work(new() { ["package.json"] = package.Replace("npm run b && ", "yarn b && yarn "), ["yarn.lock"] = classic });

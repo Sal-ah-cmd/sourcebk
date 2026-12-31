@@ -24,6 +24,7 @@ static class Playing
         Recipe boy = Work(temp, ("Makefile", make), ("README.md", "# Box\nBuild it with [RGBDS](https://rgbds.gbdev.io) v0.7.0 and make."))!;
         equal("a Game Boy game", (boy.Type, boy.Kind, boy.Builds["windows-x64"].Tools["rgbds"], boy.Builds["windows-x64"].Tools.ContainsKey("python")), ("Game Boy", Kinds.Game, "0.7^", false));
         equal("one that doesn't say which version", Work(temp, ("Makefile", make + "gfx:\n\tpython3 tools/gfx.py\n"))!.Builds["windows-x64"].Tools is var tools ? (tools["rgbds"], tools["python"]) : default, ("any", "any"));
+        equal("one that looks for its tools somewhere else", Work(temp, ("Makefile", make.Replace("RGBASM := rgbasm", "RGBASM  = ../rgbasm")))!.Builds["windows-x64"].Steps[0].Run, "make -j{jobs} RGBASM=rgbasm RGBLINK=rgblink RGBFIX=rgbfix");
         equal("any other Makefile isn't one", Said(() => Work(temp, ("Makefile", "all:\n\tcc box.c\n"))).Length > 0, true);
         equal("a version of its tools that isn't there anymore gets the next one", Toolbox.Has("rgbds", "0.9^", "windows-x64") && Toolbox.Has("rgbds", "0.5^", "windows-x64"), true);
     }

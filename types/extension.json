@@ -46,7 +46,7 @@
   "builds": {
     "any": {
       "takes": { "minutes": [1], "megabytes": 700 },
-      "tools": { "node": "<node>", "pnpm": "<pnpm>", "yarn": "<yarn>" },
+      "tools": { "node": "<node>", "pnpm": "<pnpm>", "yarn": "<yarn>", "w64devkit": "<unix>" },
       "set": { "PUPPETEER_SKIP_DOWNLOAD": "1", "HUSKY": "0" },
       "get": ["<get>"],
       "scripts": "npm rebuild <scripts>",

@@ -59,7 +59,7 @@
     "windows-x64": {
       "on": ["windows", "linux"],
       "takes": { "minutes": [1], "megabytes": 2000 },
-      "tools": { "node": "<node>", "pnpm": "<pnpm>", "yarn": "<yarn>" },
+      "tools": { "node": "<node>", "pnpm": "<pnpm>", "yarn": "<yarn>", "w64devkit": "<unix>" },
       "files": {
         "electron": {
           "from": "https://github.com/electron/electron/releases/download/v<electron>/electron-v<electron>-win32-x64.zip",

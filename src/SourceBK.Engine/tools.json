@@ -1033,7 +1033,8 @@
               "PYTHONUTF8": "1"
             },
             "add": [
-              "bundled:python/sitecustomize.py -> python/Lib/site-packages/sitecustomize.py"
+              "bundled:python/sitecustomize.py -> python/Lib/site-packages/sitecustomize.py",
+              "own:python/python.exe -> python/python3.exe"
             ]
           },
           "linux-x64": {
