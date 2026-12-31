@@ -84,7 +84,7 @@ Of four Godot projects without releases that it had never seen, Starter Kit City
 
 Of projects that use yarn or pnpm, YouTube Music and Heroic Games Launcher run, and the extensions Stylus, Violentmonkey and ChatHub were built, all after more general fixes. Ferdium, LosslessCut, Web Clipper, GitLens and Tabby don't build, and neither did any of the three that it had never seen: FreeTube, i18n Ally and Iconify for VS Code. Expect less than half here. LosslessCut only lacks a file that a script of its own downloads, so a step for that is all it needs.
 
-Of six Game Boy games, uCity and Back to Color were built. Geometrix and big2small need older tools than they say, libbet needs a Python library, and the old tools that Aevilia asks for don't start in the sandbox.
+Of six Game Boy games, uCity and Back to Color were built. Geometrix, big2small and Aevilia need older tools than SourceBK has or knows about, and libbet needs a Python library.
 
 Up to 0.15.0, nothing was built that asks for Node.js 20. Caprine is one of those. It runs since 0.16.0.
 

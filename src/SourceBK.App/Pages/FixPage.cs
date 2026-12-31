@@ -92,7 +92,6 @@ sealed class FixPage(Recipe recipe, string? id) : Page
 
     TextBox? tools, gets, builds, variables, program;
     string? wrong;
-    string first = "";
 
     static TextBox Box(string name, string text, bool lines = true)
     {
@@ -110,10 +109,7 @@ sealed class FixPage(Recipe recipe, string? id) : Page
         builds = Box(Lang.Fixing.Builds, Lines(build.Steps.Select(s => s.Run)));
         variables = Box(Lang.Fixing.Variables, Lines(build.Set.Select(s => $"{s.Key}={s.Value}")));
         program = Box(Lang.Fixing.Program, build.Start ?? "", false);
-        first = Typed();
     }
-
-    string Typed() => string.Join('\0', new[] { tools, gets, builds, variables, program }.Select(b => b?.Text));
 
     OwnSteps Now() => OwnSteps.Read(tools!.Text ?? "", gets!.Text ?? "", builds!.Text ?? "", variables!.Text ?? "", program!.Text ?? "", recipe, Library.System);
 

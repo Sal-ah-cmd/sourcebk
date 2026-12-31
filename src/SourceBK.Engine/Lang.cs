@@ -427,7 +427,7 @@ public static class Lang
         public const string Program = "The program to open", ProgramAbout = "Its file in what was built, such as bin/box.exe. Leave it empty, and SourceBK looks for it.";
         public const string Words = "{source} is the project's folder, {build} is for build files, and what's in {out} at the end is the program. {version} and {jobs} work, too.";
         public const string SaveBuild = "Save and build", Save = "Save", Reset = "Back to SourceBK's steps", ResetRecipe = "Back to the recipe's steps", Yours = "These are your own steps. They stay for new versions.", Own = "Write the steps yourself",
-            OwnAbout = "If you know how this project is built, you can type in the commands.", AddOne = "Add a tool", Saved = "Saved.", WentBack = "It's built the way it was before.", Changed = "You've changed something here. It isn't saved yet.";
+            OwnAbout = "If you know how this project is built, you can type in the commands.", AddOne = "Add a tool", Saved = "Saved.", WentBack = "It's built the way it was before.";
     }
 
     public static class Picking
@@ -649,7 +649,6 @@ public static class Lang
         public const string LockPlayer = "This game runs inside another program. Lock that one in.";
         public static string PlaysIn(string console) => $"This is a game for the {console}";
         public static string PlaysAbout(string console) => $"Another program has to play it. What you pick here plays all your games for the {console}.";
-        public static string PlayedBy(string name) => $"Played by {name}";
         public const string With = "Play it with", None = "Nothing yet", Pick = "Another program on this PC", PickTitle = "Pick a program that plays this game", Programs = "Programs", Play = "Play", Change = "Change",
             Saves = "What it saves next to the game is kept when a new version goes in, and is in its backups.";
         public static string Now(string console, string? player) => player == null ? $"No program plays games for the {console} yet." : $"{player} plays games for the {console}.";
