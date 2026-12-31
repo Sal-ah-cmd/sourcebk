@@ -81,7 +81,9 @@ static class Used
         equal("one that's made with a framework has no manifest yet", Guess(new() { ["package.json"] = package.Replace("build:", "x:"), ["package-lock.json"] = "{}" }).Steps, "npm run build");
         equal("on every system", Guess(new() { ["package.json"] = package, ["package-lock.json"] = "{}", ["src/manifest.json"] = Manifest3() }, system: "linux-x64").Kind, Kinds.Extension);
         equal("one that can be used as it is", Guess(new() { ["manifest.json"] = Manifest3(), ["back.js"] = "", ["package.json"] = """{ "scripts": { "test": "x" } }""" }), ("Browser extension without a build", Kinds.Extension, "", No));
-        equal("yarn and pnpm aren't there yet", Said(() => Guess(new() { ["package.json"] = package, ["yarn.lock"] = "" })).Contains("yarn or pnpm"), true);
+        equal("one with yarn", Guess(new() { ["package.json"] = package, ["yarn.lock"] = "# yarn lockfile v1\n" }).Steps, "yarn run build:chrome");
+        equal("one with pnpm", Guess(new() { ["package.json"] = package, ["pnpm-lock.yaml"] = "lockfileVersion: '9.0'\n" }).Steps, "pnpm run build:chrome");
+        equal("one that doesn't say which parts it needs", Said(() => Guess(new() { ["package.json"] = package })).Contains("npm, yarn and pnpm"), true);
         equal("a web app isn't an extension", Said(() => Guess(new() { ["package.json"] = """{ "scripts": { "build": "vite build" } }""", ["package-lock.json"] = "{}", ["public/manifest.json"] = """{ "name": "App" }""" })).Length > 0, true);
 
         string made = Path.Combine(temp, "made");

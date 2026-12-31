@@ -354,7 +354,7 @@ try
                 return 0;
             }
             if (entry.Recipe.For(library.System) is not { } build || build.Get.Count == 0 && build.Scripts == null) { Console.WriteLine(Lang.Sites.None); return 0; }
-            foreach (string site in Toolbox.Sites(build, entry.Choices, build.Scripts != null && build.Scripts.Run == entry.Choices.Scripts)) Console.WriteLine(entry.Choices.Sites.Contains(site) ? $"{site}  {Lang.Sites.Yours}" : site);
+            foreach (string site in Toolbox.Sites(build, entry.Choices, Packages.Allowed(entry, build))) Console.WriteLine(entry.Choices.Sites.Contains(site) ? $"{site}  {Lang.Sites.Yours}" : site);
             foreach (string site in Library.Refused(entry)) Console.WriteLine($"{site}  {Lang.Sites.Refused}");
             return 0;
         }

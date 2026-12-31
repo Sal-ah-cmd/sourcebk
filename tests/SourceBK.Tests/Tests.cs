@@ -46,6 +46,7 @@ Group("asking", () =>
     Asking.Steps(Equal, Path.Combine(temp, "asking steps"));
     Asking.Moved(Equal, Path.Combine(temp, "asking moved"));
     Asking.Scripts(Equal, Path.Combine(temp, "asking scripts"));
+    Asking.Later(Equal, Path.Combine(temp, "asking later"));
 });
 Group("shelves", () =>
 {
@@ -778,9 +779,9 @@ sealed class Pretend : ISource, IBuildPlace
         List<string> words = Runner.Fill(step.Command, room.Values, room.Lists);
         Ran.Add((internet ? "internet: " : "") + string.Join(' ', words));
         if (Broken) return 1;
-        if (words[0] is "npm" or "node")
+        if (words[0] is "npm" or "node" or "pnpm" or "yarn")
         {
-            if (words[0] == "npm") return 0;
+            if (words[0] != "node") return words.Contains("--immutable") ? 1 : 0;
             if (Needs != null && !Ran.Any(r => r.Contains(Needs))) return 1;
             string app = Path.Combine(room.Program.Build, "app", "win-unpacked"); // As electron-builder would do it.
             Files.Write(Path.Combine(app, "box.exe"), "MZ");
@@ -802,8 +803,10 @@ sealed class Exported(Pretend pretend) : IBuildPlace
         foreach (string tool in tools)
             foreach (ToolVersion version in Toolbox.Catalog[tool].Versions)
             {
-                Files.Write(Path.Combine(home.Tools, $"{tool}-{version.Version}", "x"), "x");
-                Files.Write(Path.Combine(home.Tools, $"{tool}-{version.Version}", ".fingerprints.json"), $$"""{"x":"{{Files.Hash(Path.Combine(home.Tools, $"{tool}-{version.Version}", "x"))}}"}""");
+                string folder = Path.Combine(home.Tools, $"{tool}-{version.Version}");
+                Files.Write(Path.Combine(folder, "x"), "x");
+                foreach (string[] own in version.Get.Values.SelectMany(g => g.Add ?? []).Distinct().Select(a => a["bundled:".Length..].Split(" -> "))) Files.Write(Path.Combine(folder, own.ElementAtOrDefault(1) ?? Path.GetFileName(own[0])), File.ReadAllText(Path.Combine(Home.Shipped("bundled"), own[0])));
+                Files.Write(Path.Combine(folder, ".fingerprints.json"), Json.Text(Files.Fingerprints(folder)));
             }
     }
 

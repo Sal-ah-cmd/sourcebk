@@ -1,3 +1,5 @@
 * text=auto
 *.png binary
 *.ico binary
+*.cmd text eol=crlf
+tools/node/pnpm text eol=lf

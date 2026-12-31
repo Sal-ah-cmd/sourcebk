@@ -23,30 +23,34 @@
       ],
       "take": "file"
     },
-    "lock": {
-      "in": "package-lock.json", "take": "file",
-      "else": "This extension gets its parts with yarn or pnpm, or doesn't say which versions of them it needs. SourceBK only knows npm so far."
-    },
+    "parts": { "with": "node" },
     "name": { "in": ["<what>"], "find": "^\\s*\"name\"\\s*:\\s*\"(?!__MSG_)([^\"]{2,60})\"", "or": "<repo>" },
     "summary": { "in": "package.json", "find": "\"description\"\\s*:\\s*\"([^\"]{1,90})\"", "or": "" },
-    "node": { "in": "@node", "find": "^v?(\\d+)", "as": "<it>^", "or": "any" },
     "own": {
-      "in": "package.json", "find": "\"(preinstall|install|postinstall|prepare)\"\\s*:\\s*\"(?![\\^~*\\d]|husky|npx husky|simple-git-hooks|lefthook)", "take": "all", "join": " && try: npm run ", "as": "try: npm run <it>", "or": ""
+      "in": "package.json", "find": "\"(preinstall|install|postinstall|prepare)\"\\s*:\\s*\"(?![\\^~*\\d]|husky|npx husky|simple-git-hooks|lefthook)", "take": "all", "join": " && try: <manager> run ", "as": "try: <manager> run <it>", "or": ""
     },
     "scripts": {
-      "in": "package-lock.json",
-      "find": "\"(?:[^\"]*/)?node_modules/(?!(?:esbuild|fsevents|core-js|core-js-pure|puppeteer|playwright|chromedriver|geckodriver|spawn-sync|nx|husky|unrs-resolver)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
-      "take": "pairs", "or": ""
+      "first": [
+        {
+          "if": { "manager": "npm" },
+          "in": "package-lock.json",
+          "find": "\"(?:[^\"]*/)?node_modules/(?!(?:esbuild|fsevents|core-js|core-js-pure|puppeteer|playwright|chromedriver|geckodriver|spawn-sync|nx|husky|unrs-resolver)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
+          "take": "pairs"
+        },
+        { "if": { "manager": "pnpm" }, "as": "*" },
+        { "if": { "manager": "yarn" }, "as": "*" }
+      ],
+      "or": ""
     }
   },
   "builds": {
     "any": {
       "takes": { "minutes": [1], "megabytes": 700 },
-      "tools": { "node": "<node>" },
+      "tools": { "node": "<node>", "pnpm": "<pnpm>", "yarn": "<yarn>" },
       "set": { "PUPPETEER_SKIP_DOWNLOAD": "1", "HUSKY": "0" },
-      "get": ["npm ci --no-audit --no-fund --ignore-scripts"],
+      "get": ["<get>"],
       "scripts": "npm rebuild <scripts>",
-      "steps": ["<own>", "npm run <script>"]
+      "steps": ["<own>", "<manager> run <script>"]
     }
   }
 }

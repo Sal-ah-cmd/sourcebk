@@ -135,6 +135,58 @@ static partial class Asking
         equal("by name and version", library.Find("box")!.Question?.Scripts, "npm rebuild @tiny/sound-box@2.1.1");
     }
 
+    /// <summary>The lists of yarn and pnpm don't say which parts bring scripts. That only shows once they're here.</summary>
+    public static void Later(Action<string, object?, object?> equal, string temp)
+    {
+        string look = Path.Combine(temp, "look");
+        foreach ((string file, string text) in new Dictionary<string, string>
+        {
+            ["node_modules/plain/package.json"] = """{ "name": "plain", "version": "1.0.0", "scripts": { "test": "x" } }""", ["node_modules/esbuild/package.json"] = """{ "name": "esbuild", "version": "1.0.0", "scripts": { "postinstall": "x" } }""",
+            ["node_modules/@tiny/sound-box/package.json"] = """{ "name": "@tiny/sound-box", "version": "2.1.0-beta.3", "scripts": { "install": "x" } }""", ["node_modules/@tiny/sound-box/lib/node_modules/no/package.json"] = """{ "name": "no", "version": "1.0.0", "scripts": { "install": "x" } }""",
+            ["node_modules/plain/node_modules/deep/package.json"] = """{ "name": "deep", "version": "3.0.0" }""", ["node_modules/plain/node_modules/deep/binding.gyp"] = "{}", ["apps/one/node_modules/other/package.json"] = """{ "name": "other", "version": "1.2.3", "scripts": { "preinstall": "x" } }""",
+            ["node_modules/bad/package.json"] = """{ "name": "--global", "version": "1.0.0", "scripts": { "install": "x" } }""", ["node_modules/worse/package.json"] = """{ "name": "worse", "version": "1 && x", "scripts": { "install": "x" } }""", ["node_modules/broken/package.json"] = "{",
+            ["node_modules/.bin/x"] = "", ["node_modules/lists/package.json"] = """{ "name": ["x"], "scripts": [] }""",
+        }) Files.Write(Path.Combine(look, file), text);
+        equal("packages that want to run something", string.Join(' ', Packages.WithScripts(look)), "@tiny/sound-box@2.1.0-beta.3 deep@3.0.0 other@1.2.3");
+
+        string Part(string version) => $$"""{ "name": "sound", "version": "{{version}}", "scripts": { "install": "x" } }""";
+        Pretend project = new() { Tags = ["v1.0"], Project = new() { ["package.json"] = Package, ["pnpm-lock.yaml"] = "lockfileVersion: '9.0'\n\npackages:\n\n  electron@40.1.2:\n    x: 1\n", ["node_modules/sound/package.json"] = Part("1.0.0") } };
+        Home home = new(Path.Combine(temp, "home"));
+        Exported.Tools(home, "node", "pnpm");
+        Library library = new(home, "windows-x64", project, project);
+        Recipe recipe = library.WorkOut("https://example.com/someone/box", _ => { }, default).Recipe;
+        library.Look(library.Add(recipe));
+        string files = Path.Combine(home.Program("box").Downloads, "electron");
+        Files.Write(Path.Combine(files, "electron.exe"), "x");
+        Files.Write(files + ".txt", "print " + recipe.Builds["windows-x64"].Files["electron"].From);
+        project.Needs = "npm rebuild";
+        equal("it doesn't build without them", Said(() => Build(library, "box", "v1.0")), nameof(BuildProblem));
+        equal("the user is asked, by name and version", library.Find("box")!.Question?.Scripts, "npm rebuild sound@1.0.0");
+        equal("nothing of them has run", project.Ran.Any(r => r.Contains("rebuild")), false);
+        project.Ran.Clear();
+        library.Agree(library.Find("box")!);
+        equal("then they do", Build(library, "box", "v1.0"), Outcome.Installed);
+        equal("with internet, and nothing else does", string.Join('|', project.Ran.Where(r => r.StartsWith("internet: ", StringComparison.Ordinal))), "internet: pnpm install --frozen-lockfile --ignore-scripts|internet: npm rebuild sound@1.0.0");
+        equal("electron-builder leaves them alone", project.Ran.Any(r => r.Contains("-c.npmRebuild=false")), true);
+        project.Tags.Add("v1.1");
+        project.Project["node_modules/sound/package.json"] = Part("1.0.1");
+        void Other() => File.Delete(Path.Combine(home.Program("box").Given, "parts.txt")); // Here every version is the same commit.
+        Other();
+        library.Look(library.Find("box")!);
+        project.Ran.Clear();
+        equal("other ones are asked about before they run", (Said(() => Build(library, "box", "v1.1")), string.Join('|', project.Ran)), (nameof(Unanswered), "internet: pnpm install --frozen-lockfile --ignore-scripts"));
+        equal("by name and version, too", library.Find("box")!.Question?.Scripts, "npm rebuild sound@1.0.1");
+        library.Agree(library.Find("box")!);
+        equal("and go on from there", Build(library, "box", "v1.1"), Outcome.Installed);
+        project.Tags.Add("v1.2");
+        project.Project["node_modules/sound/package.json"] = """{ "name": "sound", "version": "1.0.2" }""";
+        project.Needs = null;
+        Other();
+        library.Look(library.Find("box")!);
+        project.Ran.Clear();
+        equal("a version without any needs no answer", (Build(library, "box", "v1.2"), project.Ran.Any(r => r.Contains("rebuild"))), (Outcome.Installed, false));
+    }
+
     [GeneratedRegex("""\$?"(?:[A-Z][a-z']+|\{[^}"]*\})(?:'s)? [a-z]""")] private static partial Regex Sentence();
     [GeneratedRegex("""(?:Ui\.(?:Text|Quiet|Title|Heading|Button|Setting|Switch|Note)|Problem|News|SetName|Progress|say\(new)\(\$?"[^"]*[A-Za-z]{2}""")] private static partial Regex Shown();
 

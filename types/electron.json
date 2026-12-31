@@ -9,34 +9,48 @@
       "in": "package.json", "find": "\"electron-builder\"\\s*:\\s*\"[^\"]*\"", "take": "file",
       "else": "This Electron app isn't packed with electron-builder, the only way SourceBK knows so far."
     },
-    "lock": {
-      "in": "package-lock.json", "take": "file",
-      "else": "This project gets its parts with yarn or pnpm. SourceBK only knows npm so far."
-    },
+    "parts": { "with": "node" },
     "electron": {
-      "in": "package-lock.json", "find": "\"node_modules/electron\":\\s*\\{\\s*\"version\":\\s*\"([\\w.-]+)\"",
+      "first": [
+        { "in": ["package-lock.json", "npm-shrinkwrap.json"], "find": "\"node_modules/electron\":\\s*\\{\\s*\"version\":\\s*\"([\\w.-]+)\"" },
+        { "in": "pnpm-lock.yaml", "find": ["^ +'?electron'?:\\s+specifier: [^\\n]+\\s+version: (\\d[\\w.-]*)", "^  '?/?electron[@/](\\d[\\w.-]*)'?:"] },
+        { "in": "yarn.lock", "find": ["^\"?electron@[^\\n]*:\\s+version \"(\\d[\\w.-]*)\"", "^\"electron@[^\\n]*\":\\s+version: (\\d[\\w.-]*)"] }
+      ],
       "else": "SourceBK can't tell which version of Electron this project uses."
     },
     "name": { "in": "package.json", "find": "\"productName\"\\s*:\\s*\"([^\"]+)\"", "or": "<repo>" },
     "summary": { "in": "package.json", "find": "\"description\"\\s*:\\s*\"([^\"]{1,90})\"", "or": "" },
-    "node": { "in": "@node", "find": "^v?(\\d+)", "as": "<it>^", "or": "any" },
     "sign": {
-      "in": "package-lock.json", "find": "\"node_modules/electron-builder\":\\s*\\{\\s*\"version\":\\s*\"(?:26\\.(?:1[2-9]|[2-9]\\d)|2[7-9]|[3-9]\\d)\\.", "take": "file",
+      "in": ["package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock"],
+      "find": [
+        "\"node_modules/electron-builder\":\\s*\\{\\s*\"version\":\\s*\"(?:26\\.(?:1[2-9]|[2-9]\\d)|2[7-9]|[3-9]\\d)\\.",
+        "^  '?/?electron-builder[@/](?:26\\.(?:1[2-9]|[2-9]\\d)|2[7-9]|[3-9]\\d)\\.",
+        "^\"?electron-builder@[^\\n]*:\\s+version:? \"?(?:26\\.(?:1[2-9]|[2-9]\\d)|2[7-9]|[3-9]\\d)\\."
+      ],
+      "take": "file",
       "as": "-c.win.signExecutable=false", "or": "-c.win.signAndEditExecutable=false"
     },
     "own": {
-      "in": "package.json", "find": "\"(preinstall|install|postinstall|prepare)\"\\s*:\\s*\"(?![\\^~*\\d])", "take": "all", "join": " && try: npm run ", "as": "try: npm run <it>", "or": ""
+      "in": "package.json", "find": "\"(preinstall|install|postinstall|prepare)\"\\s*:\\s*\"(?![\\^~*\\d])", "take": "all", "join": " && try: <manager> run ", "as": "try: <manager> run <it>", "or": ""
     },
     "scripts": {
-      "in": "package-lock.json",
-      "find": "\"(?:[^\"]*/)?node_modules/(?!(?:electron|electron-winstaller|esbuild|fsevents|core-js|core-js-pure)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
-      "take": "pairs", "or": ""
+      "first": [
+        {
+          "if": { "manager": "npm" },
+          "in": "package-lock.json",
+          "find": "\"(?:[^\"]*/)?node_modules/(?!(?:electron|electron-winstaller|esbuild|fsevents|core-js|core-js-pure)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
+          "take": "pairs"
+        },
+        { "if": { "manager": "pnpm" }, "as": "*" },
+        { "if": { "manager": "yarn" }, "as": "*" }
+      ],
+      "or": ""
     },
     "prepare": {
       "in": "package.json",
       "find": [
-        "\"[\\w:.-]*win[\\w:.-]*\"\\s*:\\s*\"((?:[^\"&]+&&\\s*)+?)(?:npx )?electron-builder\\b",
-        "\"[\\w:.-]*(?:dist|pack|release|publish|build|make)[\\w:.-]*\"\\s*:\\s*\"((?:[^\"&]+&&\\s*)+?)(?:npx )?electron-builder\\b"
+        "\"[\\w:.-]*win[\\w:.-]*\"\\s*:\\s*\"((?:[^\"&]+&&\\s*)+?)(?:(?:npx|pnpm exec|pnpm|yarn run|yarn) )?electron-builder\\b",
+        "\"[\\w:.-]*(?:dist|pack|release|publish|build|make)[\\w:.-]*\"\\s*:\\s*\"((?:[^\"&]+&&\\s*)+?)(?:(?:npx|pnpm exec|pnpm|yarn run|yarn) )?electron-builder\\b"
       ],
       "or": ""
     }
@@ -45,7 +59,7 @@
     "windows-x64": {
       "on": ["windows", "linux"],
       "takes": { "minutes": [1], "megabytes": 2000 },
-      "tools": { "node": "<node>" },
+      "tools": { "node": "<node>", "pnpm": "<pnpm>", "yarn": "<yarn>" },
       "files": {
         "electron": {
           "from": "https://github.com/electron/electron/releases/download/v<electron>/electron-v<electron>-win32-x64.zip",
@@ -57,7 +71,7 @@
         "ELECTRON_SKIP_BINARY_DOWNLOAD": "1", "CSC_IDENTITY_AUTO_DISCOVERY": "false",
         "npm_config_runtime": "electron", "npm_config_target": "<electron>", "npm_config_disturl": "https://electronjs.org/headers"
       },
-      "get": ["npm ci --no-audit --no-fund --ignore-scripts"],
+      "get": ["<get>"],
       "scripts": "npm rebuild <scripts>",
       "steps": [
         "<own>",

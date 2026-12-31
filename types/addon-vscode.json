@@ -6,31 +6,43 @@
   "order": 7,
   "read": {
     "code": { "in": "package.json", "find": "\"engines\"\\s*:\\s*\\{[^{}]*\"vscode\"\\s*:", "take": "file" },
-    "lock": {
-      "in": "package-lock.json", "take": "file",
-      "else": "This extension gets its parts with yarn or pnpm, or doesn't say which versions of them it needs. SourceBK only knows npm so far."
-    },
+    "parts": { "with": "node" },
     "vsce": {
-      "in": "package-lock.json", "find": "\"node_modules/((?:@vscode/)?vsce)\"\\s*:\\s*\\{",
+      "in": ["package-lock.json", "package.json"], "find": ["\"node_modules/((?:@vscode/)?vsce)\"\\s*:\\s*\\{", "\"((?:@vscode/)?vsce)\"\\s*:\\s*\""],
       "else": "This VS Code extension doesn't bring the tool that packs it, and SourceBK doesn't have one of its own yet."
+    },
+    "bundled": {
+      "first": [
+        { "if": { "manager": "pnpm" }, "as": "--no-dependencies" },
+        { "if": { "yarn": "3^" }, "as": "--no-dependencies" },
+        { "if": { "yarn": "4^" }, "as": "--no-dependencies" }
+      ],
+      "or": ""
     },
     "name": { "in": "package.json", "find": ["\"displayName\"\\s*:\\s*\"(?!%)([^\"]+)\"", "\"name\"\\s*:\\s*\"([^\"]+)\""], "or": "<repo>" },
     "summary": { "in": "package.json", "find": "\"description\"\\s*:\\s*\"(?!%)([^\"]{1,90})\"", "or": "" },
-    "node": { "in": "@node", "find": "^v?(\\d+)", "as": "<it>^", "or": "any" },
     "scripts": {
-      "in": "package-lock.json",
-      "find": "\"(?:[^\"]*/)?node_modules/(?!(?:esbuild|fsevents|core-js|keytar|playwright|puppeteer|@vscode/vsce-sign|unrs-resolver)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
-      "take": "pairs", "or": ""
+      "first": [
+        {
+          "if": { "manager": "npm" },
+          "in": "package-lock.json",
+          "find": "\"(?:[^\"]*/)?node_modules/(?!(?:esbuild|fsevents|core-js|keytar|playwright|puppeteer|@vscode/vsce-sign|unrs-resolver)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
+          "take": "pairs"
+        },
+        { "if": { "manager": "pnpm" }, "as": "*" },
+        { "if": { "manager": "yarn" }, "as": "*" }
+      ],
+      "or": ""
     }
   },
   "builds": {
     "any": {
       "takes": { "minutes": [1], "megabytes": 700 },
-      "tools": { "node": "<node>" },
+      "tools": { "node": "<node>", "pnpm": "<pnpm>", "yarn": "<yarn>" },
       "goes to": "vscode",
-      "get": ["npm ci --no-audit --no-fund --ignore-scripts"],
+      "get": ["<get>"],
       "scripts": "npm rebuild <scripts>",
-      "steps": ["node node_modules/<vsce>/vsce package --allow-missing-repository --skip-license --allow-star-activation -o {out}/<repo>.vsix"]
+      "steps": ["node node_modules/<vsce>/vsce package --allow-missing-repository --skip-license --allow-star-activation <bundled> -o {out}/<repo>.vsix"]
     }
   }
 }

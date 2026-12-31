@@ -175,7 +175,7 @@ static int listen_here(void) {
   return ntohs(at.sin_port);
 }
 
-static const char* const told[] = { "HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "npm_config_proxy", "npm_config_https_proxy" };
+static const char* const told[] = { "HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy", "npm_config_proxy", "npm_config_https_proxy", "YARN_HTTP_PROXY", "YARN_HTTPS_PROXY" };
 #define TOLD (int)(sizeof told / sizeof *told)
 
 #ifdef _WIN32

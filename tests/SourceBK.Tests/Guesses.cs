@@ -158,7 +158,21 @@ static class Guesses
         equal("Electron: its own version", entry.Files["electron"].From.EndsWith("/v40.1.2/electron-v40.1.2-win32-x64.zip", StringComparison.Ordinal), true);
         equal("Electron: keeps the icon where it can", entry.Steps[2].MayFail && entry.Steps[3].Otherwise && entry.Steps[2].Run.EndsWith("-c.win.signExecutable=false", StringComparison.Ordinal), true);
         equal("Electron: older ones", Work(new() { ["package.json"] = package, ["package-lock.json"] = "{ \"node_modules/electron\": { \"version\": \"40.1.2\" }, \"node_modules/electron-builder\": { \"version\": \"26.4.0\" } }" }).Steps[2].Run.EndsWith("signAndEditExecutable=false", StringComparison.Ordinal), true);
-        refused("Electron with yarn", () => Work(new() { ["package.json"] = package, ["yarn.lock"] = "" }));
+        const string classic = "# yarn lockfile v1\n\n\nelectron-builder@^26.0.0:\n  version \"26.15.7\"\n\nelectron-to@1:\n  version \"9.9.9\"\n\nelectron@^40.0.0:\n  version \"40.1.2\"\n";
+        entry = Work(new() { ["package.json"] = package.Replace("npm run b && ", "yarn b && yarn "), ["yarn.lock"] = classic });
+        equal("Electron with yarn", $"{string.Join('|', entry.Get.Concat(entry.Steps.Take(2)))} {entry.Tools["yarn"]} {entry.Tools.ContainsKey("pnpm")}", "yarn install --frozen-lockfile --ignore-scripts --ignore-engines --non-interactive|npm run a|yarn b 1^ False");
+        equal("its own version of Electron", entry.Files["electron"].From.Contains("/v40.1.2/") && entry.Steps[2].Run.EndsWith("-c.win.signExecutable=false", StringComparison.Ordinal), true);
+        entry = Work(new() { ["package.json"] = package, ["yarn.lock"] = "# This file is generated\n\n__metadata:\n  version: 10\n  cacheKey: 10c0\n\n\"electron@npm:^40.0.0\":\n  version: 40.1.2\n  resolution: \"electron@npm:40.1.2\"\n" });
+        equal("a newer yarn", $"{string.Join('|', entry.Get)} {entry.Tools["yarn"]} {entry.Files["electron"].From.Contains("/v40.1.2/")}", "try: yarn install --immutable --mode=skip-build|or: yarn install --mode=skip-build 4^ True");
+        equal("and one in between", Work(new() { ["package.json"] = package, ["yarn.lock"] = "__metadata:\n  version: 6\n  cacheKey: 8\n\n\"electron@npm:^40.0.0\":\n  version: 40.1.2\n" }).Tools["yarn"], "3^");
+        const string locks = "lockfileVersion: '9.0'\n\nimporters:\n\n  .:\n    devDependencies:\n      electron:\n        specifier: ^40.0.0\n        version: 40.1.2\n      electron-builder:\n        specifier: ^26.0.0\n        version: 26.15.7(electron@40.1.2)\n\npackages:\n\n  electron-builder@26.15.7:\n    hasBin: true\n\n  electron@40.1.2:\n    hasBin: true\n";
+        entry = Work(new() { ["package.json"] = package.Replace("npm run", "pnpm").Replace("electron-builder -w", "pnpm electron-builder -w"), ["pnpm-lock.yaml"] = "---\n" + locks });
+        equal("Electron with pnpm", $"{string.Join('|', entry.Get.Concat(entry.Steps.Take(2)))} {entry.Tools["pnpm"]} {entry.Tools.ContainsKey("yarn")} {entry.Scripts}", "pnpm install --frozen-lockfile --ignore-scripts|pnpm a|pnpm b 12^ False npm rebuild *");
+        equal("and its own version of it", entry.Files["electron"].From.Contains("/v40.1.2/") && entry.Steps[2].Run.EndsWith("-c.win.signExecutable=false", StringComparison.Ordinal), true);
+        string Pnpm(string lockfile, string more = "") => Work(new() { ["package.json"] = package[..^1] + $", {more} \"x\": 1 }}", ["pnpm-lock.yaml"] = lockfile }).Tools["pnpm"];
+        equal("the pnpm that a project was made with", string.Join(' ', Pnpm(locks, "\"packageManager\": \"pnpm@10.2.0\","), Pnpm(locks, "\"packageManager\": \"pnpm@12.2.0\","), Pnpm(locks, "\n  \"pnpm\": { \"overrides\": {} },"),
+            Pnpm("lockfileVersion: '6.0'\n\npackages:\n\n  /electron@40.1.2:\n    x: 1\n"), Pnpm("lockfileVersion: 5.4\n\npackages:\n\n  /electron/40.1.2:\n    x: 1\n")), "10^ 12^ 10^ 8^ 7^");
+        refused("Electron without a list of its parts", () => Work(new() { ["package.json"] = package }));
 
         entry = Work(new()
         {

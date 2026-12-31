@@ -73,7 +73,7 @@ sealed class BuildPart(string id) : Page
             return Ui.Sides(Ui.Column(2, Ui.Text(site, bold: true), Ui.Quiet(about, "Small")), button);
         }
         List<Control> rows = [.. entry.Choices.Sites.Select(s => Line(s, Lang.Sites.Yours, Lang.Sites.Forbid, false)), .. Library.Refused(entry).Select(s => Line(s, Lang.Sites.Refused, Lang.Sites.Allow, true))];
-        return Ui.Column(8, Ui.Heading(Lang.Sites.Title), Ui.Quiet(Lang.Sites.About(Toolbox.Sites(build, entry.Choices with { Sites = [] }, build.Scripts != null && build.Scripts.Run == entry.Choices.Scripts))), rows.Count == 0 ? null : Ui.Rows(rows));
+        return Ui.Column(8, Ui.Heading(Lang.Sites.Title), Ui.Quiet(Lang.Sites.About(Toolbox.Sites(build, entry.Choices with { Sites = [] }, Packages.Allowed(entry, build)))), rows.Count == 0 ? null : Ui.Rows(rows));
     }
 
     /// <summary>The user's own changes to the code, and whether they're in the program yet.</summary>

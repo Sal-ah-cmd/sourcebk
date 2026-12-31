@@ -120,7 +120,14 @@ public sealed class LocalBuild : IBuildPlace
             if (!File.Exists(exe)) exe = Runner.Find(Path.GetFileName(exe), [Path.GetDirectoryName(exe)!]) ?? throw new BuildProblem(Lang.Build.NeedsFile(words[0]));
             if (!Files.Inside(Seen(room.Program, room.Program.Work), exe) && !room.Path.Concat(room.Readable).Any(p => Files.Inside(p, exe))) throw new Problem(Lang.Recipe.Starts(exe));
         }
-        else exe = Runner.Find(exe, room.Path) ?? throw new Problem(Lang.Build.NeedsTool(words[0]));
+        else if (Runner.Find(exe, room.Path) is { } there) exe = there;
+        else if (room.Commands.TryGetValue("npm", out string? npm) && File.Exists(Path.Combine(source, "node_modules", ".bin", exe)))
+        {
+            // A tool that came with the project's parts. In npm's own scripts those can be called by their name alone.
+            words = [.. Runner.Fill(npm, room.Values, room.Lists), "exec", "--offline", "--", .. words];
+            exe = Runner.Find(words[0], room.Path) ?? words[0];
+        }
+        else throw new Problem(Lang.Build.NeedsTool(words[0]));
         if (OperatingSystem.IsWindows() && Path.GetFileNameWithoutExtension(exe).Equals("cmake", StringComparison.OrdinalIgnoreCase)) words.InsertRange(1, CagedCMake(words));
         line($"> {string.Join(' ', words.Select(w => w.Contains(' ') ? $"\"{w}\"" : w))}");
         IReadOnlyDictionary<string, string> env = room.Env;
@@ -222,15 +229,17 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         }
 
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
-        bool scripts = entry.Scripts != null && entry.Scripts.Run == choices.Scripts;
+        // With yarn and pnpm, only what's downloaded says which parts bring scripts.
+        bool open = Packages.Open(entry.Scripts);
+        Step? named = Packages.Named(program, entry.Scripts);
+        bool scripts = named != null && named.Run == choices.Scripts;
         BuildRoom room = Furnish(program, recipe, entry, ready, release, options, processor, scripts, choices);
         GetFiles(program, entry, room, say, log, cancel);
         // The parts that a project names itself. For the very same code they're the same as last time, so they can be used again,
         // also without the internet. That's written down where no build can get at it. MSYS2 has nothing to do with them, and it's
         // another one as soon as any program needs one more library from it.
-        List<Step> parts = scripts ? [.. entry.Get, entry.Scripts!] : entry.Get;
-        string partsFile = Path.Combine(program.Given, "parts.txt"), partsOf = string.Join('\n', [commit, .. parts, .. choices.Sites.Order(StringComparer.Ordinal), .. ready.Where(t => t.Key != "msys2" && !Toolbox.Helper(t.Key)).Select(t => $"{t.Key} {t.Version}")]);
-        bool had = parts.Count > 0 && File.Exists(partsFile) && File.ReadAllText(partsFile) == partsOf && File.Exists(Path.Combine(program.Work, "stamp.txt"));
+        string partsFile = Path.Combine(program.Given, "parts.txt"), partsOf = string.Join('\n', [commit, .. entry.Get, .. open ? choices.Scripts is { } agreed ? [new Step(agreed)] : (Step[])[] : scripts ? [entry.Scripts!] : [], .. choices.Sites.Order(StringComparer.Ordinal), .. ready.Where(t => t.Key != "msys2" && !Toolbox.Helper(t.Key)).Select(t => $"{t.Key} {t.Version}")]);
+        bool had = (entry.Get.Count > 0 || scripts) && File.Exists(partsFile) && File.ReadAllText(partsFile) == partsOf && File.Exists(Path.Combine(program.Work, "stamp.txt"));
         if (had) log("Its parts are still here from last time.");
         else GetParts();
         void GetParts()
@@ -238,16 +247,33 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             File.Delete(partsFile);
             File.Delete(RefusedFile(program));
             room.Refused.Clear();
-            foreach (Step step in parts)
+            void Get(IEnumerable<Step> steps)
             {
-                say(new(Lang.Build.DownloadingParts));
-                bool failed = place.Run(room, step, true, log, cancel) != 0 && !step.MayFail;
-                if (room.Refused.Count > 0) Files.Write(RefusedFile(program), string.Join('\n', room.Refused));
-                if (failed) throw room.Refused.Count > 0 ? new Unanswered(new() { Release = release, Sites = [.. room.Refused] }, Lang.Build.OtherSites(name, [.. room.Refused])) : new Problem(Lang.Build.PartsFailed(Short(step.Command)));
+                bool before = false; // The one before failed, and may.
+                foreach (Step step in steps)
+                {
+                    if (step.Otherwise && !before) continue;
+                    say(new(Lang.Build.DownloadingParts));
+                    before = place.Run(room, step, true, log, cancel) != 0;
+                    if (room.Refused.Count > 0) Files.Write(RefusedFile(program), string.Join('\n', room.Refused));
+                    if (before && !step.MayFail) throw room.Refused.Count > 0 ? new Unanswered(new() { Release = release, Sites = [.. room.Refused] }, Lang.Build.OtherSites(name, [.. room.Refused])) : new Problem(Lang.Build.PartsFailed(Short(step.Command)));
+                }
             }
-            if (parts.Count > 0) Files.Write(partsFile, partsOf);
+            Get(entry.Get);
+            if (open)
+            {
+                named = Packages.Fill(entry.Scripts!, program.Source);
+                Files.Write(Packages.List(program), named?.Run ?? "");
+                // What was allowed is one version of these scripts. Others are asked about before they run.
+                if (named != null && choices.Scripts != null && named.Run != choices.Scripts) throw new Unanswered(new() { Release = release, Scripts = named.Run }, Lang.Build.OtherScripts(name));
+                scripts = named != null && named.Run == choices.Scripts;
+                room = room with { Sites = Toolbox.Sites(entry, choices, scripts) };
+                room.Values["strict"] = scripts ? "false" : "true";
+            }
+            if (scripts) Get([named!]);
+            if (entry.Get.Count > 0 || scripts) Files.Write(partsFile, partsOf);
         }
-        if (entry.Scripts != null && !scripts) log($"Not run, because nobody has agreed to it: {entry.Scripts}");
+        if (named != null && !scripts) log($"Not run, because nobody has agreed to it: {named}");
 
         // Files that only a build may write start empty. Compiled leftovers stay, as long as they were made the same way.
         string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), $"{scripts}", .. ready.Where(t => !Toolbox.Helper(t.Key)).Select(t => $"{t.Key} {t.Version}"), place.Seen(program, program.Build)]);
@@ -331,7 +357,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         BuildEntry entry = recipe.For(system) ?? throw new Problem(Lang.Recipe.NotHere(recipe.Name));
         using IDisposable inside = place.Enter(program), trying = place.Try(program);
         Dictionary<string, bool> options = recipe.Options.ToDictionary(o => o.Key, o => choices.Options.GetValueOrDefault(o.Key, o.Value.Default));
-        return place.Run(Furnish(program, recipe, entry, Prepare(entry, _ => { }, cancel), release, options, "full", entry.Scripts != null && entry.Scripts.Run == choices.Scripts, choices), new(command), false, log, cancel);
+        return place.Run(Furnish(program, recipe, entry, Prepare(entry, _ => { }, cancel), release, options, "full", Packages.Named(program, entry.Scripts) is { } parts && parts.Run == choices.Scripts, choices), new(command), false, log, cancel);
     }
 
     /// <summary>A recipe's fingerprint: tells whether its steps are the ones the user has seen.</summary>

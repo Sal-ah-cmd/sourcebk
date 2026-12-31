@@ -378,7 +378,7 @@ public static class Lang
             TrustAbout = "It didn't come with SourceBK. While building it's locked in, but the finished program runs like any other, with access to your files. Check that the source is the project you mean.";
         public static string Add(string name) => $"Add {name}";
         public const string Uses = "What it uses", Downloads = "What it downloads", Runs = "What it runs", Online = "Downloads parts. With internet.", TriesOut = "Tries the finished program out";
-        public const string PartsScripts = "Scripts that its parts bring along. They don't run unless you allow them.", PartsAllowed = "Scripts that its parts bring along. You allowed them. With internet.";
+        public const string PartsLater = "If its parts bring scripts of their own, those don't run unless you allow them. Which ones they are only shows after the first download.", PartsScripts = "Scripts that its parts bring along. They don't run unless you allow them.", PartsAllowed = "Scripts that its parts bring along. You allowed them. With internet.";
         public const string Different = "What's different", New = "New", Gone = "Not anymore", NotNow = "Not now", DifferentAbout = "Look at what's new. If it runs or downloads something you wouldn't expect from this project, leave it.",
             DifferentElsewhere = "The commands are the same, but SourceBK sets something else for them. All the steps are below.";
         public const string Reach = "What these steps can reach", ReachCopy = "Only a copy of this folder. Not the folder itself, your other files, your passwords or other programs.",

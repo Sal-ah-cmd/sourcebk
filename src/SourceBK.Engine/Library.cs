@@ -436,7 +436,7 @@ public sealed partial class Library
             Write(ex.Message);
             // Its parts wanted to run something, and that was left out. If they need it, this is why.
             if (!makers && Builder.Refused(entry.Folder) is { Count: > 0 } sites) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Sites = sites }));
-            else if (!makers && entry.Recipe.For(System)?.Scripts is { } scripts && scripts.Run != entry.Choices.Scripts) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Scripts = scripts.Run }));
+            else if (!makers && Packages.Named(entry.Folder, entry.Recipe.For(System)?.Scripts) is { } scripts && scripts.Run != entry.Choices.Scripts) Files.Write(entry.Folder.Question, Json.Text(new Question { Release = release, Scripts = scripts.Run }));
             Change(entry, c => c with { Failed = release }); // Only tried again by hand, not every few hours.
             throw;
         }
@@ -479,7 +479,7 @@ public sealed partial class Library
         Recipe recipe = TypeBook.Bundled.Work(Project.In(entry.Folder.Source, entry.Recipe.Source, release, files), System);
         recipe = recipe with { Name = entry.Recipe.Name, Summary = entry.Recipe.Summary, Category = recipe.Category.Count > 0 ? recipe.Category : entry.Recipe.Category, Tags = entry.Recipe.Tags, Opens = entry.Recipe.Opens };
         if (!entry.Choices.Shapes.Contains(recipe.Shape(System))) throw new Unanswered(new() { Release = release, Steps = recipe }, Lang.Build.OtherSteps(Versions.Pretty(release)));
-        string? scripts = recipe.For(System)?.Scripts?.Run;
+        string? scripts = recipe.For(System)?.Scripts is { } step && !Packages.Open(step) ? step.Run : null;
         if (scripts != null && entry.Choices.Scripts != null && scripts != entry.Choices.Scripts) throw new Unanswered(new() { Release = release, Scripts = scripts }, Lang.Build.OtherScripts(Versions.Pretty(release)));
         return (Add(recipe), recipe);
     }

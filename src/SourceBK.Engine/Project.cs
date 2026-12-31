@@ -81,6 +81,9 @@ public sealed record Reading
     public string As { get; set; } = "<it>";   // What to make of it.
     public string? Or { get; set; }            // Used if there's nothing to be found. Without it, the type doesn't fit.
     public string? Else { get; set; }          // It is this type, but it can't be built, and this is why.
+    public string? With { get; set; }          // Everything that this file in "types/shared" reads goes here. Several types need the same.
+    public Dictionary<string, string>? If { get; set; } // Only if these values are that. Otherwise it's empty.
+    public List<Reading> First { get; set; } = []; // Several ways to find it. The first one that fits counts. One that only has "as" always does.
 }
 
 /// <summary>
@@ -115,9 +118,14 @@ public sealed partial record ProjectType
         if (!Builds.ContainsKey(at)) return null;
         Hints hints = project.Hints(system);
         Dictionary<string, string> values = new() { ["repo"] = Odd().Replace(project.Name, "_"), ["version"] = Versions.Number(project.Release) };
+        HashSet<string> ours = []; // Those that are our own words, and not the project's.
         foreach ((string key, Reading reading) in Read)
         {
-            string? value = Value(project, hints, reading, values);
+            bool fits = Fits(reading, values);
+            Reading? way = !fits ? null : reading.First.Count == 0 ? reading : reading.First.Find(f => Fits(f, values) && Value(project, hints, f, values) != null);
+            string? value = way == null ? null : Value(project, hints, way, values);
+            if (reading.First.Count > 0 && way?.As.Contains("<it>") != true) ours.Add(key);
+            if (!fits) { values[key] = ""; continue; }
             if (value == null && reading.Else != null) throw new Problem(reading.Else);
             if (value == null && reading.Or == null) return null;
             values[key] = value ?? Fill(reading.Or!, values);
@@ -137,23 +145,26 @@ public sealed partial record ProjectType
         string summary = values.GetValueOrDefault("summary", "");
         Recipe recipe = new()
         {
-            Name = values.GetValueOrDefault("name", project.Name), Type = Name, Kind = Kind, Category = Categories.Of(project), Found = Found(model, values), Source = project.Link, License = project.License,
+            Name = values.GetValueOrDefault("name", project.Name), Type = Name, Kind = Kind, Category = Categories.Of(project), Found = Found(model, values, ours), Source = project.Link, License = project.License,
             Summary = summary.Length is > 0 and <= 90 ? summary : Address.Local(project.Link) ? Address.Show(project.Link) : new Uri(project.Link) is var uri ? $"{uri.Host}/{uri.AbsolutePath.Trim('/')}" : "", Builds = new() { [system] = build },
         };
         return Recipe.Parse(Json.Text(recipe), true); // Through the same checks as any other recipe.
     }
 
     /// <summary>What was read from the project and ends up in a command or an address.</summary>
-    static Dictionary<string, string> Found(BuildEntry model, Dictionary<string, string> values) =>
+    static Dictionary<string, string> Found(BuildEntry model, Dictionary<string, string> values, HashSet<string> ours) =>
         model.Get.Concat(model.Steps).Select(s => s.Run).Concat(model.Files.Values.SelectMany(f => new[] { f.From, f.Sums ?? "" })).Concat(model.Set.Values)
-            .SelectMany(t => Blank().Matches(t)).Select(m => m.Groups[1].Value).Distinct().Where(k => values.GetValueOrDefault(k, "").Length > 0).Order(StringComparer.Ordinal).ToDictionary(k => k, k => values[k]);
+            .SelectMany(t => Blank().Matches(t)).Select(m => m.Groups[1].Value).Distinct().Where(k => !ours.Contains(k) && values.GetValueOrDefault(k, "").Length > 0).Order(StringComparer.Ordinal).ToDictionary(k => k, k => values[k]);
 
     /// <summary>A step that's nothing but a blank can turn into several, or into none.</summary>
     static List<Step> Steps(List<Step> steps, Dictionary<string, string> values) =>
         [.. steps.SelectMany(s => Blank().Match(s.Run) is { Success: true } m && m.Value == s.Run.Trim() ? values.GetValueOrDefault(m.Groups[1].Value, "").Split("&&", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(p => new Step(p)) : [new(Regex.Replace(Fill(s.Run, values), " {2,}", " ").Trim())])];
 
+    static bool Fits(Reading reading, Dictionary<string, string> values) => reading.If?.All(i => values.GetValueOrDefault(i.Key, "") == i.Value) != false;
+
     static string? Value(Project project, Hints hints, Reading reading, Dictionary<string, string> values)
     {
+        if (reading.In.Count == 0 && reading.First.Count == 0) return Fill(reading.As, values);
         List<Regex?> finds = reading.Find.Count == 0 ? [null] : [.. reading.Find.Select(f => new Regex(Blank().Replace(f, m => Regex.Escape(values.GetValueOrDefault(m.Groups[1].Value, ""))), RegexOptions.Multiline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2)))];
         foreach (string place in reading.In.Select(i => Here(Fill(i, values))))
             foreach (Regex? find in finds)
@@ -209,10 +220,16 @@ public sealed class TypeBook(string folder)
     public static TypeBook Bundled => new(Home.Shipped("types"));
 
     public List<ProjectType> All() =>
-        !Directory.Exists(folder) ? [] : [.. Directory.GetFiles(folder, "*.json").Order(StringComparer.Ordinal).Select(f => Json.Read(File.ReadAllText(f), Json.Default.ProjectType)).OrderBy(t => t.Order)];
+        !Directory.Exists(folder) ? [] : [.. Directory.GetFiles(folder, "*.json").Order(StringComparer.Ordinal).Select(f => Whole(Json.Read(File.ReadAllText(f), Json.Default.ProjectType))).OrderBy(t => t.Order)];
+
+    /// <summary>With what it shares with other types in its place.</summary>
+    ProjectType Whole(ProjectType type) => !type.Read.Values.Any(r => r.With != null) ? type : type with
+    {
+        Read = type.Read.SelectMany(r => r.Value.With == null ? [r] : Json.Read(File.ReadAllText(Path.Combine(folder, "shared", r.Value.With + ".json")), Json.Default.DictionaryStringReading).AsEnumerable()).ToDictionary(),
+    };
 
     /// <summary>The files a look at a project needs. Everything else can wait until it's really built.</summary>
-    public List<string> Wanted() => [.. All().SelectMany(t => t.Read.Values).Where(r => r.Find.Count > 0 || r.Take == "text").SelectMany(r => r.In).Select(Anywhere).OfType<string>().Concat(Categories.Files).Append("*.md").Append("LICENSE*").Append("COPYING*").Append("EULA*").Append(".github/workflows/*.yml").Append(".github/workflows/*.yaml").Distinct()];
+    public List<string> Wanted() => [.. All().SelectMany(t => t.Read.Values).SelectMany(r => r.First.Prepend(r)).Where(r => r.Find.Count > 0 || r.Take == "text").SelectMany(r => r.In).Select(Anywhere).OfType<string>().Concat(Categories.Files).Append("*.md").Append("LICENSE*").Append("COPYING*").Append("EULA*").Append(".github/workflows/*.yml").Append(".github/workflows/*.yaml").Distinct()];
 
     /// <summary>
     /// "&lt;folder&gt;/project.godot" is only known once the project has been looked at. So before that, it's wanted from any folder.

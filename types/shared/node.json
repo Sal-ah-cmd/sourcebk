@@ -1,0 +1,39 @@
+{
+  "manager": {
+    "first": [
+      { "in": "package.json", "find": "\"packageManager\"\\s*:\\s*\"pnpm@", "take": "file", "as": "pnpm" },
+      { "in": "package.json", "find": "\"packageManager\"\\s*:\\s*\"yarn@", "take": "file", "as": "yarn" },
+      { "in": ["package-lock.json", "npm-shrinkwrap.json"], "take": "file", "as": "npm" },
+      { "in": "pnpm-lock.yaml", "take": "file", "as": "pnpm" },
+      { "in": "yarn.lock", "take": "file", "as": "yarn" }
+    ],
+    "else": "This project doesn't say which versions of its parts it needs, or it gets them in a way that SourceBK doesn't know. It knows npm, yarn and pnpm."
+  },
+  "pnpm": {
+    "if": { "manager": "pnpm" },
+    "first": [
+      { "in": "pnpm-lock.yaml", "find": "^lockfileVersion: '?5\\.", "take": "file", "as": "7^" },
+      { "in": "pnpm-lock.yaml", "find": "^lockfileVersion: '?6\\.", "take": "file", "as": "8^" },
+      { "in": "package.json", "find": "\"packageManager\"\\s*:\\s*\"pnpm@(?:9|10)\\.", "take": "file", "as": "10^" },
+      { "in": "package.json", "find": "^\\s*\"pnpm\"\\s*:\\s*\\{", "take": "file", "as": "10^" }
+    ],
+    "or": "12^"
+  },
+  "yarn": {
+    "if": { "manager": "yarn" },
+    "first": [
+      { "in": "yarn.lock", "find": "^# yarn lockfile v1", "take": "file", "as": "1^" },
+      { "in": "yarn.lock", "find": "^__metadata:\\s+version: [1-6]\\s", "take": "file", "as": "3^" }
+    ],
+    "or": "4^"
+  },
+  "get": {
+    "first": [
+      { "if": { "manager": "npm" }, "as": "npm ci --no-audit --no-fund --ignore-scripts" },
+      { "if": { "manager": "pnpm" }, "as": "pnpm install --frozen-lockfile --ignore-scripts" },
+      { "if": { "manager": "yarn", "yarn": "1^" }, "as": "yarn install --frozen-lockfile --ignore-scripts --ignore-engines --non-interactive" },
+      { "if": { "manager": "yarn" }, "as": "try: yarn install --immutable --mode=skip-build && or: yarn install --mode=skip-build" }
+    ]
+  },
+  "node": { "in": "@node", "find": "^v?(\\d+)", "as": "<it>^", "or": "any" }
+}

@@ -34,11 +34,17 @@ sealed class StepsPage(Recipe recipe, bool ask = false, Entry? asked = null) : P
                 Ui.Flow(Ui.Button(Lang.Steps.Add(recipe.Name), Add, "main"), Ui.Button(Lang.Common.Cancel, Shell.Back))) : null,
             Ui.Heading(own ? Lang.Steps.Uses : Lang.Steps.Downloads), Ui.Card(Ui.Fields([.. gets])),
             Ui.Heading(Lang.Steps.Runs),
-            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet($"{Lang.Steps.Online} {May(s)}".TrimEnd(), "Small"))), build.Scripts is not { } parts ? null : Ui.Column(2, Code(parts.Command), Ui.Quiet(Library.Find(recipe.Id)?.Choices.Scripts == parts.Run ? Lang.Steps.PartsAllowed : Lang.Steps.PartsScripts, "Small")), .. build.Steps.Select(s => s.MayFail || s.Otherwise ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s), "Small")) : (Control)Code(s.Command)),
+            Ui.Card(Ui.Column(12, [.. build.Get.Select(s => Ui.Column(2, Code(s.Command), Ui.Quiet($"{Lang.Steps.Online} {May(s)}".TrimEnd(), "Small"))), Scripts(build, Library.Find(recipe.Id)), .. build.Steps.Select(s => s.MayFail || s.Otherwise ? Ui.Column(2, Code(s.Command), Ui.Quiet(May(s), "Small")) : (Control)Code(s.Command)),
                 build.Check == null ? null : Ui.Column(2, Code(build.Check.Run), Ui.Quiet(Lang.Steps.TriesOut, "Small"))])),
             Ui.Heading(Lang.Steps.Reach),
             Ui.Card(Ui.Column(8, Ui.Text(Address.Folder(recipe.Source) ? Lang.Steps.ReachCopy : Lang.Steps.ReachOwn), Ui.Text(build.Get.Count > 0 ? Lang.Steps.PartlyOnline : Lang.Steps.Offline))),
             own ? null : Ui.Flow(Ui.Button(Lang.Steps.Save, Save)));
+    }
+
+    static StackPanel? Scripts(BuildEntry build, Entry? entry)
+    {
+        Step? parts = entry == null ? Packages.Open(build.Scripts) ? null : build.Scripts : Packages.Named(entry.Folder, build.Scripts);
+        return parts != null ? Ui.Column(2, Code(parts.Command), Ui.Quiet(entry?.Choices.Scripts == parts.Run ? Lang.Steps.PartsAllowed : Lang.Steps.PartsScripts, "Small")) : entry?.Installed == null && Packages.Open(build.Scripts) ? Ui.Column(2, Ui.Quiet(Lang.Steps.PartsLater, "Small")) : null;
     }
 
     /// <summary>Only what's new and what's gone. Everything else is further down.</summary>

@@ -359,6 +359,7 @@ public sealed record Settings : IFormatted
     ReadCommentHandling = JsonCommentHandling.Skip, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(Recipe))]
 [JsonSerializable(typeof(ProjectType))]
+[JsonSerializable(typeof(Dictionary<string, Reading>))]
 [JsonSerializable(typeof(Choices))]
 [JsonSerializable(typeof(Saved))]
 [JsonSerializable(typeof(Kept))]
