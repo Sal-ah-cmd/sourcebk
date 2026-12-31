@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/openstyles/stylus",
+  "State": "not recognized",
+  "Minutes": 0.0,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: This extension gets its parts with yarn or pnpm, or doesn't say which versions of them it needs. SourceBK only knows npm so far."
+}

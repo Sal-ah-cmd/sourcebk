@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/JetBrains/JetBrainsMono",
+  "State": "not built",
+  "Minutes": 0.4,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: Downloading the project's parts failed at: python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --..."
+}

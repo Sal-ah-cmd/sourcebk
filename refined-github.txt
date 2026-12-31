@@ -1,0 +1,100 @@
+04:29:00 Its site didn't say who keeps this project.
+04:29:00 SourceBK building Refined GitHub 26.12.27 for windows-x64, 2026-12-31 04:29
+04:29:01 From https://github.com/refined-github/refined-github
+04:29:01  * [new tag]         26.12.27   -> 26.12.27
+04:29:01 HEAD is now at be7a429 Meta: Revert "Prevent extension enumeration in Chrome" (#10512)
+04:29:01 Source is commit be7a429b9d217dd1c913c0af8b3d6cce50c89dcc
+04:29:01 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+04:29:01 Worked out: npm run build
+04:29:03 Using node 26.15.1
+04:29:03 Using git-answers 1
+04:29:03 Using door 1
+04:29:03 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+04:29:05 Connected to registry.npmjs.org
+04:29:06 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+04:29:07 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+04:29:17 
+04:29:17 added 569 packages in 14s
+04:29:17 Not run, because nobody has agreed to it: npm rebuild dprint@0.67.2
+04:29:17 > T:/node-26.15.1/node-v26.15.1-win-x64/node.exe T:/node-26.15.1/node-v26.15.1-win-x64/node_modules/npm/bin/npm-cli.js run build
+04:29:17 
+04:29:17 > build
+04:29:17 > run-p build:* --continue-on-error
+04:29:17 
+04:29:18 Access is denied.
+04:29:18 
+04:29:18 > build:svelte
+04:29:18 > svelte-check
+04:29:18 
+04:29:18 
+04:29:18 > build:bundle
+04:29:18 > tsdown && node build/verify-bundle.ts
+04:29:18 
+04:29:18 
+04:29:18 > build:typescript
+04:29:18 > tsc --noEmit
+04:29:18 
+04:29:18 Access is denied.
+04:29:18 Access is denied.
+04:29:18 Access is denied.
+04:29:18 ℹ tsdown v0.23.12 powered by rolldown v1.6.0
+04:29:18 ℹ config file: B:\source\tsdown.config.js 
+04:29:18 ℹ entry: ./source/options.tsx, ./source/welcome.svelte, ./source/graphql.svelte, ./source/refined-github.ts, ./source/content-script.js, ./source/background.ts
+04:29:18 ℹ tsconfig: tsconfig.json
+04:29:18 ℹ entry: ./source/options.tsx
+04:29:18 ℹ tsconfig: tsconfig.json
+04:29:18 ℹ entry: ./source/refined-github.ts
+04:29:18 ℹ tsconfig: tsconfig.json
+04:29:18 ℹ Build start
+04:29:22 ℹ 1 files, total: 4.41 kB
+04:29:22 [PLUGIN_TIMINGS] JavaScript callbacks ran for 3.3s of the 4.0s build (84%).
+04:29:22 
+04:29:22   total  %build  calls  avg  max  callback
+04:29:22       -       -    428    -    -  plugin tsdown:deps · resolveId
+04:29:22       -       -   2072    -    -  plugin svelte · resolveId
+04:29:22       -       -      3    -    -  plugin @tsdown/css · transform
+04:29:22 
+04:29:22 A "-" means calls of that hook overlapped, so their times include other work.
+04:29:22 To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+04:29:22 
+04:29:22 Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+04:29:22 
+04:29:22 ✔ Build complete in 4012ms
+04:29:22 ℹ 1 files, total: 58.32 kB
+04:29:22 [PLUGIN_TIMINGS] JavaScript callbacks ran for 3.6s of the 4.0s build (90%).
+04:29:22 
+04:29:22   total  %build  calls  avg  max  callback
+04:29:22       -       -   2206    -    -  plugin tsdown:deps · resolveId
+04:29:22       -       -   7245    -    -  plugin svelte · resolveId
+04:29:22       -       -     80    -    -  plugin @tsdown/css · transform
+04:29:22 
+04:29:22 A "-" means calls of that hook overlapped, so their times include other work.
+04:29:22 To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+04:29:22 
+04:29:22 Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+04:29:22 
+04:29:22 ✔ Build complete in 4055ms
+04:29:23 ℹ 663 files, total: 1.40 MB
+04:29:23 [PLUGIN_TIMINGS] JavaScript callbacks ran for 4.1s of the 5.1s build (81%).
+04:29:23 
+04:29:23   total  %build  calls  avg  max  callback
+04:29:23       -       -   2458    -    -  plugin tsdown:deps · resolveId
+04:29:23       -       -   7755    -    -  plugin svelte · resolveId
+04:29:23       -       -     82    -    -  plugin @tsdown/css · transform
+04:29:23 
+04:29:23 A "-" means calls of that hook overlapped, so their times include other work.
+04:29:23 To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+04:29:23 
+04:29:23 Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+04:29:23 
+04:29:23 ✔ Build complete in 5114ms
+04:29:26 Loading svelte-check in workspace: b:\source
+04:29:26 Getting Svelte diagnostics...
+04:29:26 
+04:29:26 svelte-check found 0 errors and 0 warnings
+04:29:26 
+04:29:27 The extension is in distribution
+04:29:27 It wants to be allowed: site api.github.com, site gist.github.com, site github.com
+04:29:28 Windows Defender found nothing.
+04:29:28 Finished in 28 seconds
+04:29:28 Installed 26.12.27

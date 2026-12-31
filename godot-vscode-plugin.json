@@ -1,0 +1,55 @@
+{
+  "recipe": 1,
+  "name": "Test DAP project godot4",
+  "summary": "github.com/godotengine/godot-vscode-plugin",
+  "kind": "app",
+  "source": "https://github.com/godotengine/godot-vscode-plugin",
+  "type": "Godot",
+  "found": {
+    "folder": "test_projects/test-dap-project-godot4",
+    "preset": "Windows Desktop",
+    "repo": "godot-vscode-plugin"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [
+        "windows",
+        "linux"
+      ],
+      "tools": {
+        "godot": "4.6",
+        "godot-templates": "4.6"
+      },
+      "files": {},
+      "set": {},
+      "write": {
+        "instead: test_projects/test-dap-project-godot4/export_presets.cfg": "[preset.0]\n\nname=\"Windows Desktop\"\nplatform=\"Windows Desktop\"\nrunnable=true\nexport_filter=\"all_resources\"\ninclude_filter=\"\"\nexclude_filter=\"\"\nexport_path=\"\"\n\n[preset.0.options]\n\nbinary_format/embed_pck=false\nbinary_format/architecture=\"x86_64\"\ntexture_format/s3tc_bptc=true\n"
+      },
+      "get": [],
+      "steps": [
+        "{godot} --headless --path \"test_projects/test-dap-project-godot4\" --import",
+        "{godot} --headless --path \"test_projects/test-dap-project-godot4\" --export-release \"Windows Desktop\" \"{out}/godot-vscode-plugin.exe\""
+      ],
+      "keep": [],
+      "start": "godot-vscode-plugin.exe",
+      "takes": {
+        "minutes": [
+          3,
+          4
+        ],
+        "megabytes": 400
+      },
+      "own settings": {
+        "set": {
+          "APPDATA": "{settings}"
+        }
+      }
+    }
+  }
+}

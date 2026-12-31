@@ -1,0 +1,32 @@
+04:28:48 SourceBK building JetBrainsMono 2.304 for windows-x64, 2026-12-31 04:28
+04:28:49 From https://github.com/JetBrains/JetBrainsMono
+04:28:49  * [new tag]         v2.304     -> v2.304
+04:28:49 HEAD is now at cd5227b 2.304 - reverting the change in dot accent #589
+04:28:49 Source is commit cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9
+04:28:49 Worked out: python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --only-binary :all: --upgrade --target sourcebk-fontmake -r sourcebk-fontmake.txt
+04:28:49 Worked out: try: python -m fontmake "sources/JetBrainsMono-Italic.glyphs" -i -o ttf --output-dir {out} --no-production-names
+04:28:49 Worked out: or: python -m fontmake "sources/JetBrainsMono-Italic.glyphs" -o variable --output-dir {out}
+04:28:49 Worked out: try: python -m fontmake "sources/JetBrainsMono.glyphs" -i -o ttf --output-dir {out} --no-production-names
+04:28:49 Worked out: or: python -m fontmake "sources/JetBrainsMono.glyphs" -o variable --output-dir {out}
+04:28:51 Using python 3.14.11
+04:28:51 Using git-answers 1
+04:28:51 Using door 1
+04:28:51 Adding sourcebk-fontmake.txt, which the project doesn't have
+04:28:51 > python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --only-binary :all: --upgrade --target sourcebk-fontmake -r sourcebk-fontmake.txt
+04:28:51 Failed to find real location of T:\python-3.14.11\python\python.exe
+04:28:52 Connected to pypi.org
+04:28:53 Connected to files.pythonhosted.org
+04:28:53 ERROR: Could not install packages due to an OSError: [Errno 13] Permission denied: 'B:\\temp\\pip-unpack-x2mktd91\\attrs-26.1.0-py3-none-any.whl'
+04:28:53 Consider using the `--user` option or check the permissions.
+04:28:53 
+04:28:56 WARNING: Failed to remove contents in a temporary directory 'B:\temp\pip-build-tracker-vthmawn6'.
+04:28:56 You can safely remove it manually.
+04:28:59 WARNING: Failed to remove contents in a temporary directory 'B:\temp\pip-target-clpw6wg_'.
+04:28:59 You can safely remove it manually.
+04:29:02 WARNING: Failed to remove contents in a temporary directory 'B:\temp\pip-unpack-x2mktd91'.
+04:29:02 You can safely remove it manually.
+04:29:05 WARNING: Failed to remove contents in a temporary directory 'B:\temp\pip-ephem-wheel-cache-i8qxscxh'.
+04:29:05 You can safely remove it manually.
+04:29:08 WARNING: Failed to remove contents in a temporary directory 'B:\temp\pip-install-qh1gch3b'.
+04:29:08 You can safely remove it manually.
+04:29:08 Downloading the project's parts failed at: python -m pip install --quiet --disable-pip-version-check --no-deps --require-hashes --...

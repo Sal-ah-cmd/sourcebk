@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/godotengine/godot-vscode-plugin",
+  "State": "built and started",
+  "Minutes": 0.4,
+  "MB": 100.0,
+  "Work": 7.0,
+  "Seconds": 20,
+  "Trial": "good",
+  "Start": "godot-vscode-plugin.exe",
+  "Window": "Test DAP project godot4",
+  "Said": "Test DAP project godot4 2.7.1 is installed."
+}

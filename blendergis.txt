@@ -1,0 +1,10 @@
+04:28:51 SourceBK building BlenderGIS 22142 for windows-x64, 2026-12-31 04:28
+04:28:52 From https://github.com/domlysz/BlenderGIS
+04:28:52  * [new tag]         22142      -> 22142
+04:28:52 HEAD is now at e8b618e Pillow bug fixe
+04:28:52 Source is commit e8b618e6b742662723d003f9bd4e9857be7efcc4
+04:28:52 Using git-answers 1
+04:28:52 It's an add-on for Blender with 135 files
+04:28:53 Windows Defender found nothing.
+04:28:53 Finished in 1 seconds
+04:28:53 Installed 22142
