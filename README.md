@@ -85,7 +85,17 @@ Of four Godot projects without releases that it had never seen, Starter Kit City
 
 Of projects that use yarn or pnpm, YouTube Music and Heroic Games Launcher run, and the extensions Stylus, Violentmonkey and ChatHub were built, all after more general fixes. Ferdium, LosslessCut, Web Clipper, GitLens and Tabby don't build, and neither did any of the three that it had never seen: FreeTube, i18n Ally and Iconify for VS Code. Expect less than half here. LosslessCut only lacks a file that a script of its own downloads, so a step for that is all it needs.
 
-@@TONGUES@@
+Rust, Go and Python came with 0.17.0. These were built from nothing but their link, and either open a window or answer in a terminal:
+
+| Language | Built |
+|---|---|
+| Rust | Lapce, Halloy and Ludusavi, which have windows, and ripgrep, bat, Typst, Zola, zoxide, broot and the command line part of Czkawka |
+| Go | lazygit, fzf, Hugo, rclone, croc, Glow, yq, K9s and age |
+| Python | yt-dlp, beets, HTTPie, Streamlink, Black, buku, gallery-dl, spotDL and MkDocs |
+
+Most of them needed a general fix first, so they flatter it. Of ten that it had never seen when everything above was in place, yq, K9s, age, gallery-dl, spotDL and Yazi were built right away, and MkDocs after one more fix. Yazi needs a real terminal, which the test doesn't have, so nobody has seen it run yet. Atuin and Difftastic don't build, because they use links between their own folders, and those become text files here. File Browser can't, because its pages have to be built first, and SourceBK says so. GitUI needs Perl, Helix downloads more with Git while it's being built, and Syncthing has a build tool of its own. A project in Python has to say what it's started with, or have a `main.py`, and all of its parts have to be there as finished packages for Windows. Tauri apps are recognized, but not built yet.
+
+Large projects in Rust take their time: Halloy and Ludusavi took about 14 minutes on four processor cores.
 
 Of six Game Boy games, uCity and Back to Color were built. Geometrix, big2small and Aevilia need older tools than SourceBK has or knows about, and libbet needs a Python library.
 
