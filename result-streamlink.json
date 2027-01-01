@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/streamlink/streamlink",
+  "State": "built, and answers in a terminal: streamlink 0.0.0+unknown",
+  "Minutes": 0.8,
+  "MB": 106.0,
+  "Work": 54.0,
+  "Seconds": 42,
+  "Trial": "good",
+  "Start": "streamlink.exe",
+  "Window": "",
+  "Said": "streamlink 8.7.0 is installed."
+}

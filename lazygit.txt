@@ -1,0 +1,21 @@
+00:53:48 SourceBK building lazygit 0.69.0 for windows-x64, 2027-01-01 00:53
+00:53:50 From https://github.com/jesseduffield/lazygit
+00:53:50  * [new tag]         v0.69.0    -> v0.69.0
+00:53:56 HEAD is now at 2edbc5e Rerecord the demo videos to show the new default look of lazygit (#6422)
+00:53:56 Source is commit 2edbc5edcdf0fe93cdb046454191a621ed71dcbb
+00:53:56 Worked out: go mod download
+00:53:56 Worked out: go build -trimpath -buildvcs=false -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/lazygit.exe .
+00:54:17 Using go 1.27.5
+00:54:17 Using git-answers 1
+00:54:17 Using door 1
+00:54:17 > go mod download
+00:54:17 Connected to proxy.golang.org
+00:54:24 > go build -trimpath -buildvcs=false -p 4 -ldflags "-s -w -X main.version=0.69.0" -o B:/out/lazygit.exe .
+00:54:54 Windows Defender found nothing.
+00:54:54 2027/01/01 00:54:54 Git version must be at least 2.32.0. Please upgrade your git version.
+00:54:54 Started lazygit.exe: it ended with code 1
+00:54:54 2027/01/01 00:54:54 Git version must be at least 2.32.0. Please upgrade your git version.
+00:54:54 Started lazygit.exe: it ended with code 1
+00:54:54 That may only be so in the sandbox, so it's no reason not to install it.
+00:54:54 Finished in 65 seconds
+00:54:55 Installed 0.69.0

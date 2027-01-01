@@ -1,0 +1,457 @@
+00:53:44 SourceBK building typst 0.15.1 for windows-x64, 2027-01-01 00:53
+00:53:45 From https://github.com/typst/typst
+00:53:45  * [new tag]         v0.15.1    -> v0.15.1
+00:53:46 HEAD is now at 9dfd3a0 Version bump
+00:53:47 Source is commit 9dfd3a08500b7896045f907433cf7b4b02434fad
+00:53:47 Worked out: cargo fetch --locked
+00:53:47 Worked out: cargo install --path crates/typst-cli --root {out} --locked --offline --no-track --force --jobs {jobs}
+00:54:24 Visual Studio took 33 seconds to say where its compiler is
+00:54:24 Using rust 1.100.0
+00:54:24 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+00:54:24 Using git-answers 1
+00:54:24 Using door 1
+00:54:24 > cargo fetch --locked
+00:54:44 403 parts from crates.io, each with the fingerprint that Cargo.lock names
+00:54:44 Getting typst-dev-assets from https://github.com/typst/typst-dev-assets at 53c12796fc6c62e12af8788ab80ebed686d5eedb
+00:54:47 From https://github.com/typst/typst-dev-assets
+00:54:47  * [new ref]         53c12796fc6c62e12af8788ab80ebed686d5eedb -> refs/sourcebk/code
+00:54:48 HEAD is now at 53c1279 Version bump
+00:54:48 > cargo install --path crates/typst-cli --root B:/out --locked --offline --no-track --force --jobs 4
+00:54:49   Installing typst-cli v0.15.1 (B:\source\crates\typst-cli)
+00:54:49 warning: unused workspace dependency `ctrlc`
+00:54:49   --> Cargo.toml:54:1
+00:54:49    |
+00:54:49 54 | ctrlc = "3.4.1"
+00:54:49    | ^^^^^
+00:54:49    |
+00:54:49    = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+00:54:49 help: consider removing the workspace dependency `ctrlc`
+00:54:49 warning: unused workspace dependency `typst-cli`
+00:54:49   --> Cargo.toml:21:1
+00:54:49    |
+00:54:49 21 | typst-cli = { path = "crates/typst-cli", version = "0.15.1" }
+00:54:49    | ^^^^^^^^^
+00:54:49    |
+00:54:49 help: consider removing the workspace dependency `typst-cli`
+00:54:49 warning: unused workspace dependency `typst-ide`
+00:54:49   --> Cargo.toml:24:1
+00:54:49    |
+00:54:49 24 | typst-ide = { path = "crates/typst-ide", version = "0.15.1" }
+00:54:49    | ^^^^^^^^^
+00:54:49    |
+00:54:49 help: consider removing the workspace dependency `typst-ide`
+00:54:49 warning: workspace (manifest) generated 3 warnings
+00:54:49 warning: missing `[lints]` to inherit `[workspace.lints]`
+00:54:49   --> tests\fuzz\Cargo.toml
+00:54:49    = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+00:54:49 help: to inherit `workspace.lints, add:
+00:54:49    |
+00:54:49 38 ~ doc = false
+00:54:49 39 + [lints]
+00:54:49 40 + workspace = true
+00:54:49    |
+00:54:49 help: to clarify your intent to not inherit, add:
+00:54:49    |
+00:54:49 38 ~ doc = false
+00:54:49 39 + [lints]
+00:54:49    |
+00:54:49 warning: `typst-fuzz` (manifest) generated 1 warning
+00:54:49 warning: missing `[lints]` to inherit `[workspace.lints]`
+00:54:49  --> tests\wrapper\Cargo.toml
+00:54:49   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+00:54:49 help: to inherit `workspace.lints, add:
+00:54:49   |
+00:54:49 7 ~ publish = false
+00:54:49 8 + [lints]
+00:54:49 9 + workspace = true
+00:54:49   |
+00:54:49 help: to clarify your intent to not inherit, add:
+00:54:49   |
+00:54:49 7 ~ publish = false
+00:54:49 8 + [lints]
+00:54:49   |
+00:54:49 warning: `test-wrapper` (manifest) generated 1 warning
+00:54:49 warning: patch `typst-dev-assets v0.15.1 (B:\files\cargo\projects\typst-dev-assets-53c12796fc)` was not used in the crate graph
+00:54:49 help: Check that the patched package version and available features are compatible
+00:54:49       with the dependency requirements. If the patch has a different version from
+00:54:49       what is locked in the Cargo.lock file, run `cargo update` to use the new
+00:54:49       version. This may also occur with an optional dependency that is not enabled.
+00:54:50    Compiling proc-macro2 v1.0.101
+00:54:50    Compiling quote v1.0.45
+00:54:50    Compiling unicode-ident v1.0.16
+00:54:50    Compiling serde_core v1.0.228
+00:54:50    Compiling windows_x86_64_msvc v0.52.6
+00:54:51    Compiling serde v1.0.228
+00:54:51    Compiling autocfg v1.4.0
+00:54:51    Compiling cfg-if v1.0.0
+00:54:52    Compiling windows-targets v0.52.6
+00:54:52    Compiling smallvec v1.15.1
+00:54:52    Compiling num-traits v0.2.19
+00:54:52    Compiling stable_deref_trait v1.2.0
+00:54:52    Compiling crossbeam-utils v0.8.21
+00:54:52    Compiling syn v2.0.98
+00:54:53    Compiling memchr v2.8.0
+00:54:54    Compiling rayon-core v1.13.0
+00:54:54    Compiling libm v0.2.11
+00:54:55    Compiling windows-sys v0.59.0
+00:54:55    Compiling thiserror v2.0.18
+00:54:55    Compiling crc32fast v1.5.0
+00:54:55    Compiling simd-adler32 v0.3.7
+00:54:55    Compiling adler2 v2.0.0
+00:54:56    Compiling zlib-rs v0.5.1
+00:54:56    Compiling miniz_oxide v0.8.5
+00:54:58    Compiling synstructure v0.13.1
+00:54:59    Compiling libz-rs-sys v0.5.1
+00:55:00    Compiling bitflags v2.11.1
+00:55:00    Compiling flate2 v1.1.2
+00:55:01    Compiling crossbeam-epoch v0.9.18
+00:55:01    Compiling log v0.4.29
+00:55:01    Compiling serde_derive v1.0.228
+00:55:01    Compiling zerofrom-derive v0.1.7
+00:55:02    Compiling yoke-derive v0.8.2
+00:55:03    Compiling displaydoc v0.2.5
+00:55:03    Compiling zerovec-derive v0.11.3
+00:55:04    Compiling zerofrom v0.1.8
+00:55:04    Compiling bytemuck_derive v1.10.2
+00:55:04    Compiling yoke v0.8.2
+00:55:04    Compiling thiserror-impl v2.0.18
+00:55:05    Compiling arrayvec v0.7.6
+00:55:06    Compiling itoa v1.0.14
+00:55:06    Compiling crossbeam-deque v0.8.6
+00:55:06    Compiling bytemuck v1.25.0
+00:55:06    Compiling writeable v0.6.3
+00:55:07    Compiling litemap v0.8.2
+00:55:07    Compiling zerovec v0.11.6
+00:55:07    Compiling either v1.13.0
+00:55:07    Compiling cobs v0.3.0
+00:55:07    Compiling rayon v1.12.0
+00:55:07    Compiling polycool v0.4.0
+00:55:08    Compiling kurbo v0.13.1
+00:55:09    Compiling postcard v1.1.3
+00:55:09    Compiling tinystr v0.8.3
+00:55:09    Compiling zerotrie v0.2.4
+00:55:10    Compiling icu_locale_core v2.2.0
+00:55:12    Compiling heck v0.5.0
+00:55:12    Compiling hashbrown v0.16.1
+00:55:12    Compiling siphasher v1.0.1
+00:55:12    Compiling ryu v1.0.19
+00:55:12    Compiling equivalent v1.0.1
+00:55:12    Compiling icu_provider v2.2.0
+00:55:12    Compiling potential_utf v0.1.5
+00:55:13    Compiling utf8_iter v1.0.4
+00:55:13    Compiling icu_collections v2.2.0
+00:55:13    Compiling indexmap v2.12.1
+00:55:14    Compiling fearless_simd v0.4.0
+00:55:15    Compiling once_cell v1.20.2
+00:55:15    Compiling rustc-hash v2.1.1
+00:55:15    Compiling fdeflate v0.3.7
+00:55:15    Compiling zune-core v0.5.1
+00:55:15    Compiling icu_properties_data v2.2.0
+00:55:16    Compiling icu_normalizer_data v2.2.0
+00:55:16    Compiling zune-jpeg v0.5.15
+00:55:16    Compiling png v0.18.1
+00:55:17    Compiling core_maths v0.1.1
+00:55:17    Compiling semver v1.0.25
+00:55:17    Compiling portable-atomic v1.10.0
+00:55:18    Compiling base64 v0.22.1
+00:55:18    Compiling lock_api v0.4.12
+00:55:18    Compiling utf16_iter v1.0.5
+00:55:19    Compiling tinyvec_macros v0.1.1
+00:55:19    Compiling hayro-ccitt v0.3.0
+00:55:20    Compiling write16 v1.0.0
+00:55:20    Compiling parking_lot_core v0.9.10
+00:55:20    Compiling icu_normalizer v2.2.0
+00:55:20    Compiling tinyvec v1.8.1
+00:55:20    Compiling icu_properties v2.2.0
+00:55:21    Compiling hayro-jpeg2000 v0.3.5
+00:55:21    Compiling hayro-jbig2 v0.3.0
+00:55:22    Compiling ttf-parser v0.25.1
+00:55:23    Compiling winapi-util v0.1.9
+00:55:23    Compiling float-cmp v0.9.0
+00:55:23    Compiling byteorder-lite v0.1.0
+00:55:24    Compiling quick-error v2.0.1
+00:55:24    Compiling scopeguard v1.2.0
+00:55:24    Compiling serde_json v1.0.138
+00:55:24    Compiling color_quant v1.1.0
+00:55:24    Compiling weezl v0.1.12
+00:55:25    Compiling version_check v0.9.5
+00:55:26    Compiling typst-utils v0.15.1 (B:\source\crates\typst-utils)
+00:55:26    Compiling proc-macro-hack v0.5.20+deprecated
+00:55:27    Compiling slotmap v1.0.7
+00:55:27    Compiling gif v0.14.2
+00:55:29    Compiling image-webp v0.2.4
+00:55:29    Compiling strict-num v0.1.1
+00:55:29    Compiling hayro-syntax v0.7.2
+00:55:30    Compiling phf_shared v0.13.1
+00:55:30    Compiling font-types v0.11.3
+00:55:30    Compiling pxfm v0.1.24
+00:55:31    Compiling icu_locale_data v2.2.0
+00:55:31    Compiling unicode-script v0.5.7
+00:55:32    Compiling arrayref v0.3.9
+00:55:32    Compiling fastrand v2.3.0
+00:55:32    Compiling phf_generator v0.13.1
+00:55:32    Compiling tiny-skia-path v0.12.0
+00:55:32    Compiling read-fonts v0.39.2
+00:55:34    Compiling unic-langid-impl v0.9.6
+00:55:34    Compiling parking_lot v0.12.3
+00:55:39    Compiling idna_adapter v1.2.2
+00:55:39    Compiling quick-xml v0.38.3
+00:55:40    Compiling aho-corasick v1.1.3
+00:55:43    Compiling unicode-ccc v0.4.0
+00:55:43    Compiling percent-encoding v2.3.2
+00:55:44    Compiling regex-syntax v0.8.5
+00:55:44    Compiling powerfmt v0.2.0
+00:55:44    Compiling time-core v0.1.2
+00:55:44    Compiling unicode-bidi-mirroring v0.4.0
+00:55:44    Compiling num-conv v0.1.0
+00:55:45    Compiling unicode-properties v0.1.3
+00:55:45    Compiling rustybuzz v0.20.1
+00:55:45    Compiling time-macros v0.2.19
+00:55:47    Compiling regex-automata v0.4.9
+00:55:52    Compiling deranged v0.3.11
+00:55:53    Compiling form_urlencoded v1.2.1
+00:55:53    Compiling unic-langid-macros-impl v0.9.6
+00:55:54    Compiling idna v1.0.3
+00:55:57    Compiling moxcms v0.8.1
+00:55:57    Compiling phf_macros v0.13.1
+00:55:58    Compiling same-file v1.0.6
+00:56:00    Compiling zerocopy-derive v0.7.35
+00:56:01    Compiling bit-vec v0.8.0
+00:56:01    Compiling icu_collator_data v2.2.0
+00:56:01    Compiling paste v1.0.15
+00:56:02    Compiling imagesize v0.14.0
+00:56:02    Compiling byteorder v1.5.0
+00:56:02    Compiling xmlwriter v0.1.0
+00:56:03    Compiling memmap2 v0.9.5
+00:56:03    Compiling fontdb v0.23.0
+00:56:03    Compiling zerocopy v0.7.35
+00:56:04    Compiling bit-set v0.8.0
+00:56:04    Compiling time v0.3.37
+00:56:04    Compiling unic-langid-macros v0.9.6
+00:56:04    Compiling phf v0.13.1
+00:56:04    Compiling walkdir v2.5.0
+00:56:05    Compiling icu_locale v2.2.0
+00:56:05    Compiling url v2.5.4
+00:56:07    Compiling skrifa v0.42.1
+00:56:08    Compiling strum_macros v0.27.2
+00:56:10    Compiling svgtypes v0.16.1
+00:56:11    Compiling toml_datetime v0.6.8
+00:56:12    Compiling serde_spanned v0.6.8
+00:56:12    Compiling simplecss v0.2.2
+00:56:12    Compiling comemo-macros v0.5.1
+00:56:13    Compiling enum-ordinalize-derive v4.3.2
+00:56:13    Compiling num-integer v0.1.46
+00:56:14    Compiling roxmltree v0.21.1
+00:56:14    Compiling half v2.4.1
+00:56:15    Compiling winnow v0.7.1
+00:56:17    Compiling unicode-vo v0.1.0
+00:56:17    Compiling wasmparser v0.228.0
+00:56:17    Compiling pico-args v0.5.0
+00:56:18    Compiling unicode-bidi v0.3.18
+00:56:18    Compiling rand_core v0.6.4
+00:56:18    Compiling unscanny v0.1.0
+00:56:18    Compiling ciborium-io v0.2.2
+00:56:18    Compiling data-url v0.3.1
+00:56:19    Compiling linked-hash-map v0.5.6
+00:56:19    Compiling slab v0.4.11
+00:56:19    Compiling yaml-rust v0.4.5
+00:56:20    Compiling comemo v0.5.1
+00:56:20    Compiling usvg v0.47.0
+00:56:21    Compiling ciborium-ll v0.2.2
+00:56:22    Compiling toml_edit v0.22.23
+00:56:23    Compiling enum-ordinalize v4.3.2
+00:56:23    Compiling num-bigint v0.4.6
+00:56:26    Compiling strum v0.27.2
+00:56:27    Compiling plist v1.8.0
+00:56:27    Compiling unic-langid v0.9.6
+00:56:27    Compiling fancy-regex v0.16.2
+00:56:29    Compiling ppv-lite86 v0.2.20
+00:56:30    Compiling image v0.25.10
+00:56:31    Compiling unicode-normalization v0.1.24
+00:56:32    Compiling bincode v1.3.3
+00:56:33    Compiling wasmi_core v1.0.9
+00:56:35    Compiling serde_path_to_error v0.1.20
+00:56:35    Compiling by_address v1.2.1
+00:56:35    Compiling unsafe-libyaml v0.2.11
+00:56:36    Compiling az v1.2.1
+00:56:36    Compiling unicode-segmentation v1.12.0
+00:56:36    Compiling thin-vec v0.2.18
+00:56:36    Compiling palette v0.7.6
+00:56:37    Compiling unicode-math-class v0.1.0
+00:56:37    Compiling chinese-variant v1.1.5
+00:56:37    Compiling rust_decimal v1.36.0
+00:56:37    Compiling codex v0.3.0
+00:56:37    Compiling roman-numerals-rs v3.1.0
+00:56:37    Compiling bumpalo v3.20.2
+00:56:38    Compiling fnv v1.0.7
+00:56:38    Compiling syntect v5.3.0
+00:56:38    Compiling biblatex v0.12.0
+00:56:39    Compiling chinese-number v0.7.8
+00:56:40    Compiling serde_yaml v0.9.34+deprecated
+00:56:44    Compiling citationberg v0.7.0
+00:56:45    Compiling palette_derive v0.7.6
+00:56:47    Compiling wasmi_ir v1.0.9
+00:56:49    Compiling rand_chacha v0.3.1
+00:56:50    Compiling icu_collator v2.2.0
+00:56:55    Compiling toml v0.8.19
+00:56:58    Compiling ciborium v0.2.2
+00:56:59    Compiling rand v0.8.6
+00:56:59    Compiling typst-timing v0.15.1 (B:\source\crates\typst-timing)
+00:56:59    Compiling ecow v0.2.6
+00:57:00    Compiling approx v0.5.1
+00:57:00    Compiling csv-core v0.1.11
+00:57:00    Compiling icu_segmenter_data v2.2.0
+00:57:00    Compiling spin v0.9.8
+00:57:00    Compiling fast-srgb8 v1.0.0
+00:57:00    Compiling wasmi_collections v1.0.9
+00:57:00    Compiling mutate_once v0.1.1
+00:57:01    Compiling kamadak-exif v0.6.1
+00:57:03    Compiling typst-syntax v0.15.1 (B:\source\crates\typst-syntax)
+00:57:09    Compiling wasmi v1.0.9
+00:57:11    Compiling csv v1.3.1
+00:57:12    Compiling lipsum v0.9.1
+00:57:14    Compiling hayagriva v0.10.1
+00:57:19    Compiling two-face v0.4.3
+00:57:28    Compiling regex v1.11.1
+00:57:30    Compiling typst-macros v0.15.1 (B:\source\crates\typst-macros)
+00:57:32    Compiling color v0.3.3
+00:57:33    Compiling typst-assets v0.15.1
+00:57:34    Compiling euclid v0.22.14
+00:57:35    Compiling hayro-postscript v0.1.0
+00:57:36    Compiling typed-arena v2.0.2
+00:57:36    Compiling linebender_resource_handle v0.1.1
+00:57:36    Compiling foldhash v0.2.0
+00:57:36    Compiling glidesort v0.1.2
+00:57:37    Compiling typst-library v0.15.1 (B:\source\crates\typst-library)
+00:57:42    Compiling hashbrown v0.17.1
+00:57:43    Compiling peniko v0.6.1
+00:57:44    Compiling hayro-cmap v0.1.0
+00:57:44    Compiling guillotiere v0.7.0
+00:57:46    Compiling icu_segmenter v2.2.0
+00:57:50    Compiling vello_common v0.0.8
+00:57:55    Compiling hayro-interpret v0.7.0
+00:58:04    Compiling icu_provider_blob v2.2.0
+00:58:04    Compiling shlex v1.3.0
+00:58:04    Compiling hypher v0.1.5
+00:58:05    Compiling cc v1.2.11
+00:58:05    Compiling vello_cpu v0.0.8
+00:58:08    Compiling pic-scale v0.7.9
+00:58:15    Compiling typst-layout v0.15.1 (B:\source\crates\typst-layout)
+00:58:25    Compiling anstyle v1.0.10
+00:58:25    Compiling utf8parse v0.2.2
+00:58:25    Compiling libc v0.2.169
+00:58:25    Compiling anstyle-parse v0.2.6
+00:58:26    Compiling anstyle-wincon v3.0.7
+00:58:26    Compiling hayro v0.7.1
+00:58:27    Compiling anstyle-query v1.1.2
+00:58:27    Compiling clap_derive v4.5.28
+00:58:30    Compiling colorchoice v1.0.3
+00:58:30    Compiling is_terminal_polyfill v1.70.1
+00:58:30    Compiling anstream v0.6.18
+00:58:31    Compiling hayro-svg v0.7.0
+00:58:32    Compiling terminal_size v0.4.1
+00:58:32    Compiling write-fonts v0.48.1
+00:58:38    Compiling tiny-skia v0.12.0
+00:58:45    Compiling pdf-writer v0.15.0
+00:58:50    Compiling rgb v0.8.53
+00:58:51    Compiling minimal-lexical v0.2.1
+00:58:51    Compiling strsim v0.11.1
+00:58:53    Compiling clap_lex v0.7.4
+00:58:53    Compiling clap_builder v4.5.27
+00:58:55    Compiling nom v7.1.3
+00:58:57    Compiling resvg v0.47.0
+00:58:58    Compiling hayro-write v0.7.0
+00:59:00    Compiling subsetter v0.2.6
+00:59:04    Compiling typst-svg v0.15.1 (B:\source\crates\typst-svg)
+00:59:08    Compiling psm v0.1.24
+00:59:09    Compiling xmp-writer v0.3.3
+00:59:10    Compiling krilla v0.8.2
+00:59:12    Compiling typst-html v0.15.1 (B:\source\crates\typst-html)
+00:59:29    Compiling color-print-proc-macro v0.3.7
+00:59:31    Compiling clap v4.5.28
+00:59:31    Compiling stacker v0.1.21
+00:59:32    Compiling native-tls v0.2.13
+00:59:36    Compiling krilla-svg v0.8.1
+00:59:39    Compiling pixglyph v0.6.1
+00:59:39    Compiling schannel v0.1.27
+00:59:40    Compiling filetime v0.2.28
+00:59:40    Compiling option-ext v0.2.0
+00:59:40    Compiling roff v1.1.1
+00:59:41    Compiling getrandom v0.3.1
+00:59:42    Compiling infer v0.19.0
+00:59:42    Compiling typst-pdf v0.15.1 (B:\source\crates\typst-pdf)
+00:59:43    Compiling clap_mangen v0.3.0
+00:59:44    Compiling dirs-sys v0.5.0
+00:59:44    Compiling typst-render v0.15.1 (B:\source\crates\typst-render)
+00:59:47    Compiling chrono v0.4.39
+00:59:49    Compiling clap_complete v4.5.44
+00:59:50    Compiling color-print v0.3.7
+00:59:50    Compiling termcolor v1.4.1
+00:59:51    Compiling chunked_transfer v1.5.0
+00:59:51    Compiling unicode-width v0.1.14
+00:59:52    Compiling ascii v1.1.0
+00:59:52    Compiling notify-types v2.0.0
+00:59:53    Compiling httpdate v1.0.3
+00:59:54    Compiling tiny_http v0.12.0
+00:59:56    Compiling notify v8.0.0
+00:59:56    Compiling codespan-reporting v0.11.1
+00:59:58    Compiling typst-cli v0.15.1 (B:\source\crates\typst-cli)
+00:59:59    Compiling typst-eval v0.15.1 (B:\source\crates\typst-eval)
+01:00:00    Compiling typst-bundle v0.15.1 (B:\source\crates\typst-bundle)
+01:00:01    Compiling ureq v2.12.1
+01:00:06    Compiling dirs v6.0.0
+01:00:06    Compiling tar v0.4.46
+01:00:09    Compiling typst-realize v0.15.1 (B:\source\crates\typst-realize)
+01:00:12    Compiling env_proxy v0.4.1
+01:00:13    Compiling typst v0.15.1 (B:\source\crates\typst)
+01:00:13    Compiling tempfile v3.16.0
+01:00:14    Compiling typst-kit v0.15.1 (B:\source\crates\typst-kit)
+01:00:16    Compiling sigpipe v0.1.3
+01:00:16    Compiling open v5.3.2
+01:00:16    Compiling shell-escape v0.1.5
+01:00:17    Compiling fs_extra v1.3.0
+01:00:17    Compiling pathdiff v0.2.3
+01:03:31 warning: unused dependency `tempfile`
+01:03:31   --> crates\typst-cli\Cargo.toml:53:1
+01:03:31    |
+01:03:31 53 | tempfile = { workspace = true }
+01:03:31    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+01:03:31    |
+01:03:31    = note: `cargo::unused_dependencies` is set to `warn` by default
+01:03:31 help: consider removing the dependency on `tempfile`
+01:03:31 warning: unused dependency `chrono`
+01:03:31   --> crates\typst-cli\Cargo.toml:79:1
+01:03:31    |
+01:03:31 79 | chrono = { workspace = true }
+01:03:31    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+01:03:31    |
+01:03:31 help: consider removing the dependency on `chrono`
+01:03:31 warning: `typst-cli` (manifest) generated 2 warnings
+01:03:31     Finished `release` profile [optimized] target(s) in 8m 42s
+01:03:31   Installing B:\out\bin\typst.exe
+01:03:31    Installed package `typst-cli v0.15.1 (B:\source\crates\typst-cli)` (executable `typst.exe`)
+01:03:31 warning: be sure to add `B:\out\bin` to your PATH to be able to run the installed binaries
+01:03:31 The program is bin/typst.exe
+01:03:32 Windows Defender found nothing.
+01:03:32 Welcome to Typst, we are glad to have you here! ❤️
+01:03:32 
+01:03:32 
+01:03:32 If you are new to Typst, start with the tutorial at https://typst.app/docs/tutorial/.
+01:03:32 To get a quick start with your first project, choose a template on https://typst.app/universe/.
+01:03:32 
+01:03:32 Here are the most important commands you will be using:
+01:03:32 
+01:03:32 - Compile a file once: typst compile file.typ
+01:03:32 - Compile a file on every change: typst watch file.typ
+01:03:32 - Set up a project from a template: typst init @preview/<TEMPLATE>
+01:03:32 
+01:03:32 Learn more about these commands by running typst help.
+01:03:32 
+01:03:32 Press enter to continue...
+01:03:32 If you have a question, we and our community would be glad to help you out on
+01:03:32 the Typst Forum at https://forum.typst.app/.
+01:03:32 
+01:03:32 Happy Typsting!
+01:03:32 Started bin/typst.exe: it ended with code 0
+01:03:33 Finished in 588 seconds
+01:03:33 Installed 0.15.1

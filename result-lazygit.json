@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/jesseduffield/lazygit",
+  "State": "built, and answers in a terminal: commit=, build date=, build source=unknown, version=0.69.0, os=windows, arch=amd64, git version=2.56.1.windows.2",
+  "Minutes": 1.2,
+  "MB": 23.0,
+  "Work": 389.0,
+  "Seconds": 65,
+  "Trial": "ended",
+  "Start": "lazygit.exe",
+  "Window": "",
+  "Said": "lazygit 0.69.0 is installed."
+}

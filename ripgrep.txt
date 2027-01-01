@@ -1,0 +1,70 @@
+00:53:48 SourceBK building ripgrep 16.0.0 for windows-x64, 2027-01-01 00:53
+00:53:49 From https://github.com/BurntSushi/ripgrep
+00:53:49  * [new tag]         16.0.0     -> 16.0.0
+00:53:50 HEAD is now at 669cb4c chore(release): 16.0.0
+00:53:50 Source is commit 669cb4c755db20b26c3af3d923c042ae224c7496
+00:53:50 Worked out: cargo fetch --locked
+00:53:50 Worked out: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+00:54:24 Visual Studio took 29 seconds to say where its compiler is
+00:54:24 Using rust 1.100.0
+00:54:24 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+00:54:24 Using git-answers 1
+00:54:24 Using door 1
+00:54:24 > cargo fetch --locked
+00:54:29 54 parts from crates.io, each with the fingerprint that Cargo.lock names
+00:54:29 > cargo install --path . --root B:/out --locked --offline --no-track --force --jobs 4
+00:54:30   Installing ripgrep v16.0.0 (B:\source)
+00:54:31    Compiling memchr v2.8.3
+00:54:31    Compiling windows-link v0.2.1
+00:54:31    Compiling rustversion v1.0.23
+00:54:31    Compiling regex-syntax v0.8.12
+00:54:31    Compiling windows-sys v0.61.2
+00:54:32    Compiling aho-corasick v1.1.5
+00:54:33    Compiling winapi-util v0.1.11
+00:54:33    Compiling log v0.4.35
+00:54:33    Compiling serde_core v1.0.229
+00:54:33    Compiling core_detect v1.0.0
+00:54:34    Compiling multiversion_no_op v1.0.0
+00:54:34    Compiling regex-automata v0.4.19
+00:54:34    Compiling encoding_rs v0.8.44
+00:54:34    Compiling cfg-if v1.0.5
+00:54:35    Compiling simdutf8 v0.1.5
+00:54:35    Compiling zmij v1.0.23
+00:54:36    Compiling crossbeam-utils v0.8.23
+00:54:36    Compiling scopeguard v1.2.0
+00:54:42    Compiling bstr v1.14.0
+00:54:46    Compiling grep-matcher v0.1.10 (B:\source\crates\matcher)
+00:54:46    Compiling serde v1.0.229
+00:54:46    Compiling crossbeam-epoch v0.9.21
+00:54:46    Compiling serde_json v1.0.154
+00:54:47    Compiling globset v0.4.22 (B:\source\crates\globset)
+00:54:48    Compiling encoding_rs_io v0.1.8
+00:54:48    Compiling termcolor v1.4.1
+00:54:49    Compiling crossbeam-deque v0.8.8
+00:54:49    Compiling memmap2 v0.9.12
+00:54:49    Compiling itoa v1.0.19
+00:54:49    Compiling grep-searcher v0.1.18 (B:\source\crates\searcher)
+00:54:52    Compiling same-file v1.0.6
+00:54:52    Compiling anyhow v1.0.104
+00:54:52    Compiling walkdir v2.5.1
+00:54:53    Compiling grep-printer v0.3.2 (B:\source\crates\printer)
+00:54:54    Compiling grep-cli v0.1.13 (B:\source\crates\cli)
+00:54:54    Compiling grep-regex v0.1.15 (B:\source\crates\regex)
+00:54:56    Compiling ripgrep v16.0.0 (B:\source)
+00:54:56    Compiling grep v0.4.2 (B:\source\crates\grep)
+00:54:57    Compiling ignore v0.4.35 (B:\source\crates\ignore)
+00:54:57    Compiling lexopt v0.3.2
+00:55:00    Compiling textwrap v0.16.4
+00:55:16     Finished `release` profile [optimized + debuginfo] target(s) in 47.24s
+00:55:16   Installing B:\out\bin\rg.exe
+00:55:16    Installed package `ripgrep v16.0.0 (B:\source)` (executable `rg.exe`)
+00:55:16 warning: be sure to add `B:\out\bin` to your PATH to be able to run the installed binaries
+00:55:17 The program is bin/rg.exe
+00:55:17 Windows Defender found nothing.
+00:55:17 rg: ripgrep requires at least one pattern to execute a search
+00:55:17 Started bin/rg.exe: it ended with code 2
+00:55:17 rg: ripgrep requires at least one pattern to execute a search
+00:55:17 Started bin/rg.exe: it ended with code 2
+00:55:17 That may only be so in the sandbox, so it's no reason not to install it.
+00:55:17 Finished in 89 seconds
+00:55:17 Installed 16.0.0

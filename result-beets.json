@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/beetbox/beets",
+  "State": "built, and answers in a terminal: beets version 2.15.0",
+  "Minutes": 1.0,
+  "MB": 124.0,
+  "Work": 68.0,
+  "Seconds": 54,
+  "Trial": "good",
+  "Start": "beet.exe",
+  "Window": "",
+  "Said": "beets 2.15.0 is installed."
+}

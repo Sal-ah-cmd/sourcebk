@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/BurntSushi/ripgrep",
+  "State": "built, and answers in a terminal: ripgrep 16.0.0 (rev 669cb4c755)",
+  "Minutes": 1.6,
+  "MB": 5.0,
+  "Work": 259.0,
+  "Seconds": 89,
+  "Trial": "ended",
+  "Start": "bin/rg.exe",
+  "Window": "",
+  "Said": "ripgrep 16.0.0 is installed."
+}

@@ -1,0 +1,17 @@
+00:53:43 SourceBK building fzf 0.77.0 for windows-x64, 2027-01-01 00:53
+00:53:43 From https://github.com/junegunn/fzf
+00:53:43  * [new tag]         v0.77.0    -> v0.77.0
+00:53:44 HEAD is now at d93e5f5 0.77.0
+00:53:44 Source is commit d93e5f50dda634a158f4f857a8df397a3e22c4a8
+00:53:44 Worked out: go mod download
+00:53:44 Worked out: go build -trimpath -buildvcs=false -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/fzf.exe .
+00:54:02 Using go 1.27.5
+00:54:02 Using git-answers 1
+00:54:02 Using door 1
+00:54:02 > go mod download
+00:54:03 Connected to proxy.golang.org
+00:54:05 > go build -trimpath -buildvcs=false -p 4 -ldflags "-s -w -X main.version=0.77.0" -o B:/out/fzf.exe .
+00:54:21 Windows Defender found nothing.
+00:54:31 Started fzf.exe: it stayed open
+00:54:31 Finished in 47 seconds
+00:54:31 Installed 0.77.0

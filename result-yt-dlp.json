@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/yt-dlp/yt-dlp",
+  "State": "built, and answers in a terminal: 2026.12.12",
+  "Minutes": 0.7,
+  "MB": 70.0,
+  "Work": 29.0,
+  "Seconds": 34,
+  "Trial": "ended",
+  "Start": "yt-dlp.exe",
+  "Window": "",
+  "Said": "yt-dlp 2026.12.12 is installed."
+}

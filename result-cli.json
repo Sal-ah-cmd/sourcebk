@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/httpie/cli",
+  "State": "built, and answers in a terminal: Cannot open \\\\?\\C:\\SourceBK home\\programs\\cli\\app\\python\\Lib\\site-packages\\setuptools\\cli-script.py",
+  "Minutes": 1.2,
+  "MB": 86.0,
+  "Work": 26.0,
+  "Seconds": 65,
+  "Trial": "ended",
+  "Start": "python/Lib/site-packages/setuptools/cli.exe",
+  "Window": "",
+  "Said": "cli 3.2.4 is installed."
+}

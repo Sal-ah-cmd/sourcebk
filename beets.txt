@@ -1,0 +1,162 @@
+00:53:47 SourceBK building beets 2.15.0 for windows-x64, 2027-01-01 00:53
+00:53:48 From https://github.com/beetbox/beets
+00:53:48  * [new tag]         v2.15.0    -> v2.15.0
+00:53:49 HEAD is now at 93a8ab8 Increment version to 2.15.0
+00:53:49 Source is commit 93a8ab81e622281ce941321f98fd7e75ddd98f8e
+00:53:49 Worked out: python-program get {files}/python {out}
+00:53:49 Worked out: python-program wheel {files}/python {out}
+00:53:49 Worked out: online: python-program parts {files}/python {out}
+00:53:49 Worked out: python-program pack {files}/python {out}
+00:53:53 Using python 3.14.11
+00:53:53 Using git-answers 1
+00:53:53 Using door 1
+00:53:53 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py get B:/files/python B:/out
+00:53:53 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:54 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:55 Connected to pypi.org
+00:53:55 Collecting hatchling
+00:53:56 Connected to files.pythonhosted.org
+00:53:56   Downloading hatchling-1.33.0-py3-none-any.whl.metadata (3.9 kB)
+00:53:56 Collecting packaging>=24.2 (from hatchling)
+00:53:56   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+00:53:56 Collecting pathspec>=0.10.1 (from hatchling)
+00:53:56   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+00:53:56 Collecting pluggy>=1.0.0 (from hatchling)
+00:53:56   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+00:53:56 Collecting tomlkit>=0.11.1 (from hatchling)
+00:53:56   Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+00:53:56 Collecting trove-classifiers (from hatchling)
+00:53:56   Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl.metadata (2.4 kB)
+00:53:56 Downloading hatchling-1.33.0-py3-none-any.whl (78 kB)
+00:53:56 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+00:53:56 Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+00:53:56 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+00:53:56 Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+00:53:56 Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
+00:53:56 Installing collected packages: trove-classifiers, tomlkit, pluggy, pathspec, packaging, hatchling
+00:53:56 Successfully installed hatchling-1.33.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 tomlkit-0.15.3 trove-classifiers-2026.9.21.13
+00:53:56 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py wheel B:/files/python B:/out
+00:53:56 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:57 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:58 Processing .\.
+00:53:58   Preparing metadata (pyproject.toml): started
+00:53:59   Preparing metadata (pyproject.toml): finished with status 'done'
+00:53:59 Building wheels for collected packages: beets
+00:53:59   Building wheel for beets (pyproject.toml): started
+00:54:00   Building wheel for beets (pyproject.toml): finished with status 'done'
+00:54:00   Created wheel for beets: filename=beets-2.15.0-py3-none-any.whl size=664309 sha256=822007dff996315035c69a6fcc6a6cf1c75a11a182c1b365ec740797c9e066a9
+00:54:00   Stored in directory: B:\temp\pip-ephem-wheel-cache-e0wpm0gn\wheels\e8\f4\19\ad4aea3c3d272623b0bf756d22a96b52dc305265c711ad3936
+00:54:00 Successfully built beets
+00:54:00 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py parts B:/files/python B:/out
+00:54:00 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:54:00 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:54:02 Processing B:\files\python\wheel\beets-2.15.0-py3-none-any.whl
+00:54:02 Connected to pypi.org
+00:54:02 Collecting colorama (from beets==2.15.0)
+00:54:02 Connected to files.pythonhosted.org
+00:54:02   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+00:54:02 Collecting confuse>=2.3.0 (from beets==2.15.0)
+00:54:02   Downloading confuse-2.3.1-py3-none-any.whl.metadata (4.0 kB)
+00:54:02 Collecting jellyfish (from beets==2.15.0)
+00:54:02   Downloading jellyfish-1.3.0-cp314-cp314-win_amd64.whl.metadata (661 bytes)
+00:54:02 Collecting lap>=0.5.12 (from beets==2.15.0)
+00:54:02   Downloading lap-0.5.13-cp314-cp314-win_amd64.whl.metadata (6.8 kB)
+00:54:02 Collecting mediafile>=0.17.0 (from beets==2.15.0)
+00:54:02   Downloading mediafile-0.17.0-py3-none-any.whl.metadata (2.7 kB)
+00:54:03 Collecting numpy>=2.3.5 (from beets==2.15.0)
+00:54:03   Downloading numpy-2.6.0-cp314-cp314-win_amd64.whl.metadata (6.8 kB)
+00:54:03 Collecting packaging>=24.0 (from beets==2.15.0)
+00:54:03   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+00:54:03 Collecting platformdirs>=3.5.0 (from beets==2.15.0)
+00:54:03   Downloading platformdirs-4.14.2-py3-none-any.whl.metadata (5.4 kB)
+00:54:03 Collecting pyyaml (from beets==2.15.0)
+00:54:03   Downloading pyyaml-6.0.3-cp314-cp314-win_amd64.whl.metadata (2.4 kB)
+00:54:03 Collecting requests-ratelimiter>=0.7.0 (from beets==2.15.0)
+00:54:03   Downloading requests_ratelimiter-0.10.0-py3-none-any.whl.metadata (12 kB)
+00:54:03 Collecting requests>=2.32.5 (from beets==2.15.0)
+00:54:03   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+00:54:03 Collecting typing-extensions (from beets==2.15.0)
+00:54:03   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+00:54:03 Collecting unidecode>=1.3.6 (from beets==2.15.0)
+00:54:03   Downloading Unidecode-1.4.0-py3-none-any.whl.metadata (13 kB)
+00:54:03 Collecting filetype>=1.2.0 (from mediafile>=0.17.0->beets==2.15.0)
+00:54:03   Downloading filetype-1.2.0-py2.py3-none-any.whl.metadata (6.5 kB)
+00:54:03 Collecting mutagen>=1.46 (from mediafile>=0.17.0->beets==2.15.0)
+00:54:03   Downloading mutagen-1.48.1-py3-none-any.whl.metadata (1.8 kB)
+00:54:03 Collecting charset_normalizer<4,>=2 (from requests>=2.32.5->beets==2.15.0)
+00:54:03   Downloading charset_normalizer-3.5.2-cp314-cp314-win_amd64.whl.metadata (47 kB)
+00:54:03 Collecting idna<4,>=2.5 (from requests>=2.32.5->beets==2.15.0)
+00:54:03   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+00:54:03 Collecting urllib3<3,>=1.26 (from requests>=2.32.5->beets==2.15.0)
+00:54:03   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+00:54:03 Collecting certifi>=2023.5.7 (from requests>=2.32.5->beets==2.15.0)
+00:54:03   Downloading certifi-2026.10.23-py3-none-any.whl.metadata (2.5 kB)
+00:54:03 Collecting pyrate-limiter<5,>=4.1 (from requests-ratelimiter>=0.7.0->beets==2.15.0)
+00:54:03   Downloading pyrate_limiter-4.5.1-py3-none-any.whl.metadata (27 kB)
+00:54:03 Downloading confuse-2.3.1-py3-none-any.whl (28 kB)
+00:54:03 Downloading lap-0.5.13-cp314-cp314-win_amd64.whl (1.5 MB)
+00:54:04 Downloading mediafile-0.17.0-py3-none-any.whl (29 kB)
+00:54:04 Downloading filetype-1.2.0-py2.py3-none-any.whl (19 kB)
+00:54:04 Downloading mutagen-1.48.1-py3-none-any.whl (195 kB)
+00:54:04 Downloading numpy-2.6.0-cp314-cp314-win_amd64.whl (14.3 MB)
+00:54:04 Downloading packaging-26.3-py3-none-any.whl (129 kB)
+00:54:04 Downloading platformdirs-4.14.2-py3-none-any.whl (35 kB)
+00:54:04 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+00:54:04 Downloading charset_normalizer-3.5.2-cp314-cp314-win_amd64.whl (210 kB)
+00:54:04 Downloading idna-3.20-py3-none-any.whl (69 kB)
+00:54:04 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+00:54:04 Downloading certifi-2026.10.23-py3-none-any.whl (135 kB)
+00:54:04 Downloading requests_ratelimiter-0.10.0-py3-none-any.whl (11 kB)
+00:54:04 Downloading pyrate_limiter-4.5.1-py3-none-any.whl (57 kB)
+00:54:04 Downloading Unidecode-1.4.0-py3-none-any.whl (235 kB)
+00:54:04 Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+00:54:04 Downloading jellyfish-1.3.0-cp314-cp314-win_amd64.whl (215 kB)
+00:54:04 Downloading pyyaml-6.0.3-cp314-cp314-win_amd64.whl (156 kB)
+00:54:04 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+00:54:04 Installing collected packages: filetype, urllib3, unidecode, typing-extensions, pyyaml, pyrate-limiter, platformdirs, packaging, numpy, mutagen, jellyfish, idna, colorama, charset_normalizer, certifi, requests, mediafile, lap, confuse, requests-ratelimiter, beets
+00:54:07 Successfully installed beets-2.15.0 certifi-2026.10.23 charset_normalizer-3.5.2 colorama-0.4.6 confuse-2.3.1 filetype-1.2.0 idna-3.20 jellyfish-1.3.0 lap-0.5.13 mediafile-0.17.0 mutagen-1.48.1 numpy-2.6.0 packaging-26.3 platformdirs-4.14.2 pyrate-limiter-4.5.1 pyyaml-6.0.3 requests-2.34.2 requests-ratelimiter-0.10.0 typing-extensions-4.16.0 unidecode-1.4.0 urllib3-2.8.0
+00:54:07 The project names the exact versions of 181 parts
+00:54:07 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py pack B:/files/python B:/out
+00:54:07 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:54:18 It can be started with beet
+00:54:24 The program is beet.exe
+00:54:34 Windows Defender found nothing.
+00:54:40 Failed to find real location of B:\out\python\python.exe
+00:54:41 Usage: 
+00:54:41   beet.exe COMMAND [ARGS...]
+00:54:41   beet.exe help COMMAND
+00:54:41 
+00:54:41 Options:
+00:54:41   --format-item=FORMAT_ITEM
+00:54:41                         print with custom format
+00:54:41   --format-album=FORMAT_ALBUM
+00:54:41                         print with custom format
+00:54:41   -l LIBRARY, --library=LIBRARY
+00:54:41                         library database file to use
+00:54:41   -d DIRECTORY, --directory=DIRECTORY
+00:54:41                         destination music directory
+00:54:41   -v, --verbose         log more details (use twice for even more)
+00:54:41   -c CONFIGS, --config=CONFIGS
+00:54:41                         path to configuration file
+00:54:41   -p PLUGINS, --plugins=PLUGINS
+00:54:41                         a comma-separated list of plugins to load
+00:54:41   -P DISABLED_PLUGINS, --disable-plugins=DISABLED_PLUGINS
+00:54:41                         a comma-separated list of plugins to disable
+00:54:41   -h, --help            show this help message and exit
+00:54:41 
+00:54:41 Commands:
+00:54:41   config            show or edit the user configuration
+00:54:41   fields            show fields available for queries and format strings
+00:54:41   help (?)          give detailed help on a specific sub-command
+00:54:41   import (imp, im)  import new music
+00:54:41   list (ls)         query the library
+00:54:41   modify (mod)      change metadata fields
+00:54:41   move (mv)         move or copy items
+00:54:41   remove (rm)       remove matching items from the library
+00:54:41   stats             show statistics about the library or a query
+00:54:41   update (upd, up)  update the library
+00:54:41   version           output version information
+00:54:41   write             write tag information to files
+00:54:41 Started beet.exe: it ended with code 0
+00:54:42 Finished in 54 seconds
+00:54:43 Installed 2.15.0

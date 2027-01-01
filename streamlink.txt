@@ -1,0 +1,124 @@
+00:53:43 SourceBK building streamlink 8.7.0 for windows-x64, 2027-01-01 00:53
+00:53:43 From https://github.com/streamlink/streamlink
+00:53:43  * [new tag]         8.7.0      -> 8.7.0
+00:53:44 HEAD is now at ce38c84 release: 8.7.0
+00:53:44 Source is commit ce38c8419c123822da67cd5c13b9f614a146526e
+00:53:44 Worked out: python-program get {files}/python {out}
+00:53:44 Worked out: python-program wheel {files}/python {out}
+00:53:44 Worked out: online: python-program parts {files}/python {out}
+00:53:44 Worked out: python-program pack {files}/python {out}
+00:53:47 Using python 3.14.11
+00:53:47 Using git-answers 1
+00:53:47 Using door 1
+00:53:47 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py get B:/files/python B:/out
+00:53:48 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:48 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:49 Connected to pypi.org
+00:53:49 Collecting setuptools>=77
+00:53:49 Connected to files.pythonhosted.org
+00:53:49   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+00:53:49 Collecting versioningit<4,>=2.0.0
+00:53:49   Downloading versioningit-3.3.0-py3-none-any.whl.metadata (9.5 kB)
+00:53:50 Collecting packaging>=17.1 (from versioningit<4,>=2.0.0)
+00:53:50   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+00:53:50 Downloading versioningit-3.3.0-py3-none-any.whl (38 kB)
+00:53:50 Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+00:53:50 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+00:53:50 Installing collected packages: setuptools, packaging, versioningit
+00:53:50 Successfully installed packaging-26.4 setuptools-84.2.1 versioningit-3.3.0
+00:53:50 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py wheel B:/files/python B:/out
+00:53:50 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:51 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:52 Processing .\.
+00:53:52   Preparing metadata (pyproject.toml): started
+00:53:53   Preparing metadata (pyproject.toml): finished with status 'done'
+00:53:53 Building wheels for collected packages: streamlink
+00:53:53   Building wheel for streamlink (pyproject.toml): started
+00:53:55   Building wheel for streamlink (pyproject.toml): finished with status 'done'
+00:53:55   Created wheel for streamlink: filename=streamlink-0.0.0+unknown-py3-none-any.whl size=564569 sha256=1d05139e32f749eecdd594fe10e81b93c868d06bfc898e540b586a2083e6e90f
+00:53:55   Stored in directory: B:\temp\pip-ephem-wheel-cache-s1ayr_yl\wheels\e8\f4\19\ad4aea3c3d272623b0bf756d22a96b52dc305265c711ad3936
+00:53:55 Successfully built streamlink
+00:53:55 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py parts B:/files/python B:/out
+00:53:55 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:55 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:56 Processing B:\files\python\wheel\streamlink-0.0.0+unknown-py3-none-any.whl
+00:53:56 Connected to pypi.org
+00:53:57 Collecting certifi (from streamlink==0.0.0+unknown)
+00:53:57 Connected to files.pythonhosted.org
+00:53:57   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+00:53:57 Collecting isodate (from streamlink==0.0.0+unknown)
+00:53:57   Downloading isodate-0.7.2-py3-none-any.whl.metadata (11 kB)
+00:53:57 Collecting lxml<8,>=5.0.0 (from streamlink==0.0.0+unknown)
+00:53:57   Downloading lxml-6.2.1-cp314-cp314-win_amd64.whl.metadata (4.7 kB)
+00:53:57 Collecting pycountry (from streamlink==0.0.0+unknown)
+00:53:57   Downloading pycountry-26.2.16-py3-none-any.whl.metadata (12 kB)
+00:53:57 Collecting pycryptodome<5,>=3.4.3 (from streamlink==0.0.0+unknown)
+00:53:57   Downloading pycryptodome-4.8.1-cp39-abi3-win_amd64.whl.metadata (5.6 kB)
+00:53:57 Collecting PySocks!=1.5.7,>=1.5.6 (from streamlink==0.0.0+unknown)
+00:53:57   Downloading PySocks-1.7.1-py3-none-any.whl.metadata (13 kB)
+00:53:57 Collecting requests<3,>=2.30.0 (from streamlink==0.0.0+unknown)
+00:53:57   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+00:53:57 Collecting trio<1,>=0.25.0 (from streamlink==0.0.0+unknown)
+00:53:57   Downloading trio-0.35.0-py3-none-any.whl.metadata (8.5 kB)
+00:53:57 Collecting trio-websocket<1,>=0.9.0 (from streamlink==0.0.0+unknown)
+00:53:57   Downloading trio_websocket-0.12.2-py3-none-any.whl.metadata (5.1 kB)
+00:53:57 Collecting urllib3<3,>=2.0.0 (from streamlink==0.0.0+unknown)
+00:53:57   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+00:53:57 Collecting websocket-client<2,>=1.2.1 (from streamlink==0.0.0+unknown)
+00:53:57   Downloading websocket_client-1.9.2-py3-none-any.whl.metadata (8.3 kB)
+00:53:57 Collecting charset_normalizer<4,>=2 (from requests<3,>=2.30.0->streamlink==0.0.0+unknown)
+00:53:57   Downloading charset_normalizer-3.5.2-cp314-cp314-win_amd64.whl.metadata (47 kB)
+00:53:57 Collecting idna<4,>=2.5 (from requests<3,>=2.30.0->streamlink==0.0.0+unknown)
+00:53:57   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+00:53:57 Collecting attrs>=23.2.0 (from trio<1,>=0.25.0->streamlink==0.0.0+unknown)
+00:53:57   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+00:53:57 Collecting sortedcontainers (from trio<1,>=0.25.0->streamlink==0.0.0+unknown)
+00:53:57   Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl.metadata (10 kB)
+00:53:57 Collecting outcome (from trio<1,>=0.25.0->streamlink==0.0.0+unknown)
+00:53:58   Downloading outcome-1.3.0.post0-py2.py3-none-any.whl.metadata (2.6 kB)
+00:53:58 Collecting sniffio>=1.3.0 (from trio<1,>=0.25.0->streamlink==0.0.0+unknown)
+00:53:58   Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+00:53:58 Collecting cffi>=1.14 (from trio<1,>=0.25.0->streamlink==0.0.0+unknown)
+00:53:58   Downloading cffi-2.1.1-cp314-cp314-win_amd64.whl.metadata (2.6 kB)
+00:53:58 Collecting wsproto>=0.14 (from trio-websocket<1,>=0.9.0->streamlink==0.0.0+unknown)
+00:53:58   Downloading wsproto-1.3.2-py3-none-any.whl.metadata (5.2 kB)
+00:53:58 Collecting pycparser (from cffi>=1.14->trio<1,>=0.25.0->streamlink==0.0.0+unknown)
+00:53:58   Downloading pycparser-3.11-py3-none-any.whl.metadata (8.2 kB)
+00:53:58 Collecting h11<1,>=0.16.0 (from wsproto>=0.14->trio-websocket<1,>=0.9.0->streamlink==0.0.0+unknown)
+00:53:58   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+00:53:58 Downloading lxml-6.2.1-cp314-cp314-win_amd64.whl (4.1 MB)
+00:53:58 Downloading pycryptodome-4.8.1-cp39-abi3-win_amd64.whl (2.0 MB)
+00:53:58 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+00:53:58 Downloading charset_normalizer-3.5.2-cp314-cp314-win_amd64.whl (210 kB)
+00:53:58 Downloading idna-3.20-py3-none-any.whl (69 kB)
+00:53:58 Downloading trio-0.35.0-py3-none-any.whl (513 kB)
+00:53:58 Downloading trio_websocket-0.12.2-py3-none-any.whl (21 kB)
+00:53:58 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+00:53:58 Downloading websocket_client-1.9.2-py3-none-any.whl (95 kB)
+00:53:58 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+00:53:58 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+00:53:58 Downloading cffi-2.1.1-cp314-cp314-win_amd64.whl (187 kB)
+00:53:58 Downloading outcome-1.3.0.post0-py2.py3-none-any.whl (10 kB)
+00:53:58 Downloading PySocks-1.7.1-py3-none-any.whl (16 kB)
+00:53:58 Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+00:53:58 Downloading wsproto-1.3.2-py3-none-any.whl (24 kB)
+00:53:58 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+00:53:58 Downloading isodate-0.7.2-py3-none-any.whl (22 kB)
+00:53:58 Downloading pycountry-26.2.16-py3-none-any.whl (8.0 MB)
+00:53:58 Downloading pycparser-3.11-py3-none-any.whl (51 kB)
+00:53:58 Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)
+00:53:58 Installing collected packages: sortedcontainers, websocket-client, urllib3, sniffio, PySocks, pycryptodome, pycparser, pycountry, lxml, isodate, idna, h11, charset_normalizer, certifi, attrs, wsproto, requests, outcome, cffi, trio, trio-websocket, streamlink
+00:54:00 Successfully installed PySocks-1.7.1 attrs-26.1.0 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.2 h11-0.16.0 idna-3.20 isodate-0.7.2 lxml-6.2.1 outcome-1.3.0.post0 pycountry-26.2.16 pycparser-3.11 pycryptodome-4.8.1 requests-2.34.2 sniffio-1.3.1 sortedcontainers-2.4.0 streamlink-0.0.0+unknown trio-0.35.0 trio-websocket-0.12.2 urllib3-2.8.1 websocket-client-1.9.2 wsproto-1.3.2
+00:54:01 The project names the exact versions of 78 parts
+00:54:01 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py pack B:/files/python B:/out
+00:54:01 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:54:09 It can be started with streamlink
+00:54:14 The program is streamlink.exe
+00:54:20 Windows Defender found nothing.
+00:54:24 Failed to find real location of B:\out\python\python.exe
+00:54:25 usage: streamlink [OPTIONS] <URL> [STREAM]
+00:54:25 
+00:54:25 Use -h/--help to see the available options or read the manual at https://streamlink.github.io/
+00:54:25 Started streamlink.exe: it ended with code 0
+00:54:26 Finished in 42 seconds
+00:54:26 Installed 8.7.0

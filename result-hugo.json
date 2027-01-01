@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/gohugoio/hugo",
+  "State": "built, and answers in a terminal: hugo is the main command, used to build your Hugo project.",
+  "Minutes": 2.3,
+  "MB": 63.0,
+  "Work": 1837.0,
+  "Seconds": 130,
+  "Trial": "good",
+  "Start": "hugo.exe",
+  "Window": "",
+  "Said": "hugo 0.174.0 is installed."
+}

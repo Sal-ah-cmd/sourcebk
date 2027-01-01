@@ -1,0 +1,51 @@
+{
+  "recipe": 1,
+  "name": "typst",
+  "summary": "The command line interface for Typst.",
+  "kind": "app",
+  "source": "https://github.com/typst/typst",
+  "type": "Rust",
+  "found": {
+    "folder": "crates/typst-cli"
+  },
+  "license": "Apache 2.0",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "rust": "any",
+        "msvc": "17+"
+      },
+      "files": {},
+      "set": {
+        "CARGO_HOME": "{files}/cargo",
+        "CARGO_TARGET_DIR": "{build}",
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TERM_COLOR": "never"
+      },
+      "get": [
+        "cargo fetch --locked"
+      ],
+      "steps": [
+        "cargo install --path crates/typst-cli --root {out} --locked --offline --no-track --force --jobs {jobs}"
+      ],
+      "keep": [
+        "README.md",
+        "LICENSE",
+        "NOTICE"
+      ],
+      "takes": {
+        "minutes": [
+          1,
+          8
+        ],
+        "megabytes": 1500
+      }
+    }
+  }
+}

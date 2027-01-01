@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/typst/typst",
+  "State": "built, and answers in a terminal: typst 0.15.1 (9dfd3a08)",
+  "Minutes": 9.9,
+  "MB": 50.0,
+  "Work": 1718.0,
+  "Seconds": 588,
+  "Trial": "good",
+  "Start": "bin/typst.exe",
+  "Window": "",
+  "Said": "typst 0.15.1 is installed."
+}

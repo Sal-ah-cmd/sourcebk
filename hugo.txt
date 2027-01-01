@@ -1,0 +1,35 @@
+00:53:44 SourceBK building hugo 0.174.0 for windows-x64, 2027-01-01 00:53
+00:53:46 From https://github.com/gohugoio/hugo
+00:53:46  * [new tag]         v0.174.0   -> v0.174.0
+00:53:51 HEAD is now at 7904a68 releaser: Bump versions for release of 0.174.0
+00:53:54 Source is commit 7904a68235e16ed6068e90008330565738e6699e
+00:53:54 Worked out: go mod download
+00:53:54 Worked out: go build -trimpath -buildvcs=false -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/hugo.exe .
+00:54:09 Using go 1.27.5
+00:54:09 Using git-answers 1
+00:54:09 Using door 1
+00:54:09 > go mod download
+00:54:09 Connected to proxy.golang.org
+00:54:18 Connected to storage.googleapis.com
+00:54:38 > go build -trimpath -buildvcs=false -p 4 -ldflags "-s -w -X main.version=0.174.0" -o B:/out/hugo.exe .
+00:55:54 Windows Defender found nothing.
+00:55:55 Start building sites … 
+00:55:55 hugo v0.174.0 windows/amd64 BuildDate=unknown
+00:55:55 
+00:55:55 WARN  found no layout file for "html" for kind "taxonomy": You should create a template file which matches Hugo Layouts Lookup Rules for this combination.
+00:55:55 WARN  found no layout file for "html" for kind "home": You should create a template file which matches Hugo Layouts Lookup Rules for this combination.
+00:55:55 
+00:55:55                   │ EN 
+00:55:55 ──────────────────┼────
+00:55:55  Pages            │  4 
+00:55:55  Paginator pages  │  0 
+00:55:55  Non-page files   │  0 
+00:55:55  Static files     │  0 
+00:55:55  Processed images │  0 
+00:55:55  Aliases          │  0 
+00:55:55  Cleaned          │  0 
+00:55:55 
+00:55:55 Total in 16 ms
+00:55:55 Started hugo.exe: it ended with code 0
+00:55:55 Finished in 130 seconds
+00:55:55 Installed 0.174.0

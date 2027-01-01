@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/rclone/rclone",
+  "State": "built, and answers in a terminal: rclone v1.76.1-DEV",
+  "Minutes": 2.9,
+  "MB": 81.0,
+  "Work": 2494.0,
+  "Seconds": 170,
+  "Trial": "ended",
+  "Start": "rclone.exe",
+  "Window": "",
+  "Said": "rclone 1.76.1 is installed."
+}

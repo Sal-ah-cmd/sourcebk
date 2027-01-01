@@ -1,0 +1,78 @@
+00:53:50 SourceBK building yt-dlp 2026.12.12 for windows-x64, 2027-01-01 00:53
+00:53:51 From https://github.com/yt-dlp/yt-dlp
+00:53:51  * [new tag]         2026.12.12 -> 2026.12.12
+00:53:52 HEAD is now at 86991df Release 2026.12.12
+00:53:52 Source is commit 86991dfea6bcfd83eb25c29579026f60460aed13
+00:53:52 Worked out: python-program get {files}/python {out}
+00:53:52 Worked out: python-program wheel {files}/python {out}
+00:53:52 Worked out: online: python-program parts {files}/python {out}
+00:53:52 Worked out: python-program pack {files}/python {out}
+00:53:55 Using python 3.14.11
+00:53:55 Using git-answers 1
+00:53:55 Using door 1
+00:53:55 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py get B:/files/python B:/out
+00:53:55 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:55 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:57 Connected to pypi.org
+00:53:57 Collecting hatchling>=1.27.0
+00:53:57 Connected to files.pythonhosted.org
+00:53:57   Downloading hatchling-1.33.0-py3-none-any.whl.metadata (3.9 kB)
+00:53:57 Collecting packaging>=24.2 (from hatchling>=1.27.0)
+00:53:57   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+00:53:57 Collecting pathspec>=0.10.1 (from hatchling>=1.27.0)
+00:53:57   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+00:53:57 Collecting pluggy>=1.0.0 (from hatchling>=1.27.0)
+00:53:57   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+00:53:57 Collecting tomlkit>=0.11.1 (from hatchling>=1.27.0)
+00:53:57   Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+00:53:57 Collecting trove-classifiers (from hatchling>=1.27.0)
+00:53:57   Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl.metadata (2.4 kB)
+00:53:57 Downloading hatchling-1.33.0-py3-none-any.whl (78 kB)
+00:53:57 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+00:53:57 Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+00:53:57 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+00:53:57 Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+00:53:57 Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
+00:53:57 Installing collected packages: trove-classifiers, tomlkit, pluggy, pathspec, packaging, hatchling
+00:53:57 Successfully installed hatchling-1.33.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 tomlkit-0.15.3 trove-classifiers-2026.9.21.13
+00:53:58 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py wheel B:/files/python B:/out
+00:53:58 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:58 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:53:59 Processing .\.
+00:53:59   Preparing metadata (pyproject.toml): started
+00:54:00   Preparing metadata (pyproject.toml): finished with status 'done'
+00:54:00 Building wheels for collected packages: yt-dlp
+00:54:00   Building wheel for yt-dlp (pyproject.toml): started
+00:54:00   Building wheel for yt-dlp (pyproject.toml): finished with status 'done'
+00:54:00   Created wheel for yt-dlp: filename=yt_dlp-2026.12.12-py3-none-any.whl size=2965272 sha256=1c3bd739c7e923ba35a12f46a69fa4b62f848f129c8ce271b1fee27496ddbd00
+00:54:00   Stored in directory: B:\temp\pip-ephem-wheel-cache-_ui0pi2o\wheels\e8\f4\19\ad4aea3c3d272623b0bf756d22a96b52dc305265c711ad3936
+00:54:00 Successfully built yt-dlp
+00:54:00 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py parts B:/files/python B:/out
+00:54:00 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:54:01 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:54:02 Processing B:\files\python\wheel\yt_dlp-2026.12.12-py3-none-any.whl
+00:54:02 Installing collected packages: yt-dlp
+00:54:03 Successfully installed yt-dlp-2026.12.12
+00:54:03 The project names the exact versions of 56 parts
+00:54:03 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py pack B:/files/python B:/out
+00:54:03 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:54:09 It can be started with yt-dlp
+00:54:12 The program is yt-dlp.exe
+00:54:18 Windows Defender found nothing.
+00:54:20 Failed to find real location of B:\out\python\python.exe
+00:54:21 
+00:54:21 Usage: yt-dlp.exe [OPTIONS] URL [URL...]
+00:54:21 
+00:54:21 yt-dlp.exe: error: You must provide at least one URL.
+00:54:21 Type yt-dlp --help to see a list of all options.
+00:54:21 Started yt-dlp.exe: it ended with code 2
+00:54:24 Failed to find real location of B:\out\python\python.exe
+00:54:24 
+00:54:24 Usage: yt-dlp.exe [OPTIONS] URL [URL...]
+00:54:24 
+00:54:24 yt-dlp.exe: error: You must provide at least one URL.
+00:54:24 Type yt-dlp --help to see a list of all options.
+00:54:24 Started yt-dlp.exe: it ended with code 2
+00:54:25 That may only be so in the sandbox, so it's no reason not to install it.
+00:54:25 Finished in 34 seconds
+00:54:25 Installed 2026.12.12
