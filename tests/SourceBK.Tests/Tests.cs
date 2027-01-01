@@ -113,6 +113,7 @@ Group("kept", () =>
 });
 Group("trials", () => Staying.Trials(Equal, Path.Combine(temp, "trials")));
 Group("closing", () => Staying.Closing(Equal, Path.Combine(temp, "closing")));
+Group("twins", () => Ties.Twins(Equal, Path.Combine(temp, "twins")));
 Group("pointing", () => Moves.Pointed(Equal, Path.Combine(temp, "pointing")));
 Group("moving", () => Moves.Drives(Equal, Path.Combine(temp, "moving")));
 Group("taking", () => Moves.Taken(Equal, Refused, Path.Combine(temp, "taking")));

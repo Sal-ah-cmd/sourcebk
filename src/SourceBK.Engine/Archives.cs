@@ -268,6 +268,7 @@ public static class Archives
         Directory.CreateDirectory(folder);
         long left = Math.Min(40L << 30, new DriveInfo(OperatingSystem.IsWindows() ? Path.GetPathRoot(Path.GetFullPath(folder))! : folder).AvailableFreeSpace - (1L << 30));
         byte[] room = new byte[1 << 17];
+        List<string> links = [];
 
         // Never through a link, never outside the folder, and never more than there's room for, whatever the archive says.
         string Spot(string name)
@@ -303,7 +304,9 @@ public static class Archives
                     string at = Spot(entry.FullName);
                     if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\')) { Directory.CreateDirectory(at); continue; }
                     using Stream input = entry.Open();
-                    Fill(input, at, (entry.ExternalAttributes >> 16 & 0x49) != 0); // Links end up as small text files, as Git does it on Windows.
+                    bool link = (entry.ExternalAttributes >> 28 & 0xF) == 0xA; // It ends up as a small text file, as Git does it on Windows.
+                    Fill(input, at, !link && (entry.ExternalAttributes >> 16 & 0x49) != 0);
+                    if (link) links.Add(Path.GetRelativePath(folder, at));
                 }
             }
             else
@@ -316,13 +319,15 @@ public static class Archives
                     cancel.ThrowIfCancellationRequested();
                     if (entry.EntryType is TarEntryType.Directory) Directory.CreateDirectory(Spot(entry.Name));
                     else if (entry.EntryType is TarEntryType.RegularFile or TarEntryType.V7RegularFile or TarEntryType.ContiguousFile) Fill(entry.DataStream ?? Stream.Null, Spot(entry.Name), (entry.Mode & UnixFileMode.UserExecute) != 0);
-                    else if (entry.EntryType is TarEntryType.SymbolicLink) Fill(new MemoryStream(Encoding.UTF8.GetBytes(entry.LinkName)), Spot(entry.Name), false);
+                    else if (entry.EntryType is TarEntryType.SymbolicLink) { Fill(new MemoryStream(Encoding.UTF8.GetBytes(entry.LinkName)), Spot(entry.Name), false); links.Add(Path.GetRelativePath(folder, Spot(entry.Name))); }
                     else if (entry.EntryType is TarEntryType.HardLink && Spot(entry.LinkName) is var same && File.Exists(same)) { using FileStream input = File.OpenRead(same); Fill(input, Spot(entry.Name), false); }
                 }
             }
         }
         catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { throw new Problem(Lang.Source.CouldntUnpack(ex.Message)); }
 
+        try { if (links.Count > 0) Twins.Fill(folder, links, _ => { }); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { throw new Problem(Lang.Source.CouldntUnpack(ex.Message)); }
         top = folder;
         while (Directory.GetFileSystemEntries(top) is [var only] && Directory.Exists(only)) top = only;
         List<string> files = Files.List(top);

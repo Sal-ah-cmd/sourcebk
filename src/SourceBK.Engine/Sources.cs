@@ -68,8 +68,23 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
          // Parts of older projects have addresses without a lock. GitHub has the same behind one.
          "-c", "url.https://github.com/.insteadOf=http://github.com/", "-c", "url.https://github.com/.insteadOf=git://github.com/", "-c", "core.fsmonitor=false", "-c", "core.hideDotFiles=false", "-c", "advice.detachedHead=false"];
 
-    // A link in a project could point anywhere on this PC. As on most PCs with Windows, it becomes a plain text file.
-    static string[] Links => OperatingSystem.IsWindows() ? ["-c", "core.symlinks=false"] : [];
+    // A link in a project could point anywhere on this PC. As on most PCs with Windows, it becomes a plain text file, and
+    // then a copy of what it leads to, if that's in the project.
+    internal static bool Plain { get; set; } = OperatingSystem.IsWindows();
+    static string[] Links => Plain ? ["-c", "core.symlinks=false"] : [];
+    const string Copied = "links.txt"; // Which of them are copies, next to what git knows.
+
+    /// <summary>Puts copies in place of the links that lead to something in the project.</summary>
+    void Twin(string folder, string own, Action<string> log, CancellationToken cancel)
+    {
+        if (!Plain) return;
+        List<string> said = [];
+        // "120000 0123... 0	name" is a link.
+        if (Run(folder, own, said.Add, TimeSpan.FromMinutes(5), cancel, "-c", "core.quotePath=false", "ls-files", "--stage", "--recurse-submodules") != 0) return;
+        List<string> links = [.. said.Where(l => l.StartsWith("120000 ", StringComparison.Ordinal)).Select(l => l[(l.IndexOf('\t') + 1)..])];
+        if (links.Count > 0) Files.Write(Path.Combine(Path.GetDirectoryName(own)!, Copied), string.Join('\n', links)); // Before, in case it ends halfway.
+        Twins.Fill(folder, links, log);
+    }
 
     int Run(string folder, Action<string>? line, TimeSpan patience, CancellationToken cancel, params string[] args) => Run(folder, null, line, patience, cancel, args);
 
@@ -312,6 +327,7 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
         string own = Own(keep);
         Open(folder, own);
         if (Run(folder, own, log, Patience, cancel, [.. Links, "checkout", "--force", "--detach", commit]) != 0 || !Rest(folder, own, Lang.Source.FromHere, false, say, log, cancel)) return false;
+        Twin(folder, own, log, cancel);
         Pretend(folder, commit);
         Name(own);
         return true;
@@ -321,6 +337,8 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
     static void Open(string folder, string own)
     {
         Reclaim(folder, own);
+        string twins = Path.Combine(Path.GetDirectoryName(own)!, Copied);
+        if (File.Exists(twins)) { Twins.Clear(folder, File.ReadAllLines(twins)); File.Delete(twins); }
         foreach (string stale in Directory.GetFiles(own, "*.lock", SearchOption.AllDirectories)) File.Delete(stale);
     }
 
@@ -354,6 +372,7 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
             if (!good) throw new Problem(unusable != null ? Lang.Source.BadName(unusable) : Lang.Source.CouldntDownload(host));
         }
         string commit = At(own) ?? throw new Problem(Lang.Source.CouldntDownload(host));
+        Twin(folder, own, log, cancel);
         Pretend(folder, commit);
         Name(own);
         return commit;
