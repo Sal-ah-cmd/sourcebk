@@ -15,7 +15,9 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Your own icon: drop in a picture, and it shows in the library, on the shortcuts and in the program file. It stays through updates and going back, and the original is one press away. See below for where it can't go in.
 - Adding a program says who keeps it, since when, and what stands out about that. `sourcebk look <link>` does the same in a terminal.
 - A program's settings are saved before each update and can be put back. After going back a version, SourceBK offers the settings from back then.
-- Updates: everything that's newer than what you have, in one place.
+- Updates: everything that's newer than what you have, in one place, with how long each takes.
+- Watch list: hear about the releases of a project without having it. See below.
+- History: what SourceBK changed on your PC, and when, with undo. See below.
 - Building: one program at a time, and the others wait in line. While one is being compiled, the source of the next one is downloaded.
 - For every program whose makers publish a finished one, you choose: your own build, or their download. You can switch later. See below.
 - Your own files in place of a program's, such as its splash screen, and your own changes to its code. Both stay through updates. See below.
@@ -32,6 +34,7 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - When a build fails, it shows the step, what that said and what could help, and you can change the steps yourself. "Copy report" makes a short text about it without your name or folders. See below.
 - Builds from a project's releases, its newest code, a link to a zip, a zip on this PC, or a folder.
 - Pick any version, a branch or one exact commit, go back to the one before in seconds, or stay on one. "A branch or commit" takes a name or the link of its page. So does the box for adding a program.
+- Add a fix before it's released: paste the link of a pull request, and SourceBK puts it on top of the version you have. See below.
 - Two versions side by side: "Keep both" next to a version builds it as a program of its own, with its own name and shortcut.
 - Four ways to install: normal, portable, just to try, or as a zip for another PC. See below.
 - A new version is started once in the sandbox before it replaces the one you have, and one that keeps closing by itself is noticed. See below.
@@ -45,7 +48,7 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Before the first build, SourceBK says how long it takes and how much room it needs. While it builds, it shows how long each part took and, from the second build on, how much time is left.
 - Any version can be skipped. The next one is offered again.
 - A program can come from another address, go to another drive, and your whole library can go to another PC. See below.
-- Checks for new versions every few hours through Windows' own scheduler. Nothing runs in between.
+- Checks for new versions every few hours through Windows' own scheduler. Nothing runs in between. Updates can wait for the night or until you're away, and big downloads wait while you're on a phone's hotspot. See below.
 - Light, dark and your own themes. Windows' high contrast mode comes before all of them.
 - The installer has three types: Light, Full and Custom.
 
@@ -60,7 +63,7 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 
 What earlier builds have left in a folder isn't copied: `.git`, `node_modules`, `.godot`, `bin` and `obj` next to a .NET project, and folders CMake built in. Neither are links that lead out of it. The next build only compiles what has changed.
 
-Other kinds of archives, such as .7z and .tar.xz, have to be unpacked first. A Git link means the project's main branch, unless it's the link of a branch, a commit or a release. Pull requests can't be added yet, only a single commit of one.
+Other kinds of archives, such as .7z and .tar.xz, have to be unpacked first. A Git link means the project's main branch, unless it's the link of a branch, a commit or a release. The link of a pull request adds its project, and then shows what the request would change.
 
 ## Links without a recipe
 
@@ -128,6 +131,7 @@ Windows keeps what's in its sandbox from `NUL`, the place for output that nobody
 - Before each update, a program's settings are saved, and the last five are kept. SourceBK finds them by the program's name in AppData and shows you where, and you can pick another folder. Caches, files over 20 MB and what's over 100 MB in total stay out, and it says how many files that were. Settings in the registry aren't saved.
 - No version of SourceBK goes out before a hostile project (`tests/hostile`) has tried to break out of it. It goes for documents, saved passwords, the clipboard, the screen, the internet, other programs and what starts with Windows, and it leaves traps for the next update. The same attacks then run without the lock, to prove that they work at all.
 - GitHub shows commits from anyone's copy of a project under the address of the project itself. So a link to a commit can look right and lead to a stranger's code. SourceBK asks GitHub and GitLab whether the commit is part of the project, and says so if it isn't, or if it couldn't find out.
+- A pull request can be written by anyone, and changed by them at any time. SourceBK shows who made it, whether the project has accepted it, and every line it changes, and then only ever builds exactly that. It puts the lines in itself, never outside the source folder, through a link or into what belongs to Git, and says if the change also touches how the program is built.
 - New releases wait three days before they go in by themselves. New code in a branch does, too, and goes in once a week at most.
 - Zips are opened with care: nothing in one can end up outside its folder or be written through a link. A folder of yours is only read, and the build works on a copy that it can't leave.
 - If you pick another folder for the library, it's closed to other people who use the PC, because Windows would let them change files there. OneDrive's folders, network drives and USB sticks are refused.
@@ -177,6 +181,39 @@ SourceBK goes by the names of the files to find the right one, and that can be w
 **Its code.** Many programs have their pictures and texts packed inside. Those can be changed in the source code, under "Your changes to the code" on the Build tab. "Edit" gives you a copy of the file in your editor: Visual Studio Code or Notepad++ if you have one of them, and otherwise Notepad. Save it and press "Build it with your changes". For a new version, SourceBK puts your change together with what the project has changed. If both changed the same lines, it asks you: sort it out in your editor, or build that version without your change. As long as a change isn't in the program yet, it isn't updated by itself.
 
 Nobody checks what you change. The build is still locked in, but the program that comes out of it runs with your rights. Neither your files nor your changes are in the file that takes a library to another PC. They're in the program's folder in your library, under `own`.
+
+## A fix before it's released
+
+Someone has fixed what bothers you, but the project hasn't released it yet, or hasn't even accepted it. "Add a fix" on the Versions tab takes the link of a pull request on GitHub or Codeberg, of a merge request on GitLab, or of a single commit. It shows who made it, whether the project has accepted it, and every line that it changes. "Add it and build" then puts exactly that on top of the version you have, and on top of every new one.
+
+Once the project has the fix in a release, it drops off by itself. SourceBK sees that from the lines, and if those look different by now, it asks GitHub or GitLab. If a new version has changed the same places and doesn't have the fix, you're asked: build it without the fix, or stay on the version you have.
+
+If whoever made the request changes it later, yours stays as it was. "Look for a newer state" shows the new one. Changes with pictures or other files that aren't text can't be added this way.
+
+`sourcebk fix <program> <link>` does the same in a terminal.
+
+Look at a fix before you add it. It's built in the sandbox like everything else, but afterwards it's a part of the program and can do what the program can.
+
+## Projects you only watch
+
+"Watch list" on the Updates page, or "Only watch it" when you look at a project, tells you about its new releases without having anything of it on your PC. For a project that never made a release, it tells you about the first one. Early versions and new code alone don't count. From there it's one press into your library. In a terminal it's `sourcebk watch <link>`.
+
+## What SourceBK changed on your PC
+
+"History" in the settings, and in the menu of every program, lists what was installed, updated and removed, whether you did that or SourceBK in the background, and what came with it: shortcuts, file types, commands, fonts, add-ons in other programs' folders, and the folders that a locked-in program may use. Each of those has an "Undo" as long as it's still the way SourceBK left it. That's a choice like any other, so it also holds for the next versions. An update can be undone as long as the version before is here, and settings that were put back can be swapped again for the ones they replaced.
+
+It begins with version 0.19.0 and only you can see it: it's a file in your library's folder, and "Clear the history" empties it. `sourcebk history` shows it in a terminal.
+
+## When updates are built
+
+Anything you do by hand starts right away. In the background, updates wait:
+
+- while something fills the screen, such as a film or a game, and while a laptop runs on battery,
+- if you want that, until night, or until nobody has touched the mouse and keyboard for a few minutes,
+- while a drive is plugged in that Windows can't lock,
+- while this PC is online over a metered connection, if something has to be downloaded for them.
+
+A phone's hotspot is only metered for Windows if you've told it so. SourceBK also recognizes iPhones by the addresses they hand out, and Android phones by what they tell Windows when it connects. That last part has only been tested with made-up answers, not with real phones. A build that you start by hand waits on such a connection, too, but there you can press "Download it anyway".
 
 ## Is it still what was installed?
 
@@ -260,7 +297,7 @@ SourceBK writes nothing else into your folder, and leaves a list alone that it c
 
 ## How long it takes, and how much room
 
-For the tested recipes and most kinds of projects, SourceBK knows from tests on a PC with four processor cores. For anything else it says that it doesn't know. Yours can be faster or slower, and a large project of the same kind takes longer than the ones that were tested. After the first build it goes by your own PC. The time that's left comes from the build before, and later on from how quickly this one gets on.
+For the tested recipes and most kinds of projects, SourceBK knows from tests on a PC with four processor cores. For anything else it says that it doesn't know. Yours can be faster or slower, and a large project of the same kind takes longer than the ones that were tested. Once you've built a few programs, it knows how fast your PC is and says that for new ones, too. From a program's second build on, it goes by how long the last one took. The time that's left comes from the build before, and later on from how quickly this one gets on.
 
 ## When things go wrong
 

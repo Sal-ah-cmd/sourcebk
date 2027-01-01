@@ -13,7 +13,7 @@ function Settings($change) {
     foreach ($one in $change.GetEnumerator()) { $now | Add-Member -NotePropertyName $one.Key -NotePropertyValue $one.Value -Force }
     $now | ConvertTo-Json -Depth 20 | Set-Content $file
 }
-function InBackground { Start-Process "$app\SourceBK.exe" '--check' -Wait; Get-Content "$home2\sourcebk.log" | Select-Object -Last 12 }
+function InBackground { Remove-Item "$home2\checked" -ErrorAction SilentlyContinue; Clear-Content "$home2\sourcebk.log" -ErrorAction SilentlyContinue; Start-Process "$app\SourceBK.exe" '--check' -Wait; Get-Content "$home2\sourcebk.log" | Select-Object -Last 12 }
 $uses = { [Environment]::GetEnvironmentVariable('Path', 'User') -split ';' -contains "$home2\commands" }
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=full' -Wait
 
@@ -51,7 +51,7 @@ Said (& $sourcebk kind squeezer original | Select-Object -First 1)
 
 $window = Start-Process "$app\SourceBK.exe" -PassThru
 Press $window 'Settings' 40
-Press $window 'Open' 20
+Press $window 'History' 20
 Check 'the window shows it' ($null -ne (WaitFor $window 'Installed Squeezer 1.1.0' 20))
 Start-Sleep 1
 Picture 'lately, history'
@@ -76,7 +76,7 @@ Said (& $sourcebk fix squeezer $pull $print)
 Said (& $sourcebk build squeezer again 2>&1 | Select-Object -Last 1)
 Get-Content "$home2\programs\squeezer\log.txt" | Select-String '1204' | ForEach-Object { "     $_" }
 Check 'the version is built with it' ((Record squeezer).version -eq 'v1.1.0' -and @((Record squeezer).fixes).Count -eq 1)
-Check 'the source has its lines' ((Get-Content "$home2\programs\squeezer\work\source\c\enc\literal_cost.c" -Raw) -match '(?i)reciprocal|1\.0 /|inv')
+Check 'the source has its lines' ((Get-Content "$home2\programs\squeezer\work\source\c\enc\literal_cost.c" -Raw) -match 'prologue_length')
 Set-Content "$env:TEMP\text.txt" ('SourceBK ' * 500) -NoNewline
 & "$home2\programs\squeezer\app\brotli.exe" -f -o "$env:TEMP\text.br" "$env:TEMP\text.txt"; & "$home2\programs\squeezer\app\brotli.exe" -d -f -o "$env:TEMP\back.txt" "$env:TEMP\text.br"
 Check 'and it works' ((Get-FileHash "$env:TEMP\back.txt").Hash -eq (Get-FileHash "$env:TEMP\text.txt").Hash -and (Get-Item "$env:TEMP\text.br").Length -lt 200)
@@ -133,6 +133,8 @@ function Older { # The library believes that 1.1.0 is in, and that 1.2.1 has bee
 Older
 Settings @{ buildWhen = 'night'; nightFrom = ((Get-Date).Hour + 3) % 24; nightTo = ((Get-Date).Hour + 5) % 24 }
 $said = InBackground; Said $said
+Start-Process "$app\SourceBK.exe" '--check' -Wait
+Check 'one check soon after another looks again, because something waits' (@(Select-String 'Checking' "$home2\sourcebk.log").Count -eq 2)
 Check 'by day, an update for the night waits' ("$said" -match "it's only built between" -and (Record squeezer).version -eq 'v1.1.0' -and (Test-Path "$home2\later"))
 Add-Type -Namespace Win -Name Input -MemberDefinition '[DllImport("user32.dll")] public static extern void mouse_event(uint flags, int x, int y, uint data, nuint extra);'
 [Win.Input]::mouse_event(1, 1, 1, 0, 0); [Win.Input]::mouse_event(1, -1, -1, 0, 0)
