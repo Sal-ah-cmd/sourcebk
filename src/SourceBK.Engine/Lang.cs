@@ -1123,7 +1123,7 @@ public static class Lang
             OnlyThose = "Paste a link to a pull request, a merge request or a commit of this project.", NoSite = "SourceBK can only get changes from projects on GitHub, GitLab and Codeberg.", Empty = "There's no change in it.",
             NoSense = "SourceBK can't read this change.", Opaque = "This change has pictures or other files in it that the project's site doesn't give out as text, so it can't be put on top of a version.", NotTheirs = "This program comes from its makers as a finished file. To add a fix to it, choose your own build first.",
             Same = "Nothing in it is different since you've added it.", Different = "It's different since you've added it. You still have it the way you've seen it. This is how it is now.", Anyone = "Anyone can suggest a change, and nobody at the project has accepted this one yet. Look at what it does before you go on.",
-            Accepted = "The project has accepted this change. It just isn't in a release yet.", Unsaid = "SourceBK couldn't find out more about it, because the site only answers so many questions an hour. What it changes is all there.",
+            Accepted = "The project has accepted this change. If the version you build has it already, it isn't put in a second time.", Unsaid = "SourceBK couldn't find out more about it, because the site only answers so many questions an hour. What it changes is all there.",
             InHistory = "This commit is in the project's own history.", Strange = "This commit isn't in the project's main branch. It can be from another branch of it, or from a stranger's copy: GitHub shows those under the project's own address, too.",
             Steers = "It also changes how the program is built or what's downloaded for it:", Locked = "It's built in the sandbox like everything else. Once installed, it can do whatever the program can.", Exactly = "SourceBK keeps exactly what you see here. If it's changed later, yours stays as it is until you look at it again.",
             WholeFile = "A whole file", NewFile = "New file", GoneFile = "Deleted", Renamed = "Renamed", More = "Show all of it";
@@ -1158,7 +1158,7 @@ public static class Lang
             NoVersions = "A zip, a file or a folder has no releases to hear about. Paste the link of the project itself.", OnlyWatched = "It's on your watch list. Open SourceBK to add it to your library.", Gone = "The project is gone from the internet.", New = "New", NoReleases = "No releases yet, SourceBK tells you about the first one", Open = "Open the watch list",
             NoLink = "Paste the link of a project, such as https://github.com/tildearrow/furnace.", Empty = "Paste a link here, or choose \"Only watch it\" when you look at a project.", Looking = "Asking the project...";
         public static string HaveIt(string name) => $"{name} is in your library, so you hear about it anyway.";
-        public static string Out(string version, string? when) => when == null ? $"Its newest release is {version}" : $"{version} came out {when}";
+        public static string Out(string version, string? when) => when == null ? $"Its newest release is {version}" : $"{version} is out, SourceBK noticed {when}";
         public static string Watches(string name) => $"You'll hear about new releases of {name}.";
         public static string Stopped(string name) => $"{name} isn't on your watch list anymore.";
         public static string Count(int news) => news == 1 ? "One of the projects you watch has a new release." : $"{news} of the projects you watch have new releases.";

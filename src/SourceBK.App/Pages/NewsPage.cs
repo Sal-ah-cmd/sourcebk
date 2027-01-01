@@ -45,7 +45,7 @@ sealed class NewsPage(string id) : Page
             if (news.Changes.Count > 0) all.Add(Card(Lang.Notes.Changes, [.. news.Changes.Select(c => Said(new(NoteKind.Item, c))), .. news.More ? [Ui.Quiet(Lang.Notes.More)] : Array.Empty<Control>()]));
             all.Insert(0, all.Count == 0 ? Ui.Note(Ui.Text(Lang.Notes.Nothing)) : Ui.Quiet(Lang.Notes.Theirs));
         }
-        return Ui.Column(16, Ui.Beside(entry == null ? new Tile(new() { Name = name }, 40) : Images.For(entry, 40), Ui.Title(Lang.Notes.Title(name))),
+        return Ui.Column(16, Ui.Beside(entry == null ? new Tile(RecipeBook.Known.For(only!.Source) ?? new() { Name = name }, 40) : Images.For(entry, 40), Ui.Title(Lang.Notes.Title(name))),
             Ui.Flow(go, only == null ? null : Ui.Button(Lang.Watching.AddIt, () => Shell.Open(new AddPage(only.Source)), "main"), page == null ? null : Ui.Button(Lang.Notes.Page, () => Shell.Show(page), "link")),
             problem != null ? Ui.Note(Ui.Text(problem)) : news == null ? Ui.Quiet(Lang.Notes.Asking) : Ui.Column(16, [.. all]));
     }

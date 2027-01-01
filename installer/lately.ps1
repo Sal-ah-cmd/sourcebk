@@ -96,6 +96,15 @@ Get-Content "$home2\programs\squeezer\log.txt" | Select-String '1204' | ForEach-
 Check 'the release that has it gets along without it' ((Record squeezer).version -eq 'v1.2.0' -and -not (Record squeezer).fixes -and -not (Get-Content "$home2\programs\squeezer\choices.json" -Raw | ConvertFrom-Json).fixes)
 Check 'and the history says so' ($null -ne (Past | Where-Object what -eq 'merged'))
 
+# The same on the two other sites. These are only looked at.
+foreach ($one in @{ Name = 'Ink'; Source = 'https://gitlab.com/inkscape/inkscape'; Link = 'https://gitlab.com/inkscape/inkscape/-/merge_requests/1036'; File = 'spray-tool\.cpp' }, @{ Name = 'Foot'; Source = 'https://codeberg.org/dnkl/foot'; Link = 'https://codeberg.org/dnkl/foot/pulls/2442'; File = 'foot-server\.socket' }) {
+    Set-Content "$env:TEMP\$($one.Name).json" "{ `"recipe`": 1, `"name`": `"$($one.Name)`", `"source`": `"$($one.Source)`", `"builds`": { `"windows-x64`": { `"steps`": [`"cmake --version`"], `"start`": `"x.exe`" } } }"
+    & $sourcebk add "$env:TEMP\$($one.Name).json" | Out-Null
+    $said = @(& $sourcebk fix $one.Name $one.Link 2>&1); Said $said
+    Check "$($one.Link) shows what it changes" ("$said" -match $one.File -and "$said" -match 'To put exactly this on top')
+    & $sourcebk remove $one.Name | Out-Null
+}
+
 # ---- Only watched ----
 $said = @(& $sourcebk watch https://github.com/tildearrow/furnace 2>&1); Said $said
 Check 'a project can be watched' ("$said" -match 'Furnace' -and -not (Test-Path "$home2\programs\furnace"))
