@@ -1,0 +1,14 @@
+{
+  "type": 1,
+  "name": "Go with pages",
+  "summary": "a program in Go that shows its pages in a browser",
+  "order": 40,
+  "later": true,
+  "read": {
+    "mod": { "in": "go.mod", "take": "file" },
+    "pages": { "in": ["frontend/package.json", "web/package.json", "ui/package.json", "webui/package.json", "client/package.json", "web/*/package.json"], "take": "file" },
+    "empty": { "in": ["**/dist/.gitkeep", "**/dist/.keep", "**/dist/.gitignore", "**/build/.gitkeep", "**/build/.keep", "**/public/.gitkeep"], "take": "file" },
+    "later": { "in": "go.mod", "find": "\\A(?!)", "else": "This program shows its pages in a browser. They're written in JavaScript and have to be built first, and SourceBK can't do that yet. Without them, it would start and show nothing." }
+  },
+  "builds": { "windows-x64": { "on": "windows", "steps": ["go build"] } }
+}

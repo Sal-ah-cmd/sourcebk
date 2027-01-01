@@ -258,7 +258,7 @@ public sealed class TypeBook(IReadOnlyList<string> folders)
         Problem? why = null;
         foreach (ProjectType type in All())
             try { if (type.Work(project, system) is { } recipe) return recipe; }
-            catch (Problem ex) { why ??= ex; }
+            catch (Problem ex) { if (type.Later) throw; why ??= ex; }
         // It may be something that a plugin knows which the user has switched off.
         if (why == null && Plugins.With(p => new TypeBook([p.Types]).All().Exists(t => Fits(t, project, system))) is { } off) throw new Problem(Lang.Plugins.Could(project.Name, off.About.Name));
         throw why ?? new Problem(Lang.Recipe.Unrecognized(project.Name, All().Where(t => !t.Later).Select(t => t.Summary).Distinct()));

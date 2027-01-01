@@ -33,6 +33,8 @@ static class Tongues
         equal("one with its programs in a folder", Work(new() { ["go.mod"] = mod, ["lib.go"] = "package finder\n", ["cmd/other/main.go"] = "package main\n", ["cmd/finder/main.go"] = "package main\n" }).Builds["windows-x64"].Steps[0].Run.EndsWith(" ./cmd/finder", StringComparison.Ordinal), true);
         BuildEntry fyne = Work(new() { ["go.mod"] = mod.Replace("github.com/spf13/cobra v1.8.0", "fyne.io/fyne/v2 v2.5.0"), ["main.go"] = "package main\n" }).Builds["windows-x64"];
         equal("one with windows, and with parts in C", (fyne.Set["CGO_ENABLED"], fyne.Tools.GetValueOrDefault("w64devkit"), fyne.Steps[0].Run.Contains("-H=windowsgui")), ("1", "any", true));
+        equal("one whose pages nobody has built", Said(() => Work(new() { ["go.mod"] = mod, ["main.go"] = "package main\n", ["frontend/package.json"] = "{}", ["frontend/dist/.gitkeep"] = "" })).Contains("pages"), true);
+        equal("with its pages among its files, it's fine", Work(new() { ["go.mod"] = mod, ["main.go"] = "package main\n", ["frontend/package.json"] = "{}", ["frontend/dist/index.html"] = "" }).Type, "Go");
         equal("a library in Go isn't a program", Said(() => Work(new() { ["go.mod"] = mod, ["lib.go"] = "package finder\n" })).Length > 0, true);
 
         const string project = "[project]\nname = \"finder\"\ndescription = \"Finds things\"\nrequires-python = \">=3.9\"\n\n[project.scripts]\nfinder = \"finder.cli:main\"\n";
