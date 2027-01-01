@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/filebrowser/filebrowser",
+  "State": "not recognized",
+  "Minutes": 0.0,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: This program shows its pages in a browser. They're written in JavaScript and have to be built first, and SourceBK can't do that yet. Without them, it would start and show nothing."
+}
