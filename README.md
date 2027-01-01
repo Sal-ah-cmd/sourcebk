@@ -6,7 +6,7 @@ You paste a link, or pick a zip or a folder. SourceBK gets the tools, builds the
 
 ## What works now
 
-Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Settings. Projects and Plugins only say what's planned so far.
+Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Settings. Projects only says what's planned so far.
 
 - Library: search, filters for category, tag, kind and status, groups, sorting, and three ways to show it. Every program has a menu.
 - A program's page has seven tabs: how it's doing, its versions, how it's built, your own icon, how it starts, its files and its log.
@@ -36,8 +36,9 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - What you have can be built again without the internet, also when its project is gone. See below.
 - Your own categories and tags for every program. A project's own come from its files, if they say what it's for. Categories can be moved, colored, hidden and renamed.
 - Command line tools work in every terminal, and a build that only makes files is fine, too. See below.
-- Games have a "Play" button, and one that was made for a console is played by the emulator you pick. See below.
-- Browser extensions, add-ons for Godot, Blender, Krita, Aseprite and VS Code, and fonts. For an extension, it shows what it may do, and asks before a new version may do more. See below.
+- If a build makes a file that another program opens, you pick that program once for all files of its kind. See below.
+- Plugins teach it more, and what only some people need is in one. Each can be switched off or removed, and you can add others from a folder or a zip. See below.
+- Browser extensions, add-ons for Godot, Blender, Krita, Aseprite, VS Code, Obsidian and Kodi, and fonts. For an extension, it shows what it may do, and asks before a new version may do more. See below.
 - Before the first build, SourceBK says how long it takes and how much room it needs. While it builds, it shows how long each part took and, from the second build on, how much time is left.
 - Any version can be skipped. The next one is offered again.
 - A program can come from another address, go to another drive, and your whole library can go to another PC. See below.
@@ -60,7 +61,7 @@ Other kinds of archives, such as .7z and .tar.xz, have to be unpacked first. A G
 
 ## Links without a recipe
 
-SourceBK looks at the project's own files: what kind of project it is, and how its build scripts on GitHub build it for Windows. It knows Godot 4, Electron, .NET, CMake and SCons, the last two with Microsoft's compiler or with MSYS2, Game Boy games, and browser extensions, add-ons and fonts. Projects in JavaScript can use npm, yarn or pnpm. The result is marked "Not tried yet" and can be wrong. It's worked out again for every new version.
+SourceBK looks at the project's own files: what kind of project it is, and how its build scripts on GitHub build it for Windows. It knows Rust, Go, Python, .NET, Electron, Godot 4, CMake and SCons, the last two with Microsoft's compiler or with MSYS2, and browser extensions, add-ons and fonts. Projects in JavaScript can use npm, yarn or pnpm. Plugins can add others. The result is marked "Not tried yet" and can be wrong. It's worked out again for every new version.
 
 Tried on GitHub's Windows machines in December 2026, with nothing but the link, and opened without any of the tools that those machines have:
 
@@ -84,20 +85,21 @@ Of four Godot projects without releases that it had never seen, Starter Kit City
 
 Of projects that use yarn or pnpm, YouTube Music and Heroic Games Launcher run, and the extensions Stylus, Violentmonkey and ChatHub were built, all after more general fixes. Ferdium, LosslessCut, Web Clipper, GitLens and Tabby don't build, and neither did any of the three that it had never seen: FreeTube, i18n Ally and Iconify for VS Code. Expect less than half here. LosslessCut only lacks a file that a script of its own downloads, so a step for that is all it needs.
 
+@@TONGUES@@
+
 Of six Game Boy games, uCity and Back to Color were built. Geometrix, big2small and Aevilia need older tools than SourceBK has or knows about, and libbet needs a Python library.
 
-Up to 0.15.0, nothing was built that asks for Node.js 20. Caprine is one of those. It runs since 0.16.0.
-
-It can't do these yet: Godot 3 and Godot with C#, vcpkg, Qt, Rust, Go and programs in Python.
+It can't do these yet: Godot 3 and Godot with C#, vcpkg, Qt, Tauri, and anything in Java.
 
 Of what isn't a program, these were built from nothing but their link: the extensions Dark Reader, Vimium, Privacy Badger, Refined GitHub, Buster and Saka Key, the Godot add-ons Dialogue Manager, Dialogic 1.5.1, GUT and Phantom Camera, Screencast Keys and BlenderGIS for Blender, godot-tools for VS Code, and the fonts Pixelify Sans, JetBrains Mono, Lexend, Space Mono and Monocraft. SourceBK was adjusted until those worked, too. Of seven that it had never seen, Beehave, Red Hat's fonts and League Spartan were built right away, and Hide Files on GitHub after one more general fix. uBlock Origin, DeArrow and Error Lens weren't. Neither were Stylus, SponsorBlock, Return YouTube Dislike, Terrain3D, Inter and Source Code Pro. So here, too, expect about half.
 
-Build scripts that write to `NUL` fail. Windows doesn't let anything in its sandbox open that. None of the programs above need it.
+Windows keeps what's in its sandbox from `NUL`, the place for output that nobody wants. Rust, Go and Python can't do without it, so builds with those get a stand-in that only they see. All other builds still go without, and a build script of theirs that writes to `NUL` fails. None of the programs above need it.
 
 ## What protects you
 
 - Every build is locked into its own folder by Windows (an AppContainer). It can't read your files or another program's.
-- Building has no internet. Some projects have a step before it that gets their parts, for example from npm or NuGet. That one runs in the same locked folder, and it only gets to sites that are known for such packages: npm's, NuGet's, PyPI for Python, and GitHub for what comes from there. Everything else is refused. If a build wants to go anywhere else, SourceBK names the site and asks. You can allow it for that one program, and take it back on its Build tab.
+- Building has no internet. Some projects have a step before it that gets their parts, for example from npm or NuGet. That one runs in the same locked folder, and it only gets to sites that are known for such packages: npm's, NuGet's, Go's, PyPI for Python, and GitHub for what comes from there. Everything else is refused. If a build wants to go anywhere else, SourceBK names the site and asks. You can allow it for that one program, and take it back on its Build tab.
+- For Rust, there's no such step. SourceBK gets the parts itself, each with the fingerprint that the project's `Cargo.lock` names, and the build has no internet at all. For Python, only finished packages are downloaded, because anything else could run something while it's online. If the project doesn't name exact versions, none goes in that came out in the last three days. `pip` also refuses a list that asks for another source, a folder or a link.
 - Packages from npm can bring scripts that run as soon as they're downloaded, and that's how most attacks through them spread. Those stay off. If a build fails and some of its packages have such scripts, SourceBK names them and asks. What you allow is one version of them. A newer one is asked about again.
 - Steps that SourceBK worked out by itself don't change unseen. If a new version would run another command or download from another place, nothing of it runs until you've seen what's different. A new number, such as a newer Electron, doesn't count.
 - SourceBK remembers what each release pointed to when it first saw it. If that changes, the release isn't built until you say so.
@@ -117,6 +119,7 @@ Build scripts that write to `NUL` fail. Windows doesn't let anything in its sand
 - Nothing is built while a drive is plugged in that Windows can't lock: USB sticks and other drives formatted as FAT32 or exFAT. The lock is made of Windows' own file permissions, and files on those drives have none. SourceBK names the drive and waits until it's unplugged. If one is plugged in while something is building, the build is frozen as soon as Windows reports the new disk, before it has a letter, and goes on afterwards. In the attack test nothing gets through in that moment, but that can't be promised for every PC. Updates in the background wait for the next check. You can let one build go on, or allow a drive for good, and then builds can reach it.
 - Builds can't reach network drives and folders shared by other computers. That's tested, too.
 - If that folder isn't there, for example because its drive isn't connected, SourceBK says so. It never starts over by itself.
+- A plugin from someone else is only text. It can't run anything by itself, take the place of a tool or a kind of project that SourceBK has, or open sites for builds. Its tools need a fingerprint, and you see its steps before they run for the first time.
 - A recipe from someone else can't name a folder on your PC as its source. Only you can pick one. The same goes for a library from another PC.
 
 What it can't do: once installed, a program runs with your rights, like any other, unless you lock it in. Only build projects you trust. If a version turns out to have been hostile, uninstall the program and add it again instead of only updating it: what it left in its build folder could end up in the next version. That goes twice for links without a recipe: nobody has looked at those. A zip from a link also has no published fingerprint, so SourceBK can't tell whether it's the one its makers meant. The log has its SHA-256, in case you want to compare.
@@ -200,7 +203,7 @@ For small projects, hardly anyone reports such problems. So no warning doesn't m
 
 SourceBK can be wrong about this. "What it is" on the Customize tab, or `sourcebk kind <program>`, changes it. Web apps have no place of their own yet.
 
-**Games.** A project made with Godot counts as one, unless its own files say that it's for something else or it only draws when something happens, as tools do. So does any project that calls itself a game. It gets "Play" instead of "Open", and nothing else about it is different. If it was made for a console, what comes out is a file such as `box.gbc`, and an emulator has to play it. The "Launch" tab, or `sourcebk player <game> <program>`, is where you pick one, from your library or anywhere on this PC. It then plays all your games for that console. SourceBK comes with no emulator. The emulator runs like any program of yours. If it's from your library, you can lock it in. What it saves next to the game stays when a new version goes in. Backups also look into `Saved Games` and `Documents\My Games`.
+**Files for another program.** Some builds make no program, but a file that one opens: a Java archive, a book, a game for an old console. The "Launch" tab, or `sourcebk open-with <program> <other>`, is where you pick what opens it, from your library or anywhere on this PC. It then opens all files of that kind. PDFs, pictures, music and the like open with what Windows has for them, unless you pick something else. If that program is from your library, you can lock it in. What it saves next to the file stays when a new version goes in.
 
 **Browser extensions.** SourceBK builds them, or takes them as they are if nothing has to be built, and shows in plain words what they may do. No program is allowed to put an extension into your browser, so the first time is up to you. The "Browser" tab has the steps, with buttons that copy the address and the folder: open Chrome, Edge, Brave, Vivaldi or Opera at its page for extensions, turn on "Developer mode", click "Load unpacked", and pick the folder. "Developer mode" has to stay on, because the browser switches such extensions off without it. After that, new versions go in by themselves while the browser is closed, and it uses them from its next start. To know when that is, SourceBK looks in the browser's own list of extensions for its folder, and only for that. It changes nothing there.
 
@@ -208,7 +211,7 @@ An extension that you build yourself skips the store's review. So SourceBK asks 
 
 Firefox only keeps extensions that Mozilla has signed. You can load your own there, but only until you close it.
 
-**Add-ons for other programs.** It knows those for Godot, Blender, Krita, Aseprite and VS Code. The "Places" tab, or `sourcebk places <add-on>`, shows where one goes: into the Godot projects you pick, into the folder that Blender, Krita or Aseprite have for them, or into VS Code through its own command. Blender, Krita, Aseprite and VS Code are found by themselves, also the ones that SourceBK built. A new version goes to every place where the old one is. If there's one already that didn't come from SourceBK, it stays until you say "Replace it", and then goes into the Recycle Bin. Uninstalling takes the add-on out of every place. Files that you added there stay, and ones of it that you changed go into the Recycle Bin. You turn it on in the program itself, and SourceBK says where. An add-on runs with the rights of the program it's in. No lock is around it, and there's no list of what it may do.
+**Add-ons for other programs.** It knows those for Godot, Blender, Krita, Aseprite, VS Code, Obsidian and Kodi, and a plugin can add more. The "Places" tab, or `sourcebk places <add-on>`, shows where one goes: into the Godot projects or Obsidian vaults you pick, into the folder that Blender, Krita, Aseprite or Kodi have for them, or into VS Code through its own command. Blender, Krita, Aseprite, Kodi and VS Code are found by themselves, also the ones that SourceBK built. A new version goes to every place where the old one is. If there's one already that didn't come from SourceBK, it stays until you say "Replace it", and then goes into the Recycle Bin. Uninstalling takes the add-on out of every place. Files that you added there stay, and ones of it that you changed go into the Recycle Bin. You turn it on in the program itself, and SourceBK says where. An add-on runs with the rights of the program it's in. No lock is around it, and there's no list of what it may do.
 
 Godot add-ons with parts in C++ can't be built yet, and neither can extensions for VS Code that don't bring the tool that packs them.
 
@@ -254,23 +257,44 @@ Some program files stay as they are: those their makers signed, and those that c
 
 `sourcebk icon <program> <file.ico>` does the same from a terminal, and `sourcebk icon <program> original` undoes it.
 
+## Plugins
+
+A plugin is a folder of text files. Nothing in it runs by itself. SourceBK comes with three, and the "Plugins" page, or `sourcebk plugins`, switches each on or off, removes it or puts it back:
+
+| Plugin | What's in it |
+|---|---|
+| Tested programs | The steps for Aseprite, Furnace and Pixelorama |
+| Add-ons for other programs | How to build them, and where each program looks for them |
+| Console games | How to build Game Boy games, and the files that games for consoles come in |
+
+What you've built with one goes on working while it's off, but can't be updated. You can add others from a folder or a zip. SourceBK shows what's in one and where it gets things from before it goes in. Getting one from a link, and keeping it up to date by itself, comes later. So do plugins that are programs of their own.
+
+| File | Meaning |
+|---|---|
+| `plugin.json` | `name`, `about`, `by` and `number`, `opens` with kinds of files and what they're called, such as `{ ".novel": "novels" }`, and `hosts` with programs that add-ons are for. `"plugin": 1` comes first |
+| `recipes/` | Recipes, see below |
+| `types/` | Kinds of projects, see below |
+| `tools.json` | Tools that those need, written like the ones in `src/SourceBK.Engine/tools.json` |
+
+A host has an `id`, a `name`, its `program`, the file `with` which an add-on is recognized, `called` to find its name in there, and the `place` it goes to, such as `{appdata}/Kodi/addons`. If add-ons go into a folder of the user's instead, `mark` names a file or folder that's in there. `plugins/add-ons` has examples.
+
 ## A recipe
 
-A recipe is a text file in `recipes/` that says how one program is built.
+A recipe is a text file that says how one program is built. SourceBK's own are in `plugins/tested/recipes`.
 
 | Part | Meaning |
 |---|---|
 | `source`, `versions` | Where the code is, and which releases this recipe fits, such as `1.3.14+` |
 | `read` | Values to read from files in the source |
 | `options` | Choices for the user, and what each adds to a step |
-| `tools` | What's needed: `msvc`, `clang`, `cmake`, `ninja`, `scons`, `python`, `node`, `pnpm`, `yarn`, `dotnet`, `godot`, `godot-templates`, `rgbds`, `w64devkit` (Make, GCC and the small tools that scripts from Linux count on), or `msys2` with a list of its packages |
+| `tools` | What's needed: `msvc`, `clang`, `cmake`, `ninja`, `scons`, `rust`, `go`, `python`, `node`, `pnpm`, `yarn`, `dotnet`, `godot`, `godot-templates`, `w64devkit` (Make, GCC and the small tools that scripts from Linux count on), or `msys2` with a list of its packages |
 | `files` | Extra downloads, each with its fingerprint |
 | `write` | Small files the project should have but doesn't |
 | `get` | Steps that download parts, with internet |
 | `sites` | Sites that those need besides the ones their tools get packages from, such as `cdn.example.com` |
 | `scripts` | One step that runs the scripts those parts bring. Left out until the user has agreed to exactly this step. If it ends with ` *`, which parts those are is filled in after the download, as with yarn and pnpm |
 | `steps` | The build, without internet. `online: ...` has it, `try: ...` may fail, `or: ...` only runs if the one before it did, `in folder: ...` runs in a folder of the project |
-| `goes to` | For an add-on: `godot`, `blender`, `krita`, `aseprite` or `vscode` |
+| `goes to` | For an add-on: the `id` of the program it's for, such as `blender` or `obsidian` |
 | `keep`, `start` | What to keep, as `folder` or `folder -> new name`, and what to start. Without `start` SourceBK looks for the program |
 | `check` | A small job the finished program has to manage |
 
@@ -291,7 +315,8 @@ The files in `types/` describe the kinds of projects SourceBK recognizes. Each i
 | `src/SourceBK.App` | The window, and the check in the background |
 | `src/SourceBK.Cli` | The `sourcebk` command |
 | `types` | The kinds of projects it recognizes |
-| `tools` | What builds need to run in Windows' sandbox: our own Ninja with two small changes, a stand-in for Git, the way out for downloads, the stand-in for command line tools, and helpers for Node.js and SCons |
+| `plugins` | The plugins that come with it |
+| `tools` | What builds need to run in Windows' sandbox: our own Ninja with two small changes, a stand-in for Git, the way out for downloads, the stand-in for command line tools, and helpers for Node.js, Python, Rust and SCons |
 | `installer` | The installer, and scripts that try it out and attack it |
 | `tests` | Checks for the engine, a program that clicks through the window and takes pictures, and a script that builds links without their recipes |
 

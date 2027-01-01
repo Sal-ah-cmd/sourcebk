@@ -36,6 +36,13 @@ $window = Start-Process "$app\SourceBK.exe" -PassThru
 Check 'and the window opens without recipes' ($null -ne (WaitFor $window 'Choose a folder' 30))
 Picture 'without the list of recipes'
 [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
+# As 0.16.0 left it with parts of the user's choice. Two of the plugins weren't parts to pick back then.
+$ours = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6E2B7F0C-3C8B-4C0E-9B8C-53A1D7F2B6A4}_is1'
+Set-ItemProperty $ours 'Inno Setup: Selected Components' 'app'
+Set-ItemProperty $ours 'Inno Setup: Deselected Components' 'recipes,command'
+Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER' -Wait
+Check 'an update keeps what was there before it could be picked' ((Test-Path "$app\plugins\games\plugin.json") -and (Test-Path "$app\plugins\add-ons\plugin.json"))
+Check 'and leaves out what was left out' (-not (Test-Path "$app\plugins\tested") -and -not (Test-Path "$app\command"))
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=light', '/LOG=light.txt' -Wait
 Check 'light installs' (Test-Path "$app\plugins\tested\recipes\pixelorama.json")
 Check 'light has no command' (-not (Test-Path "$app\command"))

@@ -139,7 +139,7 @@ end;
 procedure InitializeWizard;
 var
   I, Top, Lower: Integer;
-  Before: String;
+  Before, Had, Left: String;
 begin
   Top := WizardForm.TypesCombo.Top;
   for I := 0 to 2 do
@@ -157,6 +157,10 @@ begin
   // Full, unless something else was picked before. Older installers had a type that's called differently now.
   if not RegQueryStringValue(HKEY_CURRENT_USER, Kept, 'Inno Setup: Setup Type', Before) then Before := '';
   if (Before <> 'light') and (Before <> 'full') and (Before <> 'custom') and (ExpandConstant('{param:TYPE|}') = '') and (ExpandConstant('{param:COMPONENTS|}') = '') then Choose(1);
+  // Up to 0.16.0, these two weren't parts to pick, but simply there. So whoever had picked their own parts keeps them.
+  if not RegQueryStringValue(HKEY_CURRENT_USER, Kept, 'Inno Setup: Selected Components', Had) then Had := '';
+  if not RegQueryStringValue(HKEY_CURRENT_USER, Kept, 'Inno Setup: Deselected Components', Left) then Left := '';
+  if (Before = 'custom') and (Pos('addons', Had + ',' + Left) = 0) and (ExpandConstant('{param:TYPE|}') = '') and (ExpandConstant('{param:COMPONENTS|}') = '') then WizardSelectComponents('addons,games');
   Follow;
   for I := 0 to 2 do Kinds[I].OnClick := @KindClick;
   Ticked := WizardForm.ComponentsList.OnClickCheck;
