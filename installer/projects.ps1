@@ -31,7 +31,7 @@ fs.mkdirSync('dist/assets', { recursive: true });
 fs.writeFileSync('dist/index.html', '<!doctype html><title>Studio</title><link rel="icon" href="/icon.png"><h1 id="said">...</h1><script src="/assets/app.js"></script>');
 fs.writeFileSync('dist/assets/app.js', `const n = Number(localStorage.getItem('opened') ?? 0) + 1; localStorage.setItem('opened', n);
 document.getElementById('said').textContent = 'Opened ' + n + ' times';
-fetch('https://example.com/').then(() => document.title += ', online', () => document.title += ', offline');`);
+fetch('https://example.com/', { mode: 'no-cors' }).then(() => document.title += ', online', () => document.title += ', offline');`);
 fs.copyFileSync('icon.png', 'dist/icon.png');
 '@
 Add-Type -AssemblyName System.Drawing
@@ -47,7 +47,11 @@ Start-Process $shortcut
 for ($i = 0; $i -lt 60 -and -not ($browser = Get-Process chrome, msedge, firefox -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -match 'Studio'); $i++) { Start-Sleep 1 }
 Start-Sleep 8
 Picture 'projects, a web app in the browser'
-if (-not $browser) { Get-Process | Where-Object MainWindowTitle | ForEach-Object { "     $($_.ProcessName): $($_.MainWindowTitle)" } }
+if (-not $browser) {
+    Get-Process | Where-Object { $_.MainWindowTitle -or $_.ProcessName -match 'edge|chrome|firefox|explore|OpenWith' } | ForEach-Object { "     $($_.ProcessName): $($_.MainWindowTitle)" }
+    "     http opens with $((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice' -ErrorAction SilentlyContinue).ProgId), or $((Get-ItemProperty 'Registry::HKEY_CLASSES_ROOT\http\shell\open\command' -ErrorAction SilentlyContinue).'(default)')"
+    Get-Content "$home2\sourcebk.log" -Tail 12 -ErrorAction SilentlyContinue | ForEach-Object { "     $_" }
+}
 Check "the Start menu opens it in the browser: $($browser.MainWindowTitle)" ($null -ne $browser)
 $id = 'studio'; $port = (Choices studio).port
 $said = @(& $sourcebk web studio); Said $said
@@ -138,7 +142,7 @@ Picture 'projects, updates'
 Press $window 'Library' 10
 Press $window 'New collection' 20
 Fill $window 'Name' 'For the game'
-Switch-On $window 'Put Difftastic into it'
+Switch-On $window 'Put difftastic into it'
 Press $window 'Save' 10
 Check 'a group of one''s own' ($null -ne (WaitFor $window 'For the game is saved.' 10))
 Start-Sleep 1

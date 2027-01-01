@@ -345,6 +345,11 @@ static class Ties
         Entry local = library.Add(Recipe.Parse("""{ "recipe": 1, "name": "Local", "source": "file:///tmp/local", "builds": { "windows-x64": { "on": "linux", "steps": ["x"] } } }""", true));
         Install(library, local, "2026.1.1.0101+0123456789abcdef");
         equal("one that only this PC has can't go on a list", Said(() => library.Tie(library.Begin(folder), library.Find("local")!)), Lang.Projects.OnlyHere("Local"));
+        Entry got = library.Add(new Obtainable(new Needed("brush", new() { Version = "2.0", From = "https://github.com/demo/brush" }, null, Having.Missing), Recipe.Parse("""{ "recipe": 1, "name": "Brush", "source": "https://github.com/demo/brush", "builds": { "windows-x64": { "steps": ["x"] } } }"""), "v2.0", null, null));
+        game = library.Needs(library.Making(folder)!, "brush", new() { Version = "2.0", From = "https://github.com/demo/brush" });
+        equal("one that was added for a project is its own from the start", (library.Find("brush")!.Choices.Version, string.Join(",", library.Find("brush")!.Choices.HeldBy)), ("v2.0", "my game"));
+        library.Needs(game, "brush", null);
+        equal("and follows the newest once no project needs it", (got.Choices.Version, library.Find("brush")!.Choices.Version), ("v2.0", null as string));
         Groups(equal, library);
     }
 

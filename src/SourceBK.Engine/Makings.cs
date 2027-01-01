@@ -121,7 +121,9 @@ public static partial class Makings
         try { files = [.. new DirectoryInfo(folder).EnumerateFiles("*", near).Take(5000).Select(f => f.FullName).OrderBy(f => f.Count(c => c == Path.DirectorySeparatorChar))]; }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         foreach (MadeWith way in known.Where(k => !found.Exists(f => f.From == k.From)))
-            foreach (string file in files.Where(f => Project.Pattern(way.File).IsMatch(Path.GetFileName(f))).Take(5))
+        {
+            Regex fits = Project.Pattern(way.File);
+            foreach (string file in files.Where(f => fits.IsMatch(Path.GetFileName(f))).Take(5))
                 try
                 {
                     using FileStream stream = new(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -132,6 +134,7 @@ public static partial class Makings
                     break;
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or RegexMatchTimeoutException) { }
+        }
         return found;
     }
 }
@@ -250,12 +253,12 @@ public sealed partial class Library
         Dictionary<string, SortedSet<string>> by = [];
         foreach (Making making in makings)
             foreach (Needed one in Needs(making, programs))
-                if (one is { State: Having.Here, Entry: { } entry, Need.Open: false }) (by.TryGetValue(entry.Id, out SortedSet<string>? names) ? names : by[entry.Id] = new(StringComparer.OrdinalIgnoreCase)).Add(making.Name);
+                if (one is { State: Having.Here or Having.NotBuilt, Entry: { } entry, Need.Open: false }) (by.TryGetValue(entry.Id, out SortedSet<string>? names) ? names : by[entry.Id] = new(StringComparer.OrdinalIgnoreCase)).Add(making.Name);
         foreach (Entry entry in programs)
         {
             List<string> now = by.TryGetValue(entry.Id, out SortedSet<string>? names) ? [.. names] : [];
             if (now.SequenceEqual(entry.Choices.HeldBy) && (now.Count == 0 || entry.Choices.Version != null)) continue;
-            Change(entry, c => now.Count > 0 ? c with { HeldBy = now, Held = c.Held || c.Version == null, Version = c.Version ?? entry.Installed!.Version } : c with { HeldBy = [], Held = false, Version = c.Held ? null : c.Version });
+            Change(entry, c => now.Count > 0 ? c with { HeldBy = now, Held = c.Held || c.Version == null, Version = c.Version ?? entry.Installed?.Version } : c with { HeldBy = [], Held = false, Version = c.Held ? null : c.Version });
         }
     }
 
@@ -288,10 +291,10 @@ public sealed partial class Library
         Entry entry;
         if (one.Beside is { } beside)
         {
-            if (beside.Installed == null) return Change(beside, c => c with { Version = stays ? one.Release : null, Failed = null });
-            return Beside(beside, NameBeside(beside, Versions.Pretty(one.Release)), true, c => c with { Version = one.Release, Makers = one.Wanted.Need.Download == true });
+            if (beside.Installed == null) return Change(beside, c => c with { Version = stays ? one.Release : null, Held = stays, Failed = null });
+            return Beside(beside, NameBeside(beside, Versions.Pretty(one.Release)), true, c => c with { Version = one.Release, Held = true, Makers = one.Wanted.Need.Download == true });
         }
         entry = Add(one.Recipe);
-        return Change(entry, c => c with { Version = stays ? one.Release : null, Makers = one.Wanted.Need.Download == true, Origin = one.Origin?.Id ?? c.Origin, Keeper = one.Origin?.Keeper ?? c.Keeper, Failed = null });
+        return Change(entry, c => c with { Version = stays ? one.Release : null, Held = stays, Makers = one.Wanted.Need.Download == true, Origin = one.Origin?.Id ?? c.Origin, Keeper = one.Origin?.Keeper ?? c.Keeper, Failed = null });
     }
 }
