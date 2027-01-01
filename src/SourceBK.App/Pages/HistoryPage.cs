@@ -19,7 +19,7 @@ sealed class HistoryPage(string? id = null) : Page
     /// <summary>Looking up what's still there asks Windows, and that can take a moment.</summary>
     async void Read()
     {
-        all = await Task.Run(() => Library.History.All().Where(h => id == null || h.Program == id).Take(500).Select(h => (h, h.Put.Count + h.Taken.Count == 0 ? [] : Library.Undoable(h))).ToList());
+        all = await Task.Run(() => Library.Past(id));
         Redraw();
     }
 

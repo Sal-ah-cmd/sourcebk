@@ -133,7 +133,23 @@ public sealed partial class Library
     }
 
     /// <summary>What can be taken back of something that was done.</summary>
-    public List<Trace> Undoable(Happened done) => done.Program.Length == 0 || Find(done.Program) is not { Installed: not null } entry || entry.Recipe.Name != done.Name ? [] : Traces(entry) is var now ? [.. done.Put.Concat(done.Taken).Where(t => Undoes(done, t, now))] : [];
+    public List<Trace> Undoable(Happened done) => Still(done) is { } now ? [.. done.Put.Concat(done.Taken).Where(t => Undoes(done, t, now))] : [];
+
+    List<Trace>? Still(Happened done) => done.Program.Length > 0 && Find(done.Program, true) is { Installed: not null } entry && entry.Recipe.Name == done.Name ? Traces(entry) : null;
+
+    /// <summary>The last things that were done, with what can be taken back of each. Of every program, Windows is only asked once. With "id", only about one program.</summary>
+    public List<(Happened Done, List<Trace> Can)> Past(string? id = null, int most = 500)
+    {
+        Dictionary<(string, string), List<Trace>?> there = [];
+        List<(Happened, List<Trace>)> all = [];
+        foreach (Happened done in History.All().Where(h => id == null || h.Program == id).Take(most))
+        {
+            List<Trace>? now = null;
+            if (done.Put.Count + done.Taken.Count > 0 && !there.TryGetValue((done.Program, done.Name), out now)) there[(done.Program, done.Name)] = now = Still(done);
+            all.Add((done, now == null ? [] : [.. done.Put.Concat(done.Taken).Where(t => Undoes(done, t, now))]));
+        }
+        return all;
+    }
 
     /// <summary>True if the version before can go in again, because nothing has been installed since.</summary>
     public bool Returns(Happened done) => done.What is Did.Updated or Did.Back && Find(done.Program, true) is { Folder.Away: false } entry && entry.Installed?.Version == done.To && entry.Previous?.Version == done.From;

@@ -33,7 +33,7 @@ sealed class BuildingPage : Page
         if (work.Next.Count > 0)
         {
             bool held = work.Next.Any(j => j.Held);
-            all.AddRange(Ui.Column(2, Ui.Heading(Lang.Builds.Next), Say.All(Library, work.Next) is { } sum ? Ui.Quiet(sum) : null), held ? Ui.Note(Ui.Text(Lang.Builds.HeldAbout)) : null, Ui.Rows(work.Next.Select(next => Ui.Ends(Name(next, Waits(next) + Say.Takes(Library, next.Entry), "Quiet"),
+            all.AddRange(Ui.Column(2, Ui.Heading(Lang.Builds.Next), Say.All(Library, work.Next) is { } sum ? Ui.Quiet(sum) : null), held ? Ui.Note(Ui.Text(Lang.Builds.HeldAbout)) : null, Ui.Rows(work.Next.Select(next => Ui.Ends(Name(next, Say.Takes(Library, next.Entry, Waits(next)), "Quiet"),
                 Ui.Row(8, next.Held ? Ui.Button(Lang.Builds.Anyway, () => work.Anyway(next), "main") : null, Ui.Button(Lang.Builds.TakeOut, () => work.Drop(next)))))));
         }
         if (work.Past.Count > 0)

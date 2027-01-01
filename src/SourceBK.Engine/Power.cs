@@ -10,8 +10,8 @@ public static class Moment
 {
     public const string Any = "any", Night = "night", Idle = "idle";
 
-    /// <summary>Someone who has just stopped typing isn't away yet.</summary>
-    internal static readonly TimeSpan Quiet = TimeSpan.FromMinutes(4);
+    /// <summary>Someone who has just stopped typing isn't away yet. A little less than what Windows calls idle, or its own sign could come just too early.</summary>
+    internal static readonly TimeSpan Quiet = TimeSpan.FromMinutes(3);
 
     /// <summary>True between two hours of the day. The night can begin on the day before.</summary>
     public static bool Between(int hour, int from, int to) => from == to || (from < to ? hour >= from && hour < to : hour >= from || hour < to);

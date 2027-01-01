@@ -217,13 +217,14 @@ public sealed partial class Builder
 public sealed partial class Library
 {
     /// <summary>A program that's built from a project which can be asked about its pull requests.</summary>
-    public static bool Fixable(Entry entry) => !entry.Choices.Makers && SourceCheck.Asks(entry.Recipe.Source);
+    public static bool Fixable(Entry entry) => !entry.Choices.Makers && !Address.Archive(entry.Recipe.Source) && SourceCheck.Asks(entry.Recipe.Source);
 
     /// <summary>Puts a change that the user has looked at on top of this program, from the next build on. The same one again takes the place of how it was.</summary>
     public Entry Mend(Entry entry, Offered offered)
     {
         entry = Now(entry);
         if (entry.Choices.Makers) throw new Problem(Lang.Fixes.NotTheirs);
+        if (!Fixable(entry)) throw new Problem(Lang.Fixes.NoSite);
         if (offered.Opaque) throw new Problem(Lang.Fixes.Opaque);
         Fixes.Keep(entry.Folder, offered);
         entry = Change(entry, c => c with { Fixes = [.. c.Fixes.Where(f => f.Id != offered.Fix.Id), offered.Fix], Failed = null });

@@ -83,7 +83,7 @@ sealed class UpdatesPage : Page
         Job? job = Shell.Work.For(entry.Id);
         string? found = Library.Newer(entry);
         string name = one.Status == Status.NewerOut && !Versions.IsCode(found!) ? Lang.Updates.From(Ui.Named(entry, found!), Ui.Called(entry.Installed!.Version, false)) : entry.Recipe.Name;
-        (string text, string color) = one.Status == Status.NewerOut ? ($"{(Versions.IsCode(found!) ? $"{Lang.Program.NewerCode(entry.Recipe.Name)}. " : "")}{Say.Wait(Library, entry, found!)}".TrimEnd('.') + Say.Takes(Library, entry), "Quiet") : Say.State(one, job);
+        (string text, string color) = one.Status == Status.NewerOut ? (Say.Takes(Library, entry, Versions.IsCode(found!) ? $"{Lang.Program.NewerCode(entry.Recipe.Name)}. {Say.Wait(Library, entry, found!)}" : Say.Wait(Library, entry, found!)), "Quiet") : Say.State(one, job);
         Button page = Ui.Button(one.Status is Status.NeedsYou or Status.DidntBuild ? Lang.Shelf.Fix : Lang.Updates.Look, () => Shell.Open(Shell.PageOf(entry.Id)));
         return one.Status == Status.NewerOut
             ? Line(entry, name, text, color, Say.Tell(Shell, entry) is { } news ? Ui.Button(Lang.Program.WhatsNew, news) : null, Address.Folder(entry.Recipe.Source) ? null : Ui.Button(Lang.Program.Skip, async () => { await Shell.Try(() => Library.Pass(entry, found!)); Redraw(); }), Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry)))

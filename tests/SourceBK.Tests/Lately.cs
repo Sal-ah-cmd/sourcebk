@@ -54,12 +54,14 @@ static class Lately
             Mine.Build(library, "v1.1");
             equal("what nobody asked for is marked", library.History.All()[0].Alone, true);
             library.Unattended = false;
+            equal("or only what happened with one program", (library.Past("demo").Count, library.Past("other").Count), (library.History.All().Count, 0));
             if (OperatingSystem.IsWindows())
             {
                 Entry entry = library.Find("demo")!;
                 Happened first = library.History.All()[^1];
                 equal("what's on this PC since", string.Join('|', first.Put.Select(t => $"{t.What} {t.Where}")), "menu Demo|opens .zzdemo");
                 equal("and it can be taken back", library.Undoable(first).Count, 2);
+                equal("the whole list knows that, too", string.Join(' ', library.Past("demo").Select(p => p.Can.Count)), string.Join(' ', library.History.All().Select(h => library.Undoable(h).Count)));
                 entry = library.Undo(first, [first.Put[1]]);
                 equal("one thing alone", (string.Join('|', library.Traces(entry).Select(t => t.What)), entry.Choices.NotOpens.Single(), library.Undoable(first).Count), ("menu", ".zzdemo", 1));
                 equal("not twice", Said(() => library.Undo(first, [first.Put[1]])), Lang.History.Different);
@@ -270,6 +272,7 @@ static class Lately
                 entry = library.Find("demo")!;
                 equal("in", Now().Contains("more/new.txt=new"), true);
                 entry = library.Unmend(entry, "5");
+                equal("not on top of a zip", (Library.Fixable(entry), Library.Fixable(entry with { Recipe = entry.Recipe with { Source = source + "/archive/refs/tags/v1.6.zip" } })), (true, false));
                 equal("taking it out needs a build, too", (Library.Unmended(entry), Said(() => library.Unmend(entry, "5"))), (true, Lang.Fixes.None("5")));
                 library.Build(entry, "v1.6", false, _ => { }, null, default);
                 entry = library.Find("demo")!;

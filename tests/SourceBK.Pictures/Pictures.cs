@@ -1099,7 +1099,7 @@ Put("Tiled", "app", ["Game development"], [], "v1.10", "v1.11");
 Files.Write(library.Find("krita")!.Folder.Times, Json.Text(new Times { Whole = new() { Full = true, Stages = [new() { Name = Lang.Build.Building("Krita #"), Seconds = 312 }] } }));
 shell.Go(Tab.Updates);
 Picture("updates, one can be skipped");
-Check("how long an update takes is said before", shell.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text?.EndsWith("Takes about 5 minutes", StringComparison.Ordinal) == true));
+Check("how long an update takes is said before", shell.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "Takes about 5 minutes"));
 Click(Lang.Program.Skip);
 Wait(0.5);
 Picture("updates, one skipped");

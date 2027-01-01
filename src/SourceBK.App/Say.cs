@@ -48,8 +48,8 @@ static class Say
         return left <= 0 ? Lang.Program.NextCheck : Lang.Program.GoesInAfter(left);
     }
 
-    /// <summary>". Takes about 3 minutes", to go behind something. Empty if nobody knows, or if nothing is built for it.</summary>
-    public static string Takes(Library library, Entry entry) => entry.Choices.Makers || Expected.Of(library, entry.Recipe, entry) is not { Most: { TotalSeconds: >= 1 } } e ? "" : $". {Lang.Builds.Takes(Time(e))}";
+    /// <summary>What's said about a program with how long its build takes behind it, "Waits for its turn. Takes about 3 minutes". Without that if nobody knows, or if nothing is built for it.</summary>
+    public static string Takes(Library library, Entry entry, string about) => entry.Choices.Makers || Expected.Of(library, entry.Recipe, entry) is not { Most: { TotalSeconds: >= 1 } } e ? about : about.Length == 0 ? Lang.Builds.Takes(Time(e)) : $"{about.TrimEnd('.')}. {Lang.Builds.Takes(Time(e))}";
 
     static string Time(Expected e) => e.Mine || e.Least == e.Most ? Ui.Long(e.Most!.Value) : Lang.Builds.Between((int)e.Least!.Value.TotalMinutes, (int)Math.Ceiling(e.Most!.Value.TotalMinutes));
 

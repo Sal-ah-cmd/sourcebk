@@ -28,18 +28,18 @@ static class InBackground
     public static void Sync(Library library)
     {
         if (!OperatingSystem.IsWindows() || Shell.Still) return;
-        Settings settings = library.Settings;
-        bool wanted = settings.CheckHours > 0 && (library.Programs().Count > 0 || library.Watching.Count > 0);
         Task.Run(() =>
         {
             lock (gate)
                 try
                 {
+                    Settings settings = library.Settings; // Only now: if several changes wait here, the last one to get through knows about all of them.
+                    bool wanted = settings.CheckHours > 0 && (library.Programs().Count > 0 || library.Watching.Count > 0);
                     bool had = Schedule.Exists();
                     if (wanted) Schedule.Set(Environment.ProcessPath!, settings); else if (had) Schedule.Remove();
                     if (had != wanted) library.Checks(wanted);
                 }
-                catch (Problem ex) { Log(ex.Message); }
+                catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { Log(ex.Message); }
         });
     }
 
