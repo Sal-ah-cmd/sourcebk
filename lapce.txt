@@ -1,0 +1,1600 @@
+01:22:47 SourceBK building lapce 0.4.6 for windows-x64, 2027-01-01 01:22
+01:22:48 From https://github.com/lapce/lapce
+01:22:48  * [new tag]         v0.4.6     -> v0.4.6
+01:22:49 HEAD is now at b012cef release: v0.4.6
+01:22:49 Source is commit b012cef466741528f338879fa708355217fc40bd
+01:22:49 Worked out: cargo fetch --locked
+01:22:49 Worked out: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+01:23:27 Visual Studio took 27 seconds to say where its compiler is
+01:23:27 Using rust 1.100.0
+01:23:27 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+01:23:27 Using git-answers 1
+01:23:27 Using door 1
+01:23:27 > cargo fetch --locked
+01:24:12 723 parts from crates.io, each with the fingerprint that Cargo.lock names
+01:24:12 Getting alacritty_terminal from https://github.com/alacritty/alacritty at cacdb5bb3b72bad2c729227537979d95af75978f
+01:24:13 From https://github.com/alacritty/alacritty
+01:24:13  * [new ref]         cacdb5bb3b72bad2c729227537979d95af75978f -> refs/sourcebk/code
+01:24:13 HEAD is now at cacdb5b Fix spelling errors
+01:24:13 Getting dpi, winit from https://github.com/rust-windowing/winit at ee245c569d65fdeacf705ee5eedb564508d10ebe
+01:24:14 From https://github.com/rust-windowing/winit
+01:24:14  * [new ref]         ee245c569d65fdeacf705ee5eedb564508d10ebe -> refs/sourcebk/code
+01:24:15 HEAD is now at ee245c5 api: make VideoModeHandle into VideoMode
+01:24:15 Getting floem, floem-editor-core, floem_reactive, floem_renderer, floem_tiny_skia_renderer, floem_vger_renderer from https://github.com/lapce/floem at e0dd862564e3afbad5cba8ebe60df166a7a41e56
+01:24:15 From https://github.com/lapce/floem
+01:24:15  * [new ref]         e0dd862564e3afbad5cba8ebe60df166a7a41e56 -> refs/sourcebk/code
+01:24:15 HEAD is now at e0dd862 Fix clipping in vger (#870)
+01:24:16 Getting floem-vger from https://github.com/lapce/vger-rs.git at 3206d47ec1e30b645ddcb0687036ba3e1f0d98ec
+01:24:16 From https://github.com/lapce/vger-rs
+01:24:16  * [new ref]         3206d47ec1e30b645ddcb0687036ba3e1f0d98ec -> refs/sourcebk/code
+01:24:16 HEAD is now at 3206d47 Merge pull request #19 from charlescgs/floem
+01:24:16 Getting human-sort from https://github.com/dragazo/human-sort at 1e74db1e09e8194ba88ad983723cf6f8b0c365da
+01:24:17 From https://github.com/dragazo/human-sort
+01:24:17  * [new ref]         1e74db1e09e8194ba88ad983723cf6f8b0c365da -> refs/sourcebk/code
+01:24:17 HEAD is now at 1e74db1 minor len test
+01:24:17 Getting locale_config from https://github.com/lapce/locale_config.git at 54c9fe6a247c3618c224ec57e6c3a747bc3a96e4
+01:24:17 From https://github.com/lapce/locale_config
+01:24:17  * [new ref]         54c9fe6a247c3618c224ec57e6c3a747bc3a96e4 -> refs/sourcebk/code
+01:24:17 HEAD is now at 54c9fe6 format code
+01:24:17 Getting lsp-types from https://github.com/lapce/lsp-types at feaa1e2ec80975c9dadd400a238ceacf071058e6
+01:24:18 From https://github.com/lapce/lsp-types
+01:24:18  * [new ref]         feaa1e2ec80975c9dadd400a238ceacf071058e6 -> refs/sourcebk/code
+01:24:18 HEAD is now at feaa1e2 fix: add MessageType::DEBUG
+01:24:18 Getting muda from https://github.com/tauri-apps/muda at 8e986af3cea96a729413abc75c3702dec3990bd2
+01:24:19 From https://github.com/tauri-apps/muda
+01:24:19  * [new ref]         8e986af3cea96a729413abc75c3702dec3990bd2 -> refs/sourcebk/code
+01:24:19 HEAD is now at 8e986af feat: add helper methods to convert `ContextMenu` to concrete type (#289)
+01:24:19 Getting psp-types from https://github.com/lapce/psp-types at f7fea28f59e7b2d6faa1034a21679ad49b3524ad
+01:24:20 From https://github.com/lapce/psp-types
+01:24:20  * [new ref]         f7fea28f59e7b2d6faa1034a21679ad49b3524ad -> refs/sourcebk/code
+01:24:20 HEAD is now at f7fea28 add RegisterDebuggerType
+01:24:20 Getting regalloc2 from https://github.com/bytecodealliance/regalloc2 at 5d79e12d0a93b10fc181f4da409b4671dd365228
+01:24:21 From https://github.com/bytecodealliance/regalloc2
+01:24:21  * [new ref]         5d79e12d0a93b10fc181f4da409b4671dd365228 -> refs/sourcebk/code
+01:24:21 HEAD is now at 5d79e12 Update hashbrown to 0.14 (#164)
+01:24:21 Getting structdesc from https://github.com/lapce/structdesc at bb56969f22fdb2c2d6c03f158fd4a2bdc983b659
+01:24:21 From https://github.com/lapce/structdesc
+01:24:21  * [new ref]         bb56969f22fdb2c2d6c03f158fd4a2bdc983b659 -> refs/sourcebk/code
+01:24:22 HEAD is now at bb56969 Merge pull request #2 from cjbayliss/add-license-to-cargo-toml
+01:24:22 Getting tracing, tracing-appender, tracing-attributes, tracing-core, tracing-log, tracing-subscriber from https://github.com/tokio-rs/tracing at 908cc432a5994f6e17c8f36e13c217dc40085704
+01:24:22 From https://github.com/tokio-rs/tracing
+01:24:22  * [new ref]         908cc432a5994f6e17c8f36e13c217dc40085704 -> refs/sourcebk/code
+01:24:22 HEAD is now at 908cc43 tracing: fix event macros with constant field names in the first position (#2883)
+01:24:22 Getting wasi-experimental-http-wasmtime from https://github.com/lapce/wasi-experimental-http at 21419eb785cb583ead180f25a9685fa16de7f326
+01:24:23 From https://github.com/lapce/wasi-experimental-http
+01:24:23  * [new ref]         21419eb785cb583ead180f25a9685fa16de7f326 -> refs/sourcebk/code
+01:24:23 HEAD is now at 21419eb Merge pull request #2 from panekj/bump-wasmtime
+01:24:23 > cargo install --path . --root B:/out --locked --offline --no-track --force --jobs 4
+01:24:23   Installing lapce v0.4.6 (B:\source)
+01:24:24 warning: unused workspace dependency `hashbrown`
+01:24:24   --> Cargo.toml:43:1
+01:24:24    |
+01:24:24 43 | hashbrown         = { version = "0.14.5", features = ["serde"] }
+01:24:24    | ^^^^^^^^^
+01:24:24    |
+01:24:24    = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+01:24:24 help: consider removing the workspace dependency `hashbrown`
+01:24:24 warning: unused workspace dependency `remain`
+01:24:24   --> Cargo.toml:54:1
+01:24:24    |
+01:24:24 54 | remain            = { version = "0.2" }
+01:24:24    | ^^^^^^
+01:24:24    |
+01:24:24 help: consider removing the workspace dependency `remain`
+01:24:24 warning: unused field `homepage` in `workspace.package`
+01:24:24   --> Cargo.toml:30:1
+01:24:24    |
+01:24:24 30 | homepage     = "https://lapce.dev"
+01:24:24    | ^^^^^^^^
+01:24:24    |
+01:24:24    = note: `cargo::unused_workspace_package_fields` is set to `warn` by default
+01:24:24 help: consider removing the field `workspace.package.homepage`
+01:24:24 warning: workspace (manifest) generated 3 warnings
+01:24:26    Compiling proc-macro2 v1.0.92
+01:24:26    Compiling unicode-ident v1.0.4
+01:24:26    Compiling serde v1.0.219
+01:24:26    Compiling cfg-if v1.0.0
+01:24:26    Compiling log v0.4.22
+01:24:26    Compiling version_check v0.9.4
+01:24:26    Compiling windows_x86_64_msvc v0.48.5
+01:24:26    Compiling windows_x86_64_msvc v0.52.6
+01:24:28    Compiling windows-targets v0.48.5
+01:24:28    Compiling memchr v2.7.1
+01:24:28    Compiling windows-targets v0.52.6
+01:24:28    Compiling windows-sys v0.48.0
+01:24:28    Compiling once_cell v1.21.3
+01:24:29    Compiling quote v1.0.40
+01:24:29    Compiling jobserver v0.1.31
+01:24:29    Compiling syn v2.0.94
+01:24:29    Compiling cc v1.0.99
+01:24:30    Compiling autocfg v1.1.0
+01:24:30    Compiling allocator-api2 v0.2.16
+01:24:31    Compiling equivalent v1.0.1
+01:24:31    Compiling foldhash v0.1.5
+01:24:31    Compiling hashbrown v0.15.4
+01:24:31    Compiling getrandom v0.2.7
+01:24:31    Compiling pin-project-lite v0.2.13
+01:24:31    Compiling thiserror v1.0.69
+01:24:32    Compiling windows-sys v0.52.0
+01:24:32    Compiling ahash v0.8.11
+01:24:32    Compiling anyhow v1.0.69
+01:24:32    Compiling synstructure v0.13.2
+01:24:33    Compiling zerocopy v0.7.32
+01:24:33    Compiling libc v0.2.174
+01:24:34    Compiling hashbrown v0.14.5
+01:24:34    Compiling crossbeam-utils v0.8.19
+01:24:34    Compiling lock_api v0.4.9
+01:24:35    Compiling scopeguard v1.1.0
+01:24:35    Compiling serde_derive v1.0.219
+01:24:35    Compiling zerofrom-derive v0.1.6
+01:24:35    Compiling yoke-derive v0.8.0
+01:24:36    Compiling zerovec-derive v0.11.1
+01:24:37    Compiling thiserror-impl v1.0.69
+01:24:38    Compiling displaydoc v0.2.5
+01:24:38    Compiling crc32fast v1.3.2
+01:24:38    Compiling semver v1.0.23
+01:24:39    Compiling parking_lot_core v0.9.11
+01:24:40    Compiling rustc-hash v1.1.0
+01:24:40    Compiling icu_normalizer_data v2.0.0
+01:24:40    Compiling icu_properties_data v2.0.0
+01:24:40    Compiling itoa v1.0.3
+01:24:40    Compiling cfg_aliases v0.2.1
+01:24:40    Compiling zerofrom v0.1.6
+01:24:40    Compiling bytemuck_derive v1.5.0
+01:24:40    Compiling winapi v0.3.9
+01:24:40    Compiling stable_deref_trait v1.2.0
+01:24:40    Compiling unicode-width v0.1.13
+01:24:40    Compiling yoke v0.8.0
+01:24:41    Compiling smallvec v1.15.1
+01:24:41    Compiling bitflags v2.9.1
+01:24:41    Compiling indexmap v2.9.0
+01:24:41    Compiling bytemuck v1.22.0
+01:24:41    Compiling pkg-config v0.3.25
+01:24:41    Compiling parking_lot v0.12.3
+01:24:41    Compiling futures-core v0.3.31
+01:24:42    Compiling serde_json v1.0.122
+01:24:42    Compiling vcpkg v0.2.15
+01:24:42    Compiling typenum v1.15.0
+01:24:42    Compiling zerovec v0.11.2
+01:24:43    Compiling tracing-attributes v0.1.28
+01:24:43    Compiling tracing-core v0.1.33
+01:24:44    Compiling either v1.12.0
+01:24:44    Compiling futures-io v0.3.31
+01:24:44    Compiling libz-sys v1.1.8
+01:24:44    Compiling tracing v0.1.41
+01:24:45    Compiling cranelift-entity v0.101.4
+01:24:45    Compiling target-lexicon v0.12.11
+01:24:45    Compiling gimli v0.28.0
+01:24:45    Compiling slab v0.4.9
+01:24:45    Compiling futures-sink v0.3.31
+01:24:45    Compiling cranelift-isle v0.101.4
+01:24:46    Compiling tinystr v0.8.1
+01:24:46    Compiling wasmtime-versioned-export-macros v14.0.2
+01:24:46    Compiling winapi-util v0.1.10
+01:24:46    Compiling rand_core v0.6.4
+01:24:47    Compiling aho-corasick v1.1.3
+01:24:47    Compiling writeable v0.6.1
+01:24:47    Compiling regex-syntax v0.8.2
+01:24:47    Compiling heck v0.5.0
+01:24:47    Compiling unicode-segmentation v1.11.0
+01:24:48    Compiling ryu v1.0.11
+01:24:48    Compiling cranelift-codegen-shared v0.101.4
+01:24:48    Compiling litemap v0.8.0
+01:24:49    Compiling arrayvec v0.7.6
+01:24:49    Compiling regex-automata v0.4.6
+01:24:51    Compiling icu_locale_core v2.0.0
+01:24:54    Compiling cranelift-codegen-meta v0.101.4
+01:24:54    Compiling wasmparser v0.115.0
+01:24:57    Compiling futures-channel v0.3.31
+01:24:58    Compiling potential_utf v0.1.2
+01:24:58    Compiling zerotrie v0.2.2
+01:24:58    Compiling futures-macro v0.3.31
+01:24:59    Compiling slotmap v1.0.7
+01:24:59    Compiling generic-array v0.14.6
+01:24:59    Compiling io-lifetimes v2.0.2
+01:24:59    Compiling leb128 v0.2.5
+01:24:59    Compiling libm v0.2.7
+01:24:59    Compiling pin-utils v0.1.0
+01:25:00    Compiling futures-task v0.3.31
+01:25:00    Compiling wasm-encoder v0.35.0
+01:25:00    Compiling futures-util v0.3.31
+01:25:02    Compiling icu_provider v2.0.0
+01:25:03    Compiling icu_collections v2.0.0
+01:25:05    Compiling cranelift-codegen v0.101.4
+01:25:05    Compiling libssh2-sys v0.3.0
+01:25:06    Compiling num-traits v0.2.15
+01:25:06    Compiling bitflags v1.3.2
+01:25:06    Compiling arbitrary v1.3.1
+01:25:07    Compiling slice-group-by v0.3.0
+01:25:08    Compiling simd-adler32 v0.3.7
+01:25:08    Compiling khronos_api v3.1.0
+01:25:08    Compiling regalloc2 v0.9.3 (B:\files\cargo\projects\regalloc2-5d79e12d0a)
+01:25:08    Compiling cranelift-control v0.101.4
+01:25:12    Compiling wasmtime-types v14.0.2
+01:25:12    Compiling cranelift-bforest v0.101.4
+01:25:12    Compiling object v0.32.1
+01:25:12    Compiling zstd-sys v2.0.1+zstd.1.5.2
+01:25:13    Compiling byteorder v1.4.3
+01:25:13    Compiling adler v1.0.2
+01:25:13    Compiling heck v0.4.1
+01:25:13    Compiling io-extras v0.18.0
+01:25:14    Compiling bumpalo v3.14.0
+01:25:14    Compiling rustversion v1.0.14
+01:25:14    Compiling bytes v1.5.0
+01:25:14    Compiling rustix v0.38.32
+01:25:15    Compiling miniz_oxide v0.7.1
+01:25:18    Compiling icu_properties v2.0.0
+01:25:20    Compiling icu_normalizer v2.0.0
+01:25:23    Compiling wasmprinter v0.2.70
+01:25:26    Compiling errno v0.3.8
+01:25:27    Compiling libloading v0.8.1
+01:25:27    Compiling windows-result v0.2.0
+01:25:27    Compiling encoding_rs v0.8.34
+01:25:33    Compiling xml-rs v0.8.19
+01:25:34    Compiling percent-encoding v2.3.1
+01:25:34    Compiling thiserror v2.0.12
+01:25:35    Compiling ppv-lite86 v0.2.16
+01:25:35    Compiling cap-primitives v2.0.0
+01:25:36    Compiling wasmtime-component-util v14.0.2
+01:25:36    Compiling ambient-authority v0.0.2
+01:25:36    Compiling memmap2 v0.9.0
+01:25:36    Compiling ipnet v2.5.0
+01:25:37    Compiling wasmtime-environ v14.0.2
+01:25:38    Compiling rand_chacha v0.3.1
+01:25:39    Compiling form_urlencoded v1.2.1
+01:25:39    Compiling gl_generator v0.14.0
+01:25:40    Compiling windows-strings v0.1.0
+01:25:41    Compiling idna_adapter v1.2.1
+01:25:42    Compiling flate2 v1.0.30
+01:25:45    Compiling block-buffer v0.10.4
+01:25:45    Compiling crypto-common v0.1.6
+01:25:45    Compiling fs-set-times v0.20.0
+01:25:45    Compiling wasmtime-fiber v14.0.2
+01:25:46    Compiling winx v0.36.2
+01:25:46    Compiling socket2 v0.5.7
+01:25:47    Compiling crossbeam-epoch v0.9.18
+01:25:47    Compiling windows-implement v0.58.0
+01:25:47    Compiling thiserror-impl v2.0.12
+01:25:47    Compiling tokio-macros v2.3.0
+01:25:48    Compiling windows-interface v0.58.0
+01:25:48    Compiling mio v0.8.11
+01:25:49    Compiling ittapi-sys v0.3.5
+01:25:49    Compiling memoffset v0.9.0
+01:25:50    Compiling zstd-safe v5.0.2+zstd.1.5.2
+01:25:50    Compiling num_cpus v1.16.0
+01:25:50    Compiling raw-window-handle v0.6.0
+01:25:51    Compiling tinyvec_macros v0.1.0
+01:25:51    Compiling utf8_iter v1.0.4
+01:25:52    Compiling rayon-core v1.12.1
+01:25:53    Compiling maybe-owned v0.3.4
+01:25:54    Compiling idna v1.0.3
+01:25:55    Compiling tinyvec v1.6.0
+01:25:56    Compiling tokio v1.38.0
+01:26:00    Compiling windows-core v0.58.0
+01:26:01    Compiling crossbeam-deque v0.8.6
+01:26:02    Compiling strum_macros v0.26.4
+01:26:02    Compiling digest v0.10.7
+01:26:02    Compiling dirs-sys v0.3.7
+01:26:02    Compiling glutin_wgl_sys v0.6.0
+01:26:03    Compiling rand v0.8.5
+01:26:03    Compiling wasmtime-runtime v14.0.2
+01:26:04    Compiling termcolor v1.4.1
+01:26:04    Compiling libgit2-sys v0.18.1+1.9.0
+01:26:05    Compiling naga v24.0.0
+01:26:05    Compiling bit-vec v0.8.0
+01:26:06    Compiling unicode-properties v0.1.3
+01:26:06    Compiling unicode-xid v0.2.6
+01:26:06    Compiling cpp_demangle v0.3.5
+01:26:06    Compiling unicode-script v0.5.5
+01:26:06    Compiling cap-std v2.0.0
+01:26:06    Compiling base64 v0.21.7
+01:26:07    Compiling cpufeatures v0.2.5
+01:26:07    Compiling khronos-egl v6.0.0
+01:26:07    Compiling ash v0.38.0+1.3.281
+01:26:08    Compiling id-arena v2.2.1
+01:26:08    Compiling wit-parser v0.12.1
+01:26:08    Compiling wast v35.0.2
+01:26:09    Compiling sha2 v0.10.8
+01:26:10    Compiling bit-set v0.8.0
+01:26:10    Compiling codespan-reporting v0.11.1
+01:26:11    Compiling strum v0.26.3
+01:26:11    Compiling dirs v4.0.0
+01:26:11    Compiling windows v0.58.0
+01:26:12    Compiling url v2.5.4
+01:26:12    Compiling memfd v0.6.4
+01:26:12    Compiling cranelift-frontend v0.101.2
+01:26:13    Compiling cranelift-native v0.101.2
+01:26:13    Compiling wasmtime-jit-debug v14.0.2
+01:26:13    Compiling core_maths v0.1.0
+01:26:13    Compiling regex v1.10.5
+01:26:14    Compiling dirs-sys-next v0.1.2
+01:26:14    Compiling itertools v0.10.5
+01:26:15    Compiling font-types v0.9.0
+01:26:15    Compiling gpu-descriptor-types v0.2.0
+01:26:15    Compiling spirv v0.3.0+sdk-1.3.268.0
+01:26:15    Compiling gpu-alloc-types v0.3.0
+01:26:15    Compiling toml v0.5.9
+01:26:16    Compiling bincode v1.3.3
+01:26:16    Compiling wgpu-hal v24.0.4
+01:26:17    Compiling wasmtime-asm-macros v14.0.2
+01:26:17    Compiling wasmtime-cache v14.0.2
+01:26:17    Compiling presser v0.3.1
+01:26:17    Compiling paste v1.0.9
+01:26:18    Compiling sptr v0.3.2
+01:26:18    Compiling float-cmp v0.9.0
+01:26:18    Compiling hexf-parse v0.2.1
+01:26:18    Compiling uuid v1.5.0
+01:26:18    Compiling rustc-demangle v0.1.21
+01:26:19    Compiling wasmtime-wmemcheck v14.0.2
+01:26:21    Compiling debugid v0.8.0
+01:26:22    Compiling gpu-allocator v0.27.0
+01:26:24    Compiling strict-num v0.1.1
+01:26:24    Compiling gpu-alloc v0.6.0
+01:26:24    Compiling cranelift-wasm v0.101.2
+01:26:25    Compiling gpu-descriptor v0.3.0
+01:26:25    Compiling read-fonts v0.29.3
+01:26:26    Compiling directories-next v2.0.0
+01:26:26    Compiling ttf-parser v0.25.1
+01:26:32    Compiling wasmtime-cranelift-shared v14.0.2
+01:26:32    Compiling ittapi v0.3.5
+01:26:33    Compiling rayon v1.10.0
+01:26:33    Compiling zstd v0.11.2+zstd.1.5.2
+01:26:34    Compiling shellexpand v2.1.2
+01:26:35    Compiling witx v0.9.1
+01:26:38    Compiling wasmtime-wit-bindgen v14.0.2
+01:26:48    Compiling ordered-float v4.6.0
+01:26:49    Compiling fxhash v0.2.1
+01:26:49    Compiling fdeflate v0.3.0
+01:26:49    Compiling futures-executor v0.3.31
+01:26:50    Compiling wast v66.0.2
+01:26:50    Compiling kurbo v0.11.2
+01:26:53    Compiling addr2line v0.21.0
+01:26:53    Compiling wgpu-types v24.0.0
+01:26:55    Compiling cursor-icon v1.1.0
+01:26:55    Compiling wgpu-core v24.0.5
+01:26:55    Compiling concurrent-queue v2.5.0
+01:26:55    Compiling async-trait v0.1.88
+01:26:56    Compiling wasmtime-jit-icache-coherence v14.0.2
+01:26:56    Compiling arrayref v0.3.7
+01:26:56    Compiling range-alloc v0.1.3
+01:26:56    Compiling glow v0.16.0
+01:26:56    Compiling windows_x86_64_msvc v0.53.0
+01:26:57    Compiling windows_x86_64_msvc v0.42.2
+01:26:57    Compiling quick-error v2.0.1
+01:26:57    Compiling unicode-bidi v0.3.15
+01:26:59    Compiling base64 v0.22.0
+01:26:59    Compiling profiling v1.0.10
+01:26:59    Compiling ttf-parser v0.21.1
+01:27:00    Compiling byteorder-lite v0.1.0
+01:27:00    Compiling fnv v1.0.7
+01:27:00    Compiling litrs v0.4.1
+01:27:01    Compiling renderdoc-sys v1.1.0
+01:27:05    Compiling document-features v0.2.10
+01:27:06    Compiling http v0.2.8
+01:27:09    Compiling tiny-skia-path v0.11.4
+01:27:10    Compiling wasmtime-component-macro v14.0.2
+01:27:10    Compiling wasmtime-jit v14.0.2
+01:27:11    Compiling wat v1.0.77
+01:27:12    Compiling png v0.17.10
+01:27:15    Compiling futures v0.3.31
+01:27:15    Compiling fxprof-processed-profile v0.6.0
+01:27:19    Compiling wiggle-generate v14.0.2
+01:27:20    Compiling wasmtime-cranelift v14.0.2
+01:27:22    Compiling skrifa v0.31.3
+01:27:31    Compiling wgpu v24.0.5
+01:27:32    Compiling crossbeam-channel v0.5.12
+01:27:32    Compiling tracing-core v0.2.0 (B:\files\cargo\projects\tracing-908cc432a5\tracing-core)
+01:27:32 warning: lint `no_mangle_generic_items` has been removed: converted into hard error, generic items must always be mangled
+01:27:32    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-core\src\lib.rs:151:5
+01:27:32     |
+01:27:32 151 |     no_mangle_generic_items,
+01:27:32     |     ^^^^^^^^^^^^^^^^^^^^^^^
+01:27:32     |
+01:27:32     = note: `#[warn(renamed_and_removed_lints)]` on by default
+01:27:32 
+01:27:33 warning: creating a shared reference to mutable static
+01:27:33    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-core\src\dispatch.rs:513:9
+01:27:33     |
+01:27:33 513 |         &GLOBAL_DISPATCH
+01:27:33     |         ^^^^^^^^^^^^^^^^ shared reference to mutable static
+01:27:33     |
+01:27:33     = note: shared references to mutable statics are dangerous; it's undefined behavior if the static is mutated or if a mutable reference is created for it while the shared reference lives
+01:27:33     = note: for more information, see <https://doc.rust-lang.org/edition-guide/rust-2024/static-mut-references.html>
+01:27:33     = note: `#[warn(static_mut_refs)]` (part of `#[warn(rust_2024_compatibility)]`) on by default
+01:27:33 help: use `&raw const` instead to create a raw pointer
+01:27:33     |
+01:27:33 513 |         &raw const GLOBAL_DISPATCH
+01:27:33     |          +++++++++
+01:27:33 
+01:27:33    Compiling cap-fs-ext v2.0.0
+01:27:33    Compiling native-tls v0.2.10
+01:27:33    Compiling yazi v0.2.1
+01:27:33 warning: `tracing-core` (lib) generated 2 warnings
+01:27:33    Compiling siphasher v1.0.1
+01:27:34    Compiling unicode-ccc v0.2.0
+01:27:34    Compiling httparse v1.8.0
+01:27:34    Compiling unicode-bidi-mirroring v0.2.0
+01:27:34    Compiling wasi-common v14.0.2
+01:27:35    Compiling ttf-parser v0.20.0
+01:27:35    Compiling zune-core v0.4.12
+01:27:35    Compiling unicode-ccc v0.4.0
+01:27:36    Compiling unicode-bidi-mirroring v0.4.0
+01:27:36    Compiling lazy_static v1.4.0
+01:27:36    Compiling zeno v0.3.3
+01:27:36    Compiling swash v0.2.5
+01:27:37    Compiling fontdb v0.16.2
+01:27:38    Compiling rustybuzz v0.20.1
+01:27:41    Compiling zune-jpeg v0.4.11
+01:27:41    Compiling rustybuzz v0.14.1
+01:27:43    Compiling svgtypes v0.15.3
+01:27:45    Compiling wasmtime v14.0.2
+01:27:51    Compiling wiggle-macro v14.0.2
+01:27:54    Compiling fontdb v0.23.0
+01:27:56    Compiling tokio-util v0.7.4
+01:27:57    Compiling dpi v0.1.1 (B:\files\cargo\projects\winit-ee245c569d\dpi)
+01:27:57    Compiling winit v0.30.7 (B:\files\cargo\projects\winit-ee245c569d)
+01:27:57 warning: trailing semicolon in macro used in expression position
+01:27:57   --> B:\files\cargo\projects\winit-ee245c569d\build.rs:8:5
+01:27:57    |
+01:27:57  8 | /     cfg_aliases! {
+01:27:57  9 | |         // Systems.
+01:27:57 10 | |         android_platform: { target_os = "android" },
+01:27:57 11 | |         web_platform: { all(target_family = "wasm", target_os = "unknown") },
+01:27:57 ...  |
+01:27:57 21 | |         orbital_platform: { redox },
+01:27:57 22 | |     }
+01:27:57    | |_____^
+01:27:57    |
+01:27:57    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:27:57    = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+01:27:57    = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+01:27:57    = note: this warning originates in the macro `$crate::cfg_aliases` which comes from the expansion of the macro `cfg_aliases` (in Nightly builds, run with -Z macro-backtrace for more info)
+01:27:57 
+01:27:57 warning: trailing semicolon in macro used in expression position
+01:27:57   --> B:\files\cargo\projects\winit-ee245c569d\build.rs:8:5
+01:27:57    |
+01:27:57  8 | /     cfg_aliases! {
+01:27:57  9 | |         // Systems.
+01:27:57 10 | |         android_platform: { target_os = "android" },
+01:27:57 11 | |         web_platform: { all(target_family = "wasm", target_os = "unknown") },
+01:27:57 ...  |
+01:27:57 21 | |         orbital_platform: { redox },
+01:27:57 22 | |     }
+01:27:57    | |_____^
+01:27:57    |
+01:27:57    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:27:57    = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+01:27:57    = note: this warning originates in the macro `$crate::cfg_aliases` which comes from the expansion of the macro `cfg_aliases` (in Nightly builds, run with -Z macro-backtrace for more info)
+01:27:57 
+01:27:58 warning: `winit` (build script) generated 66 warnings (64 duplicates)
+01:27:58    Compiling schannel v0.1.23
+01:27:59    Compiling simplecss v0.2.1
+01:28:00    Compiling color_quant v1.1.0
+01:28:01    Compiling unicode-vo v0.1.0
+01:28:01    Compiling xmlwriter v0.1.0
+01:28:01    Compiling syn v1.0.109
+01:28:02    Compiling sys-locale v0.3.1
+01:28:02    Compiling data-url v0.3.1
+01:28:03    Compiling imagesize v0.13.0
+01:28:04    Compiling parking v2.2.0
+01:28:04    Compiling static_assertions v1.1.0
+01:28:04    Compiling smol_str v0.2.2
+01:28:04    Compiling unicode-linebreak v0.1.5
+01:28:04    Compiling roxmltree v0.20.0
+01:28:07    Compiling bytecount v0.6.3
+01:28:07    Compiling system-interface v0.26.0
+01:28:07    Compiling try-lock v0.2.3
+01:28:07    Compiling weezl v0.1.8
+01:28:08    Compiling pico-args v0.5.0
+01:28:09    Compiling self_cell v1.0.4
+01:28:09    Compiling fastrand v2.0.1
+01:28:09    Compiling rangemap v1.5.1
+01:28:09    Compiling cosmic-text v0.14.2
+01:28:20    Compiling usvg v0.45.1
+01:28:31    Compiling gif v0.13.1
+01:28:32    Compiling want v0.3.0
+01:28:33    Compiling lapce-xi-rope v0.3.2
+01:28:37    Compiling event-listener v5.4.0
+01:28:37    Compiling h2 v0.3.26
+01:28:39    Compiling windows-targets v0.42.2
+01:28:39    Compiling windows-targets v0.53.3
+01:28:39    Compiling wiggle v14.0.2
+01:28:43    Compiling tiny-skia v0.11.4
+01:28:48    Compiling http-body v0.4.5
+01:28:48    Compiling image-webp v0.2.3
+01:28:51    Compiling cap-rand v2.0.0
+01:28:51    Compiling bstr v1.7.0
+01:28:51    Compiling strum_macros v0.27.2
+01:28:53    Compiling rgb v0.8.36
+01:28:53    Compiling color v0.3.1
+01:28:53    Compiling serde_bytes v0.11.17
+01:28:53    Compiling smol_str v0.3.2
+01:28:54    Compiling serde_repr v0.1.20
+01:28:54    Compiling fd-lock v4.0.0
+01:28:54    Compiling tree-sitter v0.22.6
+01:28:54    Compiling tower-service v0.3.2
+01:28:54    Compiling atomic-waker v1.1.2
+01:28:54    Compiling httpdate v1.0.2
+01:28:54    Compiling piper v0.2.1
+01:28:55    Compiling hyper v0.14.28
+01:28:55    Compiling lsp-types v0.95.1 (B:\files\cargo\projects\lsp-types-feaa1e2ec8)
+01:29:00 warning: variable `dwStyle` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:224:5
+01:29:00     |
+01:29:00 224 |     dwStyle: u32,
+01:29:00     |     ^^^^^^^ help: convert the identifier to snake case: `dw_style`
+01:29:00     |
+01:29:00     = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+01:29:00 
+01:29:00 warning: variable `bMenu` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:225:5
+01:29:00     |
+01:29:00 225 |     bMenu: BOOL,
+01:29:00     |     ^^^^^ help: convert the identifier to snake case: `b_menu`
+01:29:00 
+01:29:00 warning: variable `dwExStyle` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:226:5
+01:29:00     |
+01:29:00 226 |     dwExStyle: u32,
+01:29:00     |     ^^^^^^^^^ help: convert the identifier to snake case: `dw_ex_style`
+01:29:00 
+01:29:00 warning: variable `pointerId` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:231:5
+01:29:00     |
+01:29:00 231 |     pointerId: u32,
+01:29:00     |     ^^^^^^^^^ help: convert the identifier to snake case: `pointer_id`
+01:29:00 
+01:29:00 warning: variable `entriesCount` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:232:5
+01:29:00     |
+01:29:00 232 |     entriesCount: *mut u32,
+01:29:00     |     ^^^^^^^^^^^^ help: convert the identifier to snake case: `entries_count`
+01:29:00 
+01:29:00 warning: variable `pointerCount` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:233:5
+01:29:00     |
+01:29:00 233 |     pointerCount: *mut u32,
+01:29:00     |     ^^^^^^^^^^^^ help: convert the identifier to snake case: `pointer_count`
+01:29:00 
+01:29:00 warning: variable `pointerInfo` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:234:5
+01:29:00     |
+01:29:00 234 |     pointerInfo: *mut POINTER_INFO,
+01:29:00     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `pointer_info`
+01:29:00 
+01:29:00 warning: variable `pointerId` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:237:63
+01:29:00     |
+01:29:00 237 | pub type SkipPointerFrameMessages = unsafe extern "system" fn(pointerId: u32) -> BOOL;
+01:29:00     |                                                               ^^^^^^^^^ help: convert the identifier to snake case: `pointer_id`
+01:29:00 
+01:29:00 warning: variable `pointerDeviceRect` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:240:5
+01:29:00     |
+01:29:00 240 |     pointerDeviceRect: *mut RECT,
+01:29:00     |     ^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `pointer_device_rect`
+01:29:00 
+01:29:00 warning: variable `displayRect` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:241:5
+01:29:00     |
+01:29:00 241 |     displayRect: *mut RECT,
+01:29:00     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `display_rect`
+01:29:00 
+01:29:00 warning: variable `pointerId` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:245:31
+01:29:00     |
+01:29:00 245 |     unsafe extern "system" fn(pointerId: u32, touchInfo: *mut POINTER_TOUCH_INFO) -> BOOL;
+01:29:00     |                               ^^^^^^^^^ help: convert the identifier to snake case: `pointer_id`
+01:29:00 
+01:29:00 warning: variable `touchInfo` should have a snake case name
+01:29:00    --> B:\files\cargo\projects\winit-ee245c569d\src\platform_impl\windows\util.rs:245:47
+01:29:00     |
+01:29:00 245 |     unsafe extern "system" fn(pointerId: u32, touchInfo: *mut POINTER_TOUCH_INFO) -> BOOL;
+01:29:00     |                                               ^^^^^^^^^ help: convert the identifier to snake case: `touch_info`
+01:29:00 
+01:29:03 warning: struct `WorkDoneProgressOptions` is never constructed
+01:29:03   --> B:\files\cargo\projects\lsp-types-feaa1e2ec8\src\progress.rs:46:12
+01:29:03    |
+01:29:03 46 | pub struct WorkDoneProgressOptions {
+01:29:03    |            ^^^^^^^^^^^^^^^^^^^^^^^
+01:29:03    |
+01:29:03    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+01:29:03 
+01:29:03    Compiling peniko v0.4.0
+01:29:04    Compiling strum v0.27.2
+01:29:04    Compiling resvg v0.45.1
+01:29:05 warning: `lsp-types` (lib) generated 1 warning
+01:29:08 warning: `winit` (lib) generated 12 warnings
+01:29:08    Compiling windows-sys v0.60.2
+01:29:09    Compiling tokio-native-tls v0.3.0
+01:29:11    Compiling event-listener-strategy v0.5.0
+01:29:11    Compiling cap-time-ext v2.0.0
+01:29:11    Compiling rustc_version v0.4.0
+01:29:11    Compiling same-file v1.0.6
+01:29:11    Compiling bitmaps v2.1.0
+01:29:12    Compiling itertools v0.14.0
+01:29:13    Compiling softbuffer v0.4.2
+01:29:13    Compiling tracing-attributes v0.2.0 (B:\files\cargo\projects\tracing-908cc432a5\tracing-attributes)
+01:29:13 warning: lint `no_mangle_generic_items` has been removed: converted into hard error, generic items must always be mangled
+01:29:13   --> B:\files\cargo\projects\tracing-908cc432a5\tracing-attributes\src\lib.rs:69:5
+01:29:13    |
+01:29:13 69 |     no_mangle_generic_items,
+01:29:13    |     ^^^^^^^^^^^^^^^^^^^^^^^
+01:29:13    |
+01:29:13    = note: `#[warn(renamed_and_removed_lints)]` on by default
+01:29:13 
+01:29:14    Compiling thread_local v1.1.4
+01:29:14 warning: struct `AsyncTraitBlockReplacer` is never constructed
+01:29:14    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-attributes\src\expand.rs:798:8
+01:29:14     |
+01:29:14 798 | struct AsyncTraitBlockReplacer<'a> {
+01:29:14     |        ^^^^^^^^^^^^^^^^^^^^^^^
+01:29:14     |
+01:29:14 note: the lint level is defined here
+01:29:14    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-attributes\src\lib.rs:66:5
+01:29:14     |
+01:29:14  66 |     dead_code,
+01:29:14     |     ^^^^^^^^^
+01:29:14 
+01:29:14    Compiling ident_case v1.0.1
+01:29:14    Compiling wasmtime-wasi v14.0.2
+01:29:14    Compiling strsim v0.10.0
+01:29:15    Compiling darling_core v0.14.4
+01:29:15 warning: `tracing-attributes` (lib) generated 2 warnings
+01:29:15    Compiling tracing v0.2.0 (B:\files\cargo\projects\tracing-908cc432a5\tracing)
+01:29:15 warning: lint `no_mangle_generic_items` has been removed: converted into hard error, generic items must always be mangled
+01:29:15    --> B:\files\cargo\projects\tracing-908cc432a5\tracing\src\lib.rs:947:5
+01:29:15     |
+01:29:15 947 |     no_mangle_generic_items,
+01:29:15     |     ^^^^^^^^^^^^^^^^^^^^^^^
+01:29:15     |
+01:29:15     = note: `#[warn(renamed_and_removed_lints)]` on by default
+01:29:15 
+01:29:15 warning: `tracing` (lib) generated 1 warning
+01:29:15    Compiling floem-editor-core v0.2.0 (B:\files\cargo\projects\floem-e0dd862564\editor-core)
+01:29:17    Compiling wasi-cap-std-sync v14.0.2
+01:29:20    Compiling sized-chunks v0.6.5
+01:29:21    Compiling walkdir v2.5.0
+01:29:21    Compiling interprocess v1.2.1
+01:29:21    Compiling async-channel v2.2.0
+01:29:22    Compiling hyper-tls v0.5.0
+01:29:22    Compiling filetime v0.2.26
+01:29:22    Compiling floem_renderer v0.2.0 (B:\files\cargo\projects\floem-e0dd862564\renderer)
+01:29:22    Compiling tracing-log v0.2.0 (B:\files\cargo\projects\tracing-908cc432a5\tracing-log)
+01:29:22 warning: lint `no_mangle_generic_items` has been removed: converted into hard error, generic items must always be mangled
+01:29:22    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-log\src\lib.rs:114:5
+01:29:22     |
+01:29:22 114 |     no_mangle_generic_items,
+01:29:22     |     ^^^^^^^^^^^^^^^^^^^^^^^
+01:29:22     |
+01:29:22     = note: `#[warn(renamed_and_removed_lints)]` on by default
+01:29:22 
+01:29:23 warning: `tracing-log` (lib) generated 1 warning
+01:29:23    Compiling fontdue v0.9.3
+01:29:23    Compiling image-webp v0.1.3
+01:29:24    Compiling cap-net-ext v2.0.0
+01:29:24    Compiling rustls-pemfile v1.0.4
+01:29:24    Compiling tokio-socks v0.5.1
+01:29:25    Compiling serde_urlencoded v0.7.1
+01:29:25    Compiling euclid v0.22.11
+01:29:26    Compiling rand_xoshiro v0.6.0
+01:29:26    Compiling futures-lite v2.6.0
+01:29:26    Compiling enum-ordinalize-derive v4.3.1
+01:29:27    Compiling winreg v0.50.0
+01:29:27    Compiling vte_generate_state_changes v0.1.1
+01:29:27    Compiling include_dir_macros v0.7.4
+01:29:27    Compiling grep-matcher v0.1.7
+01:29:28    Compiling windows-sys v0.59.0
+01:29:28    Compiling im-rc v15.1.0
+01:29:28    Compiling im v15.1.0
+01:29:28    Compiling unicase v2.7.0
+01:29:29    Compiling human-sort v0.2.2 (B:\files\cargo\projects\human-sort-1e74db1e09)
+01:29:29    Compiling utf8parse v0.2.1
+01:29:29    Compiling sync_wrapper v0.1.2
+01:29:29    Compiling clap_lex v0.7.0
+01:29:30    Compiling overload v0.1.1
+01:29:30    Compiling async-task v4.7.1
+01:29:30    Compiling anstyle v1.0.6
+01:29:30    Compiling mime v0.3.16
+01:29:31    Compiling rfd v0.15.4
+01:29:31    Compiling rect_packer v0.2.1
+01:29:31    Compiling lazy-bytes-cast v5.0.1
+01:29:31    Compiling powerfmt v0.2.0
+01:29:31    Compiling clipboard-win v3.1.1
+01:29:31    Compiling deranged v0.3.11
+01:29:32    Compiling floem-vger v0.3.1 (B:\files\cargo\projects\vger-rs-3206d47ec1)
+01:29:32 warning: use of deprecated constant `std::f32::MAX`: replaced by the `MAX` associated constant on `f32`
+01:29:32    --> B:\files\cargo\projects\vger-rs-3206d47ec1\src\lib.rs:660:30
+01:29:32     |
+01:29:32 660 |                 a: std::f32::MAX,
+01:29:32     |                              ^^^
+01:29:32     |
+01:29:32     = note: `#[warn(deprecated)]` on by default
+01:29:32 
+01:29:32 warning: use of deprecated constant `std::f32::MIN`: replaced by the `MIN` associated constant on `f32`
+01:29:32    --> B:\files\cargo\projects\vger-rs-3206d47ec1\src\lib.rs:661:30
+01:29:32     |
+01:29:32 661 |                 b: std::f32::MIN,
+01:29:32     |                              ^^^
+01:29:32 
+01:29:32 warning: hiding a lifetime that's elided elsewhere is confusing
+01:29:32   --> B:\files\cargo\projects\vger-rs-3206d47ec1\src\gpu_vec.rs:81:29
+01:29:32    |
+01:29:32 81 |     pub fn bind_group_entry(&self, binding: u32) -> wgpu::BindGroupEntry {
+01:29:32    |                             ^^^^^                   ^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+01:29:32    |                             |
+01:29:32    |                             the lifetime is elided here
+01:29:32    |
+01:29:32    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:29:32    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+01:29:32 help: use `'_` for type paths
+01:29:32    |
+01:29:32 81 |     pub fn bind_group_entry(&self, binding: u32) -> wgpu::BindGroupEntry<'_> {
+01:29:32    |                                                                         ++++
+01:29:32 
+01:29:32    Compiling reqwest v0.11.27
+01:29:34 warning: `floem-vger` (lib) generated 3 warnings (run `cargo fix --lib -p floem-vger` to apply 1 suggestion)
+01:29:34    Compiling clap_builder v4.5.1
+01:29:46    Compiling blocking v1.6.1
+01:29:47    Compiling nu-ansi-term v0.46.0
+01:29:47    Compiling vte v0.13.0
+01:29:48    Compiling git2 v0.20.2
+01:29:49    Compiling lapce-rpc v0.4.6 (B:\source\lapce-rpc)
+01:29:52    Compiling lapce-core v0.4.6 (B:\source\lapce-core)
+01:29:53 warning: lapce-core@0.4.6: Commit found: Some(b012cef466741528f338879fa708355217fc40bd)
+01:29:53 warning: lapce-core@0.4.6: Compiling meta: ReleaseInfo { version: "0.4.6+Nightly.b012cef", branch: "Nightly" }
+01:29:53    Compiling include_dir v0.7.4
+01:29:53    Compiling enum-ordinalize v4.3.0
+01:29:54    Compiling directories v4.0.1
+01:29:54    Compiling image v0.25.1
+01:30:03    Compiling darling_macro v0.14.4
+01:30:05    Compiling globset v0.4.14
+01:30:09    Compiling windows-sys v0.45.0
+01:30:10    Compiling windows v0.44.0
+01:30:13    Compiling sharded-slab v0.1.4
+01:30:14    Compiling polling v3.6.0
+01:30:16    Compiling encoding_rs_io v0.1.7
+01:30:17    Compiling clap_derive v4.5.0
+01:30:18    Compiling keyboard-types v0.7.0
+01:30:21    Compiling itertools v0.12.1
+01:30:23    Compiling home v0.5.9
+01:30:23    Compiling spinning v0.1.0
+01:30:23    Compiling remain v0.2.14
+01:30:24    Compiling miow v0.6.0
+01:30:24    Compiling backtrace v0.3.71
+01:30:25    Compiling to_method v1.1.0
+01:30:25    Compiling minimal-lexical v0.2.1
+01:30:25    Compiling time-core v0.1.2
+01:30:25    Compiling intmap v0.7.1
+01:30:25    Compiling pulldown-cmark v0.11.0
+01:30:25    Compiling grid v0.17.0
+01:30:25    Compiling arc-swap v1.6.0
+01:30:25    Compiling num-conv v0.1.0
+01:30:26    Compiling time v0.3.36
+01:30:26    Compiling taffy v0.8.3
+01:30:31    Compiling nom v7.1.1
+01:30:33    Compiling alacritty_terminal v0.24.1-dev (B:\files\cargo\projects\alacritty-cacdb5bb3b\alacritty_terminal)
+01:30:33    Compiling muda v0.16.1 (B:\files\cargo\projects\muda-8e986af3ce)
+01:30:34 warning: hiding a lifetime that's elided elsewhere is confusing
+01:30:34   --> B:\files\cargo\projects\muda-8e986af3ce\src\platform_impl\mod.rs:91:25
+01:30:34    |
+01:30:34 91 |     pub(crate) fn child(&self) -> Ref<MenuChild> {
+01:30:34    |                         ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+01:30:34    |                         |
+01:30:34    |                         the lifetime is elided here
+01:30:34    |
+01:30:34    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:30:34    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+01:30:34 help: use `'_` for type paths
+01:30:34    |
+01:30:34 91 |     pub(crate) fn child(&self) -> Ref<'_, MenuChild> {
+01:30:34    |                                       +++
+01:30:34 
+01:30:34 warning: hiding a lifetime that's elided elsewhere is confusing
+01:30:34    --> B:\files\cargo\projects\muda-8e986af3ce\src\platform_impl\mod.rs:101:29
+01:30:34     |
+01:30:34 101 |     pub(crate) fn child_mut(&self) -> RefMut<MenuChild> {
+01:30:34     |                             ^^^^^     ^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+01:30:34     |                             |
+01:30:34     |                             the lifetime is elided here
+01:30:34     |
+01:30:34     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:30:34 help: use `'_` for type paths
+01:30:34     |
+01:30:34 101 |     pub(crate) fn child_mut(&self) -> RefMut<'_, MenuChild> {
+01:30:34     |                                              +++
+01:30:34 
+01:30:34    Compiling trash v3.0.6
+01:30:35    Compiling clap v4.5.1
+01:30:35    Compiling grep-searcher v0.1.13
+01:30:36    Compiling wasi-experimental-http-wasmtime v0.10.0 (B:\files\cargo\projects\wasi-experimental-http-21419eb785\crates\wasi-experimental-http-wasmtime)
+01:30:36 warning: variable does not need to be mutable
+01:30:36    --> B:\files\cargo\projects\wasi-experimental-http-21419eb785\crates\wasi-experimental-http-wasmtime\src\lib.rs:136:13
+01:30:36     |
+01:30:36 136 |         let mut body = &mut st.responses.get_mut(&handle).unwrap().body;
+01:30:36     |             ----^^^^
+01:30:36     |             |
+01:30:36     |             help: remove this `mut`
+01:30:36     |
+01:30:36     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+01:30:36 
+01:30:37    Compiling tracing-subscriber v0.3.0 (B:\files\cargo\projects\tracing-908cc432a5\tracing-subscriber)
+01:30:38 warning: lint `no_mangle_generic_items` has been removed: converted into hard error, generic items must always be mangled
+01:30:38    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-subscriber\src\lib.rs:155:5
+01:30:38     |
+01:30:38 155 |     no_mangle_generic_items,
+01:30:38     |     ^^^^^^^^^^^^^^^^^^^^^^^
+01:30:38     |
+01:30:38     = note: `#[warn(renamed_and_removed_lints)]` on by default
+01:30:38 
+01:30:38 warning: `muda` (lib) generated 2 warnings (run `cargo fix --lib -p muda` to apply 2 suggestions)
+01:30:38    Compiling notify v5.2.0
+01:30:38 warning: use of deprecated constant `std::usize::MAX`: replaced by the `MAX` associated constant on this type
+01:30:38    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-subscriber\src\registry\sharded.rs:351:40
+01:30:38     |
+01:30:38 351 |             assert!(refs < std::usize::MAX, "reference count overflow!");
+01:30:38     |                                        ^^^
+01:30:38     |
+01:30:38     = note: `#[warn(deprecated)]` on by default
+01:30:38 
+01:30:38 warning: use of deprecated constant `std::i64::MAX`: replaced by the `MAX` associated constant on this type
+01:30:38    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-subscriber\src\fmt\time\datetime.rs:250:63
+01:30:38     |
+01:30:38 250 |                 debug_assert!(duration.as_secs() <= std::i64::MAX as u64);
+01:30:38     |                                                               ^^^
+01:30:38 
+01:30:38 warning: use of deprecated constant `std::i64::MAX`: replaced by the `MAX` associated constant on this type
+01:30:38    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-subscriber\src\fmt\time\datetime.rs:255:63
+01:30:38     |
+01:30:38 255 |                 debug_assert!(duration.as_secs() <= std::i64::MAX as u64);
+01:30:38     |                                                               ^^^
+01:30:38 
+01:30:38 warning: `wasi-experimental-http-wasmtime` (lib) generated 1 warning (run `cargo fix --lib -p wasi-experimental-http-wasmtime` to apply 1 suggestion)
+01:30:38    Compiling ignore v0.4.20
+01:30:38 warning: eliding a lifetime that's named elsewhere is confusing
+01:30:38    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-subscriber\src\registry\mod.rs:123:50
+01:30:38     |
+01:30:38 123 |     fn span(&'a self, id: &Id) -> Option<SpanRef<'_, Self>>
+01:30:38     |              -- the lifetime is named here       ^^ the same lifetime is elided here
+01:30:38     |
+01:30:38     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:30:38     = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+01:30:38 help: consistently use `'a`
+01:30:38     |
+01:30:38 123 -     fn span(&'a self, id: &Id) -> Option<SpanRef<'_, Self>>
+01:30:38 123 +     fn span(&'a self, id: &Id) -> Option<SpanRef<'a, Self>>
+01:30:38     |
+01:30:38 
+01:30:38 warning: eliding a lifetime that's named elsewhere is confusing
+01:30:38    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-subscriber\src\registry\mod.rs:271:54
+01:30:38     |
+01:30:38 271 |         fn span(&'a self, id: &Id) -> Option<SpanRef<'_, Self>>
+01:30:38     |                  -- the lifetime is named here       ^^ the same lifetime is elided here
+01:30:38     |
+01:30:38     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:30:38 help: consistently use `'a`
+01:30:38     |
+01:30:38 271 -         fn span(&'a self, id: &Id) -> Option<SpanRef<'_, Self>>
+01:30:38 271 +         fn span(&'a self, id: &Id) -> Option<SpanRef<'a, Self>>
+01:30:38     |
+01:30:38 
+01:30:38 warning: eliding a lifetime that's named elsewhere is confusing
+01:30:38    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-subscriber\src\registry\mod.rs:301:54
+01:30:38     |
+01:30:38 301 |         fn span(&'a self, id: &Id) -> Option<SpanRef<'_, Self>>
+01:30:38     |                  -- the lifetime is named here       ^^ the same lifetime is elided here
+01:30:38     |
+01:30:38     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:30:38 help: consistently use `'a`
+01:30:38     |
+01:30:38 301 -         fn span(&'a self, id: &Id) -> Option<SpanRef<'_, Self>>
+01:30:38 301 +         fn span(&'a self, id: &Id) -> Option<SpanRef<'a, Self>>
+01:30:38     |
+01:30:38 
+01:30:41 warning: `tracing-subscriber` (lib) generated 7 warnings (run `cargo fix --lib -p tracing-subscriber` to apply 3 suggestions)
+01:30:41    Compiling darling v0.14.4
+01:30:41    Compiling floem_tiny_skia_renderer v0.2.0 (B:\files\cargo\projects\floem-e0dd862564\tiny_skia)
+01:30:42    Compiling floem_vger_renderer v0.2.0 (B:\files\cargo\projects\floem-e0dd862564\vger)
+01:30:43    Compiling educe v0.6.0
+01:30:46    Compiling copypasta v0.10.1
+01:30:46    Compiling grep-regex v0.1.12
+01:30:46    Compiling tar v0.4.41
+01:30:47    Compiling psp-types v0.1.0 (B:\files\cargo\projects\psp-types-f7fea28f59)
+01:30:47    Compiling jsonrpc-lite v0.6.0
+01:30:48    Compiling nucleo-matcher v0.3.1
+01:30:48    Compiling floem_reactive v0.2.0 (B:\files\cargo\projects\floem-e0dd862564\reactive)
+01:30:50    Compiling serde_spanned v0.6.3
+01:30:50    Compiling toml_datetime v0.6.11
+01:30:50    Compiling getopts v0.2.21
+01:30:50    Compiling pathdiff v0.2.1
+01:30:50    Compiling rustc-hash v2.1.1
+01:30:50    Compiling winnow v0.5.10
+01:30:51    Compiling pulldown-cmark-escape v0.11.0
+01:30:51    Compiling dyn-clone v1.0.16
+01:30:52    Compiling floem v0.2.0 (B:\files\cargo\projects\floem-e0dd862564)
+01:30:52    Compiling toml_edit v0.20.2
+01:30:53 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:53    --> B:\files\cargo\projects\floem-e0dd862564\src\inspector\view.rs:326:24
+01:30:53     |
+01:30:53 326 |             .flex_grow(1.0)
+01:30:53     |                        ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:30:53     |
+01:30:53     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:53     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:53     = note: `#[warn(float_literal_f32_fallback)]` (part of `#[warn(future_incompatible)]`) on by default
+01:30:53 
+01:30:53 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:53    --> B:\files\cargo\projects\floem-e0dd862564\src\inspector\view.rs:402:84
+01:30:53     |
+01:30:53 402 |     let tree = tree.style(|s| s.height_full().min_width(0).flex_basis(0).flex_grow(1.0));
+01:30:53     |                                                                                    ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:30:53     |
+01:30:53     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:53     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:53 
+01:30:53 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:53    --> B:\files\cargo\projects\floem-e0dd862564\src\inspector\view.rs:431:28
+01:30:53     |
+01:30:53 431 |     .style(|s| s.flex_grow(1.0).size_full())
+01:30:53     |                            ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:30:53     |
+01:30:53     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:53     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:53 
+01:30:53 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:53    --> B:\files\cargo\projects\floem-e0dd862564\src\profiler.rs:109:75
+01:30:53     |
+01:30:53 109 |                 static_label(format!("Frame #{i}")).style(|s| s.flex_grow(1.0)),
+01:30:53     |                                                                           ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:30:53     |
+01:30:53     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:53     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:53 
+01:30:53 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:53    --> B:\files\cargo\projects\floem-e0dd862564\src\profiler.rs:162:28
+01:30:53     |
+01:30:53 162 |                 .flex_grow(1.0)
+01:30:53     |                            ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:30:53     |
+01:30:53     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:53     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:53 
+01:30:53 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:53    --> B:\files\cargo\projects\floem-e0dd862564\src\profiler.rs:217:81
+01:30:53     |
+01:30:53 217 |                 .style(|s| s.height_full().min_width(0).flex_basis(0).flex_grow(1.0))
+01:30:53     |                                                                                 ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:30:53     |
+01:30:53     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:53     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:53 
+01:30:53 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:53    --> B:\files\cargo\projects\floem-e0dd862564\src\profiler.rs:238:24
+01:30:53     |
+01:30:53 238 |             .flex_grow(1.0)
+01:30:53     |                        ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:30:53     |
+01:30:53     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:53     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:53 
+01:30:53 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:53    --> B:\files\cargo\projects\floem-e0dd862564\src\profiler.rs:243:59
+01:30:53     |
+01:30:53 243 |         .style(|s| s.min_width(0).flex_basis(0).flex_grow(1.0));
+01:30:53     |                                                           ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:30:53     |
+01:30:53     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:53     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:53 
+01:30:53 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:53    --> B:\files\cargo\projects\floem-e0dd862564\src\profiler.rs:298:69
+01:30:53     |
+01:30:53 298 |     .style(|s| s.width_full().min_height(0).flex_basis(0).flex_grow(1.0));
+01:30:53     |                                                                     ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:30:53     |
+01:30:53     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:53     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:53 
+01:30:53 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:53   --> B:\files\cargo\projects\floem-e0dd862564\src\inspector\view.rs:74:72
+01:30:53    |
+01:30:53 74 |                 .style(|s| s.flex_basis(0.0).min_height(0.0).flex_grow(1.0));
+01:30:53    |                                                                        ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:30:53    |
+01:30:53    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:53    = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:53 
+01:30:54 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:54    --> B:\files\cargo\projects\floem-e0dd862564\src\views\resizable.rs:390:60
+01:30:54     |
+01:30:54 390 |                         .apply_if(is_last, |s| s.flex_grow(1.)),
+01:30:54     |                                                            ^^ help: explicitly specify the type as `f32`: `1_f32`
+01:30:54     |
+01:30:54     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:54     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:54 
+01:30:54 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:54    --> B:\files\cargo\projects\floem-e0dd862564\src\views\resizable.rs:406:60
+01:30:54     |
+01:30:54 406 |                         .apply_if(is_last, |s| s.flex_grow(1.)),
+01:30:54     |                                                            ^^ help: explicitly specify the type as `f32`: `1_f32`
+01:30:54     |
+01:30:54     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:54     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:54 
+01:30:54 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:54    --> B:\files\cargo\projects\floem-e0dd862564\src\views\resizable.rs:439:60
+01:30:54     |
+01:30:54 439 |                         .apply_if(is_last, |s| s.flex_grow(1.)),
+01:30:54     |                                                            ^^ help: explicitly specify the type as `f32`: `1_f32`
+01:30:54     |
+01:30:54     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:54     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:54 
+01:30:54 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:30:54    --> B:\files\cargo\projects\floem-e0dd862564\src\views\resizable.rs:455:60
+01:30:54     |
+01:30:54 455 |                         .apply_if(is_last, |s| s.flex_grow(1.)),
+01:30:54     |                                                            ^^ help: explicitly specify the type as `f32`: `1_f32`
+01:30:54     |
+01:30:54     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:30:54     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:30:54 
+01:30:54 warning: value assigned to `elapsed` is never read
+01:30:54    --> B:\files\cargo\projects\floem-e0dd862564\src\animate.rs:860:17
+01:30:54     |
+01:30:54 860 |                 mut elapsed,
+01:30:54     |                 ^^^^^^^^^^^ this value is reassigned later and never used
+01:30:54 ...
+01:30:54 864 |                 elapsed = duration;
+01:30:54     |                 ------------------ `elapsed` is overwritten here before the previous value is read
+01:30:54     |
+01:30:54     = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+01:30:54 
+01:30:57    Compiling config v0.13.4
+01:31:04    Compiling nucleo v0.5.0
+01:31:05    Compiling structdesc v0.1.0 (B:\files\cargo\projects\structdesc-bb56969f22)
+01:31:05    Compiling tracing-appender v0.2.0 (B:\files\cargo\projects\tracing-908cc432a5\tracing-appender)
+01:31:05 warning: lint `no_mangle_generic_items` has been removed: converted into hard error, generic items must always be mangled
+01:31:05    --> B:\files\cargo\projects\tracing-908cc432a5\tracing-appender\src\lib.rs:152:5
+01:31:05     |
+01:31:05 152 |     no_mangle_generic_items,
+01:31:05     |     ^^^^^^^^^^^^^^^^^^^^^^^
+01:31:05     |
+01:31:05     = note: `#[warn(renamed_and_removed_lints)]` on by default
+01:31:05 
+01:31:07    Compiling tempfile v3.10.1
+01:31:08 warning: `tracing-appender` (lib) generated 1 warning
+01:31:08    Compiling Inflector v0.11.4
+01:31:09    Compiling zip v0.6.6
+01:31:10    Compiling chrono v0.4.38
+01:31:11    Compiling open v5.1.4
+01:31:34 warning: `floem` (lib) generated 15 warnings (run `cargo fix --lib -p floem` to apply 14 suggestions)
+01:31:36    Compiling lapce-proxy v0.4.6 (B:\source\lapce-proxy)
+01:31:40    Compiling lapce-app v0.4.6 (B:\source\lapce-app)
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41    --> lapce-app\src\about.rs:185:25
+01:31:41     |
+01:31:41 185 |             s.flex_grow(1.0)
+01:31:41     |                         ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41     |
+01:31:41     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41     = note: `#[warn(float_literal_f32_fallback)]` (part of `#[warn(future_incompatible)]`) on by default
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41    --> lapce-app\src\app.rs:854:60
+01:31:41     |
+01:31:41 854 |                     .grid_template_columns(vec![auto(), fr(1.), auto()])
+01:31:41     |                                                            ^^ help: explicitly specify the type as `f32`: `1_f32`
+01:31:41     |
+01:31:41     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41    --> lapce-app\src\app.rs:938:78
+01:31:41     |
+01:31:41 938 |                 .style(|s| s.align_items(Some(AlignItems::Center)).flex_grow(1.0)),
+01:31:41     |                                                                              ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41     |
+01:31:41     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:1099:34
+01:31:41      |
+01:31:41 1099 |         .style(|s| s.flex_shrink(0.)),
+01:31:41      |                                  ^^ help: explicitly specify the type as `f32`: `0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:1128:46
+01:31:41      |
+01:31:41 1128 |         .style(|s| s.height_full().flex_grow(1.0).flex_basis(0.).min_width(10.))
+01:31:41      |                                              ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:1202:30
+01:31:41      |
+01:31:41 1202 |                 .flex_shrink(0.)
+01:31:41      |                              ^^ help: explicitly specify the type as `f32`: `0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:1358:44
+01:31:41      |
+01:31:41 1358 | ...                   .flex_grow(1.0)
+01:31:41      |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:1384:62
+01:31:41      |
+01:31:41 1384 |                         .style(|s| s.height_full().flex_grow(1.0).flex_basis(0.0)),
+01:31:41      |                                                              ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:2051:24
+01:31:41      |
+01:31:41 2051 |             .flex_grow(1.0)
+01:31:41      |                        ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:2202:47
+01:31:41      |
+01:31:41 2202 |             .style(|s| s.flex_col().flex_grow(1.0))
+01:31:41      |                                               ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:2291:40
+01:31:41      |
+01:31:41 2291 | ...                   .flex_grow(1.0)
+01:31:41      |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:2358:40
+01:31:41      |
+01:31:41 2358 | ...                   .flex_grow(1.0)
+01:31:41      |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:2435:40
+01:31:41      |
+01:31:41 2435 | ...                   .flex_grow(1.0)
+01:31:41      |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:2504:40
+01:31:41      |
+01:31:41 2504 | ...                   .flex_grow(1.0)
+01:31:41      |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:2534:40
+01:31:41      |
+01:31:41 2534 | ...                   .flex_grow(1.0)
+01:31:41      |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:2781:20
+01:31:41      |
+01:31:41 2781 |         .flex_grow(1.0)
+01:31:41      |                    ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:2873:75
+01:31:41      |
+01:31:41 2873 |                     s.flex_col().min_width(0.0).flex_basis(0.0).flex_grow(1.0)
+01:31:41      |                                                                           ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:3423:44
+01:31:41      |
+01:31:41 3423 | ...                   .flex_grow(1.0)
+01:31:41      |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\app.rs:3614:66
+01:31:41      |
+01:31:41 3614 |             .style(|s| s.height_full().flex_basis(0.0).flex_grow(1.0)),
+01:31:41      |                                                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:41 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:41     --> lapce-app\src\editor\view.rs:1347:59
+01:31:41      |
+01:31:41 1347 |         .style(|s| s.width_full().flex_basis(0).flex_grow(1.0)),
+01:31:41      |                                                           ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:41      |
+01:31:41      = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:41      = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:41 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\file_explorer\view.rs:354:42
+01:31:42     |
+01:31:42 354 | ...                   .flex_shrink(0.0)
+01:31:42     |                                    ^^^ help: explicitly specify the type as `f32`: `0.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\file_explorer\view.rs:381:46
+01:31:42     |
+01:31:42 381 | ...                   .flex_shrink(0.0)
+01:31:42     |                                    ^^^ help: explicitly specify the type as `f32`: `0.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\keymap.rs:133:36
+01:31:42     |
+01:31:42 133 |                         .flex_grow(1.0)
+01:31:42     |                                    ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\keymap.rs:248:36
+01:31:42     |
+01:31:42 248 |                         .flex_grow(1.0)
+01:31:42     |                                    ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\keymap.rs:304:32
+01:31:42     |
+01:31:42 304 |                     .flex_grow(1.0)
+01:31:42     |                                ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\keymap.rs:333:32
+01:31:42     |
+01:31:42 333 |                     .flex_grow(1.0)
+01:31:42     |                                ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\keymap.rs:361:65
+01:31:42     |
+01:31:42 361 |         .style(|s| s.width_pct(100.0).flex_basis(0.0).flex_grow(1.0)),
+01:31:42     |                                                                 ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\debug_view.rs:283:37
+01:31:42     |
+01:31:42 283 |                         s.flex_grow(1.0)
+01:31:42     |                                     ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\debug_view.rs:451:58
+01:31:42     |
+01:31:42 451 |     .style(|s| s.width_full().line_height(1.6).flex_grow(1.0).flex_basis(0))
+01:31:42     |                                                          ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\debug_view.rs:620:24
+01:31:42     |
+01:31:42 620 |             .flex_grow(1.0)
+01:31:42     |                        ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\debug_view.rs:715:44
+01:31:42     |
+01:31:42 715 | ...                   .flex_grow(1.0)
+01:31:42     |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\plugin_view.rs:157:40
+01:31:42     |
+01:31:42 157 | ...                   .flex_grow(1.0)
+01:31:42     |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\plugin_view.rs:175:47
+01:31:42     |
+01:31:42 175 |             .style(|s| s.flex_col().flex_grow(1.0).flex_basis(0.0).min_width(0.0)),
+01:31:42     |                                               ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\plugin_view.rs:210:24
+01:31:42     |
+01:31:42 210 |             .flex_grow(1.0)
+01:31:42     |                        ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\plugin_view.rs:308:40
+01:31:42     |
+01:31:42 308 | ...                   .flex_grow(1.0)
+01:31:42     |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\plugin_view.rs:316:47
+01:31:42     |
+01:31:42 316 |             .style(|s| s.flex_col().flex_grow(1.0).flex_basis(0.0).min_width(0.0)),
+01:31:42     |                                               ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\plugin_view.rs:403:24
+01:31:42     |
+01:31:42 403 |             .flex_grow(1.0)
+01:31:42     |                        ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\source_control_view.rs:269:32
+01:31:42     |
+01:31:42 269 |                     .flex_grow(1.0)
+01:31:42     |                                ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\terminal_view.rs:134:48
+01:31:42     |
+01:31:42 134 | ...                   .flex_grow(1.0)
+01:31:42     |                                  ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\panel\view.rs:432:61
+01:31:42     |
+01:31:42 432 |                     .apply_if(is_maximized, |s| s.flex_grow(1.0))
+01:31:42     |                                                             ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\status.rs:234:28
+01:31:42     |
+01:31:42 234 |                 .flex_grow(1.0)
+01:31:42     |                            ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\status.rs:388:28
+01:31:42     |
+01:31:42 388 |                 .flex_grow(1.0)
+01:31:42     |                            ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\status.rs:404:24
+01:31:42     |
+01:31:42 404 |             .flex_grow(0.0)
+01:31:42     |                        ^^^ help: explicitly specify the type as `f32`: `0.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\status.rs:405:26
+01:31:42     |
+01:31:42 405 |             .flex_shrink(0.0)
+01:31:42     |                          ^^^ help: explicitly specify the type as `f32`: `0.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\title.rs:150:70
+01:31:42     |
+01:31:42 150 |             .style(|s| s.height_pct(100.0).flex_basis(0.0).flex_grow(1.0)),
+01:31:42     |                                                                      ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\title.rs:155:24
+01:31:42     |
+01:31:42 155 |             .flex_grow(1.0)
+01:31:42     |                        ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\title.rs:224:74
+01:31:42     |
+01:31:42 224 |                 .style(|s| s.height_pct(100.0).flex_basis(0.0).flex_grow(1.0)),
+01:31:42     |                                                                          ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\title.rs:230:28
+01:31:42     |
+01:31:42 230 |                 .flex_grow(1.0)
+01:31:42     |                            ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\title.rs:266:28
+01:31:42     |
+01:31:42 266 |                 .flex_grow(10.0)
+01:31:42     |                            ^^^^ help: explicitly specify the type as `f32`: `10.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\title.rs:290:74
+01:31:42     |
+01:31:42 290 |                 .style(|s| s.height_pct(100.0).flex_basis(0.0).flex_grow(1.0)),
+01:31:42     |                                                                          ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\title.rs:294:28
+01:31:42     |
+01:31:42 294 |                 .flex_grow(1.0)
+01:31:42     |                            ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\title.rs:300:24
+01:31:42     |
+01:31:42 300 |             .flex_grow(2.0)
+01:31:42     |                        ^^^ help: explicitly specify the type as `f32`: `2.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\title.rs:333:70
+01:31:42     |
+01:31:42 333 |             .style(|s| s.height_pct(100.0).flex_basis(0.0).flex_grow(1.0)),
+01:31:42     |                                                                      ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:42 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:42    --> lapce-app\src\title.rs:414:24
+01:31:42     |
+01:31:42 414 |             .flex_grow(1.0)
+01:31:42     |                        ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:42     |
+01:31:42     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:42     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:42 
+01:31:43 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:43    --> lapce-app\src\file_explorer\view.rs:299:36
+01:31:43     |
+01:31:43 299 |             .style(|s| s.flex_grow(1.0)),
+01:31:43     |                                    ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:43     |
+01:31:43     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:43     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:43 
+01:31:44 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:44    --> lapce-app\src\panel\view.rs:119:33
+01:31:44     |
+01:31:44 119 |                     s.flex_grow(1.0).flex_basis(0.0)
+01:31:44     |                                 ^^^ help: explicitly specify the type as `f32`: `1.0_f32`
+01:31:44     |
+01:31:44     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:44     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:44 
+01:31:44 warning: falling back to `f32` as the trait bound `f32: From<f64>` is not satisfied
+01:31:44    --> lapce-app\src\panel\view.rs:122:29
+01:31:44     |
+01:31:44 122 |                 s.flex_grow(0.3).flex_basis(0.0)
+01:31:44     |                             ^^^ help: explicitly specify the type as `f32`: `0.3_f32`
+01:31:44     |
+01:31:44     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:44     = note: for more information, see issue #154024 <https://github.com/rust-lang/rust/issues/154024>
+01:31:44 
+01:34:08 warning: `lapce-app` (lib) generated 57 warnings (run `cargo fix --lib -p lapce-app` to apply 57 suggestions)
+01:34:08    Compiling lapce v0.4.6 (B:\source)
+01:34:11     Finished `release` profile [optimized] target(s) in 9m 48s
+01:34:12   Installing B:\out\bin\lapce-proxy.exe
+01:34:12   Installing B:\out\bin\lapce.exe
+01:34:12    Installed package `lapce v0.4.6 (B:\source)` (executables `lapce-proxy.exe`, `lapce.exe`)
+01:34:12 warning: be sure to add `B:\out\bin` to your PATH to be able to run the installed binaries
+01:34:12 The program is bin/lapce.exe
+01:34:13 Windows Defender found nothing.
+01:34:24 Started bin/lapce.exe: it stayed open
+01:34:24 Finished in 696 seconds
+01:34:24 Installed 0.4.6

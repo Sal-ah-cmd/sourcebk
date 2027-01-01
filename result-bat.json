@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/sharkdp/bat",
+  "State": "not built",
+  "Minutes": 10.1,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: Couldn't download from static.rust-lang.org: the connection went quiet."
+}

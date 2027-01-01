@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/mikefarah/yq",
+  "State": "built, and answers in a terminal: yq (https://github.com/mikefarah/yq/) version v4.55.1",
+  "Minutes": 0.8,
+  "MB": 15.0,
+  "Work": 281.0,
+  "Seconds": 41,
+  "Trial": "good",
+  "Start": "yq.exe",
+  "Window": "",
+  "Said": "yq 4.55.1 is installed."
+}

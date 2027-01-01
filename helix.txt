@@ -1,0 +1,1422 @@
+01:22:41 SourceBK building helix 25.07.1 for windows-x64, 2027-01-01 01:22
+01:22:42 From https://github.com/helix-editor/helix
+01:22:42  * [new tag]         25.07.1    -> 25.07.1
+01:22:43 HEAD is now at a05c151 Release 25.07.1
+01:22:43 Source is commit a05c151bb6e8e9c65ec390b0ae2afe7a5efd619b
+01:22:43 Worked out: cargo fetch --locked
+01:22:43 Worked out: cargo install --path helix-term --root {out} --locked --offline --no-track --force --jobs {jobs}
+01:23:45 Visual Studio took 23 seconds to say where its compiler is
+01:23:45 Using rust 1.89.0
+01:23:45 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+01:23:45 Using git-answers 1
+01:23:45 Using door 1
+01:23:45 > cargo fetch --locked
+01:24:00 308 parts from crates.io, each with the fingerprint that Cargo.lock names
+01:24:00 > cargo install --path helix-term --root B:/out --locked --offline --no-track --force --jobs 4
+01:24:00   Installing helix-term v25.7.1 (B:\source\helix-term)
+01:24:01    Compiling proc-macro2 v1.0.95
+01:24:01    Compiling unicode-ident v1.0.12
+01:24:01    Compiling windows_x86_64_msvc v0.52.6
+01:24:01    Compiling memchr v2.7.4
+01:24:01    Compiling autocfg v1.3.0
+01:24:01    Compiling cfg-if v1.0.0
+01:24:01    Compiling thiserror v2.0.12
+01:24:01    Compiling windows-targets v0.52.6
+01:24:01    Compiling aho-corasick v1.1.3
+01:24:02    Compiling regex-syntax v0.8.5
+01:24:02    Compiling quote v1.0.40
+01:24:02    Compiling syn v2.0.101
+01:24:02    Compiling smallvec v1.15.1
+01:24:02    Compiling version_check v0.9.5
+01:24:03    Compiling windows-sys v0.52.0
+01:24:05    Compiling regex-automata v0.4.9
+01:24:06    Compiling serde v1.0.219
+01:24:06    Compiling windows-sys v0.59.0
+01:24:07    Compiling log v0.4.27
+01:24:07    Compiling once_cell v1.21.3
+01:24:07    Compiling lock_api v0.4.13
+01:24:08    Compiling parking_lot_core v0.9.11
+01:24:08    Compiling thiserror-impl v2.0.12
+01:24:08    Compiling serde_derive v1.0.219
+01:24:08    Compiling stable_deref_trait v1.2.0
+01:24:08    Compiling bstr v1.12.0
+01:24:09    Compiling scopeguard v1.2.0
+01:24:10    Compiling home v0.5.9
+01:24:10    Compiling parking_lot v0.12.4
+01:24:10    Compiling fastrand v2.1.1
+01:24:10    Compiling tinyvec_macros v0.1.1
+01:24:10    Compiling gix-trace v0.1.12
+01:24:10    Compiling tinyvec v1.8.0
+01:24:11    Compiling gix-validate v0.10.0
+01:24:11    Compiling allocator-api2 v0.2.18
+01:24:11    Compiling unicode-normalization v0.1.23
+01:24:11    Compiling gix-path v0.10.17
+01:24:12    Compiling gix-utils v0.3.0
+01:24:12    Compiling winapi-util v0.1.9
+01:24:12    Compiling same-file v1.0.6
+01:24:12    Compiling zlib-rs v0.5.0
+01:24:12    Compiling walkdir v2.5.0
+01:24:13    Compiling crc32fast v1.4.2
+01:24:13    Compiling prodash v29.0.2
+01:24:14    Compiling typenum v1.18.0
+01:24:14    Compiling generic-array v0.14.7
+01:24:14    Compiling libz-rs-sys v0.5.0
+01:24:15    Compiling flate2 v1.1.1
+01:24:15    Compiling gix-features v0.42.1
+01:24:15    Compiling byteorder v1.5.0
+01:24:15    Compiling heapless v0.8.0
+01:24:15    Compiling hash32 v0.3.1
+01:24:16    Compiling zerocopy v0.8.25
+01:24:16    Compiling getrandom v0.3.1
+01:24:16    Compiling ahash v0.8.12
+01:24:16    Compiling bitflags v2.9.1
+01:24:16    Compiling block-buffer v0.10.4
+01:24:16    Compiling crypto-common v0.1.6
+01:24:16    Compiling winnow v0.7.10
+01:24:16    Compiling itoa v1.0.11
+01:24:16    Compiling faster-hex v0.10.0
+01:24:16    Compiling crossbeam-utils v0.8.20
+01:24:17    Compiling digest v0.10.7
+01:24:17    Compiling cpufeatures v0.2.17
+01:24:17    Compiling sha1 v0.10.6
+01:24:17    Compiling synstructure v0.13.1
+01:24:17    Compiling sha1-checked v0.10.0
+01:24:18    Compiling jiff-tzdb v0.1.4
+01:24:18    Compiling gix-hash v0.18.0
+01:24:18    Compiling jiff-tzdb-platform v0.1.3
+01:24:18    Compiling hashbrown v0.14.5
+01:24:18    Compiling zerofrom-derive v0.1.4
+01:24:18    Compiling jiff v0.2.10
+01:24:18    Compiling yoke-derive v0.7.4
+01:24:19    Compiling zerovec-derive v0.10.3
+01:24:19    Compiling tempfile v3.20.0
+01:24:19    Compiling zerofrom v0.1.4
+01:24:20    Compiling yoke v0.7.4
+01:24:20    Compiling gix-hashtable v0.8.1
+01:24:20    Compiling displaydoc v0.2.5
+01:24:20    Compiling zerovec v0.10.4
+01:24:20    Compiling memmap2 v0.9.4
+01:24:20    Compiling writeable v0.5.5
+01:24:21    Compiling windows_x86_64_msvc v0.53.0
+01:24:21    Compiling litemap v0.7.3
+01:24:21    Compiling icu_provider_macros v1.5.0
+01:24:21    Compiling tinystr v0.7.6
+01:24:21    Compiling icu_locid v1.5.0
+01:24:21    Compiling slab v0.4.9
+01:24:21    Compiling static_assertions v1.1.0
+01:24:21    Compiling gix-fs v0.15.0
+01:24:21    Compiling icu_locid_transform_data v1.5.0
+01:24:21    Compiling equivalent v1.0.1
+01:24:22    Compiling foldhash v0.1.5
+01:24:22    Compiling shlex v1.3.0
+01:24:22    Compiling icu_provider v1.5.0
+01:24:22    Compiling cc v1.2.29
+01:24:23    Compiling icu_locid_transform v1.5.0
+01:24:23    Compiling gix-date v0.10.1
+01:24:24    Compiling gix-actor v0.35.1
+01:24:24    Compiling gix-object v0.49.1
+01:24:25    Compiling hashbrown v0.15.4
+01:24:25    Compiling kstring v2.0.2
+01:24:25    Compiling icu_collections v1.5.0
+01:24:26    Compiling dashmap v6.1.0
+01:24:26    Compiling gix-chunk v0.4.11
+01:24:26    Compiling icu_properties_data v1.5.0
+01:24:26    Compiling gix-tempfile v17.1.0
+01:24:26    Compiling icu_properties v1.5.1
+01:24:27    Compiling tree-house-bindings v0.2.1
+01:24:27    Compiling gix-quote v0.6.0
+01:24:27    Compiling icu_normalizer_data v1.5.0
+01:24:27    Compiling utf8_iter v1.0.4
+01:24:27    Compiling utf16_iter v1.0.5
+01:24:27    Compiling write16 v1.0.0
+01:24:27    Compiling gix-lock v17.1.0
+01:24:27    Compiling anyhow v1.0.98
+01:24:28    Compiling gix-commitgraph v0.28.0
+01:24:28    Compiling gix-glob v0.20.0
+01:24:29    Compiling icu_normalizer v1.5.0
+01:24:29    Compiling unicode-bom v2.0.3
+01:24:29    Compiling percent-encoding v2.3.1
+01:24:29    Compiling form_urlencoded v1.2.1
+01:24:29    Compiling gix-revwalk v0.20.1
+01:24:29    Compiling idna_adapter v1.2.0
+01:24:29    Compiling encoding_rs v0.8.35
+01:24:29    Compiling idna v1.0.3
+01:24:29    Compiling helix-loader v25.7.1 (B:\source\helix-loader)
+01:24:30    Compiling url v2.5.4
+01:24:30    Compiling dunce v1.0.5
+01:24:30    Compiling str_indices v0.4.3
+01:24:31    Compiling ropey v1.6.1
+01:24:31    Compiling gix-attributes v0.26.0
+01:24:31    Compiling crossbeam-epoch v0.9.18
+01:24:32    Compiling gix-sec v0.11.0
+01:24:32    Compiling crossbeam-deque v0.8.5
+01:24:32    Compiling regex-cursor v0.1.5
+01:24:32    Compiling gix-ref v0.52.1
+01:24:32    Compiling gix-config-value v0.15.0
+01:24:33    Compiling rayon-core v1.12.1
+01:24:33    Compiling pin-project-lite v0.2.14
+01:24:33    Compiling futures-core v0.3.31
+01:24:33    Compiling shell-words v1.1.0
+01:24:33    Compiling arc-swap v1.7.1
+01:24:33    Compiling unicode-segmentation v1.12.0
+01:24:34    Compiling gix-command v0.6.0
+01:24:34    Compiling windows-targets v0.53.2
+01:24:34    Compiling gix-traverse v0.46.1
+01:24:35    Compiling indexmap v2.10.0
+01:24:36    Compiling toml_datetime v0.6.11
+01:24:36    Compiling serde_spanned v0.6.9
+01:24:36    Compiling gix-bitmap v0.2.14
+01:24:36    Compiling filetime v0.2.25
+01:24:36    Compiling libloading v0.8.7
+01:24:36    Compiling num-traits v0.2.19
+01:24:36    Compiling winsafe v0.0.19
+01:24:36    Compiling env_home v0.1.0
+01:24:36    Compiling toml_write v0.1.2
+01:24:36    Compiling fnv v1.0.7
+01:24:36    Compiling serde_json v1.0.140
+01:24:37    Compiling toml_edit v0.22.27
+01:24:40    Compiling which v8.0.0
+01:24:41    Compiling gix-index v0.40.0
+01:24:42    Compiling windows-sys v0.60.2
+01:24:44    Compiling gix-pathspec v0.11.0
+01:24:45    Compiling gix-ignore v0.15.0
+01:24:45    Compiling etcetera v0.10.0
+01:24:45    Compiling regex v1.11.1
+01:24:45    Compiling tokio-macros v2.5.0
+01:24:46    Compiling socket2 v0.5.7
+01:24:46    Compiling mio v1.0.2
+01:24:46    Compiling smartstring v1.0.1
+01:24:46    Compiling slotmap v1.0.7
+01:24:46    Compiling futures-task v0.3.31
+01:24:46    Compiling pin-utils v0.1.0
+01:24:46    Compiling ryu v1.0.18
+01:24:47    Compiling bytes v1.7.1
+01:24:47    Compiling unicode-general-category v1.0.0
+01:24:47    Compiling either v1.13.0
+01:24:47    Compiling num_cpus v1.16.0
+01:24:47    Compiling threadpool v1.8.1
+01:24:47    Compiling rayon v1.10.0
+01:24:48    Compiling tokio v1.46.1
+01:24:50    Compiling futures-util v0.3.31
+01:24:52    Compiling tree-house v0.3.0
+01:24:53    Compiling helix-stdx v25.7.1 (B:\source\helix-stdx)
+01:24:53    Compiling gix-worktree v0.41.0
+01:24:53 warning: hiding a lifetime that's elided elsewhere is confusing
+01:24:53   --> helix-stdx\src\env.rs:88:21
+01:24:53    |
+01:24:53 88 | fn expand_impl(src: &OsStr, mut resolve: impl FnMut(&OsStr) -> Option<OsString>) -> Cow<OsStr> {
+01:24:53    |                     ^^^^^^ the lifetime is elided here                              ---------- the same lifetime is hidden here
+01:24:53    |
+01:24:53    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:24:53    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+01:24:53 help: use `'_` for type paths
+01:24:53    |
+01:24:53 88 | fn expand_impl(src: &OsStr, mut resolve: impl FnMut(&OsStr) -> Option<OsString>) -> Cow<'_, OsStr> {
+01:24:53    |                                                                                         +++
+01:24:53 
+01:24:53 warning: hiding a lifetime that's elided elsewhere is confusing
+01:24:53    --> helix-stdx\src\env.rs:160:46
+01:24:53     |
+01:24:53 160 | pub fn expand<S: AsRef<OsStr> + ?Sized>(src: &S) -> Cow<OsStr> {
+01:24:53     |                                              ^^     ---------- the same lifetime is hidden here
+01:24:53     |                                              |
+01:24:53     |                                              the lifetime is elided here
+01:24:53     |
+01:24:53     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:24:53 help: use `'_` for type paths
+01:24:53     |
+01:24:53 160 | pub fn expand<S: AsRef<OsStr> + ?Sized>(src: &S) -> Cow<'_, OsStr> {
+01:24:53     |                                                         +++
+01:24:53 
+01:24:54    Compiling toml v0.8.23
+01:24:55    Compiling nucleo-matcher v0.3.1
+01:24:56 warning: `helix-stdx` (lib) generated 2 warnings
+01:24:56    Compiling gix-url v0.31.0
+01:24:56    Compiling gix-packetline-blocking v0.19.0
+01:24:56    Compiling globset v0.4.16
+01:24:57    Compiling smawk v0.3.2
+01:24:57    Compiling unicode-width v0.2.0
+01:24:57    Compiling unicode-linebreak v0.1.5
+01:24:57    Compiling windows-link v0.1.0
+01:24:57    Compiling chrono v0.4.41
+01:24:57    Compiling textwrap v0.16.2
+01:24:58    Compiling gix-filter v0.19.1
+01:24:59    Compiling nucleo v0.5.0
+01:24:59    Compiling futures-executor v0.3.31
+01:25:00    Compiling gix-discover v0.40.1
+01:25:00    Compiling gix-revision v0.34.1
+01:25:01    Compiling imara-diff v0.2.0
+01:25:02    Compiling imara-diff v0.1.8
+01:25:02    Compiling gix-packetline v0.19.0
+01:25:03    Compiling winapi v0.3.9
+01:25:03    Compiling unicode-width v0.1.12
+01:25:03    Compiling clru v0.6.2
+01:25:03    Compiling helix-parsec v25.7.1 (B:\source\helix-parsec)
+01:25:03    Compiling helix-core v25.7.1 (B:\source\helix-core)
+01:25:03    Compiling gix-pack v0.59.1
+01:25:03    Compiling gix-transport v0.47.0
+01:25:03    Compiling gix-diff v0.52.1
+01:25:03    Compiling gix-refspec v0.30.1
+01:25:05 warning: hiding a lifetime that's elided elsewhere is confusing
+01:25:05    --> helix-core\src\syntax.rs:480:44
+01:25:05     |
+01:25:05 480 |     pub fn named_descendant_for_byte_range(&self, start: u32, end: u32) -> Option<Node> {
+01:25:05     |                                            ^^^^^ the lifetime is elided here      ---- the same lifetime is hidden here
+01:25:05     |
+01:25:05     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:25:05     = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+01:25:05 help: use `'_` for type paths
+01:25:05     |
+01:25:05 480 |     pub fn named_descendant_for_byte_range(&self, start: u32, end: u32) -> Option<Node<'_>> {
+01:25:05     |                                                                                       ++++
+01:25:05 
+01:25:05 warning: hiding a lifetime that's elided elsewhere is confusing
+01:25:05    --> helix-core\src\syntax.rs:484:38
+01:25:05     |
+01:25:05 484 |     pub fn descendant_for_byte_range(&self, start: u32, end: u32) -> Option<Node> {
+01:25:05     |                                      ^^^^^ the lifetime is elided here      ---- the same lifetime is hidden here
+01:25:05     |
+01:25:05     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:25:05 help: use `'_` for type paths
+01:25:05     |
+01:25:05 484 |     pub fn descendant_for_byte_range(&self, start: u32, end: u32) -> Option<Node<'_>> {
+01:25:05     |                                                                                 ++++
+01:25:05 
+01:25:05 warning: hiding a lifetime that's elided elsewhere is confusing
+01:25:05    --> helix-core\src\syntax.rs:488:17
+01:25:05     |
+01:25:05 488 |     pub fn walk(&self) -> TreeCursor {
+01:25:05     |                 ^^^^^     ---------- the same lifetime is hidden here
+01:25:05     |                 |
+01:25:05     |                 the lifetime is elided here
+01:25:05     |
+01:25:05     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:25:05 help: use `'_` for type paths
+01:25:05     |
+01:25:05 488 |     pub fn walk(&self) -> TreeCursor<'_> {
+01:25:05     |                                     ++++
+01:25:05 
+01:25:05 warning: hiding a lifetime that's elided elsewhere is confusing
+01:25:05    --> helix-core\src\syntax.rs:900:37
+01:25:05     |
+01:25:05 900 | fn format_anonymous_node_kind(kind: &str) -> Cow<str> {
+01:25:05     |                                     ^^^^     -------- the same lifetime is hidden here
+01:25:05     |                                     |
+01:25:05     |                                     the lifetime is elided here
+01:25:05     |
+01:25:05     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:25:05 help: use `'_` for type paths
+01:25:05     |
+01:25:05 900 | fn format_anonymous_node_kind(kind: &str) -> Cow<'_, str> {
+01:25:05     |                                                  +++
+01:25:05 
+01:25:05 warning: hiding a lifetime that's elided elsewhere is confusing
+01:25:05    --> helix-core\src\transaction.rs:513:25
+01:25:05     |
+01:25:05 513 |     pub fn changes_iter(&self) -> ChangeIterator {
+01:25:05     |                         ^^^^^     -------------- the same lifetime is hidden here
+01:25:05     |                         |
+01:25:05     |                         the lifetime is elided here
+01:25:05     |
+01:25:05     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:25:05 help: use `'_` for type paths
+01:25:05     |
+01:25:05 513 |     pub fn changes_iter(&self) -> ChangeIterator<'_> {
+01:25:05     |                                                 ++++
+01:25:05 
+01:25:05 warning: hiding a lifetime that's elided elsewhere is confusing
+01:25:05    --> helix-core\src\transaction.rs:746:25
+01:25:05     |
+01:25:05 746 |     pub fn changes_iter(&self) -> ChangeIterator {
+01:25:05     |                         ^^^^^     -------------- the same lifetime is hidden here
+01:25:05     |                         |
+01:25:05     |                         the lifetime is elided here
+01:25:05     |
+01:25:05     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:25:05 help: use `'_` for type paths
+01:25:05     |
+01:25:05 746 |     pub fn changes_iter(&self) -> ChangeIterator<'_> {
+01:25:05     |                                                 ++++
+01:25:05 
+01:25:05    Compiling gix-dir v0.14.1
+01:25:06    Compiling gix-config v0.45.1
+01:25:07    Compiling gix-shallow v0.4.0
+01:25:08    Compiling maybe-async v0.2.10
+01:25:11    Compiling gix-protocol v0.50.1
+01:25:12    Compiling gix-submodule v0.19.1
+01:25:13    Compiling gix-status v0.19.1
+01:25:13    Compiling gix-odb v0.69.1
+01:25:15    Compiling tokio-stream v0.1.17
+01:25:17    Compiling libc v0.2.174
+01:25:17    Compiling crossterm_winapi v0.9.1
+01:25:18 warning: `helix-stdx` (lib) generated 2 warnings (2 duplicates)
+01:25:18    Compiling gix v0.72.1
+01:25:19    Compiling helix-event v25.7.1 (B:\source\helix-event)
+01:25:19    Compiling helix-lsp-types v0.95.1 (B:\source\helix-lsp-types)
+01:25:19    Compiling unicase v2.7.0
+01:25:19    Compiling error-code v3.2.0
+01:25:19    Compiling clipboard-win v5.4.0
+01:25:20 warning: `helix-core` (lib) generated 6 warnings
+01:25:20    Compiling crossterm v0.28.1
+01:25:21    Compiling helix-dap v25.7.1 (B:\source\helix-dap)
+01:25:22    Compiling helix-vcs v25.7.1 (B:\source\helix-vcs)
+01:25:23 warning: hiding a lifetime that's elided elsewhere is confusing
+01:25:23   --> helix-vcs\src\diff.rs:75:17
+01:25:23    |
+01:25:23 75 |     pub fn load(&self) -> Diff {
+01:25:23    |                 ^^^^^     ---- the same lifetime is hidden here
+01:25:23    |                 |
+01:25:23    |                 the lifetime is elided here
+01:25:23    |
+01:25:23    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:25:23    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+01:25:23 help: use `'_` for type paths
+01:25:23    |
+01:25:23 75 |     pub fn load(&self) -> Diff<'_> {
+01:25:23    |                               ++++
+01:25:23 
+01:25:23 warning: hiding a lifetime that's elided elsewhere is confusing
+01:25:23    --> helix-vcs\src\diff\line_cache.rs:131:27
+01:25:23     |
+01:25:23 131 |     pub fn interned_lines(&self) -> Option<&InternedInput<RopeSlice>> {
+01:25:23     |                           ^^^^^            -------------------------
+01:25:23     |                           |                |              |
+01:25:23     |                           |                |              the same lifetime is hidden here
+01:25:23     |                           |                the same lifetime is elided here
+01:25:23     |                           the lifetime is elided here
+01:25:23     |
+01:25:23     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:25:23 help: use `'_` for type paths
+01:25:23     |
+01:25:23 131 |     pub fn interned_lines(&self) -> Option<&InternedInput<RopeSlice<'_>>> {
+01:25:23     |                                                                    ++++
+01:25:23 
+01:25:26 warning: `helix-vcs` (lib) generated 2 warnings
+01:25:26    Compiling chardetng v0.1.17
+01:25:27    Compiling grep-matcher v0.1.7
+01:25:27    Compiling pulldown-cmark v0.13.0
+01:25:27    Compiling signal-hook v0.3.18
+01:25:27    Compiling helix-term v25.7.1 (B:\source\helix-term)
+01:25:28    Compiling signal-hook-registry v1.4.2
+01:25:29    Compiling helix-lsp v25.7.1 (B:\source\helix-lsp)
+01:25:29    Compiling encoding_rs_io v0.1.7
+01:25:29    Compiling termini v1.0.0
+01:25:30    Compiling cassowary v0.3.0
+01:25:30    Compiling helix-view v25.7.1 (B:\source\helix-view)
+01:25:31    Compiling grep-searcher v0.1.14
+01:25:32 warning: hiding a lifetime that's elided elsewhere is confusing
+01:25:32    --> helix-view\src\tree.rs:444:21
+01:25:32     |
+01:25:32 444 |     pub fn traverse(&self) -> Traverse {
+01:25:32     |                     ^^^^^     -------- the same lifetime is hidden here
+01:25:32     |                     |
+01:25:32     |                     the lifetime is elided here
+01:25:32     |
+01:25:32     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:25:32     = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+01:25:32 help: use `'_` for type paths
+01:25:32     |
+01:25:32 444 |     pub fn traverse(&self) -> Traverse<'_> {
+01:25:32     |                                       ++++
+01:25:32 
+01:25:34    Compiling helix-tui v25.7.1 (B:\source\helix-tui)
+01:25:37    Compiling grep-regex v0.1.13
+01:25:38 error: failed to run custom build command for `helix-term v25.7.1 (B:\source\helix-term)`
+01:25:38 
+01:25:38 Caused by:
+01:25:38   process didn't exit successfully: `B:/build\release\build\helix-term-2e1867a3db3d3e92\build-script-build` (exit code: 101)
+01:25:38   --- stdout
+01:25:38   Fetching 245 grammars
+01:25:38   Failure 1/245: rust Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 2/245: sway Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 3/245: toml Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 4/245: awk Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 5/245: proto Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 6/245: textproto Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 7/245: elixir Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 8/245: fennel Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 9/245: fish Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 10/245: mojo Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 11/245: janet-simple Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 12/245: json Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 13/245: json5 Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 14/245: cpp Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 15/245: c Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 16/245: crystal Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 17/245: c-sharp Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 18/245: spicedb Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 19/245: cel Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 20/245: go Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 21/245: gomod Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 22/245: gotmpl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 23/245: gowork Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 24/245: typescript Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 25/245: javascript Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 26/245: typespec Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 27/245: tsx Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 28/245: css Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 29/245: scss Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 30/245: html Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 31/245: nickel Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 32/245: htmldjango Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 33/245: python Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 34/245: nix Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 35/245: bash Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 36/245: php Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 37/245: ruby Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 38/245: php-only Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 39/245: twig Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 40/245: blade Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 41/245: latex Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 42/245: bibtex Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 43/245: lpf Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 44/245: lean Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 45/245: julia Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 46/245: java Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 47/245: smali Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 48/245: ledger Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 49/245: beancount Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 50/245: ocaml Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 51/245: ocaml-interface Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 52/245: lua Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 53/245: svelte Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 54/245: teal Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 55/245: vue Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 56/245: yaml Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 57/245: haskell Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 58/245: haskell-persistent Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 59/245: purescript Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 60/245: zig Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 61/245: prolog Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 62/245: cmake Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 63/245: make Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 64/245: query Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 65/245: glsl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 66/245: perl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 67/245: pod Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 68/245: comment Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 69/245: wesl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 70/245: wgsl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 71/245: llvm Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 72/245: llvm-mir Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 73/245: tablegen Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 74/245: mail Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 75/245: markdown Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 76/245: djot Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 77/245: markdown_inline Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 78/245: dart Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 79/245: scala Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 80/245: dockerfile Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 81/245: diff Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 82/245: gitcommit Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 83/245: git-rebase Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 84/245: regex Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 85/245: gitattributes Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 86/245: git-config Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 87/245: gitignore Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 88/245: graphql Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 89/245: iex Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 90/245: elm Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 91/245: erlang Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 92/245: rescript Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 93/245: kotlin Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 94/245: hcl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 95/245: solidity Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 96/245: org Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 97/245: gleam Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 98/245: robot Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 99/245: ron Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 100/245: r Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 101/245: swift Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 102/245: embedded-template Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 103/245: heex Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 104/245: eex Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 105/245: gdscript Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 106/245: sql Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 107/245: godot-resource Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 108/245: nu Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 109/245: hare Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 110/245: devicetree Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 111/245: vala Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 112/245: cairo Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 113/245: odin Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 114/245: meson Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 115/245: cpon Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 116/245: sshclientconfig Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 117/245: v Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 118/245: verilog Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 119/245: scheme Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 120/245: edoc Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 121/245: openscad Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 122/245: prisma Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 123/245: jsdoc Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 124/245: clojure Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 125/245: elvish Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 126/245: ungrammar Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 127/245: fortran Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 128/245: dot Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 129/245: cue Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 130/245: slang Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 131/245: slint Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 132/245: task Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 133/245: xit Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 134/245: esdl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 135/245: pascal Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 136/245: sml Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 137/245: jsonnet Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 138/245: ada Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 139/245: bass Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 140/245: astro Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 141/245: wat Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 142/245: wast Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 143/245: vhs Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 144/245: d Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 145/245: kdl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 146/245: xml Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 147/245: dtd Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 148/245: wit Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 149/245: ini Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 150/245: inko Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 151/245: qmljs Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 152/245: bicep Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 153/245: mermaid Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 154/245: ponylang Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 155/245: matlab Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 156/245: dhall Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 157/245: pem Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 158/245: hosts Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 159/245: passwd Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 160/245: uxntal Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 161/245: yuck Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 162/245: prql Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 163/245: po Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 164/245: nasm Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 165/245: gas Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 166/245: rst Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 167/245: capnp Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 168/245: smithy Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 169/245: vhdl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 170/245: rego Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 171/245: nim Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 172/245: markdoc Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 173/245: hurl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 174/245: opencl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 175/245: gn Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 176/245: blueprint Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 177/245: just Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 178/245: forth Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 179/245: fsharp Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 180/245: t32 Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 181/245: typst Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 182/245: jinja2 Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 183/245: jjdescription Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 184/245: todotxt Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 185/245: jq Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 186/245: unison Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 187/245: strace Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 188/245: agda Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 189/245: templ Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 190/245: dbml Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 191/245: hoon Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 192/245: bitbake Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 193/245: log Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 194/245: hocon Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 195/245: koka Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 196/245: tact Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 197/245: pkl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 198/245: groovy Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 199/245: fidl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 200/245: powershell Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 201/245: ld Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 202/245: hyprlang Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 203/245: tcl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 204/245: glimmer Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 205/245: supercollider Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 206/245: ohm Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 207/245: earthfile Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 208/245: ldif Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 209/245: adl Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 210/245: move Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 211/245: xtc Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 212/245: pest Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 213/245: elisp Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 214/245: gherkin Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 215/245: thrift Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 216/245: snakemake Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 217/245: circom Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 218/245: cylc Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 219/245: quint Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 220/245: spade Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 221/245: amber Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 222/245: koto Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 223/245: gpr Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 224/245: ql Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 225/245: vento Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 226/245: nginx Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 227/245: gren Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 228/245: tera Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 229/245: ghostty Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 230/245: fga Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 231/245: yara Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 232/245: csv Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 233/245: sourcepawn Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 234/245: ink Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 235/245: tlaplus Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 236/245: werk Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 237/245: debian Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 238/245: pug Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 239/245: dunstrc Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 240/245: rust-format-args Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 241/245: alloy Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 242/245: clarity Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 243/245: luau Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 244/245: caddyfile Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38   Failure 245/245: properties Git command failed.
+01:25:38   Stdout: 
+01:25:38   Stderr: fatal: SourceBK can't answer "git init" while building
+01:25:38 
+01:25:38 
+01:25:38   --- stderr
+01:25:38 
+01:25:38   thread 'main' panicked at helix-term\build.rs:5:26:
+01:25:38   Failed to fetch tree-sitter grammars: 245 grammars failed to fetch
+01:25:38   note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+01:25:38 warning: build failed, waiting for other jobs to finish...
+01:25:43 warning: `helix-view` (lib) generated 1 warning
+01:25:43 error: failed to compile `helix-term v25.7.1 (B:\source\helix-term)`, intermediate artifacts can be found at `B:/build`.
+01:25:43 To reuse those artifacts with a future compilation, set the environment variable `CARGO_TARGET_DIR` to that path.
+01:25:43 It ended with 101.
+01:25:43 helix 25.07.1 didn't build. It stopped at: cargo install --path helix-term --root {out} --locked --offline --no-track --force --jo...
+It says: error: failed to run custom build command for `helix-term v25.7.1 (B:\source\helix-term)`

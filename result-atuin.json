@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/atuinsh/atuin",
+  "State": "not built",
+  "Minutes": 0.1,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: There's no Rust 1.101^ for this computer."
+}

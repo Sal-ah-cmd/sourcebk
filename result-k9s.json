@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/derailed/k9s",
+  "State": "built, and answers in a terminal: Error: unknown flag: --version",
+  "Minutes": 5.3,
+  "MB": 136.0,
+  "Work": 4323.0,
+  "Seconds": 311,
+  "Trial": "good",
+  "Start": "k9s.exe",
+  "Window": "",
+  "Said": "k9s 0.60.0 is installed."
+}

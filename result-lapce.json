@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/lapce/lapce",
+  "State": "built and started",
+  "Minutes": 11.7,
+  "MB": 76.0,
+  "Work": 3856.0,
+  "Seconds": 696,
+  "Trial": "good",
+  "Start": "bin/lapce.exe",
+  "Window": "Lapce",
+  "Said": "lapce 0.4.6 is installed."
+}

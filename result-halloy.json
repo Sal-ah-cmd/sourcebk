@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/squidowl/halloy",
+  "State": "built and started",
+  "Minutes": 14.8,
+  "MB": 57.0,
+  "Work": 3593.0,
+  "Seconds": 884,
+  "Trial": "good",
+  "Start": "bin/halloy.exe",
+  "Window": "Welcome – Halloy",
+  "Said": "halloy 2026.10.1 is installed."
+}

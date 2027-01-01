@@ -1,0 +1,45 @@
+{
+  "recipe": 1,
+  "name": "difftastic",
+  "summary": "A structural diff that understands syntax.",
+  "kind": "app",
+  "source": "https://github.com/Wilfred/difftastic",
+  "type": "Rust",
+  "found": {},
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "rust": "1.85^",
+        "msvc": "17+"
+      },
+      "files": {},
+      "set": {
+        "CARGO_HOME": "{files}/cargo",
+        "CARGO_TARGET_DIR": "{build}",
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TERM_COLOR": "never"
+      },
+      "get": [
+        "cargo fetch --locked"
+      ],
+      "steps": [
+        "cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1,
+          8
+        ],
+        "megabytes": 1500
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+01:22:48 SourceBK building k9s 0.60.0 for windows-x64, 2027-01-01 01:22
+01:22:49 From https://github.com/derailed/k9s
+01:22:49  * [new tag]         v0.60.0    -> v0.60.0
+01:22:50 HEAD is now at 04f008a Rel v0.60.0 (#4457)
+01:22:50 Source is commit 04f008ac9822ce10cac1483a45e372ae75a6208d
+01:22:50 Worked out: go mod download
+01:22:50 Worked out: go build -trimpath -buildvcs=false -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/k9s.exe .
+01:23:05 Using go 1.27.5
+01:23:05 Using git-answers 1
+01:23:05 Using door 1
+01:23:05 > go mod download
+01:23:06 Connected to proxy.golang.org
+01:23:42 Connected to storage.googleapis.com
+01:24:37 > go build -trimpath -buildvcs=false -p 4 -ldflags "-s -w -X main.version=0.60.0" -o B:/out/k9s.exe .
+01:27:48 Windows Defender found nothing.
+01:27:59 Started k9s.exe: it stayed open
+01:27:59 Finished in 311 seconds
+01:27:59 Installed 0.60.0

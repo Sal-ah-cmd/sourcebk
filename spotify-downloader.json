@@ -1,0 +1,41 @@
+{
+  "recipe": 1,
+  "name": "spotify-downloader",
+  "summary": "Download your Spotify playlists and songs along with album art and metadata",
+  "kind": "app",
+  "source": "https://github.com/spotDL/spotify-downloader",
+  "type": "Python",
+  "found": {},
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "python": "any"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "python-program get {files}/python {out}"
+      ],
+      "steps": [
+        "python-program wheel {files}/python {out}",
+        "online: python-program parts {files}/python {out}",
+        "python-program pack {files}/python {out}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1,
+          3
+        ],
+        "megabytes": 400
+      }
+    }
+  }
+}

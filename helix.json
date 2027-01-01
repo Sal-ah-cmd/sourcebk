@@ -1,0 +1,47 @@
+{
+  "recipe": 1,
+  "name": "helix",
+  "summary": "A post-modern text editor.",
+  "kind": "app",
+  "source": "https://github.com/helix-editor/helix",
+  "type": "Rust",
+  "found": {
+    "folder": "helix-term"
+  },
+  "license": "MPL 2.0",
+  "category": "Utilities",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "rust": "1.82^",
+        "msvc": "17+"
+      },
+      "files": {},
+      "set": {
+        "CARGO_HOME": "{files}/cargo",
+        "CARGO_TARGET_DIR": "{build}",
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TERM_COLOR": "never"
+      },
+      "get": [
+        "cargo fetch --locked"
+      ],
+      "steps": [
+        "cargo install --path helix-term --root {out} --locked --offline --no-track --force --jobs {jobs}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1,
+          8
+        ],
+        "megabytes": 1500
+      }
+    }
+  }
+}

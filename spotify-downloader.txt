@@ -1,0 +1,337 @@
+01:23:01 SourceBK building spotify-downloader 4.6.0 for windows-x64, 2027-01-01 01:23
+01:23:02 From https://github.com/spotDL/spotify-downloader
+01:23:02  * [new tag]         v4.6.0     -> v4.6.0
+01:23:02 HEAD is now at 58ced9a Publish v4.6.0 (#2814)
+01:23:02 Source is commit 58ced9af69dce17d33ff280bafbcc917a9dba0aa
+01:23:02 Worked out: python-program get {files}/python {out}
+01:23:02 Worked out: python-program wheel {files}/python {out}
+01:23:02 Worked out: online: python-program parts {files}/python {out}
+01:23:02 Worked out: python-program pack {files}/python {out}
+01:23:06 Using python 3.14.11
+01:23:06 Using git-answers 1
+01:23:06 Using door 1
+01:23:06 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py get B:/files/python B:/out
+01:23:06 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:23:06 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:23:08 Connected to pypi.org
+01:23:08 Collecting hatchling
+01:23:08 Connected to files.pythonhosted.org
+01:23:08   Downloading hatchling-1.33.0-py3-none-any.whl.metadata (3.9 kB)
+01:23:08 Collecting packaging>=24.2 (from hatchling)
+01:23:08   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+01:23:08 Collecting pathspec>=0.10.1 (from hatchling)
+01:23:08   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+01:23:08 Collecting pluggy>=1.0.0 (from hatchling)
+01:23:08   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+01:23:08 Collecting tomlkit>=0.11.1 (from hatchling)
+01:23:08   Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+01:23:08 Collecting trove-classifiers (from hatchling)
+01:23:08   Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl.metadata (2.4 kB)
+01:23:08 Downloading hatchling-1.33.0-py3-none-any.whl (78 kB)
+01:23:08 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+01:23:08 Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+01:23:08 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+01:23:08 Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+01:23:08 Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
+01:23:09 Installing collected packages: trove-classifiers, tomlkit, pluggy, pathspec, packaging, hatchling
+01:23:09 Successfully installed hatchling-1.33.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 tomlkit-0.15.3 trove-classifiers-2026.9.21.13
+01:23:09 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py wheel B:/files/python B:/out
+01:23:09 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:23:09 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:23:11 Processing .\.
+01:23:11   Preparing metadata (pyproject.toml): started
+01:23:11   Preparing metadata (pyproject.toml): finished with status 'done'
+01:23:11 Building wheels for collected packages: spotdl
+01:23:11   Building wheel for spotdl (pyproject.toml): started
+01:23:12   Building wheel for spotdl (pyproject.toml): finished with status 'done'
+01:23:12   Created wheel for spotdl: filename=spotdl-4.6.0-py3-none-any.whl size=385253 sha256=ae487bd49d21809722715dd57c012148e3a5e11e83ba322dc2609cc378c82d65
+01:23:12   Stored in directory: B:\temp\pip-ephem-wheel-cache-kn2dutv8\wheels\e8\f4\19\ad4aea3c3d272623b0bf756d22a96b52dc305265c711ad3936
+01:23:12 Successfully built spotdl
+01:23:12 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py parts B:/files/python B:/out
+01:23:12 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:23:12 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:23:13 Processing B:\files\python\wheel\spotdl-4.6.0-py3-none-any.whl
+01:23:13 Connected to pypi.org
+01:23:14 Collecting beautifulsoup4<5,>=4.12.3 (from spotdl==4.6.0)
+01:23:14 Connected to files.pythonhosted.org
+01:23:14   Downloading beautifulsoup4-4.14.3-py3-none-any.whl.metadata (3.8 kB)
+01:23:14 Collecting datastar-py<2,>=1.0.0 (from spotdl==4.6.0)
+01:23:14   Downloading datastar_py-1.0.0-py3-none-any.whl.metadata (8.4 kB)
+01:23:14 Collecting fastapi<1,>=0.162.0 (from spotdl==4.6.0)
+01:23:14   Downloading fastapi-0.162.0-py3-none-any.whl.metadata (26 kB)
+01:23:14 Collecting jinja2>=3.1.5 (from spotdl==4.6.0)
+01:23:14   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+01:23:14 Collecting mutagen<2,>=1.47.0 (from spotdl==4.6.0)
+01:23:14   Downloading mutagen-1.47.0-py3-none-any.whl.metadata (1.7 kB)
+01:23:14 Collecting platformdirs<5,>=4.3.6 (from spotdl==4.6.0)
+01:23:14   Downloading platformdirs-4.9.6-py3-none-any.whl.metadata (4.7 kB)
+01:23:14 Collecting pydantic<3,>=2.9.2 (from spotdl==4.6.0)
+01:23:14   Downloading pydantic-2.14.1-py3-none-any.whl.metadata (133 kB)
+01:23:14 Collecting pykakasi<3,>=2.3.0 (from spotdl==4.6.0)
+01:23:14   Downloading pykakasi-2.3.0-py3-none-any.whl.metadata (5.9 kB)
+01:23:14 Collecting python-multipart>=0.0.20 (from spotdl==4.6.0)
+01:23:14   Downloading python_multipart-0.0.31-py3-none-any.whl.metadata (2.1 kB)
+01:23:14 Collecting python-slugify<9,>=8.0.4 (from python-slugify[unidecode]<9,>=8.0.4->spotdl==4.6.0)
+01:23:14   Downloading python_slugify-8.0.4-py2.py3-none-any.whl.metadata (8.5 kB)
+01:23:14 Collecting rapidfuzz<4,>=3.10.1 (from spotdl==4.6.0)
+01:23:14   Downloading rapidfuzz-3.14.6-cp314-cp314-win_amd64.whl.metadata (12 kB)
+01:23:14 Collecting requests<3,>=2.32.3 (from spotdl==4.6.0)
+01:23:14   Downloading requests-2.34.0-py3-none-any.whl.metadata (4.8 kB)
+01:23:14 Collecting rich<14,>=13.9.4 (from spotdl==4.6.0)
+01:23:14   Downloading rich-13.9.4-py3-none-any.whl.metadata (18 kB)
+01:23:14 Collecting soundcloud-v2<2,>=1.6.0 (from spotdl==4.6.0)
+01:23:14   Downloading soundcloud_v2-1.7.0-py3-none-any.whl.metadata (3.8 kB)
+01:23:14 Collecting spotipy<3,>=2.26.0 (from spotdl==4.6.0)
+01:23:14   Downloading spotipy-2.26.0-py3-none-any.whl.metadata (5.1 kB)
+01:23:14 Collecting spotipyfree<2,>=1.9.13 (from spotdl==4.6.0)
+01:23:14   Downloading spotipyfree-1.9.13-py3-none-any.whl.metadata (3.9 kB)
+01:23:14 Collecting syncedlyrics<2,>=1.0.1 (from spotdl==4.6.0)
+01:23:14   Downloading syncedlyrics-1.0.1-py3-none-any.whl.metadata (3.6 kB)
+01:23:15 Collecting uvicorn<0.24,>=0.23.2 (from spotdl==4.6.0)
+01:23:15   Downloading uvicorn-0.23.2-py3-none-any.whl.metadata (6.2 kB)
+01:23:15 Collecting websockets~=14.1 (from spotdl==4.6.0)
+01:23:15   Downloading websockets-14.2-py3-none-any.whl.metadata (6.8 kB)
+01:23:15 Collecting yt-dlp<2027,>=2026.10.21 (from yt-dlp[default]<2027,>=2026.10.21->spotdl==4.6.0)
+01:23:15   Downloading yt_dlp-2026.10.21-py3-none-any.whl.metadata (183 kB)
+01:23:15 Collecting ytmusicapi!=1.12.2,!=1.12.3,<2,>=1.12.1 (from spotdl==4.6.0)
+01:23:15   Downloading ytmusicapi-1.12.1-py3-none-any.whl.metadata (4.3 kB)
+01:23:15 Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12.3->spotdl==4.6.0)
+01:23:15   Downloading soupsieve-4.1.6-py3-none-any.whl.metadata (4.4 kB)
+01:23:15 Collecting typing-extensions>=4.0.0 (from beautifulsoup4<5,>=4.12.3->spotdl==4.6.0)
+01:23:15   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+01:23:15 Collecting starlette>=0.46.0 (from fastapi<1,>=0.162.0->spotdl==4.6.0)
+01:23:15   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+01:23:15 Collecting typing-inspection>=0.4.2 (from fastapi<1,>=0.162.0->spotdl==4.6.0)
+01:23:15   Downloading typing_inspection-0.4.4-py3-none-any.whl.metadata (2.6 kB)
+01:23:15 Collecting annotated-doc>=0.0.2 (from fastapi<1,>=0.162.0->spotdl==4.6.0)
+01:23:15   Downloading annotated_doc-0.0.5-py3-none-any.whl.metadata (6.5 kB)
+01:23:15 Collecting opentelemetry-api>=1.44.0 (from fastapi<1,>=0.162.0->spotdl==4.6.0)
+01:23:15   Downloading opentelemetry_api-1.45.1-py3-none-any.whl.metadata (1.4 kB)
+01:23:15 Collecting annotated-types>=0.6.0 (from pydantic<3,>=2.9.2->spotdl==4.6.0)
+01:23:15   Downloading annotated_types-0.7.0-py3-none-any.whl.metadata (15 kB)
+01:23:15 Collecting pydantic-core==2.50.1 (from pydantic<3,>=2.9.2->spotdl==4.6.0)
+01:23:15   Downloading pydantic_core-2.50.1-cp314-cp314-win_amd64.whl.metadata (6.7 kB)
+01:23:15 Collecting jaconv (from pykakasi<3,>=2.3.0->spotdl==4.6.0)
+01:23:16   Downloading jaconv-0.5.0-py3-none-any.whl.metadata (8.9 kB)
+01:23:16 Collecting deprecated (from pykakasi<3,>=2.3.0->spotdl==4.6.0)
+01:23:16   Downloading deprecated-1.3.1-py2.py3-none-any.whl.metadata (5.9 kB)
+01:23:16 Collecting text-unidecode>=1.3 (from python-slugify<9,>=8.0.4->python-slugify[unidecode]<9,>=8.0.4->spotdl==4.6.0)
+01:23:16   Downloading text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+01:23:16 Collecting Unidecode>=1.1.1 (from python-slugify[unidecode]<9,>=8.0.4->spotdl==4.6.0)
+01:23:16   Downloading Unidecode-1.4.0-py3-none-any.whl.metadata (13 kB)
+01:23:16 Collecting charset_normalizer<4,>=2 (from requests<3,>=2.32.3->spotdl==4.6.0)
+01:23:16   Downloading charset_normalizer-3.4.7-cp314-cp314-win_amd64.whl.metadata (41 kB)
+01:23:16 Collecting idna<4,>=2.5 (from requests<3,>=2.32.3->spotdl==4.6.0)
+01:23:16   Downloading idna-3.15-py3-none-any.whl.metadata (7.7 kB)
+01:23:16 Collecting urllib3<3,>=1.26 (from requests<3,>=2.32.3->spotdl==4.6.0)
+01:23:16   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+01:23:16 Collecting certifi>=2023.5.7 (from requests<3,>=2.32.3->spotdl==4.6.0)
+01:23:16   Downloading certifi-2026.10.19-py3-none-any.whl.metadata (2.5 kB)
+01:23:16 Collecting markdown-it-py>=2.2.0 (from rich<14,>=13.9.4->spotdl==4.6.0)
+01:23:16   Downloading markdown_it_py-3.0.0-py3-none-any.whl.metadata (6.9 kB)
+01:23:16 Collecting pygments<3.0.0,>=2.13.0 (from rich<14,>=13.9.4->spotdl==4.6.0)
+01:23:16   Downloading pygments-2.20.0-py3-none-any.whl.metadata (2.5 kB)
+01:23:16 Collecting dacite>=1.8.1 (from soundcloud-v2<2,>=1.6.0->spotdl==4.6.0)
+01:23:16   Downloading dacite-1.9.2-py3-none-any.whl.metadata (17 kB)
+01:23:16 Collecting python-dateutil>=2.8.2 (from soundcloud-v2<2,>=1.6.0->spotdl==4.6.0)
+01:23:16   Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl.metadata (8.4 kB)
+01:23:16 Collecting curl_cffi<0.16,>=0.10 (from soundcloud-v2<2,>=1.6.0->spotdl==4.6.0)
+01:23:16   Downloading curl_cffi-0.15.0-cp310-abi3-win_amd64.whl.metadata (18 kB)
+01:23:16 Collecting cffi>=2.0.0 (from curl_cffi<0.16,>=0.10->soundcloud-v2<2,>=1.6.0->spotdl==4.6.0)
+01:23:16   Downloading cffi-2.1.1-cp314-cp314-win_amd64.whl.metadata (2.6 kB)
+01:23:16 Collecting redis>=3.5.3 (from spotipy<3,>=2.26.0->spotdl==4.6.0)
+01:23:16   Downloading redis-7.4.0-py3-none-any.whl.metadata (12 kB)
+01:23:16 Collecting spotapi<2.0 (from spotipyfree<2,>=1.9.13->spotdl==4.6.0)
+01:23:16   Downloading spotapi-1.2.8-py3-none-any.whl.metadata (7.7 kB)
+01:23:16 Collecting pymongo (from spotipyfree<2,>=1.9.13->spotdl==4.6.0)
+01:23:16   Downloading pymongo-4.19.0-cp314-cp314-win_amd64.whl.metadata (10 kB)
+01:23:16 Collecting colorama (from spotapi<2.0->spotipyfree<2,>=1.9.13->spotdl==4.6.0)
+01:23:16   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+01:23:16 Collecting Pillow (from spotapi<2.0->spotipyfree<2,>=1.9.13->spotdl==4.6.0)
+01:23:16   Downloading pillow-13.0.0-cp314-cp314-win_amd64.whl.metadata (9.3 kB)
+01:23:17 Collecting readerwriterlock (from spotapi<2.0->spotipyfree<2,>=1.9.13->spotdl==4.6.0)
+01:23:17   Downloading readerwriterlock-1.0.9-py3-none-any.whl.metadata (5.6 kB)
+01:23:17 Collecting validators (from spotapi<2.0->spotipyfree<2,>=1.9.13->spotdl==4.6.0)
+01:23:17   Downloading validators-0.35.0-py3-none-any.whl.metadata (3.9 kB)
+01:23:17 Collecting pyotp (from spotapi<2.0->spotipyfree<2,>=1.9.13->spotdl==4.6.0)
+01:23:17   Downloading pyotp-2.9.0-py3-none-any.whl.metadata (9.8 kB)
+01:23:17 Collecting click>=7.0 (from uvicorn<0.24,>=0.23.2->spotdl==4.6.0)
+01:23:17   Downloading click-8.3.3-py3-none-any.whl.metadata (2.6 kB)
+01:23:17 Collecting h11>=0.8 (from uvicorn<0.24,>=0.23.2->spotdl==4.6.0)
+01:23:17   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+01:23:17 Collecting brotli (from yt-dlp[default]<2027,>=2026.10.21->spotdl==4.6.0)
+01:23:17   Downloading brotli-1.2.1-cp314-cp314-win_amd64.whl.metadata (6.3 kB)
+01:23:17 Collecting pycryptodomex (from yt-dlp[default]<2027,>=2026.10.21->spotdl==4.6.0)
+01:23:17   Downloading pycryptodomex-3.23.0-cp37-abi3-win_amd64.whl.metadata (3.5 kB)
+01:23:17 Collecting yt-dlp-ejs==0.8.0 (from yt-dlp[default]<2027,>=2026.10.21->spotdl==4.6.0)
+01:23:17   Downloading yt_dlp_ejs-0.8.0-py3-none-any.whl.metadata (3.5 kB)
+01:23:17 Collecting pycparser (from cffi>=2.0.0->curl_cffi<0.16,>=0.10->soundcloud-v2<2,>=1.6.0->spotdl==4.6.0)
+01:23:17   Downloading pycparser-3.0-py3-none-any.whl.metadata (8.2 kB)
+01:23:17 Collecting MarkupSafe>=2.0 (from jinja2>=3.1.5->spotdl==4.6.0)
+01:23:17   Downloading markupsafe-3.0.4-cp314-cp314-win_amd64.whl.metadata (2.8 kB)
+01:23:17 Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich<14,>=13.9.4->spotdl==4.6.0)
+01:23:17   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+01:23:17 Collecting six>=1.5 (from python-dateutil>=2.8.2->soundcloud-v2<2,>=1.6.0->spotdl==4.6.0)
+01:23:17   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+01:23:17 Collecting anyio<5,>=4.0.0 (from starlette>=0.46.0->fastapi<1,>=0.162.0->spotdl==4.6.0)
+01:23:17   Downloading anyio-4.15.1-py3-none-any.whl.metadata (4.7 kB)
+01:23:17 Collecting wrapt<3,>=1.10 (from deprecated->pykakasi<3,>=2.3.0->spotdl==4.6.0)
+01:23:17   Downloading wrapt-2.1.2-cp314-cp314-win_amd64.whl.metadata (7.6 kB)
+01:23:17 Collecting dnspython<3.0.0,>=2.7.0 (from pymongo->spotipyfree<2,>=1.9.13->spotdl==4.6.0)
+01:23:17   Downloading dnspython-2.8.0-py3-none-any.whl.metadata (5.7 kB)
+01:23:17 Downloading beautifulsoup4-4.14.3-py3-none-any.whl (107 kB)
+01:23:17 Downloading datastar_py-1.0.0-py3-none-any.whl (19 kB)
+01:23:17 Downloading fastapi-0.162.0-py3-none-any.whl (148 kB)
+01:23:17 Downloading mutagen-1.47.0-py3-none-any.whl (194 kB)
+01:23:17 Downloading platformdirs-4.9.6-py3-none-any.whl (21 kB)
+01:23:17 Downloading pydantic-2.14.1-py3-none-any.whl (488 kB)
+01:23:17 Downloading pydantic_core-2.50.1-cp314-cp314-win_amd64.whl (2.2 MB)
+01:23:17 Downloading pykakasi-2.3.0-py3-none-any.whl (2.4 MB)
+01:23:17 Downloading python_slugify-8.0.4-py2.py3-none-any.whl (10 kB)
+01:23:17 Downloading rapidfuzz-3.14.6-cp314-cp314-win_amd64.whl (1.8 MB)
+01:23:17 Downloading requests-2.34.0-py3-none-any.whl (73 kB)
+01:23:17 Downloading charset_normalizer-3.4.7-cp314-cp314-win_amd64.whl (159 kB)
+01:23:17 Downloading idna-3.15-py3-none-any.whl (72 kB)
+01:23:17 Downloading rich-13.9.4-py3-none-any.whl (242 kB)
+01:23:17 Downloading pygments-2.20.0-py3-none-any.whl (1.2 MB)
+01:23:17 Downloading soundcloud_v2-1.7.0-py3-none-any.whl (20 kB)
+01:23:18 Downloading curl_cffi-0.15.0-cp310-abi3-win_amd64.whl (1.7 MB)
+01:23:18 Downloading spotipy-2.26.0-py3-none-any.whl (31 kB)
+01:23:18 Downloading spotipyfree-1.9.13-py3-none-any.whl (18 kB)
+01:23:18 Downloading spotapi-1.2.8-py3-none-any.whl (70 kB)
+01:23:18 Downloading syncedlyrics-1.0.1-py3-none-any.whl (17 kB)
+01:23:18 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+01:23:18 Downloading uvicorn-0.23.2-py3-none-any.whl (59 kB)
+01:23:18 Downloading websockets-14.2-py3-none-any.whl (157 kB)
+01:23:18 Downloading yt_dlp-2026.10.21-py3-none-any.whl (3.2 MB)
+01:23:18 Downloading yt_dlp_ejs-0.8.0-py3-none-any.whl (53 kB)
+01:23:18 Downloading ytmusicapi-1.12.1-py3-none-any.whl (108 kB)
+01:23:18 Downloading annotated_doc-0.0.5-py3-none-any.whl (5.3 kB)
+01:23:18 Downloading annotated_types-0.7.0-py3-none-any.whl (13 kB)
+01:23:18 Downloading certifi-2026.10.19-py3-none-any.whl (136 kB)
+01:23:18 Downloading cffi-2.1.1-cp314-cp314-win_amd64.whl (187 kB)
+01:23:18 Downloading click-8.3.3-py3-none-any.whl (110 kB)
+01:23:18 Downloading dacite-1.9.2-py3-none-any.whl (16 kB)
+01:23:18 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+01:23:18 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+01:23:18 Downloading markdown_it_py-3.0.0-py3-none-any.whl (87 kB)
+01:23:18 Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+01:23:18 Downloading markupsafe-3.0.4-cp314-cp314-win_amd64.whl (14 kB)
+01:23:18 Downloading opentelemetry_api-1.45.1-py3-none-any.whl (60 kB)
+01:23:18 Downloading python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
+01:23:18 Downloading python_multipart-0.0.31-py3-none-any.whl (29 kB)
+01:23:18 Downloading redis-7.4.0-py3-none-any.whl (409 kB)
+01:23:18 Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+01:23:18 Downloading soupsieve-4.1.6-py3-none-any.whl (66 kB)
+01:23:18 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+01:23:18 Downloading anyio-4.15.1-py3-none-any.whl (132 kB)
+01:23:18 Downloading text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+01:23:18 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+01:23:18 Downloading typing_inspection-0.4.4-py3-none-any.whl (14 kB)
+01:23:18 Downloading Unidecode-1.4.0-py3-none-any.whl (235 kB)
+01:23:18 Downloading brotli-1.2.1-cp314-cp314-win_amd64.whl (376 kB)
+01:23:18 Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+01:23:18 Downloading deprecated-1.3.1-py2.py3-none-any.whl (11 kB)
+01:23:18 Downloading wrapt-2.1.2-cp314-cp314-win_amd64.whl (60 kB)
+01:23:18 Downloading jaconv-0.5.0-py3-none-any.whl (16 kB)
+01:23:18 Downloading pillow-13.0.0-cp314-cp314-win_amd64.whl (7.3 MB)
+01:23:18 Downloading pycparser-3.0-py3-none-any.whl (48 kB)
+01:23:18 Downloading pycryptodomex-3.23.0-cp37-abi3-win_amd64.whl (1.8 MB)
+01:23:18 Downloading pymongo-4.19.0-cp314-cp314-win_amd64.whl (831 kB)
+01:23:18 Downloading dnspython-2.8.0-py3-none-any.whl (331 kB)
+01:23:18 Downloading pyotp-2.9.0-py3-none-any.whl (13 kB)
+01:23:18 Downloading readerwriterlock-1.0.9-py3-none-any.whl (10.0 kB)
+01:23:18 Downloading validators-0.35.0-py3-none-any.whl (44 kB)
+01:23:19 Installing collected packages: text-unidecode, jaconv, brotli, yt-dlp-ejs, yt-dlp, wrapt, websockets, validators, urllib3, Unidecode, typing-extensions, soupsieve, six, redis, rapidfuzz, python-slugify, python-multipart, pyotp, pygments, pycryptodomex, pycparser, platformdirs, Pillow, mutagen, mdurl, MarkupSafe, idna, h11, dnspython, datastar-py, dacite, colorama, charset_normalizer, certifi, annotated-types, annotated-doc, typing-inspection, requests, readerwriterlock, python-dateutil, pymongo, pydantic-core, opentelemetry-api, markdown-it-py, jinja2, deprecated, click, cffi, beautifulsoup4, anyio, ytmusicapi, uvicorn, syncedlyrics, starlette, spotipy, rich, pykakasi, pydantic, fastapi, curl_cffi, spotapi, soundcloud-v2, spotipyfree, spotdl
+01:23:24 Successfully installed MarkupSafe-3.0.4 Pillow-13.0.0 Unidecode-1.4.0 annotated-doc-0.0.5 annotated-types-0.7.0 anyio-4.15.1 beautifulsoup4-4.14.3 brotli-1.2.1 certifi-2026.10.19 cffi-2.1.1 charset_normalizer-3.4.7 click-8.3.3 colorama-0.4.6 curl_cffi-0.15.0 dacite-1.9.2 datastar-py-1.0.0 deprecated-1.3.1 dnspython-2.8.0 fastapi-0.162.0 h11-0.16.0 idna-3.15 jaconv-0.5.0 jinja2-3.1.6 markdown-it-py-3.0.0 mdurl-0.1.2 mutagen-1.47.0 opentelemetry-api-1.45.1 platformdirs-4.9.6 pycparser-3.0 pycryptodomex-3.23.0 pydantic-2.14.1 pydantic-core-2.50.1 pygments-2.20.0 pykakasi-2.3.0 pymongo-4.19.0 pyotp-2.9.0 python-dateutil-2.9.0.post0 python-multipart-0.0.31 python-slugify-8.0.4 rapidfuzz-3.14.6 readerwriterlock-1.0.9 redis-7.4.0 requests-2.34.0 rich-13.9.4 six-1.17.0 soundcloud-v2-1.7.0 soupsieve-4.1.6 spotapi-1.2.8 spotdl-4.6.0 spotipy-2.26.0 spotipyfree-1.9.13 starlette-1.10.0 syncedlyrics-1.0.1 text-unidecode-1.3 typing-extensions-4.16.0 typing-inspection-0.4.4 urllib3-2.8.0 uvicorn-0.23.2 validators-0.35.0 websockets-14.2 wrapt-2.1.2 yt-dlp-2026.10.21 yt-dlp-ejs-0.8.0 ytmusicapi-1.12.1
+01:23:24 The project names the exact versions of 137 parts
+01:23:24 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py pack B:/files/python B:/out
+01:23:24 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:23:42 It can be started with spotdl
+01:23:52 The program is spotdl.exe
+01:24:10 Windows Defender found nothing.
+01:24:19 Failed to find real location of B:\out\python\python.exe
+01:24:20 usage: spotdl [-h]
+01:24:20               [--audio [{youtube,youtube-music,soundcloud,bandcamp,piped} ...]]
+01:24:20               [--lyrics [{genius,musixmatch,azlyrics,synced} ...]]
+01:24:20               [--genius-access-token GENIUS_TOKEN] [--config]
+01:24:20               [--search-query SEARCH_QUERY] [--dont-filter-results]
+01:24:20               [--album-type {compilation,single,album}]
+01:24:20               [--only-verified-results] [--user-auth] [--client-id CLIENT_ID]
+01:24:20               [--client-secret CLIENT_SECRET] [--auth-token AUTH_TOKEN]
+01:24:20               [--cache-path CACHE_PATH] [--no-cache]
+01:24:20               [--max-retries MAX_RETRIES] [--headless] [--use-cache-file]
+01:24:20               [--use-official-api] [--ffmpeg FFMPEG] [--threads THREADS]
+01:24:20               [--bitrate {auto,disable,8k,16k,24k,32k,40k,48k,64k,80k,96k,112k,128k,160k,192k,224k,256k,320k,0,1,2,3,4,5,6,7,8,9}]
+01:24:20               [--ffmpeg-args FFMPEG_ARGS]
+01:24:20               [--format {mp3,flac,ogg,opus,m4a,wav}] [--save-file SAVE_FILE]
+01:24:20               [--preload] [--output OUTPUT] [--m3u [M3U]]
+01:24:20               [--cookie-file COOKIE_FILE] [--overwrite {metadata,force,skip}]
+01:24:20               [--restrict [{strict,none,ascii}]] [--print-errors]
+01:24:20               [--save-errors SAVE_ERRORS] [--sponsor-block]
+01:24:20               [--archive ARCHIVE] [--playlist-numbering]
+01:24:20               [--playlist-retain-track-cover] [--scan-for-songs]
+01:24:20               [--fetch-albums] [--id3-separator ID3_SEPARATOR] [--ytm-data]
+01:24:20               [--add-unavailable] [--generate-lrc] [--force-update-metadata]
+01:24:20               [--sync-without-deleting]
+01:24:20               [--max-filename-length MAX_FILENAME_LENGTH]
+01:24:20               [--yt-dlp-args YT_DLP_ARGS]
+01:24:20               [--detect-formats [{mp3,flac,ogg,opus,m4a,wav} ...]]
+01:24:20               [--redownload] [--skip-album-art]
+01:24:20               [--ignore-albums [IGNORE_ALBUMS ...]] [--skip-explicit]
+01:24:20               [--proxy PROXY] [--create-skip-file] [--respect-skip-file]
+01:24:20               [--sync-remove-lrc] [--host HOST] [--port PORT] [--keep-alive]
+01:24:20               [--allowed-origins [ALLOWED_ORIGINS ...]] [--web-use-output-dir]
+01:24:20               [--keep-sessions] [--enable-tls] [--cert-file CERT_FILE]
+01:24:20               [--key-file KEY_FILE] [--ca-file CA_FILE]
+01:24:20               [--log-level {CRITICAL,FATAL,ERROR,WARN,WARNING,INFO,MATCH,DEBUG,NOTSET}]
+01:24:20               [--simple-tui] [--log-format LOG_FORMAT] [--download-ffmpeg]
+01:24:20               [--download-deno] [--generate-config] [--check-for-updates]
+01:24:20               [--profile] [--version]
+01:24:20               [{download,save,web,sync,meta,url}] query [query ...]
+01:24:20 spotdl: error: the following arguments are required: query
+01:24:21 Started spotdl.exe: it ended with code 2
+01:24:30 Failed to find real location of B:\out\python\python.exe
+01:24:31 usage: spotdl [-h]
+01:24:31               [--audio [{youtube,youtube-music,soundcloud,bandcamp,piped} ...]]
+01:24:31               [--lyrics [{genius,musixmatch,azlyrics,synced} ...]]
+01:24:31               [--genius-access-token GENIUS_TOKEN] [--config]
+01:24:31               [--search-query SEARCH_QUERY] [--dont-filter-results]
+01:24:31               [--album-type {single,compilation,album}]
+01:24:31               [--only-verified-results] [--user-auth] [--client-id CLIENT_ID]
+01:24:31               [--client-secret CLIENT_SECRET] [--auth-token AUTH_TOKEN]
+01:24:31               [--cache-path CACHE_PATH] [--no-cache]
+01:24:31               [--max-retries MAX_RETRIES] [--headless] [--use-cache-file]
+01:24:31               [--use-official-api] [--ffmpeg FFMPEG] [--threads THREADS]
+01:24:31               [--bitrate {auto,disable,8k,16k,24k,32k,40k,48k,64k,80k,96k,112k,128k,160k,192k,224k,256k,320k,0,1,2,3,4,5,6,7,8,9}]
+01:24:31               [--ffmpeg-args FFMPEG_ARGS]
+01:24:31               [--format {mp3,flac,ogg,opus,m4a,wav}] [--save-file SAVE_FILE]
+01:24:31               [--preload] [--output OUTPUT] [--m3u [M3U]]
+01:24:31               [--cookie-file COOKIE_FILE] [--overwrite {metadata,force,skip}]
+01:24:31               [--restrict [{strict,ascii,none}]] [--print-errors]
+01:24:31               [--save-errors SAVE_ERRORS] [--sponsor-block]
+01:24:31               [--archive ARCHIVE] [--playlist-numbering]
+01:24:31               [--playlist-retain-track-cover] [--scan-for-songs]
+01:24:31               [--fetch-albums] [--id3-separator ID3_SEPARATOR] [--ytm-data]
+01:24:31               [--add-unavailable] [--generate-lrc] [--force-update-metadata]
+01:24:31               [--sync-without-deleting]
+01:24:31               [--max-filename-length MAX_FILENAME_LENGTH]
+01:24:31               [--yt-dlp-args YT_DLP_ARGS]
+01:24:31               [--detect-formats [{mp3,flac,ogg,opus,m4a,wav} ...]]
+01:24:31               [--redownload] [--skip-album-art]
+01:24:31               [--ignore-albums [IGNORE_ALBUMS ...]] [--skip-explicit]
+01:24:31               [--proxy PROXY] [--create-skip-file] [--respect-skip-file]
+01:24:31               [--sync-remove-lrc] [--host HOST] [--port PORT] [--keep-alive]
+01:24:31               [--allowed-origins [ALLOWED_ORIGINS ...]] [--web-use-output-dir]
+01:24:31               [--keep-sessions] [--enable-tls] [--cert-file CERT_FILE]
+01:24:31               [--key-file KEY_FILE] [--ca-file CA_FILE]
+01:24:31               [--log-level {CRITICAL,FATAL,ERROR,WARN,WARNING,INFO,MATCH,DEBUG,NOTSET}]
+01:24:31               [--simple-tui] [--log-format LOG_FORMAT] [--download-ffmpeg]
+01:24:31               [--download-deno] [--generate-config] [--check-for-updates]
+01:24:31               [--profile] [--version]
+01:24:31               [{download,save,web,sync,meta,url}] query [query ...]
+01:24:31 spotdl: error: the following arguments are required: query
+01:24:32 Started spotdl.exe: it ended with code 2
+01:24:33 That may only be so in the sandbox, so it's no reason not to install it.
+01:24:34 Finished in 91 seconds
+01:24:34 Installed 4.6.0

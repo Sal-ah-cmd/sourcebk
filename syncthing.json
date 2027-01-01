@@ -1,0 +1,50 @@
+{
+  "recipe": 1,
+  "name": "syncthing",
+  "summary": "github.com/syncthing/syncthing",
+  "kind": "app",
+  "source": "https://github.com/syncthing/syncthing",
+  "type": "Go",
+  "found": {
+    "c": "1",
+    "main": "./cmd/syncthing",
+    "repo": "syncthing"
+  },
+  "license": "MPL 2.0",
+  "category": "Internet",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "go": "any",
+        "w64devkit": "any"
+      },
+      "files": {},
+      "set": {
+        "GOPATH": "{files}/go",
+        "GOCACHE": "{build}/cache",
+        "CGO_ENABLED": "1",
+        "GOPROXY": "https://proxy.golang.org"
+      },
+      "get": [
+        "go mod download"
+      ],
+      "steps": [
+        "go build -trimpath -buildvcs=false -p {jobs} -ldflags \"-s -w -X main.version={version}\" -o {out}/syncthing.exe ./cmd/syncthing"
+      ],
+      "keep": [],
+      "start": "syncthing.exe",
+      "takes": {
+        "minutes": [
+          1,
+          4
+        ],
+        "megabytes": 900
+      }
+    }
+  }
+}

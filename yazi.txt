@@ -1,0 +1,538 @@
+01:22:46 SourceBK building yazi 26.9.1 for windows-x64, 2027-01-01 01:22
+01:22:47 From https://github.com/sxyazi/yazi
+01:22:47  * [new tag]         v26.9.1    -> v26.9.1
+01:22:48 HEAD is now at 8dd895c chore: bump version to 26.9.1 (#4314)
+01:22:48 Source is commit 8dd895c695a5950330c2623eb43debf323b60654
+01:22:49 Worked out: cargo fetch --locked
+01:22:49 Worked out: cargo install --path yazi-fm --root {out} --locked --offline --no-track --force --jobs {jobs}
+01:23:27 Visual Studio took 32 seconds to say where its compiler is
+01:23:27 Using rust 1.100.0
+01:23:27 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+01:23:27 Using git-answers 1
+01:23:27 Using door 1
+01:23:27 > cargo fetch --locked
+01:23:58 525 parts from crates.io, each with the fingerprint that Cargo.lock names
+01:23:58 Getting ratatui-core from https://github.com/yazi-rs/ratatui.git at dde5e05eccfe5b7cb7712b4bdf76edd0c2cd1f25
+01:23:59 From https://github.com/yazi-rs/ratatui
+01:23:59  * [new ref]         dde5e05eccfe5b7cb7712b4bdf76edd0c2cd1f25 -> refs/sourcebk/code
+01:23:59 HEAD is now at dde5e05 fix(buffer): update uncovered wide cell trailing cells
+01:23:59 > cargo install --path yazi-fm --root B:/out --locked --offline --no-track --force --jobs 4
+01:23:59   Installing yazi-fm v26.9.1 (B:\source\yazi-fm)
+01:24:02    Compiling proc-macro2 v1.0.107
+01:24:02    Compiling quote v1.0.47
+01:24:02    Compiling unicode-ident v1.0.24
+01:24:02    Compiling cfg-if v1.0.4
+01:24:02    Compiling zeroize v1.9.0
+01:24:02    Compiling subtle v2.6.1
+01:24:02    Compiling serde_core v1.0.229
+01:24:02    Compiling typenum v1.20.1
+01:24:03    Compiling cmov v0.5.4
+01:24:03    Compiling rand_core v0.10.1
+01:24:03    Compiling getrandom v0.4.3
+01:24:03    Compiling ctutils v0.4.2
+01:24:03    Compiling autocfg v1.5.1
+01:24:04    Compiling windows-link v0.2.1
+01:24:04    Compiling syn v3.0.4
+01:24:04    Compiling syn v2.0.119
+01:24:04    Compiling hybrid-array v0.4.14
+01:24:04    Compiling libm v0.2.16
+01:24:06    Compiling crypto-common v0.2.2
+01:24:08    Compiling block-buffer v0.12.1
+01:24:08    Compiling windows-sys v0.61.2
+01:24:09    Compiling find-msvc-tools v0.1.11
+01:24:10    Compiling shlex v2.0.1
+01:24:11    Compiling cc v1.4.4
+01:24:14    Compiling num-traits v0.2.19
+01:24:14    Compiling rustversion v1.0.23
+01:24:15    Compiling block-padding v0.4.2
+01:24:16    Compiling cpufeatures v0.3.1
+01:24:17    Compiling inout v0.2.2
+01:24:17    Compiling parking_lot_core v0.9.12
+01:24:18    Compiling strsim v0.11.1
+01:24:18    Compiling serde v1.0.229
+01:24:18    Compiling cipher v0.5.2
+01:24:18    Compiling serde_derive v1.0.229
+01:24:19    Compiling smallvec v1.15.2
+01:24:19    Compiling const-oid v0.10.2
+01:24:19    Compiling memchr v2.8.3
+01:24:19    Compiling pin-project-lite v0.2.17
+01:24:20    Compiling ident_case v1.0.1
+01:24:20    Compiling tokio-macros v2.7.2
+01:24:21    Compiling bytes v1.12.1
+01:24:21    Compiling digest v0.11.3
+01:24:21    Compiling ring v0.17.14
+01:24:21    Compiling futures-macro v0.3.34
+01:24:22    Compiling thiserror v2.0.20
+01:24:22    Compiling libc v0.2.189
+01:24:22    Compiling thiserror-impl v2.0.20
+01:24:22    Compiling anyhow v1.0.104
+01:24:22    Compiling heck v0.5.0
+01:24:23    Compiling scopeguard v1.2.0
+01:24:23    Compiling darling_core v0.24.1
+01:24:23    Compiling windows-implement v0.60.2
+01:24:24    Compiling windows-interface v0.59.3
+01:24:24    Compiling zmij v1.0.23
+01:24:25    Compiling lock_api v0.4.14
+01:24:25    Compiling futures-core v0.3.34
+01:24:25    Compiling pkg-config v0.3.34
+01:24:25    Compiling bitflags v2.13.1
+01:24:25    Compiling parking_lot v0.12.5
+01:24:26    Compiling mio v1.2.2
+01:24:26    Compiling socket2 v0.6.5
+01:24:27    Compiling tokio v1.53.1
+01:24:27    Compiling once_cell v1.21.4
+01:24:27    Compiling futures-sink v0.3.34
+01:24:28    Compiling which v8.0.6
+01:24:28    Compiling cpubits v0.1.1
+01:24:28    Compiling itoa v1.0.18
+01:24:28    Compiling typeid v1.0.3
+01:24:28    Compiling luajit-src v210.7.3+1ee778a
+01:24:29    Compiling futures-channel v0.3.34
+01:24:29    Compiling darling_macro v0.24.1
+01:24:29    Compiling darling v0.24.1
+01:24:30    Compiling strum_macros v0.28.0
+01:24:30    Compiling lua-src v551.0.1
+01:24:30    Compiling synstructure v0.13.2
+01:24:31    Compiling mlua-sys v0.12.0
+01:24:32    Compiling memoffset v0.9.1
+01:24:32    Compiling erased-serde v0.4.10
+01:24:32    Compiling futures-io v0.3.34
+01:24:32    Compiling base64ct v1.8.3
+01:24:32    Compiling slab v0.4.12
+01:24:33    Compiling futures-task v0.3.34
+01:24:33    Compiling thiserror v1.0.69
+01:24:33    Compiling futures-util v0.3.34
+01:24:33    Compiling zerofrom-derive v0.1.7
+01:24:33    Compiling foldhash v0.2.0
+01:24:33    Compiling allocator-api2 v0.2.21
+01:24:34    Compiling equivalent v1.0.2
+01:24:34    Compiling pem-rfc7468 v1.0.0
+01:24:35    Compiling yoke-derive v0.8.2
+01:24:35    Compiling zerofrom v0.1.8
+01:24:37    Compiling thiserror-impl v1.0.69
+01:24:38    Compiling instability v0.3.13
+01:24:38    Compiling stable_deref_trait v1.2.1
+01:24:38    Compiling yoke v0.8.3
+01:24:38    Compiling chacha20 v0.10.2
+01:24:39    Compiling getrandom v0.2.17
+01:24:39    Compiling untrusted v0.9.0
+01:24:39    Compiling indoc v2.0.7
+01:24:39    Compiling hashbrown v0.17.1
+01:24:41    Compiling hmac v0.13.0
+01:24:41    Compiling mlua_derive v0.12.1
+01:24:41    Compiling zerovec-derive v0.11.6
+01:24:42    Compiling universal-hash v0.6.1
+01:24:42    Compiling windows-result v0.4.1
+01:24:43    Compiling windows-strings v0.5.1
+01:24:43    Compiling zerovec v0.11.8
+01:24:43    Compiling windows-core v0.62.2
+01:24:44    Compiling tracing-core v0.1.36
+01:24:44    Compiling displaydoc v0.2.7
+01:24:45    Compiling log v0.4.34
+01:24:45    Compiling either v1.18.0
+01:24:45    Compiling polyval v0.7.3
+01:24:46    Compiling rand v0.10.2
+01:24:46    Compiling der v0.8.1
+01:24:46    Compiling sha2 v0.11.0
+01:24:47    Compiling yazi-codegen v26.9.1 (B:\source\yazi-codegen)
+01:24:47    Compiling rustls-pki-types v1.15.1
+01:24:48    Compiling version_check v0.9.5
+01:24:48    Compiling percent-encoding v2.3.2
+01:24:48    Compiling rustls v0.23.43
+01:24:48    Compiling rustls-webpki v0.103.15
+01:24:48    Compiling ghash v0.6.0
+01:24:48    Compiling pbkdf2 v0.13.0
+01:24:48    Compiling crypto-bigint v0.7.5
+01:24:48    Compiling aes v0.9.3
+01:24:49    Compiling darling_core v0.23.0
+01:24:49    Compiling ctr v0.10.1
+01:24:50    Compiling aead v0.6.1
+01:24:50    Compiling bytemuck_derive v1.12.0
+01:24:51    Compiling windows-threading v0.2.1
+01:24:52    Compiling simd-adler32 v0.3.10
+01:24:52    Compiling paste v1.0.15
+01:24:52    Compiling bytemuck v1.25.2
+01:24:52    Compiling windows-future v0.3.2
+01:24:52    Compiling aes-gcm v0.11.1
+01:24:53    Compiling spki v0.8.0
+01:24:54    Compiling tinystr v0.8.4
+01:24:54    Compiling darling_macro v0.23.0
+01:24:54    Compiling itertools v0.14.0
+01:24:55    Compiling windows-numerics v0.3.1
+01:24:55    Compiling windows-collections v0.3.2
+01:24:56    Compiling hashbrown v0.16.1
+01:24:57    Compiling salsa20 v0.11.0
+01:24:57    Compiling castaway v0.2.4
+01:24:57    Compiling unicode-width v0.2.2
+01:24:57    Compiling unicode-segmentation v1.13.3
+01:24:57    Compiling litemap v0.8.3
+01:24:58    Compiling static_assertions v1.1.0
+01:24:58    Compiling writeable v0.6.4
+01:24:58    Compiling compact_str v0.10.0
+01:24:58    Compiling unicode-truncate v2.0.1
+01:24:58    Compiling icu_locale_core v2.3.0
+01:24:58    Compiling kasuari v0.4.12
+01:24:59    Compiling scrypt v0.12.0
+01:24:59    Compiling windows v0.62.2
+01:25:00    Compiling darling v0.23.0
+01:25:00    Compiling zerotrie v0.2.5
+01:25:01    Compiling itertools v0.15.0
+01:25:01    Compiling potential_utf v0.1.6
+01:25:02    Compiling lru v0.18.3
+01:25:02    Compiling strum v0.28.0
+01:25:02    Compiling cbc v0.2.1
+01:25:02    Compiling critical-section v1.2.0
+01:25:03    Compiling icu_properties_data v2.3.0
+01:25:03    Compiling icu_normalizer_data v2.3.0
+01:25:03    Compiling semver v1.0.28
+01:25:04    Compiling adler2 v2.0.1
+01:25:04    Compiling utf8_iter v1.0.4
+01:25:04    Compiling ratatui-core v0.1.2 (B:\files\cargo\projects\ratatui-dde5e05ecc\ratatui-core)
+01:25:04    Compiling icu_collections v2.3.0
+01:25:05    Compiling rustc_version v0.4.1
+01:25:05    Compiling pkcs5 v0.8.1
+01:25:08    Compiling icu_provider v2.3.1
+01:25:09    Compiling serde_with_macros v3.22.0
+01:25:11    Compiling futures-executor v0.3.34
+01:25:12    Compiling http v1.5.0
+01:25:12    Compiling bstr v1.13.1
+01:25:13    Compiling ordered-float v2.10.1
+01:25:14    Compiling crc32fast v1.5.1
+01:25:14    Compiling data-encoding v2.11.1
+01:25:15    Compiling fastrand v2.5.0
+01:25:15    Compiling winnow v1.0.4
+01:25:16    Compiling toml_parser v1.1.3+spec-1.1.0
+01:25:17    Compiling tempfile v3.27.0
+01:25:18    Compiling serde-value v0.7.0
+01:25:19    Compiling http-body v1.1.0
+01:25:19    Compiling futures v0.3.34
+01:25:20    Compiling pkcs8 v0.11.0
+01:25:21    Compiling line-clipping v0.3.8
+01:25:22    Compiling tracing-attributes v0.1.31
+01:25:23    Compiling toml_datetime v1.1.1+spec-1.1.0
+01:25:23    Compiling serde_spanned v1.1.1
+01:25:24    Compiling ff v0.14.0
+01:25:24    Compiling httparse v1.10.1
+01:25:24    Compiling inventory v0.3.24
+01:25:25    Compiling rustc-hash v2.1.3
+01:25:25    Compiling zerocopy v0.8.56
+01:25:25    Compiling yazi-macro v26.9.1 (B:\source\yazi-macro)
+01:25:25    Compiling toml_writer v1.1.2+spec-1.1.0
+01:25:25    Compiling mlua v0.12.1
+01:25:25    Compiling toml v1.1.4+spec-1.1.0
+01:25:26    Compiling tracing v0.1.44
+01:25:26    Compiling ratatui-widgets v0.3.2
+01:25:30    Compiling icu_normalizer v2.3.0
+01:25:31    Compiling icu_properties v2.3.0
+01:25:32    Compiling fdlimit v0.3.0
+01:25:32    Compiling uds_windows v1.2.1
+01:25:33    Compiling miniz_oxide v0.9.1
+01:25:34    Compiling twox-hash v2.1.4
+01:25:34    Compiling arc-swap v1.9.2
+01:25:34    Compiling zerocopy-derive v0.8.56
+01:25:35    Compiling windows_x86_64_msvc v0.52.6
+01:25:35    Compiling tower-service v0.3.3
+01:25:35    Compiling try-lock v0.2.5
+01:25:35    Compiling base64 v0.22.1
+01:25:35    Compiling base16ct v1.0.0
+01:25:35    Compiling prettyplease v0.3.0
+01:25:35    Compiling regex-syntax v0.8.11
+01:25:36    Compiling want v0.3.1
+01:25:36    Compiling yazi-shim v26.9.1 (B:\source\yazi-shim)
+01:25:36    Compiling flate2 v1.1.10
+01:25:37    Compiling idna_adapter v1.2.2
+01:25:37    Compiling yazi-ffi v26.9.1 (B:\source\yazi-ffi)
+01:25:38    Compiling group v0.14.0
+01:25:38    Compiling pulp v0.22.3
+01:25:38    Compiling indexmap v2.14.1
+01:25:40    Compiling signature v3.0.0
+01:25:40    Compiling aho-corasick v1.1.5
+01:25:40    Compiling atomic-waker v1.1.2
+01:25:41    Compiling base64 v0.23.1
+01:25:43    Compiling yazi-tty v26.9.1 (B:\source\yazi-tty)
+01:25:43    Compiling half v2.7.1
+01:25:44    Compiling regex-automata v0.4.18
+01:25:44    Compiling hyper v1.11.1
+01:25:46    Compiling idna v1.1.0
+01:25:47    Compiling sec1 v0.8.1
+01:25:48    Compiling miniz_oxide v0.8.9
+01:25:49    Compiling num-complex v0.4.6
+01:25:49    Compiling form_urlencoded v1.2.2
+01:25:49    Compiling hkdf v0.13.0
+01:25:50    Compiling ordered-float v5.5.0
+01:25:50    Compiling raw-cpuid v11.6.0
+01:25:50    Compiling sync_wrapper v1.0.2
+01:25:51    Compiling pxfm v0.1.30
+01:25:53    Compiling ipnet v2.12.1
+01:25:55    Compiling typed-path v0.12.3
+01:25:55    Compiling weezl v0.1.12
+01:25:56    Compiling pulp-wasm-simd-flag v0.1.1
+01:25:56    Compiling zune-core v0.5.3
+01:25:57    Compiling quick-error v2.0.1
+01:25:57    Compiling tower-layer v0.3.3
+01:25:57    Compiling reborrow v0.5.5
+01:25:58    Compiling tower v0.5.3
+01:25:59    Compiling zune-jpeg v0.5.15
+01:26:02    Compiling hyper-util v0.1.20
+01:26:03    Compiling elliptic-curve v0.14.1
+01:26:03    Compiling url v2.5.8
+01:26:04    Compiling bon-macros v3.10.0
+01:26:04    Compiling windows-targets v0.52.6
+01:26:04    Compiling yazi-term v26.9.1 (B:\source\yazi-term)
+01:26:05 warning: method `parse` is never used
+01:26:05   --> yazi-term\src\parser\parser.rs:30:16
+01:26:05    |
+01:26:05 29 | impl Parser {
+01:26:05    | ----------- method in this implementation
+01:26:05 30 |     pub(crate) fn parse(&mut self, bytes: &[u8]) {
+01:26:05    |                   ^^^^^
+01:26:05    |
+01:26:05    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+01:26:05 
+01:26:07    Compiling serde_with v3.22.0
+01:26:07    Compiling tokio-rustls v0.26.4
+01:26:08    Compiling zune-inflate v0.2.54
+01:26:08    Compiling fdeflate v0.3.7
+01:26:09 warning: `yazi-term` (lib) generated 1 warning
+01:26:09    Compiling vergen-lib v10.0.1
+01:26:09    Compiling once_cell_polyfill v1.70.2
+01:26:09    Compiling anstyle v1.0.14
+01:26:10    Compiling bit_field v0.10.3
+01:26:10    Compiling lebe v0.5.3
+01:26:10    Compiling utf8parse v0.2.2
+01:26:10    Compiling fax v0.2.7
+01:26:11    Compiling color_quant v1.1.0
+01:26:11    Compiling byteorder-lite v0.1.0
+01:26:11    Compiling dyn-clone v1.0.20
+01:26:11    Compiling image-webp v0.2.4
+01:26:12    Compiling bon v3.10.0
+01:26:12    Compiling yazi-shared v26.9.1 (B:\source\yazi-shared)
+01:26:13    Compiling gif v0.14.2
+01:26:14    Compiling tiff v0.11.3
+01:26:15    Compiling exr v1.74.2
+01:26:15    Compiling anstyle-parse v1.0.0
+01:26:15    Compiling anstyle-wincon v3.0.11
+01:26:16    Compiling png v0.18.1
+01:26:18    Compiling hyper-rustls v0.27.9
+01:26:19    Compiling windows-result v0.1.2
+01:26:19    Compiling tower-http v0.6.11
+01:26:20    Compiling moxcms v0.8.1
+01:26:22    Compiling wnaf v0.14.0
+01:26:24    Compiling primefield v0.14.0
+01:26:25    Compiling http-body-util v0.1.5
+01:26:25    Compiling rustls-platform-verifier v0.7.0
+01:26:26    Compiling rfc6979 v0.6.0
+01:26:26    Compiling qoi v0.4.1
+01:26:26    Compiling anstyle-query v1.1.5
+01:26:26    Compiling tokio-util v0.7.19
+01:26:27    Compiling nom v8.0.0
+01:26:27    Compiling vergen v10.0.1
+01:26:28    Compiling windows-interface v0.56.0
+01:26:28    Compiling windows-implement v0.56.0
+01:26:30    Compiling powerfmt v0.2.0
+01:26:31    Compiling colorchoice v1.0.5
+01:26:31    Compiling num-conv v0.2.2
+01:26:31    Compiling simdutf8 v0.1.5
+01:26:31    Compiling is_terminal_polyfill v1.70.2
+01:26:31    Compiling time-core v0.1.9
+01:26:31    Compiling deranged v0.5.8
+01:26:32    Compiling anstream v1.0.0
+01:26:32    Compiling ansi-to-tui v8.0.1
+01:26:33    Compiling time v0.3.55
+01:26:34    Compiling windows-core v0.56.0
+01:26:37    Compiling reqwest v0.13.4
+01:26:38    Compiling image v0.25.10
+01:26:38    Compiling ecdsa v0.17.0
+01:26:39    Compiling primeorder v0.14.0
+01:26:44    Compiling curve25519-dalek v5.0.0
+01:26:46    Compiling clap_derive v4.6.4
+01:26:46    Compiling vergen-gitcl v10.0.1
+01:26:47    Compiling cfg_aliases v0.2.2
+01:26:48    Compiling option-ext v0.2.0
+01:26:48    Compiling clap_lex v1.1.0
+01:26:48    Compiling byteorder v1.5.0
+01:26:49    Compiling tinyvec_macros v0.1.1
+01:26:49    Compiling tinyvec v1.12.0
+01:26:51    Compiling clap_builder v4.6.6
+01:26:52    Compiling dirs-sys v0.5.0
+01:26:57    Compiling yazi-fs v26.9.1 (B:\source\yazi-fs)
+01:26:58    Compiling yazi-binding v26.9.1 (B:\source\yazi-binding)
+01:27:00 warning: field `job_handle` is never read
+01:27:00   --> yazi-binding\src\process\child.rs:16:2
+01:27:00    |
+01:27:00 10 | pub struct Child {
+01:27:00    |            ----- field in this struct
+01:27:00 ...
+01:27:00 16 |     job_handle: Option<std::os::windows::io::OwnedHandle>,
+01:27:00    |     ^^^^^^^^^^
+01:27:00    |
+01:27:00    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+01:27:00 
+01:27:08    Compiling windows v0.56.0
+01:27:13    Compiling ssh-encoding v0.3.0
+01:27:14    Compiling generic-array v0.14.9
+01:27:16    Compiling curve25519-dalek-derive v0.1.1
+01:27:19    Compiling keccak v0.2.2
+01:27:25    Compiling error-code v3.4.0
+01:27:26    Compiling clipboard-win v5.4.1
+01:27:28    Compiling trash v5.2.6
+01:27:30 warning: `yazi-binding` (lib) generated 1 warning
+01:27:31    Compiling clap v4.6.6
+01:27:31    Compiling dirs v6.0.0
+01:27:31    Compiling unicode-normalization v0.1.25
+01:27:31    Compiling blowfish v0.10.0
+01:27:32    Compiling regex v1.13.1
+01:27:32    Compiling ed25519 v3.0.0
+01:27:32    Compiling pkcs1 v0.8.0-rc.4
+01:27:34    Compiling crypto-primes v0.7.2
+01:27:34    Compiling poly1305 v0.9.1
+01:27:35    Compiling tokio-stream v0.1.19
+01:27:35    Compiling blake2 v0.11.0
+01:27:35    Compiling num-integer v0.1.47
+01:27:36    Compiling rsa v0.10.0-rc.18
+01:27:36    Compiling argon2 v0.6.0
+01:27:36    Compiling yazi-widgets v26.9.1 (B:\source\yazi-widgets)
+01:27:38    Compiling ssh-cipher v0.3.0
+01:27:42    Compiling ed25519-dalek v3.0.0
+01:27:42 warning: methods `timeless` and `soundless` are never used
+01:27:42   --> yazi-fs\src\mounts\partition.rs:19:16
+01:27:42    |
+01:27:42 16 | impl Partition {
+01:27:42    | -------------- methods in this implementation
+01:27:42 ...
+01:27:42 19 |     pub(crate) fn timeless(&self) -> bool {
+01:27:42    |                   ^^^^^^^^
+01:27:42 ...
+01:27:42 26 |     pub(crate) fn soundless(&self) -> bool {
+01:27:42    |                   ^^^^^^^^^
+01:27:42    |
+01:27:42    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+01:27:42 
+01:27:43    Compiling bcrypt-pbkdf v0.11.0
+01:27:43    Compiling clap_complete v4.6.9
+01:27:43    Compiling yazi-version v26.9.1 (B:\source\yazi-version)
+01:27:44    Compiling sha3 v0.11.0
+01:27:45    Compiling p384 v0.14.0
+01:27:45    Compiling p256 v0.14.0
+01:27:45    Compiling p521 v0.14.0
+01:27:53    Compiling globset v0.4.20
+01:27:54    Compiling sha1 v0.11.0
+01:27:56    Compiling module-lattice v0.2.3
+01:27:57    Compiling delegate v0.13.5
+01:27:57    Compiling kem v0.3.0
+01:27:58    Compiling hex v0.4.3
+01:27:58    Compiling crossbeam-utils v0.8.22
+01:27:59    Compiling sponge-cursor v0.1.0
+01:27:59    Compiling pageant v0.2.2
+01:27:59    Compiling sha3 v0.12.0
+01:28:00    Compiling ssh-key v0.7.0-rc.11
+01:28:00    Compiling ml-kem v0.3.2
+01:28:00    Compiling yazi-config v26.9.1 (B:\source\yazi-config)
+01:28:03    Compiling generic-array v1.4.5
+01:28:04 warning: `yazi-fs` (lib) generated 1 warning
+01:28:06    Compiling internal-russh-num-bigint v0.5.0
+01:28:06 warning: `yazi-term` (lib) generated 1 warning (1 duplicate)
+01:28:06    Compiling num-bigint v0.4.8
+01:28:12    Compiling russh-cryptovec v0.62.0
+01:28:14    Compiling enum_dispatch v0.3.13
+01:28:17    Compiling russh-util v0.52.0
+01:28:18    Compiling hex-literal v1.1.0
+01:28:18    Compiling md5 v0.8.1
+01:28:19    Compiling russh v0.63.1
+01:28:23    Compiling clap_complete_nushell v4.6.2
+01:28:23    Compiling clap_complete_fig v4.5.2
+01:28:24    Compiling deadpool-runtime v0.3.1
+01:28:24    Compiling radium v0.7.0
+01:28:24    Compiling windows_x86_64_msvc v0.53.1
+01:28:25    Compiling serde_json v1.0.151
+01:28:27    Compiling yazi-boot v26.9.1 (B:\source\yazi-boot)
+01:28:29    Compiling yazi-sftp v26.9.1 (B:\source\yazi-sftp)
+01:28:35    Compiling deadpool v0.13.1
+01:28:36    Compiling yazi-runner v26.9.1 (B:\source\yazi-runner)
+01:28:39    Compiling winapi-util v0.1.11
+01:28:39    Compiling chrono v0.4.45
+01:28:43    Compiling tap v1.0.1
+01:28:43    Compiling ref-cast v1.0.27
+01:28:43    Compiling by_address v1.2.1
+01:28:43    Compiling palette_derive v0.7.7
+01:28:45    Compiling wyz v0.5.1
+01:28:45    Compiling yazi-vfs v26.9.1 (B:\source\yazi-vfs)
+01:28:49    Compiling same-file v1.0.6
+01:28:51    Compiling safe_arch v1.2.0
+01:28:52    Compiling onig_sys v69.9.3
+01:28:52    Compiling palette_math v0.7.7
+01:28:52    Compiling ref-cast-impl v1.0.27
+01:28:53    Compiling funty v2.0.0
+01:28:55    Compiling bitvec v1.1.1
+01:28:59    Compiling palette v0.7.7
+01:29:05    Compiling wide v1.7.0
+01:29:10    Compiling windows-targets v0.53.5
+01:29:10    Compiling walkdir v2.5.0
+01:29:11    Compiling concurrent-queue v2.5.0
+01:29:11    Compiling parking v2.2.1
+01:29:11    Compiling event-listener v4.0.3
+01:29:12    Compiling yazi-dds v26.9.1 (B:\source\yazi-dds)
+01:29:18    Compiling quantette v0.6.0
+01:29:25    Compiling windows-sys v0.60.2
+01:29:25    Compiling yazi-emulator v26.9.1 (B:\source\yazi-emulator)
+01:29:27    Compiling moxcms v0.9.0
+01:29:27    Compiling notify-types v2.1.0
+01:29:28    Compiling quick-xml v0.41.0
+01:29:30    Compiling plist v1.10.0
+01:29:32    Compiling yazi-adapter v26.9.1 (B:\source\yazi-adapter)
+01:29:33    Compiling notify v8.2.0
+01:29:33    Compiling onig v6.5.3
+01:29:35    Compiling async-priority-channel v0.2.0
+01:29:35    Compiling bincode v1.3.3
+01:29:36    Compiling fnv v1.0.7
+01:29:36    Compiling syntect v5.3.0
+01:29:36    Compiling yazi-scheduler v26.9.1 (B:\source\yazi-scheduler)
+01:29:38    Compiling yazi-watcher v26.9.1 (B:\source\yazi-watcher)
+01:29:38 warning: associated function `refresh` is never used
+01:29:38  --> yazi-watcher\src\proxy.rs:7:16
+01:29:38   |
+01:29:38 6 | impl MgrProxy {
+01:29:38   | ------------- associated function in this implementation
+01:29:38 7 |     pub(crate) fn refresh() {
+01:29:38   |                   ^^^^^^^
+01:29:38   |
+01:29:38   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+01:29:38 
+01:29:46    Compiling yazi-prebuilt v0.1.0
+01:29:47    Compiling yazi-core v26.9.1 (B:\source\yazi-core)
+01:29:48    Compiling lazy_static v1.5.0
+01:29:48    Compiling sharded-slab v0.1.7
+01:29:49    Compiling yazi-proxy v26.9.1 (B:\source\yazi-proxy)
+01:29:52    Compiling matchers v0.2.0
+01:29:52    Compiling tracing-log v0.2.0
+01:29:52    Compiling nu-ansi-term v0.50.3
+01:29:53    Compiling thread_local v1.1.10
+01:29:53    Compiling tracing-subscriber v0.3.23
+01:30:00    Compiling yazi-tui v26.9.1 (B:\source\yazi-tui)
+01:30:02    Compiling yazi-plugin v26.9.1 (B:\source\yazi-plugin)
+01:30:03 warning: `yazi-watcher` (lib) generated 1 warning
+01:30:03    Compiling yazi-parser v26.9.1 (B:\source\yazi-parser)
+01:30:09    Compiling crossbeam-channel v0.5.16
+01:30:10    Compiling yazi-fm v26.9.1 (B:\source\yazi-fm)
+01:30:10    Compiling symlink v0.1.0
+01:30:10    Compiling tracing-appender v0.2.5
+01:30:15    Compiling yazi-actor v26.9.1 (B:\source\yazi-actor)
+01:36:01     Finished `release` profile [optimized] target(s) in 12m 01s
+01:36:01   Installing B:\out\bin\yazi.exe
+01:36:01    Installed package `yazi-fm v26.9.1 (B:\source\yazi-fm)` (executable `yazi.exe`)
+01:36:01 warning: be sure to add `B:\out\bin` to your PATH to be able to run the installed binaries
+01:36:01 The program is bin/yazi.exe
+01:36:01 Windows Defender found nothing.
+01:36:01 
+01:36:01 thread 'main' (8292) panicked at yazi-fs\src\xdg.rs:51:55:
+01:36:01 Failed to get cache directory
+01:36:01 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+01:36:02 Started bin/yazi.exe: it ended with code 0xC0000409
+01:36:02 
+01:36:02 thread 'main' (3404) panicked at yazi-fs\src\xdg.rs:51:55:
+01:36:02 Failed to get cache directory
+01:36:02 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+01:36:02 Started bin/yazi.exe: it ended with code 0xC0000409
+01:36:02 That may only be so in the sandbox, so it's no reason not to install it.
+01:36:02 Finished in 795 seconds
+01:36:02 Installed 26.9.1

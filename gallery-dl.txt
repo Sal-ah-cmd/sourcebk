@@ -1,0 +1,116 @@
+01:22:43 Its site didn't say who keeps this project.
+01:22:43 SourceBK building gallery-dl 1.32.23 for windows-x64, 2027-01-01 01:22
+01:22:43 From https://github.com/mikf/gallery-dl
+01:22:43  * [new tag]         v1.32.23   -> v1.32.23
+01:22:44 HEAD is now at 856b729 release version 1.32.23
+01:22:44 Source is commit 856b72931b3a51fda276e557fd6ad1d266db9940
+01:22:45 Worked out: python-program get {files}/python {out}
+01:22:45 Worked out: python-program wheel {files}/python {out}
+01:22:45 Worked out: online: python-program parts {files}/python {out}
+01:22:45 Worked out: python-program pack {files}/python {out}
+01:22:49 Using python 3.14.11
+01:22:49 Using git-answers 1
+01:22:49 Using door 1
+01:22:49 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py get B:/files/python B:/out
+01:22:49 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:22:49 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:22:51 Connected to pypi.org
+01:22:51 Collecting setuptools
+01:22:51 Connected to files.pythonhosted.org
+01:22:51   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+01:22:51 Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+01:22:52 Installing collected packages: setuptools
+01:22:52 Successfully installed setuptools-84.2.1
+01:22:52 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py wheel B:/files/python B:/out
+01:22:52 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:22:52 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:22:54 Processing .\.
+01:22:54   Preparing metadata (pyproject.toml): started
+01:22:55   Preparing metadata (pyproject.toml): finished with status 'done'
+01:22:55   <string>:20: BuildBackendWarning: Not including file 'data/completion/gallery-dl' since it is not present. Run 'make' to build all automatically generated files.
+01:22:55   <string>:20: BuildBackendWarning: Not including file 'data/completion/_gallery-dl' since it is not present. Run 'make' to build all automatically generated files.
+01:22:55   <string>:20: BuildBackendWarning: Not including file 'data/completion/gallery-dl.fish' since it is not present. Run 'make' to build all automatically generated files.
+01:22:55   <string>:20: BuildBackendWarning: Not including file 'data/man/gallery-dl.1' since it is not present. Run 'make' to build all automatically generated files.
+01:22:55   <string>:20: BuildBackendWarning: Not including file 'data/man/gallery-dl.conf.5' since it is not present. Run 'make' to build all automatically generated files.
+01:22:55   B:\files\python\backend\setuptools\_distutils\dist.py:318: BuildBackendWarning: Unknown distribution option: 'test_suite'
+01:22:55     warnings.warn(msg)
+01:22:55   B:\files\python\backend\setuptools\dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+01:22:55   !!
+01:22:55   
+01:22:55           ********************************************************************************
+01:22:55           Please consider removing the following classifiers in favor of a SPDX license expression:
+01:22:55   
+01:22:55           License :: OSI Approved :: GNU General Public License v2 (GPLv2)
+01:22:55   
+01:22:55           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+01:22:55           ********************************************************************************
+01:22:55   
+01:22:55   !!
+01:22:55     self._finalize_license_expression()
+01:22:55 Building wheels for collected packages: gallery_dl
+01:22:55   Building wheel for gallery_dl (pyproject.toml): started
+01:22:57   Building wheel for gallery_dl (pyproject.toml): finished with status 'done'
+01:22:57   <string>:20: BuildBackendWarning: Not including file 'data/completion/gallery-dl' since it is not present. Run 'make' to build all automatically generated files.
+01:22:57   <string>:20: BuildBackendWarning: Not including file 'data/completion/_gallery-dl' since it is not present. Run 'make' to build all automatically generated files.
+01:22:57   <string>:20: BuildBackendWarning: Not including file 'data/completion/gallery-dl.fish' since it is not present. Run 'make' to build all automatically generated files.
+01:22:57   <string>:20: BuildBackendWarning: Not including file 'data/man/gallery-dl.1' since it is not present. Run 'make' to build all automatically generated files.
+01:22:57   <string>:20: BuildBackendWarning: Not including file 'data/man/gallery-dl.conf.5' since it is not present. Run 'make' to build all automatically generated files.
+01:22:58   B:\files\python\backend\setuptools\_distutils\dist.py:318: BuildBackendWarning: Unknown distribution option: 'test_suite'
+01:22:58     warnings.warn(msg)
+01:22:58   B:\files\python\backend\setuptools\dist.py:765: BuildBackendWarning: License classifiers are deprecated.
+01:22:58   !!
+01:22:58   
+01:22:58           ********************************************************************************
+01:22:58           Please consider removing the following classifiers in favor of a SPDX license expression:
+01:22:58   
+01:22:58           License :: OSI Approved :: GNU General Public License v2 (GPLv2)
+01:22:58   
+01:22:58           See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+01:22:58           ********************************************************************************
+01:22:58   
+01:22:58   !!
+01:22:58     self._finalize_license_expression()
+01:22:58   Created wheel for gallery_dl: filename=gallery_dl-1.32.23-py3-none-any.whl size=781093 sha256=08d44b245eb3776818361a56672d7df2803656166f7ba102835ada08f825600f
+01:22:58   Stored in directory: B:\temp\pip-ephem-wheel-cache-sl711mpf\wheels\e8\f4\19\ad4aea3c3d272623b0bf756d22a96b52dc305265c711ad3936
+01:22:58 Successfully built gallery_dl
+01:22:58 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py parts B:/files/python B:/out
+01:22:58 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:22:58 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:23:00 Processing B:\files\python\wheel\gallery_dl-1.32.23-py3-none-any.whl
+01:23:00 Connected to pypi.org
+01:23:00 Collecting requests>=2.11.0 (from gallery-dl==1.32.23)
+01:23:00 Connected to files.pythonhosted.org
+01:23:00   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+01:23:00 Collecting charset_normalizer<4,>=2 (from requests>=2.11.0->gallery-dl==1.32.23)
+01:23:00   Downloading charset_normalizer-3.5.3-cp314-cp314-win_amd64.whl.metadata (44 kB)
+01:23:00 Collecting idna<4,>=2.5 (from requests>=2.11.0->gallery-dl==1.32.23)
+01:23:00   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+01:23:00 Collecting urllib3<3,>=1.26 (from requests>=2.11.0->gallery-dl==1.32.23)
+01:23:00   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+01:23:00 Collecting certifi>=2023.5.7 (from requests>=2.11.0->gallery-dl==1.32.23)
+01:23:00   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+01:23:00 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+01:23:00 Downloading charset_normalizer-3.5.3-cp314-cp314-win_amd64.whl (218 kB)
+01:23:00 Downloading idna-3.22-py3-none-any.whl (70 kB)
+01:23:01 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+01:23:01 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+01:23:01 Installing collected packages: urllib3, idna, charset_normalizer, certifi, requests, gallery-dl
+01:23:04 Successfully installed certifi-2026.11.20 charset_normalizer-3.5.3 gallery-dl-1.32.23 idna-3.22 requests-2.34.2 urllib3-2.8.1
+01:23:04 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py pack B:/files/python B:/out
+01:23:04 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:23:10 It can be started with gallery-dl
+01:23:14 The program is gallery-dl.exe
+01:23:20 Windows Defender found nothing.
+01:23:22 Failed to find real location of B:\out\python\python.exe
+01:23:22 Usage: python.exe B:\out\gallery-dl.exe [OPTIONS] URL [URL...]
+01:23:22 python.exe B:\out\gallery-dl.exe: error: The following arguments are required: URL
+01:23:22 Use 'gallery-dl --help' to get a list of all options.
+01:23:23 Started gallery-dl.exe: it ended with code 2
+01:23:26 Failed to find real location of B:\out\python\python.exe
+01:23:26 Usage: python.exe B:\out\gallery-dl.exe [OPTIONS] URL [URL...]
+01:23:26 python.exe B:\out\gallery-dl.exe: error: The following arguments are required: URL
+01:23:26 Use 'gallery-dl --help' to get a list of all options.
+01:23:26 Started gallery-dl.exe: it ended with code 2
+01:23:26 That may only be so in the sandbox, so it's no reason not to install it.
+01:23:27 Finished in 43 seconds
+01:23:27 Installed 1.32.23

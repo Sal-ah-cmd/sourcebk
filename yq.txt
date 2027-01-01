@@ -1,0 +1,98 @@
+01:22:44 SourceBK building yq 4.55.1 for windows-x64, 2027-01-01 01:22
+01:22:45 From https://github.com/mikefarah/yq
+01:22:45  * [new tag]         v4.55.1    -> v4.55.1
+01:22:45 HEAD is now at c445872 Bumping version
+01:22:45 Source is commit c445872bc57a912fb752f753abb620fd249f8f09
+01:22:45 Worked out: go mod download
+01:22:45 Worked out: go build -trimpath -buildvcs=false -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/yq.exe .
+01:22:57 Using go 1.27.5
+01:22:57 Using git-answers 1
+01:22:57 Using door 1
+01:22:57 > go mod download
+01:22:57 Connected to proxy.golang.org
+01:23:03 > go build -trimpath -buildvcs=false -p 4 -ldflags "-s -w -X main.version=4.55.1" -o B:/out/yq.exe .
+01:23:26 Windows Defender found nothing.
+01:23:26 Usage:
+01:23:26   yq [flags]
+01:23:26   yq [command]
+01:23:26 
+01:23:26 Examples:
+01:23:26 
+01:23:26 # yq tries to auto-detect the file format based off the extension, and defaults to YAML if it's unknown (or piping through STDIN)
+01:23:26 # Use the '-p/--input-format' flag to specify a format type.
+01:23:26 cat file.xml | yq -p xml
+01:23:26 
+01:23:26 # read the "stuff" node from "myfile.yml"
+01:23:26 yq '.stuff' < myfile.yml
+01:23:26 
+01:23:26 # update myfile.yml in place
+01:23:26 yq -i '.stuff = "foo"' myfile.yml
+01:23:26 
+01:23:26 # print contents of sample.json as idiomatic YAML
+01:23:26 yq -P -oy sample.json
+01:23:26 
+01:23:26 
+01:23:26 Available Commands:
+01:23:26   completion  Generate the autocompletion script for the specified shell
+01:23:26   eval        (default) Apply the expression to each document in each yaml file in sequence
+01:23:26   eval-all    Loads _all_ yaml documents of _all_ yaml files and runs expression once
+01:23:26   help        Help about any command
+01:23:26 
+01:23:26 Flags:
+01:23:26   -C, --colors[=true|false]                                     force print with colors
+01:23:26       --csv-auto-parse[=true|false]                             parse CSV YAML/JSON values (default true)
+01:23:26       --csv-separator char                                      CSV Separator character (default ,)
+01:23:26       --debug-node-info[=true|false]                            debug node info
+01:23:26   -e, --exit-status[=true|false]                                set exit status if there are no matches or null or false is returned
+01:23:26       --expression string                                       forcibly set the expression argument. Useful when yq argument detection thinks your expression is a file.
+01:23:26       --from-file string                                        Load expression from specified file.
+01:23:26   -f, --front-matter string                                     (extract|process) first input as yaml front-matter. Extract will pull out the yaml content, process will run the expression against the yaml content, leaving the remaining data intact
+01:23:26       --header-preprocess[=true|false]                          Slurp any header comments and separators before processing expression. (default true)
+01:23:26   -h, --help[=true|false]                                       help for yq
+01:23:26   -I, --indent int                                              sets indent level for output (default 2)
+01:23:26       --ini-key-value-delimiters string                         sequence of delimiters used to separate keys and values when parsing INI (default "=:")
+01:23:26       --ini-preserve-quotes[=true|false]                        preserve surrounding quotes on INI values during round-trip
+01:23:26   -i, --inplace[=true|false]                                    update the file in place of first file given.
+01:23:26   -p, --input-format string                                     [auto|a|yaml|y|kyaml|ky|json|j|props|p|csv|c|tsv|t|xml|x|base64|base64url|uri|toml|hcl|h|lua|l|ini|i] parse format for input. (default "auto")
+01:23:26       --lua-globals[=true|false]                                output keys as top-level global variables
+01:23:26       --lua-prefix string                                       prefix (default "return ")
+01:23:26       --lua-suffix string                                       suffix (default ";\n")
+01:23:26       --lua-unquoted[=true|false]                               output unquoted string keys (e.g. {foo="bar"})
+01:23:26   -M, --no-colors[=true|false]                                  force print with no colors
+01:23:26   -N, --no-doc[=true|false]                                     Don't print document separators (---)
+01:23:26   -0, --nul-output[=true|false]                                 Use NUL char to separate values. If unwrap scalar is also set, fail if unwrapped scalar contains NUL char.
+01:23:26   -n, --null-input[=true|false]                                 Don't read input, simply evaluate the expression given. Useful for creating docs from scratch.
+01:23:26   -o, --output-format string                                    [auto|a|yaml|y|kyaml|ky|json|j|props|p|csv|c|tsv|t|xml|x|base64|base64url|uri|toml|hcl|h|shell|s|lua|l|ini|i] output format type. (default "auto")
+01:23:26   -P, --prettyPrint[=true|false]                                pretty print, shorthand for '... style = ""'
+01:23:26       --properties-array-brackets[=true|false]                  use [x] in array paths (e.g. for SpringBoot)
+01:23:26       --properties-separator string                             separator to use between keys and values (default " = ")
+01:23:26       --security-allow-write-any-path[=true|false]              Allow split-exp to write to paths outside the current directory.
+01:23:26       --security-disable-env-ops[=true|false]                   Disable env related operations.
+01:23:26       --security-disable-file-ops[=true|false]                  Disable file related operations (e.g. load)
+01:23:26       --security-enable-system-operator[=true|false]            Enable system operator to allow execution of external commands.
+01:23:26       --security-force-never-escape-shell-output[=true|false]   UNSAFE: with -o=shell -r, never quote or escape values (may allow command injection when eval'd)
+01:23:26       --shell-key-separator string                              separator for shell variable key paths (default "_")
+01:23:26   -s, --split-exp string                                        print each result (or doc) into a file named (exp). [exp] argument must return a string. You can use $index in the expression as the result counter. The necessary directories will be created. Paths must stay within the current directory unless --security-allow-write-any-path is set.
+01:23:26       --split-exp-file string                                   Use a file to specify the split-exp expression.
+01:23:26       --string-interpolation[=true|false]                       Toggles strings interpolation of \(exp) (default true)
+01:23:26       --tsv-auto-parse[=true|false]                             parse TSV YAML/JSON values (default true)
+01:23:26   -r, --unwrapScalar                                            unwrap scalar, print the value with no quotes, colours or comments. Defaults to true for yaml (default true)
+01:23:26   -v, --verbose[=true|false]                                    verbose mode
+01:23:26   -V, --version[=true|false]                                    Print version information and quit
+01:23:26       --xml-attribute-prefix string                             prefix for xml attributes (default "+@")
+01:23:26       --xml-content-name string                                 name for xml content (if no attribute name is present). (default "+content")
+01:23:26       --xml-directive-name string                               name for xml directives (e.g. <!DOCTYPE thing cat>) (default "+directive")
+01:23:26       --xml-keep-namespace[=true|false]                         enables keeping namespace after parsing attributes (default true)
+01:23:26       --xml-proc-inst-prefix string                             prefix for xml processing instructions (e.g. <?xml version="1"?>) (default "+p_")
+01:23:26       --xml-raw-token[=true|false]                              enables using RawToken method instead Token. Commonly disables namespace translations. See https://pkg.go.dev/encoding/xml#Decoder.RawToken for details. (default true)
+01:23:26       --xml-skip-directives[=true|false]                        skip over directives (e.g. <!DOCTYPE thing cat>)
+01:23:26       --xml-skip-proc-inst[=true|false]                         skip over process instructions (e.g. <?xml version="1"?>)
+01:23:26       --xml-strict-mode[=true|false]                            enables strict parsing of XML. See https://pkg.go.dev/encoding/xml for more details.
+01:23:26   -c, --yaml-compact-seq-indent[=true|false]                    Use compact sequence indentation where '- ' is considered part of the indentation.
+01:23:26       --yaml-fix-merge-anchor-to-spec[=true|false]              Fix merge anchor to match YAML spec. Will default to true in late 2025
+01:23:26 
+01:23:26 Use "yq [command] --help" for more information about a command.
+01:23:26 
+01:23:26 Started yq.exe: it ended with code 0
+01:23:26 Finished in 41 seconds
+01:23:26 Installed 4.55.1

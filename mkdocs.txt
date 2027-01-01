@@ -1,0 +1,81 @@
+01:22:47 SourceBK building mkdocs 1.6.1 for windows-x64, 2027-01-01 01:22
+01:22:48 From https://github.com/mkdocs/mkdocs
+01:22:48  * [new tag]         1.6.1      -> 1.6.1
+01:22:49 HEAD is now at bb7e8b6 Version 1.6.1. (#3819)
+01:22:49 Source is commit bb7e8b62185b11d9f59bb7f50b13c15134f62f8a
+01:22:49 Worked out: python-program get {files}/python {out}
+01:22:49 Worked out: python-program wheel {files}/python {out}
+01:22:49 Worked out: online: python-program parts {files}/python {out}
+01:22:49 Worked out: python-program pack {files}/python {out}
+01:22:54 Using python 3.14.11
+01:22:54 Using git-answers 1
+01:22:54 Using door 1
+01:22:54 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py get B:/files/python B:/out
+01:22:54 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:22:54 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:22:56 Connected to pypi.org
+01:22:56 Collecting hatchling
+01:22:56 Connected to files.pythonhosted.org
+01:22:56   Downloading hatchling-1.33.0-py3-none-any.whl.metadata (3.9 kB)
+01:22:56 Collecting packaging>=24.2 (from hatchling)
+01:22:56   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+01:22:56 Collecting pathspec>=0.10.1 (from hatchling)
+01:22:56   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+01:22:56 Collecting pluggy>=1.0.0 (from hatchling)
+01:22:56   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+01:22:56 Collecting tomlkit>=0.11.1 (from hatchling)
+01:22:56   Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+01:22:56 Collecting trove-classifiers (from hatchling)
+01:22:56   Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl.metadata (2.4 kB)
+01:22:56 Downloading hatchling-1.33.0-py3-none-any.whl (78 kB)
+01:22:57 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+01:22:57 Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+01:22:57 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+01:22:57 Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+01:22:57 Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
+01:22:57 Installing collected packages: trove-classifiers, tomlkit, pluggy, pathspec, packaging, hatchling
+01:22:57 Successfully installed hatchling-1.33.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 tomlkit-0.15.3 trove-classifiers-2026.9.21.13
+01:22:57 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py wheel B:/files/python B:/out
+01:22:57 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:22:58 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:22:59 Processing .\.
+01:22:59   Preparing metadata (pyproject.toml): started
+01:23:00   Preparing metadata (pyproject.toml): finished with status 'error'
+01:23:00   error: subprocess-exited-with-error
+01:23:00   
+01:23:00   × Preparing metadata (pyproject.toml) did not run successfully.
+01:23:00   │ exit code: 1
+01:23:00   ╰─> [19 lines of output]
+01:23:00       Failed to find real location of T:\python-3.14.11\python\python.exe
+01:23:00       Traceback (most recent call last):
+01:23:00         File "T:\python-3.14.11\python\Lib\site-packages\pip\_vendor\pyproject_hooks\_in_process\_in_process.py", line 406, in <module>
+01:23:00           main()
+01:23:00           ~~~~^^
+01:23:00         File "T:\python-3.14.11\python\Lib\site-packages\pip\_vendor\pyproject_hooks\_in_process\_in_process.py", line 381, in main
+01:23:00           json_out["return_val"] = hook(**hook_input["kwargs"])
+01:23:00                                    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+01:23:00         File "T:\python-3.14.11\python\Lib\site-packages\pip\_vendor\pyproject_hooks\_in_process\_in_process.py", line 184, in prepare_metadata_for_build_wheel
+01:23:00           whl_basename = backend.build_wheel(metadata_directory, config_settings)
+01:23:00         File "B:\files\python\backend\hatchling\build.py", line 58, in build_wheel
+01:23:00           return os.path.basename(next(builder.build(directory=wheel_directory, versions=["standard"])))
+01:23:00                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+01:23:00         File "B:\files\python\backend\hatchling\builders\plugin\interface.py", line 158, in build
+01:23:00           build_hook.initialize(version, build_data)
+01:23:00           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+01:23:00         File "B:\source\hatch_build.py", line 8, in initialize
+01:23:00           from babel.messages.frontend import compile_catalog
+01:23:00       ModuleNotFoundError: No module named 'babel'
+01:23:00       [end of output]
+01:23:00   
+01:23:00   note: This error originates from a subprocess, and is likely not a problem with pip.
+01:23:00 error: metadata-generation-failed
+01:23:00 
+01:23:00 × Encountered error while generating package metadata.
+01:23:00 ╰─> from file:///B:/source
+01:23:00 
+01:23:00 note: This is an issue with the package mentioned above, not pip.
+01:23:00 hint: See above for details.
+01:23:00 The project's own package didn't build.
+01:23:00 It ended with 1.
+01:23:00 mkdocs 1.6.1 didn't build. It stopped at: python-program wheel {files}/python {out}
+It says: error: subprocess-exited-with-error

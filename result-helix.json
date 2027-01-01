@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/helix-editor/helix",
+  "State": "not built",
+  "Minutes": 3.1,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: error: failed to run custom build command for `helix-term v25.7.1 (B:\\source\\helix-term)`"
+}

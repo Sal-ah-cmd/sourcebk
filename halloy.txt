@@ -1,0 +1,716 @@
+01:22:47 SourceBK building halloy 2026.10.1 for windows-x64, 2027-01-01 01:22
+01:22:48 From https://github.com/squidowl/halloy
+01:22:48  * [new tag]         2026.10.1  -> 2026.10.1
+01:22:49 HEAD is now at cc24d08 Merge pull request #2628 from squidowl/update-serde_json
+01:22:49 Source is commit cc24d083fc29c1385e1bb33bd242edf6c0693646
+01:22:49 Worked out: cargo fetch --locked
+01:22:49 Worked out: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+01:23:36 Visual Studio took 37 seconds to say where its compiler is
+01:23:36 Using rust 1.100.0
+01:23:36 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+01:23:36 Using git-answers 1
+01:23:36 Using door 1
+01:23:36 > cargo fetch --locked
+01:24:22 973 parts from crates.io, each with the fingerprint that Cargo.lock names
+01:24:22 Getting cosmic-text from https://github.com/squidowl/cosmic-text at f959ab5f753a911ce3c3649c22494b07da5d5340
+01:24:23 From https://github.com/squidowl/cosmic-text
+01:24:23  * [new ref]         f959ab5f753a911ce3c3649c22494b07da5d5340 -> refs/sourcebk/code
+01:24:25 HEAD is now at f959ab5 fix: color emoji fallback
+01:24:25 Getting cryoglyph from https://github.com/iced-rs/cryoglyph.git at b4576782d7c22ecef973d32cf5b18881ad14fe89
+01:24:26 From https://github.com/iced-rs/cryoglyph
+01:24:26  * [new ref]         b4576782d7c22ecef973d32cf5b18881ad14fe89 -> refs/sourcebk/code
+01:24:26 HEAD is now at b457678 Update `cosmic-text` fork
+01:24:26 Getting dpi, winit from https://github.com/iced-rs/winit.git at 05b8ff17a06562f0a10bb46e6eaacbe2a95cb5ed
+01:24:26 From https://github.com/iced-rs/winit
+01:24:26  * [new ref]         05b8ff17a06562f0a10bb46e6eaacbe2a95cb5ed -> refs/sourcebk/code
+01:24:26 HEAD is now at 05b8ff1 Define `handleUrl` method outside `NSApplicationDelegate`
+01:24:26 Getting iced, iced_beacon, iced_core, iced_debug, iced_devtools, iced_futures, iced_graphics, iced_highlighter, iced_program, iced_renderer, iced_runtime, iced_tiny_skia, iced_wgpu, iced_widget, iced_winit from https://github.com/squidowl/iced at 138b1d0ddc86e108f7d4f25765afca126a8dc166
+01:24:27 From https://github.com/squidowl/iced
+01:24:27  * [new ref]         138b1d0ddc86e108f7d4f25765afca126a8dc166 -> refs/sourcebk/code
+01:24:28 HEAD is now at 138b1d0 Merge pull request #3491 from SulimanAbdulrazzaq/fix/editor-caret-layout-resize
+01:24:28 > cargo install --path . --root B:/out --locked --offline --no-track --force --jobs 4
+01:24:28   Installing halloy v0.1.0 (B:\source)
+01:24:30    Compiling proc-macro2 v1.0.106
+01:24:30    Compiling unicode-ident v1.0.24
+01:24:30    Compiling quote v1.0.45
+01:24:30    Compiling cfg-if v1.0.5
+01:24:30    Compiling windows-link v0.2.1
+01:24:30    Compiling log v0.4.35
+01:24:30    Compiling libm v0.2.16
+01:24:31    Compiling serde_core v1.0.229
+01:24:31    Compiling smallvec v1.16.5
+01:24:31    Compiling autocfg v1.5.0
+01:24:32    Compiling syn v2.0.117
+01:24:32    Compiling syn v3.0.3
+01:24:34    Compiling num-traits v0.2.19
+01:24:34    Compiling windows-sys v0.61.2
+01:24:36    Compiling memchr v2.8.0
+01:24:38    Compiling either v1.15.0
+01:24:38    Compiling arrayvec v0.7.8
+01:24:39    Compiling pin-project-lite v0.2.17
+01:24:39    Compiling thiserror v2.0.21
+01:24:39    Compiling stable_deref_trait v1.2.1
+01:24:39    Compiling bytemuck_derive v1.10.2
+01:24:40    Compiling thiserror-impl v2.0.21
+01:24:40    Compiling scopeguard v1.2.0
+01:24:40    Compiling parking_lot_core v0.9.12
+01:24:40    Compiling lock_api v0.4.14
+01:24:40    Compiling futures-core v0.3.34
+01:24:41    Compiling bytemuck v1.25.0
+01:24:41    Compiling bytes v1.12.1
+01:24:42    Compiling bitflags v2.11.0
+01:24:42    Compiling parking_lot v0.12.5
+01:24:42    Compiling getrandom v0.3.4
+01:24:43    Compiling once_cell v1.21.4
+01:24:43    Compiling serde v1.0.229
+01:24:43    Compiling jobserver v0.1.34
+01:24:43    Compiling serde_derive v1.0.229
+01:24:43    Compiling find-msvc-tools v0.1.9
+01:24:43    Compiling shlex v1.3.0
+01:24:44    Compiling tokio-macros v2.7.0
+01:24:44    Compiling mio v1.2.0
+01:24:44    Compiling socket2 v0.6.5
+01:24:45    Compiling cc v1.2.58
+01:24:46    Compiling libc v0.2.191
+01:24:46    Compiling tokio v1.54.1
+01:24:47    Compiling windows-result v0.4.1
+01:24:47    Compiling windows-strings v0.5.1
+01:24:48    Compiling crossbeam-utils v0.8.21
+01:24:48    Compiling futures-io v0.3.34
+01:24:48    Compiling futures-sink v0.3.34
+01:24:48    Compiling windows_x86_64_msvc v0.52.6
+01:24:48    Compiling synstructure v0.13.2
+01:24:49    Compiling simd-adler32 v0.3.9
+01:24:49    Compiling synstructure v0.14.0
+01:24:49    Compiling zerofrom-derive v0.1.7
+01:24:50    Compiling zerocopy v0.8.48
+01:24:50    Compiling yoke-derive v0.8.4
+01:24:50    Compiling futures-channel v0.3.34
+01:24:50    Compiling zerocopy-derive v0.8.48
+01:24:51    Compiling zerofrom v0.1.7
+01:24:51    Compiling raw-window-handle v0.6.2
+01:24:51    Compiling equivalent v1.0.3
+01:24:52    Compiling foldhash v0.2.0
+01:24:52    Compiling slab v0.4.12
+01:24:52    Compiling cfg_aliases v0.2.1
+01:24:52    Compiling adler2 v2.0.1
+01:24:52    Compiling allocator-api2 v0.2.21
+01:24:52    Compiling yoke v0.8.4
+01:24:53    Compiling displaydoc v0.2.5
+01:24:53    Compiling windows-interface v0.59.3
+01:24:53    Compiling windows-implement v0.60.2
+01:24:54    Compiling crc32fast v1.5.0
+01:24:54    Compiling futures-macro v0.3.34
+01:24:54    Compiling windows-core v0.62.2
+01:24:55    Compiling zerovec-derive v0.11.7
+01:24:56    Compiling crossbeam-epoch v0.9.20
+01:24:56    Compiling futures-task v0.3.34
+01:24:56    Compiling bitflags v1.3.2
+01:24:56    Compiling futures-util v0.3.34
+01:24:57    Compiling zerovec v0.11.9
+01:24:59    Compiling hashbrown v0.17.1
+01:24:59    Compiling miniz_oxide v0.9.1
+01:25:00    Compiling writeable v0.6.4
+01:25:01    Compiling flate2 v1.1.10
+01:25:01    Compiling half v2.7.1
+01:25:01    Compiling core_maths v0.1.1
+01:25:02    Compiling windows-threading v0.2.1
+01:25:02    Compiling rayon-core v1.13.0
+01:25:02    Compiling windows-future v0.3.2
+01:25:02    Compiling crossbeam-deque v0.8.6
+01:25:02    Compiling windows-collections v0.3.2
+01:25:02    Compiling windows-numerics v0.3.1
+01:25:03    Compiling equator-macro v0.4.2
+01:25:03    Compiling profiling-procmacros v1.0.17
+01:25:03    Compiling anyhow v1.0.104
+01:25:04    Compiling profiling v1.0.17
+01:25:04    Compiling equator v0.4.2
+01:25:04    Compiling windows v0.62.2
+01:25:04    Compiling indexmap v2.14.2
+01:25:05    Compiling num-integer v0.1.46
+01:25:06    Compiling unicode-segmentation v1.13.3
+01:25:06    Compiling num-bigint v0.4.6
+01:25:07    Compiling aligned-vec v0.6.4
+01:25:08    Compiling tinystr v0.8.5
+01:25:09    Compiling web-time v1.1.0
+01:25:09    Compiling litemap v0.8.2
+01:25:09    Compiling icu_locale_core v2.4.0
+01:25:09    Compiling num-rational v0.4.2
+01:25:12    Compiling rayon v1.11.0
+01:25:13    Compiling potential_utf v0.1.5
+01:25:13    Compiling zerotrie v0.2.5
+01:25:15    Compiling miniz_oxide v0.8.9
+01:25:16    Compiling nom v8.0.0
+01:25:18    Compiling rustc-hash v2.1.2
+01:25:18    Compiling khronos_api v3.1.0
+01:25:19    Compiling icu_provider v2.4.0
+01:25:20    Compiling v_frame v0.3.9
+01:25:20    Compiling fdeflate v0.3.7
+01:25:21    Compiling font-types v0.11.1
+01:25:21    Compiling as-slice v0.2.1
+01:25:21    Compiling built v0.8.0
+01:25:22    Compiling tinyvec_macros v0.1.1
+01:25:22    Compiling smol_str v0.2.2
+01:25:22    Compiling paste v1.0.15
+01:25:22    Compiling av-scenechange v0.14.1
+01:25:22    Compiling version_check v0.9.5
+01:25:22    Compiling rav1e v0.8.1
+01:25:22    Compiling tinyvec v1.11.0
+01:25:23    Compiling read-fonts v0.37.0
+01:25:23    Compiling slotmap v1.1.1
+01:25:23    Compiling aligned v0.4.3
+01:25:23    Compiling lilt v0.8.1
+01:25:23    Compiling futures-executor v0.3.34
+01:25:23    Compiling cmake v0.1.58
+01:25:24    Compiling tracing-core v0.1.36
+01:25:24    Compiling tracing-attributes v0.1.31
+01:25:25    Compiling arg_enum_proc_macro v0.3.4
+01:25:26    Compiling no_std_io2 v0.9.3
+01:25:26    Compiling quick-error v2.0.1
+01:25:26    Compiling y4m v0.8.0
+01:25:26    Compiling glam v0.33.2
+01:25:26    Compiling dunce v1.0.5
+01:25:27    Compiling pastey v0.1.1
+01:25:27    Compiling xml-rs v0.8.28
+01:25:29    Compiling fs_extra v1.3.0
+01:25:29    Compiling itoa v1.0.18
+01:25:30    Compiling aws-lc-sys v0.47.0
+01:25:32    Compiling gl_generator v0.14.0
+01:25:34    Compiling bitstream-io v4.10.0
+01:25:35    Compiling tracing v0.1.44
+01:25:36    Compiling futures v0.3.34
+01:25:36    Compiling windows-targets v0.52.6
+01:25:36    Compiling iced_core v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\core)
+01:25:38    Compiling av1-grain v0.2.5
+01:25:41    Compiling maybe-rayon v0.1.1
+01:25:41    Compiling hashbrown v0.16.1
+01:25:42    Compiling naga v29.0.3
+01:25:42    Compiling rgb v0.8.53
+01:25:42    Compiling fax_derive v0.2.0
+01:25:43    Compiling num-derive v0.4.2
+01:25:43    Compiling itertools v0.14.0
+01:25:44    Compiling simd_helpers v0.1.0
+01:25:45    Compiling libloading v0.8.9
+01:25:45    Compiling weezl v0.1.12
+01:25:46    Compiling noop_proc_macro v0.3.0
+01:25:46    Compiling unicode-width v0.2.2
+01:25:46    Compiling ash v0.38.0+1.3.281
+01:25:47    Compiling siphasher v1.0.2
+01:25:47    Compiling zune-core v0.5.1
+01:25:47    Compiling rand_core v0.10.1
+01:25:47    Compiling bit-vec v0.9.1
+01:25:47    Compiling imgref v1.12.0
+01:25:48    Compiling fnv v1.0.7
+01:25:48    Compiling new_debug_unreachable v1.0.6
+01:25:48    Compiling loop9 v0.1.5
+01:25:48    Compiling bit-set v0.9.1
+01:25:48    Compiling zune-jpeg v0.5.15
+01:25:51    Compiling codespan-reporting v0.13.1
+01:25:53    Compiling fax v0.2.6
+01:25:57    Compiling glutin_wgl_sys v0.6.1
+01:25:59    Compiling skrifa v0.40.0
+01:26:02    Compiling http v1.5.0
+01:26:06    Compiling zune-inflate v0.2.54
+01:26:06    Compiling spirv v0.4.0+sdk-1.4.341.0
+01:26:10    Compiling avif-serialize v0.8.8
+01:26:11    Compiling encoding_rs v0.8.35
+01:26:11    Compiling getrandom v0.4.3
+01:26:12    Compiling khronos-egl v6.0.0
+01:26:12    Compiling pxfm v0.1.28
+01:26:19    Compiling byteorder-lite v0.1.0
+01:26:20    Compiling rustc-hash v1.1.0
+01:26:20    Compiling lazy_static v1.5.0
+01:26:20    Compiling zeno v0.3.3
+01:26:21    Compiling yazi v0.2.1
+01:26:24    Compiling foldhash v0.1.5
+01:26:24    Compiling bit_field v0.10.3
+01:26:24    Compiling color_quant v1.1.0
+01:26:24    Compiling lebe v0.5.3
+01:26:24    Compiling unicode-script v0.5.8
+01:26:24    Compiling memmap2 v0.9.12
+01:26:25    Compiling hexf-parse v0.2.1
+01:26:25    Compiling fontdb v0.24.0
+01:26:28    Compiling exr v1.74.0
+01:26:39    Compiling gif v0.14.2
+01:26:42    Compiling hashbrown v0.15.5
+01:26:43    Compiling swash v0.2.7
+01:26:46    Compiling symphonia-core v0.5.5
+01:26:50    Compiling image-webp v0.2.4
+01:26:56    Compiling moxcms v0.8.1
+01:27:09    Compiling ravif v0.13.0
+01:27:37    Compiling tiff v0.11.3
+01:27:45    Compiling iced_futures v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\futures)
+01:27:46    Compiling harfrust v0.5.2
+01:28:04    Compiling png v0.18.1
+01:28:09    Compiling wgpu-hal v29.0.3
+01:28:09    Compiling wgpu-types v29.0.3
+01:28:11    Compiling gpu-descriptor-types v0.2.0
+01:28:11    Compiling qoi v0.4.1
+01:28:12    Compiling aho-corasick v1.1.4
+01:28:14    Compiling self_cell v1.2.2
+01:28:14    Compiling float-cmp v0.9.0
+01:28:14    Compiling sys-locale v0.3.2
+01:28:14    Compiling icu_locale_fallback_data v2.4.0
+01:28:15    Compiling zeroize v1.9.1
+01:28:15    Compiling regex-syntax v0.8.10
+01:28:15    Compiling httparse v1.10.1
+01:28:15    Compiling presser v0.3.1
+01:28:16    Compiling rangemap v1.8.0
+01:28:16    Compiling unicode-linebreak v0.1.5
+01:28:16    Compiling base64 v0.22.1
+01:28:17    Compiling unicode-properties v0.1.4
+01:28:17    Compiling smol_str v0.3.6
+01:28:18    Compiling unicode-bidi v0.3.18
+01:28:20    Compiling aws-lc-rs v1.19.0
+01:28:20    Compiling linebender_resource_handle v0.1.1
+01:28:21    Compiling cosmic-text v0.19.0 (B:\files\cargo\projects\cosmic-text-f959ab5f75)
+01:28:22    Compiling regex-automata v0.4.16
+01:28:29    Compiling gpu-allocator v0.28.0
+01:28:32    Compiling strict-num v0.1.1
+01:28:32    Compiling wgpu-naga-bridge v29.0.3
+01:28:33    Compiling image v0.25.10
+01:28:41    Compiling gpu-descriptor v0.3.2
+01:28:43    Compiling ordered-float v5.3.0
+01:28:43    Compiling typenum v1.20.1
+01:28:44    Compiling renderdoc-sys v1.1.0
+01:28:45    Compiling mutate_once v0.1.2
+01:28:45    Compiling cpufeatures v0.3.0
+01:28:45    Compiling arrayref v0.3.9
+01:28:45    Compiling glow v0.17.0
+01:28:45    Compiling range-alloc v0.1.5
+01:28:45    Compiling tiny-skia-path v0.11.4
+01:28:50    Compiling kamadak-exif v0.6.1
+01:28:52    Compiling hybrid-array v0.4.10
+01:28:54    Compiling wgpu-core v29.0.3
+01:28:54    Compiling kurbo v0.11.3
+01:28:56    Compiling bit-vec v0.8.0
+01:28:56    Compiling utf8_iter v1.0.4
+01:28:57    Compiling semver v1.0.27
+01:28:57    Compiling atomic-waker v1.1.2
+01:28:57    Compiling litrs v1.0.0
+01:28:58    Compiling document-features v0.2.12
+01:28:59    Compiling rustc_version v0.4.1
+01:28:59    Compiling icu_collections v2.4.0
+01:29:01    Compiling bit-set v0.8.0
+01:29:01    Compiling svgtypes v0.15.3
+01:29:03    Compiling wgpu-core-deps-windows-linux-android v29.0.3
+01:29:04    Compiling icu_locale_fallback v2.4.0
+01:29:04    Compiling iced_graphics v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\graphics)
+01:29:10    Compiling rustls-pki-types v1.15.1
+01:29:11    Compiling symphonia-metadata v0.5.5
+01:29:14    Compiling png v0.17.16
+01:29:18    Compiling wgpu v29.0.3
+01:29:19    Compiling winapi-util v0.1.11
+01:29:19    Compiling euclid v0.22.14
+01:29:20    Compiling simplecss v0.2.2
+01:29:23    Compiling svg_fmt v0.4.5
+01:29:23    Compiling icu_properties_data v2.4.0
+01:29:24    Compiling data-url v0.3.2
+01:29:25    Compiling pico-args v0.5.0
+01:29:25    Compiling windows_x86_64_msvc v0.48.5
+01:29:26    Compiling icu_normalizer_data v2.4.0
+01:29:26    Compiling windows_x86_64_msvc v0.53.1
+01:29:26    Compiling untrusted v0.9.0
+01:29:27    Compiling xmlwriter v0.1.0
+01:29:28    Compiling thiserror v1.0.69
+01:29:28    Compiling winapi v0.3.9
+01:29:28    Compiling imagesize v0.13.0
+01:29:30    Compiling roxmltree v0.20.0
+01:29:34    Compiling rustls v0.23.48
+01:29:34    Compiling usvg v0.45.1
+01:29:39    Compiling rustls-webpki v0.103.16
+01:29:41    Compiling same-file v1.0.6
+01:29:41    Compiling tiny-skia v0.11.4
+01:29:46    Compiling crypto-common v0.2.2
+01:29:48    Compiling block-buffer v0.12.0
+01:29:48    Compiling chacha20 v0.10.0
+01:29:49    Compiling iced_debug v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\debug)
+01:29:49    Compiling http-body v1.0.1
+01:29:49    Compiling windows-sys v0.52.0
+01:29:50    Compiling windows-result v0.1.2
+01:29:51    Compiling tokio-util v0.7.20
+01:29:53    Compiling vswhom-sys v0.1.3
+01:29:53    Compiling windows-implement v0.57.0
+01:29:53    Compiling thiserror-impl v1.0.69
+01:29:54    Compiling windows-interface v0.57.0
+01:29:55    Compiling static_assertions v1.1.0
+01:29:55    Compiling const-oid v0.10.2
+01:29:55    Compiling subtle v2.6.1
+01:29:55    Compiling icu_calendar_data v2.4.0
+01:29:55    Compiling parking v2.2.1
+01:29:55    Compiling windows-core v0.57.0
+01:29:55    Compiling digest v0.11.3
+01:30:01    Compiling rand v0.10.3
+01:30:04    Compiling resvg v0.45.1
+01:30:08    Compiling walkdir v2.5.0
+01:30:12    Compiling etagere v0.2.15
+01:30:13    Compiling fancy-regex v0.16.2
+01:30:14    Compiling bincode v1.3.3
+01:30:14    Compiling icu_time_data v2.4.0
+01:30:15    Compiling tower-service v0.3.3
+01:30:15    Compiling try-lock v0.2.5
+01:30:15    Compiling lru v0.16.3
+01:30:15    Compiling ntapi v0.4.3
+01:30:15    Compiling percent-encoding v2.3.2
+01:30:18    Compiling cryoglyph v0.1.0 (B:\files\cargo\projects\cryoglyph-b4576782d7)
+01:30:19    Compiling want v0.3.1
+01:30:19    Compiling syntect v5.3.0
+01:30:22    Compiling windows-targets v0.53.5
+01:30:24    Compiling icu_normalizer v2.4.0
+01:30:27    Compiling windows-targets v0.48.5
+01:30:28    Compiling icu_properties v2.4.0
+01:30:34    Compiling android-build v0.1.4
+01:30:36    Compiling windows v0.57.0
+01:30:42    Compiling h2 v0.4.16
+01:30:47    Compiling toml_datetime v0.6.11
+01:30:51    Compiling serde_spanned v0.6.9
+01:30:53    Compiling guillotiere v0.6.2
+01:30:57    Compiling symphonia-utils-xiph v0.5.5
+01:30:58    Compiling iced_runtime v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\runtime)
+01:31:03    Compiling softbuffer v0.4.8
+01:31:07    Compiling calendrical_calculations v0.2.4
+01:31:08    Compiling winit v0.30.8 (B:\files\cargo\projects\winit-05b8ff17a0)
+01:31:08 warning: trailing semicolon in macro used in expression position
+01:31:08   --> B:\files\cargo\projects\winit-05b8ff17a0\build.rs:8:5
+01:31:08    |
+01:31:08  8 | /     cfg_aliases! {
+01:31:08  9 | |         // Systems.
+01:31:08 10 | |         android_platform: { target_os = "android" },
+01:31:08 11 | |         web_platform: { all(target_family = "wasm", target_os = "unknown") },
+01:31:08 ...  |
+01:31:08 22 | |         orbital_platform: { redox },
+01:31:08 23 | |     }
+01:31:08    | |_____^
+01:31:08    |
+01:31:08    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:08    = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+01:31:08    = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+01:31:08    = note: this warning originates in the macro `$crate::cfg_aliases` which comes from the expansion of the macro `cfg_aliases` (in Nightly builds, run with -Z macro-backtrace for more info)
+01:31:08 
+01:31:08 warning: trailing semicolon in macro used in expression position
+01:31:08   --> B:\files\cargo\projects\winit-05b8ff17a0\build.rs:8:5
+01:31:08    |
+01:31:08  8 | /     cfg_aliases! {
+01:31:08  9 | |         // Systems.
+01:31:08 10 | |         android_platform: { target_os = "android" },
+01:31:08 11 | |         web_platform: { all(target_family = "wasm", target_os = "unknown") },
+01:31:08 ...  |
+01:31:08 22 | |         orbital_platform: { redox },
+01:31:08 23 | |     }
+01:31:08    | |_____^
+01:31:08    |
+01:31:08    = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+01:31:08    = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+01:31:08    = note: this warning originates in the macro `$crate::cfg_aliases` which comes from the expansion of the macro `cfg_aliases` (in Nightly builds, run with -Z macro-backtrace for more info)
+01:31:08 
+01:31:09    Compiling kurbo v0.10.4
+01:31:09 warning: `winit` (build script) generated 91 warnings (89 duplicates)
+01:31:09    Compiling typeid v1.0.3
+01:31:11    Compiling fastrand v2.3.0
+01:31:12    Compiling winnow v0.7.15
+01:31:15    Compiling vcpkg v0.2.15
+01:31:16    Compiling ixdtf v0.6.7
+01:31:16    Compiling icu_plurals_data v2.4.0
+01:31:16    Compiling error-code v3.3.2
+01:31:17    Compiling zmij v1.0.21
+01:31:17    Compiling pkg-config v0.3.32
+01:31:17    Compiling icu_decimal_data v2.4.0
+01:31:17    Compiling toml_write v0.1.2
+01:31:17    Compiling unicode-xid v0.2.6
+01:31:17    Compiling toml_edit v0.22.27
+01:31:17    Compiling libsqlite3-sys v0.38.2
+01:31:18    Compiling clipboard-win v5.4.1
+01:31:19    Compiling icu_calendar v2.4.0
+01:31:19    Compiling iced_tiny_skia v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\tiny_skia)
+01:31:23    Compiling iced_wgpu v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\wgpu)
+01:31:28    Compiling hyper v1.9.0
+01:31:29    Compiling idna_adapter v1.2.1
+01:31:29    Compiling windows-sys v0.48.0
+01:31:33    Compiling windows-sys v0.60.2
+01:31:35    Compiling two-face v0.5.2+bat-0.26.1
+01:31:36    Compiling vswhom v0.1.0
+01:31:38    Compiling tokio-rustls v0.26.6
+01:31:39    Compiling sha1 v0.11.0
+01:31:40    Compiling event-listener v5.4.2
+01:31:40    Compiling phf_shared v0.13.1
+01:31:40    Compiling fixed_decimal v0.7.3
+01:31:42    Compiling windows-registry v0.6.1
+01:31:42    Compiling sync_wrapper v1.0.2
+01:31:42    Compiling icu_locale_data v2.4.0
+01:31:43    Compiling data-encoding v2.11.1
+01:31:43    Compiling cursor-icon v1.2.0
+01:31:43    Compiling dpi v0.1.1 (B:\files\cargo\projects\winit-05b8ff17a0\dpi)
+01:31:43    Compiling ipnet v2.12.0
+01:31:43    Compiling erased-serde v0.4.10
+01:31:43    Compiling icu_datetime_data v2.4.0
+01:31:44    Compiling jiff-tzdb v0.1.9
+01:31:44    Compiling tower-layer v0.3.3
+01:31:45    Compiling winnow v1.0.1
+01:31:45    Compiling serde_json v1.0.157
+01:31:45    Compiling unicase v2.9.0
+01:31:45    Compiling toml_parser v1.1.5+spec-1.1.0
+01:31:45    Compiling mime_guess v2.0.5
+01:31:45    Compiling convert_case v0.10.0
+01:31:46    Compiling tower v0.5.3
+01:31:46    Compiling jiff-tzdb-platform v0.1.3
+01:31:46    Compiling hyper-util v0.1.20
+01:31:46    Compiling tungstenite v0.30.0
+01:31:49 warning: variable `dwStyle` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:224:5
+01:31:49     |
+01:31:49 224 |     dwStyle: u32,
+01:31:49     |     ^^^^^^^ help: convert the identifier to snake case: `dw_style`
+01:31:49     |
+01:31:49     = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+01:31:49 
+01:31:49 warning: variable `bMenu` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:225:5
+01:31:49     |
+01:31:49 225 |     bMenu: BOOL,
+01:31:49     |     ^^^^^ help: convert the identifier to snake case: `b_menu`
+01:31:49 
+01:31:49 warning: variable `dwExStyle` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:226:5
+01:31:49     |
+01:31:49 226 |     dwExStyle: u32,
+01:31:49     |     ^^^^^^^^^ help: convert the identifier to snake case: `dw_ex_style`
+01:31:49 
+01:31:49 warning: variable `pointerId` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:231:5
+01:31:49     |
+01:31:49 231 |     pointerId: u32,
+01:31:49     |     ^^^^^^^^^ help: convert the identifier to snake case: `pointer_id`
+01:31:49 
+01:31:49 warning: variable `entriesCount` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:232:5
+01:31:49     |
+01:31:49 232 |     entriesCount: *mut u32,
+01:31:49     |     ^^^^^^^^^^^^ help: convert the identifier to snake case: `entries_count`
+01:31:49 
+01:31:49 warning: variable `pointerCount` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:233:5
+01:31:49     |
+01:31:49 233 |     pointerCount: *mut u32,
+01:31:49     |     ^^^^^^^^^^^^ help: convert the identifier to snake case: `pointer_count`
+01:31:49 
+01:31:49 warning: variable `pointerInfo` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:234:5
+01:31:49     |
+01:31:49 234 |     pointerInfo: *mut POINTER_INFO,
+01:31:49     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `pointer_info`
+01:31:49 
+01:31:49 warning: variable `pointerId` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:237:63
+01:31:49     |
+01:31:49 237 | pub type SkipPointerFrameMessages = unsafe extern "system" fn(pointerId: u32) -> BOOL;
+01:31:49     |                                                               ^^^^^^^^^ help: convert the identifier to snake case: `pointer_id`
+01:31:49 
+01:31:49 warning: variable `pointerDeviceRect` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:240:5
+01:31:49     |
+01:31:49 240 |     pointerDeviceRect: *mut RECT,
+01:31:49     |     ^^^^^^^^^^^^^^^^^ help: convert the identifier to snake case: `pointer_device_rect`
+01:31:49 
+01:31:49 warning: variable `displayRect` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:241:5
+01:31:49     |
+01:31:49 241 |     displayRect: *mut RECT,
+01:31:49     |     ^^^^^^^^^^^ help: convert the identifier to snake case: `display_rect`
+01:31:49 
+01:31:49 warning: variable `pointerId` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:245:31
+01:31:49     |
+01:31:49 245 |     unsafe extern "system" fn(pointerId: u32, touchInfo: *mut POINTER_TOUCH_INFO) -> BOOL;
+01:31:49     |                               ^^^^^^^^^ help: convert the identifier to snake case: `pointer_id`
+01:31:49 
+01:31:49 warning: variable `touchInfo` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:245:47
+01:31:49     |
+01:31:49 245 |     unsafe extern "system" fn(pointerId: u32, touchInfo: *mut POINTER_TOUCH_INFO) -> BOOL;
+01:31:49     |                                               ^^^^^^^^^ help: convert the identifier to snake case: `touch_info`
+01:31:49 
+01:31:49 warning: variable `pointId` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:248:31
+01:31:49     |
+01:31:49 248 |     unsafe extern "system" fn(pointId: u32, penInfo: *mut POINTER_PEN_INFO) -> BOOL;
+01:31:49     |                               ^^^^^^^ help: convert the identifier to snake case: `point_id`
+01:31:49 
+01:31:49 warning: variable `penInfo` should have a snake case name
+01:31:49    --> B:\files\cargo\projects\winit-05b8ff17a0\src\platform_impl\windows\util.rs:248:45
+01:31:49     |
+01:31:49 248 |     unsafe extern "system" fn(pointId: u32, penInfo: *mut POINTER_PEN_INFO) -> BOOL;
+01:31:49     |                                             ^^^^^^^ help: convert the identifier to snake case: `pen_info`
+01:31:49 
+01:31:51    Compiling phf v0.13.1
+01:31:51    Compiling event-listener-strategy v0.5.4
+01:31:51    Compiling sysinfo v0.33.1
+01:31:52    Compiling icu_time v2.4.0
+01:31:53    Compiling iced_highlighter v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\highlighter)
+01:31:54    Compiling arboard v3.6.1
+01:31:54    Compiling winreg v0.52.0
+01:31:54    Compiling idna v1.1.0
+01:31:57 warning: `winit` (lib) generated 14 warnings
+01:31:57    Compiling iced_renderer v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\renderer)
+01:31:57    Compiling toml v0.8.23
+01:31:58    Compiling futures-lite v2.6.1
+01:31:59    Compiling iced_program v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\program)
+01:31:59    Compiling form_urlencoded v1.2.2
+01:31:59    Compiling rustls-platform-verifier v0.7.1
+01:31:59    Compiling socket2 v0.5.10
+01:32:00    Compiling uuid v1.29.0
+01:32:01    Compiling toml_datetime v1.1.3+spec-1.1.0
+01:32:02    Compiling serde_spanned v1.1.3
+01:32:03    Compiling tokio-stream v0.1.19
+01:32:03    Compiling concurrent-queue v2.5.0
+01:32:03    Compiling async-trait v0.1.92
+01:32:04    Compiling itertools v0.15.0
+01:32:05    Compiling konst_macro_rules v0.2.19
+01:32:06    Compiling toml_writer v1.2.0+spec-1.1.0
+01:32:07    Compiling mime v0.3.17
+01:32:08    Compiling heck v0.5.0
+01:32:09    Compiling iri-string v0.7.12
+01:32:09    Compiling option-ext v0.2.0
+01:32:09    Compiling by_address v1.2.1
+01:32:11    Compiling base64 v0.13.1
+01:32:12    Compiling jiff-core v0.1.4
+01:32:15    Compiling jiff v0.2.41
+01:32:16    Compiling tower-http v0.6.8
+01:32:16    Compiling async-http-proxy v1.2.5
+01:32:16    Compiling palette_derive v0.7.7
+01:32:17    Compiling dirs-sys v0.5.0
+01:32:18    Compiling strum_macros v0.28.0
+01:32:18    Compiling irc_proto v0.1.0 (B:\source\irc\proto)
+01:32:21    Compiling fast-socks5 v1.0.0
+01:32:23    Compiling toml v1.2.1+spec-1.1.0
+01:32:23    Compiling konst v0.2.20
+01:32:23    Compiling async-channel v2.5.0
+01:32:24    Compiling cfb v0.14.0
+01:32:25    Compiling url v2.5.8
+01:32:26    Compiling iced_winit v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\winit)
+01:32:26 warning: unused variable: `clipboard_kind`
+01:32:26   --> B:\files\cargo\projects\iced-138b1d0ddc\winit\src\clipboard.rs:56:13
+01:32:26    |
+01:32:26 56 |             clipboard_kind: ClipboardKind,
+01:32:26    |             ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_clipboard_kind`
+01:32:26    |
+01:32:26    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+01:32:26 
+01:32:26 warning: unused variable: `clipboard_kind`
+01:32:26    --> B:\files\cargo\projects\iced-138b1d0ddc\winit\src\clipboard.rs:125:13
+01:32:26     |
+01:32:26 125 |             clipboard_kind: ClipboardKind,
+01:32:26     |             ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_clipboard_kind`
+01:32:26 
+01:32:29 warning: `iced_winit` (lib) generated 2 warnings (run `cargo fix --lib -p iced_winit` to apply 2 suggestions)
+01:32:32    Compiling icu_decimal v2.4.0
+01:32:34    Compiling icu_plurals v2.4.0
+01:32:35    Compiling embed-resource v2.5.2
+01:32:35    Compiling iced_widget v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc\widget)
+01:32:36    Compiling winreg v0.56.0
+01:32:36    Compiling hyper-rustls v0.27.7
+01:32:36    Compiling tokio-tungstenite v0.30.0
+01:32:37    Compiling derive_more-impl v2.1.1
+01:32:37    Compiling const_format_proc_macros v0.2.37
+01:32:37    Compiling piper v0.2.5
+01:32:38    Compiling http-body-util v0.1.3
+01:32:38    Compiling interprocess v1.2.1
+01:32:38    Compiling regex v1.12.3
+01:32:38    Compiling unicode-normalization v0.1.25
+01:32:39    Compiling icu_pattern v0.5.1
+01:32:40    Compiling hashlink v0.12.2
+01:32:40    Compiling ppv-lite86 v0.2.21
+01:32:40    Compiling approx v0.5.1
+01:32:41    Compiling keyring-core v1.0.1
+01:32:41    Compiling fallible-iterator v0.3.0
+01:32:41    Compiling widestring v1.2.1
+01:32:41    Compiling fallible-streaming-iterator v0.1.9
+01:32:42    Compiling cpal v0.18.2
+01:32:42    Compiling extended v0.1.0
+01:32:42    Compiling base64 v0.23.1
+01:32:43    Compiling data v0.1.0 (B:\source\data)
+01:32:43    Compiling byteorder v1.5.0
+01:32:44    Compiling async-task v4.7.1
+01:32:44    Compiling palette_math v0.7.7
+01:32:44    Compiling blocking v1.6.2
+01:32:44    Compiling derive_more v2.1.1
+01:32:44    Compiling palette v0.7.7
+01:32:44    Compiling windows-native-keyring-store v1.1.0
+01:32:45    Compiling reqwest v0.13.5
+01:32:46    Compiling display-info v0.5.10
+01:32:47    Compiling symphonia-format-riff v0.5.5
+01:32:50    Compiling rusqlite v0.40.2
+01:32:52    Compiling rand_chacha v0.10.0
+01:32:53    Compiling icu_datetime v2.4.0
+01:32:53    Compiling unicode-security v0.1.2
+01:32:54    Compiling sanitize-filename v0.6.0
+01:32:54    Compiling iced v0.15.0-dev (B:\files\cargo\projects\iced-138b1d0ddc)
+01:32:55    Compiling const_format v0.2.37
+01:32:55    Compiling irc v0.1.0 (B:\source\irc)
+01:32:58    Compiling icu_locale v2.4.0
+01:33:00    Compiling embed-resource v3.0.12
+01:33:01    Compiling windows_exe_info v0.4.2
+01:33:01    Compiling serde-untagged v0.1.9
+01:33:02    Compiling infer v0.22.0
+01:33:04    Compiling strum v0.28.0
+01:33:04    Compiling jiff-icu v0.2.4
+01:33:05    Compiling dirs v7.0.0
+01:33:05    Compiling emojis v0.9.1
+01:33:07    Compiling symphonia-bundle-flac v0.5.5
+01:33:08    Compiling symphonia-codec-vorbis v0.5.5
+01:33:10    Compiling symphonia-format-ogg v0.5.5
+01:33:13    Compiling symphonia-format-isomp4 v0.5.5
+01:33:14    Compiling netwatcher v0.8.0
+01:33:14    Compiling mundy v0.2.3
+01:33:14    Compiling sha2 v0.11.1
+01:33:18    Compiling symphonia-bundle-mp3 v0.5.5
+01:33:19    Compiling fancy-regex v0.20.0
+01:33:20    Compiling symphonia-codec-aac v0.5.5
+01:33:21    Compiling symphonia-codec-pcm v0.5.5
+01:33:22    Compiling nucleo-matcher v0.3.1
+01:33:22    Compiling errno v0.3.14
+01:33:23    Compiling spinning v0.1.0
+01:33:23    Compiling serde_ignored v0.1.14
+01:33:23    Compiling windows-version v0.1.7
+01:33:23    Compiling signal-hook v0.4.6
+01:33:24    Compiling any_ascii v0.3.3
+01:33:24    Compiling dasp_sample v0.11.0
+01:33:24    Compiling xdg v3.0.0
+01:33:24    Compiling seahash v4.1.0
+01:33:24    Compiling to_method v1.1.0
+01:33:24    Compiling rfd v0.18.0
+01:33:24    Compiling intmap v0.7.1
+01:33:25    Compiling html-escape v0.3.0
+01:33:25    Compiling version-compare v0.2.1
+01:33:25    Compiling hex v0.4.3
+01:33:30    Compiling tauri-winrt-notification v0.8.1
+01:33:32    Compiling signal-hook-registry v1.4.8
+01:33:32    Compiling symphonia v0.5.5
+01:33:33    Compiling halloy v0.1.0 (B:\source)
+01:33:34    Compiling rand_distr v0.6.0
+01:33:34    Compiling rtrb v0.3.5
+01:33:34    Compiling open v5.4.5
+01:33:35    Compiling rodio v0.23.0
+01:33:38    Compiling notify-rust v4.18.2
+01:33:40    Compiling uptime_lib v0.3.1
+01:33:40    Compiling fern v0.7.1
+01:33:42    Compiling bytesize v2.7.0
+01:33:43    Compiling strsim v0.11.1
+01:33:49    Compiling ipc v0.1.0 (B:\source\ipc)
+01:37:26 warning: unused dependency `signal-hook`
+01:37:26    --> Cargo.toml:104:1
+01:37:26     |
+01:37:26 104 | signal-hook = "0.4"
+01:37:26     | ^^^^^^^^^^^^^^^^^^^
+01:37:26     |
+01:37:26     = note: `cargo::unused_dependencies` is set to `warn` by default
+01:37:26 help: consider removing the dependency on `signal-hook`
+01:37:26 warning: `halloy` (manifest) generated 1 warning
+01:37:26     Finished `release` profile [optimized] target(s) in 12m 58s
+01:37:27   Installing B:\out\bin\halloy.exe
+01:37:27    Installed package `halloy v0.1.0 (B:\source)` (executable `halloy.exe`)
+01:37:27 warning: be sure to add `B:\out\bin` to your PATH to be able to run the installed binaries
+01:37:27 The program is bin/halloy.exe
+01:37:28 Windows Defender found nothing.
+01:37:31 Started bin/halloy.exe: it stayed open, with a window called "Welcome – Halloy"
+01:37:31 Finished in 884 seconds
+01:37:31 Installed 2026.10.1

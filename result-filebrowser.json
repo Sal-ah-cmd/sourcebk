@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/filebrowser/filebrowser",
+  "State": "built, and answers in a terminal: Error: unknown flag: --version",
+  "Minutes": 1.3,
+  "MB": 25.0,
+  "Work": 668.0,
+  "Seconds": 68,
+  "Trial": "good",
+  "Start": "filebrowser.exe",
+  "Window": "",
+  "Said": "filebrowser 2.63.23 is installed."
+}
