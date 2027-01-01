@@ -110,7 +110,8 @@ sealed class WebPart(string id) : Page
             Ui.Note(Ui.Heading(Lang.Web.Title), Ui.Text(address != null ? Lang.Web.On(address) : Lang.Web.Off), Ui.Flow(Ui.Button(Lang.Programs.Open, () => Rows.Open(Shell, entry), address == null ? "main" : ""),
                 address == null ? null : Ui.Button(Lang.Web.Copy, () => Copy(address)), address == null ? null : Ui.Button(Lang.Web.Stop, () => Do(Library.Close, Lang.Web.Stopped(name))))),
             Ui.Text(Lang.Web.About), Ui.Text(Lang.Web.Saved),
-            Ui.Rows([Ui.Setting(Lang.Web.Alone, Lang.Web.AloneAbout, Ui.Switch(Lang.Web.Alone, entry.Choices.Alone, alone => Do(e => Library.Alone(e, alone))))]),
+            Ui.Rows([Ui.Setting(Lang.Web.Alone, Lang.Web.AloneAbout, Ui.Switch(Lang.Web.Alone, entry.Choices.Alone, alone => Do(e => Library.Alone(e, alone)))),
+                entry.Choices.Install != null ? Ui.Quiet(Lang.Tabs.NoShortcuts) : Ui.Setting(Lang.Tabs.Desktop, Lang.Tabs.DesktopAbout, Ui.Switch(Lang.Tabs.Desktop, entry.Choices.Desktop ?? Library.Settings.DesktopShortcuts, on => Do(e => Library.Launch(e, c => c with { Desktop = on }))))]),
             Ui.Quiet(Lang.Web.Ends));
     }
 }

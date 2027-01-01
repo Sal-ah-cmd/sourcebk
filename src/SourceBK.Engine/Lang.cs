@@ -741,6 +741,8 @@ public static class Lang
             Ends = "SourceBK stops handing them out after twelve hours without a request, and when you sign out of Windows. Then open it from here or the Start menu again. A bookmark alone doesn't start it.",
             Alone = "Keep it off the internet", AloneAbout = "Your browser then refuses whatever its pages want to load from elsewhere or send there. Some need that, for maps or fonts. A link that you click still opens.",
             Stop = "Stop it", Copy = "Copy the address", Off = "It isn't open now.";
+        public const string IsAlone = "Its pages don't get to the internet.", IsOnline = "Its pages get to the internet.";
+        public static string IsNot(string name) => $"{name} isn't a web app.";
         public static string On(string address) => $"It's at {address} now.";
         public static string NoAnswer(string name) => $"{name} doesn't answer. Try it again in a moment.";
         public static string Taken(string name, int port) => $"Another program on this PC uses the place where {name} has its pages (port {port}). What you've saved in {name} belongs to that place, so SourceBK doesn't pick another one. Close that program and try again.";
@@ -1288,14 +1290,23 @@ public static class Lang
                                                        "back" instead of a source takes that back.
             sourcebk move <program> <drive>            Moves it to another drive, and with "back" into the library again
             sourcebk kind <program> [what]             Shows what it is, or changes that to "app", "command", "files",
-                                                       "extension", "add-on" or "font". "original" is what SourceBK found. Commands
-                                                       work in every terminal.
+                                                       "web app", "extension", "add-on" or "font". "original" is what SourceBK
+                                                       found. Commands work in every terminal.
             sourcebk open-with <program> [other]       Which program opens it, if what was built needs another one. With a
                                                        program's file or the name of one from your library, that one does from
                                                        now on, for all files of this kind.
             sourcebk plugins                           The plugins, and which are on. "on", "off", "remove" and "back" with a
                                                        name change that. "look" and "add" with a folder or a zip show what's in
                                                        one and add it.
+            sourcebk projects [project] [what]         What you're making, and the programs it needs. "add <folder>" adds a folder
+                                                       of yours. After a project's name, "use <program>" puts a program on its
+                                                       list in the version that's installed, with "newer" also any newer one,
+                                                       and "drop <program>" takes it off. "get" shows where the missing ones are
+                                                       from, "get add" adds them, and "remove" takes the project out again.
+            sourcebk collections [name] [what]         Your own groups of programs. "add <program>" and "drop <program>"
+                                                       change what's in one, and "delete" takes it away.
+            sourcebk web <program> [what]              Where a web app is in your browser. "close" closes it, "alone" keeps it
+                                                       off the internet, and "online" lets it in again.
             sourcebk places <add-on>                   Shows where it goes. "add <folder>" and "remove <folder>" change that,
                                                        and "replace <folder>" also if there's one that SourceBK didn't put there.
             sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its

@@ -40,9 +40,10 @@ static class Images
     /// <summary>An icon file as a picture to show. Kept, because the library asks for the same ones all the time.</summary>
     static Bitmap? Of(string file)
     {
-        if (Known.TryGetValue(file, out Bitmap? there)) return there;
+        string key = $"{file}|{File.GetLastWriteTimeUtc(file).Ticks}"; // Another version can have another one in the same place.
+        if (Known.TryGetValue(key, out Bitmap? there)) return there;
         if (Known.Count > 200) Known.Clear();
-        try { return Known[file] = Shown(File.ReadAllBytes(file)); }
+        try { return Known[key] = Shown(File.ReadAllBytes(file)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 

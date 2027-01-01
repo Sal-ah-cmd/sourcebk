@@ -291,7 +291,7 @@ sealed class ProgramPage(string id) : Page
             bool back = not != null, passed = back && entry.Choices.Passed;
             title = passed ? Lang.Program.Passed(Ui.Named(entry, entry.Installed.Version), Ui.Called(not!, false)) : back ? Lang.Program.WentBack(Ui.Named(entry, entry.Installed.Version)) : found == null ? stays ? Lang.Program.Stays(name, have) : code ? Lang.Program.UpToDate(name) : Lang.Program.UpToDate(Ui.Named(entry, entry.Installed.Version))
                 : !Versions.IsCode(found) ? Lang.Program.IsOut(Ui.Named(entry, found)) : Address.Folder(source) ? Lang.Program.FolderChanged(name) : !git ? Lang.Program.NewerFile(name) : Lang.Program.NewerCode(name);
-            about = checking ? Lang.Program.LookingForNew : passed ? Lang.Program.PassedAbout(Ui.Called(not!, false)) : back ? Lang.Program.Skipped(Ui.Called(not!, false)) : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : stays ? Lang.Program.Picked : entry.Installed.File != null ? Lang.Makers.Downloaded(entry.Choices.Checked is { } seen ? Ui.When(seen) : null, Ui.When(entry.Installed.Date)) : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
+            about = checking ? Lang.Program.LookingForNew : passed ? Lang.Program.PassedAbout(Ui.Called(not!, false)) : back ? Lang.Program.Skipped(Ui.Called(not!, false)) : found != null ? Lang.Program.YouHave(have, Say.Wait(Library, entry, found)) : entry.Choices.HeldBy.Count > 0 ? Lang.Projects.Holds(entry.Choices.HeldBy, have) : stays ? Lang.Program.Picked : entry.Installed.File != null ? Lang.Makers.Downloaded(entry.Choices.Checked is { } seen ? Ui.When(seen) : null, Ui.When(entry.Installed.Date)) : Lang.Program.Built(entry.Choices.Checked is { } last ? Ui.When(last) : null, Ui.When(entry.Installed.Date), code ? have : null);
             Start();
             if (found != null)
             {
@@ -358,6 +358,7 @@ sealed class ProgramPage(string id) : Page
     /// <summary>When newer versions go in. The first choice is what the settings say for all programs.</summary>
     Control Updates(Entry entry)
     {
+        if (entry.Choices.HeldBy.Count > 0 && entry.Installed != null) return Ui.Text(Lang.Projects.Holds(entry.Choices.HeldBy, Versions.Pretty(entry.Installed.Version)));
         if (entry.Choices.Version != null) return Ui.Row(12, Ui.Text(Lang.Tabs.ByHand), Ui.Button(Lang.Picking.Follow, () => { Library.Change(entry, c => c with { Version = null }); Redraw(); }));
         List<(string, (bool?, int?))> options;
         if (Address.Local(entry.Recipe.Source)) options = [(Lang.Tabs.ByHand, (null, null)), (Lang.Tabs.WhenChanged, (true, null))];

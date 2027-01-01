@@ -16,6 +16,9 @@ sealed class LibraryPage : Page
     List<Shelved> all = [];
     bool measuring;
 
+    /// <summary>The user's own group that's showing. Null is the whole library.</summary>
+    public string? Group { get; set; }
+
     public LibraryPage()
     {
         AutomationProperties.SetName(search, Lang.Shelf.Search);
@@ -56,6 +59,19 @@ sealed class LibraryPage : Page
         Button add = Ui.Button(Lang.Add.Title, () => Shell.Open(new AddPage()), "main");
         (search.Parent as Panel)?.Children.Remove(search);
         (shown.Parent as Panel)?.Children.Remove(shown);
+        int programs = all.Count;
+        Collection? group = Group == null ? null : Library.Collection(Group);
+        if (group != null)
+        {
+            DateTimeOffset when = DateTimeOffset.UtcNow;
+            all = [.. all.Where(s => Library.In(group, s.Entry, when))];
+            Button edit = Ui.Button(Lang.Collections.Edit, () => Shell.Open(new CollectionPage(group)));
+            Control name = Ui.Column(2, Ui.Title(group.Name), group.When is { } rule ? Ui.Quiet(Lang.Collections.Says(rule)) : null);
+            if (all.Count == 0) return Ui.Column(16, Ui.Ends(name, edit), Ui.Note(Ui.Text(group.When == null ? Lang.Collections.Empty : Lang.Collections.EmptyRule)));
+            filter = filter with { Kind = null, Category = null, Tag = null, Status = null };
+            Fill();
+            return Ui.Column(16, Ui.Ends(name, Ui.Row(8, all.Count > 1 ? search : null, edit)), shown);
+        }
         if (all.Count == 0) return Ui.Column(16, Ui.Title(Lang.Pages.Library), Ui.Note(Ui.Heading(Lang.Shelf.Empty), Ui.Text(Lang.Shelf.EmptyAbout), Ui.Flow(add)));
 
         // What isn't there anymore can't be picked anymore.
@@ -66,7 +82,7 @@ sealed class LibraryPage : Page
         static string? Still(string? picked, List<(string Name, int)> there) => there.Exists(t => t.Name == picked) ? picked : null;
         filter = filter with { Kind = Still(filter.Kind, kinds), Category = Still(filter.Category, categories), Tag = Still(filter.Tag, tags), Status = filter.Status is { } s && states.Contains(s) ? s : null };
         Fill();
-        Control top = Ui.Ends(Ui.Title(Lang.Pages.Library), Ui.Row(8, all.Count > 1 ? search : null, add));
+        Control top = Ui.Ends(Ui.Title(Lang.Pages.Library), Ui.Row(8, all.Count > 1 ? search : null, programs > 1 && now.Collections.Count == 0 ? Ui.Button(Lang.Collections.New, () => Shell.Open(new CollectionPage())) : null, add));
         if (all.Count == 1) return Ui.Column(16, top, Rows.Low(Shell), shown);
 
         Control Pick<T>(string name, List<(string, T)> options, T picked, Action<T> pick) => Ui.Small(name, options, picked, value => { pick(value); Fill(); });

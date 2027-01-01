@@ -156,6 +156,14 @@ sealed class CustomizePart : Page
             AutomationProperties.SetItemStatus(chip, now ? Lang.Sorting.Picked : "");
             return chip;
         }
+        Button Group(Collection one)
+        {
+            bool now = one.Programs.Contains(entry.Id);
+            Button chip = Ui.Button(one.Name, async () => { await Shell.Try(() => Library.Collect(one.Name, entry, !now)); Redraw(); }, "chip");
+            chip.Classes.Set("here", now);
+            AutomationProperties.SetItemStatus(chip, now ? Lang.Sorting.Picked : "");
+            return chip;
+        }
         Button Word(string name)
         {
             Button word = Ui.Button($"{name}  ×", () => { Library.Tag(entry, tags.Where(t => t != name)); Redraw(); }, "chip");
@@ -164,6 +172,7 @@ sealed class CustomizePart : Page
         }
         bool own = entry.Choices.Category != null || entry.Choices.Tags != null;
         return Ui.Column(8, Ui.Heading(Lang.Sorting.Categories), Ui.Quiet(Lang.Sorting.About), Ui.Flow([.. Library.AllCategories().Where(c => on.Contains(c, StringComparer.OrdinalIgnoreCase) || !Categories.Hidden(looks, c)).Select(Chip)]), Ui.Row(8, category, Ui.Button(Lang.Sorting.Add, AddCategory)), Ui.Flow(Ui.Button(Lang.Sorting.Change, () => Shell.Open(new CategoriesPage()), "link")),
+            Ui.Heading(Lang.Collections.Title), Ui.Quiet(Lang.Collections.About), Ui.Flow([.. Library.Settings.Collections.Where(c => c.When == null).Select(Group), Ui.Button(Lang.Collections.New, () => Shell.Open(new CollectionPage(null, entry.Id)), "link")]),
             Ui.Heading(Lang.Sorting.Tags), tags.Count == 0 ? null : Ui.Flow([.. tags.Select(Word)]), Ui.Row(8, tag, Ui.Button(Lang.Sorting.AddTag, AddTag)),
             !own ? null : Ui.Flow(Ui.Button(Lang.Sorting.Usual, () => { Library.Tag(Library.Sort(entry, null), null); Redraw(); })));
     }

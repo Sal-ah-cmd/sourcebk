@@ -292,6 +292,79 @@ try
             foreach ((string name, string? before) in library.Commands(entry)) Console.WriteLine($"{name}{(before == null ? "" : $"  ({Lang.Kind.Before(name, before)})")}");
             return 0;
         }
+        case "web":
+        {
+            Entry entry = Get(Need(1));
+            if (entry.Kind != Kinds.Web) throw new Problem(Lang.Web.IsNot(entry.Recipe.Name));
+            switch (args.ElementAtOrDefault(2))
+            {
+                case null: break;
+                case "close": Library.Close(entry); Console.WriteLine(Lang.Web.Stopped(entry.Recipe.Name)); return 0;
+                case "alone": entry = library.Alone(entry, true); break;
+                case "online": entry = library.Alone(entry, false); break;
+                case var other: throw new Problem(Lang.Command.NoWord(other));
+            }
+            Console.WriteLine(Library.Serving(entry) ? Lang.Web.On(Web.Address(entry, entry.Choices.Port!.Value)) : Lang.Web.Off);
+            Console.WriteLine(entry.Choices.Alone ? Lang.Web.IsAlone : Lang.Web.IsOnline);
+            return 0;
+        }
+        case "projects":
+        {
+            if (args.ElementAtOrDefault(1) is not { } which)
+            {
+                foreach (Making each in library.Makings()) Console.WriteLine($"{each.Name,-28} {each.Folder}  {each.Problem ?? Lang.Projects.Count(each.Needs.Programs.Count)}");
+                return 0;
+            }
+            if (which == "add") { Show(library.Begin(Need(2))); return 0; }
+            Making one = library.Makings().Find(m => m.Name.Equals(which, StringComparison.OrdinalIgnoreCase) || Files.Names.Equals(m.Folder, Path.GetFullPath(which))) ?? throw new Problem(Lang.Projects.NoProject(which));
+            string On(string program) => library.Needs(one).Find(n => n.Name == program || n.Entry?.Id == program || n.Entry?.Recipe.Name.Equals(program, StringComparison.OrdinalIgnoreCase) == true)?.Name ?? throw new Problem(Lang.Projects.NotOn(program));
+            switch (args.ElementAtOrDefault(2))
+            {
+                case null: Show(one); return 0;
+                case "use": Show(library.Tie(one, Get(Need(3)), args.ElementAtOrDefault(4) == "newer")); return 0;
+                case "drop": Show(library.Needs(one, On(Need(3)), null)); return 0;
+                case "remove": library.Forget(one); return 0;
+                case "get":
+                    foreach (Needed need in library.Needs(one).Where(n => n.State is Having.Missing or Having.Other))
+                    {
+                        Obtainable found = library.Obtain(need, p => Console.Error.WriteLine(p.Text), stop.Token);
+                        Console.WriteLine($"{Versions.Named(found.Recipe.Name, found.Release)}  {need.Need.From}");
+                        if (found.Origin != null) Console.WriteLine($"  {SourceCheck.About(need.Need.From, found.Origin)}");
+                        foreach (string odd in SourceCheck.Of(need.Need.From, found.Origin, DateTimeOffset.UtcNow)) Console.WriteLine(Lang.Command.Warning(odd));
+                        if (args.ElementAtOrDefault(3) == "add") Console.WriteLine(Lang.Command.Added(found.Recipe.Name, library.Add(found).Id));
+                    }
+                    return 0;
+                case var other: throw new Problem(Lang.Command.NoWord(other));
+            }
+            void Show(Making project)
+            {
+                Console.WriteLine($"{project.Name}  {project.Folder}");
+                if (project.Problem != null) Console.WriteLine(Lang.Command.Warning(project.Problem));
+                List<Needed> needs = library.Needs(project);
+                foreach (Needed need in needs)
+                    Console.WriteLine($"  {need.Name,-26} {Lang.Projects.Wants(need.Need.Version),-16} {need.State switch { Having.Here => $"{Lang.Projects.Here}: {Versions.Pretty(need.Entry!.Installed!.Version)} ({need.Entry.Id})", Having.Other => Lang.Projects.Has(Versions.Pretty(need.Entry!.Installed!.Version)), Having.NotBuilt => Lang.Projects.NotBuilt, _ => Lang.Projects.Missing }}");
+                foreach (Made made in Makings.Look(project.Folder).Where(m => !needs.Exists(n => n.Need.From.Equals(m.From, StringComparison.OrdinalIgnoreCase)))) Console.WriteLine($"  {Lang.Projects.Made(made.Name, made.Version, Path.GetRelativePath(project.Folder, made.File))}");
+            }
+        }
+        case "collections":
+        {
+            if (args.ElementAtOrDefault(1) is not { } which)
+            {
+                foreach (Collection each in library.Settings.Collections) Console.WriteLine($"{each.Name,-28} {(each.When is { } rule ? Lang.Collections.Says(rule) : Lang.Projects.Count(each.Programs.Count))}");
+                return 0;
+            }
+            switch (args.ElementAtOrDefault(2))
+            {
+                case null: break;
+                case "add": if (library.Collection(which) == null) library.Collect(null, new() { Name = which }); library.Collect(which, Get(Need(3)), true); break;
+                case "drop": library.Collect(which, Get(Need(3)), false); break;
+                case "delete": library.Uncollect(which); Console.WriteLine(Lang.Collections.Deleted(which)); return 0;
+                case var other: throw new Problem(Lang.Command.NoWord(other));
+            }
+            Collection group = library.Collection(which) ?? throw new Problem(Lang.Collections.None(which));
+            foreach (Entry entry in library.Programs().Where(p => Library.In(group, p, DateTimeOffset.UtcNow))) Console.WriteLine(entry.Recipe.Name);
+            return 0;
+        }
         case "places":
         {
             Entry entry = Get(Need(1));

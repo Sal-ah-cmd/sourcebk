@@ -31,6 +31,7 @@ sealed class VersionsPage(string id) : Page
         foreach (string mine in new[] { Library.Have(entry), Library.Had(entry) }.OfType<string>().Where(Versions.IsCode)) if (!shown.Contains(mine)) shown.Add(mine);
         string source = entry.Recipe.Source;
         bool git = !Address.Local(source) && !Address.Archive(source) && !entry.Choices.Makers, tagged = releases.Exists(Versions.IsRelease), code = entry.Choices.Code == true;
+        List<string> held = entry.Choices.HeldBy; // The projects that need this version. Another one goes next to it then.
         List<Control> rows = [];
         foreach (string release in all ? shown : shown.Take(Few))
         {
@@ -38,12 +39,12 @@ sealed class VersionsPage(string id) : Page
             string about = here ? Lang.Picking.Installed : before ? Lang.Picking.Before : entry.Waiting?.Version == release ? Lang.Picking.Waiting : Versions.IsBeta(release) ? Lang.Picking.Beta : release == shown[0] ? Lang.Picking.Newest : "";
             if (git && Versions.IsCode(release)) about = Lang.Picking.Commit(about, Versions.Id(release)[..7]);
             Button? pick = here ? null : Ui.Button(before ? Lang.Picking.GoBack : entry.Choices.Makers ? Lang.Makers.Get : Lang.Picking.Build, () => Pick(entry, release));
-            Button? both = here || entry.Installed == null || !git ? null : Ui.Button(Lang.Installing.KeepBoth, () => Shell.Open(new BesidePage(id, Versions.IsCode(release) ? new(Picked.Commit, Versions.Id(release)[..7], release) : new(Picked.Release, Versions.Pretty(release), release))), "link");
+            Button? both = here || entry.Installed == null || !git ? null : Ui.Button(held.Count > 0 ? Lang.Projects.Keep(Versions.IsCode(release) ? Lang.Installing.Code : Versions.Pretty(release)) : Lang.Installing.KeepBoth, () => Shell.Open(new BesidePage(id, Versions.IsCode(release) ? new(Picked.Commit, Versions.Id(release)[..7], release) : new(Picked.Release, Versions.Pretty(release), release))), "link");
             if (pick != null) Avalonia.Automation.AutomationProperties.SetName(pick, $"{pick.Content}, {Versions.Pretty(release)}");
             if (both != null) Avalonia.Automation.AutomationProperties.SetName(both, $"{both.Content}, {Versions.Pretty(release)}");
-            rows.Add(Ui.Sides(Ui.Beside(new Border { MinWidth = 90, Child = Ui.Text(Versions.Pretty(release), bold: true) }, Ui.Quiet(about, "Small")), both == null ? pick : Ui.Row(12, both, pick)));
+            rows.Add(Ui.Sides(Ui.Beside(new Border { MinWidth = 90, Child = Ui.Text(Versions.Pretty(release), bold: true) }, Ui.Quiet(about, "Small")), both == null ? pick : Ui.Row(12, both, held.Count > 0 && !before ? null : pick)));
         }
-        Control? stays = entry.Choices.Version is { } picked ? Ui.Note(Ui.Sides(Ui.Text(Lang.Picking.Stays(entry.Recipe.Name, Versions.Pretty(picked))), Ui.Button(Lang.Picking.Follow, () =>
+        Control? stays = held.Count > 0 && entry.Installed != null ? Ui.Note(Ui.Text(Lang.Projects.Holds(held, Versions.Pretty(entry.Installed.Version)))) : entry.Choices.Version is { } picked ? Ui.Note(Ui.Sides(Ui.Text(Lang.Picking.Stays(entry.Recipe.Name, Versions.Pretty(picked))), Ui.Button(Lang.Picking.Follow, () =>
         {
             Library.Change(entry, c => c with { Version = null });
             Redraw();

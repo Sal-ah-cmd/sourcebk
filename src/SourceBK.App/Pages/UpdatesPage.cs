@@ -91,6 +91,10 @@ sealed class UpdatesPage : Page
         Entry entry = one.Entry;
         string have = Ui.Called(entry.Installed!.Version);
         string about = entry.Choices.Latest is { } latest && Versions.Newer(entry.Installed.Version, latest) && !Versions.IsCode(latest) ? Lang.Updates.StaysBehind(have, Versions.Pretty(latest)) : Lang.Updates.Stays(have);
+        List<string> held = entry.Choices.HeldBy;
+        string? newer = entry.Choices.Latest is { } out1 && Versions.Newer(entry.Installed.Version, out1) && !Versions.IsCode(out1) ? out1 : null;
+        if (held.Count > 0) return Line(entry, entry.Recipe.Name, $"{Lang.Projects.Holds(held, Versions.Pretty(entry.Installed.Version))}{(newer == null ? "" : $" {Lang.Projects.IsOut(Versions.Pretty(newer))}")}", "Quiet",
+            newer == null ? null : Ui.Button(Lang.Projects.Keep(Versions.Pretty(newer)), () => Shell.Open(new BesidePage(entry.Id, new(Picked.Release, Versions.Pretty(newer), newer)))));
         return Line(entry, entry.Recipe.Name, about, "Quiet", Ui.Button(Lang.Program.Versions, () => Shell.Open(Shell.PageOf(entry.Id, Part.Versions))));
     }
 }

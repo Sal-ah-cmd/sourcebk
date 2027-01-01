@@ -101,7 +101,7 @@ sealed class Shell : Window
     public Shell(Library library, Func<Home, Library>? make = null)
     {
         this.make = make ?? (home => new Library(home));
-        sidebar = new(Go);
+        sidebar = new(Go, name => { if (name == null) Open(new CollectionPage()); else Group(name); });
         Use(library);
         Title = "SourceBK";
         wide = Full;
@@ -296,8 +296,17 @@ sealed class Shell : Window
         {
             Tab.Library => new LibraryPage(), Tab.Projects => new ProjectsPage(), Tab.Updates => new UpdatesPage(), Tab.Building => new BuildingPage(), Tab.Plugins => new PluginsPage(), _ => new SettingsPage(),
         };
+        if (page is LibraryPage library) library.Group = null;
         pages.Clear();
         Open(page);
+    }
+
+    /// <summary>The library, but only one of the user's own groups.</summary>
+    public void Group(string name)
+    {
+        Go(Tab.Library);
+        ((LibraryPage)tabs[Tab.Library]).Group = name;
+        Redraw(null);
     }
 
     /// <summary>Looks for new versions, the way the page that's showing does it.</summary>
@@ -327,7 +336,7 @@ sealed class Shell : Window
     {
         bool shown = Full && !pages.Any(p => p.Alone);
         sidebar.IsVisible = shown;
-        if (shown) sidebar.Show(here, Shelved().Count(SourceBK.Say.News), Work.Count);
+        if (shown) sidebar.Show(here, Shelved().Count(SourceBK.Say.News), Work.Count, Library.Settings.Collections, (tabs.GetValueOrDefault(Tab.Library) as LibraryPage)?.Group);
         // Bigger when the library comes in. Never smaller, that's up to the user.
         if (Full && !wide) (Width, Height) = (Math.Max(Width, 1000), Math.Max(Height, 660));
         wide = Full;
