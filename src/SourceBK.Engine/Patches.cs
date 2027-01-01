@@ -53,7 +53,7 @@ public static class Patch
                 if (line.StartsWith("deleted file mode ", StringComparison.Ordinal)) gone = true;
                 // 120000 is a link and 160000 another project.
                 if ((line.StartsWith("new file mode ", StringComparison.Ordinal) || line.StartsWith("deleted file mode ", StringComparison.Ordinal) || line.StartsWith("new mode ", StringComparison.Ordinal) || line.StartsWith("index ", StringComparison.Ordinal)) && line.Split(' ')[^1] is "120000" or "160000") opaque = true;
-                else if (line.StartsWith("Binary files ", StringComparison.Ordinal) || line.StartsWith("GIT ", StringComparison.Ordinal)) opaque = true;
+                else if (line.StartsWith("Binary ", StringComparison.Ordinal) || line.StartsWith("GIT ", StringComparison.Ordinal)) opaque = true;
                 else if (line.StartsWith("rename from ", StringComparison.Ordinal)) from = Name(line[12..], false);
                 else if (line.StartsWith("rename to ", StringComparison.Ordinal)) to = Name(line[10..], false);
                 else if (line.StartsWith("copy from ", StringComparison.Ordinal)) throw new Problem(Lang.Fixes.NoSense);

@@ -339,10 +339,14 @@ sealed class LaunchPart : Page
     StackPanel Terminal(Entry entry)
     {
         List<(string Name, string? Before)> commands = Library.Commands(entry);
+        Control Line(string name, string? before)
+        {
+            StackPanel about = Ui.Column(2, Ui.Text(name, bold: true), before == null ? null : Ui.Text(Lang.Kind.Before(name, before), "Problem", "Small"));
+            string not = $"{Trace.Command} {name}";
+            return entry.Choices.Install != null ? about : Ui.Sides(about, Ui.Switch(name, !Library.Not(entry, Trace.Command, name), on => Change(c => c with { Not = on ? [.. c.Not.Where(n => n != not)] : [.. c.Not, not] })));
+        }
         return Ui.Column(16, Ui.Heading(Lang.Kind.Commands), Ui.Quiet(entry.Choices.Install == null ? Lang.Kind.InTerminals : Lang.Kind.OnlyHere),
-            Ui.Rows(commands.Count == 0 ? [Ui.Text(entry.Installed == null ? Lang.Program.NotBuilt(entry.Recipe.Name) : Lang.Kind.NoCommands)]
-                : commands.Select(c => Ui.Column(2, Ui.Text(c.Name, bold: true), c.Before == null ? null : Ui.Text(Lang.Kind.Before(c.Name, c.Before), "Problem", "Small")) is var name && entry.Choices.Install != null ? name
-                    : (Control)Ui.Sides(name, Ui.Switch(c.Name, !Library.Not(entry, Trace.Command, c.Name), on => Change(x => x with { Not = on ? [.. x.Not.Where(n => n != $"{Trace.Command} {c.Name}")] : [.. x.Not, $"{Trace.Command} {c.Name}"] })))))),
+            Ui.Rows(commands.Count == 0 ? [Ui.Text(entry.Installed == null ? Lang.Program.NotBuilt(entry.Recipe.Name) : Lang.Kind.NoCommands)] : commands.Select(c => Line(c.Name, c.Before))),
             Ui.Rows([Ui.Setting(Lang.Tabs.StartIn, Library.StartIn(entry), Ui.Row(8, entry.Choices.StartIn == null ? null : Ui.Button(Lang.Tabs.Documents, () => Change(c => c with { StartIn = null }, true)), Ui.Button(Lang.Tabs.ChooseFolder, Pick)))]));
     }
 
