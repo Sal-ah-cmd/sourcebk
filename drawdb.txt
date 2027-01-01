@@ -1,0 +1,127 @@
+09:12:35 SourceBK building drawdb 1.9.0 for windows-x64, 2027-01-01 09:12
+09:12:36 From https://github.com/drawdb-io/drawdb
+09:12:36  * [new tag]         v1.9.0     -> v1.9.0
+09:12:36 HEAD is now at a249c7f Fix autosave for enum-only diagrams and empty edits (#1186)
+09:12:36 Source is commit a249c7fb730c2de9b5c2ce6e863f2ea7344ac372
+09:12:36 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+09:12:36 Worked out: npm run build
+09:12:42 Using node 24.24.0
+09:12:42 Using git-answers 1
+09:12:42 Using door 1
+09:12:42 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+09:12:44 Connected to registry.npmjs.org
+09:13:13 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+09:13:14 npm warn deprecated @humanwhocodes/config-array@0.13.0: Use @eslint/config-array instead
+09:13:19 npm warn deprecated glob@7.2.3: Glob versions prior to v9 are no longer supported
+09:13:20 npm warn deprecated rimraf@3.0.2: Rimraf versions prior to v4 are no longer supported
+09:13:27 npm warn deprecated @humanwhocodes/object-schema@2.0.3: Use @eslint/object-schema instead
+09:15:06 npm warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+09:16:22 
+09:16:22 added 576 packages in 4m
+09:16:23 Not run, because nobody has agreed to it: npm rebuild @tailwindcss/oxide@4.1.12
+09:16:23 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js run build
+09:16:23 
+09:16:23 > drawdb@0.0.0 build
+09:16:23 > vite build
+09:16:23 
+09:16:23 Access is denied.
+09:16:24 vite v8.3.5 building client environment for production...
+09:16:24 transforming...
+09:16:26 ✓ 3855 modules transformed.
+09:16:27 rendering chunks...
+09:16:30 computing gzip size...
+09:16:30 dist/index.html                                    2.35 kB │ gzip:     0.91 kB
+09:16:30 dist/assets/github-DJcr9nbH.png                    8.09 kB
+09:16:30 dist/assets/discord-Cp0MRC5A.png                   8.11 kB
+09:16:30 dist/assets/mysql-icon-q68t8NVw.png                9.27 kB
+09:16:30 dist/assets/mariadb-icon-CzAYJyNx.png             11.59 kB
+09:16:30 dist/assets/oraclesql-icon-DwbxUgLN.png           15.12 kB
+09:16:30 dist/assets/logo_dark_160-CyaPQObo.png            20.47 kB
+09:16:30 dist/assets/logo_light_160-DSfx-40U.png           23.20 kB
+09:16:30 dist/assets/sqlite-icon-DWH2jx5v.png              24.29 kB
+09:16:30 dist/assets/sqlite-DaWc1PIs.png                   27.36 kB
+09:16:30 dist/assets/oraclesql-Bq_2PDvJ.png                28.69 kB
+09:16:30 dist/assets/postgres-icon-CTyFlAlC.png            30.69 kB
+09:16:30 dist/assets/mssql-icon-lyPE9J7d.png               33.65 kB
+09:16:30 dist/assets/mysql-vtu38nyZ.png                    44.07 kB
+09:16:30 dist/assets/mariadb-CPoBjTF8.png                  50.52 kB
+09:16:30 dist/assets/template_screenshot-C5Swj5ZA.png      65.11 kB
+09:16:30 dist/assets/postgres-CCei98GK.png                 71.58 kB
+09:16:30 dist/assets/screenshot-CHDCMZdA.png              174.45 kB
+09:16:30 dist/assets/sql-server-YcybkUFo.png              211.80 kB
+09:16:30 dist/assets/index-DR3iuZlD.css                   417.77 kB │ gzip:    53.98 kB
+09:16:30 dist/assets/purify.es-Dqk5qvad.js                 29.02 kB │ gzip:    11.45 kB
+09:16:30 dist/assets/index.es-QihXlnnc.js                 150.97 kB │ gzip:    48.69 kB
+09:16:30 dist/assets/html2canvas-BzZgQ5zl.js              199.39 kB │ gzip:    46.73 kB
+09:16:30 dist/assets/index-CTubiCp6.js                 17,178.40 kB │ gzip: 3,224.79 kB
+09:16:30 
+09:16:30 [plugin builtin:vite-reporter] 
+09:16:30 (!) Some chunks are larger than 500 kB after minification. Consider:
+09:16:30 - Using dynamic import() to code-split the application
+09:16:30 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+09:16:30 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+09:16:30 [EVAL] Use of direct `eval` function is strongly discouraged as it poses security risks and may cause issues with minification.
+09:16:30        ╭─[ node_modules/lottie-web/build/player/lottie.js:14422:33 ]
+09:16:30        │
+09:16:30  14422 │       var expression_function = eval('[function _expression_function(){' + val + ';scoped_bm_rt=$bm_rt}]')[0]; // eslint-disable-line no-eval
+09:16:30        │                                 ──┬─  
+09:16:30        │                                   ╰─── Use of direct `eval` here.
+09:16:30        │ 
+09:16:30        │ Help: Consider using indirect eval. For more information, check the documentation: https://rolldown.rs/guide/troubleshooting#avoiding-direct-eval
+09:16:30 ───────╯
+09:16:30 
+09:16:30 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "" in "node_modules/@mdx-js/mdx/lib/util/resolve-evaluate-options.js" may not be preserved when bundling.
+09:16:30     ╭─[ node_modules/@mdx-js/mdx/lib/util/resolve-evaluate-options.js:48:1 ]
+09:16:30     │
+09:16:30  48 │ ''
+09:16:30     │ ─┬  
+09:16:30     │  ╰── module level directive may not be preserved
+09:16:30     │ 
+09:16:30     │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+09:16:30 ────╯
+09:16:30 
+09:16:30 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "" in "node_modules/@mdx-js/mdx/lib/util/estree-util-is-declaration.js" may not be preserved when bundling.
+09:16:30     ╭─[ node_modules/@mdx-js/mdx/lib/util/estree-util-is-declaration.js:11:1 ]
+09:16:30     │
+09:16:30  11 │ ''
+09:16:30     │ ─┬  
+09:16:30     │  ╰── module level directive may not be preserved
+09:16:30     │ 
+09:16:30     │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+09:16:30 ────╯
+09:16:30 
+09:16:30 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "" in "node_modules/@mdx-js/mdx/lib/util/estree-util-create.js" may not be preserved when bundling.
+09:16:30    ╭─[ node_modules/@mdx-js/mdx/lib/util/estree-util-create.js:6:1 ]
+09:16:30    │
+09:16:30  6 │ ''
+09:16:30    │ ─┬  
+09:16:30    │  ╰── module level directive may not be preserved
+09:16:30    │ 
+09:16:30    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+09:16:30 ───╯
+09:16:30 
+09:16:30 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "" in "node_modules/hast-util-to-estree/lib/handlers/text.js" may not be preserved when bundling.
+09:16:30    ╭─[ node_modules/hast-util-to-estree/lib/handlers/text.js:9:1 ]
+09:16:30    │
+09:16:30  9 │ ''
+09:16:30    │ ─┬  
+09:16:30    │  ╰── module level directive may not be preserved
+09:16:30    │ 
+09:16:30    │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+09:16:30 ───╯
+09:16:30 
+09:16:30 [MODULE_LEVEL_DIRECTIVE] The semantics of the module level directive "" in "node_modules/hast-util-to-estree/lib/handlers/comment.js" may not be preserved when bundling.
+09:16:30     ╭─[ node_modules/hast-util-to-estree/lib/handlers/comment.js:12:1 ]
+09:16:30     │
+09:16:30  12 │ ''
+09:16:30     │ ─┬  
+09:16:30     │  ╰── module level directive may not be preserved
+09:16:30     │ 
+09:16:30     │ Help: For more information, see https://rolldown.rs/in-depth/directives#other-directives
+09:16:30 ────╯
+09:16:30 
+09:16:30 ✓ built in 5.98s
+09:16:32 Its pages are in dist
+09:16:34 Windows Defender found nothing.
+09:16:34 Finished in 239 seconds
+09:16:35 Installed 1.9.0

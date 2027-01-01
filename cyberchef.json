@@ -1,0 +1,51 @@
+{
+  "recipe": 1,
+  "name": "CyberChef",
+  "summary": "The Cyber Swiss Army Knife for encryption, encoding, compression and data analysis.",
+  "kind": "web app",
+  "source": "https://github.com/gchq/CyberChef",
+  "type": "Web app",
+  "found": {
+    "own": "try: npm run postinstall",
+    "script": "build"
+  },
+  "license": "Apache 2.0",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "24"
+      },
+      "files": {},
+      "set": {
+        "PUPPETEER_SKIP_DOWNLOAD": "1",
+        "CYPRESS_INSTALL_BINARY": "0",
+        "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1",
+        "HUSKY": "0",
+        "NEXT_TELEMETRY_DISABLED": "1",
+        "ASTRO_TELEMETRY_DISABLED": "1",
+        "GENERATE_SOURCEMAP": "false"
+      },
+      "get": [
+        "npm ci --no-audit --no-fund --ignore-scripts"
+      ],
+      "scripts": "npm rebuild @nightwatch/nightwatch-inspector@1.0.1 tesseract.js@7.0.0",
+      "steps": [
+        "try: npm run postinstall",
+        "npm run build"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 900
+      }
+    }
+  }
+}

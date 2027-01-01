@@ -1,0 +1,63 @@
+09:12:40 SourceBK building editor 3.1.0 for windows-x64, 2027-01-01 09:12
+09:12:41 From https://github.com/maputnik/editor
+09:12:41  * [new tag]         v3.1.0     -> v3.1.0
+09:12:41 HEAD is now at 66377f5 Bump version to 3.1.0 (#1978)
+09:12:41 Source is commit 66377f5dcf14275e205869f0c6549b2e86d7d879
+09:12:42 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+09:12:42 Worked out: npm run build
+09:12:46 Using node 24.24.0
+09:12:46 Using git-answers 1
+09:12:46 Using door 1
+09:12:46 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+09:12:49 Connected to registry.npmjs.org
+09:12:49 Connected to codeload.github.com
+09:13:27 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+09:13:28 npm warn deprecated lodash.get@4.4.2: This package is deprecated. Use the optional chaining (?.) operator instead.
+09:13:33 npm warn deprecated lodash.isequal@4.5.0: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
+09:13:33 npm warn deprecated chai-subset@1.6.0: functionality of this lib is built-in to chai now. see more details here: https://github.com/debitoor/chai-subset/pull/85
+09:13:52 npm warn deprecated glob@5.0.15: Glob versions prior to v9 are no longer supported
+09:15:53 npm warn deprecated istanbul@0.4.5: This module is no longer maintained, try this instead:
+09:15:53 npm warn deprecated   npm i nyc
+09:15:53 npm warn deprecated Visit https://istanbul.js.org/integrations for other alternatives.
+09:16:00 npm warn gitignore-fallback No .npmignore file found, using .gitignore for file exclusion. Consider creating a .npmignore file to explicitly control published files.
+09:20:13 
+09:20:13 added 1108 packages in 7m
+09:20:15 Not run, because nobody has agreed to it: npm rebuild @parcel/watcher@2.5.1 @swc/core@1.15.21
+09:20:15 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js run build
+09:20:15 
+09:20:15 > maputnik@3.1.0 build
+09:20:15 > tsc && vite build --mode=production
+09:20:15 
+09:20:15 Access is denied.
+09:20:19 Access is denied.
+09:20:20 vite v7.3.2 building client environment for production...
+09:20:20 transforming...
+09:20:31 ✓ 938 modules transformed.
+09:20:32 rendering chunks...
+09:20:36 computing gzip size...
+09:20:36 dist/assets/manifest-CE8wC3Ju.json           0.21 kB │ gzip:     0.15 kB
+09:20:36 dist/assets/favicon-DBn6BKLx.ico             1.15 kB
+09:20:36 dist/index.html                              8.27 kB │ gzip:     2.32 kB
+09:20:36 dist/assets/Roboto-Regular-B-HLW1rL.ttf    162.88 kB
+09:20:36 dist/assets/Roboto-Medium-C0z2xw0d.ttf     511.59 kB
+09:20:36 dist/assets/index-CeR5SWEc.css             115.78 kB │ gzip:    19.30 kB
+09:20:36 dist/assets/translation-BGNHuhFm.js          0.20 kB │ gzip:     0.15 kB │ map:      0.10 kB
+09:20:36 dist/assets/translation-C9ujdbWm.js         10.01 kB │ gzip:     4.58 kB │ map:      0.10 kB
+09:20:36 dist/assets/translation-CcF6vdbg.js         10.55 kB │ gzip:     4.29 kB │ map:      0.10 kB
+09:20:36 dist/assets/translation-CniVGPpK.js         10.57 kB │ gzip:     4.22 kB │ map:      0.10 kB
+09:20:36 dist/assets/translation-xtrlBNbA.js         10.64 kB │ gzip:     4.10 kB │ map:      0.10 kB
+09:20:36 dist/assets/translation-DErdfNS6.js         11.03 kB │ gzip:     4.22 kB │ map:      0.10 kB
+09:20:36 dist/assets/translation-a6aNEnxv.js         11.07 kB │ gzip:     4.61 kB │ map:      0.10 kB
+09:20:36 dist/assets/translation-CZCLjgpE.js         11.39 kB │ gzip:     4.23 kB │ map:      0.10 kB
+09:20:36 dist/assets/translation-By0N8Bv5.js         11.80 kB │ gzip:     4.78 kB │ map:      0.10 kB
+09:20:36 dist/assets/index-JI188tH-.js            4,185.44 kB │ gzip: 1,144.80 kB │ map: 30,025.68 kB
+09:20:36 
+09:20:36 (!) Some chunks are larger than 500 kB after minification. Consider:
+09:20:36 - Using dynamic import() to code-split the application
+09:20:36 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+09:20:36 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+09:20:36 ✓ built in 15.84s
+09:20:36 Its pages are in dist
+09:20:40 Windows Defender found nothing.
+09:20:41 Finished in 480 seconds
+09:20:41 Installed 3.1.0

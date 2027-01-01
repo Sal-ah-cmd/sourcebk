@@ -1,0 +1,5 @@
+09:12:39 SourceBK building penrose 3.3.1 for windows-x64, 2027-01-01 09:12
+09:12:41 From https://github.com/penrose/penrose
+09:12:41  * [new tag]         v3.3.1     -> v3.3.1
+09:12:41 error: invalid path 'packages/examples/src/alloy-models/river-crossing/character-svgs/chicken.svg:Zone.Identifier'
+09:12:41 This project has a file whose name Windows doesn't allow, so it can't be built here: 'packages/examples/src/alloy-models/river-crossing/character-svgs/chicken.svg:Zone.Identifier'

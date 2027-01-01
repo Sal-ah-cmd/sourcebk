@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/penrose/penrose",
+  "State": "not built",
+  "Minutes": 0.1,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: This project has a file whose name Windows doesn't allow, so it can't be built here: 'packages/examples/src/alloy-models/river-crossing/character-svgs/chicken.svg:Zone.Identifier'"
+}
