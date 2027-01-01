@@ -1,0 +1,18 @@
+00:42:04 SourceBK building hugo 0.174.0 for windows-x64, 2027-01-01 00:42
+00:42:06 From https://github.com/gohugoio/hugo
+00:42:06  * [new tag]         v0.174.0   -> v0.174.0
+00:42:09 HEAD is now at 7904a68 releaser: Bump versions for release of 0.174.0
+00:42:12 Source is commit 7904a68235e16ed6068e90008330565738e6699e
+00:42:12 Worked out: go mod download
+00:42:12 Worked out: go build -trimpath -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/hugo.exe .
+00:42:31 Using go 1.27.5
+00:42:31 Using git-answers 1
+00:42:31 Using door 1
+00:42:31 > go mod download
+00:42:32 Connected to proxy.golang.org
+00:42:36 Connected to storage.googleapis.com
+00:43:13 > go build -trimpath -p 4 -ldflags "-s -w -X main.version=0.174.0" -o B:/out/hugo.exe .
+00:43:14 error obtaining VCS status: exit status 128
+00:43:14 	Use -buildvcs=false to disable VCS stamping.
+00:43:14 It ended with 1.
+00:43:14 hugo 0.174.0 didn't build. It stopped at: go build -trimpath -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/hugo.e...

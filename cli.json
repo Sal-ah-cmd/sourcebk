@@ -1,0 +1,41 @@
+{
+  "recipe": 1,
+  "name": "cli",
+  "summary": "github.com/httpie/cli",
+  "kind": "app",
+  "source": "https://github.com/httpie/cli",
+  "type": "Python",
+  "found": {},
+  "license": "BSD",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "python": "any"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "python-program get {build} {out}"
+      ],
+      "steps": [
+        "python-program wheel {build} {out}",
+        "online: python-program parts {build} {out}",
+        "python-program pack {build} {out}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1,
+          3
+        ],
+        "megabytes": 400
+      }
+    }
+  }
+}

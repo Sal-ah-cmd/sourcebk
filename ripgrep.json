@@ -1,0 +1,46 @@
+{
+  "recipe": 1,
+  "name": "ripgrep",
+  "summary": "github.com/BurntSushi/ripgrep",
+  "kind": "app",
+  "source": "https://github.com/BurntSushi/ripgrep",
+  "type": "Rust",
+  "found": {},
+  "license": "Its own. See its license file.",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "rust": "any",
+        "msvc": "17+"
+      },
+      "files": {},
+      "set": {
+        "CARGO_HOME": "{files}/cargo",
+        "CARGO_TARGET_DIR": "{build}",
+        "CARGO_HTTP_CHECK_REVOKE": "false",
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TERM_COLOR": "never"
+      },
+      "get": [
+        "cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path ./Cargo.toml"
+      ],
+      "steps": [
+        "cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1,
+          8
+        ],
+        "megabytes": 1500
+      }
+    }
+  }
+}

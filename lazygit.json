@@ -1,0 +1,49 @@
+{
+  "recipe": 1,
+  "name": "lazygit",
+  "summary": "github.com/jesseduffield/lazygit",
+  "kind": "app",
+  "source": "https://github.com/jesseduffield/lazygit",
+  "type": "Go",
+  "found": {
+    "c": "0",
+    "main": ".",
+    "repo": "lazygit"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "go": "any"
+      },
+      "files": {},
+      "set": {
+        "GOPATH": "{files}/go",
+        "GOCACHE": "{build}/cache",
+        "CGO_ENABLED": "0",
+        "GOPROXY": "https://proxy.golang.org"
+      },
+      "get": [
+        "go mod download"
+      ],
+      "steps": [
+        "go build -trimpath -p {jobs} -ldflags \"-s -w -X main.version={version}\" -o {out}/lazygit.exe ."
+      ],
+      "keep": [],
+      "start": "lazygit.exe",
+      "takes": {
+        "minutes": [
+          1,
+          4
+        ],
+        "megabytes": 900
+      }
+    }
+  }
+}

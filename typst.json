@@ -1,0 +1,52 @@
+{
+  "recipe": 1,
+  "name": "typst",
+  "summary": "github.com/typst/typst",
+  "kind": "app",
+  "source": "https://github.com/typst/typst",
+  "type": "Rust",
+  "found": {
+    "folder": "docs"
+  },
+  "license": "Apache 2.0",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "rust": "any",
+        "msvc": "17+"
+      },
+      "files": {},
+      "set": {
+        "CARGO_HOME": "{files}/cargo",
+        "CARGO_TARGET_DIR": "{build}",
+        "CARGO_HTTP_CHECK_REVOKE": "false",
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TERM_COLOR": "never"
+      },
+      "get": [
+        "cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path docs/Cargo.toml"
+      ],
+      "steps": [
+        "cargo install --path docs --root {out} --locked --offline --no-track --force --jobs {jobs}"
+      ],
+      "keep": [
+        "README.md",
+        "LICENSE",
+        "NOTICE"
+      ],
+      "takes": {
+        "minutes": [
+          1,
+          8
+        ],
+        "megabytes": 1500
+      }
+    }
+  }
+}

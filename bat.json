@@ -1,0 +1,42 @@
+{
+  "recipe": 1,
+  "name": "bat",
+  "summary": "github.com/sharkdp/bat",
+  "kind": "app",
+  "source": "https://github.com/sharkdp/bat",
+  "type": ".NET",
+  "found": {
+    "bin": ".",
+    "project": "tests/syntax-tests/source/XML/console.csproj"
+  },
+  "license": "Apache 2.0",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "dotnet": "9.0^"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "dotnet restore \"tests/syntax-tests/source/XML/console.csproj\" -r win-x64 -m:1 -p:Configuration=Release -p:SelfContained=true"
+      ],
+      "steps": [
+        "dotnet publish \"tests/syntax-tests/source/XML/console.csproj\" -c Release -r win-x64 --self-contained true --no-restore -m:1 -o \"{out}/.\""
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          2,
+          4
+        ],
+        "megabytes": 3000
+      }
+    }
+  }
+}

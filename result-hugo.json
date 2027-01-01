@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/gohugoio/hugo",
+  "State": "not built",
+  "Minutes": 1.2,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: hugo 0.174.0 didn't build. It stopped at: go build -trimpath -p {jobs} -ldflags \"-s -w -X main.version={version}\" -o {out}/hugo.e..."
+}

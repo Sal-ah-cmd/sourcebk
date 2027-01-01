@@ -1,0 +1,51 @@
+00:42:05 SourceBK building cli 3.2.4 for windows-x64, 2027-01-01 00:42
+00:42:06 From https://github.com/httpie/cli
+00:42:06  * [new tag]         3.2.4      -> 3.2.4
+00:42:06 HEAD is now at 2105caa 3.2.4
+00:42:06 Source is commit 2105caa49bae87c5809c274e407619a0de2639d1
+00:42:06 Worked out: python-program get {build} {out}
+00:42:06 Worked out: python-program wheel {build} {out}
+00:42:06 Worked out: online: python-program parts {build} {out}
+00:42:06 Worked out: python-program pack {build} {out}
+00:42:10 Using python 3.14.11
+00:42:10 Using git-answers 1
+00:42:10 Using door 1
+00:42:10 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py get B:/build B:/out
+00:42:10 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:42:10 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:42:12 Connected to pypi.org
+00:42:12 Collecting setuptools
+00:42:12 Connected to files.pythonhosted.org
+00:42:12   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+00:42:12 Collecting wheel
+00:42:12   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+00:42:12 Collecting packaging>=24.0 (from wheel)
+00:42:12   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+00:42:12 Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+00:42:12 Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+00:42:12 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+00:42:13 Installing collected packages: setuptools, packaging, wheel
+00:42:13 Successfully installed packaging-26.4 setuptools-84.2.1 wheel-0.48.0
+00:42:13 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py wheel B:/build B:/out
+00:42:13 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:42:13 Failed to find real location of T:\python-3.14.11\python\python.exe
+00:42:15 Processing .\.
+00:42:15   Preparing metadata (pyproject.toml): started
+00:42:16   Preparing metadata (pyproject.toml): finished with status 'done'
+00:42:16   error: backend-unavailable
+00:42:16   
+00:42:16   × Cannot import build backend 'setuptools.build_meta:__legacy__'.
+00:42:16   ╰─> ModuleNotFoundError: No module named 'setuptools'
+00:42:16   
+00:42:16   note: This is likely not a problem with pip.
+00:42:16 error: metadata-generation-failed
+00:42:16 
+00:42:16 × Encountered error while generating package metadata.
+00:42:16 ╰─> from file:///B:/source
+00:42:16 
+00:42:16 note: This is an issue with the package mentioned above, not pip.
+00:42:16 hint: See above for details.
+00:42:16 The project's own package didn't build.
+00:42:16 It ended with 1.
+00:42:16 cli 3.2.4 didn't build. It stopped at: python-program wheel {build} {out}
+It says: error: backend-unavailable

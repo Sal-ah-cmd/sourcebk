@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/sharkdp/bat",
+  "State": "not built",
+  "Minutes": 1.5,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: CSC : error CS5001: Program does not contain a static 'Main' method suitable for an entry point [B:\\source\\tests\\syntax-tests\\source\\XML\\console.csproj]"
+}

@@ -1,0 +1,82 @@
+00:42:05 SourceBK building typst 0.15.1 for windows-x64, 2027-01-01 00:42
+00:42:06 From https://github.com/typst/typst
+00:42:06  * [new tag]         v0.15.1    -> v0.15.1
+00:42:10 HEAD is now at 9dfd3a0 Version bump
+00:42:10 Source is commit 9dfd3a08500b7896045f907433cf7b4b02434fad
+00:42:10 Worked out: cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path docs/Cargo.toml
+00:42:10 Worked out: cargo install --path docs --root {out} --locked --offline --no-track --force --jobs {jobs}
+00:42:52 Visual Studio took 33 seconds to say where its compiler is
+00:42:52 Using rust 1.100.0
+00:42:52 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+00:42:52 Using git-answers 1
+00:42:52 Using door 1
+00:42:52 > cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path docs/Cargo.toml
+00:42:52 warning: unused workspace dependency `ctrlc`
+00:42:52   --> Cargo.toml:54:1
+00:42:52    |
+00:42:52 54 | ctrlc = "3.4.1"
+00:42:52    | ^^^^^
+00:42:52    |
+00:42:52    = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+00:42:52 help: consider removing the workspace dependency `ctrlc`
+00:42:52 warning: unused workspace dependency `typst-cli`
+00:42:52   --> Cargo.toml:21:1
+00:42:52    |
+00:42:52 21 | typst-cli = { path = "crates/typst-cli", version = "0.15.1" }
+00:42:52    | ^^^^^^^^^
+00:42:52    |
+00:42:52 help: consider removing the workspace dependency `typst-cli`
+00:42:52 warning: unused workspace dependency `typst-ide`
+00:42:52   --> Cargo.toml:24:1
+00:42:52    |
+00:42:52 24 | typst-ide = { path = "crates/typst-ide", version = "0.15.1" }
+00:42:52    | ^^^^^^^^^
+00:42:52    |
+00:42:52 help: consider removing the workspace dependency `typst-ide`
+00:42:52 warning: workspace (manifest) generated 3 warnings
+00:42:52 warning: missing `[lints]` to inherit `[workspace.lints]`
+00:42:52   --> tests\fuzz\Cargo.toml
+00:42:52    = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+00:42:52 help: to inherit `workspace.lints, add:
+00:42:52    |
+00:42:52 38 ~ doc = false
+00:42:52 39 + [lints]
+00:42:52 40 + workspace = true
+00:42:52    |
+00:42:52 help: to clarify your intent to not inherit, add:
+00:42:52    |
+00:42:52 38 ~ doc = false
+00:42:52 39 + [lints]
+00:42:52    |
+00:42:52 warning: `typst-fuzz` (manifest) generated 1 warning
+00:42:52 warning: missing `[lints]` to inherit `[workspace.lints]`
+00:42:52  --> tests\wrapper\Cargo.toml
+00:42:52   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+00:42:52 help: to inherit `workspace.lints, add:
+00:42:52   |
+00:42:52 7 ~ publish = false
+00:42:52 8 + [lints]
+00:42:52 9 + workspace = true
+00:42:52   |
+00:42:52 help: to clarify your intent to not inherit, add:
+00:42:52   |
+00:42:52 7 ~ publish = false
+00:42:52 8 + [lints]
+00:42:52   |
+00:42:52 warning: `test-wrapper` (manifest) generated 1 warning
+00:42:52     Updating crates.io index
+00:42:52     Updating git repository `https://github.com/typst/typst-dev-assets`
+00:42:52 Connected to index.crates.io
+00:42:52 Connected to github.com
+00:42:56  Downloading crates ...
+00:42:56 Connected to static.crates.io
+00:42:56   Downloaded bit-vec v0.8.0
+00:42:57 error: failed to unpack package `bit-vec v0.8.0`
+00:42:57 
+00:42:57 Caused by:
+00:42:57   failed to unpack entry at `bit-vec-0.8.0/.cargo-rdme.toml`
+00:42:57 
+00:42:57 Caused by:
+00:42:57   Access is denied. (os error 5) while canonicalizing B:\files\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\bit-vec-0.8.0
+00:42:57 It ended with 101.
+00:42:57 Downloading the project's parts failed at: cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path docs/Cargo.toml

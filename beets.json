@@ -1,0 +1,41 @@
+{
+  "recipe": 1,
+  "name": "beets",
+  "summary": "music tagger and library organizer",
+  "kind": "app",
+  "source": "https://github.com/beetbox/beets",
+  "type": "Python",
+  "found": {},
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "python": "any"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "python-program get {build} {out}"
+      ],
+      "steps": [
+        "python-program wheel {build} {out}",
+        "online: python-program parts {build} {out}",
+        "python-program pack {build} {out}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1,
+          3
+        ],
+        "megabytes": 400
+      }
+    }
+  }
+}

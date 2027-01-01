@@ -1,0 +1,18 @@
+00:42:13 SourceBK building rclone 1.76.1 for windows-x64, 2027-01-01 00:42
+00:42:15 From https://github.com/rclone/rclone
+00:42:15  * [new tag]         v1.76.1    -> v1.76.1
+00:42:20 HEAD is now at 90b51bb Version v1.76.1
+00:42:20 Source is commit 90b51bb9bccc1df9ab0edb9524b30345315ab00b
+00:42:20 Worked out: go mod download
+00:42:20 Worked out: go build -trimpath -p {jobs} -ldflags "-s -w -H=windowsgui -X main.version={version}" -o {out}/rclone.exe .
+00:42:43 Using go 1.27.5
+00:42:43 Using git-answers 1
+00:42:43 Using door 1
+00:42:43 > go mod download
+00:42:44 Connected to proxy.golang.org
+00:42:53 Connected to storage.googleapis.com
+00:43:47 > go build -trimpath -p 4 -ldflags "-s -w -H=windowsgui -X main.version=1.76.1" -o B:/out/rclone.exe .
+00:43:51 error obtaining VCS status: exit status 128
+00:43:51 	Use -buildvcs=false to disable VCS stamping.
+00:43:51 It ended with 1.
+00:43:51 rclone 1.76.1 didn't build. It stopped at: go build -trimpath -p {jobs} -ldflags "-s -w -H=windowsgui -X main.version={version}" -...

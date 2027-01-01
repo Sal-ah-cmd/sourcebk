@@ -1,0 +1,17 @@
+00:42:09 SourceBK building lazygit 0.69.0 for windows-x64, 2027-01-01 00:42
+00:42:11 From https://github.com/jesseduffield/lazygit
+00:42:11  * [new tag]         v0.69.0    -> v0.69.0
+00:42:14 HEAD is now at 2edbc5e Rerecord the demo videos to show the new default look of lazygit (#6422)
+00:42:14 Source is commit 2edbc5edcdf0fe93cdb046454191a621ed71dcbb
+00:42:14 Worked out: go mod download
+00:42:14 Worked out: go build -trimpath -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/lazygit.exe .
+00:42:32 Using go 1.27.5
+00:42:32 Using git-answers 1
+00:42:32 Using door 1
+00:42:32 > go mod download
+00:42:33 Connected to proxy.golang.org
+00:42:39 > go build -trimpath -p 4 -ldflags "-s -w -X main.version=0.69.0" -o B:/out/lazygit.exe .
+00:42:39 error obtaining VCS status: exit status 128
+00:42:39 	Use -buildvcs=false to disable VCS stamping.
+00:42:39 It ended with 1.
+00:42:39 lazygit 0.69.0 didn't build. It stopped at: go build -trimpath -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/lazygi...

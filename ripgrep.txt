@@ -1,0 +1,27 @@
+00:42:06 SourceBK building ripgrep 16.0.0 for windows-x64, 2027-01-01 00:42
+00:42:07 From https://github.com/BurntSushi/ripgrep
+00:42:07  * [new tag]         16.0.0     -> 16.0.0
+00:42:08 HEAD is now at 669cb4c chore(release): 16.0.0
+00:42:08 Source is commit 669cb4c755db20b26c3af3d923c042ae224c7496
+00:42:08 Worked out: cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path ./Cargo.toml
+00:42:08 Worked out: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+00:42:46 Visual Studio took 32 seconds to say where its compiler is
+00:42:46 Using rust 1.100.0
+00:42:46 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+00:42:46 Using git-answers 1
+00:42:46 Using door 1
+00:42:46 > cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path ./Cargo.toml
+00:42:46     Updating crates.io index
+00:42:46 Connected to index.crates.io
+00:42:47  Downloading crates ...
+00:42:47 Connected to static.crates.io
+00:42:47   Downloaded windows-link v0.2.1
+00:42:47 error: failed to unpack package `windows-link v0.2.1`
+00:42:47 
+00:42:47 Caused by:
+00:42:47   failed to unpack entry at `windows-link-0.2.1/.cargo_vcs_info.json`
+00:42:47 
+00:42:47 Caused by:
+00:42:47   Access is denied. (os error 5) while canonicalizing B:\files\cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-link-0.2.1
+00:42:47 It ended with 101.
+00:42:47 Downloading the project's parts failed at: cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path ./Cargo.toml

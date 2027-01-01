@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/BurntSushi/ripgrep",
+  "State": "not built",
+  "Minutes": 0.8,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: Downloading the project's parts failed at: cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path ./Cargo.toml"
+}

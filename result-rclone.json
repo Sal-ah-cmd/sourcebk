@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/rclone/rclone",
+  "State": "not built",
+  "Minutes": 1.8,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: rclone 1.76.1 didn't build. It stopped at: go build -trimpath -p {jobs} -ldflags \"-s -w -H=windowsgui -X main.version={version}\" -..."
+}
