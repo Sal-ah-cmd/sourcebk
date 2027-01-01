@@ -48,6 +48,20 @@ static class Say
         return left <= 0 ? Lang.Program.NextCheck : Lang.Program.GoesInAfter(left);
     }
 
+    /// <summary>". Takes about 3 minutes", to go behind something. Empty if nobody knows, or if nothing is built for it.</summary>
+    public static string Takes(Library library, Entry entry) => entry.Choices.Makers || Expected.Of(library, entry.Recipe, entry) is not { Most: { TotalSeconds: >= 1 } } e ? "" : $". {Lang.Builds.Takes(Time(e))}";
+
+    static string Time(Expected e) => e.Mine || e.Least == e.Most ? Ui.Long(e.Most!.Value) : Lang.Builds.Between((int)e.Least!.Value.TotalMinutes, (int)Math.Ceiling(e.Most!.Value.TotalMinutes));
+
+    /// <summary>How long several builds take together. Null for a single one, or if it's only a guess for one of them.</summary>
+    public static string? All(Library library, IReadOnlyList<Job> jobs)
+    {
+        if (jobs.Count < 2) return null;
+        TimeSpan all = default;
+        foreach (Job job in jobs) if (Expected.Of(library, job.Entry.Recipe, job.Entry) is { Most: { } most } && !job.Entry.Choices.Makers) all += most; else return null;
+        return Lang.Builds.Together(Ui.Long(all));
+    }
+
     /// <summary>The tools that have to be downloaded first, once for all programs, and the one that Windows asks about.</summary>
     public static (string Once, (string Name, string Size)? Big) Needs(Library library, IEnumerable<Recipe> recipes)
     {
@@ -59,7 +73,7 @@ static class Say
     public static (string Time, string? Room, string? Short) Expect(Library library, Recipe recipe, Entry? entry = null)
     {
         Expected e = Expected.Of(library, recipe, entry);
-        string time = e.Least is not { } least ? Lang.Add.NoTime : e.Mine ? Lang.Add.Mine(Ui.Long(least)) : Lang.Add.Time((int)least.TotalMinutes, (int)e.Most!.Value.TotalMinutes, recipe.Tested);
+        string time = e.Least is not { } least ? Lang.Add.NoTime : e.Mine ? Lang.Add.Mine(Ui.Long(least)) : e.Tuned ? Lang.Add.Tuned((int)Math.Round(least.TotalMinutes), (int)Math.Ceiling(e.Most!.Value.TotalMinutes)) : Lang.Add.Time((int)least.TotalMinutes, (int)e.Most!.Value.TotalMinutes, recipe.Tested);
         string? room = e.Room == 0 ? null : Lang.Add.Room(Ui.Size(e.Room), e.Tools == 0 ? null : Ui.Size(e.Tools), e.Build == 0 ? null : Ui.Size(e.Build));
         if (room != null && Needs(library, [recipe]).Big is { } big) room += " " + Lang.Add.Besides(big.Name, big.Size);
         return (time, room, e.Fits ? null : Lang.Add.NoRoom(Ui.Size(e.Free), Storage.Drive(library.Home)));

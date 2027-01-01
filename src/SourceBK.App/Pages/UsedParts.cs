@@ -111,7 +111,8 @@ sealed class WebPart(string id) : Page
                 address == null ? null : Ui.Button(Lang.Web.Copy, () => Copy(address)), address == null ? null : Ui.Button(Lang.Web.Stop, () => Do(Library.Close, Lang.Web.Stopped(name))))),
             Ui.Text(Lang.Web.About), Ui.Text(Lang.Web.Saved),
             Ui.Rows([Ui.Setting(Lang.Web.Alone, Lang.Web.AloneAbout, Ui.Switch(Lang.Web.Alone, entry.Choices.Alone, alone => Do(e => Library.Alone(e, alone)))),
-                entry.Choices.Install != null ? Ui.Quiet(Lang.Tabs.NoShortcuts) : Ui.Setting(Lang.Tabs.Desktop, Lang.Tabs.DesktopAbout, Ui.Switch(Lang.Tabs.Desktop, entry.Choices.Desktop ?? Library.Settings.DesktopShortcuts, on => Do(e => Library.Launch(e, c => c with { Desktop = on }))))]),
+                entry.Choices.Install != null ? Ui.Quiet(Lang.Tabs.NoShortcuts) : Ui.Setting(Lang.Tabs.Menu, Lang.Tabs.MenuAbout, Ui.Switch(Lang.Tabs.Menu, entry.Choices.Menu != false, on => Do(e => Library.Launch(e, c => c with { Menu = on ? null : false })))),
+                .. entry.Choices.Install != null ? [] : new Control[] { Ui.Setting(Lang.Tabs.Desktop, Lang.Tabs.DesktopAbout, Ui.Switch(Lang.Tabs.Desktop, entry.Choices.Desktop ?? Library.Settings.DesktopShortcuts, on => Do(e => Library.Launch(e, c => c with { Desktop = on })))) }]),
             Ui.Quiet(Lang.Web.Ends));
     }
 }

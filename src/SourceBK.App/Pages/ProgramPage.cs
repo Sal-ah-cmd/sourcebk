@@ -162,6 +162,11 @@ sealed class ProgramPage(string id) : Page
             title = Lang.Program.InLine(job.Name);
             about = Lang.Program.InLineAbout;
             if (entry.Installed != null) Start();
+            if (job.Held)
+            {
+                (title, about) = (Lang.Builds.HeldTitle(job.Name), Lang.Builds.HeldAbout);
+                Main(Lang.Builds.Anyway, () => Shell.Work.Anyway(job));
+            }
             buttons.Add(Ui.Button(Lang.Builds.TakeOut, () => Shell.Work.Drop(job)));
         }
         else if (entry.Folder.Away)
@@ -177,7 +182,7 @@ sealed class ProgramPage(string id) : Page
             string what = Versions.IsCode(asked.Release) ? name : Ui.Named(entry, asked.Release);
             asks = true;
             bool others = asked.Scripts != null && entry.Choices.Scripts != null;
-            title = asked.Access != null ? Lang.Extensions.Wants(what) : asked.Trial != null ? Lang.Program.ClosesAtOnce(what) : asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : asked.Edits != null ? Lang.Edits.Heading1(what) : asked.Sites != null ? Lang.Sites.Question(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
+            title = asked.Access != null ? Lang.Extensions.Wants(what) : asked.Trial != null ? Lang.Program.ClosesAtOnce(what) : asked.Origin != null ? Lang.Program.OtherKeeper(name) : asked.Moved != null ? Lang.Program.Moved(what) : asked.Steps != null ? Lang.Program.OtherWay(what) : asked.Fixes != null ? Lang.Fixes.Question(what) : asked.Edits != null ? Lang.Edits.Heading1(what) : asked.Sites != null ? Lang.Sites.Question(what) : others ? Lang.Program.OtherScripts(what) : Lang.Program.DidntBuild(what);
             about = have.Length > 0 ? Lang.Program.StillHave(have) : Lang.Program.NothingInstalled;
             if (asked.Steps != null) Main(Lang.Program.SeeDifferent, () => Shell.Open(new StepsPage(asked.Steps, false, entry)));
             if (have.Length > 0) Start();
@@ -194,6 +199,12 @@ sealed class ProgramPage(string id) : Page
                 Main(Lang.Program.BuildAnyway, () => Agree(entry, asked));
             }
             else if (asked.Steps != null) note = Ui.Note(Ui.Text(Lang.Program.OtherWayAbout));
+            else if (asked.Fixes is { } odd)
+            {
+                note = Ui.Note([.. entry.Choices.Fixes.Where(f => odd.Contains(f.Id)).Select(f => Ui.Text(Lang.Fixes.Heading(f), bold: true)), Ui.Text(Lang.Fixes.DontFitAbout)]);
+                Main(Lang.Fixes.Without, () => Agree(entry, asked));
+                if (entry.Choices.Fixes.Find(f => odd.Contains(f.Id)) is { } fix) Main(Lang.Fixes.Newer, () => Shell.Open(new AddFixPage(id, fix.Link)));
+            }
             else if (asked.Edits is { } stuck)
             {
                 bool open = stuck.All(f => Edits.Open(entry.Folder, f));
@@ -312,6 +323,7 @@ sealed class ProgramPage(string id) : Page
         if (note == null && idle && Library.Risks(entry) is { Count: > 0 } holes) note = Risky(entry, holes, Library.Newer(entry) != null);
         if (note == null && before is { } old && entry.Installed != null && idle) note = Older(entry, old);
         if (note == null && idle && Library.Outdated(entry)) note = Ui.Note(Ui.Text(Lang.Edits.NotYet), Ui.Quiet(Lang.Edits.Paused, "Small"), Ui.Flow(Ui.Button(Edits.Print(entry.Folder) == null ? Lang.Edits.BuildWithout : Lang.Edits.Build, () => Shell.Work.Start(entry, entry.Installed!.Version))));
+        if (note == null && idle && entry.Installed != null && Library.Unmended(entry)) note = Ui.Note(Ui.Text(entry.Choices.Fixes.TrueForAll(f => entry.Installed.Fixes?.Exists(x => x.Print == f.Print) == true) ? Lang.Fixes.NotAnymore : Lang.Fixes.NotYet), Ui.Flow(Ui.Button(Lang.Fixes.BuildNow, () => Shell.Work.Start(entry, entry.Installed!.Version))));
         if (note == null && idle && entry.Choices.Gone != null) note = Gone(entry);
         if (note == null && idle && entry.Installed == null) note = Rows.AppControl(Shell);
         held = Library.Held;
@@ -335,6 +347,7 @@ sealed class ProgramPage(string id) : Page
         if (Opening.Needed(entry.Exe)) facts.Insert(0, (Lang.Opening.With, Ui.Row(12, Ui.Text(Library.Opener(entry.Exe!)?.Name ?? (Opening.Usual(entry.Exe!) ? Lang.Opening.Usual : Lang.Opening.None)), Ui.Button(Lang.Opening.Change, () => Shell.Where(entry)))));
         if (entry.Kind == Kinds.Font && FontDestination.Of(entry) is { Count: > 0 } fonts) facts.Insert(0, (Lang.Fonts.Title, Ui.Text(string.Join(", ", fonts.Take(8).Select(f => f.Face.Name)) + (fonts.Count > 8 ? $", {Lang.Odd.More(fonts.Count - 8)}" : ""))));
         if (entry.Kind == Kinds.Command && entry.Installed != null) facts.Add((Lang.Kind.Commands, Ui.Text(string.Join(", ", CommandDestination.Of(entry)) is { Length: > 0 } names ? names : Lang.Kind.NoCommands)));
+        if (entry.Installed?.Fixes is { Count: > 0 } on) facts.Add((Lang.Fixes.Title, Ui.Column(2, [.. on.Select(f => Ui.Text(Lang.Fixes.Heading(f)))])));
         if (entry.Previous is { } before) facts.Add((Lang.Tabs.Before, Ui.Row(12, Ui.Text(Ui.Called(before.Version)), Ui.Button(Lang.Tabs.GoBack, () =>
         {
             if (!Library.FromHere(entry, before)) { PointBack(entry); return; }
@@ -351,6 +364,7 @@ sealed class ProgramPage(string id) : Page
         Button change = Ui.Button(Lang.Pointing.Change, () => Shell.Open(new AddPage("", id)));
         facts.Add((Lang.Tabs.Source, Ui.Column(8, Ui.Column(2, link, Directory.Exists(entry.Folder.Source) ? Ui.Quiet(Lang.Tabs.KeptHere, "Small") : null, first == null ? null : Ui.Quiet(Lang.Pointing.Was(Address.Show(first).Replace("https://", "")), "Small")),
             entry.Folder.Away ? null : Ui.Flow(change, first == null ? null : Ui.Button(Lang.Pointing.Undo, () => PointBack(entry))))));
+        facts.Add((Lang.History.Title, Ui.Flow(Ui.Button(Lang.History.Open, () => Shell.Open(new HistoryPage(id))))));
         facts.Add((Lang.Tabs.License, entry.Recipe.License.Length > 0 ? Ui.Text(entry.Recipe.License) : Ui.Quiet(Lang.Tabs.NoLicense)));
         return [.. facts];
     }

@@ -18,6 +18,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
     bool named;      // The link is one to a branch, a commit or a release.
     Pick? pick;      // That one, or a version that was picked here.
     string? how;     // How to install it, one of Installs.
+    bool request;    // The link is one to a change that isn't in the project yet.
     Recipe? recipe;
     List<string>? releases;
     string? trouble;
@@ -87,9 +88,10 @@ sealed class AddPage(string start = "", string? into = null) : Page
         (makers, like, theirs, offers, installer) = (false, null, null, [], false);
         if (into != null) Shell.Say(null); // What was said about another address.
         (code, named, pick) = (false, false, null);
+        request = into == null && Fixes.Is(text);
         string? wrong = null;
         if (recipe == null) try { address = Address.Read(text); } catch (Problem ex) { wrong = ex.Message; }
-        if (recipe != null || address is { } link0 && !Address.Local(link0) && !Address.Archive(link0)) try { named = Picking.In(text) != null; } catch (Problem ex) { (wrong, recipe, address) = (ex.Message, null, null); }
+        if (recipe != null || address is { } link0 && !Address.Local(link0) && !Address.Archive(link0)) try { named = Picking.In(text) is { Kind: not "request" }; } catch (Problem ex) { (wrong, recipe, address) = (ex.Message, null, null); }
         if (!now) try { await Task.Delay(recipe == null ? 700 : 50, stop); } catch (TaskCanceledException) { return; }
         // The same steps as before are as good for a copy of the project, until someone says otherwise.
         if (recipe == null && !anew && address is { } next && !Address.Local(next) && !Address.Archive(next) && For is { Recipe: { Tested: true } steps }) (recipe, same) = (steps with { Source = next }, true);
@@ -280,6 +282,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
             found.Tested || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
             pick is not { Kind: not Picked.Release } || Library.TakesCode(found) ? null : Ui.Note(Ui.Text(Lang.Picking.Unfit)),
+            request ? Ui.Note(Ui.Text(Lang.Fixes.FirstAdd(found.Name)), !there ? null : Ui.Flow(Ui.Button(Lang.Fixes.Add, () => Shell.Open(new AddFixPage(found.Id, typed)), "main"))) : null,
             there ? null : Rows.Unplug(Shell, drives, Watch),
             there ? null : Rows.AppControl(Shell),
             Ui.Card(Ui.Column(16, Ui.Beside(new Tile(found, 48), Ui.Column(2, Ui.Heading(found.Name), Ui.Quiet(found.Summary, "Small"))), Ui.Fields([.. fields]))),
@@ -365,8 +368,19 @@ sealed class AddPage(string start = "", string? into = null) : Page
         if (found.For(Library.System) == null) return null;
         if (there?.Installed != null && pick is { } other) go = Ui.Button(Lang.Installing.KeepBoth, () => Shell.Open(new BesidePage(there.Id, other)), "main"); // It's a link to another version of it.
         go.IsEnabled = releases != null && asked && (there == null || there.Installed != null && pick != null);
-        return Ui.Sides(Ui.Flow(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found)))), go);
+        return Ui.Sides(Ui.Flow(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found))), there == null ? Only(found.Source) : null), go);
     }
+
+    /// <summary>Hearing about a project needs nothing of it here. The light version has no page for that.</summary>
+    Button? Only(string source) => !Shell.Full || into != null || Address.Local(source) || Address.Archive(source) ? null : Ui.Button(Lang.Watching.Only, async () =>
+    {
+        Watched? one = null;
+        if (!await Shell.Try(() => one = Library.Hear(source))) return;
+        InBackground.Sync(Library);
+        Shell.Go(Tab.Updates);
+        Shell.Open(new WatchPage());
+        Shell.Say(Lang.Watching.Watches(one!.Name), true);
+    });
 
     /// <summary>A project's last release can be years old, while its code goes on.</summary>
     Button Other() => Ui.Button(code ? Lang.Add.UseReleases : Lang.Add.UseCode, () => { code = !code; WorkOut(address!, looking.Token); });
@@ -406,8 +420,10 @@ sealed class AddPage(string start = "", string? into = null) : Page
         InBackground.Sync(Library);
         // If it was here before, what was picked back then is back, too.
         bool before = pick == null && (entry!.Choices.Version != null || entry.Choices.Code == true && !code);
-        Shell.Work.Start(entry!, before ? null : release);
+        string link = typed;
+        if (!request) Shell.Work.Start(entry!, before ? null : release);
         Shell.Program(entry!.Id);
+        if (request) Shell.Open(new AddFixPage(entry.Id, link)); // That's built together with it, or not at all.
     }
 
     /// <summary>Takes the makers' download. No step of the recipe runs for that.</summary>
@@ -445,7 +461,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
         return Ui.Note(Ui.Heading(Lang.Add.Unknown), Ui.Text(Lang.Add.UnknownAbout(First(link))), Ui.Flow(Ui.Button(Lang.Add.LookAtIt, () => WorkOut(link, looking.Token), "main")));
     }
 
-    Border Cant() => Ui.Note(Ui.Heading(Lang.Add.Cant), Ui.Text(trouble!), anew ? Anew() : null, address != null && !Address.Local(address) ? Ui.Text(Lang.Add.CantAbout) : null, Ui.Flow(address != null && !Address.Local(address) && !Address.Archive(address) ? Other() : null, Own() is not { } self ? null : Ui.Button(Lang.Fixing.Own, () => Shell.Open(new FixPage(self, null)))));
+    Border Cant() => Ui.Note(Ui.Heading(Lang.Add.Cant), Ui.Text(trouble!), anew ? Anew() : null, address != null && !Address.Local(address) ? Ui.Text(Lang.Add.CantAbout) : null, Ui.Flow(address != null && !Address.Local(address) && !Address.Archive(address) ? Other() : null, address == null ? null : Only(address), Own() is not { } self ? null : Ui.Button(Lang.Fixing.Own, () => Shell.Open(new FixPage(self, null)))));
 
     /// <summary>To begin with for someone who knows how a project is built that SourceBK doesn't recognize.</summary>
     Recipe? Own() => into != null || address is not { } link || new Recipe { Name = Address.Name(link), Source = link } is not { Id.Length: > 0 and <= 60 } self || Library.Find(self.Id) != null ? null : self;

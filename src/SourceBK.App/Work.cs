@@ -31,6 +31,10 @@ sealed class Job(Entry entry, string? release, bool again)
     public bool Ready { get; set; }
     public bool Failed { get; set; }
 
+    /// <summary>It has to download something, and this connection is a metered one. Until that's over, or the user doesn't mind.</summary>
+    public bool Held { get; set; }
+    public bool Anyway { get; set; }
+
     /// <summary>What it builds, "Furnace 0.6.8".</summary>
     public string Name => Release.Length == 0 || Versions.IsCode(Release) ? entry.Recipe.Name : Ui.Named(entry, Release);
 
@@ -51,7 +55,7 @@ sealed class Work(Library library)
 
     /// <summary>What ended since SourceBK was opened, the last one first. Only the last build of each program.</summary>
     public IReadOnlyList<Job> Past => past;
-    public bool Busy => Now != null || line.Count > 0;
+    public bool Busy => Now != null || line.Exists(j => !j.Held);
     public int Count => line.Count + (Now == null ? 0 : 1);
 
     /// <summary>A build got in line, started or ended. Always raised on the window's thread.</summary>
@@ -75,15 +79,47 @@ sealed class Work(Library library)
         if (For(entry.Id) is { Ended: var ended } && ended == default) return; // It's in there already.
         Clear(entry.Id);
         line.Add(new(entry, release, again));
-        if (Now == null) Run(); else Changed?.Invoke();
+        if (!running) Run(); else Changed?.Invoke();
+    }
+
+    /// <summary>The user wants it now, also over this connection.</summary>
+    public void Anyway(Job job)
+    {
+        (job.Anyway, job.Held) = (true, false);
+        Changed?.Invoke();
+    }
+
+    bool running;
+
+    /// <summary>True while big downloads should wait for another connection.</summary>
+    bool Metered => !Shell.Still && library.Settings.WaitForHotspot && Network.Metered;
+
+    /// <summary>The next one that can be built right now. Null if all of them have to download something and the connection is a metered one.</summary>
+    async Task<Job?> Free()
+    {
+        List<Job> held = [];
+        foreach (Job job in line.ToList()) if (!job.Anyway && await Task.Run(() => library.Loads(job.Entry, job.Release))) held.Add(job);
+        bool other = false;
+        foreach (Job job in line) if (job.Held != held.Contains(job)) (job.Held, other) = (held.Contains(job), true);
+        if (other) Changed?.Invoke();
+        return line.Find(j => !j.Held);
     }
 
     async void Run()
     {
+        running = true;
         while (line.Count > 0)
         {
-            Job job = Now = line[0];
-            line.RemoveAt(0);
+            Job job = line[0];
+            if (Metered && !job.Anyway)
+            {
+                if (await Free() is not { } free) { await Task.Delay(2000); continue; }
+                if (!line.Contains(free)) continue; // Taken out meanwhile.
+                job = free;
+            }
+            Now = job;
+            job.Held = false;
+            line.Remove(job);
             job.Began = DateTime.Now;
             Changed?.Invoke();
             bool stopped = false;
@@ -109,6 +145,7 @@ sealed class Work(Library library)
             Now = null;
             if (!stopped) past.Insert(0, job);
         }
+        running = false;
         Changed?.Invoke();
     }
 
@@ -126,7 +163,7 @@ sealed class Work(Library library)
             await Task.Delay(500);
             if (!now.Running || !now.Latest.Text.StartsWith(Lang.Build.Building(""), StringComparison.Ordinal) || line.Count == 0) continue;
             Job next = line[0];
-            if (next.Ready || next.Coming != null || next.Again || next.Failed) continue;
+            if (next.Ready || next.Coming != null || next.Again || next.Failed || !next.Anyway && Metered) continue;
             next.Coming = new(Lang.Build.GettingReady);
             Task task = coming = Task.Run(() =>
             {

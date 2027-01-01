@@ -275,6 +275,7 @@ sealed class Shell : Window
     public void Begin()
     {
         if (Library.FromNewer()) { pages.Clear(); Open(new NewerPage()); return; }
+        Library.Ran();
         if (!Full || Programs.Count > 0 || File.Exists(Library.Home.Settings)) { Home(); return; }
         pages.Clear();
         Open(new SetupPage());

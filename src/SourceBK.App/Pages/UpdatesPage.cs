@@ -28,6 +28,7 @@ sealed class UpdatesPage : Page
     {
         if (going != null) return;
         List<Entry> programs = [.. Shell.Programs];
+        int watched = Library.Watching.Count;
         List<string> missed = [];
         trouble = [];
         foreach (Entry entry in programs)
@@ -36,6 +37,13 @@ sealed class UpdatesPage : Page
             Redraw();
             try { await Task.Run(() => Library.Look(entry)); }
             catch (Problem ex) { missed.Add($"{entry.Recipe.Name}: {ex.Message}"); }
+        }
+        if (watched > 0)
+        {
+            going = Lang.Watching.Looking;
+            Redraw();
+            try { await Task.Run(() => Library.Listen(_ => { }, default, missed)); }
+            catch (Problem ex) { missed.Add(ex.Message); }
         }
         going = null;
         trouble = missed;
@@ -47,16 +55,19 @@ sealed class UpdatesPage : Page
         List<Shelved> all = Shell.Shelved();
         DateTimeOffset? last = all.Count == 0 ? null : all.Min(s => s.Entry.Choices.Checked ?? DateTimeOffset.MinValue);
         Button check = Ui.Button(Lang.Updates.CheckNow, Check);
-        check.IsEnabled = going == null && all.Count > 0;
+        List<Watched> watching = Library.Watching, heard = [.. watching.Where(w => w.News)];
+        check.IsEnabled = going == null && all.Count + watching.Count > 0;
         List<Shelved> fresh = [.. all.Where(Say.News)];
         List<Shelved> ready = [.. fresh.Where(s => s.Status == Status.NewerOut)];
         List<Shelved> stay = [.. all.Where(s => s.Status == Status.Pinned)], without = [.. all.Where(s => s.Status == Status.UpToDate && Library.Skipped(s.Entry) != null)];
         string about = going ?? (all.Count == 0 ? Lang.Updates.Nothing : last > DateTimeOffset.MinValue ? Lang.Updates.Checked(all.Count, Ui.When(last.Value)) : Lang.Updates.NotChecked);
         return Ui.Column(16,
-            Ui.Ends(Ui.Column(2, Ui.Title(Lang.Pages.Updates), Ui.Quiet(about)), Ui.Row(8, check, ready.Count < 2 ? null : Ui.Button(Lang.Updates.All(ready.Count), () => { foreach (Shelved one in ready) Shell.Work.Start(one.Entry); }, "main"))),
+            Ui.Ends(Ui.Column(2, Ui.Title(Lang.Pages.Updates), Ui.Quiet(about)), Ui.Row(8, Ui.Button(Lang.Watching.Title, () => Shell.Open(new WatchPage())), check, ready.Count < 2 ? null : Ui.Button(Lang.Updates.All(ready.Count), () => { foreach (Shelved one in ready) Shell.Work.Start(one.Entry); }, "main"))),
             trouble.Count == 0 ? null : Ui.Note([Ui.Heading(Lang.Updates.Missed), .. trouble.Select(t => Ui.Text(t))]),
             fresh.Count == 0 ? null : Rows.Unplug(Shell, drives, Watch),
             fresh.Count > 0 ? Ui.Rows(fresh.Select(Row)) : all.Count > 0 && going == null ? Ui.Note(Ui.Text(Lang.Updates.AllCurrent)) : null,
+            heard.Count == 0 ? null : Ui.Heading(Lang.Watching.Title),
+            heard.Count == 0 ? null : Ui.Rows(heard.Select(w => WatchPage.Row(Shell, w, Redraw))),
             without.Count == 0 ? null : Ui.Heading(Lang.Updates.Skipped),
             without.Count == 0 ? null : Ui.Rows(without.Select(Without)),
             stay.Count == 0 ? null : Ui.Heading(Lang.Updates.Staying),
@@ -72,7 +83,7 @@ sealed class UpdatesPage : Page
         Job? job = Shell.Work.For(entry.Id);
         string? found = Library.Newer(entry);
         string name = one.Status == Status.NewerOut && !Versions.IsCode(found!) ? Lang.Updates.From(Ui.Named(entry, found!), Ui.Called(entry.Installed!.Version, false)) : entry.Recipe.Name;
-        (string text, string color) = one.Status == Status.NewerOut ? (Versions.IsCode(found!) ? $"{Lang.Program.NewerCode(entry.Recipe.Name)}. {Say.Wait(Library, entry, found!)}" : Say.Wait(Library, entry, found!), "Quiet") : Say.State(one, job);
+        (string text, string color) = one.Status == Status.NewerOut ? ($"{(Versions.IsCode(found!) ? $"{Lang.Program.NewerCode(entry.Recipe.Name)}. " : "")}{Say.Wait(Library, entry, found!)}".TrimEnd('.') + Say.Takes(Library, entry), "Quiet") : Say.State(one, job);
         Button page = Ui.Button(one.Status is Status.NeedsYou or Status.DidntBuild ? Lang.Shelf.Fix : Lang.Updates.Look, () => Shell.Open(Shell.PageOf(entry.Id)));
         return one.Status == Status.NewerOut
             ? Line(entry, name, text, color, Say.Tell(Shell, entry) is { } news ? Ui.Button(Lang.Program.WhatsNew, news) : null, Address.Folder(entry.Recipe.Source) ? null : Ui.Button(Lang.Program.Skip, async () => { await Shell.Try(() => Library.Pass(entry, found!)); Redraw(); }), Ui.Button(Lang.Program.UpdateNow, () => Shell.Work.Start(entry)))

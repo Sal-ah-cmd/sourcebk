@@ -41,11 +41,14 @@ sealed class SettingsPage(string? id = null) : Page
             Ui.Rows(
             [
                 Ui.Setting(Lang.Program.Auto, Lang.Preferences.AutoAbout, Ui.Switch(Lang.Program.Auto, now.Auto, on => Change(s => s with { Auto = on }))),
-                Ui.Setting(Lang.Preferences.Look, Lang.Preferences.LookAbout, Ui.Dropdown([(Lang.Preferences.EveryHour, 1), (Lang.Preferences.EverySixHours, 6), (Lang.Preferences.Daily, 24), (Lang.Preferences.Weekly, 168)], now.CheckHours, hours => Change(s => s with { CheckHours = hours }))),
+                Ui.Setting(Lang.Preferences.Look, Lang.Preferences.LookAbout, Ui.Dropdown([(Lang.Preferences.EveryHour, 1), (Lang.Preferences.EverySixHours, 6), (Lang.Preferences.Daily, 24), (Lang.Preferences.Weekly, 168), (Lang.History.Never, 0)], now.CheckHours, hours => Change(s => s with { CheckHours = hours }))),
                 Ui.Setting(Lang.Preferences.Wait, Lang.Preferences.WaitAbout, Ui.Dropdown([(Lang.Preferences.NoWait, 0), (Lang.Preferences.OneDay, 1), (Lang.Preferences.ThreeDays, 3), (Lang.Preferences.OneWeek, 7)], now.WaitDays, days => Change(s => s with { WaitDays = days }))),
                 Ui.Setting(Lang.Preferences.Offer, Lang.Preferences.OfferAbout, Ui.Switch(Lang.Preferences.Offer, now.OfferPrevious, on => Change(s => s with { OfferPrevious = on }))),
                 Ui.Setting(Lang.Preferences.Notify, Lang.Preferences.NotifyAbout, Ui.Switch(Lang.Preferences.Notify, now.Notify, on => Change(s => s with { Notify = on }))),
                 Ui.Setting(Lang.Preferences.FullScreen, Lang.Preferences.FullScreenAbout, Ui.Switch(Lang.Preferences.FullScreen, now.WaitForFullScreen, on => Change(s => s with { WaitForFullScreen = on }))),
+                Ui.Setting(Lang.Preferences.When, Lang.Preferences.WhenAbout(now.BuildWhen), Ui.Dropdown([(Lang.Preferences.AnyTime, Moment.Any), (Lang.Preferences.AtNight, Moment.Night), (Lang.Preferences.WhileAway, Moment.Idle)], now.BuildWhen, when => { Change(s => s with { BuildWhen = when }); Redraw(); })),
+                .. now.BuildWhen != Moment.Night ? [] : new Control[] { Ui.Setting(Lang.Preferences.Night, Lang.Preferences.NightAbout, Ui.Row(8, Hour(Lang.Preferences.NightFrom, now.NightFrom, h => Change(s => s with { NightFrom = h })), Ui.Text("–"), Hour(Lang.Preferences.NightTo, now.NightTo, h => Change(s => s with { NightTo = h })))) },
+                Ui.Setting(Lang.Preferences.Hotspot, Lang.Preferences.HotspotAbout, Ui.Switch(Lang.Preferences.Hotspot, now.WaitForHotspot, on => Change(s => s with { WaitForHotspot = on }))),
             ]),
             Ui.Heading(Lang.Preferences.Appearance),
             Ui.Rows(
@@ -63,6 +66,7 @@ sealed class SettingsPage(string? id = null) : Page
                 Ui.Setting(Lang.Preferences.Desktop, Lang.Preferences.DesktopAbout, Ui.Switch(Lang.Preferences.Desktop, now.DesktopShortcuts, on => { Change(s => s with { DesktopShortcuts = on }); Library.Shortcuts(); })),
             ]),
             Ui.Heading(Lang.Preferences.Space), Ui.Rows(Space()),
+            Ui.Heading(Lang.History.Title), Ui.Rows([Ui.Setting(Lang.History.Title, Lang.History.About, Ui.Button(Lang.History.Open, () => Shell.Open(new HistoryPage())))]),
             Ui.Heading(Lang.Taking.Title),
             Ui.Rows([Ui.Setting(Lang.Taking.Save, Lang.Taking.About, Ui.Button(Lang.Taking.Save, () => Shell.Open(new SavePage()))), Ui.Setting(Lang.Taking.Bring, Lang.Taking.BringAbout, Ui.Button(Lang.Taking.Choose, () => Shell.Open(new BringPage())))]),
             Ui.Heading(Lang.Preferences.Safety), Rows.AppControl(Shell),
@@ -79,6 +83,8 @@ sealed class SettingsPage(string? id = null) : Page
             Ui.Card(Ui.Column(4, Ui.Text($"SourceBK {SelfUpdate.Version}"), Ui.Quiet(SelfUpdate.On ? Lang.Preferences.SelfOn : Lang.Preferences.SelfOff, "Small"))));
         return Ui.Column(12, [.. parts]);
     }
+
+    static ComboBox Hour(string name, int now, Action<int> pick) => Ui.Small(name, [.. Enumerable.Range(0, 24).Select(h => (new TimeOnly(h, 0).ToString("t", System.Globalization.CultureInfo.CurrentCulture), h))], now, pick);
 
     /// <summary>The page stays, with or without the sidebar next to it.</summary>
     void ShowLibrary(bool on)

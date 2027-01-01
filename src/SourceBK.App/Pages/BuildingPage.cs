@@ -31,16 +31,20 @@ sealed class BuildingPage : Page
         }
         else all.Add(elsewhere ? Ui.Note(Ui.Text(Lang.Program.BusyElsewhere)) : Ui.Note(Ui.Text(Lang.Builds.None), Ui.Quiet(Lang.Builds.NoneAbout)));
         if (work.Next.Count > 0)
-            all.AddRange(Ui.Heading(Lang.Builds.Next), Ui.Rows(work.Next.Select(next => Line(next, Waits(next), "Quiet", Ui.Button(Lang.Builds.TakeOut, () => work.Drop(next))))));
+        {
+            bool held = work.Next.Any(j => j.Held);
+            all.AddRange(Ui.Column(2, Ui.Heading(Lang.Builds.Next), Say.All(Library, work.Next) is { } sum ? Ui.Quiet(sum) : null), held ? Ui.Note(Ui.Text(Lang.Builds.HeldAbout)) : null, Ui.Rows(work.Next.Select(next => Ui.Ends(Name(next, Waits(next) + Say.Takes(Library, next.Entry), "Quiet"),
+                Ui.Row(8, next.Held ? Ui.Button(Lang.Builds.Anyway, () => work.Anyway(next), "main") : null, Ui.Button(Lang.Builds.TakeOut, () => work.Drop(next)))))));
+        }
         if (work.Past.Count > 0)
             all.AddRange(Ui.Heading(Lang.Builds.Done), Ui.Rows(work.Past.Select(Ended)));
         return Ui.Column(16, [.. all]);
     }
 
-    static string Waits(Job job) => job.Ready ? Lang.Builds.Here : job.Coming is { } now ? Lang.Builds.Coming(now.Percent) : Lang.Builds.Waits;
+    static string Waits(Job job) => job.Held ? Lang.Builds.Held : job.Ready ? Lang.Builds.Here : job.Coming is { } now ? Lang.Builds.Coming(now.Percent) : Lang.Builds.Waits;
 
-    static Control Line(Job job, string about, string color, Button button) =>
-        Ui.Sides(Ui.Beside(Images.For(job.Entry, 36), Ui.Column(2, Ui.Text(job.Name, bold: true), Ui.Text(about, color, "Small"))), button);
+    static Control Line(Job job, string about, string color, Button button) => Ui.Sides(Name(job, about, color), button);
+    static Grid Name(Job job, string about, string color) => Ui.Beside(Images.For(job.Entry, 36), Ui.Column(2, Ui.Text(job.Name, bold: true), Ui.Text(about, color, "Small")));
 
     Control Ended(Job job)
     {

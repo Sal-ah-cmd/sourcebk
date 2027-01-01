@@ -53,6 +53,7 @@ static class Rows
         items.Add((Lang.Shelf.ChangeIcon, () => show(Part.Customize)));
         if (Say.Tell(shell, entry) is { } news) items.Add((Lang.Program.WhatsNew, news));
         if (entry.Installed != null) items.Add((Lang.Common.OpenFolder, () => shell.Show(entry.Folder.App)));
+        items.Add((Lang.History.Title, () => shell.Open(new HistoryPage(entry.Id))));
         items.Add(null);
         items.Add((Lang.Common.Uninstall, () => shell.Open(new UninstallPage(entry.Id))));
         return Ui.Menu(Lang.Shelf.More(entry.Recipe.Name), items);

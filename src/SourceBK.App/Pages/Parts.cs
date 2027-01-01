@@ -341,7 +341,8 @@ sealed class LaunchPart : Page
         List<(string Name, string? Before)> commands = Library.Commands(entry);
         return Ui.Column(16, Ui.Heading(Lang.Kind.Commands), Ui.Quiet(entry.Choices.Install == null ? Lang.Kind.InTerminals : Lang.Kind.OnlyHere),
             Ui.Rows(commands.Count == 0 ? [Ui.Text(entry.Installed == null ? Lang.Program.NotBuilt(entry.Recipe.Name) : Lang.Kind.NoCommands)]
-                : commands.Select(c => (Control)Ui.Column(2, Ui.Text(c.Name, bold: true), c.Before == null ? null : Ui.Text(Lang.Kind.Before(c.Name, c.Before), "Problem", "Small")))),
+                : commands.Select(c => Ui.Column(2, Ui.Text(c.Name, bold: true), c.Before == null ? null : Ui.Text(Lang.Kind.Before(c.Name, c.Before), "Problem", "Small")) is var name && entry.Choices.Install != null ? name
+                    : (Control)Ui.Sides(name, Ui.Switch(c.Name, !Library.Not(entry, Trace.Command, c.Name), on => Change(x => x with { Not = on ? [.. x.Not.Where(n => n != $"{Trace.Command} {c.Name}")] : [.. x.Not, $"{Trace.Command} {c.Name}"] })))))),
             Ui.Rows([Ui.Setting(Lang.Tabs.StartIn, Library.StartIn(entry), Ui.Row(8, entry.Choices.StartIn == null ? null : Ui.Button(Lang.Tabs.Documents, () => Change(c => c with { StartIn = null }, true)), Ui.Button(Lang.Tabs.ChooseFolder, Pick)))]));
     }
 
@@ -363,7 +364,7 @@ sealed class LaunchPart : Page
         })];
         return Ui.Column(16, Ui.Rows([text, folder]), Locks(entry),
             Ui.Heading(Lang.Tabs.Shortcuts), now.Install != null ? Ui.Quiet(Lang.Tabs.NoShortcuts) : Ui.Rows([
-                Ui.Setting(Lang.Tabs.Menu, Lang.Tabs.MenuAbout, Ui.Quiet(Lang.Tabs.Always)),
+                Ui.Setting(Lang.Tabs.Menu, Lang.Tabs.MenuAbout, Ui.Switch(Lang.Tabs.Menu, now.Menu != false, on => Change(c => c with { Menu = on ? null : false }))),
                 Ui.Setting(Lang.Tabs.Desktop, Lang.Tabs.DesktopAbout, Ui.Switch(Lang.Tabs.Desktop, now.Desktop ?? Library.Settings.DesktopShortcuts, on => Change(c => c with { Desktop = on })))]),
             now.Install != null ? null : Ui.Heading(Lang.Tabs.Types), now.Install != null ? null : types.Count > 0 ? Ui.Rows(types) : Ui.Quiet(Lang.Tabs.TypesNone));
     }

@@ -67,6 +67,7 @@ public static class Lang
         // How long, and how much room
         public const string Takes = "Takes", NoTime = "Nobody knows how long before the first time. Small projects take a minute, large ones an hour.";
         public static string Mine(string time) => $"About {time}, like the last time on this PC";
+        public static string Tuned(int least, int most) => $"{(least >= most ? $"About {Builds.Minutes(Math.Max(1, least))}" : $"{least} to {Builds.Minutes(most)}")}, going by how fast this PC has built others";
         public static string Time(int least, int most, bool known) => most == 0 ? "A few seconds. There's nothing to compile" : $"{(least == most ? $"About {Builds.Minutes(least)}" : $"{least} to {Builds.Minutes(most)}")} on a PC with 4 processor cores{(known ? "" : ". That's how long projects of this kind took in our tests, so yours can take longer")}";
         public static string Room(string all, string? tools, string? build) => $"Needs {all} of room{(tools != null && build != null ? $": {tools} for tools that all programs share, and {build} for source and build files" : tools != null ? " for tools that all programs share" : " for source and build files")}.";
         public static string Besides(string tool, string size) => $"{tool} come on top of that, {size}.";
@@ -145,6 +146,11 @@ public static class Lang
         public const string None = "Nothing is being built.", NoneAbout = "New programs and updates show up here, one after the other.", Next = "Next", Waits = "Waits for its turn", TakeOut = "Take it out", Done = "Done since you opened SourceBK";
         public static string Installed(string when, string took) => $"Installed {when}. Took {took}.";
         public const string Here = "Waits for its turn. Its download is here already.";
+        public const string Held = "Waits for another connection", Anyway = "Download it anyway", HeldAbout = "This connection is metered, like a phone's hotspot. Big downloads wait until you're on another one. What's on this PC already is still built.";
+        public static string HeldTitle(string name) => $"{name} waits for another connection";
+        public static string Takes(string time) => $"Takes about {time}";
+        public static string Between(int least, int most) => $"{least} to {Minutes(most)}";
+        public static string Together(string time) => $"All of them take about {time}.";
         public static string Coming(int percent) => percent is > 0 and < 100 ? $"Waits for its turn. Downloading it meanwhile, {percent / 5 * 5} percent." : "Waits for its turn. Downloading it meanwhile.";
         /// <summary>Said in steps, or it would jump about.</summary>
         public static string Left(TimeSpan time) => time.TotalMinutes >= 90 ? $"About {time.TotalHours:0.#} hours left" : time.TotalSeconds >= 90 ? $"About {Minutes((int)Math.Round(time.TotalMinutes))} left" : time.TotalSeconds >= 5 ? "Less than 2 minutes left" : "Almost done";
@@ -390,7 +396,7 @@ public static class Lang
 
         // Launch
         public const string Options = "Start options", OptionsAbout = "What the program is started with, such as --fullscreen. Its own help says what it knows.", StartIn = "Start in", ChooseFolder = "Choose a folder", Documents = "Use your documents",
-            Shortcuts = "Shortcuts", Menu = "Start menu", MenuAbout = "Always there, in the folder SourceBK.", Always = "Always", NoShortcuts = "It has no shortcuts and opens no files by itself, because of how it's installed. You can change that under Files.", Desktop = "Desktop", DesktopAbout = "A shortcut on your desktop.",
+            Shortcuts = "Shortcuts", Menu = "Start menu", MenuAbout = "A shortcut in the folder SourceBK there.", NoShortcuts = "It has no shortcuts and opens no files by itself, because of how it's installed. You can change that under Files.", Desktop = "Desktop", DesktopAbout = "A shortcut on your desktop.",
             Types = "File types", TypesNone = "This program doesn't say which files it opens.", Opens = "Opens with this program.", OpensOther = "Another program opens these. To change that, right-click such a file and pick \"Open with\".", OpensNot = "SourceBK leaves these alone.";
 
         // Files
@@ -536,6 +542,10 @@ public static class Lang
             Wait = "Wait before installing", WaitAbout = "Time for others to notice a broken or tampered version. Updating by hand never waits.", NoWait = "Don't wait", OneDay = "1 day", ThreeDays = "3 days", OneWeek = "A week",
             Offer = "Offer the version before if a new one keeps closing", OfferAbout = "Windows writes down when a program crashes, and SourceBK looks there. Some programs catch their own crashes, and those can't always be noticed.",
             Notify = "Notifications", NotifyAbout = "When something was installed, or couldn't be.", FullScreen = "Not during full screen", FullScreenAbout = "Waits while a film, a game, a presentation or anything else fills the screen.";
+
+        public const string When = "Build updates", AnyTime = "Any time", AtNight = "Only at night", WhileAway = "Only while you're away", Night = "What counts as the night", NightAbout = "Your PC has to be on then.", NightFrom = "From", NightTo = "Until",
+            Hotspot = "No big downloads on a hotspot", HotspotAbout = "Waits while this PC is online over a phone or another connection that Windows calls metered. Looking for new versions goes on, that's tiny.";
+        public static string WhenAbout(string when) => when == Moment.Idle ? "Once nobody has touched the mouse or the keyboard for a few minutes. A build that has begun goes on when you're back, without getting in your way. Updating by hand never waits." : "For updates in the background. Updating by hand never waits.";
 
         public const string Appearance = "Look", ShowLibrary = "Library with a sidebar", ShowLibraryAbout = "All programs on one page, with search, updates and builds. Without it, SourceBK shows only what's needed for one program.", Theme = "Theme", Contrast = "Windows' high contrast mode is on, so its colors come first.", LikeWindows = "Like Windows", Light = "Light", Dark = "Dark", OwnTheme = "Your own theme", OwnThemeAbout = "Colors, corners, spacing, text size and font.", Customize = "Customize";
 
@@ -1108,7 +1118,7 @@ public static class Lang
     {
         public const string Title = "Fixes on top", About = "A change that someone has suggested to the project goes on top of the version you have, before it's released. Once the project has it in a version, it drops off by itself.", Add = "Add a fix", Box = "Link to a pull request or a commit",
             Paste = "Paste the link of a pull request, a merge request or a commit. SourceBK shows what it changes before anything is built.", Looking = "Looking at the change...", See = "Open its page", Files = "What it changes", Use = "Add it", UseAndBuild = "Add it and build", Remove = "Take it out", Newer = "Look for a newer state",
-            NotYet = "These fixes aren't in the version you have yet.", Build = "Build it with them", NotAnymore = "A fix that you took out is still in the version you have.", BuildWithout = "Build it without that", In = "In the version you have.", Waits = "Goes in with the next build.",
+            NotYet = "These fixes aren't in the version you have yet.", Build = "Build it with them", NotAnymore = "A fix that you took out is still in the version you have.", BuildNow = "Build it again", BuildWithout = "Build it without that", In = "In the version you have.", Waits = "Goes in with the next build.",
             Without = "Build it without them", DontFitAbout = "The project has changed the same places since, and it doesn't have the fix in this version either. You can build this version without it, or stay on the one you have until someone updates the fix.",
             OnlyThose = "Paste a link to a pull request, a merge request or a commit of this project.", NoSite = "SourceBK can only get changes from projects on GitHub, GitLab and Codeberg.", Empty = "There's no change in it.",
             NoSense = "SourceBK can't read this change.", Opaque = "This change has pictures or other files in it that the project's site doesn't give out as text, so it can't be put on top of a version.", NotTheirs = "This program comes from its makers as a finished file. To add a fix to it, choose your own build first.",
@@ -1123,6 +1133,7 @@ public static class Lang
         {
             SourceBK.Fixes.Keeper => $"By {fix.By}, who works on the project.", SourceBK.Fixes.Helper => $"By {fix.By}, who has contributed to the project before.", SourceBK.Fixes.Newcomer => $"By {fix.By}, who hasn't contributed to the project before.", _ => $"By {fix.By}.",
         };
+        public static string State(Fix fix, bool on) => $"{By(fix)} {(on ? In : Waits)}".Trim();
         public static string Size(int files, int added, int gone) => $"{(files == 1 ? "1 file" : $"{files} files")}, {(added == 1 ? "1 new line" : $"{added} new lines")}, {gone} removed";
         public static string Lines(int added, int gone) => $"+{added} -{gone}";
         public static string DontFit(string version, int count) => $"{(count == 1 ? "A fix that you've added doesn't" : $"{count} fixes that you've added don't")} fit {version}, so it wasn't built.";

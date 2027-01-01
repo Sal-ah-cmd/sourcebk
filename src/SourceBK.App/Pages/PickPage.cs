@@ -35,6 +35,7 @@ sealed class PickPage(string id) : Page
         if (text.Trim().Length == 0) { Draw(); return; }
         if (!now) try { await Task.Delay(700, over); } catch (TaskCanceledException) { return; }
         if (Library.Find(id, true) is not { } entry) return;
+        if (Fixes.Is(text)) { Draw(); return; }
         looking = true;
         Draw();
         try
@@ -65,7 +66,7 @@ sealed class PickPage(string id) : Page
         box = new() { Text = typed, PlaceholderText = Lang.Picking.Box, MinWidth = 200 };
         AutomationProperties.SetName(box, Lang.Picking.Box);
         box.TextChanged += (_, _) => { if (box.Text != typed) Typed(box.Text ?? ""); };
-        Control? result = found != null ? Found(entry, found) : trouble != null ? Ui.Note(Ui.Text(trouble)) : looking ? Ui.Quiet(Lang.Common.Looking) : null;
+        Control? result = Fixes.Is(typed) ? Ui.Note(Ui.Text(Lang.Picking.IsRequest), Ui.Flow(Ui.Button(Lang.Fixes.Add, () => Shell.Open(new AddFixPage(id, typed)), "main"))) : found != null ? Found(entry, found) : trouble != null ? Ui.Note(Ui.Text(trouble)) : looking ? Ui.Quiet(Lang.Common.Looking) : null;
         List<string> shown = [.. (branches ?? []).Take(all ? int.MaxValue : Few)];
         return Ui.Column(16, Ui.Quiet(Lang.Picking.OtherAbout), box, result,
             branches is not { Count: > 0 } there ? branches == null ? Ui.Quiet(Lang.Common.Looking) : null : Ui.Column(8, Ui.Heading(Lang.Picking.Branches),
