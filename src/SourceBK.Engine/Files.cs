@@ -97,6 +97,13 @@ public static partial class Files
     [StructLayout(LayoutKind.Sequential)] unsafe struct FileOperation { public nint Window; public uint Do; public char* From, To; public ushort Flags; public int Aborted; public nint Names; public char* Title; }
     [LibraryImport("shell32.dll")] private static unsafe partial int SHFileOperationW(FileOperation* what);
 
+    /// <summary>Some tools protect what they've made from changes, folders included. Go does that with every part that it downloads. Windows deletes nothing that's marked like that.</summary>
+    public static void Loose(string path)
+    {
+        FileAttributes now = File.GetAttributes(path);
+        if ((now & FileAttributes.ReadOnly) != 0) File.SetAttributes(path, (now & FileAttributes.Directory) != 0 ? FileAttributes.Directory : FileAttributes.Normal);
+    }
+
     /// <summary>Deletes a folder with everything in it. A link inside is removed, what it points to stays.</summary>
     public static void Delete(string folder)
     {
@@ -110,10 +117,10 @@ public static partial class Files
 
         static void Remove(string dir)
         {
+            Loose(dir);
             foreach (string file in Directory.GetFiles(dir))
             {
-                FileAttributes attributes = File.GetAttributes(file);
-                if ((attributes & FileAttributes.ReadOnly) != 0) File.SetAttributes(file, FileAttributes.Normal);
+                Loose(file);
                 File.Delete(file);
             }
             foreach (string sub in Directory.GetDirectories(dir))

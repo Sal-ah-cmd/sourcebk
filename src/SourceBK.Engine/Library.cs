@@ -1230,14 +1230,14 @@ static class Keep
     {
         if (!Directory.Exists(folder)) return true;
         HashSet<string> ours = Ours(built);
-        foreach (string file in Files.List(folder)) if (ours.Contains(file) || Own.Aside(file)) File.Delete(Path.Combine(folder, file));
+        foreach (string file in Files.List(folder)) if (ours.Contains(file) || Own.Aside(file)) { Files.Loose(Path.Combine(folder, file)); File.Delete(Path.Combine(folder, file)); }
         return Prune(folder);
 
         static bool Prune(string dir)
         {
             bool empty = Directory.GetFiles(dir).Length == 0;
             foreach (string sub in Directory.GetDirectories(dir)) empty &= !Files.IsLink(sub) && Prune(sub);
-            if (empty) Directory.Delete(dir);
+            if (empty) { Files.Loose(dir); Directory.Delete(dir); }
             return empty;
         }
     }

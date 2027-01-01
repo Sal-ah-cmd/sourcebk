@@ -52,6 +52,15 @@ foreach ($one in @{ Link = 'https://github.com/ajeetdsouza/zoxide'; Id = 'zoxide
     & "$home2\commands\$($one.Command).exe" --help *> $null
     Check 'and leaves nothing in its own folder' (@(Get-ChildItem "$home2\programs\$($one.Id)\app" -Recurse -File).Count -eq $there)
 }
+# What was downloaded for it goes with it, also where a tool has protected that.
+Said (& $sourcebk space clear fzf)
+Check 'its build files can be cleared' (-not (Get-ChildItem "$home2\programs\fzf\work" -Recurse -File -ErrorAction SilentlyContinue))
+Said (& $sourcebk build fzf again 2>&1 | Select-Object -Last 1)
+Check 'and it builds again from nothing' ($LASTEXITCODE -eq 0 -and (Test-Path "$home2\programs\fzf\app\fzf.exe"))
+foreach ($id in 'zoxide', 'fzf') {
+    Said (& $sourcebk remove $id)
+    Check "$id can be removed" (-not (Test-Path "$home2\programs\$id"))
+}
 # Without an installed Python, and with settings of one that would lead somewhere else
 $path = $env:PATH; $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"; $env:PYTHONHOME = 'C:\nowhere'; $env:PYTHONPATH = $env:TEMP
 $answer = & "$home2\commands\http.exe" --version 2>&1 | Select-Object -First 1

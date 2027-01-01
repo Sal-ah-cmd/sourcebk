@@ -298,6 +298,12 @@ void Link(string at, string target) => SourceBK.Links.Create(at, target);
 
 void FileWork()
 {
+    string shut = Path.Combine(temp, "shut"), inner = Path.Combine(shut, "part@v1.0.0", "inner");
+    Write(Path.Combine(inner, "a.go"), "1");
+    File.SetAttributes(Path.Combine(inner, "a.go"), FileAttributes.ReadOnly);
+    foreach (string dir in new[] { inner, Path.GetDirectoryName(inner)! }) File.SetAttributes(dir, FileAttributes.Directory | FileAttributes.ReadOnly);
+    Files.Delete(shut);
+    Equal("what a tool has protected can be deleted, folders included", Directory.Exists(shut), false);
     string folder = Path.Combine(temp, "files"), mine = Path.Combine(temp, "mine"), art = Path.Combine(mine, "castle.png");
     Write(Path.Combine(folder, "a.txt"), "1");
     Write(Path.Combine(folder, "sub", "b.txt"), "2");
