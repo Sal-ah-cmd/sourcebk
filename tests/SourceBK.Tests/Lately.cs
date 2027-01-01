@@ -170,7 +170,7 @@ static class Lately
 
         // From someone who means harm.
         string Bad(string name) => Said(() => Patch.Read(Bytes($"diff --git a/x b/x\nindex 1..2 100644\n--- a/{name}\n+++ b/{name}\n@@ -1 +1 @@\n-x\n+y\n")));
-        foreach (string name in new[] { "../x", "a/../../x", "/etc/passwd", "C:/x", ".git/config", "a/.GIT/hooks/x", "a\\..\\x", "x:stream", "a//x", "x.", "x ", "./x", "con\u0001x" }) equal($"no file called {name.Replace("\u0001", "(1)")}", Bad(name).Length > 0, true);
+        foreach (string name in new[] { "../x", "a/../../x", "/etc/passwd", "C:/x", ".git/config", "a/.GIT/hooks/x", "a\\..\\x", "x:stream", "a//x", "x.", "x ", "./x", "con\u0001x", "aux.c", "a/NUL", "GIT~1/config" }) equal($"no file called {name.Replace("\u0001", "(1)")}", Bad(name).Length > 0, true);
         foreach (string odd in new[] { "@@ -1,5 +1,5 @@\n x\n", "@@ -x +1 @@\n", "@@ nonsense\n", "@@ -1,-1 +1 @@\n", "@@ -1 +1 @@\n!x\n", "@@ -99999999999 +1 @@\n-x\n+y\n", "@@ -1,2147483647 +1,2147483647 @@\n x\n" }) equal("what makes no sense is refused", Said(() => Patch.Read(Bytes(Diff("x", odd)))), Lang.Fixes.NoSense);
         equal("something else entirely", (Patch.Read(Bytes("<html>Sign in</html>")).Count, Patch.Read([]).Count), (0, 0));
         string folder = Path.Combine(temp, "linked", "source"), outside = Path.Combine(temp, "linked", "outside");

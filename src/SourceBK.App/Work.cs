@@ -79,7 +79,8 @@ sealed class Work(Library library)
         if (For(entry.Id) is { Ended: var ended } && ended == default) return; // It's in there already.
         Clear(entry.Id);
         line.Add(new(entry, release, again));
-        if (!running) Run(); else Changed?.Invoke();
+        Changed?.Invoke();
+        if (!running) Run();
     }
 
     /// <summary>The user wants it now, also over this connection.</summary>
@@ -91,14 +92,13 @@ sealed class Work(Library library)
 
     bool running;
 
-    /// <summary>True while big downloads should wait for another connection.</summary>
-    bool Metered => library.Settings.WaitForHotspot && Network.Metered;
-
     /// <summary>The next one that can be built right now. Null if all of them have to download something and the connection is a metered one.</summary>
     async Task<Job?> Free()
     {
         List<Job> held = [];
-        foreach (Job job in line.ToList()) if (!job.Anyway && await Task.Run(() => library.Loads(job.Entry, job.Release))) held.Add(job);
+        foreach (Job job in line.ToList())
+            try { if (!job.Anyway && await Task.Run(() => library.Loads(job.Entry, job.Release))) held.Add(job); }
+            catch (Problem) { } // Its build runs into the same, and says so.
         bool other = false;
         foreach (Job job in line) if (job.Held != held.Contains(job)) (job.Held, other) = (held.Contains(job), true);
         if (other) Changed?.Invoke();
@@ -111,12 +111,12 @@ sealed class Work(Library library)
         while (line.Count > 0)
         {
             Job job = line[0];
-            if (Metered && !job.Anyway)
+            if (!job.Anyway && library.Settings.WaitForHotspot && await Task.Run(() => Network.Metered))
             {
                 if (await Free() is not { } free) { await Task.Delay(2000); continue; }
-                if (!line.Contains(free)) continue; // Taken out meanwhile.
                 job = free;
             }
+            if (!line.Contains(job)) continue; // Taken out meanwhile.
             Now = job;
             job.Held = false;
             line.Remove(job);
@@ -163,7 +163,8 @@ sealed class Work(Library library)
             await Task.Delay(500);
             if (!now.Running || !now.Latest.Text.StartsWith(Lang.Build.Building(""), StringComparison.Ordinal) || line.Count == 0) continue;
             Job next = line[0];
-            if (next.Ready || next.Coming != null || next.Again || next.Failed || !next.Anyway && Metered) continue;
+            if (next.Ready || next.Coming != null || next.Again || next.Failed || !next.Anyway && library.Settings.WaitForHotspot && await Task.Run(() => Network.Metered)) continue;
+            if (!now.Running || !line.Contains(next)) continue; // That took a moment.
             next.Coming = new(Lang.Build.GettingReady);
             Task task = coming = Task.Run(() =>
             {

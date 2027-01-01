@@ -51,6 +51,9 @@ Said (& $sourcebk kind squeezer original | Select-Object -First 1)
 
 $window = Start-Process "$app\SourceBK.exe" -PassThru
 Press $window 'Settings' 40
+Switch-On $window 'Notifications'
+for ($i = 0; $i -lt 30 -and -not (Get-ScheduledTask 'SourceBK updates' -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+Start-Sleep 3
 Press $window 'History' 20
 Check 'the window shows it' ($null -ne (WaitFor $window 'Installed Squeezer 1.1.0' 20))
 Start-Sleep 1
@@ -58,9 +61,6 @@ Picture 'lately, history'
 Press $window 'Undo, Opens .squeezer files' 20
 Start-Sleep 2
 Check 'with a button for each thing' (-not (Classes '.squeezer').'(default)')
-Press $window 'Back' 10
-for ($i = 0; $i -lt 20 -and -not (Get-ScheduledTask 'SourceBK updates' -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
-Start-Sleep 3
 Check 'that Windows starts the check is in it' ($null -ne (Past | Where-Object { $_.what -eq 'checks' -and $_.put.what -eq 'task' }))
 Close-Window $window
 
@@ -142,19 +142,17 @@ Settings @{ buildWhen = 'idle' }
 $said = InBackground; Said $said
 Check 'while someone is here, one for when they are away waits, too' ("$said" -match 'someone is using this PC')
 
-# A metered connection, the way Windows keeps that since it has a switch for it
-$adapter = Get-NetAdapter | Where-Object Status -eq 'Up' | Select-Object -First 1
-$profile2 = "SOFTWARE\Microsoft\DusmSvc\Profiles\$($adapter.InterfaceGuid)\*"
-$counts = $false
-try {
-    $key = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey($profile2)
-    $key.SetValue('UserCost', 2, 'DWord'); $key.Close()
-    Restart-Service DusmSvc -Force
-    Start-Sleep 5
-    Settings @{ buildWhen = 'any' }
-    $said = InBackground; Said $said
-    $counts = "$said" -match 'this connection is metered'
-} catch { "     This Windows can't be told that its connection is metered: $_" }
+# A phone's hotspot: an Android phone tells Windows that it's metered when it hands out an address, and Windows writes that down
+# as it came. Here it's written behind what this machine was really told.
+$adapter = Get-NetRoute -DestinationPrefix '0.0.0.0/0' | Sort-Object RouteMetric | Select-Object -First 1 | Get-NetAdapter
+$told = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($adapter.InterfaceGuid)"
+$was = (Get-ItemProperty $told -ErrorAction SilentlyContinue).DhcpInterfaceOptions
+"     $($adapter.Name) was told $(@($was).Count) bytes, and gets to the internet through $((Get-NetIPConfiguration -InterfaceIndex $adapter.ifIndex).IPv4DefaultGateway.NextHop)"
+Set-ItemProperty $told DhcpInterfaceOptions ([byte[]](@($was | Where-Object { $null -ne $_ }) + 43, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 255, 255, 255, 127 + [System.Text.Encoding]::ASCII.GetBytes('ANDROID_METERED') + 0)) -Type Binary
+Settings @{ buildWhen = 'any' }
+$said = InBackground; Said $said
+$counts = "$said" -match 'this connection is metered'
+Check 'a phone''s hotspot is noticed' $counts
 if ($counts) {
     Check 'over a metered connection, nothing big is downloaded' ((Record squeezer).version -eq 'v1.1.0')
     Said (& $sourcebk update 2>&1)
@@ -169,8 +167,8 @@ if ($counts) {
     for ($i = 0; $i -lt 120 -and (Record squeezer).version -eq 'v1.1.0'; $i++) { Start-Sleep 2 }
     Check 'until the user wants it anyway' ((Record squeezer).version -ne 'v1.1.0')
     Close-Window $window
-} else { '     Whether this connection is metered could not be tried out here.' }
-try { [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKeyTree("SOFTWARE\Microsoft\DusmSvc\Profiles\$($adapter.InterfaceGuid)", $false); Restart-Service DusmSvc -Force } catch { "     $_" }
+}
+if ($null -ne $was) { Set-ItemProperty $told DhcpInterfaceOptions ([byte[]]$was) -Type Binary } else { Remove-ItemProperty $told DhcpInterfaceOptions }
 Start-Sleep 3
 if ((Record squeezer).version -ne 'v1.1.0') { Older }
 Settings @{ buildWhen = 'night'; nightFrom = (Get-Date).Hour; nightTo = ((Get-Date).Hour + 3) % 24 }
@@ -181,17 +179,19 @@ Check 'the history says that nobody asked for it' ((Past)[-1].what -eq 'updated'
 # ---- And out again ----
 $window = Start-Process "$app\SourceBK.exe" -PassThru
 Press $window 'Settings' 40
-Start-Sleep 3
+Switch-On $window 'Notifications'
+Start-Sleep 5
+Picture 'lately, settings'
 Close-Window $window
-$task = Get-ScheduledTask 'SourceBK updates'
-"     $($task.Triggers | ForEach-Object { $_.CimClass.CimClassName })"
+$triggers = "$((Get-ScheduledTask 'SourceBK updates').Triggers | ForEach-Object { $_.CimClass.CimClassName })"
+Check "Windows also starts the check when the night begins: $triggers" ($triggers -match 'TimeTrigger' -and $triggers -match 'DailyTrigger')
 Said (& $sourcebk remove squeezer)
 $last = (Past)[-1]
 Check 'uninstalling is the last thing in it' ($last.what -eq 'removed' -and $last.source -eq 'https://github.com/google/brotli' -and -not (Test-Path "$menu\SourceBK\Squeezer.lnk"))
+& $sourcebk watch https://github.com/tildearrow/furnace | Out-Null
+Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
+if (Test-Path $home2) { Get-ChildItem $home2 -Recurse -Force | Select-Object -First 20 | ForEach-Object { "     Left over: $($_.FullName)" } }
+Check 'removing everything takes the history and the watch list along' (-not (Test-Path $home2) -and -not (Get-ScheduledTask 'SourceBK updates' -ErrorAction SilentlyContinue))
 Start-Process "$app\unins000.exe" '/VERYSILENT' -Wait
-for ($i = 0; $i -lt 20 -and (Test-Path $app); $i++) { Start-Sleep 1 }
-Check 'nothing stays behind' (-not (Get-ScheduledTask 'SourceBK updates' -ErrorAction SilentlyContinue))
-if (Test-Path $home2) { Get-ChildItem $home2 -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 10 FullName | ForEach-Object { "     $($_.FullName)" } }
-Remove-Item $home2 -Recurse -Force -ErrorAction SilentlyContinue
-if ($problems) { exit 1 }
-'All good'
+if ($problems) { "$problems problems"; exit 1 }
+exit 0

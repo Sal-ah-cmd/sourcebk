@@ -128,7 +128,7 @@ public static class Patch
         if (side) text = text.Length > 2 && text[1] == '/' ? text[2..] : throw new Problem(Lang.Fixes.NoSense);
         // Names that Windows would take for something else, or that lead out of the folder.
         string[] parts = text.Split('/');
-        if (text.Any(c => char.IsControl(c) || c is '\\' or ':' or '*' or '?' or '"' or '<' or '>' or '|') || parts.Any(p => p.Length == 0 || p.Trim() is "." or ".." || p.EndsWith('.') || p.EndsWith(' ') || p.StartsWith(".git", StringComparison.OrdinalIgnoreCase) && p.Equals(".git", StringComparison.OrdinalIgnoreCase)))
+        if (text.Contains('\\') || parts.Any(p => p.Length == 0 || p.Trim() is "." or ".." || Archives.Forbidden(p) || p.Equals(".git", StringComparison.OrdinalIgnoreCase) || p.StartsWith("git~", StringComparison.OrdinalIgnoreCase))) // The last one is a short name that Windows has for git's folder.
             throw new Problem(Lang.Download.Outside(text));
         return text;
     }

@@ -337,7 +337,7 @@ public static class Archives
     static readonly char[] Never = ['<', '>', ':', '"', '|', '?', '*'];
 
     /// <summary>Names Windows can't have, or gives another meaning, such as "aux.c".</summary>
-    static bool Forbidden(string name) =>
+    internal static bool Forbidden(string name) =>
         name.IndexOfAny(Never) >= 0 || name.Any(c => c < ' ') || name.EndsWith('.') || name.EndsWith(' ') ||
         name.Split('.')[0].ToUpperInvariant() is "CON" or "PRN" or "AUX" or "NUL" or ['C', 'O', 'M', >= '1' and <= '9'] or ['L', 'P', 'T', >= '1' and <= '9'];
 }

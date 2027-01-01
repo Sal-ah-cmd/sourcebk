@@ -222,24 +222,22 @@ public sealed partial class Library
     /// <summary>Puts a change that the user has looked at on top of this program, from the next build on. The same one again takes the place of how it was.</summary>
     public Entry Mend(Entry entry, Offered offered)
     {
-        using FileStream only = OnlyOne();
         entry = Now(entry);
         if (entry.Choices.Makers) throw new Problem(Lang.Fixes.NotTheirs);
         if (offered.Opaque) throw new Problem(Lang.Fixes.Opaque);
         Fixes.Keep(entry.Folder, offered);
         entry = Change(entry, c => c with { Fixes = [.. c.Fixes.Where(f => f.Id != offered.Fix.Id), offered.Fix], Failed = null });
-        Fixes.Tidy(entry.Folder, entry.Choices.Fixes);
+        if (!Busy) Fixes.Tidy(entry.Folder, entry.Choices.Fixes); // The build that's running may still need one.
         return entry;
     }
 
     /// <summary>Leaves a fix out from the next build on.</summary>
     public Entry Unmend(Entry entry, string id)
     {
-        using FileStream only = OnlyOne();
         entry = Now(entry);
         if (!entry.Choices.Fixes.Exists(f => f.Id == id)) throw new Problem(Lang.Fixes.None(id));
         entry = Change(entry, c => c with { Fixes = [.. c.Fixes.Where(f => f.Id != id)], Failed = null });
-        Fixes.Tidy(entry.Folder, entry.Choices.Fixes);
+        if (!Busy) Fixes.Tidy(entry.Folder, entry.Choices.Fixes);
         return entry;
     }
 
