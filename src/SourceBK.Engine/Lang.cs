@@ -189,9 +189,9 @@ public static class Lang
         public const string About = "Something you're making depends on the programs you make it with. Add its folder, and SourceBK keeps those programs at the versions it needs. A newer one goes next to them.",
             Empty = "No projects yet", Add = "Add a folder", PickFolder = "Pick the folder of something you're making", Uses = "Programs it needs", UsesNone = "None yet. Add the ones you make it with.",
             AddProgram = "Add a program", AddAbout = "The version that's installed now goes on the list.", Nothing = "There's nothing in your library yet that could go on the list.", NotThese = "Another PC couldn't get these, because they come from a folder or a file on this one:",
-            List = "The list is in the project's folder, in sourcebk.json. If you take the folder to another PC, SourceBK gets the same programs there.", Out = "Take it out of SourceBK", OutAbout = "The folder and its list stay as they are. Its programs get updates again.",
+            List = "The list is in the project's folder, in sourcebk.json. If you take the folder to another PC, SourceBK gets the same programs there.", Out = "Take it out of SourceBK", TakeOut = "Take it out", OutAbout = "The folder and its list stay as they are. Its programs get updates again.",
             Newer = "This list was made with a newer SourceBK.", BadList = "sourcebk.json in this folder isn't a list of programs.", BadName = "A name in sourcebk.json isn't one that a program can have.", Away = "This folder isn't there right now. Its programs stay as they are.",
-            Ours = "That's SourceBK's own folder. Pick the one that your own files are in.", Get = "Get what's missing", GetTitle = "Get the programs it needs", GetAbout = "This list can come from anyone. So look at where each program is from before you build it.",
+            Ours = "That's SourceBK's own folder. Pick the one that your own files are in.", Get = "Get what's missing", GetIt = "Get it", GetTitle = "Get the programs it needs", GetAbout = "This list can come from anyone. So look at where each program is from before you build it.",
             Working = "Looking at where they come from and how they're built...", Build = "Build these", Later = "Only add them", Kept = "Stays at this version", KeptAbout = "Updates don't replace it. Newer versions go next to it.", OrNewer = "This version or any newer one", Exactly = "Only this version",
             Use = "Use the one you have", TakeOff = "Take it off the list", OpenIn = "Open the project with it", MadeWith = "Its files say", OnList = "Put it on the list", NotSaid = "Nothing was added.", ByHand = "Add it by hand", Here = "Installed", NotBuilt = "Not built yet", Missing = "Not in your library";
         public static string Mistake(long line) => $"sourcebk.json has a mistake in line {line}. SourceBK leaves it as it is.";
@@ -201,6 +201,7 @@ public static class Lang
         public static string OnlyHere(string name) => $"{name} comes from a folder or a file on this PC. Another PC couldn't get it from there, so it can't go on the list.";
         public static string NoSuch(string name, string version) => $"There's no version {version} of {name}.";
         public static string Has(string version) => $"You have {version}";
+        public static string It(string version) => $"It needs {Wants(version)}";
         public static string Wants(string version) => version.EndsWith('+') ? $"{version[..^1]} or newer" : version;
         public static string Beside(string version) => $"Get {version} next to it";
         public static string Holds(IReadOnlyList<string> projects, string version) => $"{string.Join(", ", projects)} {(projects.Count == 1 ? "needs" : "need")} version {version}, so updates don't replace it.";

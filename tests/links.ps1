@@ -36,6 +36,20 @@ $results = foreach ($link in $Links) {
             # What isn't started: a browser, another program or Windows uses it.
             $kind = if ($record.kind) { $record.kind } else { (Get-Content "$app/recipe.json" | ConvertFrom-Json).kind }
             if ($kind -in 'browser extension', 'add-on', 'font') { $said = @(cli/sourcebk.exe kind $id); $said | ForEach-Object { Write-Host $_ }; $state = "built, $kind$(if ($record.for) { " for $($record.for)" }): $(@($said | Where-Object { $_ -match '^  ' } | ForEach-Object { $_.Trim() }) -join '; ')" }
+            if ($kind -eq 'web app') {
+                # As the user's browser would show it, only without a window.
+                cli/sourcebk.exe open $id
+                $address = if ("$(cli/sourcebk.exe web $id)" -match 'http://\S+') { $Matches[0] }
+                Write-Host "It's at $address"
+                $chrome = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe').'(default)'
+                $common = '--headless=new', '--no-first-run', '--window-size=1280,800', '--virtual-time-budget=15000', "--user-data-dir=$pwd\chrome"
+                & $chrome @common "--screenshot=$pwd\shown\$name-page.png" --enable-logging=stderr $address 2>&1 | Select-String 'CONSOLE|ERR_' | Select-Object -First 12 | ForEach-Object { Write-Host "$_" }
+                $page = "$(& $chrome @common --dump-dom $address 2>$null)"
+                $window = if ($page -match '<title[^>]*>\s*([^<]*?)\s*</title>') { $Matches[1] }
+                $text = (($page -replace '(?s)<(script|style|svg)\b.*?</\1>', ' ' -replace '<[^>]+>', ' ') -replace '\s+', ' ').Trim()
+                $state = if ($address -and $text.Length + [regex]::Matches($page, '<(canvas|img|button|input)\b').Count * 20 -gt 60) { "built, and its page shows: $($text.Substring(0, [math]::Min(80, $text.Length)))" } else { 'built, but its page is empty' }
+                Get-Process chrome, msedge -ErrorAction SilentlyContinue | Stop-Process -Force
+            }
             if ($record.kind -eq 'command line') {
                 $first = & "$env:SOURCEBK_HOME/commands/$([IO.Path]::GetFileNameWithoutExtension($start)).exe" --version 2>&1 | Select-Object -First 1
                 $state = "built, and answers in a terminal: $first"

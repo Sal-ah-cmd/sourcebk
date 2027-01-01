@@ -292,6 +292,8 @@ try
             foreach ((string name, string? before) in library.Commands(entry)) Console.WriteLine($"{name}{(before == null ? "" : $"  ({Lang.Kind.Before(name, before)})")}");
             return 0;
         }
+        case "--serve": // What SourceBK starts to hand out a web app's pages, if only the command is installed.
+            return library.Find(Need(1), true) is { Installed: not null } pages && Web.Serve(pages, TimeSpan.FromHours(12), stop.Token) ? 0 : 1;
         case "web":
         {
             Entry entry = Get(Need(1));

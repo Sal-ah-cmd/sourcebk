@@ -95,7 +95,7 @@ sealed class MakingPage(string folder) : Page
             fine ? null : Ui.Note(Ui.Text(one.Problem!, "Problem")),
             more.Count == 0 ? null : Ui.Column(8, [.. more.Select(m => Ui.Note(Ui.Ends(Ui.Text(Lang.Projects.Made(m.Name, m.Version, Path.GetRelativePath(folder, m.File))), On(m))))]),
             Ui.Ends(Ui.Heading(Lang.Projects.Uses), add), needs.Count == 0 ? Ui.Quiet(Lang.Projects.UsesNone) : Ui.Rows(needs.Select(n => Row(n, fine))),
-            Ui.Quiet(Lang.Projects.List), Ui.Rows([Ui.Setting(Lang.Projects.Out, Lang.Projects.OutAbout, Ui.Button(Lang.Projects.Out, async () => { if (await Shell.Try(() => Library.Forget(one))) Shell.Back(); }))]));
+            Ui.Quiet(Lang.Projects.List), Ui.Rows([Ui.Setting(Lang.Projects.Out, Lang.Projects.OutAbout, Ui.Button(Lang.Projects.TakeOut, async () => { if (await Shell.Try(() => Library.Forget(one))) Shell.Back(); }))]));
     }
 
     Button On(Made made)
@@ -107,11 +107,11 @@ sealed class MakingPage(string folder) : Page
 
     Control Row(Needed one, bool fine)
     {
-        string name = one.Entry?.Recipe.Name ?? made?.Find(m => m.From.Equals(one.Need.From, StringComparison.OrdinalIgnoreCase))?.Name ?? one.Name, wants = Lang.Projects.Wants(one.Need.Version);
+        string name = one.Entry?.Recipe.Name ?? made?.Find(m => m.From.Equals(one.Need.From, StringComparison.OrdinalIgnoreCase))?.Name ?? one.Name, wants = Lang.Projects.It(one.Need.Version);
         Job? job = one.Entry is { } there ? Shell.Work.For(there.Id) : null;
         (string text, string color) = one.State switch
         {
-            Having.Here => (one.Need.Open ? $"{Lang.Projects.Has(Versions.Pretty(one.Entry!.Installed!.Version))}. {Lang.Projects.OrNewer}: {wants}" : $"{Lang.Projects.Here}: {Versions.Pretty(one.Entry!.Installed!.Version)}. {Lang.Projects.Kept}", "Quiet"),
+            Having.Here => (one.Need.Open ? $"{Lang.Projects.Has(Versions.Pretty(one.Entry!.Installed!.Version))}. {wants}" : $"{Lang.Projects.Here}: {Versions.Pretty(one.Entry!.Installed!.Version)}. {Lang.Projects.Kept}", "Quiet"),
             Having.NotBuilt => (job is { Problem: null } ? $"{wants}. {Lang.Shelf.State(job.Running ? Status.Building : Status.InLine)}" : $"{wants}. {Lang.Projects.NotBuilt}", "Quiet"),
             Having.Other => ($"{wants}. {Lang.Projects.Has(Versions.Pretty(one.Entry!.Installed!.Version))}", "Problem"),
             _ => ($"{wants}. {Lang.Projects.Missing}", "Problem"),
@@ -122,7 +122,7 @@ sealed class MakingPage(string folder) : Page
             Having.Here => Ui.Button(file != null ? Lang.Projects.OpenIn : Lang.Kind.OpenFor(one.Entry!.Kind), () => Open(one.Entry!, file)),
             Having.NotBuilt => job is { Problem: null } ? null : Ui.Button(Lang.Common.BuildIt, () => Shell.Work.Start(one.Entry!)),
             Having.Other => Ui.Button(Lang.Projects.Beside(one.Need.Version.TrimEnd('+')), () => Shell.Open(new GetPage(folder, one.Name))),
-            _ => Ui.Button(Lang.Projects.Get, () => Shell.Open(new GetPage(folder, one.Name))),
+            _ => Ui.Button(Lang.Projects.GetIt, () => Shell.Open(new GetPage(folder, one.Name))),
         };
         if (first != null) { AutomationProperties.SetName(first, $"{first.Content}, {name}"); first.IsEnabled = fine || one.State is Having.Here or Having.NotBuilt; }
         List<(string, Action)?> items = [];

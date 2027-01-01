@@ -607,7 +607,7 @@ Wait(2);
 Picture("project, what's missing", 760);
 Check("nothing of it is added before someone says so", library.Find("inker") == null && Has(Lang.Projects.GetAbout) && Has("inker") && Find<Button>(Lang.Projects.Build).IsEffectivelyEnabled);
 Click("‹  Back");
-Click(Lang.Projects.Out);
+Click(Lang.Projects.Out); // A setting gives its button its own name.
 Wait(0.5);
 library.Forget(library.Makings()[0]);
 Check("a project that's taken out leaves its list", library.Makings().Count == 0 && File.Exists(Path.Combine(comic, "sourcebk.json")));
