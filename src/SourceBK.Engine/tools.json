@@ -1014,6 +1014,7 @@
   },
   "python": {
     "name": "Python",
+    "nowhere": true,
     "sites": [
       "pypi.org",
       "files.pythonhosted.org"
@@ -1034,8 +1035,12 @@
             },
             "add": [
               "bundled:python/sitecustomize.py -> python/Lib/site-packages/sitecustomize.py",
-              "own:python/python.exe -> python/python3.exe"
-            ]
+              "own:python/python.exe -> python/python3.exe",
+              "bundled:python/program.py -> python/program.py"
+            ],
+            "commands": {
+              "python-program": "{python} '{folder}/python/program.py'"
+            }
           },
           "linux-x64": {
             "from": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
@@ -1046,6 +1051,241 @@
             "env": {
               "PYTHONDONTWRITEBYTECODE": "1",
               "PYTHONUTF8": "1"
+            }
+          }
+        }
+      },
+      {
+        "version": "3.13.18",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+            "sha256": "8eeb270d51cc9cd544cb6c314719f170b251859b61016ec7915494d016ef5932",
+            "megabytes": 23,
+            "bin": "python",
+            "exe": "python.exe",
+            "env": {
+              "PYTHONDONTWRITEBYTECODE": "1",
+              "PYTHONUTF8": "1"
+            },
+            "add": [
+              "bundled:python/sitecustomize.py -> python/Lib/site-packages/sitecustomize.py",
+              "own:python/python.exe -> python/python3.exe",
+              "bundled:python/program.py -> python/program.py"
+            ],
+            "commands": {
+              "python-program": "{python} '{folder}/python/program.py'"
+            }
+          },
+          "linux-x64": {
+            "from": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+            "sha256": "ff74eb4cbfedf13968cb04545b4626bbcd1c05bf976f7dbaa625cb5143ef44b7",
+            "megabytes": 31,
+            "bin": "python/bin",
+            "exe": "python3",
+            "env": {
+              "PYTHONDONTWRITEBYTECODE": "1",
+              "PYTHONUTF8": "1"
+            }
+          }
+        }
+      },
+      {
+        "version": "3.12.16",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+            "sha256": "51ce1061f62891598a63d3adefd55d4e6381ac82f2d2dbc7fe352511789831da",
+            "megabytes": 23,
+            "bin": "python",
+            "exe": "python.exe",
+            "env": {
+              "PYTHONDONTWRITEBYTECODE": "1",
+              "PYTHONUTF8": "1"
+            },
+            "add": [
+              "bundled:python/sitecustomize.py -> python/Lib/site-packages/sitecustomize.py",
+              "own:python/python.exe -> python/python3.exe",
+              "bundled:python/program.py -> python/program.py"
+            ],
+            "commands": {
+              "python-program": "{python} '{folder}/python/program.py'"
+            }
+          },
+          "linux-x64": {
+            "from": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+            "sha256": "482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad",
+            "megabytes": 31,
+            "bin": "python/bin",
+            "exe": "python3",
+            "env": {
+              "PYTHONDONTWRITEBYTECODE": "1",
+              "PYTHONUTF8": "1"
+            }
+          }
+        }
+      },
+      {
+        "version": "3.11.18",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+            "sha256": "6d08094757f2f7a0dc7bd6f64bdbd4cab2210c4ba203344cd496b1d506c0379e",
+            "megabytes": 23,
+            "bin": "python",
+            "exe": "python.exe",
+            "env": {
+              "PYTHONDONTWRITEBYTECODE": "1",
+              "PYTHONUTF8": "1"
+            },
+            "add": [
+              "bundled:python/sitecustomize.py -> python/Lib/site-packages/sitecustomize.py",
+              "own:python/python.exe -> python/python3.exe",
+              "bundled:python/program.py -> python/program.py"
+            ],
+            "commands": {
+              "python-program": "{python} '{folder}/python/program.py'"
+            }
+          },
+          "linux-x64": {
+            "from": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+            "sha256": "5f30d27b1b62ad31d6a229d8da25a8d331fecde5ee64f8aef0ed53be0dadd0a3",
+            "megabytes": 31,
+            "bin": "python/bin",
+            "exe": "python3",
+            "env": {
+              "PYTHONDONTWRITEBYTECODE": "1",
+              "PYTHONUTF8": "1"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "rust": {
+    "name": "Rust",
+    "nowhere": true,
+    "sites": [
+      "index.crates.io",
+      "static.crates.io",
+      "crates.io",
+      "github.com"
+    ],
+    "versions": [
+      {
+        "version": "1.100.0",
+        "get": {
+          "windows-x64": {
+            "from": "https://static.rust-lang.org/dist/2026-11-12/rustc-1.100.0-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "94301a26b63fa0861b4b5a588afa92310ae4a5aa1751609bbcef1142e9664baa",
+            "more": [
+              {
+                "from": "https://static.rust-lang.org/dist/2026-11-12/rust-std-1.100.0-x86_64-pc-windows-msvc.tar.gz",
+                "sha256": "8f8d40104ab98eab12e5d48a3a8b1499d1fb14d1c01399954ea78e76a2693b0d",
+                "take": "rust-std-1.100.0-x86_64-pc-windows-msvc/rust-std-x86_64-pc-windows-msvc",
+                "to": "rustc-1.100.0-x86_64-pc-windows-msvc/rustc"
+              },
+              {
+                "from": "https://static.rust-lang.org/dist/2026-11-12/cargo-1.100.0-x86_64-pc-windows-msvc.tar.gz",
+                "sha256": "3414e3504c016e8e17f9be2b359c1585c26a7589515bd775367b754a3a0a8c9d",
+                "take": "cargo-1.100.0-x86_64-pc-windows-msvc/cargo",
+                "to": "rustc-1.100.0-x86_64-pc-windows-msvc/rustc"
+              }
+            ],
+            "bin": "rustc-1.100.0-x86_64-pc-windows-msvc/rustc/bin",
+            "exe": "cargo.exe"
+          }
+        }
+      },
+      {
+        "version": "1.89.0",
+        "get": {
+          "windows-x64": {
+            "from": "https://static.rust-lang.org/dist/2025-08-07/rustc-1.89.0-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "e6031bf0a02532ab0e3475f1801b78f4c67b2b555da6d29052ead12ecc6f4656",
+            "more": [
+              {
+                "from": "https://static.rust-lang.org/dist/2025-08-07/rust-std-1.89.0-x86_64-pc-windows-msvc.tar.gz",
+                "sha256": "267d82ca1d09e9ceae107668e972d48973af3b3a776dd8d6fbd98df4f60c4f44",
+                "take": "rust-std-1.89.0-x86_64-pc-windows-msvc/rust-std-x86_64-pc-windows-msvc",
+                "to": "rustc-1.89.0-x86_64-pc-windows-msvc/rustc"
+              },
+              {
+                "from": "https://static.rust-lang.org/dist/2025-08-07/cargo-1.89.0-x86_64-pc-windows-msvc.tar.gz",
+                "sha256": "acc77ae14af1dd9a370e3c6d65956049bc141701e167af5a646a4dcdb52dfb10",
+                "take": "cargo-1.89.0-x86_64-pc-windows-msvc/cargo",
+                "to": "rustc-1.89.0-x86_64-pc-windows-msvc/rustc"
+              }
+            ],
+            "bin": "rustc-1.89.0-x86_64-pc-windows-msvc/rustc/bin",
+            "exe": "cargo.exe"
+          }
+        }
+      },
+      {
+        "version": "1.79.0",
+        "get": {
+          "windows-x64": {
+            "from": "https://static.rust-lang.org/dist/2024-06-13/rustc-1.79.0-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "b05a103cc5270b4a53e1b851b9ed168ceb67b6c081d464e44b408166e0d58809",
+            "more": [
+              {
+                "from": "https://static.rust-lang.org/dist/2024-06-13/rust-std-1.79.0-x86_64-pc-windows-msvc.tar.gz",
+                "sha256": "bbe8c55ebe1287c2f89ce8138c3f0ac54a402ecb8caeab8d7c49740c3a7c2920",
+                "take": "rust-std-1.79.0-x86_64-pc-windows-msvc/rust-std-x86_64-pc-windows-msvc",
+                "to": "rustc-1.79.0-x86_64-pc-windows-msvc/rustc"
+              },
+              {
+                "from": "https://static.rust-lang.org/dist/2024-06-13/cargo-1.79.0-x86_64-pc-windows-msvc.tar.gz",
+                "sha256": "a59b0a4a4abac8067e56042d4a3b8c8bd6b44dd48ad5812e2821b94903bc7b89",
+                "take": "cargo-1.79.0-x86_64-pc-windows-msvc/cargo",
+                "to": "rustc-1.79.0-x86_64-pc-windows-msvc/rustc"
+              }
+            ],
+            "bin": "rustc-1.79.0-x86_64-pc-windows-msvc/rustc/bin",
+            "exe": "cargo.exe"
+          }
+        }
+      }
+    ]
+  },
+  "go": {
+    "name": "Go",
+    "nowhere": true,
+    "sites": [
+      "proxy.golang.org",
+      "sum.golang.org",
+      "storage.googleapis.com"
+    ],
+    "versions": [
+      {
+        "version": "1.27.5",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/actions/go-versions/releases/download/1.27.5-48338844906/go-1.27.5-win32-x64.zip",
+            "sha256": "5a3349f09961897da8c46d4cd1ea818300cafd585303ef8633d85f9254d59dea",
+            "megabytes": 73,
+            "bin": "bin",
+            "exe": "go.exe",
+            "env": {
+              "GOTOOLCHAIN": "local",
+              "GOTELEMETRY": "off"
+            }
+          }
+        }
+      },
+      {
+        "version": "1.26.12",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/actions/go-versions/releases/download/1.26.12-48338781608/go-1.26.12-win32-x64.zip",
+            "sha256": "5ccf657d0a4f7acc8471a05a221f60ded019eb68b2f4df7b204478e4ae2dd0fa",
+            "megabytes": 69,
+            "bin": "bin",
+            "exe": "go.exe",
+            "env": {
+              "GOTOOLCHAIN": "local",
+              "GOTELEMETRY": "off"
             }
           }
         }

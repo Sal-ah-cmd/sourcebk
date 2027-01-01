@@ -1,0 +1,34 @@
+{
+  "type": 1,
+  "name": "Python",
+  "summary": "a program written in Python (pyproject.toml, setup.py or main.py)",
+  "order": 60,
+  "read": {
+    "script": {
+      "first": [
+        { "in": "pyproject.toml", "find": "^\\[(?:project\\.(?:gui-)?scripts|project\\.entry-points\\.|tool\\.poetry\\.(?:scripts|plugins))", "take": "file", "as": "" },
+        { "in": ["setup.cfg", "setup.py"], "find": "(?:console|gui)_scripts", "take": "file", "as": "" },
+        { "in": ["<repo>.py", "main.py", "app.py", "run.py", "gui.py", "src/main.py"], "find": "^(?:import|from) ", "take": "file", "as": "\"<it>\" \"<repo>\"" }
+      ]
+    },
+    "python": {
+      "first": [
+        { "in": "pyproject.toml", "find": "^(?:requires-python|python)\\s*=\\s*\"[^\"\\n]*(?:<\\s*3\\.12(?!\\d)|<=\\s*3\\.11|==\\s*3\\.11|~=?\\s*3\\.11\\.)", "take": "file", "as": "3.11" },
+        { "in": "pyproject.toml", "find": "^(?:requires-python|python)\\s*=\\s*\"[^\"\\n]*(?:<\\s*3\\.13(?!\\d)|<=\\s*3\\.12|==\\s*3\\.12|~=?\\s*3\\.12\\.)", "take": "file", "as": "3.12" },
+        { "in": "pyproject.toml", "find": "^(?:requires-python|python)\\s*=\\s*\"[^\"\\n]*(?:<\\s*3\\.14(?!\\d)|<=\\s*3\\.13|==\\s*3\\.13|~=?\\s*3\\.13\\.)", "take": "file", "as": "3.13" },
+        { "in": [".python-version", "runtime.txt"], "find": "^(?:c?python-?)?(3\\.1[1-4])" }
+      ],
+      "or": "any"
+    },
+    "summary": { "in": "pyproject.toml", "find": "^description\\s*=\\s*\"([^\"]{1,90})\"", "or": "" }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "takes": { "minutes": [1, 3], "megabytes": 400 },
+      "tools": { "python": "<python>" },
+      "get": ["python-program get {build} {out} <script>"],
+      "steps": ["python-program wheel {build} {out} <script>", "online: python-program parts {build} {out} <script>", "python-program pack {build} {out} <script>"]
+    }
+  }
+}

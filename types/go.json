@@ -1,0 +1,29 @@
+{
+  "type": 1,
+  "name": "Go",
+  "summary": "a program written in Go (go.mod)",
+  "order": 41,
+  "read": {
+    "mod": { "in": "go.mod", "take": "file" },
+    "main": {
+      "first": [
+        { "in": "*.go", "find": "\\A(?![\\s\\S]*^//go:build ignore)[\\s\\S]*^package main\\b", "take": "folder" },
+        { "in": ["cmd/*/*.go", "cmd/*.go", "src/*.go", "app/*.go"], "find": "\\A(?![\\s\\S]*^//go:build ignore)[\\s\\S]*^package main\\b", "take": "folder", "as": "./<it>" }
+      ]
+    },
+    "c": { "in": "go.mod", "find": "mattn/go-sqlite3|go-gl/|fyne\\.io/fyne|webview|veandco/go-sdl2|raylib-go|AllenDang/", "take": "file", "as": "1", "or": "0" },
+    "gcc": { "in": "go.mod", "find": "mattn/go-sqlite3|go-gl/|fyne\\.io/fyne|webview|veandco/go-sdl2|raylib-go|AllenDang/", "take": "file", "as": "any", "or": "" },
+    "windows": { "in": "go.mod", "find": "fyne\\.io/fyne|webview|lxn/walk|gioui\\.org|veandco/go-sdl2|raylib-go|ebitengine|hajimehoshi/ebiten|AllenDang/giu", "take": "file", "as": "-H=windowsgui", "or": "" }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "takes": { "minutes": [1, 4], "megabytes": 900 },
+      "tools": { "go": "any", "w64devkit": "<gcc>" },
+      "set": { "GOPATH": "{files}/go", "GOCACHE": "{build}/cache", "CGO_ENABLED": "<c>", "GOPROXY": "https://proxy.golang.org" },
+      "get": ["go mod download"],
+      "steps": ["go build -trimpath -p {jobs} -ldflags \"-s -w <windows> -X main.version={version}\" -o {out}/<repo>.exe <main>"],
+      "start": "<repo>.exe"
+    }
+  }
+}

@@ -31,6 +31,7 @@ public sealed record Portable
     public string? Sha256 { get; set; }
     public Dictionary<string, string>? Parts { get; set; }
     public int Megabytes { get; set; }
+    public List<More>? More { get; set; }                     // Other downloads that belong into it.
     public string Bin { get; set; } = ".";
     public string? Exe { get; set; }
     public Dictionary<string, string>? Links { get; set; }
@@ -39,6 +40,15 @@ public sealed record Portable
     public Dictionary<string, string>? Patch { get; set; }    // Texts to replace in its program, by shorter ones.
     public Dictionary<string, string>? Commands { get; set; } // Scripts it brings, and how to start them.
     public Dictionary<string, Dictionary<string, string>>? Change { get; set; } // Lines to replace in its scripts, for each file.
+}
+
+/// <summary>One more part of a tool: what's in the folder "Take" of it goes into the folder "To" of the tool.</summary>
+public sealed record More
+{
+    public string From { get; set; } = "";
+    public string Sha256 { get; set; } = "";
+    public string Take { get; set; } = ".";
+    public string To { get; set; } = ".";
 }
 
 /// <summary>A tool that's ready to use.</summary>
@@ -289,12 +299,32 @@ public sealed class Toolbox(Home home, string system)
                     Downloads.Unpack(archive, new Uri(get.From).AbsolutePath, temp);
                 }
                 finally { File.Delete(archive); }
+                foreach (More more in get.More ?? []) Join(more);
             }
             foreach (var one in add) File.Copy(From(one, temp), Path.Combine(temp, one.To), true);
             foreach ((string find, string put) in get.Patch ?? []) Patch(Path.Combine(temp, get.Bin, get.Exe!), find, put);
             foreach ((string file, Dictionary<string, string> lines) in get.Change ?? []) Change(Path.Combine(temp, file), lines);
             if (!OperatingSystem.IsWindows() && get.Exe != null) File.SetUnixFileMode(Path.Combine(temp, get.Bin, get.Exe), (UnixFileMode)0b111_101_101);
             Seal(temp, folder);
+
+            void Join(More more)
+            {
+                string apart = Empty(folder + ".more");
+                try
+                {
+                    if (Downloads.Get(more.From, archive, (done, all) => say(Far(done, all)), cancel) != more.Sha256) throw new Problem(Lang.Download.WrongDownload(tool.Name));
+                    say(new(Lang.Tools.Unpacking(tool.Name)));
+                    Downloads.Unpack(archive, new Uri(more.From).AbsolutePath, apart);
+                    string from = Path.Combine(apart, more.Take);
+                    foreach (string file in Files.List(from))
+                    {
+                        string to = Path.Combine(temp, more.To, file);
+                        Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                        File.Move(Path.Combine(from, file), to, true);
+                    }
+                }
+                finally { File.Delete(archive); Files.Delete(apart); }
+            }
         }
         string bin = Path.GetFullPath(Path.Combine(folder, get.Bin)), root = Path.GetFullPath(folder);
         Dictionary<string, string> Own(Dictionary<string, string>? texts) => texts?.ToDictionary(t => t.Key, t => t.Value.Replace("{folder}", root.Replace('\\', '/'))) ?? [];

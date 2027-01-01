@@ -1,0 +1,40 @@
+{
+  "type": 1,
+  "name": "Rust",
+  "summary": "a program written in Rust (Cargo.toml)",
+  "order": 40,
+  "read": {
+    "folder": {
+      "first": [
+        { "in": "src/main.rs", "take": "file", "as": "." },
+        { "in": "Cargo.toml", "find": "^\\[\\[bin\\]\\]", "take": "file", "as": "." },
+        { "in": ["src/bin/*.rs", "src/bin/*/main.rs"], "take": "file", "as": "." },
+        { "in": ["*/src/main.rs", "*/*/src/main.rs"], "take": "above" },
+        { "in": ["*/Cargo.toml", "*/*/Cargo.toml"], "find": "^\\[\\[bin\\]\\]", "take": "folder" }
+      ]
+    },
+    "cargo": { "in": "<folder>/Cargo.toml", "find": "^\\[package\\]", "take": "file" },
+    "lock": { "in": "Cargo.lock", "take": "file", "else": "This project doesn't say which versions of its parts it needs. It has no Cargo.lock." },
+    "rust": {
+      "first": [
+        { "in": ["rust-toolchain.toml", "rust-toolchain"], "find": ["channel\\s*=\\s*\"(1\\.\\d+)", "\\A\\s*(1\\.\\d+)"], "as": "<it>^" },
+        { "in": "Cargo.lock", "find": "name = \"time\"\\s+version = \"0\\.3\\.(?:\\d|[12]\\d|3[0-4])\"", "take": "file", "as": "1.79" }
+      ],
+      "or": "any"
+    },
+    "nightly": { "in": ["rust-toolchain.toml", "rust-toolchain"], "find": "nightly", "take": "file", "as": "1", "or": "" },
+    "cmake": { "in": "Cargo.lock", "find": "^name = \"cmake\"$", "take": "file", "as": "any", "or": "" },
+    "generator": { "in": "Cargo.lock", "find": "^name = \"cmake\"$", "take": "file", "as": "Ninja", "or": "" },
+    "summary": { "in": ["<folder>/Cargo.toml", "Cargo.toml"], "find": "^description\\s*=\\s*\"([^\"]{1,90})\"", "or": "" }
+  },
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "takes": { "minutes": [1, 8], "megabytes": 1500 },
+      "tools": { "rust": "<rust>", "msvc": "17+", "cmake": "<cmake>", "ninja": "<cmake>" },
+      "set": { "CARGO_HOME": "{files}/cargo", "CARGO_TARGET_DIR": "{build}", "CARGO_HTTP_CHECK_REVOKE": "false", "CARGO_INCREMENTAL": "0", "CARGO_TERM_COLOR": "never", "CMAKE_GENERATOR": "<generator>", "RUSTC_BOOTSTRAP": "<nightly>" },
+      "get": ["cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path <folder>/Cargo.toml"],
+      "steps": ["cargo install --path <folder> --root {out} --locked --offline --no-track --force --jobs {jobs}"]
+    }
+  }
+}

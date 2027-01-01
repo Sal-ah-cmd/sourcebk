@@ -121,9 +121,9 @@ public static partial class Plugins
             if (!Key().IsMatch(key) || tool.Name.Length is 0 or > 60) throw new Problem(Lang.Plugins.BadTool(key));
             if (Toolbox.Own.ContainsKey(key) || Toolbox.Helper(key) || others.Any(o => o.Tools.ContainsKey(key))) throw new Problem(Lang.Plugins.Taken(key));
             if (ours) continue;
-            if (tool.Special != null || tool.Winget != null || tool.Override != null || tool.Find.Count > 0 || tool.Sites != null || tool.ScriptSites != null || tool.Versions.Count == 0) throw new Problem(Lang.Plugins.BadTool(key));
+            if (tool.Special != null || tool.Winget != null || tool.Override != null || tool.Find.Count > 0 || tool.Nowhere || tool.Sites != null || tool.ScriptSites != null || tool.Versions.Count == 0) throw new Problem(Lang.Plugins.BadTool(key));
             foreach (Portable get in tool.Versions.SelectMany(v => v.Get.Values))
-                if (!get.From.StartsWith("https://", StringComparison.Ordinal) || get.Sha256 == null || !Print().IsMatch(get.Sha256) || get.Parts != null || get.Add != null || get.Patch != null || get.Change != null
+                if (!get.From.StartsWith("https://", StringComparison.Ordinal) || get.Sha256 == null || !Print().IsMatch(get.Sha256) || get.Parts != null || get.More != null || get.Add != null || get.Patch != null || get.Change != null
                     || new[] { get.Bin, get.Exe ?? "." }.Concat(get.Links?.Values ?? Enumerable.Empty<string>()).Concat(get.Commands?.Values ?? Enumerable.Empty<string>()).Any(p => !Inner(p))) throw new Problem(Lang.Plugins.BadTool(key));
         }
         Plugin plugin = new(id, folder, ours, about) { Tools = tools };

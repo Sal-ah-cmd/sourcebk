@@ -1,0 +1,11 @@
+{
+  "type": 1,
+  "name": "Tauri",
+  "summary": "a Tauri app (src-tauri)",
+  "order": 19,
+  "read": {
+    "tauri": { "in": ["src-tauri/tauri.conf.json", "src-tauri/tauri.conf.json5", "src-tauri/Tauri.toml", "*/src-tauri/tauri.conf.json"], "take": "file" },
+    "later": { "in": "<tauri>", "find": "\\A(?!)", "else": "This is a Tauri app, made of a web page and a part in Rust. SourceBK can't build those yet." }
+  },
+  "builds": { "windows-x64": { "on": "windows", "steps": ["cargo build"] } }
+}

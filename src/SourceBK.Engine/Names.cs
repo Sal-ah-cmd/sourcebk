@@ -14,7 +14,7 @@ namespace SourceBK;
 /// </summary>
 sealed partial class Names : IDisposable
 {
-    const int Waiting = 24, Ends = 64;
+    const int Waiting = 64, Ends = 64;
 
     readonly CancellationTokenSource over = new();
     readonly string pipe = $"SourceBK.{Guid.NewGuid():N}", who;
@@ -123,8 +123,9 @@ sealed partial class Names : IDisposable
         {
             try { await place.WaitForConnectionAsync(over.Token).ConfigureAwait(false); }
             catch (Exception ex) when (ex is OperationCanceledException or IOException or ObjectDisposedException) { await place.DisposeAsync().ConfigureAwait(false); if (over.IsCancellationRequested) return; place = Pipe(false); continue; }
+            NamedPipeServerStream next = Pipe(false); // First of all, so that whoever comes next doesn't stand before a closed door.
             _ = Drop(place);
-            place = Pipe(false);
+            place = next;
         }
     }
 

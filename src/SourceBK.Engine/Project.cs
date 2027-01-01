@@ -71,7 +71,7 @@ public sealed record Reading
 {
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> In { get; set; } = [];
     [System.Text.Json.Serialization.JsonConverter(typeof(OneOrMany))] public List<string> Find { get; set; } = [];
-    public string Take { get; set; } = "text"; // Or "all", "pairs" (all, as "name@version"), "file", "folder", "files" (all, each as "each" says).
+    public string Take { get; set; } = "text"; // Or "all", "pairs" (all, as "name@version"), "file", "folder", "above" (the folder that this one is in), "files" (all, each as "each" says).
     public string? Each { get; set; }          // For "files": what to make of every one of them.
     public bool Akin { get; set; }             // Only a folder, or for "file" a file, that's called like the project. A project can also have those of others in it.
     public string? Unless { get; set; }        // Any folder will do if the project doesn't have this file.
@@ -137,7 +137,7 @@ public sealed partial record ProjectType
         {
             Tools = model.Tools.ToDictionary(t => t.Key, t => Fill(t.Value, values)).Where(t => t.Value.Length > 0).ToDictionary(),
             Files = model.Files.ToDictionary(f => f.Key, f => new Download { From = Fill(f.Value.From, values), Sha256 = f.Value.Sha256, Sums = f.Value.Sums == null ? null : Fill(f.Value.Sums, values) }),
-            Set = model.Set.ToDictionary(s => s.Key, s => Fill(s.Value, values)),
+            Set = model.Set.Select(s => (s.Key, Was: s.Value, Value: Fill(s.Value, values))).Where(s => s.Value.Length > 0 || s.Was.Length == 0).ToDictionary(s => s.Key, s => s.Value),
             Write = model.Write?.ToDictionary(w => Here(Fill(w.Key, values)).Replace(": ./", ": "), w => Fill(w.Value, values)).Where(w => w.Key.StartsWith("instead: ", StringComparison.Ordinal) || !project.Has(w.Key)).ToDictionary() is { Count: > 0 } write ? write : null,
             Get = Steps(model.Get, values), Steps = Steps(model.Steps, values), Scripts = model.Scripts == null || Fill(model.Scripts.Run, values) is var run && Blank().Matches(model.Scripts.Run).Any(b => values.GetValueOrDefault(b.Groups[1].Value, "").Length == 0) ? null : new(run),
             Keep = [.. model.Keep.Select(k => Fill(k, values)).Where(k => k.Length > 0).Concat(Packing.Beside(project, hints, model.Pack == null ? "" : Fill(model.Pack, values))).Distinct()],
@@ -200,12 +200,13 @@ public sealed partial record ProjectType
         // Several files can fit. The one that's called like the project is the program; the others are parts or tests of it.
         static bool Has(string text, string? find) => find != null && Regex.IsMatch(text, find, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
         int Score((string File, string Text) hit) => Path.GetFileNameWithoutExtension(hit.File) is var name && hits.Count == 1 ? 0 :
-            Math.Max(Finder.Alike(name, project.Name), Finder.Alike(Path.GetFileName(Path.GetDirectoryName(hit.File)) ?? "", project.Name)) - (Finder.IsSide(name) ? 50 : 0) - (Regex.IsMatch(hit.File, @"(^|/)(tests?|fuzz|samples?|examples?|benchmarks?|tools?|build)/", RegexOptions.IgnoreCase) ? 80 : 0) + (Has(hit.Text, reading.Prefer) ? 30 : 0) - (Has(hit.Text, reading.Avoid) ? 200 : 0);
+            Math.Max(Finder.Alike(name, project.Name), Finder.Alike(Path.GetFileName(reading.Take == "above" ? Path.GetDirectoryName(Path.GetDirectoryName(hit.File)) : Path.GetDirectoryName(hit.File)) ?? "", project.Name)) - (Finder.IsSide(name) ? 50 : 0) - (Regex.IsMatch(hit.File, @"(^|/)(tests?|fuzz|samples?|examples?|benchmarks?|tools?|build)/", RegexOptions.IgnoreCase) ? 80 : 0) + (Has(hit.Text, reading.Prefer) ? 30 : 0) - (Has(hit.Text, reading.Avoid) ? 200 : 0);
         string file = hits.OrderByDescending(Score).First().File;
         string value = (reading.Take switch
         {
             "file" => file,
             "folder" => Path.GetDirectoryName(file)!.Replace('\\', '/') is { Length: > 0 } folder ? folder : ".",
+            "above" => Path.GetDirectoryName(Path.GetDirectoryName(file))?.Replace('\\', '/') is { Length: > 0 } above ? above : ".",
             "all" => string.Join(reading.Join, hits.SelectMany(h => find!.Matches(h.Text)).Select(Group).Distinct()),
             "pairs" => string.Join(reading.Join, hits.SelectMany(h => find!.Matches(h.Text)).Select(m => $"{m.Groups[1].Value}@{m.Groups[2].Value}").Distinct()),
             _ => find == null ? hits[0].Text : Group(find.Match(hits[0].Text)),

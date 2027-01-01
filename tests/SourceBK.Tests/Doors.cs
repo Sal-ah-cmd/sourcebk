@@ -171,7 +171,7 @@ static class Doors
         equal($"{who}: nothing comes out of it", Say("findstr x <nul & echo end"), "end");
         Say("copy /y nul empty.txt");
         equal($"{who}: an empty file can be made with it", File.Exists(Path.Combine(folder.Source, "empty.txt")) ? new FileInfo(Path.Combine(folder.Source, "empty.txt")).Length : -1, 0L);
-        equal($"{who}: many at once", Say("for /l %i in (1,1,60) do @start /b cmd /d /c echo %i^>nul"), "");
+        equal($"{who}: many at once", Say("for /l %i in (1,1,60) do @start /b cmd /d /c echo number%i^>nul"), "");
         equal($"{who}: drives are where they were", Say("cd"), place.Seen(folder, folder.Source));
         equal($"{who}: outside, it's what it always was", File.Exists(Path.Combine(temp, "NUL")), false);
         using FileStream real = new("NUL", FileMode.Open, FileAccess.Write);
