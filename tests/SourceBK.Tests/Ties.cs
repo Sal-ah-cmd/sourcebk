@@ -316,7 +316,8 @@ static class Ties
         game = library.Needs(library.Makings()[0], "maps", null);
         equal("what others wrote into the list stays", (File.ReadAllText(file).Contains("\"note\": ["), File.ReadAllText(file).Contains("\"why\": \"brushes\""), State()), (true, true, "paint Here paint"));
 
-        Install(library, paint, "v1.5");
+        library.Change(library.Find("paint")!, c => c with { Version = null }); // As when someone picks the newest version by hand.
+        Install(library, library.Find("paint")!, "v1.5");
         library.Hold();
         equal("with another version, that's said", (State(), library.Find("paint")!.Choices.HeldBy.Count), ("paint Other paint", 0));
         Entry beside = library.Beside(library.Find("paint")!, "Paint 1.4", false, c => c with { Version = "v1.4" });
