@@ -42,9 +42,10 @@ $results = foreach ($link in $Links) {
                 $address = if ("$(cli/sourcebk.exe web $id)" -match 'http://\S+') { $Matches[0] }
                 Write-Host "It's at $address"
                 $chrome = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe').'(default)'
-                $common = '--headless=new', '--no-first-run', '--window-size=1280,800', '--virtual-time-budget=15000', "--user-data-dir=$pwd\chrome"
+                $common = '--headless=new', '--no-first-run', '--window-size=1280,800', '--virtual-time-budget=15000', "--user-data-dir=$pwd\chrome $([guid]::NewGuid())"
                 & $chrome @common "--screenshot=$pwd\shown\$name-page.png" --enable-logging=stderr $address 2>&1 | Select-String 'CONSOLE|ERR_' | Select-Object -First 12 | ForEach-Object { Write-Host "$_" }
-                $page = "$(& $chrome @common --dump-dom $address 2>$null)"
+                $common[-1] += ' again' # The first one can still be closing.
+                $page = (& $chrome @common --dump-dom $address 2>$null | Out-String)
                 $window = if ($page -match '<title[^>]*>\s*([^<]*?)\s*</title>') { $Matches[1] }
                 $text = (($page -replace '(?s)<(script|style|svg)\b.*?</\1>', ' ' -replace '<[^>]+>', ' ') -replace '\s+', ' ').Trim()
                 $state = if ($address -and $text.Length + [regex]::Matches($page, '<(canvas|img|button|input)\b').Count * 20 -gt 60) { "built, and its page shows: $($text.Substring(0, [math]::Min(80, $text.Length)))" } else { 'built, but its page is empty' }

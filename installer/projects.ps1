@@ -43,18 +43,18 @@ Check 'a web app is built, and only its finished pages are kept' ((Get-Content "
 $shortcut = "$menu\SourceBK\Studio.lnk"
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
 Check 'it has a place in the Start menu, with its own icon' ((Test-Path $shortcut) -and $link.TargetPath -eq "$app\SourceBK.exe" -and $link.Arguments -eq '--open studio' -and $link.IconLocation -match 'page\.ico')
-$before = @(Get-Process chrome, msedge, firefox -ErrorAction SilentlyContinue).Id
 Start-Process $shortcut
-for ($i = 0; $i -lt 60 -and -not ($browser = Get-Process chrome, msedge, firefox -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $before -and $_.MainWindowTitle }); $i++) { Start-Sleep 1 }
+for ($i = 0; $i -lt 60 -and -not ($browser = Get-Process chrome, msedge, firefox -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -match 'Studio'); $i++) { Start-Sleep 1 }
 Start-Sleep 8
 Picture 'projects, a web app in the browser'
+if (-not $browser) { Get-Process | Where-Object MainWindowTitle | ForEach-Object { "     $($_.ProcessName): $($_.MainWindowTitle)" } }
 Check "the Start menu opens it in the browser: $($browser.MainWindowTitle)" ($null -ne $browser)
 $id = 'studio'; $port = (Choices studio).port
 $said = @(& $sourcebk web studio); Said $said
 Check 'SourceBK says where it is' ("$said" -match "http://studio\.localhost:$port/")
 Check 'one helper hands it out' ((Helpers).Count -eq 1)
 "     The helper takes {0:0} MB" -f ((Get-Process -Id (Helpers)[0].ProcessId).PrivateMemorySize64 / 1MB)
-Check 'its pages come from there' ((Ask '/') -match 'HTTP/1.1 200.*(?s)Studio')
+Check 'its pages come from there' ((Ask '/') -match '(?s)^HTTP/1.1 200.*Studio')
 Check 'but not under another name' ((Ask '/' "evil.example:$port") -match '^HTTP/1.1 421')
 Check 'nobody gets to other files with it' ((Ask '/../choices.json') -match '^HTTP/1.1 404' -and (Ask '/..%5c..%5cchoices.json') -match '^HTTP/1.1 404' -and (Ask '/.sourcebk.json') -match '^HTTP/1.1 404' -and (Ask '/C:/Windows/win.ini') -match '^HTTP/1.1 404' -and (Ask '/index.html::$DATA') -match '^HTTP/1.1 404')
 $address = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -ne '127.0.0.1' } | Select-Object -First 1).IPAddress
@@ -63,7 +63,10 @@ Check 'Windows'' firewall had nothing to ask' (-not (Get-Process | Where-Object 
 
 # In Chrome, with what it saves, and with and without the internet
 $chrome = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe').'(default)'
-function Page { "$(& $chrome --headless=new --no-first-run "--user-data-dir=$env:TEMP\chrome for pages" --virtual-time-budget=8000 --dump-dom "http://studio.localhost:$port/" 2>$null)" }
+function Page {
+    for ($i = 0; $i -lt 40 -and (Get-Process chrome -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 } # The last one can still be closing, and would take over.
+    & $chrome --headless=new --no-first-run "--user-data-dir=$env:TEMP\chrome for pages" --virtual-time-budget=8000 --dump-dom "http://studio.localhost:$port/" 2>$null | Out-String
+}
 Check 'Chrome shows it' ((Page) -match 'Opened 1 times')
 $said = Page
 Check 'and what it saves is there the next time' ($said -match 'Opened 2 times')
@@ -89,7 +92,7 @@ Said (& $sourcebk add https://github.com/gabrielecirulli/2048 | Select-Object -L
 Said (& $sourcebk build 2048 2>&1 | Select-Object -Last 1)
 & $sourcebk open 2048
 $id = '2048'; $port = (Choices 2048).port
-Check 'pages that nobody has to build open, too' ((Ask '/') -match 'HTTP/1.1 200.*(?s)2048')
+Check 'pages that nobody has to build open, too' ((Ask '/') -match '(?s)^HTTP/1.1 200.*2048')
 Check 'each web app has a place of its own' ($port -and $port -ne (Choices studio).port)
 
 # ---- Links between a project's own folders ----

@@ -6,7 +6,7 @@
   "order": 900,
   "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "*.pro", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "Cargo.toml", "pyproject.toml", "setup.py", "requirements.txt", "composer.json", "Gemfile", "*.php", "Makefile"],
   "read": {
-    "built": { "in": "package.json", "find": "\"(?:build|compile|bundle|dist)\"\\s*:", "take": "file", "or": "" },
+    "built": { "in": "package.json", "find": "\"(?:(?:build|compile|bundle|dist)[\\w:.-]*|grunt|gulp|webpack|vite|rollup|parcel|browserify|esbuild|react-scripts|@angular/cli)\"\\s*:", "take": "file", "or": "" },
     "ready": { "first": [{ "if": { "built": "" }, "as": "yes" }] },
     "page": { "in": ["index.html", "src/index.html", "public/index.html", "www/index.html", "app/index.html"], "find": "<(?:script|canvas|body)\\b", "take": "file" },
     "name": { "in": "package.json", "find": "\"productName\"\\s*:\\s*\"([^\"]{2,60})\"", "or": "<repo>" },
