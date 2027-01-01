@@ -87,13 +87,12 @@ sealed class LibraryPage : Page
         Control Pick<T>(string name, List<(string, T)> options, T picked, Action<T> pick) => Ui.Small(name, options, picked, value => { pick(value); Fill(); });
         void Keep(Func<Settings, Settings> change) => Library.Settings = change(Library.Settings);
         return Ui.Column(16, top, Rows.Low(Shell),
-            kinds.Count < 2 ? null : Ui.Flow([.. kinds.Select(k => ((string?)k.Name, Lang.Shelf.Kinds(k.Name), k.Count)).Prepend((null, Lang.Shelf.All, all.Count)).Select(k => Chip(k.Item1, $"{k.Item2} {k.Item3}"))]),
+            kinds.Count < 2 && now.Collections.Count > 0 ? null : Ui.Flow([.. (kinds.Count < 2 ? [] : kinds).Select(k => ((string?)k.Name, Lang.Shelf.Kinds(k.Name), k.Count)).Prepend((null, Lang.Shelf.All, all.Count)).Select(k => Chip(k.Item1, $"{k.Item2} {k.Item3}")), now.Collections.Count > 0 ? null : Ui.Button(Lang.Collections.New, () => Shell.Open(new CollectionPage()), "link")]),
             Ui.Ends(
                 Ui.Flow(
                     categories.Count == 0 ? null : Pick(Lang.Shelf.Category, [(Lang.Shelf.AnyCategory, null), .. categories.Select(c => (c.Name, (string?)c.Name))], filter.Category, c => filter = filter with { Category = c }),
                     tags.Count == 0 ? null : Pick(Lang.Shelf.Tag, [(Lang.Shelf.AnyTag, null), .. tags.Select(t => (t.Name, (string?)t.Name))], filter.Tag, t => filter = filter with { Tag = t }),
-                    Pick(Lang.Shelf.Doing, [(Lang.Shelf.AnyStatus, null), .. states.Select(state => (Lang.Shelf.State(state), (Status?)state))], filter.Status, state => filter = filter with { Status = state }),
-                    now.Collections.Count > 0 ? null : Ui.Button(Lang.Collections.New, () => Shell.Open(new CollectionPage()), "link")),
+                    Pick(Lang.Shelf.Doing, [(Lang.Shelf.AnyStatus, null), .. states.Select(state => (Lang.Shelf.State(state), (Status?)state))], filter.Status, state => filter = filter with { Status = state })),
                 Ui.Flow(
                     Pick(Lang.Shelf.Group, [(Lang.Shelf.NoGroups, "none"), (Lang.Shelf.ByCategory, "category"), (Lang.Shelf.ByKind, "kind"), (Lang.Shelf.ByStatus, "status")], now.Group, group => Keep(s => s with { Group = group })),
                     Pick(Lang.Shelf.Sort, [(Lang.Shelf.ByName, "name"), (Lang.Shelf.ByOpened, "opened"), (Lang.Shelf.BySize, "size")], now.Sort, sort => { Keep(s => s with { Sort = sort }); if (sort == "size") Measure(); }),
