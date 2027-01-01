@@ -44,15 +44,13 @@ $shortcut = "$menu\SourceBK\Studio.lnk"
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
 Check 'it has a place in the Start menu, with its own icon' ((Test-Path $shortcut) -and $link.TargetPath -eq "$app\SourceBK.exe" -and $link.Arguments -eq '--open studio' -and $link.IconLocation -match 'page\.ico')
 Start-Process $shortcut
-for ($i = 0; $i -lt 60 -and -not ($browser = Get-Process chrome, msedge, firefox -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -match 'Studio'); $i++) { Start-Sleep 1 }
-Start-Sleep 8
+# Edge on this machine doesn't always say what its window is called. What it was started with does.
+function Shown { Get-Process chrome, msedge, firefox -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -match 'Studio' | Select-Object -First 1 }
+function Led { Get-CimInstance Win32_Process | Where-Object { $_.Name -in 'msedge.exe', 'chrome.exe', 'firefox.exe' -and $_.CommandLine -match 'http://studio\.localhost:\d+/' } | Select-Object -First 1 }
+for ($i = 0; $i -lt 30 -and -not (Shown) -and -not (Led); $i++) { Start-Sleep 1 }
+Start-Sleep 15
 Picture 'projects, a web app in the browser'
-if (-not $browser) {
-    Get-Process | Where-Object { $_.MainWindowTitle -or $_.ProcessName -match 'edge|chrome|firefox|explore|OpenWith' } | ForEach-Object { "     $($_.ProcessName): $($_.MainWindowTitle)" }
-    "     http opens with $((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice' -ErrorAction SilentlyContinue).ProgId), or $((Get-ItemProperty 'Registry::HKEY_CLASSES_ROOT\http\shell\open\command' -ErrorAction SilentlyContinue).'(default)')"
-    Get-Content "$home2\sourcebk.log" -Tail 12 -ErrorAction SilentlyContinue | ForEach-Object { "     $_" }
-}
-Check "the Start menu opens it in the browser: $($browser.MainWindowTitle)" ($null -ne $browser)
+Check "the Start menu opens it in the browser: $((Shown).MainWindowTitle) $((Led).Name)" ((Shown) -or (Led))
 $id = 'studio'; $port = (Choices studio).port
 $said = @(& $sourcebk web studio); Said $said
 Check 'SourceBK says where it is' ("$said" -match "http://studio\.localhost:$port/")
