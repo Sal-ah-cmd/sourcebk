@@ -1117,9 +1117,9 @@ public static class Lang
     public static class Fixes
     {
         public const string Title = "Fixes on top", About = "A change that someone has suggested to the project goes on top of the version you have, before it's released. Once the project has it in a version, it drops off by itself.", Add = "Add a fix", Box = "Link to a pull request or a commit",
-            Paste = "Paste the link of a pull request, a merge request or a commit. SourceBK shows what it changes before anything is built.", Looking = "Looking at the change...", See = "Open its page", Files = "What it changes", Use = "Add it", UseAndBuild = "Add it and build", Remove = "Take it out", Newer = "Look for a newer state",
-            Build = "Build it with them", NotAnymore = "A fix that you took out is still in the version you have.", BuildNow = "Build it again", BuildWithout = "Build it without that", In = "In the version you have.", Waits = "Goes in with the next build.",
-            Without = "Build it without them", DontFitAbout = "The project has changed the same places since, and it doesn't have the fix in this version either. You can build this version without it, or stay on the one you have until someone updates the fix.",
+            Paste = "Paste the link of a pull request, a merge request or a commit. SourceBK shows what it changes before anything is built.", Looking = "Looking at the change...", See = "Open its page", Files = "What it changes", Use = "Add it", UseAndBuild = "Add it and build", Remove = "Take it out", Newer = "Look for changes in it",
+            NotAnymore = "A fix that you took out is still in the version you have.", BuildNow = "Build it again", BuildWithout = "Build it without that", In = "In the version you have.", Waits = "Goes in with the next build.",
+            DontFitAbout = "The project has changed the same places since, and it doesn't have the fix in this version either. You can build this version without it, or stay on the one you have until someone updates the fix.",
             OnlyThose = "Paste a link to a pull request, a merge request or a commit of this project.", NoSite = "SourceBK can only get changes from projects on GitHub, GitLab and Codeberg.", Empty = "There's no change in it.",
             NoSense = "SourceBK can't read this change.", Opaque = "This change has pictures or other files in it that the project's site doesn't give out as text, so it can't be put on top of a version.", NotTheirs = "This program comes from its makers as a finished file. To add a fix to it, choose your own build first.",
             Same = "Nothing in it is different since you've added it.", Different = "It's different since you've added it. You still have it the way you've seen it. This is how it is now.", Anyone = "Anyone can suggest a change, and nobody at the project has accepted this one yet. Look at what it does before you go on.",
@@ -1133,6 +1133,8 @@ public static class Lang
         {
             SourceBK.Fixes.Keeper => $"By {fix.By}, who works on the project.", SourceBK.Fixes.Helper => $"By {fix.By}, who has contributed to the project before.", SourceBK.Fixes.Newcomer => $"By {fix.By}, who hasn't contributed to the project before.", _ => $"By {fix.By}.",
         };
+        public static string Build(int count) => count == 1 ? "Build it with the fix" : $"Build it with the {count} fixes";
+        public static string Without(int count) => count == 1 ? "Build it without the fix" : $"Build it without these {count} fixes";
         public static string NotIn(List<Fix> fixes) => $"{string.Join(", ", fixes.Select(Heading))} {(fixes.Count == 1 ? "isn't" : "aren't")} in the version you have yet.";
         public static string State(Fix fix, bool on) => $"{By(fix)} {(on ? In : Waits)}".Trim();
         public static string Size(int files, int added, int gone) => $"{(files == 1 ? "1 file" : $"{files} files")}, {(added == 1 ? "1 new line" : $"{added} new lines")}, {gone} removed";

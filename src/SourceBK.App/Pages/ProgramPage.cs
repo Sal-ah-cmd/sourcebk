@@ -202,7 +202,7 @@ sealed class ProgramPage(string id) : Page
             else if (asked.Fixes is { } odd)
             {
                 note = Ui.Note([.. entry.Choices.Fixes.Where(f => odd.Contains(f.Id)).Select(f => Ui.Text(Lang.Fixes.Heading(f), bold: true)), Ui.Text(Lang.Fixes.DontFitAbout)]);
-                Main(Lang.Fixes.Without, () => Agree(entry, asked));
+                Main(Lang.Fixes.Without(odd.Count), () => Agree(entry, asked));
                 if (entry.Choices.Fixes.Find(f => odd.Contains(f.Id)) is { } fix) Main(Lang.Fixes.Newer, () => Shell.Open(new AddFixPage(id, fix.Link)));
             }
             else if (asked.Edits is { } stuck)

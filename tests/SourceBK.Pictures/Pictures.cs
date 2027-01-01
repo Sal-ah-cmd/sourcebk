@@ -1096,8 +1096,10 @@ library.Settings = library.Settings with { Library = true };
 shell.Use(library);
 Put("Krita", "app", ["Graphics and design"], [], "v5.1", "v5.2");
 Put("Tiled", "app", ["Game development"], [], "v1.10", "v1.11");
+Files.Write(library.Find("krita")!.Folder.Times, Json.Text(new Times { Whole = new() { Full = true, Stages = [new() { Name = Lang.Build.Building("Krita #"), Seconds = 312 }] } }));
 shell.Go(Tab.Updates);
 Picture("updates, one can be skipped");
+Check("how long an update takes is said before", shell.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text?.EndsWith("Takes about 5 minutes", StringComparison.Ordinal) == true));
 Click(Lang.Program.Skip);
 Wait(0.5);
 Picture("updates, one skipped");
@@ -1590,7 +1592,7 @@ Check("added, it waits for a build", library.Find("third")!.Choices.Fixes.Count 
 shell.Open(shell.PageOf("third", Part.Versions));
 Wait(1);
 Picture("versions, a fix waits", 800);
-Check("fixes have their place above the versions", Has(Lang.Fixes.Title) && Has(Lang.Fixes.About) && Has(Lang.Fixes.Build));
+Check("fixes have their place above the versions", Has(Lang.Fixes.Title) && Has(Lang.Fixes.About) && Has(Lang.Fixes.Build(1)));
 shell.Open(shell.PageOf("third"));
 Wait(0.5);
 Picture("program, a fix waits");
@@ -1601,7 +1603,7 @@ shell.Work.Clear("third");
 shell.Open(shell.PageOf("third"));
 Wait(0.5);
 Picture("program, a fix doesn't fit");
-Check("one that doesn't fit is asked about", Has(Lang.Fixes.Question("Third 1.1")) && Has(Lang.Fixes.Without));
+Check("one that doesn't fit is asked about", Has(Lang.Fixes.Question("Third 1.1")) && Has(Lang.Fixes.Without(1)));
 File.Delete(library.Find("third")!.Folder.Question);
 
 // What SourceBK did

@@ -180,7 +180,7 @@ SourceBK goes by the names of the files to find the right one, and that can be w
 
 **Its code.** Many programs have their pictures and texts packed inside. Those can be changed in the source code, under "Your changes to the code" on the Build tab. "Edit" gives you a copy of the file in your editor: Visual Studio Code or Notepad++ if you have one of them, and otherwise Notepad. Save it and press "Build it with your changes". For a new version, SourceBK puts your change together with what the project has changed. If both changed the same lines, it asks you: sort it out in your editor, or build that version without your change. As long as a change isn't in the program yet, it isn't updated by itself.
 
-Nobody checks what you change. The build is still locked in, but the program that comes out of it runs with your rights. Neither your files nor your changes are in the file that takes a library to another PC. They're in the program's folder in your library, under `own`.
+Nobody checks what you change. The build is still locked in, but the program that comes out of it runs with your rights. Neither your files nor your changes, nor fixes that you've put on top, are in the file that takes a library to another PC. They're in the program's folder in your library, under `own`.
 
 ## A fix before it's released
 
@@ -188,7 +188,7 @@ Someone has fixed what bothers you, but the project hasn't released it yet, or h
 
 Once the project has the fix in a release, it drops off by itself. SourceBK sees that from the lines, and if those look different by now, it asks GitHub or GitLab. If a new version has changed the same places and doesn't have the fix, you're asked: build it without the fix, or stay on the version you have.
 
-If whoever made the request changes it later, yours stays as it was. "Look for a newer state" shows the new one. Changes with pictures or other files that aren't text can't be added this way.
+If whoever made the request changes it later, yours stays as it was. "Look for changes in it" shows the new one. Changes with pictures or other files that aren't text can't be added this way.
 
 `sourcebk fix <program> <link>` does the same in a terminal.
 

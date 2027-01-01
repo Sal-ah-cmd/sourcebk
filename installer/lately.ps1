@@ -86,7 +86,7 @@ Press $window 'Versions' 20
 [void](WaitFor $window 'Fixes on top' 20)
 Start-Sleep 2
 Picture 'lately, fixes on top'
-Press $window 'Look for a newer state, #1204' 20
+Press $window 'Look for changes in it, #1204' 20
 Check 'the window shows what it does' ($null -ne (WaitFor $window "Nothing in it is different since you've added it." 40))
 Start-Sleep 2
 Picture 'lately, a fix'

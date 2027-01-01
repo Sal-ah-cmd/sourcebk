@@ -23,7 +23,7 @@ static class FixesPart
             return Ui.Ends(Ui.Column(2, Ui.Text(Lang.Fixes.Heading(fix), bold: true), Ui.Quiet(Lang.Fixes.State(fix, on), "Small")), Ui.Row(8, look, drop));
         }
         bool fewer = entry.Choices.Fixes.TrueForAll(f => entry.Installed?.Fixes?.Exists(x => x.Print == f.Print) == true);
-        Button? build = !waits || shell.Work.For(entry.Id) is { Ended: var ended } && ended == default ? null : Ui.Button(fewer ? Lang.Fixes.BuildWithout : Lang.Fixes.Build, () => { done(); shell.Work.Start(entry, entry.Installed!.Version); }, "main");
+        Button? build = !waits || shell.Work.For(entry.Id) is { Ended: var ended } && ended == default ? null : Ui.Button(fewer ? Lang.Fixes.BuildWithout : Lang.Fixes.Build(entry.Choices.Fixes.Count), () => { done(); shell.Work.Start(entry, entry.Installed!.Version); }, "main");
         return Ui.Column(8, Ui.Heading(Lang.Fixes.Title), Ui.Quiet(Lang.Fixes.About), entry.Choices.Fixes.Count == 0 ? null : Ui.Rows(entry.Choices.Fixes.Select(Line)),
             build == null ? null : Ui.Flow(build));
     }
