@@ -1,0 +1,43 @@
+{
+  "recipe": 1,
+  "name": "mkdocs",
+  "summary": "Project documentation with Markdown.",
+  "kind": "app",
+  "source": "https://github.com/mkdocs/mkdocs",
+  "type": "Python",
+  "found": {},
+  "license": "BSD",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "python": "any"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "python-program get {files}/python {out}"
+      ],
+      "steps": [
+        "python-program ask {files}/python {out}",
+        "online: python-program more {files}/python {out}",
+        "python-program wheel {files}/python {out}",
+        "online: python-program parts {files}/python {out}",
+        "python-program pack {files}/python {out}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1,
+          3
+        ],
+        "megabytes": 400
+      }
+    }
+  }
+}

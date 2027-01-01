@@ -1,0 +1,189 @@
+01:33:05 SourceBK building mkdocs 1.6.1 for windows-x64, 2027-01-01 01:33
+01:33:05 From https://github.com/mkdocs/mkdocs
+01:33:05  * [new tag]         1.6.1      -> 1.6.1
+01:33:06 HEAD is now at bb7e8b6 Version 1.6.1. (#3819)
+01:33:06 Source is commit bb7e8b62185b11d9f59bb7f50b13c15134f62f8a
+01:33:06 Worked out: python-program get {files}/python {out}
+01:33:06 Worked out: python-program ask {files}/python {out}
+01:33:06 Worked out: online: python-program more {files}/python {out}
+01:33:06 Worked out: python-program wheel {files}/python {out}
+01:33:06 Worked out: online: python-program parts {files}/python {out}
+01:33:06 Worked out: python-program pack {files}/python {out}
+01:33:09 Using python 3.14.11
+01:33:09 Using git-answers 1
+01:33:09 Using door 1
+01:33:09 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py get B:/files/python B:/out
+01:33:09 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:09 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:11 Connected to pypi.org
+01:33:11 Collecting hatchling
+01:33:11 Connected to files.pythonhosted.org
+01:33:11   Downloading hatchling-1.33.0-py3-none-any.whl.metadata (3.9 kB)
+01:33:11 Collecting packaging>=24.2 (from hatchling)
+01:33:11   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+01:33:11 Collecting pathspec>=0.10.1 (from hatchling)
+01:33:11   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+01:33:11 Collecting pluggy>=1.0.0 (from hatchling)
+01:33:11   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+01:33:11 Collecting tomlkit>=0.11.1 (from hatchling)
+01:33:11   Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+01:33:11 Collecting trove-classifiers (from hatchling)
+01:33:11   Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl.metadata (2.4 kB)
+01:33:11 Downloading hatchling-1.33.0-py3-none-any.whl (78 kB)
+01:33:11 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+01:33:11 Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+01:33:11 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+01:33:11 Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+01:33:11 Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
+01:33:11 Installing collected packages: trove-classifiers, tomlkit, pluggy, pathspec, packaging, hatchling
+01:33:11 Successfully installed hatchling-1.33.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 tomlkit-0.15.3 trove-classifiers-2026.9.21.13
+01:33:11 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py ask B:/files/python B:/out
+01:33:11 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:12 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:12 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py more B:/files/python B:/out
+01:33:12 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:12 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:13 Connected to pypi.org
+01:33:13 Collecting hatchling
+01:33:13 Connected to files.pythonhosted.org
+01:33:14   Downloading hatchling-1.33.0-py3-none-any.whl.metadata (3.9 kB)
+01:33:14 Collecting babel
+01:33:14   Downloading babel-2.19.0-py3-none-any.whl.metadata (2.6 kB)
+01:33:14 Collecting setuptools
+01:33:14   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+01:33:14 Collecting packaging>=24.2 (from hatchling)
+01:33:14   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+01:33:14 Collecting pathspec>=0.10.1 (from hatchling)
+01:33:14   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+01:33:14 Collecting pluggy>=1.0.0 (from hatchling)
+01:33:14   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+01:33:14 Collecting tomlkit>=0.11.1 (from hatchling)
+01:33:14   Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+01:33:14 Collecting trove-classifiers (from hatchling)
+01:33:14   Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl.metadata (2.4 kB)
+01:33:14 Downloading hatchling-1.33.0-py3-none-any.whl (78 kB)
+01:33:14 Downloading babel-2.19.0-py3-none-any.whl (11.0 MB)
+01:33:14 Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+01:33:14 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+01:33:14 Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+01:33:14 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+01:33:14 Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+01:33:14 Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
+01:33:14 Installing collected packages: trove-classifiers, tomlkit, setuptools, pluggy, pathspec, packaging, babel, hatchling
+01:33:16 Successfully installed babel-2.19.0 hatchling-1.33.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 setuptools-84.2.1 tomlkit-0.15.3 trove-classifiers-2026.9.21.13
+01:33:16 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py wheel B:/files/python B:/out
+01:33:16 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:16 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:17 Processing .\.
+01:33:17   Preparing metadata (pyproject.toml): started
+01:33:18   Preparing metadata (pyproject.toml): finished with status 'done'
+01:33:18 Building wheels for collected packages: mkdocs
+01:33:18   Building wheel for mkdocs (pyproject.toml): started
+01:33:18   Building wheel for mkdocs (pyproject.toml): finished with status 'done'
+01:33:18   Created wheel for mkdocs: filename=mkdocs-1.6.1-py3-none-any.whl size=3875310 sha256=014de33d0b9e09c1a1917896c77b170f5c7e0c70965b1f1e55c7257836f9b8c2
+01:33:18   Stored in directory: B:\temp\pip-ephem-wheel-cache-1obdgv7j\wheels\e8\f4\19\ad4aea3c3d272623b0bf756d22a96b52dc305265c711ad3936
+01:33:18 Successfully built mkdocs
+01:33:18 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py parts B:/files/python B:/out
+01:33:18 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:19 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:20 Processing B:\files\python\wheel\mkdocs-1.6.1-py3-none-any.whl
+01:33:20 Connected to pypi.org
+01:33:20 Collecting click>=7.0 (from mkdocs==1.6.1)
+01:33:20 Connected to files.pythonhosted.org
+01:33:20   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+01:33:20 Collecting colorama>=0.4 (from mkdocs==1.6.1)
+01:33:20   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+01:33:20 Collecting ghp-import>=1.0 (from mkdocs==1.6.1)
+01:33:20   Downloading ghp_import-2.1.0-py3-none-any.whl.metadata (7.2 kB)
+01:33:20 Collecting jinja2>=2.11.1 (from mkdocs==1.6.1)
+01:33:20   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+01:33:20 Collecting markdown>=3.3.6 (from mkdocs==1.6.1)
+01:33:20   Downloading markdown-3.11.5-py3-none-any.whl.metadata (5.1 kB)
+01:33:20 Collecting markupsafe>=2.0.1 (from mkdocs==1.6.1)
+01:33:20   Downloading markupsafe-3.0.4-cp314-cp314-win_amd64.whl.metadata (2.8 kB)
+01:33:20 Collecting mergedeep>=1.3.4 (from mkdocs==1.6.1)
+01:33:20   Downloading mergedeep-1.3.4-py3-none-any.whl.metadata (4.3 kB)
+01:33:20 Collecting mkdocs-get-deps>=0.2.0 (from mkdocs==1.6.1)
+01:33:20   Downloading mkdocs_get_deps-0.2.2-py3-none-any.whl.metadata (4.0 kB)
+01:33:20 Collecting packaging>=20.5 (from mkdocs==1.6.1)
+01:33:20   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+01:33:20 Collecting pathspec>=0.11.1 (from mkdocs==1.6.1)
+01:33:20   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+01:33:20 Collecting pyyaml-env-tag>=0.1 (from mkdocs==1.6.1)
+01:33:20   Downloading pyyaml_env_tag-1.1-py3-none-any.whl.metadata (5.5 kB)
+01:33:20 Collecting pyyaml>=5.1 (from mkdocs==1.6.1)
+01:33:20   Downloading pyyaml-6.0.5-cp314-cp314-win_amd64.whl.metadata (2.4 kB)
+01:33:20 Collecting watchdog>=2.0 (from mkdocs==1.6.1)
+01:33:20   Downloading watchdog-7.1.1-py3-none-win_amd64.whl.metadata (69 kB)
+01:33:20 Collecting python-dateutil>=2.8.1 (from ghp-import>=1.0->mkdocs==1.6.1)
+01:33:20   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+01:33:20 Collecting platformdirs>=2.2.0 (from mkdocs-get-deps>=0.2.0->mkdocs==1.6.1)
+01:33:20   Downloading platformdirs-4.16.0-py3-none-any.whl.metadata (5.7 kB)
+01:33:20 Collecting tzdata (from python-dateutil>=2.8.1->ghp-import>=1.0->mkdocs==1.6.1)
+01:33:20   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+01:33:20 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+01:33:20 Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+01:33:20 Downloading ghp_import-2.1.0-py3-none-any.whl (11 kB)
+01:33:20 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+01:33:20 Downloading markdown-3.11.5-py3-none-any.whl (123 kB)
+01:33:20 Downloading markupsafe-3.0.4-cp314-cp314-win_amd64.whl (14 kB)
+01:33:20 Downloading mergedeep-1.3.4-py3-none-any.whl (6.4 kB)
+01:33:20 Downloading mkdocs_get_deps-0.2.2-py3-none-any.whl (9.6 kB)
+01:33:21 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+01:33:21 Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+01:33:21 Downloading platformdirs-4.16.0-py3-none-any.whl (95 kB)
+01:33:21 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+01:33:21 Downloading pyyaml-6.0.5-cp314-cp314-win_amd64.whl (158 kB)
+01:33:21 Downloading pyyaml_env_tag-1.1-py3-none-any.whl (4.7 kB)
+01:33:21 Downloading watchdog-7.1.1-py3-none-win_amd64.whl (116 kB)
+01:33:21 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+01:33:21 Installing collected packages: watchdog, tzdata, pyyaml, platformdirs, pathspec, packaging, mergedeep, markupsafe, markdown, colorama, click, pyyaml-env-tag, python-dateutil, mkdocs-get-deps, jinja2, ghp-import, mkdocs
+01:33:22 Successfully installed click-8.5.1 colorama-0.4.6 ghp-import-2.1.0 jinja2-3.1.6 markdown-3.11.5 markupsafe-3.0.4 mergedeep-1.3.4 mkdocs-1.6.1 mkdocs-get-deps-0.2.2 packaging-26.4 pathspec-1.1.1 platformdirs-4.16.0 python-dateutil-4.0.0 pyyaml-6.0.5 pyyaml-env-tag-1.1 tzdata-2026.6 watchdog-7.1.1
+01:33:22 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py pack B:/files/python B:/out
+01:33:22 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:33:26 It can be started with mkdocs
+01:33:30 The program is mkdocs.exe
+01:33:34 Windows Defender found nothing.
+01:33:36 Failed to find real location of B:\out\python\python.exe
+01:33:36 Usage: mkdocs.exe [OPTIONS] COMMAND [ARGS]...
+01:33:36 
+01:33:36   MkDocs - Project documentation with Markdown.
+01:33:36 
+01:33:36 Options:
+01:33:36   -V, --version         Show the version and exit.
+01:33:36   -q, --quiet           Silence warnings
+01:33:36   -v, --verbose         Enable verbose output
+01:33:36   --color / --no-color  Force enable or disable color and wrapping for the
+01:33:36                         output. Default is auto-detect.
+01:33:36   -h, --help            Show this message and exit.
+01:33:36 
+01:33:36 Commands:
+01:33:36   build      Build the MkDocs documentation.
+01:33:36   get-deps   Show required PyPI packages inferred from plugins in...
+01:33:36   gh-deploy  Deploy your documentation to GitHub Pages.
+01:33:36   new        Create a new MkDocs project.
+01:33:36   serve      Run the builtin development server.
+01:33:36 Started mkdocs.exe: it ended with code 2
+01:33:39 Failed to find real location of B:\out\python\python.exe
+01:33:39 Usage: mkdocs.exe [OPTIONS] COMMAND [ARGS]...
+01:33:39 
+01:33:39   MkDocs - Project documentation with Markdown.
+01:33:39 
+01:33:39 Options:
+01:33:39   -V, --version         Show the version and exit.
+01:33:39   -q, --quiet           Silence warnings
+01:33:39   -v, --verbose         Enable verbose output
+01:33:39   --color / --no-color  Force enable or disable color and wrapping for the
+01:33:39                         output. Default is auto-detect.
+01:33:39   -h, --help            Show this message and exit.
+01:33:39 
+01:33:39 Commands:
+01:33:39   build      Build the MkDocs documentation.
+01:33:39   get-deps   Show required PyPI packages inferred from plugins in...
+01:33:39   gh-deploy  Deploy your documentation to GitHub Pages.
+01:33:39   new        Create a new MkDocs project.
+01:33:39   serve      Run the builtin development server.
+01:33:39 Started mkdocs.exe: it ended with code 2
+01:33:40 That may only be so in the sandbox, so it's no reason not to install it.
+01:33:40 Finished in 34 seconds
+01:33:40 Installed 1.6.1

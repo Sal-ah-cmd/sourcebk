@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/atuinsh/atuin",
+  "State": "not built",
+  "Minutes": 18.4,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: error: couldn't read `crates\\atuin\\src\\shell\\../../vendor/bash-preexec/bash-preexec.sh`: The system cannot find the path specified. (os error 3)"
+}
