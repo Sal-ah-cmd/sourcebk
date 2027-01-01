@@ -1,0 +1,670 @@
+01:36:42 SourceBK building bat 0.27.0 for windows-x64, 2027-01-01 01:36
+01:36:43 From https://github.com/sharkdp/bat
+01:36:43  * [new tag]         v0.27.0    -> v0.27.0
+01:36:44 HEAD is now at a1a7917 Merge pull request #4135 from sharkdp/release-0.27.0
+01:36:47 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/varlink'...
+01:36:47 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/github-sublime-theme'...
+01:36:47 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/GLSL'...
+01:36:47 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/SublimeEthereum'...
+01:36:47 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Elixir'...
+01:36:47 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/dracula-sublime'...
+01:36:47 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/FSharp'...
+01:36:47 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Ada'...
+01:36:48 Submodule path 'assets/syntaxes/02_Extra/varlink': checked out '04f30d4b831232ea23ffceb5b2da61e12dae5db6'
+01:36:48 Submodule path 'assets/syntaxes/02_Extra/FSharp': checked out '9e4645c6085871d6fe4ae8dbcbafe93cb155b074'
+01:36:48 Submodule path 'assets/themes/github-sublime-theme': checked out '59e525f638237dca56f728d7e5d38b9bb41c56d4'
+01:36:48 Submodule path 'assets/syntaxes/02_Extra/Ada': checked out '3f17c2363e10cbfe9c66c4c56953c5aaf48d4448'
+01:36:48 Submodule path 'assets/syntaxes/02_Extra/GLSL': checked out '59a5f8a3120358657cefdc4b830b4a883ebfbf77'
+01:36:48 Submodule path 'assets/themes/dracula-sublime': checked out 'd490b57c08f3d110ff61a07ec6edcc1ed9e24a63'
+01:36:49 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Fish'...
+01:36:49 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Crontab'...
+01:36:49 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/PureScript'...
+01:36:49 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Nginx'...
+01:36:49 error: pathspec '(Twig).path assets/syntaxes/02_Extra/HTML_(Twig)' did not match any file(s) known to git
+01:36:49 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/1337-Scheme'...
+01:36:49 Will retry (Twig).path assets/syntaxes/02_Extra/HTML_(Twig)
+01:36:49 From https://github.com/davidhq/SublimeEthereum
+01:36:49  * branch            b60e0a3e00e68263fcf35ba1a2e0bd0f6e3544f9 -> FETCH_HEAD
+01:36:49 Submodule path 'assets/syntaxes/02_Extra/SublimeEthereum': checked out 'b60e0a3e00e68263fcf35ba1a2e0bd0f6e3544f9'
+01:36:49 From https://github.com/princemaple/elixir-sublime-syntax
+01:36:49  * branch            4fb01891dd17434dde42887bc821917a30f4e010 -> FETCH_HEAD
+01:36:49 Submodule path 'assets/syntaxes/02_Extra/Elixir': checked out '4fb01891dd17434dde42887bc821917a30f4e010'
+01:36:49 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/Nord-sublime'...
+01:36:50 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Groff'...
+01:36:50 Submodule path 'assets/themes/1337-Scheme': checked out 'ca6a329cfda8307449d405b70f8fab34b8fd23b5'
+01:36:50 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/01_Packages'...
+01:36:50 Submodule path 'assets/themes/Nord-sublime': checked out 'bf92a9e4457dc2f97efebc59bbeac95933ec6515'
+01:36:50 From https://github.com/Phidica/sublime-fish
+01:36:50  * branch            ef510fd7592186d3c7f6aa066986c047ec29fe81 -> FETCH_HEAD
+01:36:50 Submodule path 'assets/syntaxes/02_Extra/Fish': checked out 'ef510fd7592186d3c7f6aa066986c047ec29fe81'
+01:36:50 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/TwoDark'...
+01:36:50 From https://github.com/tellnobody1/sublime-purescript-syntax
+01:36:50  * branch            1773f4fddb08560d6bcb354901088e61e9ea0908 -> FETCH_HEAD
+01:36:50 Submodule path 'assets/syntaxes/02_Extra/Groff': checked out '651091c7e266e05c0a529b137b6efd43d717894c'
+01:36:50 Submodule path 'assets/syntaxes/02_Extra/PureScript': checked out '1773f4fddb08560d6bcb354901088e61e9ea0908'
+01:36:51 From https://github.com/SublimeText/nginx
+01:36:51  * branch            65f5a63c0d1760c5db2264e50e3b14a7a4567cc0 -> FETCH_HEAD
+01:36:51 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Vue'...
+01:36:51 Submodule path 'assets/syntaxes/02_Extra/Nginx': checked out '65f5a63c0d1760c5db2264e50e3b14a7a4567cc0'
+01:36:51 error: pathspec 'mode.path assets/syntaxes/02_Extra/Org_mode' did not match any file(s) known to git
+01:36:51 Will retry mode.path assets/syntaxes/02_Extra/Org_mode
+01:36:52 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/http-request-response'...
+01:36:52 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Swift'...
+01:36:52 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/DotENV'...
+01:36:52 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Apache'...
+01:36:54 Submodule path 'assets/syntaxes/02_Extra/http-request-response': checked out '93b93261bcd8b4fbb38d7e92d3cf3734f0814e31'
+01:36:54 From https://github.com/sublimehq/Packages
+01:36:54  * branch            759d6eed9b4beed87e602a23303a121c3a6c2fb3 -> FETCH_HEAD
+01:36:54 From https://github.com/erremauro/TwoDark
+01:36:54  * branch            8e0f6fa5b59d196658a22288f519fd8320de4c87 -> FETCH_HEAD
+01:36:54 From https://github.com/michaelblyons/SublimeSyntax-Crontab
+01:36:54  * branch            54f1fa7ff0c9d18aea3790555dba6e533ce3749b -> FETCH_HEAD
+01:36:54 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/LLVM'...
+01:36:54 Submodule path 'assets/syntaxes/02_Extra/Swift': checked out 'fef17119ceef28a3c4b8cf72268d6192b595365d'
+01:36:54 From https://github.com/vuejs/vue-syntax-highlight
+01:36:54  * branch            6eb71bc6bba5e6a284b6d1d3154484da6f366e21 -> FETCH_HEAD
+01:36:54 Submodule path 'assets/syntaxes/02_Extra/Apache': checked out 'c438c352db7dd59c7bc0849134b1bab9b338a36e'
+01:36:54 Submodule path 'assets/syntaxes/02_Extra/Vue': checked out '6eb71bc6bba5e6a284b6d1d3154484da6f366e21'
+01:36:54 Submodule path 'assets/syntaxes/02_Extra/Crontab': checked out '54f1fa7ff0c9d18aea3790555dba6e533ce3749b'
+01:36:55 Submodule path 'assets/themes/TwoDark': checked out '8e0f6fa5b59d196658a22288f519fd8320de4c87'
+01:36:55 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Crystal'...
+01:36:55 From https://github.com/zaynali53/DotENV
+01:36:55  * branch            58201ba2abbbe6a12b2f6d0595efea3b388c1e38 -> FETCH_HEAD
+01:36:55 Submodule path 'assets/syntaxes/02_Extra/LLVM': checked out '274126faa9febfb649981cc97ecd499fcd7f5b90'
+01:36:55 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Ninja'...
+01:36:55 Submodule path 'assets/syntaxes/02_Extra/DotENV': checked out '58201ba2abbbe6a12b2f6d0595efea3b388c1e38'
+01:36:55 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/CoffeeScript'...
+01:36:55 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/NSIS'...
+01:36:56 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/AWK'...
+01:36:56 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Slim'...
+01:36:56 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/ssh-config'...
+01:36:56 Submodule path 'assets/syntaxes/02_Extra/Ninja': checked out '25830aaec9316b7fca6600000535214164525d7a'
+01:36:56 Submodule path 'assets/syntaxes/02_Extra/CoffeeScript': checked out 'e08f9b8cdfc84e0456ae63dca7aaefb94bf06e24'
+01:36:56 Submodule path 'assets/syntaxes/01_Packages': checked out '759d6eed9b4beed87e602a23303a121c3a6c2fb3'
+01:36:56 Submodule path 'assets/syntaxes/02_Extra/AWK': checked out 'e23926eca1b6a0bd0b572b7191aead9f77c748d1'
+01:36:57 Submodule path 'assets/syntaxes/02_Extra/Slim': checked out 'cad02689b6c6e03d67dab8eaadb22cf0fd3b436b'
+01:36:57 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Stylus'...
+01:36:57 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Svelte'...
+01:36:57 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/TOML'...
+01:36:57 From https://github.com/crystal-lang-tools/sublime-crystal
+01:36:57  * branch            eb63666f35c259733d4c7fcec9adbd82e5a91dda -> FETCH_HEAD
+01:36:57 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Nix'...
+01:36:57 From https://github.com/SublimeText/NSIS
+01:36:57  * branch            619a65a04efbf343bdfcde875700675b9b273368 -> FETCH_HEAD
+01:36:57 Submodule path 'assets/syntaxes/02_Extra/Crystal': checked out 'eb63666f35c259733d4c7fcec9adbd82e5a91dda'
+01:36:57 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Racket'...
+01:36:57 Submodule path 'assets/syntaxes/02_Extra/NSIS': checked out '619a65a04efbf343bdfcde875700675b9b273368'
+01:36:58 Submodule path 'assets/syntaxes/02_Extra/Stylus': checked out '30908e3b5757d6cab4bf2ce660ef89b0c614cf62'
+01:36:58 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/PowerShell'...
+01:36:58 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/vscode-wgsl'...
+01:36:58 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/Solarized'...
+01:36:58 From https://github.com/robballou/sublimetext-sshconfig
+01:36:58  * branch            bf49e9181c6bf992a86beb133144d2651e826ddc -> FETCH_HEAD
+01:36:58 Submodule path 'assets/syntaxes/02_Extra/ssh-config': checked out 'bf49e9181c6bf992a86beb133144d2651e826ddc'
+01:36:58 From https://github.com/jasonwilliams/sublime_toml_highlighting
+01:36:58  * branch            f5a57e8bff694a4e6c52a491dae579aabc7427cf -> FETCH_HEAD
+01:36:58 Submodule path 'assets/syntaxes/02_Extra/TOML': checked out 'f5a57e8bff694a4e6c52a491dae579aabc7427cf'
+01:36:58 Submodule path 'assets/syntaxes/02_Extra/vscode-wgsl': checked out 'a285c38f74eba2eb5c5a06be8d95b9f581338509'
+01:36:59 From https://github.com/wmertens/sublime-nix
+01:36:59  * branch            48c497c709c66a2fb118c534a8de8e4e1c4c401d -> FETCH_HEAD
+01:36:59 Submodule path 'assets/syntaxes/02_Extra/Nix': checked out '48c497c709c66a2fb118c534a8de8e4e1c4c401d'
+01:36:59 From https://github.com/follesoe/sublime-racket
+01:36:59  * branch            7df4479c079768edd994b20052761152e277af21 -> FETCH_HEAD
+01:36:59 Submodule path 'assets/syntaxes/02_Extra/Racket': checked out '7df4479c079768edd994b20052761152e277af21'
+01:36:59 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/GraphQL'...
+01:36:59 From https://github.com/corneliusio/svelte-sublime
+01:36:59  * branch            c71f1290b061c79c027b5eb002ed06aa6d874ffe -> FETCH_HEAD
+01:36:59 Submodule path 'assets/syntaxes/02_Extra/Svelte': checked out 'c71f1290b061c79c027b5eb002ed06aa6d874ffe'
+01:36:59 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Julia'...
+01:36:59 From https://github.com/PowerShell/EditorSyntax
+01:36:59  * branch            a08b55bf1146c210f58e844be53c2aa78fd5e610 -> FETCH_HEAD
+01:36:59 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/CFML'...
+01:36:59 Submodule path 'assets/syntaxes/02_Extra/PowerShell': checked out 'a08b55bf1146c210f58e844be53c2aa78fd5e610'
+01:37:00 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/zenburn'...
+01:37:00 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/MediaWiki'...
+01:37:00 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/Coldark'...
+01:37:00 Submodule path 'assets/syntaxes/02_Extra/Julia': checked out '3366b10be91aaab7a61ae0bc0a5af5cc375e58d1'
+01:37:00 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Robot'...
+01:37:00 From https://github.com/braver/Solarized
+01:37:00  * branch            87e01090cf5fb821a234265b3138426ae84900e7 -> FETCH_HEAD
+01:37:00 Submodule path 'assets/themes/Solarized': checked out '87e01090cf5fb821a234265b3138426ae84900e7'
+01:37:00 Submodule path 'assets/themes/zenburn': checked out '4f217457230ff5f31d594b0e20474b69294988d4'
+01:37:00 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/sublime-monokai-extended'...
+01:37:01 From https://github.com/dncrews/GraphQL-SublimeText3
+01:37:01  * branch            9b6f6d0a86d7e7ef1d44490b107472af7fb4ffaf -> FETCH_HEAD
+01:37:01 Submodule path 'assets/themes/Coldark': checked out 'e44750b2a9629dd12d8ed3ad9fd50c77232170b9'
+01:37:01 Submodule path 'assets/syntaxes/02_Extra/GraphQL': checked out '9b6f6d0a86d7e7ef1d44490b107472af7fb4ffaf'
+01:37:01 From https://github.com/jcberquist/sublimetext-cfml
+01:37:01  * branch            b91c44a32e251c20c6359a8d9232287e1b408e6c -> FETCH_HEAD
+01:37:01 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Elm'...
+01:37:01 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Fortran'...
+01:37:01 Submodule path 'assets/themes/sublime-monokai-extended': checked out '0ca4e75291515c4d47e2d455e598e03e0dc53745'
+01:37:01 Submodule path 'assets/syntaxes/02_Extra/Robot': checked out 'fcd3323b5631d4abe61e8e8c728d0f4329640a64'
+01:37:01 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/gruvbox'...
+01:37:01 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Verilog'...
+01:37:01 Submodule path 'assets/syntaxes/02_Extra/CFML': checked out 'b91c44a32e251c20c6359a8d9232287e1b408e6c'
+01:37:02 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Docker'...
+01:37:02 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/sublime-snazzy'...
+01:37:02 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Idris2'...
+01:37:02 Submodule path 'assets/syntaxes/02_Extra/Elm': checked out 'e266d279c8074aa342f106554cfa87ebe839a782'
+01:37:02 From https://github.com/tosher/Mediawiker
+01:37:02  * branch            5dceaa9dd9af0d2266f1c9e45966d8a610226213 -> FETCH_HEAD
+01:37:03 Submodule path 'assets/syntaxes/02_Extra/Fortran': checked out 'dcf4f24f1cecd9eebf6b1eb388e4f5db671a7b08'
+01:37:03 Submodule path 'assets/themes/sublime-snazzy': checked out '48f43a735037195021fa69d99c1180bf12f38f78'
+01:37:03 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/TypeScript'...
+01:37:03 From https://github.com/subnut/gruvbox-tmTheme
+01:37:03  * branch            40503472826e51d87666e548a0634c4f1d74938c -> FETCH_HEAD
+01:37:03 Submodule path 'assets/syntaxes/02_Extra/Idris2': checked out '4d8eb35a38254d422030e77b4933530008dd3c6e'
+01:37:03 Submodule path 'assets/themes/gruvbox': checked out '40503472826e51d87666e548a0634c4f1d74938c'
+01:37:03 From https://github.com/pro711/sublime-verilog
+01:37:03  * branch            532e87c1b40114be14ccfe382a141247daa54be4 -> FETCH_HEAD
+01:37:03 Submodule path 'assets/syntaxes/02_Extra/Verilog': checked out '532e87c1b40114be14ccfe382a141247daa54be4'
+01:37:03 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Email'...
+01:37:03 error: pathspec '(ARM).path assets/syntaxes/02_Extra/Assembly_(ARM)' did not match any file(s) known to git
+01:37:03 Will retry (ARM).path assets/syntaxes/02_Extra/Assembly_(ARM)
+01:37:04 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Lean'...
+01:37:04 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/GDScript-sublime'...
+01:37:04 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/SCSS_Sass'...
+01:37:04 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Protobuf'...
+01:37:04 From https://github.com/asbjornenge/Docker.tmbundle
+01:37:04  * branch            0f6b7bc87acf684f7b0790fd480731ffb4615b87 -> FETCH_HEAD
+01:37:04 Submodule path 'assets/syntaxes/02_Extra/Docker': checked out '0f6b7bc87acf684f7b0790fd480731ffb4615b87'
+01:37:05 Submodule path 'assets/syntaxes/02_Extra/MediaWiki': checked out '5dceaa9dd9af0d2266f1c9e45966d8a610226213'
+01:37:05 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/VimL'...
+01:37:05 Submodule path 'assets/syntaxes/02_Extra/Protobuf': checked out '1365331580b0e4bb86f74d0c599dccc87e7bdacb'
+01:37:05 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Dart'...
+01:37:05 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Terraform'...
+01:37:06 From https://github.com/beefsack/GDScript-sublime
+01:37:06  * branch            96f5dcf29728aa987123321e2544330eed991a3e -> FETCH_HEAD
+01:37:06 Submodule path 'assets/syntaxes/02_Extra/Dart': checked out '2734901b014191f5a7f71c3f48678adf31239098'
+01:37:06 From https://github.com/leanprover/vscode-lean4
+01:37:06  * branch            514362b5c7fdcd7c43562d833fb94ff973d1da29 -> FETCH_HEAD
+01:37:06 From https://github.com/braver/SublimeSass
+01:37:06  * branch            d3d94046409db6fbbc9d51dea52b589ecc9d3d48 -> FETCH_HEAD
+01:37:06 From https://github.com/SalGnt/Sublime-VimL
+01:37:06  * branch            fe5bf5ea7055b35035438c64d822aae1f1dfdb41 -> FETCH_HEAD
+01:37:07 Submodule path 'assets/syntaxes/02_Extra/VimL': checked out 'fe5bf5ea7055b35035438c64d822aae1f1dfdb41'
+01:37:07 From https://github.com/mariozaizar/email.sublime-syntax
+01:37:07  * branch            e89d09d440f342b753a490918f2c9777c64836b3 -> FETCH_HEAD
+01:37:07 Submodule path 'assets/syntaxes/02_Extra/SCSS_Sass': checked out 'd3d94046409db6fbbc9d51dea52b589ecc9d3d48'
+01:37:07 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/SublimeJQ'...
+01:37:07 Submodule path 'assets/syntaxes/02_Extra/Email': checked out 'e89d09d440f342b753a490918f2c9777c64836b3'
+01:37:07 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/INI'...
+01:37:07 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Strace'...
+01:37:07 Submodule path 'assets/syntaxes/02_Extra/GDScript-sublime': checked out '96f5dcf29728aa987123321e2544330eed991a3e'
+01:37:07 Submodule path 'assets/syntaxes/02_Extra/Lean': checked out '514362b5c7fdcd7c43562d833fb94ff973d1da29'
+01:37:07 Submodule path 'assets/syntaxes/02_Extra/SublimeJQ': checked out '84770c52bd0d6cea73bd41299a2770ee931320bc'
+01:37:08 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/QML'...
+01:37:08 Submodule path 'assets/syntaxes/02_Extra/INI': checked out '8dd3e316ada5cc8bffd3982bc2a9384345729f34'
+01:37:08 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/sublime-odin'...
+01:37:08 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Zig'...
+01:37:08 Submodule path 'assets/syntaxes/02_Extra/Strace': checked out '3ec51e0bca39bf60cab7f96cecfc5d003c3ea59b'
+01:37:08 From https://github.com/alexlouden/Terraform.tmLanguage
+01:37:08  * branch            54d8350c3c5929c921ea7561c932aa15e7d96c48 -> FETCH_HEAD
+01:37:08 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/cmd-help'...
+01:37:08 Submodule path 'assets/syntaxes/02_Extra/Terraform': checked out '54d8350c3c5929c921ea7561c932aa15e7d96c48'
+01:37:08 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/CMake'...
+01:37:09 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Jinja2'...
+01:37:09 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Jsonnet'...
+01:37:09 Submodule path 'assets/syntaxes/02_Extra/Jinja2': checked out 'e572427f6ac5f71fa2b9cf93e976a99bff4a3e94'
+01:37:09 Submodule path 'assets/syntaxes/02_Extra/Jsonnet': checked out '56ac0e6854ad75b26961bee82896af7a61c6a40e'
+01:37:09 From https://github.com/odin-lang/sublime-odin
+01:37:09  * branch            5d6a0ed41e41ec3709ec74f40686dc3761d6596e -> FETCH_HEAD
+01:37:10 Submodule path 'assets/syntaxes/02_Extra/sublime-odin': checked out '5d6a0ed41e41ec3709ec74f40686dc3761d6596e'
+01:37:10 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/SLS'...
+01:37:10 From https://github.com/zyxar/Sublime-CMakeLists
+01:37:10  * branch            2560a080b3b7dcdb05e17ee85b2171776e84b8c1 -> FETCH_HEAD
+01:37:10 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/hosts'...
+01:37:10 From https://github.com/skozlovf/Sublime-QML
+01:37:10  * branch            e3e058a21f3c44d64ef5eda93925ee84169b62ec -> FETCH_HEAD
+01:37:10 Submodule path 'assets/syntaxes/02_Extra/CMake': checked out '2560a080b3b7dcdb05e17ee85b2171776e84b8c1'
+01:37:10 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/typst-syntax-highlight'...
+01:37:10 Submodule path 'assets/syntaxes/02_Extra/QML': checked out 'e3e058a21f3c44d64ef5eda93925ee84169b62ec'
+01:37:10 From https://github.com/victor-gp/cmd-help-sublime-syntax
+01:37:10  * branch            2757ac168123de230cd4374d6a44e0db9cd10f4c -> FETCH_HEAD
+01:37:11 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/LESS'...
+01:37:11 Submodule path 'assets/syntaxes/02_Extra/SLS': checked out 'f8a8cf90b1185acb63127dfdfe53379a6a16c0fd'
+01:37:11 Submodule path 'assets/syntaxes/02_Extra/cmd-help': checked out '2757ac168123de230cd4374d6a44e0db9cd10f4c'
+01:37:11 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/AsciiDoc'...
+01:37:11 From https://github.com/Microsoft/TypeScript-Sublime-Plugin
+01:37:11  * branch            ba45efd058df5111837e30fb9598cfc8cbd51095 -> FETCH_HEAD
+01:37:11 Submodule path 'assets/syntaxes/02_Extra/LESS': checked out 'd076a4dd416bcdb155bacf90cda72f7bf1c8abbb'
+01:37:11 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/TodoTxt'...
+01:37:11 Submodule path 'assets/syntaxes/02_Extra/AsciiDoc': checked out 'e316a0a85c67c3edb73a46fc3a3ec4a9dfbbba40'
+01:37:12 From https://github.com/tijn/hosts.tmLanguage
+01:37:12  * branch            60ed92c472dc6038a13a38d033bba6bc64fd6913 -> FETCH_HEAD
+01:37:12 Submodule path 'assets/syntaxes/02_Extra/hosts': checked out '60ed92c472dc6038a13a38d033bba6bc64fd6913'
+01:37:12 From https://github.com/hyrious/typst-syntax-highlight
+01:37:12  * branch            5f71d12fa129165bbe51aa867292555cdff6eb75 -> FETCH_HEAD
+01:37:12 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/DarkNeon'...
+01:37:12 Submodule path 'assets/syntaxes/02_Extra/typst-syntax-highlight': checked out '5f71d12fa129165bbe51aa867292555cdff6eb75'
+01:37:12 From https://codeberg.org/ziglang/sublime-zig-language
+01:37:12  * branch            c16d871ccccb3749f5a4b824f3fd44b143114565 -> FETCH_HEAD
+01:37:12 Submodule path 'assets/syntaxes/02_Extra/Zig': checked out 'c16d871ccccb3749f5a4b824f3fd44b143114565'
+01:37:12 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Gomod'...
+01:37:12 Submodule path 'assets/syntaxes/02_Extra/TypeScript': checked out 'ba45efd058df5111837e30fb9598cfc8cbd51095'
+01:37:12 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/Catppuccin'...
+01:37:13 Submodule path 'assets/themes/DarkNeon': checked out '174bd535dafffd68df7a6a8fd21312aff32600a4'
+01:37:13 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/gnuplot'...
+01:37:13 From https://github.com/dertuxmalwieder/SublimeTodoTxt
+01:37:13  * branch            071a004217f981152c78dc7a530536374a753d98 -> FETCH_HEAD
+01:37:13 Submodule path 'assets/syntaxes/02_Extra/TodoTxt': checked out '071a004217f981152c78dc7a530536374a753d98'
+01:37:13 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Puppet'...
+01:37:13 Submodule path 'assets/themes/Catppuccin': checked out 'ccf194fdc9322d3566a7a178817763434c0dd088'
+01:37:13 Submodule path 'assets/syntaxes/02_Extra/Gomod': checked out 'e0200f024a394d6e7d6b7b37a070bb8ef324b19b'
+01:37:13 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/SmartVHDL'...
+01:37:13 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/COBOL'...
+01:37:13 Submodule path 'assets/syntaxes/02_Extra/gnuplot': checked out '04743470ff90237ba3fb34ccf77c2d256d611262'
+01:37:14 Submodule path 'assets/syntaxes/02_Extra/Puppet': checked out '2a224343d2151b2896b6d9c48343919c06d1e695'
+01:37:14 Submodule path 'assets/syntaxes/02_Extra/COBOL': checked out '27825ee0220fb7fee73617f7404d4d214dc71b8f'
+01:37:14 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/SystemVerilog'...
+01:37:14 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/themes/onehalf'...
+01:37:14 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Kotlin'...
+01:37:15 From https://github.com/TheClams/SmartVHDL
+01:37:15  * branch            b45507ddc8a417b84872a1f28388f9650851fca5 -> FETCH_HEAD
+01:37:15 Submodule path 'assets/syntaxes/02_Extra/SmartVHDL': checked out 'b45507ddc8a417b84872a1f28388f9650851fca5'
+01:37:15 Submodule path 'assets/syntaxes/02_Extra/Kotlin': checked out '8c44d40c94610bd2cbe8a9d6b9c33cf478e6cabb'
+01:37:15 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Caddy'...
+01:37:16 From https://github.com/sonph/onehalf
+01:37:16  * branch            141c775ace6b71992305f144a8ab68e9a8ca4a25 -> FETCH_HEAD
+01:37:16 Submodule path 'assets/syntaxes/02_Extra/Caddy': checked out 'cd7d132da38291b632995f84ae1e920458943b18'
+01:37:16 Submodule path 'assets/themes/onehalf': checked out '141c775ace6b71992305f144a8ab68e9a8ca4a25'
+01:37:16 From https://github.com/TheClams/SystemVerilog
+01:37:16  * branch            b340f1c7f6a38d4da9f77be5abd6d455e5da7641 -> FETCH_HEAD
+01:37:16 Submodule path 'assets/syntaxes/02_Extra/SystemVerilog': checked out 'b340f1c7f6a38d4da9f77be5abd6d455e5da7641'
+01:37:17 error: pathspec '(Babel).path assets/syntaxes/02_Extra/JavaScript_(Babel)' did not match any file(s) known to git
+01:37:17 Will retry (Babel).path assets/syntaxes/02_Extra/JavaScript_(Babel)
+01:37:17 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/CUE'...
+01:37:18 From https://github.com/cue-lang/vscode-cue
+01:37:18  * branch            16796709f36cd11a580ac64d05a0ce061418d629 -> FETCH_HEAD
+01:37:18 Submodule path 'assets/syntaxes/02_Extra/CUE': checked out '16796709f36cd11a580ac64d05a0ce061418d629'
+01:37:19 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Assembly_(ARM)'...
+01:37:19 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/HTML_(Twig)'...
+01:37:20 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/JavaScript_(Babel)'...
+01:37:20 Cloning into 'C:/SourceBK home/programs/bat/work/source/assets/syntaxes/02_Extra/Org_mode'...
+01:37:21 Submodule path 'assets/syntaxes/01_Packages': checked out '759d6eed9b4beed87e602a23303a121c3a6c2fb3'
+01:37:21 Submodule path 'assets/syntaxes/02_Extra/AWK': checked out 'e23926eca1b6a0bd0b572b7191aead9f77c748d1'
+01:37:21 Submodule path 'assets/syntaxes/02_Extra/Ada': checked out '3f17c2363e10cbfe9c66c4c56953c5aaf48d4448'
+01:37:21 Submodule path 'assets/syntaxes/02_Extra/Apache': checked out 'c438c352db7dd59c7bc0849134b1bab9b338a36e'
+01:37:21 Submodule path 'assets/syntaxes/02_Extra/AsciiDoc': checked out 'e316a0a85c67c3edb73a46fc3a3ec4a9dfbbba40'
+01:37:21 Submodule path 'assets/syntaxes/02_Extra/Assembly_(ARM)': checked out '08f33d80ded128a708d83017148dba52ebdfb04a'
+01:37:21 Submodule path 'assets/syntaxes/02_Extra/CFML': checked out 'b91c44a32e251c20c6359a8d9232287e1b408e6c'
+01:37:21 Submodule path 'assets/syntaxes/02_Extra/CMake': checked out '2560a080b3b7dcdb05e17ee85b2171776e84b8c1'
+01:37:21 Submodule path 'assets/syntaxes/02_Extra/COBOL': checked out '27825ee0220fb7fee73617f7404d4d214dc71b8f'
+01:37:21 Submodule path 'assets/syntaxes/02_Extra/CUE': checked out '16796709f36cd11a580ac64d05a0ce061418d629'
+01:37:21 Submodule path 'assets/syntaxes/02_Extra/Caddy': checked out 'cd7d132da38291b632995f84ae1e920458943b18'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/CoffeeScript': checked out 'e08f9b8cdfc84e0456ae63dca7aaefb94bf06e24'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/Crontab': checked out '54f1fa7ff0c9d18aea3790555dba6e533ce3749b'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/Crystal': checked out 'eb63666f35c259733d4c7fcec9adbd82e5a91dda'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/Dart': checked out '2734901b014191f5a7f71c3f48678adf31239098'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/Docker': checked out '0f6b7bc87acf684f7b0790fd480731ffb4615b87'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/DotENV': checked out '58201ba2abbbe6a12b2f6d0595efea3b388c1e38'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/Elixir': checked out '4fb01891dd17434dde42887bc821917a30f4e010'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/Elm': checked out 'e266d279c8074aa342f106554cfa87ebe839a782'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/Email': checked out 'e89d09d440f342b753a490918f2c9777c64836b3'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/FSharp': checked out '9e4645c6085871d6fe4ae8dbcbafe93cb155b074'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/Fish': checked out 'ef510fd7592186d3c7f6aa066986c047ec29fe81'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/Fortran': checked out 'dcf4f24f1cecd9eebf6b1eb388e4f5db671a7b08'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/GDScript-sublime': checked out '96f5dcf29728aa987123321e2544330eed991a3e'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/GLSL': checked out '59a5f8a3120358657cefdc4b830b4a883ebfbf77'
+01:37:22 Submodule path 'assets/syntaxes/02_Extra/Gomod': checked out 'e0200f024a394d6e7d6b7b37a070bb8ef324b19b'
+01:37:23 Submodule path 'assets/syntaxes/02_Extra/GraphQL': checked out '9b6f6d0a86d7e7ef1d44490b107472af7fb4ffaf'
+01:37:23 Submodule path 'assets/syntaxes/02_Extra/Groff': checked out '651091c7e266e05c0a529b137b6efd43d717894c'
+01:37:23 Submodule path 'assets/syntaxes/02_Extra/HTML_(Twig)': checked out 'aedf955eba9753554815b2cbef5e072415e42068'
+01:37:23 Submodule path 'assets/syntaxes/02_Extra/INI': checked out '8dd3e316ada5cc8bffd3982bc2a9384345729f34'
+01:37:23 Submodule path 'assets/syntaxes/02_Extra/Idris2': checked out '4d8eb35a38254d422030e77b4933530008dd3c6e'
+01:37:24 From https://github.com/babel/babel-sublime
+01:37:24  * branch            f4579f9107996c16208466248a85dc2296083a5f -> FETCH_HEAD
+01:37:24 Submodule path 'assets/syntaxes/02_Extra/JavaScript_(Babel)': checked out 'f4579f9107996c16208466248a85dc2296083a5f'
+01:37:24 Submodule path 'assets/syntaxes/02_Extra/Jinja2': checked out 'e572427f6ac5f71fa2b9cf93e976a99bff4a3e94'
+01:37:24 Submodule path 'assets/syntaxes/02_Extra/Jsonnet': checked out '56ac0e6854ad75b26961bee82896af7a61c6a40e'
+01:37:24 Submodule path 'assets/syntaxes/02_Extra/Julia': checked out '3366b10be91aaab7a61ae0bc0a5af5cc375e58d1'
+01:37:24 Submodule path 'assets/syntaxes/02_Extra/Kotlin': checked out '8c44d40c94610bd2cbe8a9d6b9c33cf478e6cabb'
+01:37:24 Submodule path 'assets/syntaxes/02_Extra/LESS': checked out 'd076a4dd416bcdb155bacf90cda72f7bf1c8abbb'
+01:37:24 Submodule path 'assets/syntaxes/02_Extra/LLVM': checked out '274126faa9febfb649981cc97ecd499fcd7f5b90'
+01:37:24 Submodule path 'assets/syntaxes/02_Extra/Lean': checked out '514362b5c7fdcd7c43562d833fb94ff973d1da29'
+01:37:24 Submodule path 'assets/syntaxes/02_Extra/MediaWiki': checked out '5dceaa9dd9af0d2266f1c9e45966d8a610226213'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/NSIS': checked out '619a65a04efbf343bdfcde875700675b9b273368'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/Nginx': checked out '65f5a63c0d1760c5db2264e50e3b14a7a4567cc0'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/Ninja': checked out '25830aaec9316b7fca6600000535214164525d7a'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/Nix': checked out '48c497c709c66a2fb118c534a8de8e4e1c4c401d'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/Org_mode': checked out 'bb6e5d848151135ab8f87bdcb997437b2308718a'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/PowerShell': checked out 'a08b55bf1146c210f58e844be53c2aa78fd5e610'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/Protobuf': checked out '1365331580b0e4bb86f74d0c599dccc87e7bdacb'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/Puppet': checked out '2a224343d2151b2896b6d9c48343919c06d1e695'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/PureScript': checked out '1773f4fddb08560d6bcb354901088e61e9ea0908'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/QML': checked out 'e3e058a21f3c44d64ef5eda93925ee84169b62ec'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/Racket': checked out '7df4479c079768edd994b20052761152e277af21'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/Robot': checked out 'fcd3323b5631d4abe61e8e8c728d0f4329640a64'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/SCSS_Sass': checked out 'd3d94046409db6fbbc9d51dea52b589ecc9d3d48'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/SLS': checked out 'f8a8cf90b1185acb63127dfdfe53379a6a16c0fd'
+01:37:25 Submodule path 'assets/syntaxes/02_Extra/Slim': checked out 'cad02689b6c6e03d67dab8eaadb22cf0fd3b436b'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/SmartVHDL': checked out 'b45507ddc8a417b84872a1f28388f9650851fca5'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/Strace': checked out '3ec51e0bca39bf60cab7f96cecfc5d003c3ea59b'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/Stylus': checked out '30908e3b5757d6cab4bf2ce660ef89b0c614cf62'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/SublimeEthereum': checked out 'b60e0a3e00e68263fcf35ba1a2e0bd0f6e3544f9'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/SublimeJQ': checked out '84770c52bd0d6cea73bd41299a2770ee931320bc'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/Svelte': checked out 'c71f1290b061c79c027b5eb002ed06aa6d874ffe'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/Swift': checked out 'fef17119ceef28a3c4b8cf72268d6192b595365d'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/SystemVerilog': checked out 'b340f1c7f6a38d4da9f77be5abd6d455e5da7641'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/TOML': checked out 'f5a57e8bff694a4e6c52a491dae579aabc7427cf'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/Terraform': checked out '54d8350c3c5929c921ea7561c932aa15e7d96c48'
+01:37:26 Submodule path 'assets/syntaxes/02_Extra/TodoTxt': checked out '071a004217f981152c78dc7a530536374a753d98'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/TypeScript': checked out 'ba45efd058df5111837e30fb9598cfc8cbd51095'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/Verilog': checked out '532e87c1b40114be14ccfe382a141247daa54be4'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/VimL': checked out 'fe5bf5ea7055b35035438c64d822aae1f1dfdb41'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/Vue': checked out '6eb71bc6bba5e6a284b6d1d3154484da6f366e21'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/Zig': checked out 'c16d871ccccb3749f5a4b824f3fd44b143114565'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/cmd-help': checked out '2757ac168123de230cd4374d6a44e0db9cd10f4c'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/gnuplot': checked out '04743470ff90237ba3fb34ccf77c2d256d611262'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/hosts': checked out '60ed92c472dc6038a13a38d033bba6bc64fd6913'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/http-request-response': checked out '93b93261bcd8b4fbb38d7e92d3cf3734f0814e31'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/ssh-config': checked out 'bf49e9181c6bf992a86beb133144d2651e826ddc'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/sublime-odin': checked out '5d6a0ed41e41ec3709ec74f40686dc3761d6596e'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/typst-syntax-highlight': checked out '5f71d12fa129165bbe51aa867292555cdff6eb75'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/varlink': checked out '04f30d4b831232ea23ffceb5b2da61e12dae5db6'
+01:37:27 Submodule path 'assets/syntaxes/02_Extra/vscode-wgsl': checked out 'a285c38f74eba2eb5c5a06be8d95b9f581338509'
+01:37:28 Submodule path 'assets/themes/1337-Scheme': checked out 'ca6a329cfda8307449d405b70f8fab34b8fd23b5'
+01:37:28 Submodule path 'assets/themes/Catppuccin': checked out 'ccf194fdc9322d3566a7a178817763434c0dd088'
+01:37:28 Submodule path 'assets/themes/Coldark': checked out 'e44750b2a9629dd12d8ed3ad9fd50c77232170b9'
+01:37:28 Submodule path 'assets/themes/DarkNeon': checked out '174bd535dafffd68df7a6a8fd21312aff32600a4'
+01:37:28 Submodule path 'assets/themes/Nord-sublime': checked out 'bf92a9e4457dc2f97efebc59bbeac95933ec6515'
+01:37:28 Submodule path 'assets/themes/Solarized': checked out '87e01090cf5fb821a234265b3138426ae84900e7'
+01:37:28 Submodule path 'assets/themes/TwoDark': checked out '8e0f6fa5b59d196658a22288f519fd8320de4c87'
+01:37:28 Submodule path 'assets/themes/dracula-sublime': checked out 'd490b57c08f3d110ff61a07ec6edcc1ed9e24a63'
+01:37:28 Submodule path 'assets/themes/github-sublime-theme': checked out '59e525f638237dca56f728d7e5d38b9bb41c56d4'
+01:37:28 Submodule path 'assets/themes/gruvbox': checked out '40503472826e51d87666e548a0634c4f1d74938c'
+01:37:28 Submodule path 'assets/themes/onehalf': checked out '141c775ace6b71992305f144a8ab68e9a8ca4a25'
+01:37:28 Submodule path 'assets/themes/sublime-monokai-extended': checked out '0ca4e75291515c4d47e2d455e598e03e0dc53745'
+01:37:28 Submodule path 'assets/themes/sublime-snazzy': checked out '48f43a735037195021fa69d99c1180bf12f38f78'
+01:37:28 Submodule path 'assets/themes/zenburn': checked out '4f217457230ff5f31d594b0e20474b69294988d4'
+01:37:29 Source is commit a1a7917e6bdceb8ba0563254b339935df914c9db
+01:37:31 Worked out: cargo fetch --locked
+01:37:31 Worked out: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+01:37:56 Visual Studio took 21 seconds to say where its compiler is
+01:37:56 Using rust 1.101.0
+01:37:56 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+01:37:56 Using git-answers 1
+01:37:56 Using door 1
+01:37:56 > cargo fetch --locked
+01:38:10 299 parts from crates.io, each with the fingerprint that Cargo.lock names
+01:38:10 > cargo install --path . --root B:/out --locked --offline --no-track --force --jobs 4
+01:38:10   Installing bat v0.27.0 (B:\source)
+01:38:10 warning: `package.homepage` is redundant with `package.repository`
+01:38:10  --> Cargo.toml:5:12
+01:38:10   |
+01:38:10 5 | homepage = "https://github.com/sharkdp/bat"
+01:38:10   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+01:38:10 ...
+01:38:10 8 | repository = "https://github.com/sharkdp/bat"
+01:38:10   |              --------------------------------
+01:38:10   |
+01:38:10   = note: `cargo::redundant_homepage` is set to `warn` by default
+01:38:10 help: consider removing `package.homepage`
+01:38:10 warning: `bat` (manifest) generated 1 warning
+01:38:11    Compiling windows-link v0.2.1
+01:38:11    Compiling memchr v2.8.3
+01:38:11    Compiling regex-syntax v0.8.11
+01:38:11    Compiling cfg-if v1.0.5
+01:38:11    Compiling windows-sys v0.61.2
+01:38:11    Compiling parking_lot_core v0.9.12
+01:38:11    Compiling aho-corasick v1.1.5
+01:38:13    Compiling regex-automata v0.4.18
+01:38:13    Compiling smallvec v1.15.2
+01:38:14    Compiling scopeguard v1.2.0
+01:38:14    Compiling lock_api v0.4.14
+01:38:14    Compiling parking_lot v0.12.5
+01:38:15    Compiling getrandom v0.4.3
+01:38:16    Compiling proc-macro2 v1.0.107
+01:38:16    Compiling unicode-ident v1.0.27
+01:38:16    Compiling tinyvec_macros v0.1.1
+01:38:16    Compiling quote v1.0.47
+01:38:16    Compiling tinyvec v1.11.0
+01:38:16    Compiling bstr v1.12.1
+01:38:17    Compiling gix-error v0.5.2
+01:38:19    Compiling fastrand v2.5.0
+01:38:20    Compiling unicode-normalization v0.1.25
+01:38:20    Compiling prodash v31.0.1
+01:38:20    Compiling gix-trace v0.3.1
+01:38:20    Compiling gix-validate v0.13.1
+01:38:20    Compiling crossbeam-utils v0.8.23
+01:38:21    Compiling gix-utils v0.5.2
+01:38:21    Compiling gix-path v0.14.1
+01:38:22    Compiling winapi-util v0.1.11
+01:38:22    Compiling once_cell v1.21.4
+01:38:22    Compiling syn v2.0.119
+01:38:23    Compiling same-file v1.0.6
+01:38:23    Compiling typenum v1.20.1
+01:38:23    Compiling byteorder v1.5.0
+01:38:23    Compiling heapless v0.8.0
+01:38:23    Compiling autocfg v1.5.1
+01:38:24    Compiling faster-hex v0.10.1
+01:38:24    Compiling hybrid-array v0.4.15
+01:38:24    Compiling hash32 v0.3.1
+01:38:25    Compiling walkdir v2.5.0
+01:38:25    Compiling foldhash v0.2.0
+01:38:25    Compiling stable_deref_trait v1.2.1
+01:38:25    Compiling allocator-api2 v0.2.21
+01:38:25    Compiling equivalent v1.0.3
+01:38:26    Compiling gix-parallel v0.50.1
+01:38:26    Compiling block-buffer v0.12.1
+01:38:26    Compiling gix-fs v0.24.1
+01:38:27    Compiling crypto-common v0.2.2
+01:38:27    Compiling itoa v1.0.18
+01:38:27    Compiling hashbrown v0.17.1
+01:38:27    Compiling cpufeatures v0.3.1
+01:38:27    Compiling digest v0.11.3
+01:38:27    Compiling sha1dc v0.1.5
+01:38:28    Compiling sha2 v0.11.1
+01:38:28    Compiling bitflags v2.13.2
+01:38:28    Compiling gix-quote v0.10.1
+01:38:28    Compiling jiff-tzdb v0.1.6
+01:38:28    Compiling hashbrown v0.14.5
+01:38:29    Compiling gix-hash v0.28.1
+01:38:29    Compiling jiff-tzdb-platform v0.1.3
+01:38:29    Compiling tempfile v3.27.0
+01:38:29    Compiling dashmap v6.2.1
+01:38:29    Compiling jiff v0.2.29
+01:38:29    Compiling gix-command v0.12.1
+01:38:30    Compiling gix-tempfile v26.0.1
+01:38:30    Compiling gix-hashtable v0.18.1
+01:38:30    Compiling memmap2 v0.9.11
+01:38:31    Compiling windows_x86_64_msvc v0.52.6
+01:38:31    Compiling gix-lock v26.0.1
+01:38:32    Compiling gix-chunk v0.10.1
+01:38:32    Compiling serde v1.0.229
+01:38:32    Compiling nonempty v0.12.0
+01:38:33    Compiling serde_core v1.0.229
+01:38:33    Compiling gix-date v0.18.1
+01:38:34    Compiling gix-actor v0.44.1
+01:38:34    Compiling gix-glob v0.29.1
+01:38:35    Compiling gix-object v0.66.1
+01:38:35    Compiling strsim v0.11.1
+01:38:35    Compiling unicode-bom v2.0.3
+01:38:36    Compiling windows-targets v0.52.6
+01:38:38    Compiling winapi v0.3.9
+01:38:38    Compiling windows-result v0.1.2
+01:38:38    Compiling gix-commitgraph v0.42.0
+01:38:38    Compiling syn v3.0.9
+01:38:39    Compiling libc v0.2.191
+01:38:39    Compiling crc32fast v1.5.2
+01:38:39    Compiling ident_case v1.0.1
+01:38:39    Compiling crossbeam-epoch v0.9.20
+01:38:40    Compiling darling_core v0.23.0
+01:38:40    Compiling gix-revwalk v0.38.0
+01:38:42    Compiling gix-attributes v0.37.1
+01:38:44    Compiling gix-sec v0.16.1
+01:38:44    Compiling utf8parse v0.2.2
+01:38:44    Compiling anstyle v1.0.14
+01:38:44    Compiling shlex v1.3.0
+01:38:44    Compiling find-msvc-tools v0.1.9
+01:38:44    Compiling once_cell_polyfill v1.70.2
+01:38:45    Compiling cc v1.2.62
+01:38:45    Compiling anstyle-wincon v3.0.11
+01:38:45    Compiling anstyle-parse v1.0.0
+01:38:45    Compiling darling_macro v0.23.0
+01:38:48    Compiling gix-ref v0.69.1
+01:38:48    Compiling anstyle-query v1.1.5
+01:38:49    Compiling gix-packetline v0.24.1
+01:38:49    Compiling pkg-config v0.3.33
+01:38:49    Compiling colorchoice v1.0.5
+01:38:49    Compiling rayon-core v1.13.0
+01:38:49    Compiling unicode-segmentation v1.13.3
+01:38:49    Compiling fnv v1.0.7
+01:38:50    Compiling rustversion v1.0.23
+01:38:50    Compiling percent-encoding v2.3.2
+01:38:51    Compiling is_terminal_polyfill v1.70.2
+01:38:51    Compiling anstream v1.0.0
+01:38:51    Compiling gix-url v0.40.1
+01:38:51    Compiling convert_case v0.10.0
+01:38:52    Compiling onig_sys v69.9.3
+01:38:52    Compiling darling v0.23.0
+01:38:53    Compiling crossbeam-deque v0.8.6
+01:38:53    Compiling gix-traverse v0.64.0
+01:38:54    Compiling terminal_size v0.4.4
+01:38:54    Compiling gix-config-value v0.21.1
+01:38:54    Compiling windows-implement v0.57.0
+01:38:54    Compiling windows-interface v0.57.0
+01:38:54    Compiling hashbrown v0.16.1
+01:38:55    Compiling gix-bitmap v0.6.1
+01:38:55    Compiling filetime v0.2.29
+01:38:56    Compiling either v1.15.0
+01:38:56    Compiling clap_lex v1.1.0
+01:38:56    Compiling zmij v1.0.23
+01:38:56    Compiling ntapi v0.4.3
+01:38:57    Compiling prettyplease v0.2.37
+01:38:57    Compiling zlib-rs v0.6.8
+01:38:57    Compiling winnow v1.0.2
+01:38:58    Compiling thiserror v2.0.21
+01:38:59    Compiling powerfmt v0.2.0
+01:38:59    Compiling anyhow v1.0.104
+01:38:59    Compiling deranged v0.5.8
+01:39:00    Compiling gix-zlib v0.4.0
+01:39:00    Compiling indexmap v2.14.2
+01:39:01    Compiling toml_parser v1.1.2+spec-1.1.0
+01:39:01    Compiling clap_builder v4.6.0
+01:39:01    Compiling windows-core v0.57.0
+01:39:02    Compiling gix-index v0.58.0
+01:39:03    Compiling clru v0.6.3
+01:39:05    Compiling serde_with_macros v3.21.0
+01:39:05    Compiling derive_more-impl v2.1.1
+01:39:06    Compiling serde_derive v1.0.229
+01:39:06    Compiling thiserror-impl v2.0.21
+01:39:07    Compiling toml_datetime v1.1.1+spec-1.1.0
+01:39:07    Compiling serde_spanned v1.1.1
+01:39:07    Compiling gix-ignore v0.24.1
+01:39:08    Compiling windows-interface v0.56.0
+01:39:09    Compiling windows-implement v0.56.0
+01:39:09    Compiling encoding_rs v0.8.35
+01:39:10    Compiling simd-adler32 v0.3.9
+01:39:10    Compiling toml_writer v1.1.1+spec-1.1.0
+01:39:10    Compiling unicode-width v0.2.2
+01:39:10    Compiling adler2 v2.0.1
+01:39:11    Compiling time-core v0.1.8
+01:39:11    Compiling litrs v1.0.0
+01:39:11    Compiling num-conv v0.2.1
+01:39:11    Compiling serde_json v1.0.154
+01:39:11    Compiling time v0.3.47
+01:39:12    Compiling document-features v0.2.12
+01:39:12    Compiling gix-filter v0.36.1
+01:39:12    Compiling itertools v0.14.0
+01:39:13    Compiling miniz_oxide v0.8.9
+01:39:14    Compiling toml v1.1.2+spec-1.1.0
+01:39:14    Compiling windows-core v0.56.0
+01:39:15    Compiling gix-worktree v0.59.0
+01:39:15    Compiling arc-swap v1.9.1
+01:39:15    Compiling derive_more v2.1.1
+01:39:15    Compiling serde_with v3.21.0
+01:39:15    Compiling rayon v1.12.0
+01:39:16    Compiling gix-pack v0.77.0
+01:39:16    Compiling clap v4.6.1
+01:39:16    Compiling windows v0.57.0
+01:39:16    Compiling regex v1.13.1
+01:39:19    Compiling gix-pathspec v0.22.1
+01:39:19    Compiling gix-config v0.62.2
+01:39:19    Compiling gix-transport v0.62.0
+01:39:19    Compiling crossterm_winapi v0.9.1
+01:39:19    Compiling gix-shallow v0.15.1
+01:39:20    Compiling gix-refspec v0.47.1
+01:39:20    Compiling gix-imara-diff v0.3.3
+01:39:21    Compiling git-version-macro v0.3.9
+01:39:21    Compiling gix-macros v0.2.1
+01:39:22    Compiling quick-xml v0.41.0
+01:39:22    Compiling bytemuck v1.25.0
+01:39:23    Compiling linked-hash-map v0.5.6
+01:39:23    Compiling bugreport v0.6.0
+01:39:23    Compiling log v0.4.34
+01:39:23    Compiling base64 v0.22.1
+01:39:23    Compiling dunce v1.0.5
+01:39:23    Compiling globset v0.4.20
+01:39:24    Compiling plist v1.10.0
+01:39:24    Compiling gix-discover v0.57.1
+01:39:25    Compiling yaml-rust v0.4.5
+01:39:26    Compiling rgb v0.8.53
+01:39:26    Compiling bat v0.27.0 (B:\source)
+01:39:27    Compiling gix-protocol v0.68.0
+01:39:27    Compiling git-version v0.3.9
+01:39:27    Compiling gix-diff v0.70.0
+01:39:28    Compiling gix-submodule v0.36.1
+01:39:29    Compiling crossterm v0.29.0
+01:39:30    Compiling gix-odb v0.87.0
+01:39:33    Compiling windows v0.56.0
+01:39:34    Compiling flate2 v1.1.9
+01:39:34    Compiling onig v6.5.3
+01:39:35    Compiling textwrap v0.16.2
+01:39:35    Compiling bincode v1.3.3
+01:39:36    Compiling gix-revision v0.52.0
+01:39:36    Compiling crossbeam-channel v0.5.15
+01:39:36    Compiling termcolor v1.4.1
+01:39:36    Compiling terminal-trx v0.2.6
+01:39:36    Compiling xterm-color v1.0.2
+01:39:37    Compiling unsafe-libyaml v0.2.11
+01:39:37    Compiling std_prelude v0.2.12
+01:39:37    Compiling glob v0.3.3
+01:39:37    Compiling shell-escape v0.1.5
+01:39:37    Compiling ryu v1.0.23
+01:39:38    Compiling encode_unicode v1.0.0
+01:39:38    Compiling serde_yaml v0.9.34+deprecated
+01:39:38    Compiling console v0.16.4
+01:39:38    Compiling wild v2.2.1
+01:39:39    Compiling path_abs v0.5.1
+01:39:39    Compiling minus v5.7.2
+01:39:39    Compiling terminal-colorsaurus v1.0.3
+01:39:40    Compiling grep-cli v0.1.12
+01:39:40    Compiling gix v0.90.0
+01:39:41    Compiling syntect v5.3.0
+01:39:43    Compiling clircle v0.6.1
+01:39:43    Compiling ansi_colours v1.2.3
+01:39:45    Compiling etcetera v0.11.0
+01:39:45    Compiling nu-ansi-term v0.50.3
+01:39:46    Compiling content_inspector v0.2.4
+01:39:46    Compiling semver v1.0.28
+01:39:46    Compiling sysinfo v0.33.1
+01:39:48    Compiling bytesize v2.7.0
+01:39:49    Compiling shell-words v1.1.1
+01:39:57 Failed to add dependency on the git state: failed to canonicalize B:\source\.git
+01:39:57 \logs/HEAD: The filename, directory name, or volume label syntax is incorrect. (os error 123). Git state changes might not trigger a rebuild.
+01:39:57 Failed to add dependency on the git state: failed to canonicalize B:\source\.git
+01:39:57 \index: The filename, directory name, or volume label syntax is incorrect. (os error 123). Git state changes might not trigger a rebuild.
+01:39:57 Failed to add dependency on the git state: failed to canonicalize B:\source\.git
+01:39:57 \logs/HEAD: The filename, directory name, or volume label syntax is incorrect. (os error 123). Git state changes might not trigger a rebuild.
+01:39:57 Failed to add dependency on the git state: failed to canonicalize B:\source\.git
+01:39:57 \index: The filename, directory name, or volume label syntax is incorrect. (os error 123). Git state changes might not trigger a rebuild.
+01:40:43 warning: unused dependency `clap`
+01:40:43    --> Cargo.toml:125:21
+01:40:43     |
+01:40:43 125 | [build-dependencies.clap]
+01:40:43     |                     ^^^^
+01:40:43     |
+01:40:43     = note: `cargo::unused_dependencies` is set to `warn` by default
+01:40:43 help: consider removing the dependency on `clap`
+01:40:43 warning: `bat` (manifest) generated 1 warning
+01:40:43     Finished `release` profile [optimized] target(s) in 2m 32s
+01:40:43   Installing B:\out\bin\bat.exe
+01:40:43    Installed package `bat v0.27.0 (B:\source)` (executable `bat.exe`)
+01:40:43 warning: be sure to add `B:\out\bin` to your PATH to be able to run the installed binaries
+01:40:43 The program is bin/bat.exe
+01:40:43 Windows Defender found nothing.
+01:40:43 Started bin/bat.exe: it ended with code 0
+01:40:43 Finished in 240 seconds
+01:40:43 Installed 0.27.0

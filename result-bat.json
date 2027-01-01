@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/sharkdp/bat",
+  "State": "built, and answers in a terminal: bat 0.27.0 (v0.27.0",
+  "Minutes": 4.1,
+  "MB": 8.0,
+  "Work": 1623.0,
+  "Seconds": 240,
+  "Trial": "good",
+  "Start": "bin/bat.exe",
+  "Window": "",
+  "Said": "bat 0.27.0 is installed."
+}
