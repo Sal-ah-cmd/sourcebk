@@ -1,6 +1,8 @@
 # Turns a Python project into a program that runs without an installed Python. SourceBK's steps call it, one part at a time:
 #
 #   get     online:  the parts that build the project. Only finished packages, so nothing of them runs while it's online.
+#   ask     offline: asks the project what else it takes to build it.
+#   more    online:  and gets that.
 #   wheel   offline: builds the project's own package with them.
 #   parts   online:  everything that the package needs. Again only finished packages.
 #   pack    offline: puts Python, those parts and a program file for each of its commands into one folder.
@@ -85,6 +87,27 @@ if what == 'get':
         sys.exit()
     needs = project().get('build-system', {}).get('requires', ['setuptools', 'wheel'])
     install(backend, *plain(needs, 'pyproject.toml'))
+
+elif what == 'ask':
+    # Some only say what else they need once they're asked, and for that a part of the project has to run.
+    os.makedirs(build, exist_ok=True)
+    more = []
+    if not name:
+        from pip._vendor.pyproject_hooks import BuildBackendHookCaller
+        system = project().get('build-system', {})
+        os.environ['PYTHONPATH'] = backend
+        try:
+            more = BuildBackendHookCaller('.', system.get('build-backend', 'setuptools.build_meta:__legacy__'), system.get('backend-path'), python_executable=sys.executable).get_requires_for_build_wheel()
+        except Exception as problem:
+            print(f'It didn\'t say what else it needs: {problem}')
+    with open(os.path.join(build, 'more.txt'), 'w', encoding='utf-8') as file:
+        file.write('\n'.join(more))
+
+elif what == 'more':
+    with open(os.path.join(build, 'more.txt'), encoding='utf-8') as file:
+        more = plain([line for line in file.read().splitlines() if line.strip()], 'The project')
+    if more:
+        install(backend, *plain(project().get('build-system', {}).get('requires', ['setuptools', 'wheel']), 'pyproject.toml'), *more)
 
 elif what == 'wheel':
     shutil.rmtree(wheels, True)

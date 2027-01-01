@@ -1167,33 +1167,33 @@
     "nowhere": true,
     "versions": [
       {
-        "version": "1.100.0",
+        "version": "1.101.0",
         "get": {
           "windows-x64": {
-            "from": "https://static.rust-lang.org/dist/2026-11-12/rustc-1.100.0-x86_64-pc-windows-msvc.tar.gz",
-            "sha256": "94301a26b63fa0861b4b5a588afa92310ae4a5aa1751609bbcef1142e9664baa",
+            "from": "https://static.rust-lang.org/dist/2026-12-24/rustc-1.101.0-x86_64-pc-windows-msvc.tar.gz",
+            "sha256": "9531527060ef4ac0af7a7e72555f82b697be75ccb0930876adf3bdbfcd5745aa",
             "more": [
               {
-                "from": "https://static.rust-lang.org/dist/2026-11-12/rust-std-1.100.0-x86_64-pc-windows-msvc.tar.gz",
-                "sha256": "8f8d40104ab98eab12e5d48a3a8b1499d1fb14d1c01399954ea78e76a2693b0d",
-                "take": "rust-std-1.100.0-x86_64-pc-windows-msvc/rust-std-x86_64-pc-windows-msvc",
-                "to": "rustc-1.100.0-x86_64-pc-windows-msvc/rustc"
+                "from": "https://static.rust-lang.org/dist/2026-12-24/rust-std-1.101.0-x86_64-pc-windows-msvc.tar.gz",
+                "sha256": "97234df794d95805810132e678eedc5e4f27648ba0730f27a5da8c301171f2f0",
+                "take": "rust-std-1.101.0-x86_64-pc-windows-msvc/rust-std-x86_64-pc-windows-msvc",
+                "to": "rustc-1.101.0-x86_64-pc-windows-msvc/rustc"
               },
               {
-                "from": "https://static.rust-lang.org/dist/2026-11-12/cargo-1.100.0-x86_64-pc-windows-msvc.tar.gz",
-                "sha256": "3414e3504c016e8e17f9be2b359c1585c26a7589515bd775367b754a3a0a8c9d",
-                "take": "cargo-1.100.0-x86_64-pc-windows-msvc/cargo",
-                "to": "rustc-1.100.0-x86_64-pc-windows-msvc/rustc"
+                "from": "https://static.rust-lang.org/dist/2026-12-24/cargo-1.101.0-x86_64-pc-windows-msvc.tar.gz",
+                "sha256": "9d88f2520fb65d927d376d5511dade17e24135eabc4aa2beab2b663c7c33288e",
+                "take": "cargo-1.101.0-x86_64-pc-windows-msvc/cargo",
+                "to": "rustc-1.101.0-x86_64-pc-windows-msvc/rustc"
               }
             ],
-            "bin": "rustc-1.100.0-x86_64-pc-windows-msvc/rustc/bin",
+            "bin": "rustc-1.101.0-x86_64-pc-windows-msvc/rustc/bin",
             "exe": "cargo.exe",
             "env": {
-              "RUSTC_WRAPPER": "{folder}/rustc-1.100.0-x86_64-pc-windows-msvc/rustc/bin/starter.exe"
+              "RUSTC_WRAPPER": "{folder}/rustc-1.101.0-x86_64-pc-windows-msvc/rustc/bin/starter.exe"
             },
             "add": [
-              "bundled:rust/starter.exe -> rustc-1.100.0-x86_64-pc-windows-msvc/rustc/bin/starter.exe",
-              "bundled:rust/paths.obj -> rustc-1.100.0-x86_64-pc-windows-msvc/rustc/bin/paths.obj"
+              "bundled:rust/starter.exe -> rustc-1.101.0-x86_64-pc-windows-msvc/rustc/bin/starter.exe",
+              "bundled:rust/paths.obj -> rustc-1.101.0-x86_64-pc-windows-msvc/rustc/bin/paths.obj"
             ]
           }
         }

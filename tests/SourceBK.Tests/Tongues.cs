@@ -21,7 +21,7 @@ static class Tongues
         equal("a library isn't a program", Said(() => Work(new() { ["Cargo.toml"] = package, ["Cargo.lock"] = locked, ["src/lib.rs"] = "" })).Contains("Cargo.toml"), true);
         equal("without a list of its parts", Said(() => Work(new() { ["Cargo.toml"] = package, ["src/main.rs"] = "" })).Contains("Cargo.lock"), true);
         string Rust(string toolchain, string more = "") => Work(new() { ["Cargo.toml"] = package, ["Cargo.lock"] = locked + more, ["src/main.rs"] = "", ["rust-toolchain.toml"] = toolchain }).Builds["windows-x64"].Tools["rust"];
-        equal("the version it asks for, or the next one that's there", (Rust("[toolchain]\nchannel = \"1.82.0\"\n"), Rust("[toolchain]\nchannel = \"stable\"\n"), Toolbox.Has("rust", "1.82^", "windows-x64"), Toolbox.Has("rust", "1.79", "windows-x64")), ("1.82^", "any", true, true));
+        equal("the version it asks for, or the next one that's there", (Rust("[toolchain]\nchannel = \"1.82.0\"\n"), Rust("[toolchain]\nchannel = \"stable\"\n"), Toolbox.Has("rust", "1.82^", "windows-x64"), Toolbox.Has("rust", "1.79", "windows-x64"), Toolbox.Has("rust", "1.999^", "windows-x64")), ("1.82^", "any", true, true, true));
         equal("a part that newer versions don't build anymore", Rust("", "\n[[package]]\nname = \"time\"\nversion = \"0.3.28\"\n"), "1.79");
         equal("one that's made with unfinished features", Work(new() { ["Cargo.toml"] = package, ["Cargo.lock"] = locked, ["src/main.rs"] = "", ["rust-toolchain"] = "nightly-2026-01-01" }).Builds["windows-x64"].Set["RUSTC_BOOTSTRAP"], "1");
         equal("a Tauri app says that it can't be built yet", Said(() => Work(new() { ["package.json"] = "{}", ["src-tauri/tauri.conf.json"] = "{}", ["src-tauri/Cargo.toml"] = package, ["src-tauri/src/main.rs"] = "", ["Cargo.lock"] = locked })).Contains("Tauri"), true);
@@ -38,7 +38,7 @@ static class Tongues
         const string project = "[project]\nname = \"finder\"\ndescription = \"Finds things\"\nrequires-python = \">=3.9\"\n\n[project.scripts]\nfinder = \"finder.cli:main\"\n";
         Recipe python = Work(new() { ["pyproject.toml"] = project, ["finder/cli.py"] = "" });
         equal("a program in Python", (python.Type, python.Summary, python.Builds["windows-x64"].Tools["python"], string.Join('|', python.Builds["windows-x64"].Steps)),
-            ("Python", "Finds things", "any", "python-program wheel {files}/python {out}|online: python-program parts {files}/python {out}|python-program pack {files}/python {out}"));
+            ("Python", "Finds things", "any", "python-program ask {files}/python {out}|online: python-program more {files}/python {out}|python-program wheel {files}/python {out}|online: python-program parts {files}/python {out}|python-program pack {files}/python {out}"));
         string For(string wanted) => Work(new() { ["pyproject.toml"] = project.Replace(">=3.9", wanted), ["finder/cli.py"] = "" }).Builds["windows-x64"].Tools["python"];
         equal("the version of Python it can be used with", (For(">=3.9,<3.13"), For(">=3.10, <3.14"), For("==3.11.*"), For(">=3.9,<4"), For("~=3.12.0")), ("3.12", "3.13", "3.11", "any", "3.12"));
         foreach (string version in new[] { "3.11", "3.12", "3.13", "3.14" }) equal($"Python {version} is there", Toolbox.Has("python", version, "windows-x64"), true);

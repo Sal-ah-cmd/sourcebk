@@ -100,11 +100,12 @@ public sealed class Toolbox(Home home, string system)
 
     static Tool Named(string key) => Catalog.GetValueOrDefault(key) ?? throw new Problem(Plugins.With(p => p.Tools.ContainsKey(key)) is { } off ? Lang.Plugins.NeededFor(off.Tools[key].Name, off.About.Name) : Lang.Tools.Unknown(key));
 
-    static (ToolVersion Version, Portable Get)? Pick(Tool tool, string wanted, string system)
+    static (ToolVersion Version, Portable Get)? Pick(Tool tool, string wanted, string system, bool closest = false)
     {
-        // "8.0^" is 8.0, or the closest newer one if that's not to be had anymore.
+        // "8.0^" is 8.0, or the closest newer one if that's not to be had anymore. If a project is ahead of all of them, it gets the newest.
         IEnumerable<ToolVersion> order = tool.Versions.OrderByDescending(v => v.Version, Comparer<string>.Create(SourceBK.Versions.Compare));
-        if (wanted.EndsWith('^')) { if (Pick(tool, wanted.TrimEnd('^'), system) is { } exact) return exact; wanted = wanted.TrimEnd('^') + "+"; order = order.Reverse(); }
+        if (wanted.EndsWith('^')) return Pick(tool, wanted.TrimEnd('^'), system) ?? Pick(tool, wanted.TrimEnd('^') + "+", system, true) ?? Pick(tool, "any", system);
+        if (closest) order = order.Reverse();
         foreach (ToolVersion version in order)
             if (Fits(version.Version, wanted) && (version.Get.GetValueOrDefault(system) ?? version.Get.GetValueOrDefault("any")) is { } get) return (version, get);
         return null;

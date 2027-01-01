@@ -28,7 +28,7 @@
       "takes": { "minutes": [1, 3], "megabytes": 400 },
       "tools": { "python": "<python>" },
       "get": ["python-program get {files}/python {out} <script>"],
-      "steps": ["python-program wheel {files}/python {out} <script>", "online: python-program parts {files}/python {out} <script>", "python-program pack {files}/python {out} <script>"]
+      "steps": ["python-program ask {files}/python {out} <script>", "online: python-program more {files}/python {out} <script>", "python-program wheel {files}/python {out} <script>", "online: python-program parts {files}/python {out} <script>", "python-program pack {files}/python {out} <script>"]
     }
   }
 }
