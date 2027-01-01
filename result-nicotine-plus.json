@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/nicotine-plus/nicotine-plus",
+  "State": "not recognized",
+  "Minutes": 0.1,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: SourceBK doesn't recognize how nicotine-plus is built. It looked for a plugin for Obsidian (manifest.json and package.json), an extension for VS Code (package.json), an add-on for Godot (plugin.cfg), a Godot game or app (project.godot), an add-on for Blender (blender_manifest.toml or bl_info), an add-on for Kodi (addon.xml), a plugin for Krita (Krita/PythonPlugin), an extension for Aseprite (package.json), an Electron app (package.json), a browser extension (manifest.json), a Game Boy game (Makefile with RGBDS), a .NET program (.csproj), a font (.glyphs, .designspace or .ufo), a program written in Rust (Cargo.toml), a program built with SCons (SConstruct), a program written in Go (go.mod), a program built with CMake (CMakeLists.txt), a program written in Python (pyproject.toml, setup.py or main.py), a font (.ttf or .otf)."
+}

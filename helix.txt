@@ -1,0 +1,121 @@
+01:10:20 SourceBK building helix 25.07.1 for windows-x64, 2027-01-01 01:10
+01:10:21 From https://github.com/helix-editor/helix
+01:10:21  * [new tag]         25.07.1    -> 25.07.1
+01:10:30 HEAD is now at a05c151 Release 25.07.1
+01:10:30 Source is commit a05c151bb6e8e9c65ec390b0ae2afe7a5efd619b
+01:10:30 Worked out: cargo fetch --locked
+01:10:30 Worked out: cargo install --path helix-loader --root {out} --locked --offline --no-track --force --jobs {jobs}
+01:14:30 Visual Studio took 31 seconds to say where its compiler is
+01:14:30 Using rust 1.89.0
+01:14:30 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+01:14:30 Using git-answers 1
+01:14:30 Using door 1
+01:14:30 > cargo fetch --locked
+01:14:47 308 parts from crates.io, each with the fingerprint that Cargo.lock names
+01:14:47 > cargo install --path helix-loader --root B:/out --locked --offline --no-track --force --jobs 4
+01:14:47   Installing helix-loader v25.7.1 (B:\source\helix-loader)
+01:14:48    Compiling proc-macro2 v1.0.95
+01:14:48    Compiling unicode-ident v1.0.12
+01:14:48    Compiling windows_x86_64_msvc v0.52.6
+01:14:48    Compiling memchr v2.7.4
+01:14:48    Compiling regex-syntax v0.8.5
+01:14:49    Compiling windows-targets v0.52.6
+01:14:49    Compiling aho-corasick v1.1.3
+01:14:49    Compiling quote v1.0.40
+01:14:50    Compiling syn v2.0.101
+01:14:50    Compiling serde v1.0.219
+01:14:50    Compiling windows_x86_64_msvc v0.53.0
+01:14:50    Compiling allocator-api2 v0.2.18
+01:14:51    Compiling regex-automata v0.4.9
+01:14:53    Compiling serde_derive v1.0.219
+01:14:54    Compiling shlex v1.3.0
+01:14:54    Compiling smallvec v1.15.1
+01:14:54    Compiling str_indices v0.4.3
+01:14:55    Compiling foldhash v0.1.5
+01:14:55    Compiling equivalent v1.0.1
+01:14:55    Compiling hashbrown v0.15.4
+01:14:55    Compiling ropey v1.6.1
+01:14:56    Compiling cc v1.2.29
+01:14:58    Compiling thiserror v2.0.12
+01:14:59    Compiling autocfg v1.3.0
+01:14:59    Compiling cfg-if v1.0.0
+01:14:59    Compiling log v0.4.27
+01:14:59    Compiling slab v0.4.9
+01:14:59    Compiling regex-cursor v0.1.5
+01:14:59    Compiling tree-house-bindings v0.2.1
+01:15:00    Compiling thiserror-impl v2.0.12
+01:15:02    Compiling windows-sys v0.52.0
+01:15:02    Compiling windows-sys v0.59.0
+01:15:03    Compiling getrandom v0.3.1
+01:15:03    Compiling once_cell v1.21.3
+01:15:03    Compiling toml_datetime v0.6.11
+01:15:04    Compiling home v0.5.9
+01:15:04    Compiling serde_spanned v0.6.9
+01:15:04    Compiling windows-targets v0.53.2
+01:15:04    Compiling indexmap v2.10.0
+01:15:05    Compiling libloading v0.8.7
+01:15:05    Compiling anyhow v1.0.98
+01:15:05    Compiling static_assertions v1.1.0
+01:15:05    Compiling winsafe v0.0.19
+01:15:05    Compiling toml_write v0.1.2
+01:15:06    Compiling winnow v0.7.10
+01:15:06    Compiling env_home v0.1.0
+01:15:06    Compiling kstring v2.0.2
+01:15:07    Compiling etcetera v0.10.0
+01:15:10    Compiling toml_edit v0.22.27
+01:15:10    Compiling windows-sys v0.60.2
+01:15:12    Compiling which v8.0.0
+01:15:13    Compiling regex v1.11.1
+01:15:13    Compiling unicode-segmentation v1.12.0
+01:15:13    Compiling dunce v1.0.5
+01:15:13    Compiling fastrand v2.1.1
+01:15:13    Compiling helix-loader v25.7.1 (B:\source\helix-loader)
+01:15:13    Compiling bitflags v2.9.1
+01:15:14    Compiling arc-swap v1.7.1
+01:15:14    Compiling num_cpus v1.16.0
+01:15:14    Compiling threadpool v1.8.1
+01:15:14    Compiling tree-house v0.3.0
+01:15:15    Compiling helix-stdx v25.7.1 (B:\source\helix-stdx)
+01:15:15 warning: hiding a lifetime that's elided elsewhere is confusing
+01:15:15   --> helix-stdx\src\env.rs:88:21
+01:15:15    |
+01:15:15 88 | fn expand_impl(src: &OsStr, mut resolve: impl FnMut(&OsStr) -> Option<OsString>) -> Cow<OsStr> {
+01:15:15    |                     ^^^^^^ the lifetime is elided here                              ---------- the same lifetime is hidden here
+01:15:15    |
+01:15:15    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:15:15    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+01:15:15 help: use `'_` for type paths
+01:15:15    |
+01:15:15 88 | fn expand_impl(src: &OsStr, mut resolve: impl FnMut(&OsStr) -> Option<OsString>) -> Cow<'_, OsStr> {
+01:15:15    |                                                                                         +++
+01:15:15 
+01:15:15 warning: hiding a lifetime that's elided elsewhere is confusing
+01:15:15    --> helix-stdx\src\env.rs:160:46
+01:15:15     |
+01:15:15 160 | pub fn expand<S: AsRef<OsStr> + ?Sized>(src: &S) -> Cow<OsStr> {
+01:15:15     |                                              ^^     ---------- the same lifetime is hidden here
+01:15:15     |                                              |
+01:15:15     |                                              the lifetime is elided here
+01:15:15     |
+01:15:15     = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+01:15:15 help: use `'_` for type paths
+01:15:15     |
+01:15:15 160 | pub fn expand<S: AsRef<OsStr> + ?Sized>(src: &S) -> Cow<'_, OsStr> {
+01:15:15     |                                                         +++
+01:15:15 
+01:15:17    Compiling tempfile v3.20.0
+01:15:18    Compiling toml v0.8.23
+01:15:19 warning: `helix-stdx` (lib) generated 2 warnings
+01:15:30     Finished `release` profile [optimized] target(s) in 42.80s
+01:15:30   Installing B:/out\bin\hx-loader.exe
+01:15:30    Installed package `helix-loader v25.7.1 (B:\source\helix-loader)` (executable `hx-loader.exe`)
+01:15:30 warning: be sure to add `B:/out\bin` to your PATH to be able to run the installed binaries
+01:15:30 The program is bin/hx-loader.exe
+01:15:30 Windows Defender found nothing.
+01:15:30 Error: command 'git' not found: cannot find binary path
+01:15:30 Started bin/hx-loader.exe: it ended with code 1
+01:15:30 Error: command 'git' not found: cannot find binary path
+01:15:30 Started bin/hx-loader.exe: it ended with code 1
+01:15:30 That may only be so in the sandbox, so it's no reason not to install it.
+01:15:30 Finished in 310 seconds
+01:15:30 Installed 25.07.1

@@ -1,0 +1,42 @@
+{
+  "recipe": 1,
+  "name": "Linter",
+  "summary": "github.com/platers/obsidian-linter",
+  "kind": "add-on",
+  "source": "https://github.com/platers/obsidian-linter",
+  "type": "Obsidian plugin",
+  "found": {
+    "script": "build"
+  },
+  "license": "MIT",
+  "category": "Office and writing",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "24"
+      },
+      "files": {},
+      "set": {},
+      "get": [
+        "npm ci --no-audit --no-fund --ignore-scripts"
+      ],
+      "scripts": "npm rebuild @parcel/watcher@2.6.0",
+      "steps": [
+        "npm run build"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 700
+      },
+      "goes to": "obsidian"
+    }
+  }
+}

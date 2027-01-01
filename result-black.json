@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/psf/black",
+  "State": "built, and answers in a terminal: black.exe, 26.12.0 (compiled: no)",
+  "Minutes": 0.6,
+  "MB": 56.0,
+  "Work": 16.0,
+  "Seconds": 28,
+  "Trial": "ended",
+  "Start": "black.exe",
+  "Window": "",
+  "Said": "black 26.12.0 is installed."
+}

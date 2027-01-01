@@ -1,0 +1,49 @@
+{
+  "recipe": 1,
+  "name": "glow",
+  "summary": "github.com/charmbracelet/glow",
+  "kind": "app",
+  "source": "https://github.com/charmbracelet/glow",
+  "type": "Go",
+  "found": {
+    "c": "0",
+    "main": ".",
+    "repo": "glow"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "go": "any"
+      },
+      "files": {},
+      "set": {
+        "GOPATH": "{files}/go",
+        "GOCACHE": "{build}/cache",
+        "CGO_ENABLED": "0",
+        "GOPROXY": "https://proxy.golang.org"
+      },
+      "get": [
+        "go mod download"
+      ],
+      "steps": [
+        "go build -trimpath -buildvcs=false -p {jobs} -ldflags \"-s -w -X main.version={version}\" -o {out}/glow.exe ."
+      ],
+      "keep": [],
+      "start": "glow.exe",
+      "takes": {
+        "minutes": [
+          1,
+          4
+        ],
+        "megabytes": 900
+      }
+    }
+  }
+}

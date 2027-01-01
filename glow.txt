@@ -1,0 +1,21 @@
+01:09:43 SourceBK building glow 3.1.1 for windows-x64, 2027-01-01 01:09
+01:09:45 From https://github.com/charmbracelet/glow
+01:09:45  * [new tag]         v3.1.1     -> v3.1.1
+01:09:45 HEAD is now at 9a0526e chore(deps): bump ultraviolet to drop C1 control characters (#1155)
+01:09:45 Source is commit 9a0526eaa272b419fc5fe3f0d619dfa10428a7cf
+01:09:45 Worked out: go mod download
+01:09:45 Worked out: go build -trimpath -buildvcs=false -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/glow.exe .
+01:10:06 Using go 1.27.5
+01:10:06 Using git-answers 1
+01:10:06 Using door 1
+01:10:06 > go mod download
+01:10:06 Connected to proxy.golang.org
+01:10:13 > go build -trimpath -buildvcs=false -p 4 -ldflags "-s -w -X main.version=3.1.1" -o B:/out/glow.exe .
+01:10:37 Windows Defender found nothing.
+01:10:37 Could not load find configuration directory.
+01:10:37 Started glow.exe: it ended with code 1
+01:10:37 Could not load find configuration directory.
+01:10:37 Started glow.exe: it ended with code 1
+01:10:37 That may only be so in the sandbox, so it's no reason not to install it.
+01:10:37 Finished in 54 seconds
+01:10:37 Installed 3.1.1

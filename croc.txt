@@ -1,0 +1,24 @@
+01:09:44 SourceBK building croc 11.7.5 for windows-x64, 2027-01-01 01:09
+01:09:46 From https://github.com/schollz/croc
+01:09:46  * [new tag]         v11.7.5    -> v11.7.5
+01:09:46 HEAD is now at e233c0a chore: bump version to 11.7.5
+01:09:46 Source is commit e233c0a1ae68eba29a0dcd7a33e2b6234b020bc2
+01:09:46 Worked out: go mod download
+01:09:46 Worked out: go build -trimpath -buildvcs=false -p {jobs} -ldflags "-s -w -X main.version={version}" -o {out}/croc.exe .
+01:10:02 Using go 1.27.5
+01:10:02 Using git-answers 1
+01:10:02 Using door 1
+01:10:02 > go mod download
+01:10:02 Connected to proxy.golang.org
+01:10:13 Connected to storage.googleapis.com
+01:10:21 > go build -trimpath -buildvcs=false -p 4 -ldflags "-s -w -X main.version=11.7.5" -o B:/out/croc.exe .
+01:11:28 Windows Defender found nothing.
+01:11:28 could not read receive code: EOF
+01:11:28 Enter receive code: 
+01:11:28 Started croc.exe: it ended with code 1
+01:11:28 could not read receive code: EOF
+01:11:28 Enter receive code: 
+01:11:28 Started croc.exe: it ended with code 1
+01:11:28 That may only be so in the sandbox, so it's no reason not to install it.
+01:11:28 Finished in 103 seconds
+01:11:28 Installed 11.7.5

@@ -1,0 +1,92 @@
+01:09:52 SourceBK building buku 5.1.1 for windows-x64, 2027-01-01 01:09
+01:09:52 From https://github.com/jarun/buku
+01:09:52  * [new tag]         v5.1.1     -> v5.1.1
+01:09:52 HEAD is now at e232ac3 Update copyright year
+01:09:52 Source is commit e232ac357cbba22fe69d6d6dfc0d35512a4cd313
+01:09:52 Worked out: python-program get {files}/python {out}
+01:09:52 Worked out: python-program wheel {files}/python {out}
+01:09:52 Worked out: online: python-program parts {files}/python {out}
+01:09:52 Worked out: python-program pack {files}/python {out}
+01:09:55 Using python 3.14.11
+01:09:55 Using git-answers 1
+01:09:55 Using door 1
+01:09:55 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py get B:/files/python B:/out
+01:09:56 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:09:56 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:09:57 Connected to pypi.org
+01:09:57 Collecting setuptools>=77.0.3
+01:09:57 Connected to files.pythonhosted.org
+01:09:57   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+01:09:57 Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+01:09:57 Installing collected packages: setuptools
+01:09:58 Successfully installed setuptools-84.2.1
+01:09:58 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py wheel B:/files/python B:/out
+01:09:58 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:09:58 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:09:59 Processing .\.
+01:09:59   Preparing metadata (pyproject.toml): started
+01:10:00   Preparing metadata (pyproject.toml): finished with status 'done'
+01:10:00 Building wheels for collected packages: buku
+01:10:00   Building wheel for buku (pyproject.toml): started
+01:10:01   Building wheel for buku (pyproject.toml): finished with status 'done'
+01:10:01   Created wheel for buku: filename=buku-5.1-py3-none-any.whl size=248124 sha256=aada5ef8bad44e8829cf9059a6e6149949fee29d2ea035267767cb75b873e4d8
+01:10:01   Stored in directory: B:\temp\pip-ephem-wheel-cache-3pkphu7w\wheels\e8\f4\19\ad4aea3c3d272623b0bf756d22a96b52dc305265c711ad3936
+01:10:01 Successfully built buku
+01:10:01 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py parts B:/files/python B:/out
+01:10:01 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:10:01 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:10:02 Processing B:\files\python\wheel\buku-5.1-py3-none-any.whl
+01:10:02 Connected to pypi.org
+01:10:02 Collecting beautifulsoup4>=4.4.1 (from buku==5.1)
+01:10:03 Connected to files.pythonhosted.org
+01:10:03   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+01:10:03 Collecting certifi (from buku==5.1)
+01:10:03   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+01:10:03 Collecting cryptography>=1.2.3 (from buku==5.1)
+01:10:03   Downloading cryptography-51.0.1-cp311-abi3-win_amd64.whl.metadata (4.5 kB)
+01:10:03 Collecting html5lib>=1.0.1 (from buku==5.1)
+01:10:03   Downloading html5lib-1.1-py2.py3-none-any.whl.metadata (16 kB)
+01:10:03 Collecting urllib3<3,>=1.23 (from buku==5.1)
+01:10:03   Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+01:10:03 Collecting pyreadline3 (from buku==5.1)
+01:10:03   Downloading pyreadline3-5.0.5-py3-none-any.whl.metadata (6.2 kB)
+01:10:03 Collecting colorama>=0.4.6 (from buku==5.1)
+01:10:03   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+01:10:03 Collecting soupsieve>=1.6.1 (from beautifulsoup4>=4.4.1->buku==5.1)
+01:10:03   Downloading soupsieve-4.1.6-py3-none-any.whl.metadata (4.4 kB)
+01:10:03 Collecting typing-extensions>=4.0.0 (from beautifulsoup4>=4.4.1->buku==5.1)
+01:10:03   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+01:10:03 Collecting cffi>=2.0.0 (from cryptography>=1.2.3->buku==5.1)
+01:10:03   Downloading cffi-2.1.1-cp314-cp314-win_amd64.whl.metadata (2.6 kB)
+01:10:03 Collecting pycparser (from cffi>=2.0.0->cryptography>=1.2.3->buku==5.1)
+01:10:03   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+01:10:03 Collecting six>=1.9 (from html5lib>=1.0.1->buku==5.1)
+01:10:03   Downloading six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+01:10:03 Collecting webencodings (from html5lib>=1.0.1->buku==5.1)
+01:10:03   Downloading webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+01:10:03 Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+01:10:03 Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+01:10:03 Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+01:10:03 Downloading cryptography-51.0.1-cp311-abi3-win_amd64.whl (4.0 MB)
+01:10:03 Downloading cffi-2.1.1-cp314-cp314-win_amd64.whl (187 kB)
+01:10:03 Downloading html5lib-1.1-py2.py3-none-any.whl (112 kB)
+01:10:03 Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+01:10:03 Downloading soupsieve-4.1.6-py3-none-any.whl (66 kB)
+01:10:03 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+01:10:03 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+01:10:03 Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+01:10:03 Downloading pyreadline3-5.0.5-py3-none-any.whl (112 kB)
+01:10:03 Downloading webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+01:10:04 Installing collected packages: webencodings, urllib3, typing-extensions, soupsieve, six, pyreadline3, pycparser, colorama, certifi, html5lib, cffi, beautifulsoup4, cryptography, buku
+01:10:04 Successfully installed beautifulsoup4-4.15.0 buku-5.1 certifi-2026.11.20 cffi-2.1.1 colorama-0.4.6 cryptography-51.0.1 html5lib-1.1 pycparser-3.12 pyreadline3-5.0.5 six-1.17.0 soupsieve-4.1.6 typing-extensions-4.16.0 urllib3-2.8.1 webencodings-0.6.1
+01:10:04 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py pack B:/files/python B:/out
+01:10:04 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:10:08 It can be started with buku, bukuserver
+01:10:11 The program is buku.exe
+01:10:14 Windows Defender found nothing.
+01:10:16 Failed to find real location of B:\out\python\python.exe
+01:10:17 DB file is being created at B:\temp\trial\buku\bookmarks.db
+01:10:17 [7mbuku (? for help) 
+01:10:17 Started buku.exe: it ended with code 0
+01:10:17 Finished in 25 seconds
+01:10:17 Installed 5.1.1

@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/Canop/broot",
+  "State": "built, and answers in a terminal: broot 1.64.0",
+  "Minutes": 6.3,
+  "MB": 16.0,
+  "Work": 1574.0,
+  "Seconds": 370,
+  "Trial": "ended",
+  "Start": "bin/broot.exe",
+  "Window": "",
+  "Said": "broot 1.64.0 is installed."
+}

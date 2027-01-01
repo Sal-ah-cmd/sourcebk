@@ -1,0 +1,108 @@
+01:09:45 SourceBK building black 26.12.0 for windows-x64, 2027-01-01 01:09
+01:09:45 From https://github.com/psf/black
+01:09:45  * [new tag]         26.12.0    -> 26.12.0
+01:09:46 HEAD is now at d90b523 Prepare release 26.12.0 (#5789)
+01:09:46 Source is commit d90b523343f036139c25bec90a5f3cc13945b33f
+01:09:46 Worked out: python-program get {files}/python {out}
+01:09:46 Worked out: python-program wheel {files}/python {out}
+01:09:46 Worked out: online: python-program parts {files}/python {out}
+01:09:46 Worked out: python-program pack {files}/python {out}
+01:09:50 Using python 3.14.11
+01:09:50 Using git-answers 1
+01:09:50 Using door 1
+01:09:50 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py get B:/files/python B:/out
+01:09:50 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:09:51 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:09:52 Connected to pypi.org
+01:09:52 Collecting hatch-fancy-pypi-readme
+01:09:52 Connected to files.pythonhosted.org
+01:09:52   Downloading hatch_fancy_pypi_readme-25.1.0-py3-none-any.whl.metadata (2.0 kB)
+01:09:52 Collecting hatch-vcs>=0.3.0
+01:09:52   Downloading hatch_vcs-0.5.0-py3-none-any.whl.metadata (9.0 kB)
+01:09:52 Collecting hatchling>=1.27.0
+01:09:52   Downloading hatchling-1.33.0-py3-none-any.whl.metadata (3.9 kB)
+01:09:52 Collecting setuptools-scm>=8.2.0 (from hatch-vcs>=0.3.0)
+01:09:52   Downloading setuptools_scm-10.3.4-py3-none-any.whl.metadata (6.7 kB)
+01:09:53 Collecting packaging>=24.2 (from hatchling>=1.27.0)
+01:09:53   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+01:09:53 Collecting pathspec>=0.10.1 (from hatchling>=1.27.0)
+01:09:53   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+01:09:53 Collecting pluggy>=1.0.0 (from hatchling>=1.27.0)
+01:09:53   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+01:09:53 Collecting tomlkit>=0.11.1 (from hatchling>=1.27.0)
+01:09:53   Downloading tomlkit-0.15.3-py3-none-any.whl.metadata (3.4 kB)
+01:09:53 Collecting trove-classifiers (from hatchling>=1.27.0)
+01:09:53   Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl.metadata (2.4 kB)
+01:09:53 Collecting vcs-versioning<3,>=2.5.0.dev0 (from setuptools-scm>=8.2.0->hatch-vcs>=0.3.0)
+01:09:53   Downloading vcs_versioning-2.6.0-py3-none-any.whl.metadata (1.7 kB)
+01:09:53 Collecting setuptools (from setuptools-scm>=8.2.0->hatch-vcs>=0.3.0)
+01:09:53   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+01:09:53 Downloading hatch_fancy_pypi_readme-25.1.0-py3-none-any.whl (10 kB)
+01:09:53 Downloading hatch_vcs-0.5.0-py3-none-any.whl (8.5 kB)
+01:09:53 Downloading hatchling-1.33.0-py3-none-any.whl (78 kB)
+01:09:53 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+01:09:53 Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+01:09:53 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+01:09:53 Downloading setuptools_scm-10.3.4-py3-none-any.whl (33 kB)
+01:09:53 Downloading vcs_versioning-2.6.0-py3-none-any.whl (123 kB)
+01:09:53 Downloading tomlkit-0.15.3-py3-none-any.whl (55 kB)
+01:09:53 Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+01:09:53 Downloading trove_classifiers-2026.9.21.13-py3-none-any.whl (14 kB)
+01:09:53 Installing collected packages: trove-classifiers, tomlkit, setuptools, pluggy, pathspec, packaging, vcs-versioning, hatchling, setuptools-scm, hatch-fancy-pypi-readme, hatch-vcs
+01:09:54 Successfully installed hatch-fancy-pypi-readme-25.1.0 hatch-vcs-0.5.0 hatchling-1.33.0 packaging-26.4 pathspec-1.1.1 pluggy-1.7.0 setuptools-84.2.1 setuptools-scm-10.3.4 tomlkit-0.15.3 trove-classifiers-2026.9.21.13 vcs-versioning-2.6.0
+01:09:54 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py wheel B:/files/python B:/out
+01:09:54 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:09:54 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:09:56 Processing .\.
+01:09:56   Preparing metadata (pyproject.toml): started
+01:09:57   Preparing metadata (pyproject.toml): finished with status 'done'
+01:09:57 Building wheels for collected packages: black
+01:09:57   Building wheel for black (pyproject.toml): started
+01:09:57   Building wheel for black (pyproject.toml): finished with status 'done'
+01:09:57   Created wheel for black: filename=black-26.12.0-py3-none-any.whl size=259808 sha256=1450849d2e85ba8c6470dbe7205378a301aad2594b586b2cdcb3451fa5c6a5d8
+01:09:57   Stored in directory: B:\temp\pip-ephem-wheel-cache-wu9xsa51\wheels\e8\f4\19\ad4aea3c3d272623b0bf756d22a96b52dc305265c711ad3936
+01:09:57 Successfully built black
+01:09:57 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py parts B:/files/python B:/out
+01:09:57 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:09:57 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:09:58 Processing B:\files\python\wheel\black-26.12.0-py3-none-any.whl
+01:09:58 Connected to pypi.org
+01:09:59 Collecting click>=8.0.0 (from black==26.12.0)
+01:09:59 Connected to files.pythonhosted.org
+01:09:59   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+01:09:59 Collecting mypy-extensions>=0.4.3 (from black==26.12.0)
+01:09:59   Downloading mypy_extensions-1.2.0-py3-none-any.whl.metadata (1.1 kB)
+01:09:59 Collecting packaging>=22.0 (from black==26.12.0)
+01:09:59   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+01:09:59 Collecting pathspec>=1.0.0 (from black==26.12.0)
+01:09:59   Downloading pathspec-1.1.1-py3-none-any.whl.metadata (14 kB)
+01:09:59 Collecting platformdirs>=2 (from black==26.12.0)
+01:09:59   Downloading platformdirs-4.16.0-py3-none-any.whl.metadata (5.7 kB)
+01:09:59 Collecting pytokens~=0.4.0 (from black==26.12.0)
+01:09:59   Downloading pytokens-0.4.1-cp314-cp314-win_amd64.whl.metadata (3.9 kB)
+01:09:59 Downloading pytokens-0.4.1-cp314-cp314-win_amd64.whl (104 kB)
+01:09:59 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+01:09:59 Downloading mypy_extensions-1.2.0-py3-none-any.whl (5.1 kB)
+01:09:59 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+01:09:59 Downloading pathspec-1.1.1-py3-none-any.whl (57 kB)
+01:09:59 Downloading platformdirs-4.16.0-py3-none-any.whl (95 kB)
+01:09:59 Installing collected packages: pytokens, platformdirs, pathspec, packaging, mypy-extensions, click, black
+01:09:59 Successfully installed black-26.12.0 click-8.5.1 mypy-extensions-1.2.0 packaging-26.4 pathspec-1.1.1 platformdirs-4.16.0 pytokens-0.4.1
+01:09:59 > T:/python-3.14.11/python/python.exe T:/python-3.14.11/python/program.py pack B:/files/python B:/out
+01:09:59 Failed to find real location of T:\python-3.14.11\python\python.exe
+01:10:03 It can be started with black, blackd, blackd-format
+01:10:05 The program is black.exe
+01:10:09 Windows Defender found nothing.
+01:10:11 Failed to find real location of B:\out\python\python.exe
+01:10:11 Usage: black.exe [OPTIONS] SRC ...
+01:10:11 
+01:10:11 One of 'SRC' or 'code' is required.
+01:10:11 Started black.exe: it ended with code 1
+01:10:12 Failed to find real location of B:\out\python\python.exe
+01:10:13 Usage: black.exe [OPTIONS] SRC ...
+01:10:13 
+01:10:13 One of 'SRC' or 'code' is required.
+01:10:13 Started black.exe: it ended with code 1
+01:10:13 That may only be so in the sandbox, so it's no reason not to install it.
+01:10:13 Finished in 28 seconds
+01:10:13 Installed 26.12.0

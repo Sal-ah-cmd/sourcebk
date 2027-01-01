@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/schollz/croc",
+  "State": "built, and answers in a terminal: croc version 11.7.5",
+  "Minutes": 1.8,
+  "MB": 24.0,
+  "Work": 1350.0,
+  "Seconds": 103,
+  "Trial": "ended",
+  "Start": "croc.exe",
+  "Window": "",
+  "Said": "croc 11.7.5 is installed."
+}

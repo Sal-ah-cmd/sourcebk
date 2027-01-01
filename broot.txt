@@ -1,0 +1,377 @@
+01:09:48 SourceBK building broot 1.64.0 for windows-x64, 2027-01-01 01:09
+01:09:49 From https://github.com/Canop/broot
+01:09:49  * [new tag]         v1.64.0    -> v1.64.0
+01:09:49 HEAD is now at 5aed6cd version 1.64.0
+01:09:49 Source is commit 5aed6cda5d779893fbc84c768fb902a3e0729c02
+01:09:49 Worked out: cargo fetch --locked
+01:09:49 Worked out: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+01:10:22 Visual Studio took 27 seconds to say where its compiler is
+01:10:22 Using rust 1.100.0
+01:10:22 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+01:10:22 Using git-answers 1
+01:10:22 Using door 1
+01:10:22 > cargo fetch --locked
+01:10:43 487 parts from crates.io, each with the fingerprint that Cargo.lock names
+01:10:43 > cargo install --path . --root B:/out --locked --offline --no-track --force --jobs 4
+01:10:43   Installing broot v1.64.0 (B:\source)
+01:10:45    Compiling proc-macro2 v1.0.107
+01:10:45    Compiling unicode-ident v1.0.27
+01:10:45    Compiling quote v1.0.47
+01:10:45    Compiling windows-link v0.2.1
+01:10:45    Compiling cfg-if v1.0.5
+01:10:46    Compiling memchr v2.8.4
+01:10:46    Compiling regex-syntax v0.8.12
+01:10:46    Compiling aho-corasick v1.1.5
+01:10:47    Compiling smallvec v1.16.6
+01:10:47    Compiling parking_lot_core v0.9.12
+01:10:47    Compiling syn v3.0.10
+01:10:47    Compiling once_cell v1.21.4
+01:10:48    Compiling thiserror v2.0.21
+01:10:48    Compiling regex-automata v0.4.19
+01:10:50    Compiling windows-sys v0.61.2
+01:10:52    Compiling bstr v1.14.0
+01:10:52    Compiling thiserror-impl v2.0.21
+01:10:54    Compiling crossbeam-utils v0.8.23
+01:10:54    Compiling scopeguard v1.2.0
+01:10:54    Compiling crc32fast v1.5.6
+01:10:55    Compiling lock_api v0.4.14
+01:10:55    Compiling tinyvec v1.13.3
+01:10:55    Compiling getrandom v0.4.4
+01:10:55    Compiling rand_core v0.10.1
+01:10:55    Compiling parking_lot v0.12.5
+01:10:56    Compiling syn v2.0.119
+01:10:56    Compiling gix-trace v0.1.21
+01:10:56    Compiling unicode-normalization v0.1.26
+01:10:56    Compiling gix-validate v0.11.4
+01:10:57    Compiling version_check v0.9.5
+01:10:57    Compiling fastrand v2.5.0
+01:10:57    Compiling gix-path v0.12.6
+01:10:57    Compiling winapi-util v0.1.11
+01:10:58    Compiling bitflags v2.13.2
+01:10:58    Compiling same-file v1.0.6
+01:10:58    Compiling gix-utils v0.3.6
+01:10:58    Compiling crossbeam-channel v0.5.17
+01:10:58    Compiling autocfg v1.5.1
+01:10:59    Compiling walkdir v2.5.1
+01:10:59    Compiling prodash v31.0.1
+01:10:59    Compiling generic-array v0.14.7
+01:10:59    Compiling gix-features v0.49.1
+01:11:00    Compiling typenum v1.20.1
+01:11:00    Compiling gix-error v0.3.2
+01:11:00    Compiling heapless v0.8.0
+01:11:00    Compiling byteorder v1.5.1
+01:11:01    Compiling faster-hex v0.10.1
+01:11:01    Compiling hash32 v0.3.1
+01:11:01    Compiling foldhash v0.2.0
+01:11:01    Compiling stable_deref_trait v1.2.1
+01:11:01    Compiling allocator-api2 v0.2.22
+01:11:01    Compiling equivalent v1.0.3
+01:11:01    Compiling block-buffer v0.10.4
+01:11:01    Compiling crypto-common v0.1.7
+01:11:02    Compiling digest v0.10.7
+01:11:02    Compiling cpufeatures v0.2.17
+01:11:02    Compiling hashbrown v0.17.2
+01:11:02    Compiling sha1 v0.10.7
+01:11:02    Compiling itoa v1.0.19
+01:11:02    Compiling sha1-checked v0.10.0
+01:11:02    Compiling gix-quote v0.8.0
+01:11:02    Compiling jiff-tzdb v0.1.10
+01:11:02    Compiling gix-hash v0.26.2
+01:11:02    Compiling hashbrown v0.14.5
+01:11:03    Compiling jiff-tzdb-platform v0.1.3
+01:11:03    Compiling gix-fs v0.22.1
+01:11:03    Compiling tempfile v3.27.0
+01:11:03    Compiling jiff-core v0.1.8
+01:11:03    Compiling dashmap v6.2.1
+01:11:03    Compiling memmap2 v0.9.12
+01:11:03    Compiling gix-command v0.10.1
+01:11:03    Compiling gix-hashtable v0.16.0
+01:11:04    Compiling gix-tempfile v24.0.0
+01:11:04    Compiling serde_core v1.0.230
+01:11:04    Compiling jiff v0.2.46
+01:11:04    Compiling crossbeam-epoch v0.9.21
+01:11:04    Compiling simd-adler32 v0.3.10
+01:11:05    Compiling gix-lock v24.0.0
+01:11:05    Compiling gix-chunk v0.8.0
+01:11:05    Compiling bytemuck_derive v1.12.1
+01:11:05    Compiling crossbeam-deque v0.8.8
+01:11:05    Compiling unicode-segmentation v1.14.0
+01:11:06    Compiling nonempty v0.12.0
+01:11:06    Compiling convert_case v0.10.0
+01:11:07    Compiling bytemuck v1.25.2
+01:11:07    Compiling gix-glob v0.27.1
+01:11:07    Compiling heck v0.5.0
+01:11:07    Compiling winapi v0.3.9
+01:11:07    Compiling adler2 v2.0.1
+01:11:08    Compiling arrayvec v0.7.9
+01:11:08    Compiling unicode-bom v2.0.3
+01:11:08    Compiling derive_more-impl v2.1.1
+01:11:08    Compiling windows-link v0.101.0
+01:11:08    Compiling gix-date v0.16.0
+01:11:08    Compiling windows-sys v0.101.0
+01:11:09    Compiling gix-actor v0.42.0
+01:11:09    Compiling gix-object v0.64.1
+01:11:10    Compiling gix-commitgraph v0.39.0
+01:11:10    Compiling serde v1.0.230
+01:11:11    Compiling litrs v1.1.0
+01:11:11    Compiling document-features v0.2.12
+01:11:12    Compiling gix-revwalk v0.35.0
+01:11:12    Compiling gix-attributes v0.35.0
+01:11:12    Compiling miniz_oxide v0.9.1
+01:11:13    Compiling gix-sec v0.14.2
+01:11:13    Compiling serde_derive v1.0.230
+01:11:13    Compiling utf8parse v0.2.2
+01:11:13    Compiling log v0.4.35
+01:11:13    Compiling anstyle v1.0.15
+01:11:14    Compiling once_cell_polyfill v1.70.2
+01:11:14    Compiling filetime v0.2.30
+01:11:14    Compiling target-features v0.1.6
+01:11:14    Compiling windows_x86_64_msvc v0.52.6
+01:11:15    Compiling anstyle-wincon v3.0.12
+01:11:15    Compiling anstyle-parse v1.0.1
+01:11:15    Compiling flate2 v1.1.11
+01:11:15    Compiling gix-ref v0.67.1
+01:11:15    Compiling anstyle-query v1.1.6
+01:11:15    Compiling clap_derive v4.6.9
+01:11:17    Compiling windows-interface v0.59.3
+01:11:18    Compiling windows-implement v0.60.2
+01:11:18    Compiling gix-config-value v0.19.1
+01:11:18    Compiling windows-result v0.4.1
+01:11:18    Compiling windows-strings v0.5.1
+01:11:18    Compiling is_terminal_polyfill v1.70.2
+01:11:19    Compiling colorchoice v1.0.6
+01:11:19    Compiling fnv v1.0.7
+01:11:19    Compiling anstream v1.0.1
+01:11:19    Compiling windows-core v0.62.2
+01:11:20    Compiling gix-traverse v0.61.0
+01:11:20    Compiling crossterm_winapi v0.9.1
+01:11:20    Compiling derive_more v2.1.1
+01:11:20    Compiling gix-packetline v0.22.2
+01:11:21    Compiling gix-bitmap v0.4.0
+01:11:21    Compiling num-traits v0.2.19
+01:11:21    Compiling regex v1.13.2
+01:11:22    Compiling clap_lex v1.1.2
+01:11:22    Compiling strsim v0.11.1
+01:11:22    Compiling zerocopy v0.8.66
+01:11:22    Compiling clap_builder v4.6.10
+01:11:23    Compiling gix-index v0.55.0
+01:11:23    Compiling crossterm v0.29.0
+01:11:25    Compiling windows-targets v0.52.6
+01:11:25    Compiling gix-pathspec v0.20.0
+01:11:25    Compiling gix-ignore v0.22.1
+01:11:26    Compiling miniz_oxide v0.8.9
+01:11:26    Compiling font-types v0.12.7
+01:11:26    Compiling zerocopy-derive v0.8.66
+01:11:27    Compiling hashbrown v0.16.1
+01:11:27    Compiling slotmap v1.1.1
+01:11:28    Compiling percent-encoding v2.3.2
+01:11:28    Compiling siphasher v1.0.5
+01:11:28    Compiling rayon-core v1.13.0
+01:11:28    Compiling float-cmp v0.9.0
+01:11:28    Compiling rustversion v1.0.23
+01:11:28    Compiling strict-num v0.1.1
+01:11:29    Compiling gix-url v0.38.0
+01:11:29    Compiling read-fonts v0.41.0
+01:11:30    Compiling gix-worktree v0.56.0
+01:11:31    Compiling lazy-regex-proc_macros v3.6.2
+01:11:31    Compiling windows-sys v0.59.0
+01:11:31    Compiling clap v4.6.10
+01:11:33    Compiling polycool v0.4.0
+01:11:34    Compiling fdeflate v0.3.7
+01:11:34    Compiling encoding_rs v0.8.35
+01:11:34    Compiling windows-threading v0.2.1
+01:11:34    Compiling cpufeatures v0.3.2
+01:11:34    Compiling dunce v1.0.5
+01:11:34    Compiling zmij v1.0.23
+01:11:35    Compiling thiserror v1.0.69
+01:11:35    Compiling libc v0.2.191
+01:11:35    Compiling powerfmt v0.2.1
+01:11:35    Compiling weezl v0.1.12
+01:11:35    Compiling zlib-rs v0.6.9
+01:11:36    Compiling arrayref v0.3.9
+01:11:36    Compiling quick-error v2.0.1
+01:11:36    Compiling strict v0.2.0
+01:11:37    Compiling crokey-proc_macros v1.5.1
+01:11:37    Compiling phf_shared v0.14.0
+01:11:38    Compiling gix-zlib v0.1.0
+01:11:38    Compiling tiny-skia-path v0.12.0
+01:11:38    Compiling deranged v0.5.9
+01:11:39    Compiling gix-filter v0.34.0
+01:11:40    Compiling gix-discover v0.55.0
+01:11:40    Compiling windows-future v0.3.2
+01:11:40    Compiling png v0.18.1
+01:11:41    Compiling half v2.7.1
+01:11:41    Compiling kurbo v0.13.1
+01:11:42    Compiling lazy-regex v3.6.2
+01:11:43    Compiling multiversion-macros v0.8.1
+01:11:44    Compiling clru v0.6.3
+01:11:44    Compiling coolor v1.1.0
+01:11:44    Compiling windows-numerics v0.3.1
+01:11:44    Compiling windows-collections v0.3.2
+01:11:45    Compiling uluru v3.1.0
+01:11:45    Compiling gix-imara-diff v0.2.5
+01:11:45    Compiling thiserror-impl v1.0.69
+01:11:45    Compiling crossbeam-queue v0.3.14
+01:11:45    Compiling serde_json v1.0.157
+01:11:46    Compiling bit-vec v0.6.3
+01:11:46    Compiling rustix v0.38.44
+01:11:46    Compiling num-conv v0.1.0
+01:11:46    Compiling time-core v0.1.7
+01:11:46    Compiling roff v1.1.1
+01:11:46    Compiling zune-core v0.4.12
+01:11:47    Compiling zune-core v0.5.4
+01:11:47    Compiling color_quant v1.1.0
+01:11:47    Compiling byteorder-lite v0.1.0
+01:11:47    Compiling either v1.19.0
+01:11:47    Compiling image-webp v0.2.5
+01:11:48    Compiling crokey v1.5.1
+01:11:48    Compiling gif v0.14.2
+01:11:51    Compiling phf_generator v0.14.0
+01:11:51    Compiling zune-jpeg v0.5.15
+01:11:51    Compiling zune-jpeg v0.4.21
+01:11:52    Compiling clap_mangen v0.3.4
+01:11:52    Compiling time v0.3.45
+01:11:52    Compiling bit-set v0.5.3
+01:11:53    Compiling crossbeam v0.8.5
+01:11:53    Compiling gix-diff v0.67.1
+01:11:53    Compiling windows v0.62.2
+01:11:55    Compiling gix-pack v0.74.2
+01:11:56    Compiling multiversion v0.8.1
+01:11:56    Compiling arc-swap v1.9.5
+01:11:56    Compiling fontdb v0.24.0
+01:11:57    Compiling svgtypes v0.16.2
+01:11:57    Compiling gix-dir v0.29.1
+01:11:59    Compiling harfrust v0.12.0
+01:11:59    Compiling skrifa v0.44.0
+01:11:59    Compiling clap_complete v4.6.12
+01:12:00    Compiling gix-transport v0.59.2
+01:12:00    Compiling gix-config v0.60.0
+01:12:05    Compiling simplecss v0.2.2
+01:12:06    Compiling snafu-derive v0.9.2
+01:12:08    Compiling gix-shallow v0.13.0
+01:12:09    Compiling zune-inflate v0.2.54
+01:12:09    Compiling gix-refspec v0.45.1
+01:12:11    Compiling indexmap v2.15.0
+01:12:12    Compiling gix-macros v0.1.6
+01:12:12    Compiling errno v0.3.15
+01:12:12    Compiling minimad v0.16.0
+01:12:12    Compiling roxmltree v0.21.3
+01:12:13    Compiling quick-xml v0.38.4
+01:12:13    Compiling unicode-width v0.1.14
+01:12:14    Compiling base64 v0.23.1
+01:12:14    Compiling unicode-script v0.5.9
+01:12:14    Compiling pico-args v0.5.0
+01:12:14    Compiling pxfm v0.1.30
+01:12:14    Compiling winnow v1.0.5
+01:12:14    Compiling fax v0.2.7
+01:12:14    Compiling bit_field v0.10.4
+01:12:15    Compiling xmlwriter v0.1.0
+01:12:15    Compiling unicode-vo v0.1.0
+01:12:15    Compiling linked-hash-map v0.5.6
+01:12:15    Compiling unicode-bidi v0.3.18
+01:12:15    Compiling lebe v0.5.3
+01:12:15    Compiling imagesize v0.15.0
+01:12:15    Compiling data-url v0.3.2
+01:12:16    Compiling base64 v0.22.1
+01:12:16    Compiling usvg v0.48.1
+01:12:16    Compiling exr v1.74.3
+01:12:16    Compiling plist v1.8.0
+01:12:18    Compiling moxcms v0.7.11
+01:12:21    Compiling yaml-rust v0.4.5
+01:12:24    Compiling toml_parser v1.1.7+spec-1.1.0
+01:12:25    Compiling tiff v0.10.3
+01:12:25    Compiling termimad v0.35.5
+01:12:27    Compiling gix-protocol v0.65.1
+01:12:28    Compiling gix-submodule v0.34.0
+01:12:30    Compiling snafu v0.9.2
+01:12:30    Compiling broot v1.64.0 (B:\source)
+01:12:31    Compiling chacha20 v0.10.2
+01:12:31    Compiling gix-status v0.34.1
+01:12:31    Compiling gix-odb v0.84.0
+01:12:33    Compiling fancy-regex v0.11.0
+01:12:33    Compiling phf_macros v0.14.0
+01:12:34    Compiling rayon v1.12.0
+01:12:35    Compiling terminal-light v1.9.1
+01:12:35    Compiling tiny-skia v0.12.0
+01:12:36    Compiling home v0.5.11
+01:12:36    Compiling chrono v0.4.46
+01:12:37    Compiling bincode v1.3.3
+01:12:38    Compiling gix-revision v0.49.1
+01:12:39    Compiling dirs-sys v0.3.7
+01:12:39    Compiling toml_datetime v1.1.3+spec-1.1.0
+01:12:39    Compiling serde_spanned v1.1.3
+01:12:39    Compiling qoi v0.4.1
+01:12:40    Compiling rgb v0.8.53
+01:12:40    Compiling notify-types v2.1.0
+01:12:40    Compiling normpath v1.5.2
+01:12:40    Compiling proc-status v0.2.0
+01:12:40    Compiling include_dir_macros v0.7.4
+01:12:40    Compiling doctest-file v1.1.1
+01:12:41    Compiling widestring v1.2.1
+01:12:41    Compiling toml_writer v1.2.0+spec-1.1.0
+01:12:41    Compiling file-size v1.0.3
+01:12:41    Compiling recvmsg v1.0.0
+01:12:41    Compiling bitflags v1.3.2
+01:12:41    Compiling syntect-no-panic v6.0.0
+01:12:41    Compiling toml v1.2.3+spec-1.1.0
+01:12:43    Compiling interprocess v2.4.11
+01:12:44    Compiling cli-log v2.1.1
+01:12:44    Compiling include_dir v0.7.4
+01:12:44    Compiling opener v0.8.5
+01:12:44    Compiling resvg v0.48.1
+01:12:45    Compiling notify v8.2.1
+01:12:45    Compiling image v0.25.9
+01:12:48    Compiling directories v4.0.1
+01:12:48    Compiling gix v0.87.1
+01:12:50    Compiling phf v0.14.0
+01:12:50    Compiling which v4.4.2
+01:12:51    Compiling clap-help v1.7.0
+01:12:52    Compiling rand v0.10.5
+01:12:53    Compiling lfs-core v0.20.2
+01:12:53    Compiling trash v5.2.9
+01:12:54    Compiling umask v2.1.0
+01:12:54    Compiling xterm-query v0.6.1
+01:12:54    Compiling deser-hjson v2.2.6
+01:12:54    Compiling vte v0.15.0
+01:12:54    Compiling lru v0.18.5
+01:12:55    Compiling secular v1.0.1
+01:12:55    Compiling is_executable v1.0.6
+01:12:55    Compiling glob v0.3.4
+01:12:55    Compiling pathdiff v0.2.3
+01:12:55    Compiling char_reader v0.1.1
+01:12:56    Compiling splitty v1.0.2
+01:12:56    Compiling rustc-hash v2.1.4
+01:12:56    Compiling bet v1.1.0
+01:12:56    Compiling unicode-width v0.2.3
+01:12:56    Compiling id-arena v2.3.0
+01:12:56    Compiling flex-grow v0.1.0
+01:15:57 warning: unused dependency `umask`
+01:15:57   --> Cargo.toml:69:1
+01:15:57    |
+01:15:57 69 | umask = "2.1.0"
+01:15:57    | ^^^^^^^^^^^^^^^
+01:15:57    |
+01:15:57    = note: `cargo::unused_dependencies` is set to `warn` by default
+01:15:57 help: consider removing the dependency on `umask`
+01:15:57 warning: `broot` (manifest) generated 1 warning
+01:15:57     Finished `release` profile [optimized] target(s) in 5m 13s
+01:15:57   Installing B:\out\bin\broot.exe
+01:15:57    Installed package `broot v1.64.0 (B:\source)` (executable `broot.exe`)
+01:15:57 warning: be sure to add `B:\out\bin` to your PATH to be able to run the installed binaries
+01:15:57 The program is bin/broot.exe
+01:15:58 Scan starting...
+01:15:58 CmdTool: Failed with hr = 0x800106ba. Check C:\Users\RUNNER~1\AppData\Local\Temp\MpCmdRun.log for more information
+01:15:58 The scan couldn't run.
+01:15:58 
+01:15:58 thread 'main' (4296) panicked at src\conf\mod.rs:39:10:
+01:15:58 Unable to find configuration directories
+01:15:58 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+01:15:58 Started bin/broot.exe: it ended with code 101
+01:15:58 
+01:15:58 thread 'main' (7280) panicked at src\conf\mod.rs:39:10:
+01:15:58 Unable to find configuration directories
+01:15:58 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+01:15:58 Started bin/broot.exe: it ended with code 101
+01:15:58 That may only be so in the sandbox, so it's no reason not to install it.
+01:15:58 Finished in 370 seconds
+01:15:58 Installed 1.64.0

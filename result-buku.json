@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/jarun/buku",
+  "State": "built, and answers in a terminal: buku: waiting for input (unexpected? try --nostdin)",
+  "Minutes": 0.5,
+  "MB": 69.0,
+  "Work": 21.0,
+  "Seconds": 25,
+  "Trial": "good",
+  "Start": "buku.exe",
+  "Window": "",
+  "Said": "buku 5.1.1 is installed."
+}

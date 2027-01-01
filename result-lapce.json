@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/lapce/lapce",
+  "State": "not built",
+  "Minutes": 1.5,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: The project gets a part called wasi-experimental-http-wasmtime from somewhere that SourceBK doesn't know: https://github.com/lapce/wasi-experimental-http"
+}

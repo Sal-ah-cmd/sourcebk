@@ -1,0 +1,47 @@
+{
+  "recipe": 1,
+  "name": "czkawka",
+  "summary": "CLI frontend of Czkawka",
+  "kind": "app",
+  "source": "https://github.com/qarmin/czkawka",
+  "type": "Rust",
+  "found": {
+    "folder": "czkawka_cli"
+  },
+  "license": "Its own. See its license file.",
+  "category": "System",
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": "windows",
+      "tools": {
+        "rust": "any",
+        "msvc": "17+"
+      },
+      "files": {},
+      "set": {
+        "CARGO_HOME": "{files}/cargo",
+        "CARGO_TARGET_DIR": "{build}",
+        "CARGO_INCREMENTAL": "0",
+        "CARGO_TERM_COLOR": "never"
+      },
+      "get": [
+        "cargo fetch --locked"
+      ],
+      "steps": [
+        "cargo install --path czkawka_cli --root {out} --locked --offline --no-track --force --jobs {jobs}"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1,
+          8
+        ],
+        "megabytes": 1500
+      }
+    }
+  }
+}

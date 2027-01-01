@@ -1,0 +1,575 @@
+01:09:43 SourceBK building zola 0.23.6 for windows-x64, 2027-01-01 01:09
+01:09:44 From https://github.com/getzola/zola
+01:09:44  * [new tag]         v0.23.6    -> v0.23.6
+01:09:45 HEAD is now at 1969d84 Actually update tera
+01:09:45 Source is commit 1969d846a7ca7536dc547da500bcf9be9c631f40
+01:09:45 Worked out: cargo fetch --locked
+01:09:45 Worked out: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+01:10:24 Visual Studio took 33 seconds to say where its compiler is
+01:10:24 Using rust 1.100.0
+01:10:24 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+01:10:24 Using git-answers 1
+01:10:24 Using door 1
+01:10:24 > cargo fetch --locked
+01:11:02 665 parts from crates.io, each with the fingerprint that Cargo.lock names
+01:11:02 > cargo install --path . --root B:/out --locked --offline --no-track --force --jobs 4
+01:11:02   Installing zola v0.23.6 (B:\source)
+01:11:04    Compiling proc-macro2 v1.0.107
+01:11:04    Compiling unicode-ident v1.0.24
+01:11:04    Compiling quote v1.0.47
+01:11:04    Compiling cfg-if v1.0.4
+01:11:05    Compiling stable_deref_trait v1.2.1
+01:11:05    Compiling either v1.18.0
+01:11:05    Compiling windows-link v0.2.1
+01:11:05    Compiling memchr v2.8.3
+01:11:05    Compiling serde_core v1.0.229
+01:11:05    Compiling itoa v1.0.18
+01:11:06    Compiling smallvec v1.16.1
+01:11:06    Compiling getrandom v0.4.3
+01:11:07    Compiling syn v3.0.5
+01:11:07    Compiling syn v2.0.119
+01:11:07    Compiling jobserver v0.1.35
+01:11:07    Compiling find-msvc-tools v0.1.12
+01:11:09    Compiling version_check v0.9.5
+01:11:09    Compiling shlex v2.0.1
+01:11:09    Compiling serde v1.0.229
+01:11:09    Compiling cc v1.4.5
+01:11:10    Compiling writeable v0.6.4
+01:11:10    Compiling windows-sys v0.61.2
+01:11:12    Compiling synstructure v0.13.2
+01:11:13    Compiling siphasher v1.0.3
+01:11:13    Compiling litemap v0.8.3
+01:11:14    Compiling once_cell v1.21.4
+01:11:14    Compiling bitflags v2.13.2
+01:11:15    Compiling autocfg v1.5.1
+01:11:15    Compiling displaydoc v0.2.7
+01:11:15    Compiling zerovec-derive v0.11.6
+01:11:15    Compiling zerofrom-derive v0.1.7
+01:11:16    Compiling yoke-derive v0.8.2
+01:11:17    Compiling serde_derive v1.0.229
+01:11:17    Compiling zerofrom v0.1.8
+01:11:18    Compiling zerocopy v0.8.57
+01:11:18    Compiling yoke v0.8.3
+01:11:18    Compiling zerovec v0.11.8
+01:11:18    Compiling zerotrie v0.2.5
+01:11:19    Compiling zerocopy-derive v0.8.57
+01:11:20    Compiling tinystr v0.8.4
+01:11:20    Compiling icu_locale_core v2.3.0
+01:11:20    Compiling potential_utf v0.1.6
+01:11:21    Compiling log v0.4.34
+01:11:21    Compiling libc v0.2.189
+01:11:22    Compiling phf_shared v0.13.1
+01:11:22    Compiling thiserror v2.0.20
+01:11:23    Compiling icu_provider v2.3.1
+01:11:23    Compiling utf8_iter v1.0.4
+01:11:24    Compiling icu_collections v2.3.0
+01:11:24    Compiling thiserror-impl v2.0.20
+01:11:25    Compiling icu_locale_fallback_data v2.3.0
+01:11:25    Compiling percent-encoding v2.3.2
+01:11:25    Compiling fastrand v2.5.0
+01:11:25    Compiling zmij v1.0.23
+01:11:26    Compiling phf_generator v0.13.1
+01:11:26    Compiling getrandom v0.3.4
+01:11:27    Compiling icu_locale_fallback v2.3.0
+01:11:27    Compiling num-traits v0.2.19
+01:11:27    Compiling serde_json v1.0.151
+01:11:28    Compiling rustversion v1.0.23
+01:11:28    Compiling equivalent v1.0.2
+01:11:28    Compiling phf_macros v0.13.1
+01:11:29    Compiling allocator-api2 v0.2.21
+01:11:29    Compiling hashbrown v0.17.1
+01:11:29    Compiling crossbeam-utils v0.8.23
+01:11:29    Compiling ryu v1.0.23
+01:11:30    Compiling phf v0.13.1
+01:11:30    Compiling ahash v0.8.12
+01:11:30    Compiling unicode-segmentation v1.13.3
+01:11:30    Compiling crossbeam-epoch v0.9.21
+01:11:30    Compiling indexmap v2.14.2
+01:11:31    Compiling aho-corasick v1.1.5
+01:11:31    Compiling icu_segmenter_data v2.3.0
+01:11:32    Compiling crossbeam-deque v0.8.8
+01:11:32    Compiling num-integer v0.1.47
+01:11:32    Compiling bytes v1.12.1
+01:11:33    Compiling anyhow v1.0.104
+01:11:33    Compiling rustc-hash v2.1.3
+01:11:34    Compiling rayon-core v1.13.0
+01:11:34    Compiling pkg-config v0.3.34
+01:11:34    Compiling num-bigint v0.4.8
+01:11:35    Compiling pin-project-lite v0.2.17
+01:11:35    Compiling regex-syntax v0.8.11
+01:11:35    Compiling icu_segmenter v2.3.0
+01:11:38    Compiling regex-automata v0.4.18
+01:11:39    Compiling unicode-width v0.2.2
+01:11:39    Compiling bytemuck v1.25.2
+01:11:39    Compiling futures-core v0.3.34
+01:11:39    Compiling libm v0.2.16
+01:11:39    Compiling smawk v0.3.3
+01:11:39    Compiling dunce v1.0.5
+01:11:40    Compiling simd-adler32 v0.3.10
+01:11:40    Compiling textwrap v0.16.3
+01:11:40    Compiling oxc-miette-derive v2.7.1
+01:11:42    Compiling owo-colors v4.4.0
+01:11:43    Compiling oxc-miette v2.7.1
+01:11:43    Compiling rayon v1.12.0
+01:11:44    Compiling bumpalo v3.19.0
+01:11:45    Compiling hashbrown v0.16.1
+01:11:47    Compiling castaway v0.2.4
+01:11:47    Compiling winapi-util v0.1.11
+01:11:47    Compiling static_assertions v1.1.0
+01:11:47    Compiling adler2 v2.0.1
+01:11:47    Compiling oxc_data_structures v0.95.0
+01:11:48    Compiling scopeguard v1.2.0
+01:11:48    Compiling compact_str v0.9.1
+01:11:48    Compiling oxc_allocator v0.95.0
+01:11:48    Compiling same-file v1.0.6
+01:11:48    Compiling oxc_ast_macros v0.95.0
+01:11:49    Compiling regex v1.13.1
+01:11:49    Compiling zstd-sys v2.1.0+zstd.1.5.7
+01:11:49    Compiling http v1.5.0
+01:11:49    Compiling socket2 v0.6.5
+01:11:50    Compiling mio v1.2.3
+01:11:50    Compiling tokio-macros v2.7.2
+01:11:51    Compiling cmake v0.1.58
+01:11:51    Compiling crc32fast v1.5.2
+01:11:52    Compiling fs_extra v1.3.0
+01:11:52    Compiling oxc_estree v0.95.0
+01:11:52    Compiling cow-utils v0.1.3
+01:11:52    Compiling syn v1.0.109
+01:11:52    Compiling new_debug_unreachable v1.0.6
+01:11:52    Compiling futures-sink v0.3.34
+01:11:52    Compiling typenum v1.20.1
+01:11:52    Compiling aws-lc-sys v0.45.0
+01:11:52    Compiling oxc_span v0.95.0
+01:11:52    Compiling tokio v1.53.1
+01:11:53    Compiling walkdir v2.5.0
+01:11:54    Compiling itertools v0.14.0
+01:11:57    Compiling unicode-id-start v1.4.0
+01:11:57    Compiling nonmax v0.5.5
+01:11:57    Compiling oxc_index v4.1.0
+01:12:03    Compiling miniz_oxide v0.9.1
+01:12:06    Compiling onig_sys v69.9.3
+01:12:06    Compiling equator-macro v0.4.2
+01:12:08    Compiling bstr v1.13.1
+01:12:08    Compiling slab v0.4.12
+01:12:09    Compiling zstd-safe v7.3.0
+01:12:10    Compiling parking_lot_core v0.9.12
+01:12:10    Compiling icu_normalizer_data v2.3.0
+01:12:10    Compiling dragonbox_ecma v0.0.5
+01:12:10    Compiling rand_core v0.6.4
+01:12:11    Compiling icu_properties_data v2.3.0
+01:12:11    Compiling arrayvec v0.7.8
+01:12:11    Compiling pulldown-cmark-escape v0.11.0
+01:12:11    Compiling rand v0.8.8
+01:12:11    Compiling oxc_syntax v0.95.0
+01:12:12    Compiling globset v0.4.20
+01:12:13    Compiling equator v0.4.2
+01:12:16    Compiling flate2 v1.1.10
+01:12:17    Compiling oxc_diagnostics v0.95.0
+01:12:19    Compiling fs-err v3.3.1
+01:12:19    Compiling phf_shared v0.11.3
+01:12:19    Compiling nom v8.0.0
+01:12:24    Compiling getrandom v0.2.17
+01:12:24    Compiling paste v1.0.15
+01:12:25    Compiling deunicode v1.6.2
+01:12:25    Compiling httparse v1.10.1
+01:12:26    Compiling aws-lc-rs v1.18.1
+01:12:26    Compiling slug v0.1.6
+01:12:27    Compiling phf_generator v0.11.3
+01:12:27    Compiling oxc_regular_expression v0.95.0
+01:12:28    Compiling aligned-vec v0.6.4
+01:12:28    Compiling tera v2.4.0
+01:12:30    Compiling http-body v1.1.0
+01:12:30    Compiling lock_api v0.4.14
+01:12:30    Compiling seize v0.5.1
+01:12:31    Compiling bitcode_derive v0.6.9
+01:12:32    Compiling num-conv v0.2.2
+01:12:32    Compiling time-core v0.1.9
+01:12:32    Compiling futures-io v0.3.34
+01:12:32    Compiling futures-task v0.3.34
+01:12:33    Compiling winnow v1.0.4
+01:12:33    Compiling pastey v0.1.1
+01:12:33    Compiling zeroize v1.9.0
+01:12:34    Compiling toml_parser v1.1.3+spec-1.1.0
+01:12:34    Compiling bitcode v0.6.9
+01:12:35    Compiling futures-util v0.3.34
+01:12:38    Compiling papaya v0.2.5
+01:12:39    Compiling icu_properties v2.3.0
+01:12:40    Compiling icu_normalizer v2.3.0
+01:12:41    Compiling zstd v0.13.3
+01:12:41    Compiling oxc_ast v0.95.0
+01:12:42    Compiling v_frame v0.3.9
+01:12:42    Compiling onig-regset v6.7.0
+01:12:46    Compiling errors v0.23.6 (B:\source\components\errors)
+01:12:46    Compiling num-rational v0.4.2
+01:12:49    Compiling ppv-lite86 v0.2.21
+01:12:50    Compiling unic-langid-impl v0.9.6
+01:12:51    Compiling tracing-core v0.1.36
+01:12:53    Compiling toml_datetime v0.7.5+spec-1.1.0
+01:12:53    Compiling serde_spanned v1.1.1
+01:12:54    Compiling as-slice v0.2.1
+01:12:54    Compiling filetime v0.2.29
+01:12:54    Compiling quick-error v2.0.1
+01:12:55    Compiling precomputed-hash v0.1.1
+01:12:55    Compiling toml_writer v1.1.2+spec-1.1.0
+01:12:55    Compiling built v0.8.1
+01:12:57    Compiling av-scenechange v0.14.1
+01:12:58    Compiling tower-service v0.3.3
+01:12:58    Compiling winnow v0.7.15
+01:12:59    Compiling rav1e v0.8.1
+01:13:00    Compiling utils v0.23.6 (B:\source\components\utils)
+01:13:01    Compiling aligned v0.4.3
+01:13:02    Compiling tracing v0.1.44
+01:13:02    Compiling toml v0.9.12+spec-1.1.0
+01:13:02    Compiling unic-langid v0.9.6
+01:13:03    Compiling giallo v0.5.2
+01:13:03    Compiling idna_adapter v1.2.2
+01:13:03    Compiling rustls-pki-types v1.15.1
+01:13:05    Compiling tokio-util v0.7.19
+01:13:07    Compiling profiling-procmacros v1.0.18
+01:13:07    Compiling arg_enum_proc_macro v0.3.4
+01:13:08    Compiling pulp v0.22.3
+01:13:09    Compiling generic-array v0.14.7
+01:13:09    Compiling no_std_io2 v0.9.4
+01:13:09    Compiling try-lock v0.2.5
+01:13:09    Compiling dtoa v1.0.11
+01:13:09    Compiling icu_calendar_data v2.3.0
+01:13:09    Compiling fnv v1.0.7
+01:13:09    Compiling y4m v0.8.0
+01:13:09    Compiling windows_x86_64_msvc v0.52.6
+01:13:10    Compiling rustls v0.23.44
+01:13:10    Compiling atomic-waker v1.1.2
+01:13:10    Compiling untrusted v0.9.0
+01:13:10    Compiling h2 v0.4.19
+01:13:12    Compiling dtoa-short v0.3.5
+01:13:12    Compiling want v0.3.1
+01:13:12    Compiling bitstream-io v4.10.0
+01:13:13    Compiling profiling v1.0.18
+01:13:13    Compiling config v0.23.6 (B:\source\components\config)
+01:13:18    Compiling idna v1.1.0
+01:13:20    Compiling oxc_ecmascript v0.95.0
+01:13:21    Compiling av1-grain v0.2.5
+01:13:22    Compiling futures-channel v0.3.34
+01:13:23    Compiling miniz_oxide v0.8.9
+01:13:24    Compiling maybe-rayon v0.1.1
+01:13:24    Compiling core_maths v0.1.1
+01:13:24    Compiling sync_wrapper v1.0.2
+01:13:24    Compiling num-complex v0.4.6
+01:13:24    Compiling half v2.7.1
+01:13:25    Compiling string_cache_codegen v0.6.1
+01:13:25    Compiling phf_codegen v0.13.1
+01:13:25    Compiling form_urlencoded v1.2.2
+01:13:26    Compiling num-derive v0.4.2
+01:13:26    Compiling cssparser-macros v0.7.1
+01:13:26    Compiling raw-cpuid v11.6.0
+01:13:27    Compiling ahash v0.7.8
+01:13:28    Compiling simd_helpers v0.1.0
+01:13:28    Compiling windows-strings v0.5.1
+01:13:29    Compiling windows-result v0.4.1
+01:13:29    Compiling tower-layer v0.3.3
+01:13:29    Compiling rand_core v0.10.1
+01:13:29    Compiling imgref v1.12.3
+01:13:30    Compiling utf8parse v0.2.2
+01:13:30    Compiling reborrow v0.5.5
+01:13:30    Compiling once_cell_polyfill v1.70.2
+01:13:30    Compiling icu_time_data v2.3.0
+01:13:30    Compiling zune-core v0.5.3
+01:13:30    Compiling noop_proc_macro v0.3.0
+01:13:31    Compiling pulp-wasm-simd-flag v0.1.1
+01:13:31    Compiling subtle v2.6.1
+01:13:31    Compiling anstyle v1.0.14
+01:13:31    Compiling heck v0.5.0
+01:13:31    Compiling weezl v0.1.12
+01:13:31    Compiling httpdate v1.0.3
+01:13:31    Compiling clap_derive v4.6.4
+01:13:31    Compiling hyper v1.11.1
+01:13:32    Compiling anstyle-wincon v3.0.11
+01:13:39    Compiling zune-jpeg v0.5.15
+01:13:42    Compiling loop9 v0.1.5
+01:13:43    Compiling anstyle-parse v1.0.0
+01:13:44    Compiling windows-registry v0.6.1
+01:13:44    Compiling cssparser v0.37.0
+01:13:45    Compiling web_atoms v0.2.6
+01:13:45    Compiling url v2.5.8
+01:13:46    Compiling calendrical_calculations v0.2.4
+01:13:48    Compiling anstyle-query v1.1.5
+01:13:48    Compiling oxc_ast_visit v0.95.0
+01:13:48    Compiling time-macros v0.2.32
+01:13:49    Compiling parking_lot v0.12.5
+01:13:50    Compiling phf_macros v0.11.3
+01:13:50    Compiling avif-serialize v0.8.9
+01:13:51    Compiling zune-inflate v0.2.54
+01:13:51    Compiling fdeflate v0.3.7
+01:13:51    Compiling hashbrown v0.14.5
+01:13:52    Compiling vswhom-sys v0.1.3
+01:13:52    Compiling is_terminal_polyfill v1.70.2
+01:13:52    Compiling color_quant v1.1.0
+01:13:52    Compiling bit_field v0.10.3
+01:13:52    Compiling base64 v0.22.1
+01:13:52    Compiling icu_decimal_data v2.3.0
+01:13:52    Compiling rgb v0.8.53
+01:13:53    Compiling icu_plurals_data v2.3.0
+01:13:53    Compiling colorchoice v1.0.5
+01:13:53    Compiling pxfm v0.1.30
+01:13:53    Compiling glob v0.3.4
+01:13:53    Compiling any_ascii v0.1.7
+01:13:54    Compiling windows_x86_64_msvc v0.53.1
+01:13:54    Compiling deranged v0.5.8
+01:13:54    Compiling fax v0.2.7
+01:13:54    Compiling ipnet v2.12.2
+01:13:56    Compiling powerfmt v0.2.0
+01:13:56    Compiling mime v0.3.17
+01:13:56    Compiling self_cell v1.3.0
+01:13:56    Compiling lebe v0.5.3
+01:13:56    Compiling unsafe-libyaml v0.2.11
+01:13:57    Compiling byteorder-lite v0.1.0
+01:13:57    Compiling ixdtf v0.6.6
+01:13:57    Compiling icu_calendar v2.3.0
+01:13:59    Compiling serde_yaml v0.9.34+deprecated
+01:14:03    Compiling moxcms v0.8.1
+01:14:03    Compiling image-webp v0.2.4
+01:14:03    Compiling exr v1.74.2
+01:14:07    Compiling oxc_semantic v0.95.0
+01:14:14    Compiling time v0.3.55
+01:14:15    Compiling hyper-util v0.1.20
+01:14:18    Compiling tiff v0.11.3
+01:14:18    Compiling libwebp-sys v0.9.6
+01:14:19    Compiling lexical-sort v0.3.1
+01:14:19    Compiling anstream v1.0.0
+01:14:20    Compiling ravif v0.13.0
+01:14:22    Compiling gif v0.14.2
+01:14:26    Compiling phf v0.11.3
+01:14:27    Compiling png v0.18.1
+01:14:27    Compiling string_cache v0.9.0
+01:14:27    Compiling windows-targets v0.52.6
+01:14:29    Compiling tower v0.5.3
+01:14:29    Compiling http-body-util v0.1.5
+01:14:30    Compiling phf_codegen v0.11.3
+01:14:30    Compiling ptr_meta_derive v0.1.4
+01:14:30    Compiling hybrid-array v0.4.15
+01:14:31    Compiling qoi v0.4.1
+01:14:31    Compiling multiversion-macros v0.9.0
+01:14:31    Compiling encoding_rs v0.8.41
+01:14:31    Compiling cobs v0.3.0
+01:14:32    Compiling fixed_decimal v0.7.2
+01:14:33    Compiling rkyv v0.7.46
+01:14:33    Compiling minimal-lexical v0.2.1
+01:14:33    Compiling data-encoding v2.11.1
+01:14:34    Compiling icu_datetime_data v2.3.0
+01:14:34    Compiling strsim v0.11.1
+01:14:34    Compiling outref v0.5.2
+01:14:34    Compiling oxc_sourcemap v6.1.1
+01:14:35    Compiling jiff-tzdb v0.1.8
+01:14:35    Compiling cpufeatures v0.3.1
+01:14:35    Compiling bytecount v0.6.9
+01:14:36    Compiling outref v0.1.0
+01:14:36    Compiling escape-simd v0.1.0
+01:14:36    Compiling vsimd v0.8.0
+01:14:37    Compiling doc-comment v0.3.4
+01:14:37    Compiling icu_locale_data v2.3.0
+01:14:37    Compiling clap_lex v1.1.0
+01:14:38    Compiling clap_builder v4.6.6
+01:14:41    Compiling base64-simd v0.8.0
+01:14:42    Compiling json-escape-simd v3.1.2
+01:14:42    Compiling simd-abstraction v0.7.1
+01:14:43    Compiling jiff-tzdb-platform v0.1.3
+01:14:43    Compiling nom v7.1.3
+01:14:44    Compiling multiversion v0.9.0
+01:14:44    Compiling postcard v1.1.3
+01:14:45    Compiling image v0.25.10
+01:14:46    Compiling ptr_meta v0.1.4
+01:14:46    Compiling parcel_selectors v0.28.3
+01:14:47    Compiling icu_time v2.3.0
+01:14:48    Compiling hashbrown v0.12.3
+01:14:51    Compiling windows-sys v0.59.0
+01:14:56    Compiling content v0.23.6 (B:\source\components\content)
+01:15:13    Compiling crypto-common v0.1.7
+01:15:13    Compiling block-buffer v0.10.4
+01:15:14    Compiling rkyv_derive v0.7.46
+01:15:17    Compiling toml_datetime v1.1.1+spec-1.1.0
+01:15:17    Compiling tendril v0.5.1
+01:15:18    Compiling rand_core v0.9.5
+01:15:18    Compiling phf_shared v0.14.0
+01:15:19    Compiling simdutf8 v0.1.5
+01:15:19    Compiling multiversion_no_op v1.0.0
+01:15:20    Compiling matches v0.1.10
+01:15:20    Compiling base64 v0.23.1
+01:15:21    Compiling semver v1.0.28
+01:15:21    Compiling litrs v1.0.0
+01:15:22    Compiling jiff-core v0.1.1
+01:15:25    Compiling roxmltree v0.20.0
+01:15:27    Compiling unicase v2.9.0
+01:15:28    Compiling seahash v4.1.0
+01:15:29    Compiling pulldown-cmark v0.13.4
+01:15:29    Compiling core_detect v1.0.0
+01:15:32    Compiling toml v1.1.6+spec-1.1.0
+01:15:35    Compiling convert_case v0.6.0
+01:15:35    Compiling jiff v0.2.37
+01:15:36    Compiling document-features v0.2.12
+01:15:36    Compiling rustc_version v0.4.1
+01:15:37    Compiling data-url v0.1.1
+01:15:37    Compiling phf v0.14.0
+01:15:37    Compiling rand_chacha v0.9.0
+01:15:38    Compiling markup5ever v0.39.0
+01:15:38    Compiling rand_chacha v0.3.1
+01:15:38    Compiling digest v0.10.7
+01:15:38    Compiling minify-html-common v0.0.3
+01:15:39    Compiling windows-targets v0.53.5
+01:15:39    Compiling icu_plurals v2.3.0
+01:15:40    Compiling icu_decimal v2.3.0
+01:15:40    Compiling vswhom v0.1.0
+01:15:40    Compiling winreg v0.55.0
+01:15:41    Compiling nom_locate v4.2.0
+01:15:41    Compiling oxc-browserslist v2.3.1
+01:15:44    Compiling rustls-webpki v0.103.15
+01:15:47    Compiling base64-simd v0.7.0
+01:15:48    Compiling clap v4.6.6
+01:15:48    Compiling chacha20 v0.10.2
+01:15:48    Compiling block-buffer v0.12.1
+01:15:48    Compiling crypto-common v0.2.2
+01:15:48    Compiling tower-http v0.6.11
+01:15:49    Compiling nom-tracable-macros v0.9.1
+01:15:50    Compiling icu_pattern v0.5.0
+01:15:50    Compiling bitreader v0.3.11
+01:15:50    Compiling const-oid v0.10.2
+01:15:51    Compiling byteorder v1.5.0
+01:15:51    Compiling cpufeatures v0.2.17
+01:15:51    Compiling seq-macro v0.3.6
+01:15:51    Compiling mutate_once v0.1.2
+01:15:51    Compiling leb128 v0.2.7
+01:15:51    Compiling fallible_collections v0.5.2
+01:15:52    Compiling vlq v0.5.1
+01:15:52    Compiling avif-parse v2.1.0
+01:15:52    Compiling parcel_sourcemap v2.1.1
+01:15:52    Compiling oxc_parser v0.95.0
+01:15:53    Compiling tokio-rustls v0.26.5
+01:15:54    Compiling hyper-rustls v0.27.9
+01:15:54    Compiling rustls-platform-verifier v0.7.0
+01:15:55    Compiling reqwest v0.13.5
+01:15:55    Compiling kamadak-exif v0.6.1
+01:15:57    Compiling sha1 v0.10.7
+01:15:58    Compiling tempfile v3.27.0
+01:15:59    Compiling digest v0.11.3
+01:15:59    Compiling icu_datetime v2.3.0
+01:16:05    Compiling nom-tracable v0.9.1
+01:16:05    Compiling rand v0.10.2
+01:16:06    Compiling icu_locale v2.3.1
+01:16:07    Compiling svg_metadata v0.6.0
+01:16:08    Compiling oxc_codegen v0.95.0
+01:16:08    Compiling oxc_compat v0.95.0
+01:16:13    Compiling embed-resource v3.0.11
+01:16:13    Compiling jiff-icu v0.2.2
+01:16:13    Compiling windows-sys v0.60.2
+01:16:15    Compiling html5ever v0.39.0
+01:16:15    Compiling rand v0.9.5
+01:16:16    Compiling gh-emoji v1.0.9
+01:16:16    Compiling fast_image_resize v6.1.0
+01:16:16    Compiling webp v0.3.1
+01:16:16    Compiling lightningcss-derive v1.0.0-alpha.43
+01:16:17    Compiling render v0.23.6 (B:\source\components\render)
+01:16:18    Compiling nom_locate v5.0.0
+01:16:18    Compiling oxc_traverse v0.95.0
+01:16:21    Compiling oxc_mangler v0.95.0
+01:16:22    Compiling lasso v0.7.3
+01:16:23    Compiling dashmap v5.5.3
+01:16:23    Compiling cssparser-color v0.5.0
+01:16:23    Compiling nom-language v0.1.0
+01:16:24    Compiling humansize v2.1.3
+01:16:24    Compiling rust-stemmers v1.2.0
+01:16:24    Compiling serde-content v0.1.2
+01:16:24    Compiling csv-core v0.1.13
+01:16:25    Compiling itertools v0.10.5
+01:16:26    Compiling const-str v1.1.0
+01:16:26    Compiling codemap v0.1.3
+01:16:27    Compiling lazy_static v1.5.0
+01:16:27    Compiling roff v1.1.1
+01:16:27    Compiling pathdiff v0.2.3
+01:16:27    Compiling maplit v1.0.2
+01:16:28    Compiling formatx v0.4.2
+01:16:28    Compiling mime_guess v2.0.5
+01:16:28    Compiling tera-contrib v0.3.0
+01:16:29    Compiling ammonia v4.1.4
+01:16:29    Compiling lightningcss v1.0.0-alpha.72
+01:16:30    Compiling clap_mangen v0.3.3
+01:16:34    Compiling grass_compiler v0.13.4
+01:16:37    Compiling elasticlunr-rs v3.1.0
+01:16:43    Compiling csv v1.4.0
+01:16:45    Compiling nom-bibtex v0.6.0
+01:16:46    Compiling oxc_minifier v0.95.0
+01:16:48    Compiling imageproc v0.23.6 (B:\source\components\imageproc)
+01:16:58    Compiling markdown v0.23.6 (B:\source\components\markdown)
+01:17:02    Compiling tungstenite v0.29.0
+01:17:48    Compiling tauri-winres v0.3.6
+01:17:49    Compiling sha2 v0.11.0
+01:17:52    Compiling clap_complete v4.6.9
+01:17:53    Compiling roxmltree_to_serde v0.6.2
+01:17:55    Compiling num-format v0.4.4
+01:17:58    Compiling notify-types v2.1.0
+01:18:01    Compiling templates v0.23.6 (B:\source\components\templates)
+01:18:17    Compiling notify v8.2.0
+01:18:25    Compiling zola v0.23.6 (B:\source)
+01:18:27    Compiling grass v0.13.4
+01:18:28    Compiling tokio-tungstenite v0.29.0
+01:18:30    Compiling search v0.23.6 (B:\source\components\search)
+01:18:32    Compiling file-id v0.2.3
+01:18:35    Compiling link_checker v0.23.6 (B:\source\components\link_checker)
+01:18:36    Compiling axum-core v0.5.6
+01:18:40    Compiling env_filter v2.0.0
+01:18:43    Compiling relative-path v2.0.1
+01:18:44    Compiling matchit v0.8.4
+01:18:45    Compiling env_logger v0.11.11
+01:18:47    Compiling axum v0.8.9
+01:18:48    Compiling minify-html v0.18.1
+01:18:59    Compiling site v0.23.6 (B:\source\components\site)
+01:19:01    Compiling notify-debouncer-full v0.7.0
+01:19:08    Compiling console v0.23.6 (B:\source\components\console)
+01:19:08    Compiling ctrlc v3.5.2
+01:19:08    Compiling open v5.4.4
+01:25:48     Finished `release` profile [optimized] target(s) in 14m 45s
+01:25:48   Installing B:\out\bin\zola.exe
+01:25:48    Installed package `zola v0.23.6 (B:\source)` (executable `zola.exe`)
+01:25:48 warning: be sure to add `B:\out\bin` to your PATH to be able to run the installed binaries
+01:25:48 The program is bin/zola.exe
+01:25:49 Windows Defender found nothing.
+01:25:49 A fast static site generator with everything built-in
+01:25:49 
+01:25:49 Usage: zola.exe [OPTIONS] <COMMAND>
+01:25:49 
+01:25:49 Commands:
+01:25:49   init        Create a new Zola project
+01:25:49   build       Deletes the output directory if there is one and builds the site
+01:25:49   serve       Serve the site. Rebuild and reload on change automatically
+01:25:49   check       Try to build the project without rendering it. Checks links
+01:25:49   completion  Generate shell completion
+01:25:49   help        Print this message or the help of the given subcommand(s)
+01:25:49 
+01:25:49 Options:
+01:25:49   -r, --root <ROOT>      Directory to use as root of project [default: .]
+01:25:49   -c, --config <CONFIG>  Path to a config file other than zola.toml or config.toml in the root of project
+01:25:49   -h, --help             Print help
+01:25:49   -V, --version          Print version
+01:25:49 
+01:25:49 License: EUPL-1.2 <https://eupl.eu>, MIT for code existing before 0.22
+01:25:49 Started bin/zola.exe: it ended with code 2
+01:25:50 A fast static site generator with everything built-in
+01:25:50 
+01:25:50 Usage: zola.exe [OPTIONS] <COMMAND>
+01:25:50 
+01:25:50 Commands:
+01:25:50   init        Create a new Zola project
+01:25:50   build       Deletes the output directory if there is one and builds the site
+01:25:50   serve       Serve the site. Rebuild and reload on change automatically
+01:25:50   check       Try to build the project without rendering it. Checks links
+01:25:50   completion  Generate shell completion
+01:25:50   help        Print this message or the help of the given subcommand(s)
+01:25:50 
+01:25:50 Options:
+01:25:50   -r, --root <ROOT>      Directory to use as root of project [default: .]
+01:25:50   -c, --config <CONFIG>  Path to a config file other than zola.toml or config.toml in the root of project
+01:25:50   -h, --help             Print help
+01:25:50   -V, --version          Print version
+01:25:50 
+01:25:50 License: EUPL-1.2 <https://eupl.eu>, MIT for code existing before 0.22
+01:25:50 Started bin/zola.exe: it ended with code 2
+01:25:50 That may only be so in the sandbox, so it's no reason not to install it.
+01:25:50 Finished in 966 seconds
+01:25:50 Installed 0.23.6

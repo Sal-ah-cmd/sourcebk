@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/mtkennerly/ludusavi",
+  "State": "built and started",
+  "Minutes": 13.8,
+  "MB": 42.0,
+  "Work": 3860.0,
+  "Seconds": 822,
+  "Trial": "good",
+  "Start": "bin/ludusavi.exe",
+  "Window": "Ludusavi v0.32.2",
+  "Said": "ludusavi 0.32.2 is installed."
+}

@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/sharkdp/bat",
+  "State": "not built",
+  "Minutes": 6.0,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: error: failed to determine .git directory: git rev-parse exited with status 128"
+}

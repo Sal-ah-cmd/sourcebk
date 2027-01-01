@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/qarmin/czkawka",
+  "State": "built, and answers in a terminal: czkawka 12.0.2",
+  "Minutes": 7.0,
+  "MB": 33.0,
+  "Work": 2553.0,
+  "Seconds": 413,
+  "Trial": "ended",
+  "Start": "bin/czkawka_cli.exe",
+  "Window": "",
+  "Said": "czkawka 12.0.2 is installed."
+}

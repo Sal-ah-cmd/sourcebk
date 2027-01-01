@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/helix-editor/helix",
+  "State": "built, and answers in a terminal: Fetching 245 grammars",
+  "Minutes": 5.3,
+  "MB": 1.0,
+  "Work": 601.0,
+  "Seconds": 310,
+  "Trial": "ended",
+  "Start": "bin/hx-loader.exe",
+  "Window": "",
+  "Said": "helix 25.07.1 is installed."
+}

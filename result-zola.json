@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/getzola/zola",
+  "State": "built, and answers in a terminal: zola 0.23.6",
+  "Minutes": 16.2,
+  "MB": 50.0,
+  "Work": 2508.0,
+  "Seconds": 966,
+  "Trial": "ended",
+  "Start": "bin/zola.exe",
+  "Window": "",
+  "Said": "zola 0.23.6 is installed."
+}

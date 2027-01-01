@@ -1,0 +1,42 @@
+01:09:48 SourceBK building halloy 2026.10.1 for windows-x64, 2027-01-01 01:09
+01:09:49 From https://github.com/squidowl/halloy
+01:09:49  * [new tag]         2026.10.1  -> 2026.10.1
+01:09:49 HEAD is now at cc24d08 Merge pull request #2628 from squidowl/update-serde_json
+01:09:49 Source is commit cc24d083fc29c1385e1bb33bd242edf6c0693646
+01:09:49 Worked out: cargo fetch --locked
+01:09:49 Worked out: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+01:10:30 Visual Studio took 30 seconds to say where its compiler is
+01:10:30 Using rust 1.100.0
+01:10:30 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+01:10:30 Using git-answers 1
+01:10:30 Using door 1
+01:10:30 > cargo fetch --locked
+01:11:19 973 parts from crates.io, each with the fingerprint that Cargo.lock names
+01:11:19 Getting cosmic-text from https://github.com/squidowl/cosmic-text at f959ab5f753a911ce3c3649c22494b07da5d5340
+01:11:19 From https://github.com/squidowl/cosmic-text
+01:11:19  * [new ref]         f959ab5f753a911ce3c3649c22494b07da5d5340 -> refs/sourcebk/code
+01:11:21 HEAD is now at f959ab5 fix: color emoji fallback
+01:11:21 Getting cryoglyph from https://github.com/iced-rs/cryoglyph.git at b4576782d7c22ecef973d32cf5b18881ad14fe89
+01:11:22 From https://github.com/iced-rs/cryoglyph
+01:11:22  * [new ref]         b4576782d7c22ecef973d32cf5b18881ad14fe89 -> refs/sourcebk/code
+01:11:22 HEAD is now at b457678 Update `cosmic-text` fork
+01:11:22 Getting dpi, winit from https://github.com/iced-rs/winit.git at 05b8ff17a06562f0a10bb46e6eaacbe2a95cb5ed
+01:11:23 From https://github.com/iced-rs/winit
+01:11:23  * [new ref]         05b8ff17a06562f0a10bb46e6eaacbe2a95cb5ed -> refs/sourcebk/code
+01:11:23 HEAD is now at 05b8ff1 Define `handleUrl` method outside `NSApplicationDelegate`
+01:11:23 Getting iced, iced_beacon, iced_core, iced_debug, iced_devtools, iced_futures, iced_graphics, iced_highlighter, iced_program, iced_renderer, iced_runtime, iced_tiny_skia, iced_wgpu, iced_widget, iced_winit from https://github.com/squidowl/iced at 138b1d0ddc86e108f7d4f25765afca126a8dc166
+01:11:24 From https://github.com/squidowl/iced
+01:11:24  * [new ref]         138b1d0ddc86e108f7d4f25765afca126a8dc166 -> refs/sourcebk/code
+01:11:24 HEAD is now at 138b1d0 Merge pull request #3491 from SulimanAbdulrazzaq/fix/editor-caret-layout-resize
+01:11:24 > cargo install --path . --root B:/out --locked --offline --no-track --force --jobs 4
+01:11:24   Installing halloy v0.1.0 (B:\source)
+01:11:24 error: failed to load source for dependency `cosmic-text`
+01:11:24 
+01:11:24 Caused by:
+01:11:24   unable to update https://github.com/squidowl/cosmic-text?rev=f959ab5f753a911ce3c3649c22494b07da5d5340
+01:11:24 
+01:11:24 Caused by:
+01:11:24   can't checkout from 'https://github.com/squidowl/cosmic-text': you are in the offline mode (--offline)
+01:11:24 It ended with 101.
+01:11:24 halloy 2026.10.1 didn't build. It stopped at: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+It says: error: failed to load source for dependency `cosmic-text`

@@ -1,0 +1,67 @@
+01:09:41 SourceBK building lapce 0.4.6 for windows-x64, 2027-01-01 01:09
+01:09:41 From https://github.com/lapce/lapce
+01:09:41  * [new tag]         v0.4.6     -> v0.4.6
+01:09:42 HEAD is now at b012cef release: v0.4.6
+01:09:42 Source is commit b012cef466741528f338879fa708355217fc40bd
+01:09:42 Worked out: cargo fetch --locked
+01:09:42 Worked out: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+01:10:13 Visual Studio took 27 seconds to say where its compiler is
+01:10:13 Using rust 1.100.0
+01:10:13 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+01:10:13 Using git-answers 1
+01:10:13 Using door 1
+01:10:13 > cargo fetch --locked
+01:10:55 723 parts from crates.io, each with the fingerprint that Cargo.lock names
+01:10:55 Getting alacritty_terminal from https://github.com/alacritty/alacritty at cacdb5bb3b72bad2c729227537979d95af75978f
+01:10:56 From https://github.com/alacritty/alacritty
+01:10:56  * [new ref]         cacdb5bb3b72bad2c729227537979d95af75978f -> refs/sourcebk/code
+01:10:56 HEAD is now at cacdb5b Fix spelling errors
+01:10:56 Getting dpi, winit from https://github.com/rust-windowing/winit at ee245c569d65fdeacf705ee5eedb564508d10ebe
+01:10:56 From https://github.com/rust-windowing/winit
+01:10:56  * [new ref]         ee245c569d65fdeacf705ee5eedb564508d10ebe -> refs/sourcebk/code
+01:10:57 HEAD is now at ee245c5 api: make VideoModeHandle into VideoMode
+01:10:57 Getting floem, floem-editor-core, floem_reactive, floem_renderer, floem_tiny_skia_renderer, floem_vger_renderer from https://github.com/lapce/floem at e0dd862564e3afbad5cba8ebe60df166a7a41e56
+01:10:57 From https://github.com/lapce/floem
+01:10:57  * [new ref]         e0dd862564e3afbad5cba8ebe60df166a7a41e56 -> refs/sourcebk/code
+01:10:58 HEAD is now at e0dd862 Fix clipping in vger (#870)
+01:10:58 Getting floem-vger from https://github.com/lapce/vger-rs.git at 3206d47ec1e30b645ddcb0687036ba3e1f0d98ec
+01:10:58 From https://github.com/lapce/vger-rs
+01:10:58  * [new ref]         3206d47ec1e30b645ddcb0687036ba3e1f0d98ec -> refs/sourcebk/code
+01:10:58 HEAD is now at 3206d47 Merge pull request #19 from charlescgs/floem
+01:10:58 Getting human-sort from https://github.com/dragazo/human-sort at 1e74db1e09e8194ba88ad983723cf6f8b0c365da
+01:10:59 From https://github.com/dragazo/human-sort
+01:10:59  * [new ref]         1e74db1e09e8194ba88ad983723cf6f8b0c365da -> refs/sourcebk/code
+01:10:59 HEAD is now at 1e74db1 minor len test
+01:10:59 Getting locale_config from https://github.com/lapce/locale_config.git at 54c9fe6a247c3618c224ec57e6c3a747bc3a96e4
+01:10:59 From https://github.com/lapce/locale_config
+01:10:59  * [new ref]         54c9fe6a247c3618c224ec57e6c3a747bc3a96e4 -> refs/sourcebk/code
+01:11:00 HEAD is now at 54c9fe6 format code
+01:11:00 Getting lsp-types from https://github.com/lapce/lsp-types at feaa1e2ec80975c9dadd400a238ceacf071058e6
+01:11:00 From https://github.com/lapce/lsp-types
+01:11:00  * [new ref]         feaa1e2ec80975c9dadd400a238ceacf071058e6 -> refs/sourcebk/code
+01:11:00 HEAD is now at feaa1e2 fix: add MessageType::DEBUG
+01:11:00 Getting muda from https://github.com/tauri-apps/muda at 8e986af3cea96a729413abc75c3702dec3990bd2
+01:11:02 From https://github.com/tauri-apps/muda
+01:11:02  * [new ref]         8e986af3cea96a729413abc75c3702dec3990bd2 -> refs/sourcebk/code
+01:11:02 HEAD is now at 8e986af feat: add helper methods to convert `ContextMenu` to concrete type (#289)
+01:11:02 Getting psp-types from https://github.com/lapce/psp-types at f7fea28f59e7b2d6faa1034a21679ad49b3524ad
+01:11:02 From https://github.com/lapce/psp-types
+01:11:02  * [new ref]         f7fea28f59e7b2d6faa1034a21679ad49b3524ad -> refs/sourcebk/code
+01:11:02 HEAD is now at f7fea28 add RegisterDebuggerType
+01:11:02 Getting regalloc2 from https://github.com/bytecodealliance/regalloc2 at 5d79e12d0a93b10fc181f4da409b4671dd365228
+01:11:03 From https://github.com/bytecodealliance/regalloc2
+01:11:03  * [new ref]         5d79e12d0a93b10fc181f4da409b4671dd365228 -> refs/sourcebk/code
+01:11:03 HEAD is now at 5d79e12 Update hashbrown to 0.14 (#164)
+01:11:03 Getting structdesc from https://github.com/lapce/structdesc at bb56969f22fdb2c2d6c03f158fd4a2bdc983b659
+01:11:04 From https://github.com/lapce/structdesc
+01:11:04  * [new ref]         bb56969f22fdb2c2d6c03f158fd4a2bdc983b659 -> refs/sourcebk/code
+01:11:04 HEAD is now at bb56969 Merge pull request #2 from cjbayliss/add-license-to-cargo-toml
+01:11:04 Getting tracing, tracing-appender, tracing-attributes, tracing-core, tracing-log, tracing-subscriber from https://github.com/tokio-rs/tracing at 908cc432a5994f6e17c8f36e13c217dc40085704
+01:11:04 From https://github.com/tokio-rs/tracing
+01:11:04  * [new ref]         908cc432a5994f6e17c8f36e13c217dc40085704 -> refs/sourcebk/code
+01:11:04 HEAD is now at 908cc43 tracing: fix event macros with constant field names in the first position (#2883)
+01:11:04 Getting wasi-experimental-http-wasmtime from https://github.com/lapce/wasi-experimental-http at 21419eb785cb583ead180f25a9685fa16de7f326
+01:11:05 From https://github.com/lapce/wasi-experimental-http
+01:11:05  * [new ref]         21419eb785cb583ead180f25a9685fa16de7f326 -> refs/sourcebk/code
+01:11:05 HEAD is now at 21419eb Merge pull request #2 from panekj/bump-wasmtime
+01:11:05 The project gets a part called wasi-experimental-http-wasmtime from somewhere that SourceBK doesn't know: https://github.com/lapce/wasi-experimental-http

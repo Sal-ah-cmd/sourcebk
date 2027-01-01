@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/charmbracelet/glow",
+  "State": "built, and answers in a terminal: glow version unknown (built from source)",
+  "Minutes": 1.0,
+  "MB": 22.0,
+  "Work": 335.0,
+  "Seconds": 54,
+  "Trial": "ended",
+  "Start": "glow.exe",
+  "Window": "",
+  "Said": "glow 3.1.1 is installed."
+}
