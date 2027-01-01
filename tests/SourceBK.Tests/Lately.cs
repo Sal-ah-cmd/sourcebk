@@ -145,6 +145,9 @@ static class Lately
         equal("a line", Apply(five, ("a.txt", Ten)), (Fit.Yes, "a.txt=one two three four 5 six seven eight nine ten", ""));
         equal("somewhere else in the file by now", Apply(five, ("a.txt", "zero\nzero\nzero\n" + Ten)), (Fit.Yes, "a.txt=zero zero zero one two three four 5 six seven eight nine ten", ""));
         equal("already in it", Apply(five, ("a.txt", "zero\n" + Ten.Replace("five", "5"))).Fit, Fit.Already);
+        string tail = Diff("a.txt", "@@ -8,3 +8,5 @@ seven\n eight\n nine\n ten\n+eleven\n+twelve\n"), less = Diff("a.txt", "@@ -7,4 +7,2 @@ six\n seven\n eight\n-nine\n-ten\n");
+        equal("more at the end, and not twice", (Apply(tail, ("a.txt", Ten)).Files, Apply(tail, ("a.txt", Ten + "eleven\ntwelve\n")).Fit), ("a.txt=one two three four five six seven eight nine ten eleven twelve", Fit.Already));
+        equal("less at the end", (Apply(less, ("a.txt", Ten)).Files, Apply(less, ("a.txt", Ten.Replace("nine\nten\n", ""))).Fit), ("a.txt=one two three four five six seven eight", Fit.Already));
         equal("someone else has changed the same line", Apply(five, ("a.txt", Ten.Replace("five", "V"))), (Fit.No, "a.txt=one two three four V six seven eight nine ten", "a.txt"));
         equal("the file is gone", Apply(five, ("b.txt", "x")), (Fit.No, "b.txt=x", "a.txt"));
         equal("lines that end the way Windows does it stay like that", Apply(five, ("a.txt", Ten.Replace("\n", "\r\n"))).Files, "a.txt=one~ two~ three~ four~ 5~ six~ seven~ eight~ nine~ ten~");

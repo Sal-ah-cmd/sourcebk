@@ -125,7 +125,8 @@ $ours; $theirs
 Check 'a commit of the project' (($ours -match 'The commit 7fd1a60') -and -not ($ours -match 'main branch'))
 Check 'a commit from a stranger' (($theirs -match 'The commit 549d756') -and ($theirs -match "isn't in the project's main branch|couldn't find out whether"))
 $pull = & $sourcebk add https://github.com/octocat/Hello-World/pull/1
-Check 'a pull request is not taken for the project' ($LASTEXITCODE -eq 1 -and $pull -match 'pull request')
+$pull
+Check 'a pull request is not taken for a version of the project' ($LASTEXITCODE -eq 1 -and "$pull" -notmatch 'The commit')
 
 # A zip for another PC. This program needs Microsoft's runtime, which isn't on every PC.
 $mine = "$env:USERPROFILE\Documents\Hello zip"

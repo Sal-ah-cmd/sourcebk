@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "version": "v1.1.0",
+  "heldBy": [],
+  "held": false,
+  "betas": false,
+  "makers": false,
+  "options": {},
+  "passed": false,
+  "closes": 0,
+  "closed": [],
+  "approved": "ba9424f3be586d15",
+  "shapes": [
+    "e7efda826b6d097e"
+  ],
+  "fixes": [],
+  "sites": [],
+  "access": [],
+  "takeSettings": false,
+  "noSettings": false,
+  "alone": false,
+  "notOpens": [],
+  "not": [],
+  "noBackups": false,
+  "holes": [],
+  "odd": [],
+  "fine": {},
+  "seen": {},
+  "ids": {},
+  "prints": {}
+}

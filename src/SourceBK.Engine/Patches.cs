@@ -181,7 +181,8 @@ public static class Patch
             List<string> before = spot.Side('+'), after = spot.Side('-');
             int near = Math.Max(0, spot.At - (before.Count == 0 ? 0 : 1)) + moved + shift;
             int old = before.Count == 0 && lines.Count > 0 ? -1 : Find(lines, before, near, first), there = after.Count == 0 ? -1 : Find(lines, after, near, first);
-            if (there >= 0 && (old < 0 || Math.Abs(there - near) < Math.Abs(old - near))) { had++; moved += there - near; first = there + after.Count; shift += after.Count - before.Count; continue; }
+            // Something that's added at the end of a file leaves the lines before it as they were, so both are found in the same place. Then the longer one is right.
+            if (there >= 0 && (old < 0 || Math.Abs(there - near) < Math.Abs(old - near) || there == old && after.Count > before.Count)) { had++; moved += there - near; first = there + after.Count; shift += after.Count - before.Count; continue; }
             if (old < 0) return (Fit.No, null);
             moved += old - near;
             List<string> made = [];
