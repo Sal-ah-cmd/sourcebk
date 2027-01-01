@@ -6,8 +6,10 @@ You paste a link, or pick a zip or a folder. SourceBK gets the tools, builds the
 
 ## What works now
 
-Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Settings. Projects only says what's planned so far.
+Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Settings.
 
+- Projects: add the folder of something you're making, and SourceBK keeps the programs it needs at the right versions. See below.
+- Collections: your own groups of programs in the sidebar. You fill them, or they fill themselves, for example with everything you haven't opened in three months.
 - Library: search, filters for category, tag, kind and status, groups, sorting, and three ways to show it. Every program has a menu.
 - A program's page has seven tabs: how it's doing, its versions, how it's built, your own icon, how it starts, its files and its log.
 - Your own icon: drop in a picture, and it shows in the library, on the shortcuts and in the program file. It stays through updates and going back, and the original is one press away. See below for where it can't go in.
@@ -38,6 +40,7 @@ Six pages with a sidebar: Library, Projects, Updates, Building, Plugins and Sett
 - Command line tools work in every terminal, and a build that only makes files is fine, too. See below.
 - If a build makes a file that another program opens, you pick that program once for all files of its kind. See below.
 - Plugins teach it more, and what only some people need is in one. Each can be switched off or removed, and you can add others from a folder or a zip. See below.
+- Web apps: programs made of pages open in your browser, and only on this PC. See below.
 - Browser extensions, add-ons for Godot, Blender, Krita, Aseprite, VS Code, Obsidian and Kodi, and fonts. For an extension, it shows what it may do, and asks before a new version may do more. See below.
 - Before the first build, SourceBK says how long it takes and how much room it needs. While it builds, it shows how long each part took and, from the second build on, how much time is left.
 - Any version can be skipped. The next one is offered again.
@@ -61,7 +64,7 @@ Other kinds of archives, such as .7z and .tar.xz, have to be unpacked first. A G
 
 ## Links without a recipe
 
-SourceBK looks at the project's own files: what kind of project it is, and how its build scripts on GitHub build it for Windows. It knows Rust, Go, Python, .NET, Electron, Godot 4, CMake and SCons, the last two with Microsoft's compiler or with MSYS2, and browser extensions, add-ons and fonts. Projects in JavaScript can use npm, yarn or pnpm. Plugins can add others. The result is marked "Not tried yet" and can be wrong. It's worked out again for every new version.
+SourceBK looks at the project's own files: what kind of project it is, and how its build scripts on GitHub build it for Windows. It knows Rust, Go, Python, .NET, Electron, Godot 4, CMake and SCons, the last two with Microsoft's compiler or with MSYS2, and web apps, browser extensions, add-ons and fonts. Projects in JavaScript can use npm, yarn or pnpm. Plugins can add others. The result is marked "Not tried yet" and can be wrong. It's worked out again for every new version.
 
 Tried on GitHub's Windows machines in December 2026, with nothing but the link, and opened without any of the tools that those machines have:
 
@@ -93,7 +96,9 @@ Rust, Go and Python came with 0.17.0. These were built from nothing but their li
 | Go | lazygit, fzf, Hugo, rclone, croc, Glow, yq, K9s and age |
 | Python | yt-dlp, beets, HTTPie, Streamlink, Black, buku, gallery-dl, spotDL and MkDocs |
 
-Most of them needed a general fix first, so they flatter it. Of ten that it had never seen when everything above was in place, yq, K9s, age, gallery-dl, spotDL and Yazi were built right away, and MkDocs after one more fix. Yazi needs a real terminal, which the test doesn't have, so nobody has seen it run yet. Atuin and Difftastic don't build, because they use links between their own folders, and those become text files here. File Browser can't, because its pages have to be built first, and SourceBK says so. GitUI needs Perl, Helix downloads more with Git while it's being built, and Syncthing has a build tool of its own. A project in Python has to say what it's started with, or have a `main.py`, and all of its parts have to be there as finished packages for Windows. Tauri apps are recognized, but not built yet.
+Most of them needed a general fix first, so they flatter it. Of ten that it had never seen when everything above was in place, yq, K9s, age, gallery-dl, spotDL and Yazi were built right away, and MkDocs after one more fix. Yazi needs a real terminal, which the test doesn't have, so nobody has seen it run yet. Atuin and Difftastic build since 0.18.0. They use links between their own folders, which became text files before, and now copies take their place. File Browser can't, because its pages have to be built first, and SourceBK says so. GitUI needs Perl, Helix downloads more with Git while it's being built, and Syncthing has a build tool of its own. A project in Python has to say what it's started with, or have a `main.py`, and all of its parts have to be there as finished packages for Windows. Tauri apps are recognized, but not built yet.
+
+Web apps came with 0.18.0. SVGOMG, drawDB, Mermaid Live Editor, IT Tools, Maputnik, reveal.js and 2048 were built from nothing but their link, and their pages show in Chrome. Excalidraw, Squoosh, Piskel and Penrose don't build: one can't get its parts with yarn on Windows, two need older tools, and the last has a file whose name Windows doesn't allow. HedgeDoc needs a server of its own, and SourceBK doesn't run those.
 
 Large projects in Rust take their time: Halloy and Ludusavi took about 14 minutes on four processor cores.
 
@@ -129,6 +134,8 @@ Windows keeps what's in its sandbox from `NUL`, the place for output that nobody
 - Nothing is built while a drive is plugged in that Windows can't lock: USB sticks and other drives formatted as FAT32 or exFAT. The lock is made of Windows' own file permissions, and files on those drives have none. SourceBK names the drive and waits until it's unplugged. If one is plugged in while something is building, the build is frozen as soon as Windows reports the new disk, before it has a letter, and goes on afterwards. In the attack test nothing gets through in that moment, but that can't be promised for every PC. Updates in the background wait for the next check. You can let one build go on, or allow a drive for good, and then builds can reach it.
 - Builds can't reach network drives and folders shared by other computers. That's tested, too.
 - If that folder isn't there, for example because its drive isn't connected, SourceBK says so. It never starts over by itself.
+- A project's `sourcebk.json` can come from anyone, so it's checked before anything in it is used: only links to projects, no folders, and nothing is downloaded from there before you've asked for it.
+- A web app's helper can't be reached from your network, and only hands out the app's own files. It refuses every other name than the app's own, so that a website can't get in by pretending to be it.
 - A plugin from someone else is only text. It can't run anything by itself, take the place of a tool or a kind of project that SourceBK has, or open sites for builds. Its tools need a fingerprint, and you see its steps before they run for the first time.
 - A recipe from someone else can't name a folder on your PC as its source. Only you can pick one. The same goes for a library from another PC.
 
@@ -211,7 +218,9 @@ For small projects, hardly anyone reports such problems. So no warning doesn't m
 
 **Only files.** Some projects make no program, such as a library for other programs. Then you get a folder with what the build made, and "Open folder".
 
-SourceBK can be wrong about this. "What it is" on the Customize tab, or `sourcebk kind <program>`, changes it. Web apps have no place of their own yet.
+SourceBK can be wrong about this. "What it is" on the Customize tab, or `sourcebk kind <program>`, changes it.
+
+**Web apps.** Browsers don't let pages do much when they're opened as files. So SourceBK hands them to your browser itself, from a small helper that takes about 9 MB and ends after twelve hours without a request, when you sign out, or when you press "Stop it". It answers only this PC, only under the app's own name, such as `http://svgomg.localhost:43451`, and only with the app's own files. Other websites can't read from it or show it inside themselves. What you save in a web app stays in your browser under that address, apart from every other one, and isn't in SourceBK's backups. Open it from SourceBK or the Start menu: a bookmark doesn't start the helper. The "Browser" tab, or `sourcebk web <program>`, has the address, and a switch that keeps the app off the internet. Your browser then refuses what its pages want to load or send. A link that you click still opens. Apps that need a server of their own aren't built.
 
 **Files for another program.** Some builds make no program, but a file that one opens: a Java archive, a book, a game for an old console. The "Launch" tab, or `sourcebk open-with <program> <other>`, is where you pick what opens it, from your library or anywhere on this PC. It then opens all files of that kind. PDFs, pictures, music and the like open with what Windows has for them, unless you pick something else. If that program is from your library, you can lock it in. What it saves next to the file stays when a new version goes in.
 
@@ -226,6 +235,28 @@ Firefox only keeps extensions that Mozilla has signed. You can load your own the
 Godot add-ons with parts in C++ can't be built yet, and neither can extensions for VS Code that don't bring the tool that packs them.
 
 **Fonts.** Built from what they were drawn in (.glyphs, .designspace or .ufo) with fontmake, or taken as finished if the project only has those. They're installed for you alone, without administrator rights, and every program that you start from then on has them. If Windows has one of the same name from somewhere else, that one stays. The "Preview" tab shows every style with a text of yours. Fonts made with FontForge, FontLab or a project's own scripts aren't built, only taken as finished.
+
+## Projects
+
+Something you're making can depend on the exact versions of the programs you make it with. Add its folder on the Projects page, or with `sourcebk projects add <folder>`, and put those programs on its list. From then on, an update doesn't replace them. If a newer version is out, SourceBK offers to put it next to the one you have.
+
+The list is a small text file, `sourcebk.json`, in the project's own folder:
+
+```json
+{
+  "sourcebk": 1,
+  "programs": {
+    "godot": { "version": "4.8", "from": "https://github.com/godotengine/godot" },
+    "blockbench": { "version": "5.2+", "from": "https://github.com/JannisX11/blockbench" }
+  }
+}
+```
+
+"4.8" is that version and its fixes, such as 4.8.1, and "5.2+" that one or any newer. If you take the folder to another PC and add it there, "Get what's missing" finds the same versions. It first shows where each one comes from, what stands out about that, and its steps. Nothing is added or built before you say so, because a list can come from anyone.
+
+Files from Godot, draw.io and Tiled say which version they were made with. SourceBK reads that and offers to put it on the list. A plugin can teach it others, with `made with` in its `plugin.json`.
+
+SourceBK writes nothing else into your folder, and leaves a list alone that it can't read. What others have added to it stays. If the folder isn't there, for example because its drive isn't, its programs stay as they are. Only programs from a link can be on a list. What you picked for them, such as your own steps, isn't in it.
 
 ## How long it takes, and how much room
 
