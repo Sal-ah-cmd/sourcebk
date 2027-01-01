@@ -160,7 +160,7 @@ if ($counts) {
     Press $window 'Squeezer' 40
     Press $window 'Update now' 20
     Press $window 'Building' 10
-    Check 'by hand, it waits in line' ($null -ne (WaitFor $window 'Waits for another connection' 20))
+    Check 'by hand, it waits in line' ($null -ne (Says $window '^Waits for another connection' 20))
     Start-Sleep 1
     Picture 'lately, a metered connection'
     Press $window 'Download it anyway' 20
