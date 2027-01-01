@@ -3,6 +3,7 @@
   "name": ".NET",
   "summary": "a .NET program (.csproj)",
   "order": 30,
+  "unless": ["Cargo.toml", "go.mod"],
   "read": {
     "project": {
       "in": "**/*.csproj", "find": "<OutputType>\\s*(?:Win)?Exe\\s*</OutputType>", "take": "file",

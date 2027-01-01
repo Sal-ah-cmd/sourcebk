@@ -3,6 +3,7 @@
   "name": "Go",
   "summary": "a program written in Go (go.mod)",
   "order": 41,
+  "unless": ["wails.json"],
   "read": {
     "mod": { "in": "go.mod", "take": "file" },
     "main": {

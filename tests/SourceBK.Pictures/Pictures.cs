@@ -1407,7 +1407,7 @@ library.Change(library.Find("talker")!, c => c with { Places = [cave, town] });
 shell.Open(shell.PageOf("talker", Part.Launch));
 Wait(1);
 Picture("add-on, its places", 700);
-Check("it says how it is with each one", Has(Lang.Addons.In) && Has(Lang.Addons.Another) && Has(Lang.Addons.Next("godot")) && Has("Places"));
+Check("it says how it is with each one", Has(Lang.Addons.In) && Has(Lang.Addons.Another) && Has("Then turn it on in Godot: Project > Project Settings > Plugins.") && Has("Places"));
 Click($"{Lang.Addons.Replace}, Town");
 Wait(1);
 Check("one that isn't from SourceBK can be replaced", File.ReadAllText(Path.Combine(town, "addons", "talker", "plugin.cfg")) == "x" && library.Find("talker")!.Choices.Places?.Count == 2);

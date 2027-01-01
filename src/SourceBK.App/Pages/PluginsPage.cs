@@ -9,12 +9,12 @@ sealed class PluginsPage : Page
 {
     public override Control Body()
     {
-        List<string> types = [.. new TypeBook([Home.Shipped("types")]).All().Select(t => t.Name.Split(" with ")[0]).Distinct().Order(StringComparer.OrdinalIgnoreCase)];
+        List<string> types = [.. new TypeBook([Home.Shipped("types")]).All().Where(t => !t.Later).Select(t => t.Name.Split(" with ")[0]).Distinct().Order(StringComparer.OrdinalIgnoreCase)];
         bool command = File.Exists(Path.Combine(AppContext.BaseDirectory, "command", OperatingSystem.IsWindows() ? "sourcebk.exe" : "sourcebk"));
         static Control Line(string name, string about, bool there) => Ui.Sides(Ui.Column(2, Ui.Text(name, bold: true), Ui.Quiet(about, "Small")), Ui.Text(there ? Lang.Plugins.On : Lang.Plugins.Off, there ? "Good" : "Quiet", "Small"));
         return Ui.Column(16, Ui.Title(Lang.Pages.Plugins), Ui.Quiet(Lang.Plugins.About),
             Ui.Rows(Plugins.All.OrderBy(p => !p.Ours).ThenBy(p => p.About.Name, StringComparer.OrdinalIgnoreCase).Select(Row)),
-            Ui.Flow(Ui.Button(Lang.Plugins.FromFolder, Folder), Ui.Button(Lang.Plugins.FromZip, Zip)),
+            Ui.Heading(Lang.Plugins.Add), Ui.Flow(Ui.Button(Lang.Plugins.FromFolder, Folder), Ui.Button(Lang.Plugins.FromZip, Zip)),
             Ui.Heading(Lang.Plugins.Parts),
             Ui.Rows([Line(Lang.Plugins.Types, Lang.Plugins.TypesFor(types), types.Count > 0), Line(Lang.Plugins.Command, Lang.Plugins.CommandAbout, command)]));
     }

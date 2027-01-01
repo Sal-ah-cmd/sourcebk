@@ -40,3 +40,10 @@ cmake -S "$PSScriptRoot/shim" -B "$env:RUNNER_TEMP/shim" -A x64
 cmake --build "$env:RUNNER_TEMP/shim" --config Release
 New-Item -ItemType Directory -Force "$PSScriptRoot/bundled/shim" | Out-Null
 Copy-Item "$env:RUNNER_TEMP/shim/Release/shim.exe" "$PSScriptRoot/bundled/shim"
+
+# For Rust's compiler, see tools/rust/paths.c.
+cmake -S "$PSScriptRoot/rust" -B "$env:RUNNER_TEMP/rust" -A x64
+cmake --build "$env:RUNNER_TEMP/rust" --config Release
+New-Item -ItemType Directory -Force "$PSScriptRoot/bundled/rust" | Out-Null
+Copy-Item "$env:RUNNER_TEMP/rust/Release/starter.exe" "$PSScriptRoot/bundled/rust"
+Copy-Item (Get-ChildItem "$env:RUNNER_TEMP/rust" -Recurse -Filter paths.obj)[0] "$PSScriptRoot/bundled/rust"

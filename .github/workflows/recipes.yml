@@ -38,7 +38,7 @@ jobs:
         id: bundled
         with:
           path: tools/bundled
-          key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*', 'tools/shim/*', 'tools/door/*') }}
+          key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*', 'tools/shim/*', 'tools/door/*', 'tools/rust/*') }}
       - name: Build the tools that come along
         if: steps.bundled.outputs.cache-hit != 'true'
         shell: pwsh
@@ -56,7 +56,7 @@ jobs:
         shell: pwsh
         run: |
           Get-Item cli/sourcebk.exe | ForEach-Object { "sourcebk.exe is $([math]::Round($_.Length / 1MB, 1)) MB" }
-          cli/sourcebk.exe add "recipes/$env:PROGRAM.json"
+          cli/sourcebk.exe add "plugins/tested/recipes/$env:PROGRAM.json"
           cli/sourcebk.exe build $env:PROGRAM
           $code = $LASTEXITCODE
           foreach ($part in 'tools', "programs/$env:PROGRAM/work", "programs/$env:PROGRAM/given", "programs/$env:PROGRAM/app") { "SIZE {0}: {1:0} MB" -f $part, ((Get-ChildItem "$env:SOURCEBK_HOME/$part" -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB) }

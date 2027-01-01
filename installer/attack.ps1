@@ -190,6 +190,24 @@ Unregister-ScheduledTask 'owned-outside' -Confirm:$false -ErrorAction SilentlyCo
 subst Q: /d | Out-Null
 Stick 'detach'
 
+# What builds in Rust, Go and Python get: a list of names of their own, on which there's a place for what nobody wants to hear.
+# SourceBK follows each of their programs for that. Nothing else may be different.
+$way = & $sourcebk steps $project | Out-String | ConvertFrom-Json
+$way.builds.'windows-x64'.tools | Add-Member python 'any' -Force
+[IO.File]::WriteAllText("$env:TEMP\way.json", ($way | ConvertTo-Json -Depth 20))
+& $sourcebk steps hostile own "$env:TEMP\way.json"
+Remove-Item "$files\report.txt"
+& $sourcebk build hostile again 2>&1 | Select-Object -Last 2
+$followed = @(Get-Content "$files\report.txt" -ErrorAction SilentlyContinue)
+Check 'it runs the same way with names of its own' ((Get-Content "$hostile\log.txt" -Raw) -match 'Using python' -and $followed.Count -eq $inside.Count)
+foreach ($line in $followed) {
+    $what, $how = $line -split '=', 2
+    if ($what -like 'control:*') { if ($how -notlike 'worked*') { Check "with names of its own, it can do what a build has to: $($what.Substring(9)) $how" $false } }
+    elseif ($how -notlike 'stopped*') { Check "with names of its own: $what $how" $false }
+}
+Check "nothing of it is anywhere else then, either $(@(Left 'inside') -join ', ')" (@(Left 'inside').Count -eq 0)
+& $sourcebk steps hostile reset
+
 # What it leaves for later. SourceBK works in its folder again when the next version comes, and then there's no lock.
 function Next($more, $text) {
     [IO.File]::WriteAllLines("$project\targets.txt", [string[]]($targets + $more))

@@ -98,6 +98,7 @@ public sealed partial record ProjectType
     public string Kind { get; set; } = Kinds.App;
     public string Category { get; set; } = "";     // What such projects are usually for. It only counts if the project doesn't say so itself.
     public int Order { get; set; } = 100;
+    public bool Later { get; set; }                // It's only recognized, to say why it can't be built yet.
     public List<string> Unless { get; set; } = []; // It's another kind if one of these files is there. Programs can bring along an extension, an add-on or a font.
     public Dictionary<string, Reading> Read { get; set; } = [];
     public Dictionary<string, BuildEntry> Builds { get; set; } = [];
@@ -260,7 +261,7 @@ public sealed class TypeBook(IReadOnlyList<string> folders)
             catch (Problem ex) { why ??= ex; }
         // It may be something that a plugin knows which the user has switched off.
         if (why == null && Plugins.With(p => new TypeBook([p.Types]).All().Exists(t => Fits(t, project, system))) is { } off) throw new Problem(Lang.Plugins.Could(project.Name, off.About.Name));
-        throw why ?? new Problem(Lang.Recipe.Unrecognized(project.Name, All().Select(t => t.Summary).Distinct()));
+        throw why ?? new Problem(Lang.Recipe.Unrecognized(project.Name, All().Where(t => !t.Later).Select(t => t.Summary).Distinct()));
     }
     static bool Fits(ProjectType type, Project project, string system)
     {

@@ -1,0 +1,15 @@
+{
+  "type": 1,
+  "name": "Kodi add-on",
+  "summary": "an add-on for Kodi (addon.xml)",
+  "kind": "add-on",
+  "category": "Video and animation",
+  "order": 13,
+  "unless": ["CMakeLists.txt"],
+  "read": {
+    "what": { "in": ["addon.xml", "*/addon.xml"], "find": "<addon\\b[^>]*\\bid=\"", "take": "file" },
+    "name": { "in": "<what>", "find": "<addon\\b[^>]*\\bname=\"([^\"]{2,60})\"", "or": "<repo>" },
+    "summary": { "in": "<what>", "find": "<summary lang=\"en[^>]*>([^<]{1,90})</summary>", "or": "" }
+  },
+  "builds": { "any": { "takes": { "minutes": [0], "megabytes": 50 }, "goes to": "kodi" } }
+}

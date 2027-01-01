@@ -124,7 +124,7 @@ sealed class PlacesPart(string id) : Page
         return Ui.Column(16, Host == null ? Ui.Title(entry.Recipe.Name) : null, Ui.Heading(Lang.Addons.For(host.Name)),
             rows.Count > 0 ? Ui.Rows(rows) : places == null ? null : Ui.Text(project ? Lang.Addons.Projects(0) : Lang.Addons.NotFound(host.Name)),
             host.Id == "vscode" ? null : Ui.Flow(Ui.Button(project ? Lang.Addons.Pick : Lang.Addons.PickFolder, () => Pick(project), rows.Count == 0 ? "main" : "")),
-            places?.Exists(p => p.State == There.Yes) == true ? Ui.Quiet(Lang.Addons.Next(host.Id)) : null);
+            places?.Exists(p => p.State == There.Yes) == true && host.Then.Length > 0 ? Ui.Quiet(host.Then) : null);
     }
 }
 

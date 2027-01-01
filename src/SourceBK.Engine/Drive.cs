@@ -56,6 +56,23 @@ public sealed partial class Drives : IDisposable
         while (Shown(folder) is { } letter && DefineDosDeviceW(Remove | Exact | Quiet, letter, folder)) { }
     }
 
+    /// <summary>
+    /// What each drive is called, and the disk and folder that it stands for, the longest first: "B:=\Device\...\work;C:=\Device\...".
+    /// For what's in a cage and can't ask Windows itself.
+    /// </summary>
+    public static string Told() => string.Join(';', Enumerable.Range('A', 26).Select(c => (Name: $"{(char)c}:", Place: Place($"{(char)c}:\\"))).Where(d => d.Place.StartsWith(@"\Device\", StringComparison.Ordinal)).OrderByDescending(d => d.Place.Length).Select(d => $"{d.Name}={d.Place}"));
+
+    static unsafe string Place(string drive)
+    {
+        if (Target(drive[..2]) is not { } target || !target.StartsWith(@"\Device\HarddiskVolume", StringComparison.Ordinal) && !target.StartsWith(@"\??\", StringComparison.Ordinal)) return ""; // One in the network may take forever to answer.
+        using Microsoft.Win32.SafeHandles.SafeFileHandle folder = CreateFileW(drive, 0, 7, 0, 3, 0x02000000, 0); // Only to ask about it. This is what opens a folder.
+        char* room = stackalloc char[2048];
+        return folder.IsInvalid || GetFinalPathNameByHandleW(folder, room, 2048, 2) is 0 or >= 2048 ? "" : new string(room).TrimEnd('\\');
+    }
+
+    [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)] private static partial Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, uint share, nint security, uint how, uint flags, nint like);
+    [LibraryImport("kernel32.dll")] private static unsafe partial uint GetFinalPathNameByHandleW(Microsoft.Win32.SafeHandles.SafeFileHandle file, char* to, uint room, uint how);
+
     internal static unsafe string? Target(string letter)
     {
         char* room = stackalloc char[1024];

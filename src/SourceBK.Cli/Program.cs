@@ -306,7 +306,7 @@ try
             List<(string Name, string Folder, There State)> places = library.Places(entry);
             foreach ((string name, string folder, There state) in places) Console.WriteLine($"  {name}: {Lang.Addons.How(state)}\n    {folder}");
             if (places.Count == 0) Console.WriteLine(host.Mark != null ? Lang.Addons.Projects(0) : Lang.Addons.NotFound(host.Name));
-            if (places.Exists(p => p.State == There.Yes)) Console.WriteLine(Lang.Addons.Next(host.Id));
+            if (places.Exists(p => p.State == There.Yes) && host.Then.Length > 0) Console.WriteLine(host.Then);
             return 0;
         }
         case "category" or "tags":

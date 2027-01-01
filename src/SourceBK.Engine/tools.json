@@ -1187,7 +1187,14 @@
               }
             ],
             "bin": "rustc-1.100.0-x86_64-pc-windows-msvc/rustc/bin",
-            "exe": "cargo.exe"
+            "exe": "cargo.exe",
+            "env": {
+              "RUSTC_WRAPPER": "{folder}/rustc-1.100.0-x86_64-pc-windows-msvc/rustc/bin/starter.exe"
+            },
+            "add": [
+              "bundled:rust/starter.exe -> rustc-1.100.0-x86_64-pc-windows-msvc/rustc/bin/starter.exe",
+              "bundled:rust/paths.obj -> rustc-1.100.0-x86_64-pc-windows-msvc/rustc/bin/paths.obj"
+            ]
           }
         }
       },
@@ -1212,7 +1219,14 @@
               }
             ],
             "bin": "rustc-1.89.0-x86_64-pc-windows-msvc/rustc/bin",
-            "exe": "cargo.exe"
+            "exe": "cargo.exe",
+            "env": {
+              "RUSTC_WRAPPER": "{folder}/rustc-1.89.0-x86_64-pc-windows-msvc/rustc/bin/starter.exe"
+            },
+            "add": [
+              "bundled:rust/starter.exe -> rustc-1.89.0-x86_64-pc-windows-msvc/rustc/bin/starter.exe",
+              "bundled:rust/paths.obj -> rustc-1.89.0-x86_64-pc-windows-msvc/rustc/bin/paths.obj"
+            ]
           }
         }
       },
@@ -1237,7 +1251,14 @@
               }
             ],
             "bin": "rustc-1.79.0-x86_64-pc-windows-msvc/rustc/bin",
-            "exe": "cargo.exe"
+            "exe": "cargo.exe",
+            "env": {
+              "RUSTC_WRAPPER": "{folder}/rustc-1.79.0-x86_64-pc-windows-msvc/rustc/bin/starter.exe"
+            },
+            "add": [
+              "bundled:rust/starter.exe -> rustc-1.79.0-x86_64-pc-windows-msvc/rustc/bin/starter.exe",
+              "bundled:rust/paths.obj -> rustc-1.79.0-x86_64-pc-windows-msvc/rustc/bin/paths.obj"
+            ]
           }
         }
       }

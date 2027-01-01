@@ -3,6 +3,7 @@
   "name": "Rust",
   "summary": "a program written in Rust (Cargo.toml)",
   "order": 40,
+  "unless": ["src-tauri/*", "*/src-tauri/*"],
   "read": {
     "folder": {
       "first": [

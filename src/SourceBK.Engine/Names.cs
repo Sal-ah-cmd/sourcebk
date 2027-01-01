@@ -35,7 +35,8 @@ sealed partial class Names : IDisposable
     {
         who = WindowsProcess.Identity(cage).Value;
         string me = System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value;
-        if (!ConvertStringSecurityDescriptorToSecurityDescriptorW($"D:(A;;GA;;;{me})(A;;0x3;;;{who})S:(ML;;NW;;;LW)", 1, out nint rules, 0)) return; // In a cage they can be looked up, and not changed.
+        if (!ConvertStringSecurityDescriptorToSecurityDescriptorW($"D:(A;;GA;;;{me})(A;;0x3;;;{who})", 1, out nint rules, 0)) return; // In a cage they can be looked up, and not changed.
+        if (!ConvertStringSecurityDescriptorToSecurityDescriptorW($"D:(A;;GA;;;{me})(A;;0x1;;;{who})", 1, out nint look, 0)) { LocalFree(rules); return; }
         try
         {
             About about = new() { Length = sizeof(About), Kind = 0x40, Rules = rules };
@@ -53,14 +54,14 @@ sealed partial class Names : IDisposable
                 fixed (char* n = name, t = target)
                 {
                     Text called = new() { Length = (ushort)(name.Length * 2), Room = (ushort)(name.Length * 2), At = (nint)n }, means = new() { Length = (ushort)(target.Length * 2), Room = (ushort)(target.Length * 2), At = (nint)t };
-                    About its = new() { Length = sizeof(About), In = made, Name = (nint)(&called), Kind = 0x40, Rules = rules };
+                    About its = new() { Length = sizeof(About), In = made, Name = (nint)(&called), Kind = 0x40, Rules = look };
                     if (NtCreateSymbolicLinkObject(out nint link, 0xF0001, &its, &means) < 0) return false;
                     kept.Add(link);
                     return true;
                 }
             }
         }
-        finally { LocalFree(rules); }
+        finally { LocalFree(rules); LocalFree(look); }
     }
 
     /// <summary>Windows checks every use of memory of a program that's watched, which takes long. This says that nobody wants to know.</summary>

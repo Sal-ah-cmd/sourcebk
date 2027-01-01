@@ -80,22 +80,22 @@ foreach ($one in @{ Link = 'https://github.com/openstyles/stylus'; Id = 'stylus'
     & $sourcebk remove $one.Id | Out-Null
 }
 
-# A game for the Game Boy, and what plays it
+# A file that another program opens: here a game for the Game Boy, which is what a plugin knows about
 Said (& $sourcebk add https://github.com/AntonioND/ucity)
 Said (& $sourcebk build ucity 2>&1)
 $game = Record 'ucity'
 Check 'the game is built, and only the game' ($game.start -eq 'ucity.gbc' -and @($game.files.PSObject.Properties).Count -eq 1)
 Check 'it is a real one' (([IO.File]::ReadAllBytes("$home2\programs\ucity\app\ucity.gbc")[0x104..0x107] -join ' ') -eq '206 237 102 102')
 Said (& $sourcebk open ucity 2>&1)
-Check 'nothing plays it yet, and it says so' ($LASTEXITCODE -ne 0)
+Check 'nothing opens it yet, and it says so' ($LASTEXITCODE -ne 0)
 $window = Start-Process "$app\SourceBK.exe" -PassThru
 Press $window 'ucity' 30
-Press $window 'Play ucity' 20
-Check 'the window asks what plays it' ($null -ne (WaitFor $window 'This is a game for the Game Boy Color' 20))
+Press $window 'Open ucity' 20
+Check 'the window asks what opens it' ($null -ne (WaitFor $window 'What opens Game Boy Color games?' 20))
 Start-Sleep 1
-Picture 'fixing, a game that nothing plays'
+Picture 'fixing, a file that nothing opens'
 Close-Window $window
-Said (& $sourcebk player ucity "$env:SystemRoot\System32\notepad.exe")
+Said (& $sourcebk open-with ucity "$env:SystemRoot\System32\notepad.exe")
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Programs'))\SourceBK\ucity.lnk")
 Check 'its shortcut goes through SourceBK' ($link.TargetPath -match 'SourceBK\.exe$' -and $link.Arguments -eq '--open ucity')
 $before = (Get-Process).Id

@@ -54,6 +54,7 @@ static partial class Crates
         // What was there for another version and isn't needed anymore goes. All others stay where they are.
         HashSet<string> wanted = [.. usual.Select(Folder)];
         Directory.CreateDirectory(all);
+        Directory.CreateDirectory(kept);
         foreach (string there in Directory.GetDirectories(all)) if (!wanted.Contains(Path.GetFileName(there))) Files.Delete(there);
         int done = 0;
         void Said() => say(new(Lang.Build.DownloadingParts, Lang.Build.PartsSoFar(Math.Min(done + 1, parts.Count), parts.Count), done * 100 / Math.Max(1, parts.Count)));

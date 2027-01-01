@@ -22,8 +22,8 @@ Click 'Light:*'
 Picture 'installer light'
 Click 'Custom:*'
 Picture 'installer custom'
-Click 'Tested recipes:*'
-Picture 'installer custom, without recipes'
+Click 'Tested programs:*'
+Picture 'installer custom, without tested programs'
 Click 'Full:*'
 Picture 'installer full'
 Get-Process | Where-Object { $_.Path -like '*SourceBK-Setup*' } | Stop-Process -Force
@@ -31,14 +31,15 @@ Start-Sleep 2
 if ($Look) { if ($problems) { exit 1 } else { exit 0 } }
 
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=custom', '/COMPONENTS=app' -Wait
-Check 'custom can leave everything else out' ((Test-Path "$app\SourceBK.exe") -and -not (Test-Path "$app\recipes") -and -not (Test-Path "$app\command"))
+Check 'custom can leave everything else out' ((Test-Path "$app\SourceBK.exe") -and -not (Test-Path "$app\plugins") -and -not (Test-Path "$app\command"))
 $window = Start-Process "$app\SourceBK.exe" -PassThru
 Check 'and the window opens without recipes' ($null -ne (WaitFor $window 'Choose a folder' 30))
 Picture 'without the list of recipes'
 [void]$window.CloseMainWindow(); [void]$window.WaitForExit(10000)
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER', '/TYPE=light', '/LOG=light.txt' -Wait
-Check 'light installs' (Test-Path "$app\recipes\pixelorama.json")
+Check 'light installs' (Test-Path "$app\plugins\tested\recipes\pixelorama.json")
 Check 'light has no command' (-not (Test-Path "$app\command"))
+Check 'nor console games, but add-ons' (-not (Test-Path "$app\plugins\games") -and (Test-Path "$app\plugins\add-ons\plugin.json"))
 Check 'light goes without the library' (Test-Path "$app\light")
 $window = Start-Process "$app\SourceBK.exe" -PassThru
 Check 'light starts with adding a program' ($null -ne (WaitFor $window 'Link to the source code' 30))
@@ -52,7 +53,8 @@ Check 'in the Start menu' (Test-Path "$menu\SourceBK.lnk")
 # As SourceBK 0.3.0 left it, which called this type something else
 Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6E2B7F0C-3C8B-4C0E-9B8C-53A1D7F2B6A4}_is1' 'Inno Setup: Setup Type' 'everything'
 Start-Process publish/SourceBK-Setup.exe '/VERYSILENT', '/CURRENTUSER' -Wait
-Check 'full has the command and the recipes' ((Test-Path "$app\command\sourcebk.exe") -and (Test-Path "$app\recipes\pixelorama.json"))
+Check 'full has the command and the recipes' ((Test-Path "$app\command\sourcebk.exe") -and (Test-Path "$app\plugins\tested\recipes\pixelorama.json"))
+Check 'and all plugins' (Test-Path "$app\plugins\games\types\gameboy.json")
 Check 'and the library' (-not (Test-Path "$app\light"))
 Check 'and it is on the path' ((Get-ItemProperty HKCU:\Environment).Path -like "*$app\command*")
 & "$app\command\sourcebk.exe" recipes

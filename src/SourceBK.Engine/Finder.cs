@@ -7,7 +7,7 @@ namespace SourceBK;
 public static partial class Finder
 {
     [GeneratedRegex(@"(^|[^a-z])(unit)?(tests?|bench(mark)?|examples?|demo|gen|setup|install(er)?|uninst\w*|unins\d*|crashpad|crash\w*|updater?|helper|console|cli|server|service|worker|tool|compiler|deploy|launcher|sample|sandbox)([^a-z]|$)", RegexOptions.IgnoreCase)] private static partial Regex Side();
-    [GeneratedRegex(@"(^|/)(CMakeFiles|node_modules|\.git|_deps|vcpkg_installed|obj|tests?|\.sconf_temp|win-unpacked/resources)(/|$)", RegexOptions.IgnoreCase)] private static partial Regex Elsewhere();
+    [GeneratedRegex(@"(^|/)(CMakeFiles|node_modules|\.git|_deps|vcpkg_installed|obj|tests?|\.sconf_temp|win-unpacked/resources|site-packages|python/pythonw?\.exe)(/|$)", RegexOptions.IgnoreCase)] private static partial Regex Elsewhere();
     [GeneratedRegex(@"\.(obj|o|ninja|ilk|exp|lib|a|pdb|iobj|ipdb|recipe|tlog|log|pch|gch|d|dblite)$|^(CMakeCache\.txt|cmake_install\.cmake|Makefile|CMakeFiles|CTestTestfile\.cmake|compile_commands\.json|\.ninja_\w+|obj|build_deps|lib_cache|\.sconsign.*)$", RegexOptions.IgnoreCase)] private static partial Regex Leftover();
 
     [GeneratedRegex(@"(^|[-_.])(unit)?tests?\.exe$", RegexOptions.IgnoreCase)] private static partial Regex Test();

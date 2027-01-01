@@ -4,7 +4,7 @@ name: Look
 on:
   push:
     branches: [main]
-    paths: ["src/**", "tests/SourceBK.Pictures/**", "recipes/**", ".github/workflows/look.yml"]
+    paths: ["src/**", "tests/SourceBK.Pictures/**", "plugins/**", ".github/workflows/look.yml"]
   workflow_dispatch:
 
 permissions:

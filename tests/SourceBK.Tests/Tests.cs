@@ -134,6 +134,7 @@ Group("door", () => { Doors.Words(Equal); Doors.Through(Equal, Path.Combine(temp
 Group("news", () => { Telling.Read(Equal); Telling.Between(Equal, Path.Combine(temp, "news")); });
 Group("locked", () => Lockers.Kept(Equal, Path.Combine(temp, "locked")));
 Group("fixing", () => { Fixings.Helps(Equal); Fixings.Reads(Equal); Fixings.Stops(Equal, Path.Combine(temp, "fixing")); Fixings.Owns(Equal, Path.Combine(temp, "owns")); });
+Group("languages", () => { Tongues.Kinds(Equal); Tongues.Parts(Equal, Path.Combine(temp, "parts of a project")); });
 Group("plugins", () => Plugs.All(Equal, Path.Combine(temp, "plugins")));
 Group("open with", () => { Hands.Kind(Equal, Path.Combine(temp, "kinds of files")); Hands.Roms(Equal, Path.Combine(temp, "files for others")); });
 Group("extensions", () => { Used.Allowed(Equal); Used.Extending(Equal, Path.Combine(temp, "extensions")); });

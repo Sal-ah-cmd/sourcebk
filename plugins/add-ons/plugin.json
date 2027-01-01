@@ -8,27 +8,56 @@
     {
       "id": "godot",
       "name": "Godot",
-      "mark": "project.godot"
+      "mark": "project.godot",
+      "then": "Then turn it on in Godot: Project > Project Settings > Plugins."
     },
     {
       "id": "blender",
       "name": "Blender",
-      "program": "blender.exe"
+      "program": "blender.exe",
+      "then": "Then turn it on in Blender: Edit > Preferences > Add-ons. If Blender is open, start it again first."
     },
     {
       "id": "krita",
       "name": "Krita",
-      "program": "krita.exe"
+      "program": "krita.exe",
+      "then": "Then turn it on in Krita: Settings > Configure Krita > Python Plugin Manager, and start Krita again."
     },
     {
       "id": "aseprite",
       "name": "Aseprite",
-      "program": "aseprite.exe"
+      "program": "aseprite.exe",
+      "then": "Aseprite uses it from its next start. It's listed under Edit > Preferences > Extensions."
     },
     {
       "id": "vscode",
       "name": "VS Code",
-      "program": "Code.exe"
+      "program": "Code.exe",
+      "then": "VS Code uses it right away, or after \"Developer: Reload Window\"."
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "program": "Obsidian.exe",
+      "mark": ".obsidian",
+      "with": "manifest.json",
+      "called": "\"minAppVersion\"[\\s\\S]*\"id\"\\s*:\\s*\"([A-Za-z0-9_-]+)\"|\"id\"\\s*:\\s*\"([A-Za-z0-9_-]+)\"[\\s\\S]*\"minAppVersion\"",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ],
+      "place": ".obsidian/plugins",
+      "then": "Then turn it on in Obsidian: Settings > Community plugins."
+    },
+    {
+      "id": "kodi",
+      "name": "Kodi",
+      "program": "kodi.exe",
+      "with": "addon.xml",
+      "called": "<addon\\b[^>]*\\bid=\"([A-Za-z0-9._-]+)\"",
+      "place": "{appdata}/Kodi/addons",
+      "then": "Then turn it on in Kodi: Settings > Add-ons > My add-ons. If Kodi is open, start it again first."
     }
   ]
 }

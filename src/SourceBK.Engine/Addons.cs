@@ -19,6 +19,7 @@ public sealed record Host
     public string? Called { get; set; }
     public List<string> Files { get; set; } = []; // What belongs to it, next to that file. Without this, everything does.
     public string Place { get; set; } = "";
+    public string Then { get; set; } = "";       // What the user still has to do in that program.
 
     /// <summary>Also those of plugins that are off. What's in a program already is looked after all the same.</summary>
     public static IEnumerable<Host> All => Plugins.All.SelectMany(p => p.About.Hosts);
@@ -47,6 +48,7 @@ public sealed partial class AddonDestination(Home home) : IDestination
     [GeneratedRegex(@"^bl_info\s*=\s*\{", RegexOptions.Multiline)] private static partial Regex Old();
     [GeneratedRegex(@"^X-KDE-Library\s*=\s*([A-Za-z0-9_]{1,80})\s*$", RegexOptions.Multiline)] private static partial Regex Library();
     [GeneratedRegex(@"[^A-Za-z0-9_]+")] private static partial Regex NotWord();
+    [GeneratedRegex(@"^[A-Za-z0-9][A-Za-z0-9._ -]{0,80}$")] private static partial Regex Named();
     [GeneratedRegex(@"(^|/)(\.[^/]*|__pycache__|node_modules|tests?|docs?|examples?)(/|$)", RegexOptions.IgnoreCase)] private static partial Regex Aside();
     [GeneratedRegex(@"""res://([^""]+)""")] private static partial Regex Library2();
 
@@ -95,6 +97,19 @@ public sealed partial class AddonDestination(Home home) : IDestination
         if (For("aseprite"))
             foreach (string file in files.Where(f => f.Split('/')[^1] == "package.json").Take(20))
                 if (Aseprite(Read(Path.Combine(folder, file))) is { } called) return new(Host.Of("aseprite")!, "{appdata}/Aseprite/extensions", All(In(file), called));
+        // All others, as a plugin describes them.
+        foreach (Host one in Host.All.Where(h => h is { With.Length: > 0, Called: not null } && For(h.Id)))
+            foreach (string file in files.Where(f => f.Split('/')[^1] == one.With).Take(20))
+            {
+                string its;
+                try { its = Regex.Match(Read(Path.Combine(folder, file)), one.Called!, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2)) is { Success: true } m ? m.Groups.Cast<Group>().Skip(1).FirstOrDefault(g => g.Success)?.Value ?? "" : ""; }
+                catch (RegexMatchTimeoutException) { continue; }
+                if (!Named().IsMatch(its) || its.EndsWith('.')) continue;
+                List<(string, string)> parts = All(In(file), one.Mark == null ? its : $"{one.Place}/{its}");
+                if (one.Files.Count > 0) parts = [.. parts.Where(p => Path.GetDirectoryName(p.Item1)!.Replace('\\', '/') == In(file) && one.Files.Contains(Path.GetFileName(p.Item1), StringComparer.OrdinalIgnoreCase))];
+                if (one.Files.Count > 0 && !parts.Exists(p => Path.GetFileName(p.Item1).Equals(one.Files[0], StringComparison.OrdinalIgnoreCase))) continue; // The first one is what it can't be without.
+                return new(one, one.Mark == null ? one.Place : "", parts);
+            }
         return null;
     }
 
@@ -216,7 +231,7 @@ public sealed partial class AddonDestination(Home home) : IDestination
     internal static void Give(Entry entry, string folder, bool instead)
     {
         if (For(entry) is not { } target) throw new Problem(Lang.Addons.NoProgram);
-        if (target.Host.Mark is { } mark && !File.Exists(Path.Combine(folder, mark))) throw new Problem(Lang.Addons.NoProject(folder, target.Host.Name));
+        if (target.Host.Mark is { } mark && !Path.Exists(Path.Combine(folder, mark))) throw new Problem(Lang.Addons.NoProject(folder, target.Host.Name));
         entry = Whole(entry);
         Put noted = Noted(entry);
         if (target.Host.Id == VsCode.Id)

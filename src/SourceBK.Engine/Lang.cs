@@ -728,24 +728,19 @@ public static class Lang
     public static class Addons
     {
         public const string NeedsBuilding = "This add-on has parts in C++ that have to be built first. SourceBK can't do that yet. If its makers publish it finished, you can use theirs.", NoProgram = "SourceBK doesn't know which program this add-on is for.", Title = "Where it goes",
-            NotForCode = "This isn't an extension for VS Code.", Pick = "Pick a project", PickTitle = "Pick the folder of your project", Add = "Put it in", Take = "Take it out", Replace = "Replace it", In = "It's in there.", Out = "It's not in there.", Old = "An older version is in there.",
+            NotForCode = "This isn't an extension for VS Code.", Pick = "Pick a folder", PickTitle = "Pick the folder you work in", Add = "Put it in", Take = "Take it out", Replace = "Replace it", In = "It's in there.", Out = "It's not in there.", Old = "An older version is in there.",
             Lost = "It was in there, but someone has removed it.", Another = "There's one already that SourceBK didn't put there. If you replace it, that one goes into the Recycle Bin.", Again = "Put it in again", PickFolder = "Pick another folder";
         public static string None(string? program) => program == null ? "There's no add-on in what was built." : $"There's no add-on for {program} in what was built.";
         public static string For(string program) => $"An add-on for {program}";
-        public static string NoProject(string folder, string program) => $"{folder} isn't a {program} project.";
+        public static string NoProject(string folder, string program) => $"{folder} isn't a folder that {program} works in.";
         public static string LeadsAway(string file) => $"{file} leads to another place on this PC, so nothing was put there.";
         public static string Foreign(string file) => $"{file} is there already, and it isn't from SourceBK.";
         public static string CodeSaid(string said) => said.Length == 0 ? "VS Code didn't take it, and didn't say why." : $"VS Code didn't take it: {said}";
         public static string Apart(string name) => $"{name}, with its own settings";
         public static string LockedIn(string name) => $"{name}, locked in";
         public static string NotFound(string program) => $"SourceBK didn't find {program} on this PC. Start it once, so that it makes its folder, or pick the folder yourself.";
-        public static string Next(string host) => host switch
-        {
-            "godot" => "Then turn it on in Godot: Project > Project Settings > Plugins.", "blender" => "Then turn it on in Blender: Edit > Preferences > Add-ons. If Blender is open, start it again first.", "krita" => "Then turn it on in Krita: Settings > Configure Krita > Python Plugin Manager, and start Krita again.",
-            "aseprite" => "Aseprite uses it from its next start. It's listed under Edit > Preferences > Extensions.", "vscode" => "VS Code uses it right away, or after \"Developer: Reload Window\".", _ => "",
-        };
         public static string How(There state) => state switch { There.Yes => In, There.Older => Old, There.Foreign => Another, There.Gone => Lost, _ => Out };
-        public static string Projects(int count) => count == 0 ? "It isn't in any of your projects yet." : count == 1 ? "In 1 project" : $"In {count} projects";
+        public static string Projects(int count) => count == 0 ? "It isn't in any of your folders yet." : count == 1 ? "In 1 folder" : $"In {count} folders";
         public static string Into(int count) => count == 0 ? "Not put in yet" : count == 1 ? "In 1 place" : $"In {count} places";
         public static string Now(string name, string folder, bool on) => on ? $"{name} is in {folder} now." : $"{name} isn't in {folder} anymore.";
     }

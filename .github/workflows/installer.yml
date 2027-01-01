@@ -2,12 +2,12 @@ name: Installer
 
 # Makes the installer, then installs, opens, uses and uninstalls it like a user would, and has it build a hostile project.
 # "look" only makes pictures of the installer, "update" only lets SourceBK update itself, and "attack", "versions", "staying" and
-# "moving", "kinds", "own" and "locked" only do that part.
+# "moving", "kinds", "own", "locked", "fixing" and "languages" only do that part.
 # The installer is only kept if all of it went well.
 on:
   workflow_dispatch:
     inputs:
-      what: { type: choice, options: [all, look, update, attack, versions, staying, moving, kinds, own, locked, used, used-short, fixing, makers], default: all }
+      what: { type: choice, options: [all, look, update, attack, versions, staying, moving, kinds, own, locked, used, used-short, fixing, languages, makers], default: all }
 
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
         id: bundled
         with:
           path: tools/bundled
-          key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*', 'tools/shim/*', 'tools/door/*') }}
+          key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*', 'tools/shim/*', 'tools/door/*', 'tools/rust/*') }}
       - name: Build the tools that come along
         if: ${{ inputs.what != 'look' && steps.bundled.outputs.cache-hit != 'true' }}
         shell: pwsh
@@ -83,10 +83,14 @@ jobs:
         if: ${{ inputs.what == 'all' || startsWith(inputs.what, 'used') }}
         shell: pwsh
         run: ${{ inputs.what == 'used' && 'installer/used.ps1 -Long' || 'installer/used.ps1' }}
-      - name: Failed builds and games
+      - name: Failed builds, and files for other programs
         if: ${{ inputs.what == 'all' || inputs.what == 'fixing' }}
         shell: pwsh
         run: installer/fixing.ps1
+      - name: Plugins, Rust, Go and Python
+        if: ${{ inputs.what == 'all' || inputs.what == 'languages' }}
+        shell: pwsh
+        run: installer/languages.ps1
       - name: What makers publish
         if: ${{ inputs.what == 'makers' }}
         shell: pwsh
@@ -119,7 +123,7 @@ jobs:
         id: bundled
         with:
           path: tools/bundled
-          key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*', 'tools/shim/*', 'tools/door/*') }}
+          key: bundled-${{ hashFiles('tools/build.ps1', 'tools/git/*', 'tools/shim/*', 'tools/door/*', 'tools/rust/*') }}
       - name: Build the tools that come along
         if: ${{ steps.bundled.outputs.cache-hit != 'true' }}
         shell: pwsh

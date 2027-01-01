@@ -59,7 +59,7 @@ $game = "$env:USERPROFILE\Documents\My game"
 New-Item -ItemType Directory -Force $game | Out-Null
 Set-Content "$game\project.godot" "config_version=5`n`n[application]`n`nconfig/name=""My game""`n`n[editor_plugins]`n`nenabled=PackedStringArray(""res://addons/dialogue_manager/plugin.cfg"")`n"
 $id = Add-One 'https://github.com/nathanhoad/godot_dialogue_manager'
-Check 'it knows the program, but not the project' ("$(Do-It places $id)" -match 'An add-on for Godot.*any of your projects yet')
+Check 'it knows the program, but not the project' ("$(Do-It places $id)" -match 'An add-on for Godot.*any of your folders yet')
 Show (Do-It places $id add $env:USERPROFILE\Pictures)
 Check 'not into just any folder' ($code -ne 0 -and -not (Test-Path "$env:USERPROFILE\Pictures\addons"))
 Show (Do-It places $id add $game)

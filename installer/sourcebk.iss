@@ -44,7 +44,9 @@ Light=Light: one program that stays updated
 Full=Full: a library of programs, with all parts
 Custom=Custom: pick the parts yourself
 App=SourceBK, with everything that keeps builds locked in
-Recipes=Tested recipes: the steps for programs that are known to build
+Recipes=Tested programs: the steps for some that are known to build
+Addons=Add-ons for other programs: builds them and puts them in place
+Games=Console games: builds Game Boy games and opens them in an emulator
 Command=The sourcebk command, for terminals and scripts
 Desktop=Put SourceBK on the desktop
 Open=Open SourceBK
@@ -58,6 +60,8 @@ Name: "custom"; Description: "{cm:Custom}"; Flags: iscustom
 [Components]
 Name: "app"; Description: "{cm:App}"; Types: light full custom; Flags: fixed
 Name: "recipes"; Description: "{cm:Recipes}"; Types: light full
+Name: "addons"; Description: "{cm:Addons}"; Types: light full
+Name: "games"; Description: "{cm:Games}"; Types: full
 Name: "command"; Description: "{cm:Command}"; Types: full
 
 [Tasks]
@@ -65,8 +69,10 @@ Name: "desktop"; Description: "{cm:Desktop}"; Flags: unchecked
 
 [Files]
 #ifndef Look
-Source: "..\publish\app\*"; DestDir: "{app}"; Excludes: "*.pdb,\recipes"; Flags: ignoreversion recursesubdirs; Components: app
-Source: "..\publish\app\recipes\*"; DestDir: "{app}\recipes"; Flags: ignoreversion; Components: recipes
+Source: "..\publish\app\*"; DestDir: "{app}"; Excludes: "*.pdb,\plugins"; Flags: ignoreversion recursesubdirs; Components: app
+Source: "..\publish\app\plugins\tested\*"; DestDir: "{app}\plugins\tested"; Flags: ignoreversion recursesubdirs; Components: recipes
+Source: "..\publish\app\plugins\add-ons\*"; DestDir: "{app}\plugins\add-ons"; Flags: ignoreversion recursesubdirs; Components: addons
+Source: "..\publish\app\plugins\games\*"; DestDir: "{app}\plugins\games"; Flags: ignoreversion recursesubdirs; Components: games
 Source: "..\publish\command\sourcebk.exe"; DestDir: "{app}\command"; Flags: ignoreversion; Components: command
 Source: "..\publish\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs; Components: app
 #endif
@@ -78,6 +84,7 @@ Source: "light"; DestDir: "{app}"; Check: IsLight
 Type: files; Name: "{app}\light"
 ; What an older version had and this one doesn't. Nothing of the user's is ever kept in here.
 Type: filesandordirs; Name: "{app}\recipes"
+Type: filesandordirs; Name: "{app}\plugins"
 Type: filesandordirs; Name: "{app}\types"
 Type: filesandordirs; Name: "{app}\bundled"
 
@@ -110,7 +117,7 @@ procedure Choose(Kind: Integer);
 begin
   WizardForm.TypesCombo.ItemIndex := Kind;
   WizardForm.TypesCombo.OnChange(WizardForm.TypesCombo);
-  if Kind = 2 then WizardSelectComponents('recipes,command'); // Custom starts with everything, and you take out what you don't want.
+  if Kind = 2 then WizardSelectComponents('recipes,addons,games,command'); // Custom starts with everything, and you take out what you don't want.
 end;
 
 procedure KindClick(Sender: TObject);
