@@ -92,7 +92,7 @@ sealed class Work(Library library)
     bool running;
 
     /// <summary>True while big downloads should wait for another connection.</summary>
-    bool Metered => !Shell.Still && library.Settings.WaitForHotspot && Network.Metered;
+    bool Metered => library.Settings.WaitForHotspot && Network.Metered;
 
     /// <summary>The next one that can be built right now. Null if all of them have to download something and the connection is a metered one.</summary>
     async Task<Job?> Free()
