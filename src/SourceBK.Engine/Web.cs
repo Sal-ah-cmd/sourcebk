@@ -30,6 +30,27 @@ public static partial class Web
         static bool Of(string folder, string file) => folder.Length == 0 || file.StartsWith(folder + "/", StringComparison.Ordinal);
     }
 
+    /// <summary>True if the page on top of a folder has all of its scripts and styles there, in a way that browsers understand.</summary>
+    internal static bool Whole(string folder)
+    {
+        string first = Path.Combine(folder, First);
+        if (!File.Exists(first) || new FileInfo(first).Length > 4 << 20) return false;
+        int there = 0;
+        try
+        {
+            foreach (Match part in Pages.Parts().Matches(File.ReadAllText(first)))
+            {
+                string name = Uri.UnescapeDataString(part.Groups[1].Value);
+                if (name.Contains(':') || name.StartsWith("//", StringComparison.Ordinal)) continue; // From elsewhere.
+                string at = Path.GetFullPath(Path.Combine(folder, name.TrimStart('/')));
+                if (!Files.Inside(folder, at) || !File.Exists(at) || name.Contains("node_modules/") || Path.GetExtension(name).ToLowerInvariant() is not (".js" or ".mjs" or ".css" or ".ico" or ".png" or ".svg" or ".json" or ".webmanifest")) return false;
+                there++;
+            }
+        }
+        catch (Exception ex) when (ex is RegexMatchTimeoutException or IOException or UriFormatException or ArgumentException) { return false; }
+        return there > 0;
+    }
+
     /// <summary>What the browser shows as its address. Names that end in "localhost" never leave this PC.</summary>
     public static string Address(Entry entry, int port) => $"http://{Named(entry)}:{port}{new Pages(entry.Folder.App).Base}/";
     internal static string Named(Entry entry) => $"{entry.Id}.localhost";
@@ -206,6 +227,7 @@ public sealed partial class Pages
             foreach (Match part in Parts().Matches(File.ReadAllText(first)))
             {
                 string name = Uri.UnescapeDataString(part.Groups[1].Value);
+                if (name[0] != '/' || name.StartsWith("//", StringComparison.Ordinal)) continue;
                 if (files.ContainsKey(name)) return;
                 for (int at = name.IndexOf('/', 1); at > 0; at = name.IndexOf('/', at + 1))
                     if (files.ContainsKey(name[at..])) { Base = name[..at]; return; }
@@ -235,7 +257,7 @@ public sealed partial class Pages
         return page && !Path.HasExtension(path) ? files.GetValueOrDefault("/" + Web.First) : null;
     }
 
-    [GeneratedRegex(@"<(?:script|link)\b[^>]{0,2000}?\b(?:src|href)\s*=\s*[""']?(/[^/""'\s>?#][^""'\s>?#]*)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)] private static partial Regex Parts();
+    [GeneratedRegex(@"<(?:script|link)\b[^>]{0,2000}?\b(?:src|href)\s*=\s*[""']?([^""'\s>?#]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, 2000)] internal static partial Regex Parts();
 }
 
 /// <summary>As much of a web server as it takes to hand out files. It reads nothing but addresses, and changes nothing.</summary>
@@ -410,9 +432,9 @@ public sealed partial class Library
     /// <summary>How a helper that hands out pages is started. Tests put something else here.</summary>
     internal static Action<Entry> Helper { get; set; } = entry =>
     {
-        ProcessStartInfo info = new(Home.Window) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(Home.Window)! };
-        foreach (string arg in new[] { "--serve", entry.Id }) info.ArgumentList.Add(arg);
-        info.Environment["SOURCEBK_HOME"] = Path.GetDirectoryName(Path.GetDirectoryName(entry.Folder.Root));
+        // Started the way Explorer does it. Otherwise it would hold on to what this process writes to, and whoever reads that would wait for the helper to end.
+        ProcessStartInfo info = new(Home.Window) { UseShellExecute = true, WindowStyle = ProcessWindowStyle.Hidden, WorkingDirectory = Path.GetDirectoryName(Home.Window)! };
+        foreach (string arg in new[] { "--serve", entry.Id, Path.GetDirectoryName(Path.GetDirectoryName(entry.Folder.Root))! }) info.ArgumentList.Add(arg);
         try { using (Process.Start(info)) { } }
         catch (global::System.ComponentModel.Win32Exception ex) { throw new Problem(Lang.Library.CouldntOpen(entry.Recipe.Name, ex.Message)); }
     };

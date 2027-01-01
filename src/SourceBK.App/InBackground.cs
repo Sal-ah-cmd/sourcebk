@@ -88,8 +88,10 @@ static class InBackground
     }
 
     /// <summary>Hands out the pages of a program that's made of them, for as long as someone looks at them. Ends by itself.</summary>
-    public static int Serve(string id)
+    public static int Serve(string id, string folder)
     {
+        if (!Directory.Exists(folder)) return 1;
+        Moved(new(folder));
         if (id != new Recipe { Name = id }.Id || new Library(Here).Find(id, true) is not { Installed: not null } entry) return 1;
         return Web.Serve(entry, TimeSpan.FromHours(12), default) ? 0 : 1;
     }

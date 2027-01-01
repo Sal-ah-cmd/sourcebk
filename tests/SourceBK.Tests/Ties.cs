@@ -153,6 +153,16 @@ static class Ties
         equal("pages that nobody has to build", SourceBK.Web.Best(["index.html", "game.js", "docs/index.html", "docs/x.js"], false), "");
         equal("none", SourceBK.Web.Best(["server.js", "views/index.ejs"]), null);
 
+        string slides = Path.Combine(temp, "slides");
+        void Page(string text) => Put(Path.Combine(slides, "index.html"), text);
+        Put(Path.Combine(slides, "dist", "show.js"), "x");
+        Put(Path.Combine(slides, "src", "main.ts"), "x");
+        string Whole(string text) { Page(text); return SourceBK.Web.Whole(slides).ToString(); }
+        equal("a page that only needed its scripts put together", string.Join(' ', new[]
+        {
+            "<script src=\"dist/show.js\"></script><script src=\"https://example.com/x.js\"></script>", "<script src=\"/src/main.ts\"></script>", "<script src=\"dist/gone.js\"></script>", "<script src=\"../../secret.js\"></script>", "<p>nothing",
+        }.Select(Whole)), "True False False False False");
+
         string app = Path.Combine(temp, "pages");
         Put(Path.Combine(app, "index.html"), "<html><head><link rel=\"icon\" href=\"/studio/icon.png\"><script src=\"/studio/assets/a%20b.js\"></script>");
         Put(Path.Combine(app, "assets", "a b.js"), "0123456789");

@@ -2,12 +2,12 @@ name: Installer
 
 # Makes the installer, then installs, opens, uses and uninstalls it like a user would, and has it build a hostile project.
 # "look" only makes pictures of the installer, "update" only lets SourceBK update itself, and "attack", "versions", "staying" and
-# "moving", "kinds", "own", "locked", "fixing" and "languages" only do that part.
+# "moving", "kinds", "own", "locked", "fixing", "languages" and "projects" only do that part.
 # The installer is only kept if all of it went well.
 on:
   workflow_dispatch:
     inputs:
-      what: { type: choice, options: [all, look, update, attack, versions, staying, moving, kinds, own, locked, used, used-short, fixing, languages, makers], default: all }
+      what: { type: choice, options: [all, look, update, attack, versions, staying, moving, kinds, own, locked, used, used-short, fixing, languages, projects, makers], default: all }
 
 permissions:
   contents: read
@@ -91,6 +91,10 @@ jobs:
         if: ${{ inputs.what == 'all' || inputs.what == 'languages' }}
         shell: pwsh
         run: installer/languages.ps1
+      - name: Projects, web apps and collections
+        if: ${{ inputs.what == 'all' || inputs.what == 'projects' }}
+        shell: pwsh
+        run: installer/projects.ps1
       - name: What makers publish
         if: ${{ inputs.what == 'makers' }}
         shell: pwsh

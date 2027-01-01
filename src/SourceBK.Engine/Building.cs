@@ -612,11 +612,14 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             else
             {
                 // Of a project that isn't built, the pages are in its source. Of any other, those are only what they're made from.
-                if (pages && !made && folder == program.Source && recipe.For(system)!.Steps.Count > 0) continue;
-                if ((pages ? Web.Best(files, folder != program.Source || made) : Extensions.Best(folder, files)) is not { } where) continue;
+                // Unless they need nothing more: some only have their scripts put together, next to a page that's ready.
+                bool raw = pages && !made && folder == program.Source && recipe.For(system)!.Steps.Count > 0;
+                if (raw && !Web.Whole(folder)) continue;
+                if ((raw ? "" : pages ? Web.Best(files, folder != program.Source || made) : Extensions.Best(folder, files)) is not { } where) continue;
                 if (folder == program.Fresh && where.Length == 0 && !pages) return;
                 Files.Delete(other);
                 Files.Copy(Path.Combine(folder, where), other, folder == program.Fresh ? program.Fresh : program.Work);
+                if (pages) Files.Delete(Path.Combine(other, "node_modules"));
                 foreach (string hidden in Directory.GetFileSystemEntries(other, ".*")) if (Directory.Exists(hidden)) Files.Delete(hidden); else File.Delete(hidden); // ".git" and the like.
                 log($"{(pages ? "Its pages are" : "The extension is")} in {(where.Length == 0 ? "the folder itself" : where)}");
                 if (pages && Web.Icon(other) is { } icon) Web.Wear(other, icon);
