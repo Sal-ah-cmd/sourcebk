@@ -157,7 +157,7 @@ if ($counts) {
     Check 'over a metered connection, nothing big is downloaded' ((Record squeezer).version -eq 'v1.1.0')
     Said (& $sourcebk update 2>&1)
     $window = Start-Process "$app\SourceBK.exe" -PassThru
-    Press $window 'Updates' 40
+    Press $window 'Squeezer' 40
     Press $window 'Update now' 20
     Press $window 'Building' 10
     Check 'by hand, it waits in line' ($null -ne (WaitFor $window 'Waits for another connection' 20))
