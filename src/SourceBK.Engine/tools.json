@@ -1165,12 +1165,6 @@
   "rust": {
     "name": "Rust",
     "nowhere": true,
-    "sites": [
-      "index.crates.io",
-      "static.crates.io",
-      "crates.io",
-      "github.com"
-    ],
     "versions": [
       {
         "version": "1.100.0",

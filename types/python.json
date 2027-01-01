@@ -27,8 +27,8 @@
       "on": "windows",
       "takes": { "minutes": [1, 3], "megabytes": 400 },
       "tools": { "python": "<python>" },
-      "get": ["python-program get {build} {out} <script>"],
-      "steps": ["python-program wheel {build} {out} <script>", "online: python-program parts {build} {out} <script>", "python-program pack {build} {out} <script>"]
+      "get": ["python-program get {files}/python {out} <script>"],
+      "steps": ["python-program wheel {files}/python {out} <script>", "online: python-program parts {files}/python {out} <script>", "python-program pack {files}/python {out} <script>"]
     }
   }
 }

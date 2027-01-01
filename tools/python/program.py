@@ -26,11 +26,19 @@ def fail(text):
     sys.exit(1)
 
 
+def plain(wanted, where):
+    """Only names and versions. Anything else, such as a link or a folder, could make pip run something while it's online."""
+    for one in wanted:
+        if not re.fullmatch(r'[A-Za-z0-9][\w.-]*\s*(\[[\w\s,.-]*\])?\s*(\(?[<>=!~][^;@/\\]*)?\s*(;[^@/\\]*)?', one.strip()):
+            fail(f'{where} asks for a part in a way that SourceBK doesn\'t allow: {one}')
+    return [one.strip() for one in wanted]
+
+
 def pip(*args, paths=()):
     env = dict(os.environ, PIP_DISABLE_PIP_VERSION_CHECK='1', PIP_NO_INPUT='1', PIP_NO_CACHE_DIR='1', PIP_NO_COLOR='1', PIP_PROGRESS_BAR='off')
     if paths:
         env['PYTHONPATH'] = os.pathsep.join(paths)
-    return subprocess.run([sys.executable, '-m', 'pip', *args], env=env).returncode
+    return subprocess.run([sys.executable, '-P', '-m', 'pip', *args], env=env).returncode
 
 
 def project():
@@ -76,7 +84,7 @@ if what == 'get':
     if name:  # Only a script, with nothing to build.
         sys.exit()
     needs = project().get('build-system', {}).get('requires', ['setuptools', 'wheel'])
-    install(backend, *needs)
+    install(backend, *plain(needs, 'pyproject.toml'))
 
 elif what == 'wheel':
     shutil.rmtree(wheels, True)
@@ -92,13 +100,22 @@ elif what == 'wheel':
 
 elif what == 'parts':
     if name:
-        lists = [f for f in ('requirements.txt',) if os.path.exists(f)]
-        if lists:
-            install(parts, *(a for f in lists for a in ('-r', f)))
+        needs = project().get('project', {}).get('dependencies', [])
+        if os.path.exists('requirements.txt'):
+            with open('requirements.txt', encoding='utf-8-sig') as file:
+                needs = [re.sub(r'(^|\s)#.*', '', line).split(' --hash')[0].rstrip(' \\') for line in file]
+        needs = plain([n for n in needs if n.strip() and not n.strip().startswith('--hash')], 'The project')
+        if needs:
+            install(parts, *needs)
         else:
             os.makedirs(parts, exist_ok=True)
     else:
-        install(parts, *glob.glob(os.path.join(wheels, '*.whl')))
+        made = glob.glob(os.path.join(wheels, '*.whl'))
+        for one in made:
+            with zipfile.ZipFile(one) as zip:
+                about = next(n for n in zip.namelist() if n.endswith('.dist-info/METADATA'))
+                plain([line.split(':', 1)[1] for line in zip.read(about).decode().split('\n\n')[0].splitlines() if line.startswith('Requires-Dist:')], 'The project')
+        install(parts, *made)
 
 elif what == 'pack':
     shutil.rmtree(out, True)

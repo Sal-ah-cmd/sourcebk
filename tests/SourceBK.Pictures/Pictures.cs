@@ -1368,7 +1368,7 @@ shell.Go(Tab.Plugins);
 Wait(1);
 Picture("plugins", 900);
 Check("the plugins are there", Has("Console games") && Has("Tested programs") && Has("Add-ons for other programs") && Has(Lang.Plugins.FromFolder) && !Has(Lang.Plugins.PutBack));
-Click(Lang.Plugins.Switch("Console games"));
+Find<Avalonia.Controls.Primitives.ToggleButton>(Lang.Plugins.Switch("Console games")).IsChecked = false;
 Wait(1);
 Check("one can be switched off", !library.Settings.Plugins.ContainsKey("tested") && library.Settings.Plugins.GetValueOrDefault("games") == Plugins.Off && !Toolbox.Catalog.ContainsKey("rgbds"));
 Click(Lang.Plugins.MoreAbout("Console games"));

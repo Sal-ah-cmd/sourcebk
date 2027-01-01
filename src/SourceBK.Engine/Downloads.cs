@@ -98,6 +98,26 @@ public static class Downloads
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { throw Explain(ex, url, cancel); }
     }
 
+    /// <summary>A small file, in one go. Tried again twice if the connection drops. For many of them at once.</summary>
+    public static void Fetch(string url, string file, CancellationToken cancel)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        for (int attempt = 1; ; attempt++)
+            try
+            {
+                using HttpRequestMessage ask = new(HttpMethod.Get, url);
+                using HttpResponseMessage answer = Client.Send(ask, HttpCompletionOption.ResponseHeadersRead, cancel);
+                answer.EnsureSuccessStatusCode();
+                if (answer.RequestMessage!.RequestUri!.Scheme != "https") throw new Problem(Lang.Download.NotSafe(new Uri(url).Host));
+                using Stream from = answer.Content.ReadAsStream(cancel);
+                using FileStream to = File.Create(file);
+                from.CopyTo(to);
+                return;
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException && attempt < 3 && !cancel.IsCancellationRequested) { Thread.Sleep(attempt * 1000); }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { throw Explain(ex, url, cancel); }
+    }
+
     static Exception Explain(Exception ex, string url, CancellationToken cancel) =>
         cancel.IsCancellationRequested ? new OperationCanceledException(cancel) : ex as Problem ?? (ex is HttpRequestException { StatusCode: HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests } && url.StartsWith("https://api.", StringComparison.Ordinal) ? new Problem(Lang.Download.TooOften(new Uri(url).Host[4..])) : null) ?? new Problem(Lang.Download.Couldnt(new Uri(url).Host, ex.Message));
 

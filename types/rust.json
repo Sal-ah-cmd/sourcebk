@@ -9,8 +9,8 @@
         { "in": "src/main.rs", "take": "file", "as": "." },
         { "in": "Cargo.toml", "find": "^\\[\\[bin\\]\\]", "take": "file", "as": "." },
         { "in": ["src/bin/*.rs", "src/bin/*/main.rs"], "take": "file", "as": "." },
-        { "in": ["*/src/main.rs", "*/*/src/main.rs"], "take": "above" },
-        { "in": ["*/Cargo.toml", "*/*/Cargo.toml"], "find": "^\\[\\[bin\\]\\]", "take": "folder" }
+        { "in": "**/src/main.rs", "take": "above" },
+        { "in": "**/Cargo.toml", "find": "^\\[\\[bin\\]\\]", "take": "folder" }
       ]
     },
     "cargo": { "in": "<folder>/Cargo.toml", "find": "^\\[package\\]", "take": "file" },
@@ -32,8 +32,8 @@
       "on": "windows",
       "takes": { "minutes": [1, 8], "megabytes": 1500 },
       "tools": { "rust": "<rust>", "msvc": "17+", "cmake": "<cmake>", "ninja": "<cmake>" },
-      "set": { "CARGO_HOME": "{files}/cargo", "CARGO_TARGET_DIR": "{build}", "CARGO_HTTP_CHECK_REVOKE": "false", "CARGO_INCREMENTAL": "0", "CARGO_TERM_COLOR": "never", "CMAKE_GENERATOR": "<generator>", "RUSTC_BOOTSTRAP": "<nightly>" },
-      "get": ["cargo fetch --locked --target x86_64-pc-windows-msvc --manifest-path <folder>/Cargo.toml"],
+      "set": { "CARGO_HOME": "{files}/cargo", "CARGO_TARGET_DIR": "{build}", "CARGO_INCREMENTAL": "0", "CARGO_TERM_COLOR": "never", "CMAKE_GENERATOR": "<generator>", "RUSTC_BOOTSTRAP": "<nightly>" },
+      "get": ["cargo fetch --locked"],
       "steps": ["cargo install --path <folder> --root {out} --locked --offline --no-track --force --jobs {jobs}"]
     }
   }

@@ -200,7 +200,7 @@ public sealed partial record ProjectType
         // Several files can fit. The one that's called like the project is the program; the others are parts or tests of it.
         static bool Has(string text, string? find) => find != null && Regex.IsMatch(text, find, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
         int Score((string File, string Text) hit) => Path.GetFileNameWithoutExtension(hit.File) is var name && hits.Count == 1 ? 0 :
-            Math.Max(Finder.Alike(name, project.Name), Finder.Alike(Path.GetFileName(reading.Take == "above" ? Path.GetDirectoryName(Path.GetDirectoryName(hit.File)) : Path.GetDirectoryName(hit.File)) ?? "", project.Name)) - (Finder.IsSide(name) ? 50 : 0) - (Regex.IsMatch(hit.File, @"(^|/)(tests?|fuzz|samples?|examples?|benchmarks?|tools?|build)/", RegexOptions.IgnoreCase) ? 80 : 0) + (Has(hit.Text, reading.Prefer) ? 30 : 0) - (Has(hit.Text, reading.Avoid) ? 200 : 0);
+            Math.Max(Finder.Alike(name, project.Name), Finder.Alike(Path.GetFileName(reading.Take == "above" ? Path.GetDirectoryName(Path.GetDirectoryName(hit.File)) : Path.GetDirectoryName(hit.File)) ?? "", project.Name)) - (Finder.IsSide(name) ? 50 : 0) - (Regex.IsMatch(hit.File, @"(^|/)(tests?|fuzz|samples?|examples?|benchmarks?|benches|tools?|build|docs?|xtasks?|ci)/", RegexOptions.IgnoreCase) ? 80 : 0) + (Has(hit.Text, reading.Prefer) ? 30 : 0) - (Has(hit.Text, reading.Avoid) ? 200 : 0);
         string file = hits.OrderByDescending(Score).First().File;
         string value = (reading.Take switch
         {

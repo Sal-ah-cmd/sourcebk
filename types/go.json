@@ -11,9 +11,9 @@
         { "in": ["cmd/*/*.go", "cmd/*.go", "src/*.go", "app/*.go"], "find": "\\A(?![\\s\\S]*^//go:build ignore)[\\s\\S]*^package main\\b", "take": "folder", "as": "./<it>" }
       ]
     },
-    "c": { "in": "go.mod", "find": "mattn/go-sqlite3|go-gl/|fyne\\.io/fyne|webview|veandco/go-sdl2|raylib-go|AllenDang/", "take": "file", "as": "1", "or": "0" },
-    "gcc": { "in": "go.mod", "find": "mattn/go-sqlite3|go-gl/|fyne\\.io/fyne|webview|veandco/go-sdl2|raylib-go|AllenDang/", "take": "file", "as": "any", "or": "" },
-    "windows": { "in": "go.mod", "find": "fyne\\.io/fyne|webview|lxn/walk|gioui\\.org|veandco/go-sdl2|raylib-go|ebitengine|hajimehoshi/ebiten|AllenDang/giu", "take": "file", "as": "-H=windowsgui", "or": "" }
+    "c": { "in": "go.mod", "find": "^(?:require)?\\s*(?:fyne\\.io/fyne/v\\d|github\\.com/(?:mattn/go-sqlite3|webview/webview_go|veandco/go-sdl2|gen2brain/raylib-go/raylib|AllenDang/giu|go-gl/\\w+)) \\S+\\s*$", "take": "file", "as": "1", "or": "0" },
+    "gcc": { "in": "go.mod", "find": "^(?:require)?\\s*(?:fyne\\.io/fyne/v\\d|github\\.com/(?:mattn/go-sqlite3|webview/webview_go|veandco/go-sdl2|gen2brain/raylib-go/raylib|AllenDang/giu|go-gl/\\w+)) \\S+\\s*$", "take": "file", "as": "any", "or": "" },
+    "windows": { "in": "go.mod", "find": "^(?:require)?\\s*(?:fyne\\.io/fyne/v\\d|github\\.com/(?:webview/webview_go|lxn/walk|veandco/go-sdl2|gen2brain/raylib-go/raylib|hajimehoshi/ebiten/v\\d|AllenDang/giu)|gioui\\.org) \\S+\\s*$", "take": "file", "as": "-H=windowsgui", "or": "" }
   },
   "builds": {
     "windows-x64": {
@@ -22,7 +22,7 @@
       "tools": { "go": "any", "w64devkit": "<gcc>" },
       "set": { "GOPATH": "{files}/go", "GOCACHE": "{build}/cache", "CGO_ENABLED": "<c>", "GOPROXY": "https://proxy.golang.org" },
       "get": ["go mod download"],
-      "steps": ["go build -trimpath -p {jobs} -ldflags \"-s -w <windows> -X main.version={version}\" -o {out}/<repo>.exe <main>"],
+      "steps": ["go build -trimpath -buildvcs=false -p {jobs} -ldflags \"-s -w <windows> -X main.version={version}\" -o {out}/<repo>.exe <main>"],
       "start": "<repo>.exe"
     }
   }

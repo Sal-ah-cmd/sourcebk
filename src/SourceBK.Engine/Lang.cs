@@ -1135,6 +1135,9 @@ public static class Lang
         public static string WrongDownload(string name) => $"The download of {name} isn't the file it should be, so nothing was built.";
         public static string NoScreen(string program) => $"Windows ended {program} before it could begin (0xC0000142). If a browser or a similar program is open, close it and try again.";
         public static string EndedWith(int code) => $"It ended with {(code is > -1000 and < 1000 ? $"{code}" : $"0x{(uint)code:X8}")}.";
+        public static string PartsSoFar(int now, int all) => $"{now} of {all}";
+        public const string NoLock = "This project doesn't say which versions of its parts it needs. It has no Cargo.lock.";
+        public static string OddPart(string name, string from) => $"The project gets a part called {name} from somewhere that SourceBK doesn't know: {from}";
         public static string PartsFailed(string step) => $"Downloading the project's parts failed at: {step}";
         public static string NotMade(string file) => $"The build finished without making {file}.";
         public static string OtherKeeper(string version, string? was, string now) => $"This project was kept by {was} and is kept by {now} now, so {version} wasn't built.";

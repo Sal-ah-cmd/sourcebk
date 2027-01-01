@@ -75,7 +75,7 @@ sealed unsafe partial class WindowsProcess : IRunning
             string place = "";
             if (launch.Cage != null) { (screen, place) = Screen(sid); lesser = Lesser(); }
             uint flags = NoWindow | UnicodeEnvironment | ExtendedInfo | (launch.Background ? BelowNormal : 0);
-            char[] line = [.. command, '\0'], environment = Block(launch.Env), desktop = [.. place, '\0'];
+            char[] line = [.. command, '\0'], environment = Block(launch.Cage?.Names == null ? launch.Env : Names.Calm(launch.Env)), desktop = [.. place, '\0'];
             ProcessInformation started;
             bool ok;
             int why;

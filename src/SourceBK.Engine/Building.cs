@@ -253,7 +253,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         // another one as soon as any program needs one more library from it.
         string partsFile = Path.Combine(program.Given, "parts.txt"), partsOf = string.Join('\n', [commit, .. entry.Get, .. open ? choices.Scripts is { } agreed ? [new Step(agreed)] : (Step[])[] : scripts ? [entry.Scripts!] : [], .. choices.Sites.Order(StringComparer.Ordinal), .. ready.Where(t => t.Key != "msys2" && !Toolbox.Helper(t.Key)).Select(t => $"{t.Key} {t.Version}")]);
         bool had = (entry.Get.Count > 0 || scripts) && File.Exists(partsFile) && File.ReadAllText(partsFile) == partsOf && File.Exists(Path.Combine(program.Work, "stamp.txt"));
-        if (had) log("Its parts are still here from last time.");
+        if (had) { log("Its parts are still here from last time."); Crates.Again(program); }
         else GetParts();
         void GetParts()
         {
@@ -268,6 +268,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
                     if (step.Otherwise && !before) continue;
                     At = (Stop.Get, entry.Get.IndexOf(step) is >= 0 and int at ? at : entry.Get.Count, step.Command);
                     say(new(Lang.Build.DownloadingParts));
+                    if (Crates.Does(step)) { log($"> {step.Command}"); Crates.Get(program, sources.OfType<GitSource>().FirstOrDefault() ?? new(tools), path => place.Seen(program, path), say, log, cancel); before = false; continue; }
                     before = place.Run(room, step, true, log, cancel) != 0;
                     if (room.Refused.Count > 0) Refuse(room, release, name, before && !step.MayFail);
                     if (before && !step.MayFail) throw new Problem(Lang.Build.PartsFailed(Short(step.Command)));
