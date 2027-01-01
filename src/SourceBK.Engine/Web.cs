@@ -35,7 +35,7 @@ public static partial class Web
     internal static string Named(Entry entry) => $"{entry.Id}.localhost";
 
     /// <summary>The note of the one that hands out the pages right now: which process, and where. Without it, that one ends.</summary>
-    internal static string Note(ProgramFolder program) => Path.Combine(program.Root, "serving.txt");
+    public static string Note(ProgramFolder program) => Path.Combine(program.Root, "serving.txt");
 
     /// <summary>A place that nothing else uses now. What's saved in the browser belongs to it, so it's kept for good.</summary>
     internal static int Free(string id, IReadOnlyCollection<int> taken)
