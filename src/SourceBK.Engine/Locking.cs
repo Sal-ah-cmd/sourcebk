@@ -321,12 +321,13 @@ public sealed partial class Library
         if (how != null && entry.Installed?.Trial == Trial.Never) throw new Problem(Lang.Locked.CantStart(entry.Recipe.Name));
         bool enters = how != null && entry.Choices.Locked == null, exits = how == null && entry.Choices.Locked != null;
         if ((enters || exits) && Running(entry)) throw new Problem(Lang.Library.CloseFirst(entry.Recipe.Name));
+        List<Trace> before = Traces(entry);
         if (enters) { Locking.Bring(entry); Locking.Enter(Now(entry)); }
         foreach (string gone in (entry.Choices.Locked?.Folders ?? []).Except(how?.Folders ?? [], Files.Names)) Locking.Shut(entry.Folder, gone);
         if (exits) { Locking.Closed(entry); Locking.Exit(Now(entry)); }
         entry = Change(entry, c => c with { Locked = how });
         if (exits) Locking.Return(entry.Folder);
-        if (entry.Installed != null) Put(entry); // Its shortcuts have to go through SourceBK now, or not anymore.
+        if (entry.Installed != null) Put(entry, before: before); // Its shortcuts have to go through SourceBK now, or not anymore.
         return entry;
     }
 

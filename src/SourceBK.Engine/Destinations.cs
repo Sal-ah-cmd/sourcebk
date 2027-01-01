@@ -14,6 +14,9 @@ public interface IDestination
     void Place(Entry entry, Settings settings);
     void Remove(Entry entry);
 
+    /// <summary>What there is of it on this PC right now, one by one.</summary>
+    IEnumerable<Trace> Traces(Entry entry);
+
     /// <summary>Has Windows look at the icons again.</summary>
     void Refresh();
 }
@@ -76,8 +79,12 @@ public sealed class ProgramDestination(Home home) : IDestination
             if (File.Exists(Shortcut(entry)) || File.Exists(Mark(entry))) Remove(entry); // It was installed the usual way before.
             return;
         }
-        Directory.CreateDirectory(Menu);
-        Link(entry, Shortcut(entry));
+        if (entry.Choices.Menu == false) Unlink(entry);
+        else
+        {
+            Directory.CreateDirectory(Menu);
+            Link(entry, Shortcut(entry));
+        }
         OnDesktop(entry, entry.Choices.Desktop ?? settings.DesktopShortcuts);
         foreach (string extension in entry.Recipe.Opens.Where(entry.Choices.NotOpens.Contains)) Leave(entry, extension);
         bool changed = false;
@@ -118,11 +125,32 @@ public sealed class ProgramDestination(Home home) : IDestination
         return key?.GetValue("") is string { Length: > 0 } owner ? owner : null;
     }
 
-    public void Remove(Entry entry)
+    public IEnumerable<Trace> Traces(Entry entry)
+    {
+        if (!OperatingSystem.IsWindows()) yield break;
+        if (File.Exists(Shortcut(entry))) yield return new(Trace.Menu, Safe(entry.Recipe.Name));
+        if (File.Exists(Mark(entry)) && Path.GetFileName(File.ReadAllLines(Mark(entry))[0]) is var made && File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), made))) yield return new(Trace.Desktop, Path.GetFileNameWithoutExtension(made));
+        foreach (string extension in entry.Recipe.Opens) if (Offered(entry, extension)) yield return new(Opens(entry, extension) ? Trace.Opens : Trace.Offers, extension);
+    }
+
+    /// <summary>True if Windows has this program in the list of those that can open a kind of file.</summary>
+    static bool Offered(Entry entry, string extension)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        using RegistryKey? key = Registry.CurrentUser.OpenSubKey(Classes + extension + @"\OpenWithProgids");
+        return key?.GetValue(Type(entry)) != null;
+    }
+
+    static void Unlink(Entry entry)
     {
         if (File.Exists(Shortcut(entry))) File.Delete(Shortcut(entry)); // There's no folder either, before the first one.
-        OnDesktop(entry, false);
         if (Directory.Exists(Menu) && !Directory.EnumerateFileSystemEntries(Menu).Any()) Directory.Delete(Menu);
+    }
+
+    public void Remove(Entry entry)
+    {
+        OnDesktop(entry, false);
+        Unlink(entry);
         foreach (string extension in entry.Recipe.Opens) Leave(entry, extension);
         Registry.CurrentUser.DeleteSubKeyTree(Classes + Type(entry), false);
         WindowsShell.Refresh();

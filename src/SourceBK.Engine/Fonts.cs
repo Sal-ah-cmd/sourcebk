@@ -84,6 +84,10 @@ public sealed partial class FontDestination(Home home) : IDestination
 
     public bool Handles(Entry entry) => OperatingSystem.IsWindows() && entry.Kind == Kinds.Font && entry.Choices.Install == null;
     public bool Placed(Entry entry) => OperatingSystem.IsWindows() && Noted(entry).Count > 0;
+    public IEnumerable<Trace> Traces(Entry entry) => OperatingSystem.IsWindows() ? Noted(entry).Keys.Select(n => new Trace(Trace.Font, Plain(n))) : [];
+
+    /// <summary>A font's name without the kind that Windows writes behind it.</summary>
+    static string Plain(string name) => name.LastIndexOf(" (", StringComparison.Ordinal) is > 0 and var at ? name[..at] : name;
 
     /// <summary>The ones that Windows has already from somewhere else. Those stay as they are.</summary>
     public static List<string> Taken(Entry entry)
@@ -103,7 +107,7 @@ public sealed partial class FontDestination(Home home) : IDestination
         Directory.CreateDirectory(There);
         List<string> taken = Taken(entry);
         List<(string From, string To, string Name)> all = [];
-        foreach ((string file, Face face) in Of(entry).Where(f => !taken.Contains(f.Face.Name)))
+        foreach ((string file, Face face) in Of(entry).Where(f => !taken.Contains(f.Face.Name) && !Library.Not(entry, Trace.Font, f.Face.Name)))
         {
             // Each version has a file of its own. The old one can't be written over while something shows text with it.
             string from = Path.Combine(entry.Folder.App, file), to = Path.Combine(There, $"{Path.GetFileNameWithoutExtension(file)}-{Files.Hash(from)[..8]}{Path.GetExtension(file)}");

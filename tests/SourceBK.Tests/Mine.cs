@@ -8,7 +8,7 @@ static class Mine
     static string Said(Action action) { try { action(); return ""; } catch (Problem ex) { return ex.Message; } }
 
     /// <summary>"Builds" by copying the source, so that what's in the program shows what the source was.</summary>
-    sealed class Copying : IBuildPlace
+    internal sealed class Copying : IBuildPlace
     {
         public string Name => "copying";
         public Action<string>? Now { get; set; }
@@ -30,11 +30,11 @@ static class Mine
     }
 
     /// <summary>A real project on a made-up server, and a library that builds it by copying.</summary>
-    static void Project(string temp, Action<Library, Copying, Action<string, (string File, string? Text)[]>> work)
+    internal static void Project(string temp, Action<Library, Copying, Action<string, (string File, string? Text)[]>> work, string site = "https://example.com/")
     {
         if ((Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator).Select(p => Path.Combine(p, OperatingSystem.IsWindows() ? "git.exe" : "git")).FirstOrDefault(File.Exists) is not { } git) return;
         string server = Path.Combine(temp, "server"), origin = Path.Combine(server, "a", "demo"), config = Path.Combine(temp, "gitconfig");
-        Put(config, $"[protocol \"file\"]\n\tallow = always\n[url \"file:///{server.Replace('\\', '/').TrimStart('/').Replace(" ", "%20")}/\"]\n\tinsteadOf = \"https://example.com/\"\n[user]\n\tname = x\n\temail = x@example.com\n[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = false\n");
+        Put(config, $"[protocol \"file\"]\n\tallow = always\n[url \"file:///{server.Replace('\\', '/').TrimStart('/').Replace(" ", "%20")}/\"]\n\tinsteadOf = \"{site}\"\n[user]\n\tname = x\n\temail = x@example.com\n[init]\n\tdefaultBranch = main\n[core]\n\tautocrlf = false\n");
         string? was = Environment.GetEnvironmentVariable("GIT_CONFIG_GLOBAL");
         Environment.SetEnvironmentVariable("GIT_CONFIG_GLOBAL", config);
         void Do(params string[] args)
@@ -62,7 +62,7 @@ static class Mine
 
     static Recipe Demo(string name = "Demo", string more = "") => Recipe.Parse($$$"""{"recipe":1,"name":"{{{name}}}","source":"https://example.com/a/demo","builds":{"windows-x64":{"tools":{},"steps":["copy{{{more}}}"],"start":"demo.exe"} } }""");
 
-    static Entry Build(Library library, string version, string id = "demo", Action<string>? log = null)
+    internal static Entry Build(Library library, string version, string id = "demo", Action<string>? log = null)
     {
         (Entry entry, _) = library.Look(library.Find(id)!);
         library.Build(entry, version, false, _ => { }, log, default);

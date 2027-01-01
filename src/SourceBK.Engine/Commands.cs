@@ -59,12 +59,18 @@ public sealed partial class CommandDestination(Home home) : IDestination
 
     public bool Placed(Entry entry) => There().Exists(t => t.Id == entry.Id);
 
+    public IEnumerable<Trace> Traces(Entry entry)
+    {
+        foreach ((string name, string id) in There()) if (id == entry.Id) yield return new(Trace.Command, name);
+        if (UserPath.All().Exists(f => Files.Names.Equals(Path.TrimEndingDirectorySeparator(f), home.Commands))) yield return new(Trace.Path, home.Commands); // Whoever's commands are in there.
+    }
+
     public void Place(Entry entry, Settings settings)
     {
-        List<string> wanted = Of(entry);
+        List<string> wanted = [.. Of(entry).Where(n => !Library.Not(entry, Trace.Command, n))];
         List<(string Name, string Id)> there = There();
         foreach ((string name, _) in there.Where(t => t.Id == entry.Id && !wanted.Contains(t.Name, StringComparer.OrdinalIgnoreCase))) Drop(name);
-        if (wanted.Count == 0) return;
+        if (wanted.Count == 0) { Close(); return; }
         Directory.CreateDirectory(home.Commands);
         string shim = Path.Combine(Home.Shipped("bundled"), "shim", "shim.exe"), folder = Path.GetDirectoryName(entry.Exe)!;
         foreach (string name in wanted.Where(n => !there.Exists(t => t.Id != entry.Id && t.Name.Equals(n, StringComparison.OrdinalIgnoreCase)))) // Whoever came first keeps it.
@@ -79,6 +85,12 @@ public sealed partial class CommandDestination(Home home) : IDestination
     public void Remove(Entry entry)
     {
         foreach ((string name, string id) in There()) if (id == entry.Id) Drop(name);
+        Close();
+    }
+
+    /// <summary>Terminals don't look into the folder anymore once there's nothing in it.</summary>
+    void Close()
+    {
         if (Directory.Exists(home.Commands) && Directory.EnumerateFileSystemEntries(home.Commands).Any()) return;
         if (Directory.Exists(home.Commands)) Directory.Delete(home.Commands);
         if (OperatingSystem.IsWindows()) UserPath.Remove(home.Commands);
@@ -133,12 +145,14 @@ public static partial class UserPath
 
 public sealed partial class Library
 {
-    /// <summary>Puts a program where its kind belongs, and takes it away from where it doesn't anymore.</summary>
-    void Put(Entry entry)
+    /// <summary>Puts a program where its kind belongs, and takes it away from where it doesn't anymore. What that changed is written down, and "what" it was for.</summary>
+    void Put(Entry entry, Happened? what = null, List<Trace>? before = null)
     {
+        List<Trace>? had = before == null ? Traces(entry) : null;
         foreach (IDestination destination in destinations)
             if (destination.Handles(entry)) destination.Place(entry, Settings);
             else if (destination.Placed(entry)) destination.Remove(entry);
+        Remember(entry, before ?? had!, Traces(entry), what);
     }
 
     /// <summary>Says what a program is. Null goes back to what SourceBK found out.</summary>

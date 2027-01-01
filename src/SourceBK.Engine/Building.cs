@@ -212,17 +212,19 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         // Tools first: if one can't be had, that's better known before a long download. Without a recipe, only the source knows them.
         List<ReadyTool> ready = work == null ? Prepare(entry, say, cancel) : [];
         ISource source = SourceOf(recipe);
+        Fixes.Clear(program);
         string? commit = here != null && source.Again(recipe.Source, here, program.Source, program.Given, say, log, cancel) ? here : null;
         if (commit == null && here != null) throw new Damaged();
         Files.Write(last, release);
         commit ??= source.Fetch(recipe.Source, release, choices.Ids.GetValueOrDefault(release), program.Source, program.Given, say, log, cancel);
         log($"Source is {(commit.Contains(':') ? commit : $"commit {commit}")}");
         Files.Write(CommitFile(program), commit);
+        (List<Fix> on, List<string> brought, List<string> gone) = Mend(program, recipe, release, choices.Fixes, log, cancel);
         List<(string, string, string)> edited = [];
         string? edits = Edits.Print(program);
         if (edits != null && Edits.Apply(program, program.Source, Versions.Pretty(release), (mine, before, theirs) => Merge(mine, before, theirs, Versions.Pretty(release), say, cancel), log, out edited) is { Count: > 0 } stuck)
             throw new Unanswered(new() { Release = release, Edits = stuck }, Lang.Edits.DontFit(Versions.Pretty(release), stuck));
-        IReadOnlyList<string> came = work != null || entry.Start == null ? source.Tracked(program.Source, program.Given) : [];
+        IReadOnlyList<string> came = work != null || entry.Start == null ? [.. source.Tracked(program.Source, program.Given).Except(gone).Concat(brought).Distinct()] : [];
         if (work != null)
         {
             say(new(Lang.Build.WorkingOut(name)));
@@ -252,7 +254,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         // The parts that a project names itself. For the very same code they're the same as last time, so they can be used again,
         // also without the internet. That's written down where no build can get at it. MSYS2 has nothing to do with them, and it's
         // another one as soon as any program needs one more library from it.
-        string partsFile = Path.Combine(program.Given, "parts.txt"), partsOf = string.Join('\n', [commit, .. entry.Get, .. open ? choices.Scripts is { } agreed ? [new Step(agreed)] : (Step[])[] : scripts ? [entry.Scripts!] : [], .. choices.Sites.Order(StringComparer.Ordinal), .. ready.Where(t => t.Key != "msys2" && !Toolbox.Helper(t.Key)).Select(t => $"{t.Key} {t.Version}")]);
+        string partsFile = Path.Combine(program.Given, "parts.txt"), partsOf = string.Join('\n', [commit, .. on.Select(f => f.Print), .. entry.Get, .. open ? choices.Scripts is { } agreed ? [new Step(agreed)] : (Step[])[] : scripts ? [entry.Scripts!] : [], .. choices.Sites.Order(StringComparer.Ordinal), .. ready.Where(t => t.Key != "msys2" && !Toolbox.Helper(t.Key)).Select(t => $"{t.Key} {t.Version}")]);
         bool had = (entry.Get.Count > 0 || scripts) && File.Exists(partsFile) && File.ReadAllText(partsFile) == partsOf && File.Exists(Path.Combine(program.Work, "stamp.txt"));
         if (had) { log("Its parts are still here from last time."); Crates.Again(program); }
         else GetParts();
@@ -340,7 +342,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             Name = recipe.Name, Version = release, Commit = commit, Source = recipe.Source, System = system, Recipe = Print(recipe), Sandbox = place.Name, Start = start, Date = began,
             // Made for a terminal, and nothing to see when it was started: that's a tool to type commands for.
             For = goes, Kind = start == null ? Kinds.Used(recipe.Kind) ? null : Kinds.Of(program.Fresh) : recipe.Type != null && !windows && trial is Trial.Good or Trial.Ended && Finder.InConsole(Path.Combine(program.Fresh, start)) ? Kinds.Command : null,
-            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Edits = edits, Refused = Refused(program), Tools = ready.Where(t => !Toolbox.Helper(t.Key)).ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null, Trial = trial,
+            Seconds = (int)(DateTimeOffset.Now - began).TotalSeconds, Options = options, Edits = edits, Fixes = on.Count == 0 ? null : on, Refused = Refused(program), Tools = ready.Where(t => !Toolbox.Helper(t.Key)).ToDictionary(t => t.Key, t => t.Version), Files = Files.Fingerprints(program.Fresh), Scanned = scanned, Tried = entry.Check != null, Trial = trial,
         };
         if (edited.Count > 0) { Edits.GoOn(program, edited); built.Edits = Edits.Print(program); }
         Files.Write(Path.Combine(program.Fresh, ProgramFolder.Record), Json.Text(built)); // Last: a folder without it counts as unfinished.

@@ -116,6 +116,23 @@ public sealed record Expected(TimeSpan? Least, TimeSpan? Most, bool Mine, long T
         return recipe.Type != null ? TypeBook.Known.All().FirstOrDefault(t => t.Name == recipe.Type)?.Builds.GetValueOrDefault(system)?.Takes : RecipeBook.Known.For(recipe.Source)?.For(system)?.Takes;
     }
 
+    /// <summary>The numbers in recipes, as this PC has shown itself to be: 2 takes twice as long as the PC they were measured on, and 0.5 half as long.</summary>
+    public bool Tuned { get; init; }
+
+    /// <summary>
+    /// How this PC compares with the one that the times in the recipes are from, going by what was built here from nothing
+    /// with all of its processor. The one in the middle counts, so a single odd build doesn't matter. Null without any.
+    /// </summary>
+    public static double? Speed(Library library)
+    {
+        List<double> all = [];
+        foreach (Entry entry in library.Programs())
+            if (Known(entry.Recipe, library.System) is { Minutes: [var least, ..] } takes && Times.Of(entry.Folder).Whole is { Full: true, Total.TotalSeconds: > 5 and var seconds })
+                all.Add(seconds / 60 / ((least + takes.Minutes[^1]) / 2.0));
+        all.Sort();
+        return all.Count == 0 ? null : Math.Clamp(all.Count % 2 == 1 ? all[all.Count / 2] : (all[all.Count / 2 - 1] + all[all.Count / 2]) / 2, 0.1, 10);
+    }
+
     /// <summary>"entry" is the program, if it's in the library already.</summary>
     public static Expected Of(Library library, Recipe recipe, Entry? entry = null)
     {
@@ -124,6 +141,7 @@ public sealed record Expected(TimeSpan? Least, TimeSpan? Most, bool Mine, long T
         Takes? takes = Known(recipe, library.System);
         long build = Math.Max(0, (takes?.Megabytes ?? 0) * (1L << 20) - there);
         if (entry != null && Times.Of(folder) is var times && (there > 0 ? times.Quick ?? times.Whole : times.Whole) is { } course) return new(course.Total, course.Total, true, tools, build, free);
-        return takes is { Minutes: [var least, ..] } ? new(TimeSpan.FromMinutes(least), TimeSpan.FromMinutes(takes.Minutes[^1]), false, tools, build, free) : new(null, null, false, tools, build, free);
+        double? speed = takes is { Minutes.Count: > 0 } ? Speed(library) : null;
+        return takes is { Minutes: [var least, ..] } ? new(TimeSpan.FromMinutes(Math.Max(1, least * (speed ?? 1))), TimeSpan.FromMinutes(Math.Max(1, takes.Minutes[^1] * (speed ?? 1))), false, tools, build, free) { Tuned = speed != null } : new(null, null, false, tools, build, free);
     }
 }

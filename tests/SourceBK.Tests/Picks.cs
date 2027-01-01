@@ -24,7 +24,7 @@ static class Picks
             ("https://codeberg.org/a/b/src/branch/dev/x.c", "pages", "dev/x.c"), ($"https://codeberg.org/a/b/src/commit/{A}/x.c", "commit", A), ("https://codeberg.org/a/b/src/tag/v3", "release", "v3"), ($"https://codeberg.org/a/b/commit/{A}", "commit", A), ("https://codeberg.org/a/b/commits/branch/dev", "pages", "dev"),
         }) equal(link, Picking.In(link), (kind, name));
         foreach (string whole in new[] { "https://github.com/a/b", "https://github.com/a/b/", "https://github.com/a/b/releases", "https://github.com/a/b/issues/3", "https://gitlab.com/g/s/b", "https://github.com/a/b/archive/refs/heads/dev.zip" }) equal($"{whole} names no version", Picking.In(whole), null);
-        equal("a pull request can't be added yet", Said(() => Picking.In("https://github.com/a/b/pull/7")), Lang.Picking.NoRequests);
+        equal("a pull request is something of its own", Picking.In("https://github.com/a/b/pull/7"), ("request", "7"));
         const string source = "https://github.com/a/b";
         equal("a name", Picking.Read(" dev ", source), ("", "dev"));
         equal("a link to this project", Picking.Read("https://github.com/A/B/tree/dev", source), ("pages", "dev"));

@@ -58,6 +58,9 @@ public static partial class Notes
         return text.Length > Longest ? text[..Longest] + "…" : text;
     }
 
+    /// <summary>One line that someone else wrote, without anything that nobody would see.</summary>
+    internal static string Plain(string text) => Clean(text) is var line && line.Length > 200 ? line[..200] + "…" : Clean(text);
+
     /// <summary>The beginning of a text in one line.</summary>
     internal static string Short(string text, int most)
     {

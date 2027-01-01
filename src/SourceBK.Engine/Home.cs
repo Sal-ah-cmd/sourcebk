@@ -10,6 +10,9 @@ public sealed class Home
     public string Themes => Path.Combine(Root, "themes");
     public string Commands => Path.Combine(Root, "commands");     // Stand-ins for command line tools, where every terminal finds them.
     public string Settings => Path.Combine(Root, "settings.json");
+    public string Later => Path.Combine(Root, "later");             // There while an update in the background waits for a better moment.
+    public string Watching => Path.Combine(Root, "watching.json"); // Projects that the user only wants to hear about.
+    public string History => Path.Combine(Root, "history.jsonl");     // What SourceBK did, one line for each.
     public string Projects => Path.Combine(Root, "projects.json"); // Which folders the user is making something in.
     public string Downloaded => Path.Combine(Root, "downloaded"); // The last zip that was looked at, so that building it doesn't download it twice.
 

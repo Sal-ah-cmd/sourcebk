@@ -71,6 +71,7 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
     // A link in a project could point anywhere on this PC. As on most PCs with Windows, it becomes a plain text file, and
     // then a copy of what it leads to, if that's in the project.
     internal static bool Plain { get; set; } = OperatingSystem.IsWindows();
+    internal static bool Alone { get; set; } // Only git itself asks. For tests, whose server is a folder.
     static string[] Links => Plain ? ["-c", "core.symlinks=false"] : [];
     const string Copied = "links.txt"; // Which of them are copies, next to what git knows.
 
@@ -142,6 +143,7 @@ public sealed class GitSource(Toolbox tools, string? use = null) : ISource
     /// </summary>
     static byte[]? Ask(string link, string[] question, CancellationToken cancel)
     {
+        if (Alone) return null;
         string text = string.Concat(question.Select(line => line.Length == 0 ? "0001" : $"{line.Length + 4:x4}{line}")) + "0000";
         return Downloads.Ask(link.TrimEnd('/') + "/git-upload-pack", Encoding.ASCII.GetBytes(text), "application/x-git-upload-pack-request", "application/x-git-upload-pack-result", new() { ["Git-Protocol"] = "version=2" }, cancel);
     }

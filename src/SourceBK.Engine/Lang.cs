@@ -522,7 +522,7 @@ public static class Lang
             Unknown = "SourceBK couldn't find out whether this commit is in the project's own history. Look at its page before you go on.";
 
         // What can't be picked
-        public const string Nothing = "Type the name of a version, a branch or a commit.", NoRequests = "That's a pull request, a change that isn't in the project yet. SourceBK can't add those yet. A link to one of its commits works.",
+        public const string Nothing = "Type the name of a version, a branch or a commit.", IsRequest = "That's a pull request, a change that isn't in the project yet. It goes on top of the version you have, with \"Add a fix\".",
             WholeProject = "That's a link to the project itself. Paste the link of a branch, a commit or a release.", OtherProject = "That's a link to another project.", NoVersions = "A zip or a folder has only one version, the way it is right now.",
             WholeId = "SourceBK can only look up short commit ids on GitHub, GitLab and Codeberg. Paste the whole id, 40 letters and digits.";
         public static string NotThere(string name) => $"SourceBK couldn't find a version, branch or commit called {name} in this project.";
@@ -540,7 +540,7 @@ public static class Lang
         public const string Appearance = "Look", ShowLibrary = "Library with a sidebar", ShowLibraryAbout = "All programs on one page, with search, updates and builds. Without it, SourceBK shows only what's needed for one program.", Theme = "Theme", Contrast = "Windows' high contrast mode is on, so its colors come first.", LikeWindows = "Like Windows", Light = "Light", Dark = "Dark", OwnTheme = "Your own theme", OwnThemeAbout = "Colors, corners, spacing, text size and font.", Customize = "Customize";
 
         public const string Building = "Building", Processor = "Processor", ProcessorAbout = "For updates in the background. Building by hand uses all of it.", UseLight = "Light", UseBalanced = "Balanced", UseFull = "Full",
-            KeepFiles = "Keep build files", KeepFilesAbout = "Updates are quicker, because only what changed is compiled again. Takes more space.", Desktop = "Shortcuts on the desktop", DesktopAbout = "The Start menu always gets one.";
+            KeepFiles = "Keep build files", KeepFilesAbout = "Updates are quicker, because only what changed is compiled again. Takes more space.", Desktop = "Shortcuts on the desktop", DesktopAbout = "The Start menu gets one either way, unless you turn that off for a program.";
 
         public const string Space = "Space", Measuring = "Measuring...", ClearFiles = "Clear build files", Tools = "Build tools";
         public const string Place = "Library folder", ChangePlace = "Choose another", PlaceAbout = "It can be changed as long as the library is empty.";
@@ -560,6 +560,54 @@ public static class Lang
             StillBuilding = "Something is being built. Try again when it's done.";
         public static string Uninstall(string name) => $"Uninstall {name}";
         public static string Removed(string name, string? left) => $"{name} was removed.{(left == null ? "" : $" What you or the program saved in its folder is still in {left}")}";
+    }
+
+    // ---- What SourceBK did ----
+
+    public static class History
+    {
+        public const string Title = "History", About = "What SourceBK changed on your PC, and when. Only you can see this.", Open = "Open", None = "Nothing has happened yet.", Undo = "Undo", UndoAll = "Undo all of it", GoBack = "Go back", AddAgain = "Add it again", PutBack = "Put them back",
+            Clear = "Clear the history", Cleared = "The history is empty now.", ByItself = "By itself, in the background", Different = "That's not as it was anymore, so there's nothing to undo.", Today = "Today", Yesterday = "Yesterday", All = "Everything", More = "Show earlier ones",
+            OnlyFrom = "It begins with version 0.19.0 of SourceBK. What was there before isn't in it.", Never = "Only when I look";
+        public static string For(string name) => $"What happened with {name}";
+        public static string ShowAll(int count) => $"Show all {count} changes";
+        public static string Undone(int count) => count == 1 ? "That's undone." : $"Those {count} changes are undone.";
+
+        /// <summary>What was done, as a heading.</summary>
+        public static string What(Happened done)
+        {
+            static string Named(string name, string? version) => version == null ? name : Versions.Named(name, version);
+            return done.What switch
+            {
+                Did.Installed => $"Installed {Named(done.Name, done.To)}",
+                Did.Updated => $"Updated {done.Name} from {Versions.Pretty(done.From ?? "")} to {Versions.Pretty(done.To ?? "")}",
+                Did.Back => $"Went back from {Named(done.Name, done.From)} to {Versions.Pretty(done.To ?? "")}",
+                Did.Again => $"Built {Named(done.Name, done.To)} again",
+                Did.Removed => $"Uninstalled {Named(done.Name, done.From)}",
+                Did.Settings => $"Put back saved settings of {done.Name}",
+                Did.Checks => done.Put.Count > 0 ? "Had Windows start the check for updates" : "Windows doesn't start the check for updates anymore",
+                Did.Merged => $"{Named(done.Name, done.To)} has {done.Fix} in it by itself now",
+                Did.Self => $"Updated SourceBK from {done.From} to {done.To}",
+                _ => $"Changed {done.Name}",
+            };
+        }
+
+        /// <summary>One thing that's there since then, or isn't anymore.</summary>
+        public static string Line(Trace trace, bool put) => trace.What switch
+        {
+            Trace.Menu => put ? "A shortcut in the Start menu" : "Removed the shortcut from the Start menu",
+            Trace.Desktop => put ? "A shortcut on the desktop" : "Removed the shortcut from the desktop",
+            Trace.Opens => put ? $"Opens {trace.Where} files" : $"Doesn't open {trace.Where} files anymore",
+            Trace.Offers => put ? $"Windows offers it for {trace.Where} files" : $"Windows doesn't offer it for {trace.Where} files anymore",
+            Trace.Command => put ? $"The command {trace.Where}, in every terminal" : $"Removed the command {trace.Where}",
+            Trace.Path => put ? $"Terminals look for commands in {trace.Where}" : $"Terminals don't look in {trace.Where} anymore",
+            Trace.Font => put ? $"The font {trace.Where}, for all your programs" : $"Removed the font {trace.Where}",
+            Trace.AddOn => put ? $"Put into {trace.Where}" : $"Taken out of {trace.Where}",
+            Trace.Folder => put ? $"It may use {trace.Where}" : $"It may not use {trace.Where} anymore",
+            Trace.Settings => $"Moved its settings to the Recycle Bin: {trace.Where}",
+            Trace.Task => put ? $"The task \"{trace.Where}\" in Windows' Task Scheduler" : $"Removed the task \"{trace.Where}\" from Windows' Task Scheduler",
+            _ => trace.Where,
+        };
     }
 
     public static class Themes
@@ -629,7 +677,7 @@ public static class Lang
         public const string OpenToGoBack = "The version before is still here. Open SourceBK to go back.", WontStay = "It closes right after it starts, so it wasn't installed. Open SourceBK to decide.",
             ProjectGoneAbout = "What you have stays and goes on working. There won't be any updates.";
         public static string NotAsInstalled(string name) => $"{name}'s files were changed";
-        public const string OpenToDecide = "That can be an update that it made itself, or something that shouldn't be there. Open SourceBK to decide.", OtherEdits = "It changed the same places in its code as you. Open SourceBK to decide.";
+        public const string OpenToDecide = "That can be an update that it made itself, or something that shouldn't be there. Open SourceBK to decide.", OtherEdits = "It changed the same places in its code as you. Open SourceBK to decide.", OtherFixes = "A fix that you've added doesn't fit it. Open SourceBK to decide.";
         public static string LowSpace(string free, string drive) => $"Only {free} left on {drive}";
         public static string LowSpaceAbout(string builds) => $"SourceBK's build files take up {builds}. Open SourceBK to clear some.";
         public static string DriveIn(string drives) => $"It's built once {drives} is unplugged. Windows can't lock the files there.";
@@ -1054,6 +1102,54 @@ public static class Lang
         public static string Undone(string path) => $"Your change to {path} is gone. The next build is without it.";
     }
 
+    // ---- Changes that aren't in a project yet ----
+
+    public static class Fixes
+    {
+        public const string Title = "Fixes on top", About = "A change that someone has suggested to the project goes on top of the version you have, before it's released. Once the project has it in a version, it drops off by itself.", Add = "Add a fix", Box = "Link to a pull request or a commit",
+            Paste = "Paste the link of a pull request, a merge request or a commit. SourceBK shows what it changes before anything is built.", Looking = "Looking at the change...", See = "Open its page", Files = "What it changes", Use = "Add it", UseAndBuild = "Add it and build", Remove = "Take it out", Newer = "Look for a newer state",
+            NotYet = "These fixes aren't in the version you have yet.", Build = "Build it with them", NotAnymore = "A fix that you took out is still in the version you have.", BuildWithout = "Build it without that", In = "In the version you have.", Waits = "Goes in with the next build.",
+            Without = "Build it without them", DontFitAbout = "The project has changed the same places since, and it doesn't have the fix in this version either. You can build this version without it, or stay on the one you have until someone updates the fix.",
+            OnlyThose = "Paste a link to a pull request, a merge request or a commit of this project.", NoSite = "SourceBK can only get changes from projects on GitHub, GitLab and Codeberg.", Empty = "There's no change in it.",
+            NoSense = "SourceBK can't read this change.", Opaque = "This change has pictures or other files in it that the project's site doesn't give out as text, so it can't be put on top of a version.", NotTheirs = "This program comes from its makers as a finished file. To add a fix to it, choose your own build first.",
+            Same = "Nothing in it is different since you've added it.", Different = "It's different since you've added it. You still have it the way you've seen it. This is how it is now.", Anyone = "Anyone can suggest a change, and nobody at the project has accepted this one yet. Look at what it does before you go on.",
+            Accepted = "The project has accepted this change. It just isn't in a release yet.", Unsaid = "SourceBK couldn't find out more about it, because the site only answers so many questions an hour. What it changes is all there.",
+            InHistory = "This commit is in the project's own history.", Strange = "This commit isn't in the project's main branch. It can be from another branch of it, or from a stranger's copy: GitHub shows those under the project's own address, too.",
+            Steers = "It also changes how the program is built or what's downloaded for it:", Locked = "It's built in the sandbox like everything else. Once installed, it can do whatever the program can.", Exactly = "SourceBK keeps exactly what you see here. If it's changed later, yours stays as it is until you look at it again.",
+            WholeFile = "A whole file", NewFile = "New file", GoneFile = "Deleted", Renamed = "Renamed", More = "Show all of it";
+        public static string For(string name) => $"A fix for {name}";
+        public static string Heading(Fix fix) => fix.Title.Length == 0 ? fix.Called : $"{fix.Title} ({fix.Called})";
+        public static string By(Fix fix) => fix.By.Length == 0 ? "" : fix.Role switch
+        {
+            SourceBK.Fixes.Keeper => $"By {fix.By}, who works on the project.", SourceBK.Fixes.Helper => $"By {fix.By}, who has contributed to the project before.", SourceBK.Fixes.Newcomer => $"By {fix.By}, who hasn't contributed to the project before.", _ => $"By {fix.By}.",
+        };
+        public static string Size(int files, int added, int gone) => $"{(files == 1 ? "1 file" : $"{files} files")}, {(added == 1 ? "1 new line" : $"{added} new lines")}, {gone} removed";
+        public static string Lines(int added, int gone) => $"+{added} -{gone}";
+        public static string DontFit(string version, int count) => $"{(count == 1 ? "A fix that you've added doesn't" : $"{count} fixes that you've added don't")} fit {version}, so it wasn't built.";
+        public static string Question(string name) => $"A fix doesn't fit {name}";
+        public static string None(string id) => $"There's no fix {id} on top of this program.";
+        public static string Lost(string id) => $"What was kept of the fix {id} isn't there or isn't the same anymore. Take it out and add it again.";
+        public static string NowIn(List<Fix> fixes) => $"{string.Join(" and ", fixes.Select(f => f.Called))} {(fixes.Count == 1 ? "is a part" : "are parts")} of it now, so you don't need {(fixes.Count == 1 ? "that fix" : "those fixes")} on top anymore.";
+        public static string Added(string id) => $"{id} goes in with the next build.";
+        public static string Out(string id) => $"{id} is out with the next build.";
+        public static string With(int count) => count == 1 ? "with a fix on top" : $"with {count} fixes on top";
+        public static string FirstAdd(string name) => $"This is a link to a change for {name}. Once the program is in your library, SourceBK shows you what it does, and you decide.";
+    }
+
+    // ---- Projects that are only watched ----
+
+    public static class Watching
+    {
+        public const string Title = "Watch list", About = "Hear about new releases of projects without installing them. Nothing of them is downloaded.", Box = "Link to a project", Watch = "Watch it", Only = "Only watch it", Stop = "Stop watching", AddIt = "Add to the library", Seen = "Mark as seen", None = "You aren't watching anything yet.",
+            NoVersions = "A zip, a file or a folder has no releases to hear about. Paste the link of the project itself.", OnlyWatched = "It's on your watch list. Open SourceBK to add it to your library.", Gone = "The project is gone from the internet.", New = "New", NoReleases = "No releases yet, SourceBK tells you about the first one", Open = "Open the watch list",
+            NoLink = "Paste the link of a project, such as https://github.com/tildearrow/furnace.", Empty = "Paste a link here, or choose \"Only watch it\" when you look at a project.", Looking = "Asking the project...";
+        public static string HaveIt(string name) => $"{name} is in your library, so you hear about it anyway.";
+        public static string Out(string version, string? when) => when == null ? $"Its newest release is {version}" : $"{version} came out {when}";
+        public static string Watches(string name) => $"You'll hear about new releases of {name}.";
+        public static string Stopped(string name) => $"{name} isn't on your watch list anymore.";
+        public static string Count(int news) => news == 1 ? "One of the projects you watch has a new release." : $"{news} of the projects you watch have new releases.";
+    }
+
     public static class Source
     {
         public const string OtherPc = "This is on another computer. Copy it to this PC first.",
@@ -1256,6 +1352,10 @@ public static class Lang
 
     public static class Command
     {
+        public static string SeeFix(string id, string link) => $"The link leads to a change that isn't in it yet. Once it's built, this shows what that does: sourcebk fix {id} {link}";
+        public static string AddFix(string id, string link, string print) => $"To put exactly this on top: sourcebk fix {id} {link} {print}";
+        public static string BuildFixes(string id) => $"Build it with: sourcebk build {id} again";
+        public static string Metered(string name) => $"{name} is out, but this connection is metered. To get it anyway, name the program.";
         public const string Help = """
             sourcebk add <source> [version]            Adds a program to the library. The version can be "code" for its
                                                        newest code, a branch, a commit, or the link of one. "portable",
@@ -1280,6 +1380,14 @@ public static class Lang
             sourcebk install <program> <how>           Makes it "portable", or "normal" again
             sourcebk zip <program> [folder]            Packs it for another PC, into your downloads or that folder
             sourcebk update [program]                  Looks for new versions and builds them
+            sourcebk fix <program> [link]              Shows what a pull request or a commit changes, and how to put exactly
+                                                       that on top of the version you have. Without a link, the fixes there
+                                                       are. "out" with a number leaves one out again.
+            sourcebk watch [project]                   Hear about the releases of a project without having it. "look" asks all
+                                                       of them, and "stop" with a name ends it. Alone, it shows the list.
+            sourcebk history [program]                 What SourceBK changed on this PC, and when. "undo" with the number in
+                                                       front takes the shortcuts, file types and commands of that back, and
+                                                       "clear" empties the list.
             sourcebk list                              Shows the library
             sourcebk versions <program> [here]         Shows every version that can be built. With "here", only the ones
                                                        that need no internet.

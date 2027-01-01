@@ -204,6 +204,7 @@ public sealed partial class Builder
         Room(program);
         using IDisposable inside = place.Enter(program);
         ISource source = SourceOf(recipe);
+        Fixes.Clear(program);
         if (here == null || !source.Again(recipe.Source, here, program.Source, program.Given, say, log, cancel)) source.Fetch(recipe.Source, release, choices.Ids.GetValueOrDefault(release), program.Source, program.Given, say, log, cancel);
         return source.Tracked(program.Source, program.Given);
     }

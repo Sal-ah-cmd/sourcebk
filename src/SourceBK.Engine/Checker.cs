@@ -10,6 +10,8 @@ public static class Checker
     {
         List<News> news = [];
         Settings settings = library.Settings;
+        bool later = false;
+        library.Unattended = true;
         if (settings.WaitForFullScreen && Power.FullScreen) { log("Something is running in full screen. Trying again next time."); return news; }
         HashSet<string> before = [.. library.Programs().SelectMany(p => p.Choices.Holes.Select(h => $"{p.Id} {h.Id}"))]; // What was said already.
         library.Leave();
@@ -55,7 +57,12 @@ public static class Checker
                     if (release != known && !Versions.IsCode(release)) news.Add(new(Lang.News.IsOut(Versions.Named(name, release)), Lang.News.OpenToBuild, entry.Id)); // Said once, not every few hours.
                     continue;
                 }
-                if (Power.OnBattery) { log($"{name}: {version} is out, but this PC runs on battery"); continue; }
+                if (Moment.Now(settings, DateTime.Now, library.Loads(entry, release)) is not Later.No and var why)
+                {
+                    log($"{name}: {version} is out, but {why switch { Later.Battery => "this PC runs on battery", Later.Metered => "this connection is metered", Later.Day => $"it's only built between {settings.NightFrom}:00 and {settings.NightTo}:00", _ => "someone is using this PC" }}");
+                    later = true;
+                    continue;
+                }
                 if (library.InTheWay() is { Count: > 0 } drives)
                 {
                     // Nobody is there to unplug it. It's said once per version, and tried again the next time.
@@ -64,14 +71,16 @@ public static class Checker
                     continue;
                 }
                 log($"{name}: building {version}");
+                List<Fix> fixes = entry.Choices.Fixes;
                 Outcome outcome = library.Build(entry, release, true, _ => { }, null, cancel);
-                news.Add(outcome == Outcome.Waiting ? new(Lang.News.Ready(Versions.Named(name, release)), Extensions.Waits(library.Find(entry.Id) ?? entry), entry.Id) : new(Lang.News.Installed(Versions.Named(name, release)), entry.Choices.Makers ? Lang.Makers.FromMakers : Lang.News.FromSource, entry.Id));
+                fixes = [.. fixes.Where(f => library.Find(entry.Id, true)?.Choices.Fixes.Exists(x => x.Id == f.Id) == false)];
+                news.Add(outcome == Outcome.Waiting ? new(Lang.News.Ready(Versions.Named(name, release)), Extensions.Waits(library.Find(entry.Id) ?? entry), entry.Id) : new(Lang.News.Installed(Versions.Named(name, release)), entry.Choices.Makers ? Lang.Makers.FromMakers : fixes.Count > 0 ? Lang.Fixes.NowIn(fixes) : Lang.News.FromSource, entry.Id));
                 log($"{name}: {version} {(outcome == Outcome.Waiting ? "waits for the program to close" : "installed")}");
             }
             catch (Unanswered ex)
             {
                 log($"{name}: {ex.Message}");
-                news.Add(new(Lang.News.NeedsYou(Versions.Named(name, ex.Question.Release)), ex.Question.Trial != null ? Lang.News.WontStay : ex.Question.Moved != null ? Lang.News.Moved : ex.Question.Origin != null ? Lang.News.OtherKeeper : ex.Question.Edits != null ? Lang.News.OtherEdits : Lang.News.OtherSteps, program.Id));
+                news.Add(new(Lang.News.NeedsYou(Versions.Named(name, ex.Question.Release)), ex.Question.Trial != null ? Lang.News.WontStay : ex.Question.Moved != null ? Lang.News.Moved : ex.Question.Origin != null ? Lang.News.OtherKeeper : ex.Question.Fixes != null ? Lang.News.OtherFixes : ex.Question.Edits != null ? Lang.News.OtherEdits : Lang.News.OtherSteps, program.Id));
             }
             catch (BuildProblem ex)
             {
@@ -84,6 +93,8 @@ public static class Checker
                 if (program.Choices.Gone == null && library.Find(program.Id, true)?.Choices.Gone != null) news.Add(new(Lang.News.ProjectGone(name), Lang.News.ProjectGoneAbout, program.Id));
             }
         }
+        foreach (Watched one in library.Listen(log, cancel)) news.Add(new(Lang.News.IsOut(Versions.Named(one.Name, one.Latest!)), Lang.Watching.OnlyWatched));
+        if (later) Files.Write(library.Home.Later, ""); else File.Delete(library.Home.Later);
         library.Compare(); // What was updated just now has other problems, or none.
         foreach (Entry risky in library.Programs().Where(p => Library.Risks(p) is { Count: > 0 } open && open.Exists(h => !before.Contains($"{p.Id} {h.Id}"))))
         {

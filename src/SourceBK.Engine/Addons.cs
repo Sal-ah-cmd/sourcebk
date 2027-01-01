@@ -213,6 +213,7 @@ public sealed partial class AddonDestination(Home home) : IDestination
 
     public bool Handles(Entry entry) => entry.Kind == Kinds.AddOn && entry.Installed?.For != null;
     public bool Placed(Entry entry) => File.Exists(Note(entry));
+    public IEnumerable<Trace> Traces(Entry entry) => In(entry).Select(p => new Trace(Trace.AddOn, p));
     public void Refresh() { }
 
     public void Place(Entry entry, Settings settings)
@@ -315,9 +316,11 @@ public sealed partial class Library
         if (entry.Kind != Kinds.AddOn || entry.Installed == null || AddonDestination.HostOf(entry) is not { } host) throw new Problem(Lang.Addons.NoProgram);
         folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
         if (on && host.Mark == null && host.Id != "vscode") Directory.CreateDirectory(folder);
+        List<Trace> before = Traces(entry);
         List<string> now = [.. AddonDestination.In(entry).Where(p => !Files.Names.Equals(p, folder))];
         if (on) AddonDestination.Give(entry, folder, instead); else AddonDestination.Take(entry, folder);
         entry = Change(entry, c => c with { Places = on ? [.. now, folder] : now });
+        Remember(entry, before, Traces(entry));
         Interlocked.Increment(ref changes);
         return entry;
     }

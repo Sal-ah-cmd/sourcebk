@@ -116,6 +116,11 @@ Group("closing", () => Staying.Closing(Equal, Path.Combine(temp, "closing")));
 Group("twins", () => Ties.Twins(Equal, Path.Combine(temp, "twins")));
 Group("projects", () => Ties.Projects(Equal, Path.Combine(temp, "projects")));
 Group("web", () => Ties.Web(Equal, Path.Combine(temp, "web")));
+Group("history", () => Lately.History(Equal, Path.Combine(temp, "history")));
+Group("watching", () => Lately.Watching(Equal, Path.Combine(temp, "watching")));
+Group("patches", () => Lately.Patches(Equal, Path.Combine(temp, "patches")));
+Group("fixes", () => Lately.Fixing(Equal, Path.Combine(temp, "fixes")));
+Group("moments", () => Lately.Moments(Equal, Path.Combine(temp, "moments")));
 Group("pointing", () => Moves.Pointed(Equal, Path.Combine(temp, "pointing")));
 Group("moving", () => Moves.Drives(Equal, Path.Combine(temp, "moving")));
 Group("taking", () => Moves.Taken(Equal, Refused, Path.Combine(temp, "taking")));
@@ -634,8 +639,11 @@ void Windows()
     Equal("nothing missing from a part of Windows", string.Join(' ', Imports.Missing(target, Environment.SystemDirectory)), "");
     File.Copy(target, Path.Combine(temp, "alone.exe"));
     Equal("notices a missing library", Imports.Missing(Path.Combine(temp, "alone.exe"), temp).Count > 0, true);
-    Schedule.Set(Path.Combine(temp, "a & b", "SourceBK.exe"), 6);
-    Equal("Windows takes the schedule", Schedule.Exists(), true);
+    foreach (string when in new[] { Moment.Any, Moment.Night, Moment.Idle })
+    {
+        Schedule.Set(Path.Combine(temp, "a & b", "SourceBK.exe"), new() { BuildWhen = when });
+        Equal($"Windows takes the schedule, {when}", Schedule.Exists(), true);
+    }
     Schedule.Remove();
     Equal("and forgets it again", Schedule.Exists(), false);
     Notice.Show("SourceBK", "A test", TimeSpan.FromSeconds(2)); // Only that it doesn't crash: nobody is there to look.

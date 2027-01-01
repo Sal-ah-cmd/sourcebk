@@ -209,6 +209,7 @@ public sealed record Choices : IFormatted
     public List<string> Shapes { get; set; } = []; // Of steps that SourceBK worked out: every way of building it the user has seen.
     public string? Origin { get; set; }          // The project and its owner, as its site knows them. If that changes, the user is asked.
     public string? Keeper { get; set; }          // The owner's name back then.
+    public List<Fix> Fixes { get; set; } = [];   // Changes that aren't in the project yet, and go on top of every version.
     public string? Scripts { get; set; }         // The step with its parts' own scripts that the user has agreed to.
     public OwnSteps? Steps { get; set; }         // How the user wants it built. Unset, it's the way that SourceBK or its recipe says.
     public List<string> Sites { get; set; } = []; // What its builds may download from besides the known places, because the user said so.
@@ -232,7 +233,9 @@ public sealed record Choices : IFormatted
     public bool Alone { get; set; }              // And they don't get to the internet.
     public Locked? Locked { get; set; }          // It only gets to its own files and these folders. Unset, to everything the user gets to.
     public bool? Desktop { get; set; }           // A shortcut on the desktop.
+    public bool? Menu { get; set; }              // And one in the Start menu. Unset is yes.
     public List<string> NotOpens { get; set; } = []; // Kinds of files it could open, but shouldn't.
+    public List<string> Not { get; set; } = []; // Single things of it that the user doesn't want on this PC, such as "command fd".
     public string? SettingsAt { get; set; }      // The folder with its own settings, if SourceBK didn't find the right one.
     public bool NoBackups { get; set; }          // Its settings aren't saved before updates.
     public string? Settled { get; set; }         // After going back a version: the backup up to which the user wants to keep the settings as they are.
@@ -260,6 +263,7 @@ public sealed record Question : IFormatted
     public Recipe? Steps { get; set; }     // It's built in a way the user hasn't seen.
     public string? Scripts { get; set; }   // Its parts bring scripts of their own that weren't run, or not in this version.
     public string? Trial { get; set; }     // It was built, but closes right after it starts, with this code. The one in use doesn't.
+    public List<string>? Fixes { get; set; } // These fixes don't fit this version, and it doesn't have them either.
     public List<string>? Edits { get; set; } // The user's changes to these files don't fit this version.
     public List<string>? Sites { get; set; } // It wanted to download something from here, and packages don't come from there.
     public List<string>? Access { get; set; } // A browser extension that wants to be allowed more than the version before. In the words of Manifest.
@@ -315,6 +319,7 @@ public record Head : IFormatted
     public int Seconds { get; set; }
     public Dictionary<string, bool> Options { get; set; } = [];
     public string? Edits { get; set; }           // Which of the user's own changes to the code are in it, as a fingerprint of them all.
+    public List<Fix>? Fixes { get; set; }        // What's in it on top of that version.
     public Dictionary<string, string> Tools { get; set; } = [];
     public string? For { get; set; }             // Of an add-on: which program it's for, one of Host, and the folder that it belongs into.
     public List<string>? Refused { get; set; }   // The sites that it wanted to download from while it was built, and wasn't let to.
@@ -347,11 +352,15 @@ public sealed record CategoryLook
 public sealed record Settings : IFormatted
 {
     public int Format { get; set; } = Json.Newest;
-    public int CheckHours { get; set; } = 6;
+    public int CheckHours { get; set; } = 6;     // Zero is never by itself.
     public int WaitDays { get; set; } = 3;
     public bool Auto { get; set; } = true;
     public string Processor { get; set; } = "balanced";
     public bool WaitForFullScreen { get; set; } = true;
+    public string BuildWhen { get; set; } = Moment.Any; // When updates are built in the background: one of Moment's words.
+    public int NightFrom { get; set; } = 22;     // What counts as the night, in hours.
+    public int NightTo { get; set; } = 7;
+    public bool WaitForHotspot { get; set; } = true; // Nothing big is downloaded over a metered connection.
     public bool Notify { get; set; } = true;
     public bool KeepBuildFiles { get; set; } = true;
     public string Theme { get; set; } = "system";
@@ -369,6 +378,7 @@ public sealed record Settings : IFormatted
     [JsonPropertyName("players")] public Dictionary<string, string> OpenWith { get; set; } = []; // What opens a kind of file: ".jar" and a program, or "library:" and its place there.
     public Dictionary<string, string> Plugins { get; set; } = []; // Those that aren't in use: their names, and "off" or "removed".
     public int SpaceLimit { get; set; }          // In GB. Zero is none.
+    public string? Ran { get; set; }             // The version of SourceBK that ran last.
     public string? KeyFile { get; set; }         // Only for whoever makes the releases: where the key is. Never what's in it.
 }
 
@@ -380,6 +390,8 @@ public sealed record Settings : IFormatted
 [JsonSerializable(typeof(Choices))]
 [JsonSerializable(typeof(Saved))]
 [JsonSerializable(typeof(Kept))]
+[JsonSerializable(typeof(Happened))]
+[JsonSerializable(typeof(WatchList))]
 [JsonSerializable(typeof(Before))]
 [JsonSerializable(typeof(Times))]
 [JsonSerializable(typeof(Taken))]

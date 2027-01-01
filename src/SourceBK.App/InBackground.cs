@@ -6,6 +6,7 @@ namespace SourceBK;
 static class InBackground
 {
     static Home? home;
+    static readonly Lock gate = new();
     static Home Here => home ??= new();
 
     /// <summary>The library is in this folder now, and so is the log.</summary>
@@ -27,12 +28,18 @@ static class InBackground
     public static void Sync(Library library)
     {
         if (!OperatingSystem.IsWindows() || Shell.Still) return;
-        bool wanted = library.Programs().Count > 0;
-        int hours = library.Settings.CheckHours;
+        Settings settings = library.Settings;
+        bool wanted = settings.CheckHours > 0 && (library.Programs().Count > 0 || library.Watching.Count > 0);
         Task.Run(() =>
         {
-            try { if (wanted) Schedule.Set(Environment.ProcessPath!, hours); else Schedule.Remove(); }
-            catch (Problem ex) { Log(ex.Message); }
+            lock (gate)
+                try
+                {
+                    bool had = Schedule.Exists();
+                    if (wanted) Schedule.Set(Environment.ProcessPath!, settings); else if (had) Schedule.Remove();
+                    if (had != wanted) library.Checks(wanted);
+                }
+                catch (Problem ex) { Log(ex.Message); }
         });
     }
 
@@ -43,11 +50,13 @@ static class InBackground
         if (!Reachable()) return 0; // The window says so when it's opened.
         Library library = new(Here);
         if (library.FromNewer()) { Log(Lang.Common.TooNew); return 0; }
+        if (!Due(library.Settings)) return 0;
+        library.Ran();
         Log("Checking");
         List<News> news = [];
         try
         {
-            if (SelfUpdate.On && library.Settings.Auto && SelfUpdate.Look(default) is { } release && !Mutex.TryOpenExisting("SourceBK.Window", out _))
+            if (SelfUpdate.On && library.Settings.Auto && !(library.Settings.WaitForHotspot && Network.Metered) && SelfUpdate.Look(default) is { } release && !Mutex.TryOpenExisting("SourceBK.Window", out _))
             {
                 Log($"Installing SourceBK {release.Version}");
                 SelfUpdate.Install(release, Here, false, _ => { }, default);
@@ -61,6 +70,22 @@ static class InBackground
         News said = news.Count == 1 ? news[0] : new(Lang.News.Several(news.Count), string.Join(". ", news.Select(n => n.Title)));
         if (Notice.Show(said.Title, said.Text, TimeSpan.FromSeconds(20))) using (Process.Start(Environment.ProcessPath!)) { }
         return 0;
+    }
+
+    /// <summary>
+    /// Windows also starts this each time nobody uses the PC, if updates wait for that. Then there's nothing to do unless
+    /// one does wait, or the last check was a while ago.
+    /// </summary>
+    static bool Due(Settings settings)
+    {
+        string file = Path.Combine(Here.Root, "checked");
+        try
+        {
+            if (settings.BuildWhen != Moment.Any && !File.Exists(Here.Later) && File.Exists(file) && DateTime.UtcNow - File.GetLastWriteTimeUtc(file) < TimeSpan.FromMinutes(50)) return false;
+            File.WriteAllText(file, "");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return true;
     }
 
     /// <summary>False if the drive with the library isn't there. Until it's back, the log goes into the usual folder.</summary>
@@ -120,7 +145,7 @@ static class InBackground
         if (library.Programs().Count > 0) return 1;
         library.DropKept();
         foreach (string folder in new[] { Here.Tools, Here.Themes, Here.Plugins, Here.Downloaded, Path.Combine(Here.Root, "update") }) Files.Delete(folder);
-        foreach (string file in new[] { Here.Settings, Here.Projects, Path.Combine(Here.Root, "low"), Path.Combine(Here.Root, "sourcebk.log"), Holes.List(Here), Holes.About(Here), FontDestination.Left(Here) }) File.Delete(file);
+        foreach (string file in new[] { Here.Settings, Here.Projects, Here.History, Here.Watching, Here.Later, Path.Combine(Here.Root, "checked"), Path.Combine(Here.Root, "low"), Path.Combine(Here.Root, "sourcebk.log"), Holes.List(Here), Holes.About(Here), FontDestination.Left(Here) }) File.Delete(file);
         // Only goes if nothing of the user's is left in it.
         if (Directory.Exists(Here.Programs) && !Directory.EnumerateFileSystemEntries(Here.Programs).Any()) Directory.Delete(Here.Programs);
         if (!Directory.EnumerateFileSystemEntries(Here.Root).Any()) Directory.Delete(Here.Root);

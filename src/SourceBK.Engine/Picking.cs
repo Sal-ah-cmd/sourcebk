@@ -22,7 +22,7 @@ public static partial class Picking
     /// <summary>True for something that can be a commit, or the start of one.</summary>
     public static bool IsHash(string text) => Hash().IsMatch(text);
 
-    /// <summary>Which kind of version a link names, and its name. "Pages" are of a file or folder in it, so there can be a path behind the name. Null if it's a link to the project as a whole.</summary>
+    /// <summary>Which kind of version a link names, and its name. "Pages" are of a file or folder in it, so there can be a path behind the name. A "request" is a change that isn't in the project yet, by its number. Null if it's a link to the project as a whole.</summary>
     public static (string Kind, string Name)? In(string link)
     {
         link = link.Trim();
@@ -36,7 +36,7 @@ public static partial class Picking
         {
             ["commit", var id, ..] => ("commit", id),
             ["pull" or "pulls" or "merge_requests", _, "commits", var id, ..] => ("commit", id),
-            ["pull" or "pulls" or "merge_requests", _, ..] => throw new Problem(Lang.Picking.NoRequests),
+            ["pull" or "pulls" or "merge_requests", var number, ..] when number.All(char.IsAsciiDigit) => ("request", number),
             ["releases", "tag", _, ..] => ("release", After(2)),
             ["releases" or "tags", not "permalink", ..] when dash > 0 && rest.Length > 1 => ("release", After(1)),
             ["src" or "commits" or "raw" or "blame", "branch", _, ..] => ("pages", After(2)),

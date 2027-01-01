@@ -30,7 +30,8 @@ try
                 return 0;
             }
             // Which version can also be in the link itself.
-            string? which = words.FirstOrDefault() ?? (Need(1).Contains("://") && Picking.In(args[1]) != null ? args[1] : null);
+            bool request = Need(1).Contains("://") && Fixes.Is(args[1]);
+            string? which = words.FirstOrDefault() ?? (Need(1).Contains("://") && !request && Picking.In(args[1]) != null ? args[1] : null);
             Pick? pick = which == null ? null : Pick(new() { Name = "x", Source = Address.Read(Need(1)) is { } link && !Address.Local(link) ? link : throw new Problem(Lang.Picking.NoVersions) }, which);
             Entry entry = library.Add(Load(Need(1), code, pick?.Release));
             Origin? origin = Look(entry.Recipe.Source);
@@ -46,6 +47,7 @@ try
             if (expect.Room > 0) Console.WriteLine(Lang.Add.Room(Lang.Common.Size(expect.Room), expect.Tools == 0 ? null : Lang.Common.Size(expect.Tools), expect.Build == 0 ? null : Lang.Common.Size(expect.Build)));
             if (!expect.Fits) Console.WriteLine(Lang.Command.Warning(Lang.Add.NoRoom(Lang.Common.Size(expect.Free), Storage.Drive(library.Home))));
             Console.WriteLine(Lang.Command.Added(entry.Recipe.Name, entry.Id));
+            if (request) Console.WriteLine(Lang.Command.SeeFix(entry.Id, args[1]));
             return 0;
         }
         case "makers":
@@ -185,7 +187,9 @@ try
             foreach (Entry each in args.Length > 1 ? [Get(args[1])] : library.Programs())
             {
                 (Entry entry, List<string> releases) = library.Look(each, stop.Token);
-                if (library.Due(entry, releases, args.Length > 1) is { } release) worst = Math.Max(worst, Build(entry, release));
+                string? release = library.Due(entry, releases, args.Length > 1);
+                if (release != null && args.Length == 1 && library.Settings.WaitForHotspot && Network.Metered && library.Loads(entry, release)) Console.WriteLine(Lang.Command.Metered(Versions.Named(entry.Recipe.Name, release)));
+                else if (release != null) worst = Math.Max(worst, Build(entry, release));
                 else Console.WriteLine($"{entry.Recipe.Name} {(entry.Installed is { } have ? Lang.Command.UpToDate(Versions.Pretty(have.Version)) : Lang.Command.NotInstalled)}");
             }
             return worst;
@@ -519,6 +523,70 @@ try
             Console.WriteLine(Lang.Edits.File(library.Edit(entry, path, args.ElementAtOrDefault(3) is { } own ? Path.GetFullPath(own) : null, cancel: stop.Token)));
             return 0;
         }
+        case "fix":
+        {
+            Entry entry = Get(Need(1));
+            if (args.ElementAtOrDefault(2) is not { } link)
+            {
+                foreach (Fix fix in entry.Choices.Fixes) Console.WriteLine($"{fix.Called,-10} {fix.Title}  ({(entry.Installed?.Fixes?.Exists(f => f.Print == fix.Print) == true ? Lang.Fixes.In : Lang.Fixes.Waits)})");
+                if (entry.Choices.Fixes.Count == 0) Console.WriteLine(Lang.Fixes.Paste);
+                if (Library.Unmended(entry)) Console.WriteLine(Lang.Command.BuildFixes(entry.Id));
+                return 0;
+            }
+            if (link == "out") { entry = library.Unmend(entry, Need(3).TrimStart('#')); Console.WriteLine($"{Lang.Fixes.Out(args[3])} {Lang.Command.BuildFixes(entry.Id)}"); return 0; }
+            if (!Library.Fixable(entry)) throw new Problem(entry.Choices.Makers ? Lang.Fixes.NotTheirs : Lang.Fixes.NoSite);
+            Offered offered = Fixes.Ask(entry.Recipe.Source, link, stop.Token);
+            string print = offered.Fix.Print[..12];
+            if (args.ElementAtOrDefault(3) == print) { entry = library.Mend(entry, offered); Console.WriteLine($"{Lang.Fixes.Added(offered.Fix.Called)} {Lang.Command.BuildFixes(entry.Id)}"); return 0; }
+            Console.WriteLine($"{Lang.Fixes.Heading(offered.Fix)}\n{Lang.Fixes.By(offered.Fix)}".Trim());
+            Console.WriteLine(offered.Fix.Taken ? offered.Fix.Request ? Lang.Fixes.Accepted : Lang.Fixes.InHistory : Lang.Command.Warning(offered.Fix.Request ? Lang.Fixes.Anyone : Lang.Fixes.Strange));
+            Console.WriteLine(Lang.Fixes.Size(offered.Files.Count, offered.Files.Sum(f => f.Added), offered.Files.Sum(f => f.Gone)));
+            foreach (Touched file in offered.Files) Console.WriteLine($"  {file.Path}  {Lang.Fixes.Lines(file.Added, file.Gone)}");
+            if (offered.Steering is { Count: > 0 } steers) Console.WriteLine(Lang.Command.Warning($"{Lang.Fixes.Steers} {string.Join(", ", steers)}"));
+            if (offered.Opaque) throw new Problem(Lang.Fixes.Opaque);
+            Console.WriteLine(Lang.Command.AddFix(entry.Id, link, print));
+            return 0;
+        }
+        case "watch":
+        {
+            string? what = args.ElementAtOrDefault(1);
+            if (what == "stop")
+            {
+                Watched one = library.Watching.Find(w => w.Name.Equals(Need(2), StringComparison.OrdinalIgnoreCase) || w.Source.Equals(args[2].TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) ?? throw new Problem(Lang.Command.NoProgram(args[2]));
+                library.Unhear(one.Source);
+                Console.WriteLine(Lang.Watching.Stopped(one.Name));
+                return 0;
+            }
+            if (what == "look") library.Listen(Console.WriteLine, stop.Token);
+            else if (what != null) Console.WriteLine(Lang.Watching.Watches(library.Hear(what, stop.Token).Name));
+            foreach (Watched one in library.Watching) Console.WriteLine($"{one.Name,-24} {(one.Gone ? Lang.Watching.Gone : one.Latest is { } latest && Versions.IsRelease(latest) ? Versions.Pretty(latest) : Lang.Watching.NoReleases),-16} {(one.News ? Lang.Watching.New : "")}".TrimEnd());
+            if (library.Watching.Count == 0) Console.WriteLine(Lang.Watching.None);
+            return 0;
+        }
+        case "history":
+        {
+            List<Happened> all = library.History.All();
+            if (args.ElementAtOrDefault(1) == "clear") { library.History.Clear(); Console.WriteLine(Lang.History.Cleared); return 0; }
+            if (args.ElementAtOrDefault(1) == "undo")
+            {
+                Happened done = all.Find(h => h.Id == Need(2)) ?? throw new Problem(Lang.History.Different);
+                if (library.Resets(done)) { int files = library.RestoreSettings(Get(done.Program), done.Saved!); Console.WriteLine(Lang.Backups.Restored(files, $"{done.Date.ToLocalTime():yyyy-MM-dd HH:mm}")); return 0; }
+                List<Trace> can = library.Undoable(done);
+                if (args.ElementAtOrDefault(3) is { } which) can = [.. can.Where(t => $"{t.What} {t.Where}".Contains(which, StringComparison.OrdinalIgnoreCase))];
+                library.Undo(done, can);
+                foreach (Trace trace in can) Console.WriteLine(Lang.History.Line(trace, !done.Put.Contains(trace)));
+                return 0;
+            }
+            string? only = args.ElementAtOrDefault(1)?.ToLowerInvariant();
+            foreach (Happened one in all.Where(h => only == null || h.Program == only).Take(100))
+            {
+                Console.WriteLine($"{one.Id}  {one.Date.ToLocalTime():yyyy-MM-dd HH:mm}  {Lang.History.What(one)}{(one.Alone ? $"  ({Lang.History.ByItself})" : "")}");
+                foreach (Trace trace in one.Put) Console.WriteLine($"                + {Lang.History.Line(trace, true)}");
+                foreach (Trace trace in one.Taken) Console.WriteLine($"                - {Lang.History.Line(trace, false)}");
+            }
+            if (all.Count == 0) Console.WriteLine(Lang.History.None);
+            return 0;
+        }
         case "icon":
         {
             Entry entry = Get(Need(1));
@@ -696,6 +764,7 @@ void Asked(Entry entry)
     if (question.Sites is { } sites) Console.WriteLine($"{Lang.Sites.Wants(sites)} {Lang.Sites.QuestionAbout}");
     if (question.Access is { } more) Console.WriteLine($"{Lang.Extensions.Wants(entry.Recipe.Name)}:\n  {string.Join("\n  ", Manifest.Say(more))}\n{Lang.Extensions.WantsAbout}");
     if (question.Scripts != null) Console.WriteLine(Lang.Command.Scripts(question.Scripts));
+    if (question.Fixes != null) Console.WriteLine(Lang.Fixes.DontFitAbout);
     if (question.Edits is { } edits)
     {
         foreach (string file in edits) Console.WriteLine(Edits.Open(entry.Folder, file) ? file : $"{file} {Lang.Edits.Gone}");
