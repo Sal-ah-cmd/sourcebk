@@ -160,7 +160,7 @@ public static class Lang
             Types = "Kinds of projects", Add = "Add a plugin", FromFolder = "From a folder", FromZip = "From a zip", PickFolder = "Pick the plugin's folder", PickZip = "Pick the plugin's zip", Zips = "Zip files",
             Ours = "Comes with SourceBK", Removed = "Removed", PutBack = "Put back", More = "What's in it", Use = "Use it", AddIt = "Add it", NotOurs = "Someone else has made this",
             NotOursAbout = "SourceBK's makers haven't looked at it. Nothing in it runs by itself. If you build something with it, you see the steps first, and they run locked in like any others.",
-            Programs = "Programs it can build", Kinds = "Kinds of projects it knows", Tools = "Tools it brings", Opens = "Files it knows", Hosts = "Programs it has add-ons for", Sites = "Where it gets things from", By = "Made by", Number = "Version", Nothing = "Nothing",
+            Programs = "Programs it can build", Kinds = "Kinds of projects it knows", Tools = "Tools it brings", Opens = "Files it knows", Hosts = "Programs it has add-ons for", Made = "Work that it recognizes", Sites = "Where it gets things from", By = "Made by", Number = "Version", Nothing = "Nothing",
             GoesOn = "What you've built with it goes on working. It can't be updated while this is off.", Gone = "This plugin isn't there anymore.", Broken = "It can't be used";
         public static string TypesFor(IEnumerable<string> names) => $"For projects without a recipe: {All(names)}.";
         public static string Switch(string name) => $"Use {name}";
@@ -169,6 +169,7 @@ public static class Lang
 
         public const string NoFile = "There's no plugin in it. A plugin has a file called plugin.json.", TooNew = "This plugin was made for a newer SourceBK.", NoName = "The plugin's name or description can't be used.", Empty = "There's nothing in this plugin that SourceBK could use.",
             TooLarge = "This is too large for a plugin.";
+        public static string BadMade(string name) => $"What it says about work that was made with {name} isn't right.";
         public static string BadEnding(string ending) => $"The plugin says it knows files that end in {ending}, and SourceBK can't use that.";
         public static string BadHost(string name) => $"What the plugin says about add-ons for {name} can't be used.";
         public static string BadTool(string name) => $"The plugin's tool {name} can't be used. A tool needs a name, and for each version a safe address and its SHA-256 fingerprint.";
@@ -182,10 +183,52 @@ public static class Lang
         public const string StateOn = "on", StateOff = "off", StateGone = "removed", StateBroken = "broken";
     }
 
+    /// <summary>What the user is making, and the programs it needs.</summary>
     public static class Projects
     {
-        public const string Later = "Projects come in a later version", About = "A project will tie something you're making to the exact versions of the tools it's made with, so that an update can't break it halfway through.",
-            Today = "Until then you can keep a program on one version yourself. Open it, go to Versions and pick the one you want.";
+        public const string About = "Something you're making depends on the programs you make it with. Add its folder, and SourceBK keeps those programs at the versions it needs. A newer one goes next to them.",
+            Empty = "No projects yet", Add = "Add a folder", PickFolder = "Pick the folder of something you're making", Uses = "Programs it needs", UsesNone = "None yet. Add the ones you make it with.",
+            AddProgram = "Add a program", AddAbout = "The version that's installed now goes on the list.", Nothing = "There's nothing in your library yet that could go on the list.", NotThese = "Another PC couldn't get these, because they come from a folder or a file on this one:",
+            List = "The list is in the project's folder, in sourcebk.json. If you take the folder to another PC, SourceBK gets the same programs there.", Out = "Take it out of SourceBK", OutAbout = "The folder and its list stay as they are. Its programs get updates again.",
+            Newer = "This list was made with a newer SourceBK.", BadList = "sourcebk.json in this folder isn't a list of programs.", BadName = "A name in sourcebk.json isn't one that a program can have.", Away = "This folder isn't there right now. Its programs stay as they are.",
+            Ours = "That's SourceBK's own folder. Pick the one that your own files are in.", Get = "Get what's missing", GetTitle = "Get the programs it needs", GetAbout = "This list can come from anyone. So look at where each program is from before you build it.",
+            Working = "Looking at where they come from and how they're built...", Build = "Build these", Later = "Only add them", Kept = "Stays at this version", KeptAbout = "Updates don't replace it. Newer versions go next to it.", OrNewer = "This version or any newer one", Exactly = "Only this version",
+            Use = "Use the one you have", TakeOff = "Take it off the list", OpenIn = "Open the project with it", MadeWith = "Its files say", OnList = "Put it on the list", NotSaid = "Nothing was added.", ByHand = "Add it by hand", Here = "Installed", NotBuilt = "Not built yet", Missing = "Not in your library";
+        public static string Mistake(long line) => $"sourcebk.json has a mistake in line {line}. SourceBK leaves it as it is.";
+        public static string BadVersion(string name) => $"The version of {name} in sourcebk.json isn't one.";
+        public static string BadSource(string name) => $"The address of {name} in sourcebk.json isn't a link to a project.";
+        public static string NoFolder(string folder) => $"There's no folder {folder}, or it's a whole drive.";
+        public static string OnlyHere(string name) => $"{name} comes from a folder or a file on this PC. Another PC couldn't get it from there, so it can't go on the list.";
+        public static string NoSuch(string name, string version) => $"There's no version {version} of {name}.";
+        public static string Has(string version) => $"You have {version}";
+        public static string Wants(string version) => version.EndsWith('+') ? $"{version[..^1]} or newer" : version;
+        public static string Beside(string version) => $"Get {version} next to it";
+        public static string Holds(IReadOnlyList<string> projects, string version) => $"{string.Join(", ", projects)} {(projects.Count == 1 ? "needs" : "need")} version {version}, so updates don't replace it.";
+        public static string IsOut(string version) => $"{version} is out.";
+        public static string Keep(string version) => $"Put {version} next to it";
+        public static string Made(string name, string version, string file) => $"Made with {name} {version}, says {file}.";
+        public static string Count(int programs) => programs == 1 ? "1 program" : $"{programs} programs";
+        public static string Gets(int missing) => missing == 1 ? "1 program isn't here yet" : $"{missing} programs aren't here yet";
+        public static string Needs(string name, IReadOnlyList<string> projects) => $"{string.Join(", ", projects)} {(projects.Count == 1 ? "needs" : "need")} this version of {name}. Without it, {(projects.Count == 1 ? "it" : "they")} may not open the way {(projects.Count == 1 ? "it" : "they")} did.";
+        public static string NoProject(string name) => $"There's no project {name}. \"projects\" shows them.";
+        public static string NotOn(string name) => $"{name} isn't on its list.";
+        public static string Tied(string project, string name, string version) => $"{project} uses {name} {version} now.";
+    }
+
+    /// <summary>The user's own groups of programs.</summary>
+    public static class Collections
+    {
+        public const string Title = "Collections", New = "New collection", Edit = "Change this collection", Name = "Name", NameHint = "For example my-game or Office", Fill = "What's in it", Mine = "I pick the programs", Fills = "It fills itself", Delete = "Delete this collection", DeleteAbout = "Its programs stay in your library.",
+            Empty = "Nothing is in it yet.", EmptyRule = "No program fits right now. As soon as one does, it's in here.", Save = "Save", RuleAbout = "Programs that fit all of this are in it.", AnyKind = "Any kind", Opened = "Last opened", Whenever = "At any time", NoRule = "Pick at least one thing that its programs have in common.",
+            TooMany = "There can't be more collections than these.", About = "Your own groups. They're in the sidebar, below Library.", AllPrograms = "All programs";
+        public static string There(string name) => $"There's a collection called {name} already.";
+        public static string None(string name) => $"There's no collection called {name}.";
+        public static string Itself(string name) => $"{name} fills itself, so programs can't be put into it by hand.";
+        public static string Unopened(int days) => days switch { 30 => "More than a month ago", 365 => "More than a year ago", _ when days % 30 == 0 => $"More than {days / 30} months ago", _ => $"More than {days} days ago" };
+        public static string Says(Rule rule) => string.Join(", ", new[] { rule.Kind == null ? null : Shelf.Kinds(rule.Kind), rule.Category, rule.Tag, rule.Unopened is { } days ? $"last opened {Unopened(days).ToLowerInvariant()}" : null }.OfType<string>());
+        public static string Saved(string name) => $"{name} is saved.";
+        public static string Deleted(string name) => $"{name} is gone. Its programs are still there.";
+        public static string Put(string name) => $"Put {name} into it";
     }
 
     public static class Programs
@@ -681,12 +724,27 @@ public static class Lang
         public const string Title = "What it is", About = "SourceBK finds that out when it builds it. If it's wrong, change it here.", OpenTerminal = "Open terminal", OpenFolder = "Open folder", Commands = "Commands",
             InTerminals = "These work in every terminal that you open from now on.", OnlyHere = "These only work in the terminal that opens from here, because it isn't installed.", NoCommands = "None that could be typed.",
             NothingToStart = "There's nothing in it to start. It has files that other programs use.", OpenBrowser = "Open browser", WhereItGoes = "Where it goes", Preview = "Preview";
-        public static string One(string kind) => kind switch { Kinds.Command => "Command line tool", Kinds.Files => "Files only", Kinds.Extension => "Browser extension", Kinds.AddOn => "Add-on for another program", Kinds.Font => "Font", Kinds.Opened => "File for another program", _ => "Program with windows" };
+        public static string One(string kind) => kind switch { Kinds.Command => "Command line tool", Kinds.Files => "Files only", Kinds.Extension => "Browser extension", Kinds.AddOn => "Add-on for another program", Kinds.Font => "Font", Kinds.Opened => "File for another program", Kinds.Web => "Web app", _ => "Program with windows" };
         public static string OpenFor(string kind) => kind switch { Kinds.Command => OpenTerminal, Kinds.Files => OpenFolder, Kinds.Extension => OpenBrowser, Kinds.AddOn => WhereItGoes, Kinds.Font => Preview, _ => Programs.Open };
         public static string For(string kind, string name) => kind switch { Kinds.Command => $"Open a terminal for {name}", Kinds.Files => $"Open {name}'s folder", Kinds.Extension => $"Open the browser for {name}", Kinds.AddOn => $"Where {name} goes", Kinds.Font => $"Preview of {name}", _ => Common.Open(name) };
-        public static string Tab(string kind) => kind switch { Kinds.Extension => "Browser", Kinds.AddOn => "Places", Kinds.Font => Preview, _ => Tabs.Name(4) };
+        public static string Tab(string kind) => kind switch { Kinds.Extension => "Browser", Kinds.AddOn => "Places", Kinds.Font => Preview, Kinds.Web => "Browser", _ => Tabs.Name(4) };
         public static string Before(string name, string place) => $"If you type {name}, you get another one first: {place}.";
         public static string Is(string name, string kind) => $"{name}: {One(kind)}";
+    }
+
+    /// <summary>Programs made of pages.</summary>
+    public static class Web
+    {
+        public const string None = "It didn't make any pages that work by themselves. It may need a server of its own, and SourceBK can't run that.", NoPlace = "There's no free place on this PC for its pages.",
+            Title = "In your browser", About = "SourceBK hands its pages to your browser. Only this PC gets to them, nobody else in your network.",
+            Saved = "What you save in it stays in this browser, under this address. It isn't in SourceBK's backups, and clearing the browser's data deletes it.",
+            Ends = "SourceBK stops handing them out after twelve hours without a request, and when you sign out of Windows. Then open it from here or the Start menu again. A bookmark alone doesn't start it.",
+            Alone = "Keep it off the internet", AloneAbout = "Your browser then refuses whatever its pages want to load from elsewhere or send there. Some need that, for maps or fonts. A link that you click still opens.",
+            Stop = "Stop it", Copy = "Copy the address", Off = "It isn't open now.";
+        public static string On(string address) => $"It's at {address} now.";
+        public static string NoAnswer(string name) => $"{name} doesn't answer. Try it again in a moment.";
+        public static string Taken(string name, int port) => $"Another program on this PC uses the place where {name} has its pages (port {port}). What you've saved in {name} belongs to that place, so SourceBK doesn't pick another one. Close that program and try again.";
+        public static string Stopped(string name) => $"{name} is closed. A page that's still open in your browser may not load everything anymore.";
     }
 
     /// <summary>Browser extensions.</summary>

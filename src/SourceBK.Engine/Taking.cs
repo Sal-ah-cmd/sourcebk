@@ -171,6 +171,7 @@ public static class Taking
                     {
                         CheckHours = Math.Clamp(s.CheckHours, 1, 168), WaitDays = Math.Clamp(s.WaitDays, 0, 30), Auto = s.Auto, Processor = s.Processor, WaitForFullScreen = s.WaitForFullScreen, Notify = s.Notify, OfferPrevious = s.OfferPrevious, CheckFiles = s.CheckFiles || library.Settings.CheckFiles,
                         KeepBuildFiles = s.KeepBuildFiles, Theme = s.Theme, DesktopShortcuts = s.DesktopShortcuts, Group = s.Group, Sort = s.Sort, View = s.View,
+                        Collections = [.. library.Settings.Collections, .. s.Collections.Where(c => Categories.Tidy(c.Name, []) == c.Name && library.Collection(c.Name) == null && c.Programs.Count <= 1000).Take(Library.MostCollections - library.Settings.Collections.Count).Select(c => c with { Programs = [.. c.Programs.Where(p => p == new Recipe { Name = p }.Id)] })],
                         Categories = [.. s.Categories.Where(c => Categories.Tidy(c.Name, []) == c.Name).Take(100).Select(c => c with { Color = Categories.Colors.Any(o => o.Name == c.Color) ? c.Color : null })],
                     };
             }
@@ -186,10 +187,10 @@ public static class Taking
     /// </summary>
     static Choices Plain(Choices c) => new()
     {
-        Version = c.Version, Betas = c.Betas, Code = c.Code, Branch = c.Branch, Auto = c.Auto, WaitDays = c.WaitDays, Options = new(c.Options), Origin = c.Origin, Keeper = c.Keeper, Ids = new(c.Ids), Makers = c.Makers, Like = c.Like is { Length: < 200 } ? c.Like : null, Prints = new(c.Prints), Skip = c.Skip, Passed = c.Passed,
+        Version = c.Held ? null : c.Version, Betas = c.Betas, Code = c.Code, Branch = c.Branch, Auto = c.Auto, WaitDays = c.WaitDays, Options = new(c.Options), Origin = c.Origin, Keeper = c.Keeper, Ids = new(c.Ids), Makers = c.Makers, Like = c.Like is { Length: < 200 } ? c.Like : null, Prints = new(c.Prints), Skip = c.Skip, Passed = c.Passed,
         Kind = c.Kind != null && Kinds.All.Contains(c.Kind) ? c.Kind : null, Install = c.Install is Installs.Portable or Installs.Zip ? c.Install : null, CopyOf = c.CopyOf, IconInside = c.IconInside, Arguments = c.Arguments is { Length: < 1000 } said && !said.Any(char.IsControl) ? said : null,
         Locked = c.Locked == null ? null : new() { Internet = c.Locked.Internet }, // Its folders are those of the other PC.
-        Desktop = c.Desktop, NotOpens = [.. c.NotOpens], NoBackups = c.NoBackups, Category = c.Category, Tags = c.Tags, Access = [.. c.Access], Steps = c.Steps == null ? null : c.Steps with { Before = null }, // Nobody has seen what was before on the new PC.
+        Desktop = c.Desktop, Alone = c.Alone, NotOpens = [.. c.NotOpens], NoBackups = c.NoBackups, Category = c.Category, Tags = c.Tags, Access = [.. c.Access], Steps = c.Steps == null ? null : c.Steps with { Before = null }, // Nobody has seen what was before on the new PC.
     };
 
     static Settings Plain(Settings s) => s with { Drives = [], OpenWith = [], Plugins = [], KeyFile = null, Library = null, SpaceLimit = 0 };

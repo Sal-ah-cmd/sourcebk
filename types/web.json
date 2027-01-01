@@ -1,0 +1,55 @@
+{
+  "type": 1,
+  "name": "Web app",
+  "summary": "a web app (package.json and index.html)",
+  "kind": "web app",
+  "order": 27,
+  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "*.pro", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "Cargo.toml", "src-tauri/Cargo.toml", "pyproject.toml", "setup.py", "capacitor.config.*", "app.json"],
+  "read": {
+    "other": { "in": "package.json", "find": "\"(?:electron|nw|react-native|expo|@tauri-apps/cli|@types/vscode)\"\\s*:", "take": "file", "or": "" },
+    "pages": { "first": [{ "if": { "other": "" }, "as": "yes" }] },
+    "script": {
+      "in": "package.json",
+      "find": [
+        "\"(build[:_-](?:web|app|client|prod|production|static|site|pwa))\"\\s*:",
+        "\"(build)\"\\s*:",
+        "\"((?:web|client|app)[:_-]build(?:[:_-]prod)?)\"\\s*:"
+      ]
+    },
+    "page": {
+      "first": [
+        { "in": ["index.html", "public/index.html", "src/index.html", "app/index.html", "client/index.html", "static/index.html", "src/index.ejs", "src/app.html", "*/index.html", "packages/*/index.html", "apps/*/index.html"], "take": "file" },
+        { "in": ["package.json", "angular.json"], "find": ["\"(?:react-scripts|@angular/core|@vue/cli-service|@sveltejs/kit|astro|parcel|gatsby|html-webpack-plugin|vite-plugin-pwa|@11ty/eleventy)\"\\s*:"], "take": "file" }
+      ]
+    },
+    "parts": { "with": "node" },
+    "name": { "in": "package.json", "find": "\"productName\"\\s*:\\s*\"([^\"]{2,60})\"", "or": "<repo>" },
+    "summary": { "in": "package.json", "find": "\"description\"\\s*:\\s*\"([^\"]{1,90})\"", "or": "" },
+    "own": {
+      "in": "package.json", "find": "\"(preinstall|install|postinstall|prepare)\"\\s*:\\s*\"(?![\\^~*\\d]|husky|npx husky|simple-git-hooks|lefthook|is-ci)", "take": "all", "join": " && try: <manager> run ", "as": "try: <manager> run <it>", "or": ""
+    },
+    "scripts": {
+      "first": [
+        {
+          "if": { "manager": "npm" },
+          "in": "package-lock.json",
+          "find": "\"(?:[^\"]*/)?node_modules/(?!(?:esbuild|fsevents|core-js|core-js-pure|puppeteer|playwright|chromedriver|geckodriver|cypress|spawn-sync|nx|husky|unrs-resolver)\")((?:@[\\w.-]+/)?[\\w.-]+)\":\\s*\\{\\s*\"version\":\\s*\"([\\w.+-]+)\"[^{}]*?\"hasInstallScript\":\\s*true",
+          "take": "pairs"
+        },
+        { "if": { "manager": "pnpm" }, "as": "*" },
+        { "if": { "manager": "yarn" }, "as": "*" }
+      ],
+      "or": ""
+    }
+  },
+  "builds": {
+    "any": {
+      "takes": { "minutes": [1], "megabytes": 900 },
+      "tools": { "node": "<node>", "pnpm": "<pnpm>", "yarn": "<yarn>", "w64devkit": "<unix>" },
+      "set": { "PUPPETEER_SKIP_DOWNLOAD": "1", "CYPRESS_INSTALL_BINARY": "0", "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1", "HUSKY": "0", "NEXT_TELEMETRY_DISABLED": "1", "ASTRO_TELEMETRY_DISABLED": "1", "GENERATE_SOURCEMAP": "false" },
+      "get": ["<get>"],
+      "scripts": "npm rebuild <scripts>",
+      "steps": ["<own>", "<manager> run <script>"]
+    }
+  }
+}

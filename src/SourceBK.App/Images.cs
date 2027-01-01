@@ -80,7 +80,7 @@ static class Images
     }
 
     /// <summary>The picture that stands for a program: the user's own icon, or else its pixel tile.</summary>
-    public static Control For(Entry entry, double size) => Own.Icon(entry) is { } own && Of(own) is { } picture ? Show(picture, size) : new Tile(entry.Recipe, size);
+    public static Control For(Entry entry, double size) => (Own.Icon(entry) ?? Web.Mark(entry)) is { } own && Of(own) is { } picture ? Show(picture, size) : new Tile(entry.Recipe, size);
 
     /// <summary>The user's own, also if it isn't used now. Null if there's none.</summary>
     public static Control? Yours(Entry entry, double size) =>
@@ -88,5 +88,5 @@ static class Images
 
     /// <summary>The icon a program was built with, or its pixel tile if it has none.</summary>
     public static Control Original(Entry entry, double size) =>
-        entry.Installed?.Start is { } start && Executable.Icon(Own.Original(entry.Folder.App, start)) is { } icon && Shown(icon) is { } picture ? Show(picture, size) : new Tile(entry.Recipe, size);
+        Web.Mark(entry) is { } page && Of(page) is { } own ? Show(own, size) : entry.Installed?.Start is { } start && Executable.Icon(Own.Original(entry.Folder.App, start)) is { } icon && Shown(icon) is { } picture ? Show(picture, size) : new Tile(entry.Recipe, size);
 }

@@ -3,5 +3,10 @@
   "name": "Tested programs",
   "about": "The steps for programs that are known to build.",
   "by": "SourceBK",
-  "number": "1.0"
+  "number": "1.1",
+  "made with": [
+    { "name": "Godot", "from": "https://github.com/godotengine/godot", "file": "project.godot", "find": "^config/features=PackedStringArray\\([^)\\n]*?\"(\\d+\\.\\d+)\"" },
+    { "name": "draw.io", "from": "https://github.com/jgraph/drawio-desktop", "file": "*.drawio", "find": "<mxfile\\b[^>]*\\bversion=\"(\\d+(?:\\.\\d+)+)\"" },
+    { "name": "Tiled", "from": "https://github.com/mapeditor/tiled", "file": "*.tmx", "find": "\\btiledversion=\"(\\d+(?:\\.\\d+)+)\"" }
+  ]
 }

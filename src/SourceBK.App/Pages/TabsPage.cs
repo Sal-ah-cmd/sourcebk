@@ -22,7 +22,7 @@ sealed class TabsPage(string id, Part start = Part.Overview) : Page
             parts[(here, kind)] = page = here switch
             {
                 Part.Overview => new ProgramPage(id), Part.Versions => new VersionsPage(id), Part.Build => new BuildPart(id), Part.Customize => new CustomizePart(id),
-                Part.Launch => kind switch { Kinds.Extension => new BrowserPart(id), Kinds.AddOn => new PlacesPart(id), Kinds.Font => new FontPart(id), _ => new LaunchPart(id) }, Part.Files => new FilesPart(id), _ => new LogPart(id),
+                Part.Launch => kind switch { Kinds.Extension => new BrowserPart(id), Kinds.AddOn => new PlacesPart(id), Kinds.Font => new FontPart(id), Kinds.Web => new WebPart(id), _ => new LaunchPart(id) }, Part.Files => new FilesPart(id), _ => new LogPart(id),
             };
             (page.Shell, page.Host) = (Shell, this);
             return page;

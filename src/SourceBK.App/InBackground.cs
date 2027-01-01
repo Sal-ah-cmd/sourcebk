@@ -87,6 +87,13 @@ static class InBackground
         catch (Problem ex) { Notice.Show("SourceBK", ex.Message, TimeSpan.FromSeconds(10)); return 1; }
     }
 
+    /// <summary>Hands out the pages of a program that's made of them, for as long as someone looks at them. Ends by itself.</summary>
+    public static int Serve(string id)
+    {
+        if (id != new Recipe { Name = id }.Id || new Library(Here).Find(id, true) is not { Installed: not null } entry) return 1;
+        return Web.Serve(entry, TimeSpan.FromHours(12), default) ? 0 : 1;
+    }
+
     /// <summary>What the uninstaller calls. The programs stay and go on working, unless the user wants them gone too.</summary>
     public static int Goodbye(bool everything)
     {
@@ -94,6 +101,7 @@ static class InBackground
         if (!Reachable()) return everything ? 1 : 0;
         Library library = new(Here);
         if (library.FromNewer()) return everything ? 1 : 0;
+        foreach (Entry pages in library.Programs().Where(p => File.Exists(Web.Note(p.Folder)))) Library.Close(pages);
         if (!everything)
         {
             foreach (Entry locked in library.Programs().Where(p => p.Choices.Locked != null))
@@ -110,7 +118,7 @@ static class InBackground
         if (library.Programs().Count > 0) return 1;
         library.DropKept();
         foreach (string folder in new[] { Here.Tools, Here.Themes, Here.Plugins, Here.Downloaded, Path.Combine(Here.Root, "update") }) Files.Delete(folder);
-        foreach (string file in new[] { Here.Settings, Path.Combine(Here.Root, "low"), Path.Combine(Here.Root, "sourcebk.log"), Holes.List(Here), Holes.About(Here), FontDestination.Left(Here) }) File.Delete(file);
+        foreach (string file in new[] { Here.Settings, Here.Projects, Path.Combine(Here.Root, "low"), Path.Combine(Here.Root, "sourcebk.log"), Holes.List(Here), Holes.About(Here), FontDestination.Left(Here) }) File.Delete(file);
         // Only goes if nothing of the user's is left in it.
         if (Directory.Exists(Here.Programs) && !Directory.EnumerateFileSystemEntries(Here.Programs).Any()) Directory.Delete(Here.Programs);
         if (!Directory.EnumerateFileSystemEntries(Here.Root).Any()) Directory.Delete(Here.Root);

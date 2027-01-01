@@ -16,6 +16,7 @@ static class Program
         {
             if (args.Contains("--check")) return InBackground.Run();
             if (args is ["--open", var id, ..]) return InBackground.Open(id, args.ElementAtOrDefault(2)); // From a shortcut.
+            if (args is ["--serve", var pages]) return InBackground.Serve(pages);
             if (args.Contains("--goodbye")) return InBackground.Goodbye(args.Contains("--everything"));
             using Mutex only = new(true, "SourceBK.Window", out bool first);
             if (!first && OperatingSystem.IsWindows())

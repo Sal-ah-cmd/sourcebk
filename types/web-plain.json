@@ -1,0 +1,16 @@
+{
+  "type": 1,
+  "name": "Web app without a build",
+  "summary": "pages that are ready to open (index.html)",
+  "kind": "web app",
+  "order": 900,
+  "unless": ["CMakeLists.txt", "SConstruct", "meson.build", "**/*.sln", "**/*.slnx", "**/*.csproj", "project.godot", "*.qbs", "*.pro", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "Cargo.toml", "pyproject.toml", "setup.py", "requirements.txt", "composer.json", "Gemfile", "*.php", "Makefile"],
+  "read": {
+    "built": { "in": "package.json", "find": "\"(?:build|compile|bundle|dist)\"\\s*:", "take": "file", "or": "" },
+    "ready": { "first": [{ "if": { "built": "" }, "as": "yes" }] },
+    "page": { "in": ["index.html", "src/index.html", "public/index.html", "www/index.html", "app/index.html"], "find": "<(?:script|canvas|body)\\b", "take": "file" },
+    "name": { "in": "package.json", "find": "\"productName\"\\s*:\\s*\"([^\"]{2,60})\"", "or": "<repo>" },
+    "summary": { "in": "package.json", "find": "\"description\"\\s*:\\s*\"([^\"]{1,90})\"", "or": "" }
+  },
+  "builds": { "any": { "takes": { "minutes": [0], "megabytes": 50 } } }
+}

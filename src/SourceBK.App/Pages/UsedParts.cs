@@ -67,6 +67,54 @@ sealed class BrowserPart(string id) : Page
     }
 }
 
+/// <summary>A program made of pages: where they are in the browser, and what they get to.</summary>
+sealed class WebPart(string id) : Page
+{
+    bool? on;
+
+    public override string Title => Library.Find(id, true)?.Recipe.Name ?? "";
+
+    public override async void Opened()
+    {
+        if (Library.Find(id, true) is not { Installed: not null } entry) return;
+        bool now = await Task.Run(() => Library.Serving(entry));
+        if (on == now) return;
+        on = now;
+        Redraw();
+    }
+
+    public override void Refresh() => Opened();
+    public override void Changed() { Opened(); Redraw(); }
+
+    async void Do(Action<Entry> what, string? said = null)
+    {
+        if (Library.Find(id) is not { } entry) return;
+        if (await Shell.Try(() => what(entry)) && said != null) Shell.Say(said, true);
+        on = null;
+        Opened();
+    }
+
+    async void Copy(string text)
+    {
+        if (TopLevel.GetTopLevel(Shell)?.Clipboard is { } board) await board.SetTextAsync(text);
+        Shell.Say(Lang.Extensions.Copied, true);
+    }
+
+    public override Control Body()
+    {
+        if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
+        string name = entry.Recipe.Name;
+        if (entry.Installed == null) return Ui.Text(Lang.Program.NotBuilt(name));
+        string? address = on == true && entry.Choices.Port is { } port ? Web.Address(entry, port) : null;
+        return Ui.Column(16, Host == null ? Ui.Title(name) : null,
+            Ui.Note(Ui.Heading(Lang.Web.Title), Ui.Text(address != null ? Lang.Web.On(address) : Lang.Web.Off), Ui.Flow(Ui.Button(Lang.Programs.Open, () => Rows.Open(Shell, entry), address == null ? "main" : ""),
+                address == null ? null : Ui.Button(Lang.Web.Copy, () => Copy(address)), address == null ? null : Ui.Button(Lang.Web.Stop, () => Do(Library.Close, Lang.Web.Stopped(name))))),
+            Ui.Text(Lang.Web.About), Ui.Text(Lang.Web.Saved),
+            Ui.Rows([Ui.Setting(Lang.Web.Alone, Lang.Web.AloneAbout, Ui.Switch(Lang.Web.Alone, entry.Choices.Alone, alone => Do(e => Library.Alone(e, alone))))]),
+            Ui.Quiet(Lang.Web.Ends));
+    }
+}
+
 /// <summary>An add-on: the folders it's in, and the ones it can go into.</summary>
 sealed class PlacesPart(string id) : Page
 {

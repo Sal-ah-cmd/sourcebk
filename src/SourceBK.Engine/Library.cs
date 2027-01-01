@@ -272,11 +272,11 @@ public sealed partial class Library
     }
 
     /// <summary>A branch is followed from now on. A release or a commit stays.</summary>
-    public Entry Stay(Entry entry, Pick pick) => pick.Kind == Picked.Branch ? Follow(entry, true, pick.Name) : Change(entry, c => c with { Version = pick.Release, Failed = null });
+    public Entry Stay(Entry entry, Pick pick) => pick.Kind == Picked.Branch ? Follow(entry, true, pick.Name) : Change(entry, c => c with { Version = pick.Release, Held = false, Failed = null });
 
     /// <summary>Follows the releases, the newest code, or that of one branch. What's known of other code says nothing about this one.</summary>
     public Entry Follow(Entry entry, bool code, string? branch = null) =>
-        Change(entry, c => c with { Code = code ? true : null, Branch = code ? branch : null, Makers = false, Version = null, Latest = null, Checked = null, Failed = null, Seen = c.Seen.Where(s => !Versions.IsCode(s.Key)).ToDictionary() });
+        Change(entry, c => c with { Code = code ? true : null, Branch = code ? branch : null, Makers = false, Version = null, Held = false, Latest = null, Checked = null, Failed = null, Seen = c.Seen.Where(s => !Versions.IsCode(s.Key)).ToDictionary() });
 
     /// <summary>What's on this PC is the user's own work. It's only built again when they say so.</summary>
     public bool Auto(Entry entry) => entry.Choices.Install != Installs.Try && (entry.Choices.Auto ?? (entry.Choices.Install != Installs.Zip && !Address.Local(entry.Recipe.Source) && Settings.Auto));
@@ -645,6 +645,7 @@ public sealed partial class Library
         if (entry.Choices.Bring is { } bring) entry = Bring(entry, bring, log);
         Put(entry);
         log?.Invoke($"Installed {Versions.Pretty(entry.Installed!.Version)}");
+        if (File.Exists(Home.Projects)) Hold(); // This may be the version that a project needs.
         if (entry.Choices.Install != Installs.Zip) return Outcome.Installed;
         string zip = Packed(entry, null);
         if (log != null) log($"Packed it into {zip}");
@@ -707,6 +708,13 @@ public sealed partial class Library
         if (entry.Installed is { Brief: true } && entry.Choices.Locked != null) entry = Now(entry); // The library's pages have programs without their lists of files.
         if (Kinds.Used(entry.Kind) && entry.Installed != null && file == null)
         {
+            if (entry.Kind == Kinds.Web)
+            {
+                if (Settings.CheckFiles && !sure && LookOver(entry) is { Count: > 0 } other) throw new NotOurs(entry.Recipe.Name, other);
+                Browse(Serve(entry));
+                Change(entry, c => c with { Opened = DateTimeOffset.UtcNow });
+                return;
+            }
             // A browser, Windows' own window for fonts, or the folder.
             if (entry.Kind == Kinds.Extension && (Extensions.Loaded(entry).Concat(Browser.Here())).FirstOrDefault() is { } browser) browser.Start();
             else using (Process.Start(new ProcessStartInfo(entry.Kind == Kinds.Font && FontDestination.Of(entry) is [var first, ..] ? Path.Combine(entry.Folder.App, first.File) : entry.Kind == Kinds.AddOn && AddonDestination.In(entry).Find(Directory.Exists) is { } place ? place : entry.Folder.App) { UseShellExecute = true })) { }
@@ -1040,6 +1048,7 @@ public sealed partial class Library
         using FileStream only = OnlyOne();
         entry = Now(entry);
         if (Running(entry)) throw new Problem(Lang.Library.CloseFirst(entry.Recipe.Name));
+        if (File.Exists(Web.Note(entry.Folder))) Close(entry);
         // What's the user's goes first, into the Recycle Bin. If that doesn't work, everything is still there.
         List<string> theirs = [];
         if (what.Settings && Sharing(entry).Count == 0) theirs.AddRange(SourceBK.Backups.Places(entry));
@@ -1069,6 +1078,7 @@ public sealed partial class Library
         if (what.Choices) { Files.Delete(f.Own); File.Delete(f.Kept); }
         if (what.Saved) Files.Delete(f.Backups);
         if (what.Build) place.Forget(f);
+        if (what.Choices && Settings.Collections.Exists(c => c.Programs.Contains(f.Id))) Settings = Settings with { Collections = [.. Settings.Collections.Select(c => c with { Programs = [.. c.Programs.Where(p => p != f.Id)] })] };
         foreach (string file in new[] { f.Recipe, f.Choices, f.Question, f.Stopped, f.Before, f.Times, Path.Combine(f.Root, "problems.json"), f.Log, f.Log + ".old", f.Log + ".older" }) File.Delete(file);
         if (f.Far != null && (!Directory.Exists(f.Far) || Files.List(f.Far).Count == 0)) { Vacate(f.Far); f.Point(null); }
         if (what is { Build: true, Choices: true, Saved: true } && empty && !own) Files.Delete(f.Root);

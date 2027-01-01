@@ -19,7 +19,7 @@ public sealed class RecipeBook(IReadOnlyList<(string Folder, string? Plugin)> fo
 
     public Recipe? For(string link) => Address.Local(link) ? null : All().FirstOrDefault(r => Same(r.Source, link)) ?? All().FirstOrDefault(r => r.Name.Equals(link.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    static bool Same(string a, string b) => Trim(a) == Trim(b);
+    internal static bool Same(string a, string b) => Trim(a) == Trim(b);
 
     /// <summary>A pasted link as the address of the project itself, or null if it isn't one.</summary>
     public static string? Link(string text)

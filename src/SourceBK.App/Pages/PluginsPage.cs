@@ -69,7 +69,7 @@ sealed class PluginPage : Page
         [
             (Lang.Plugins.By, plugin.Ours ? Lang.Plugins.Ours : plugin.About.By), (Lang.Plugins.Number, plugin.Ours ? "" : plugin.About.Number),
             (Lang.Plugins.Programs, Names(new RecipeBook([(plugin.Recipes, null)]).All().Select(r => r.Name))), (Lang.Plugins.Kinds, Names(new TypeBook([plugin.Types]).All().Select(t => t.Name))),
-            (Lang.Plugins.Hosts, Names(plugin.About.Hosts.Select(h => h.Name))), (Lang.Plugins.Opens, Names(plugin.About.Opens.Values)), (Lang.Plugins.Tools, Names(plugin.Tools.Values.Select(t => t.Name))), (Lang.Plugins.Sites, string.Join(", ", plugin.Reaches())),
+            (Lang.Plugins.Hosts, Names(plugin.About.Hosts.Select(h => h.Name))), (Lang.Plugins.Opens, Names(plugin.About.Opens.Values)), (Lang.Plugins.Made, Names(plugin.About.Made.Select(m => m.Name))), (Lang.Plugins.Tools, Names(plugin.Tools.Values.Select(t => t.Name))), (Lang.Plugins.Sites, string.Join(", ", plugin.Reaches())),
         ];
         return Ui.Column(16, plugin.About.About.Length == 0 ? null : Ui.Text(plugin.About.About),
             plugin.Broken == null ? null : Ui.Note(Ui.Heading(Lang.Plugins.Broken), Ui.Text(plugin.Broken)),

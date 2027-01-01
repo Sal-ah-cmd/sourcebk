@@ -590,7 +590,10 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         HashSet<string> old = new(came, Files.Names);
         foreach ((string folder, bool made) in new[] { (program.Fresh, false), (program.Out, false), (program.Build, false), (program.Source, true), (program.Source, false) }.Where(f => Directory.Exists(f.Item1)))
         {
-            IEnumerable<string> files = Files.List(folder).Where(f => !made || !old.Contains(f.Replace('\\', '/')));
+            bool pages = recipe.Kind == Kinds.Web;
+            // Some projects keep their finished pages among their files, and the build writes them again.
+            bool New(string file) => !old.Contains(file.Replace('\\', '/')) || pages && File.GetLastWriteTimeUtc(Path.Combine(folder, file)) > File.GetLastWriteTimeUtc(CommitFile(program));
+            IEnumerable<string> files = Files.List(folder).Where(f => !made || New(f));
             string other = program.Fresh + ".laid";
             if (recipe.Kind == Kinds.Font)
             {
@@ -608,18 +611,21 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             }
             else
             {
-                if (Extensions.Best(folder, files) is not { } where) continue;
-                if (folder == program.Fresh && where.Length == 0) return;
+                // Of a project that isn't built, the pages are in its source. Of any other, those are only what they're made from.
+                if (pages && !made && folder == program.Source && recipe.For(system)!.Steps.Count > 0) continue;
+                if ((pages ? Web.Best(files, folder != program.Source || made) : Extensions.Best(folder, files)) is not { } where) continue;
+                if (folder == program.Fresh && where.Length == 0 && !pages) return;
                 Files.Delete(other);
                 Files.Copy(Path.Combine(folder, where), other, folder == program.Fresh ? program.Fresh : program.Work);
                 foreach (string hidden in Directory.GetFileSystemEntries(other, ".*")) if (Directory.Exists(hidden)) Files.Delete(hidden); else File.Delete(hidden); // ".git" and the like.
-                log($"The extension is in {(where.Length == 0 ? "the folder itself" : where)}");
+                log($"{(pages ? "Its pages are" : "The extension is")} in {(where.Length == 0 ? "the folder itself" : where)}");
+                if (pages && Web.Icon(other) is { } icon) Web.Wear(other, icon);
             }
             Files.Delete(program.Fresh);
             Files.Retry(() => Directory.Move(other, program.Fresh));
             return;
         }
-        throw new BuildProblem(recipe.Kind == Kinds.Font ? Lang.Fonts.None : Lang.Extensions.None);
+        throw new BuildProblem(recipe.Kind switch { Kinds.Font => Lang.Fonts.None, Kinds.Web => Lang.Web.None, _ => Lang.Extensions.None });
     }
 
     /// <summary>

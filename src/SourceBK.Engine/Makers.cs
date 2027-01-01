@@ -369,7 +369,7 @@ public sealed partial class Builder
         // For a project without steps nobody knows what it is yet. If there's no program in the download, it can still be one of the others.
         if (!Kinds.Used(recipe.Kind) && Files.List(program.Fresh) is var there && Finder.Best(program.Fresh, there, [recipe.Name], system.StartsWith("windows", StringComparison.Ordinal)) == null)
         {
-            found = Extensions.Best(program.Fresh, there) != null ? Kinds.Extension : AddonDestination.Lay(program.Fresh, Address.Name(recipe.Source), null) != null ? Kinds.AddOn : FontDestination.Best(program.Fresh, there).Count > 0 ? Kinds.Font : null;
+            found = Extensions.Best(program.Fresh, there) != null ? Kinds.Extension : AddonDestination.Lay(program.Fresh, Address.Name(recipe.Source), null) != null ? Kinds.AddOn : FontDestination.Best(program.Fresh, there).Count > 0 ? Kinds.Font : Web.Best(there) != null ? Kinds.Web : null;
             if (found != null) { recipe = recipe with { Kind = found }; log($"There's no program in it, but it's this: {found}"); }
         }
         if (Kinds.Used(recipe.Kind))

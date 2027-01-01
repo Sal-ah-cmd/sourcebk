@@ -10,7 +10,7 @@ public sealed record Shelved(Entry Entry, Status Status, long Bytes = 0)
 }
 
 /// <summary>What the library page should show. Null shows everything.</summary>
-public sealed record Filter(string Search = "", string? Kind = null, string? Category = null, string? Tag = null, Status? Status = null)
+public sealed record Filter(string Search = "", string? Kind = null, string? Category = null, string? Tag = null, Status? Status = null, Collection? Collection = null)
 {
     public bool Any => this != new Filter();
 }
@@ -60,7 +60,7 @@ public static class Shelf
     {
         Recipe recipe = one.Entry.Recipe;
         bool Is(string? wanted, IEnumerable<string> has) => wanted == null || has.Contains(wanted, StringComparer.OrdinalIgnoreCase);
-        if (!Is(filter.Kind, [one.Kind]) || !Is(filter.Category, one.Entry.Category) || !Is(filter.Tag, one.Entry.Tags) || filter.Status is { } status && status != one.Status) return false;
+        if (!Is(filter.Kind, [one.Kind]) || !Is(filter.Category, one.Entry.Category) || !Is(filter.Tag, one.Entry.Tags) || filter.Status is { } status && status != one.Status || filter.Collection is { } own && !Library.In(own, one.Entry, DateTimeOffset.UtcNow)) return false;
         // Every word has to be somewhere: in the name, in what it's for, or in the kind of file it opens.
         string about = string.Join('\n', [recipe.Name, recipe.Summary, Lang.Shelf.Kind(one.Kind), .. one.Entry.Category, .. one.Entry.Tags, .. recipe.Opens]);
         return filter.Search.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(word => about.Contains(word, StringComparison.OrdinalIgnoreCase));

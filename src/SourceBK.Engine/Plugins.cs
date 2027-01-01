@@ -15,6 +15,7 @@ public sealed record PluginFile
     public string Number { get; set; } = "";
     public Dictionary<string, string> Opens { get; set; } = []; // Files that need another program, and what they are: ".gb" and "Game Boy games".
     public List<Host> Hosts { get; set; } = [];                 // Programs that add-ons are for.
+    [JsonPropertyName("made with")] public List<MadeWith> Made { get; set; } = []; // How programs write into a file of someone's work that it was made with them.
 }
 
 /// <summary>
@@ -106,6 +107,11 @@ public static partial class Plugins
         if (id.Length is 0 or > 60 || new[] { about.Name, about.About, about.By, about.Number }.Any(t => t.Length > 300 || t.Any(char.IsControl))) throw new Problem(Lang.Plugins.NoName);
         foreach ((string ending, string what) in about.Opens)
             if (!Ending().IsMatch(ending) || Opening.Starts("x" + ending) || what.Length is 0 or > 60 || what.Any(char.IsControl)) throw new Problem(Lang.Plugins.BadEnding(ending));
+        foreach (MadeWith way in about.Made)
+        {
+            if (way.Name.Length is 0 or > 60 || way.Name.Any(char.IsControl) || way.File.Length is 0 or > 100 || way.File.Contains('/') || RecipeBook.Link(way.From) != way.From) throw new Problem(Lang.Plugins.BadMade(way.Name));
+            _ = Checked(way.Find);
+        }
         foreach (Host host in about.Hosts)
         {
             if (!Key().IsMatch(host.Id) || host.Name.Length is 0 or > 60 || host.Name.Any(char.IsControl)) throw new Problem(Lang.Plugins.BadHost(host.Id));

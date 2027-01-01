@@ -24,7 +24,7 @@ public sealed class ProgramDestination(Home home) : IDestination
     const string Classes = @"Software\Classes\";
     static readonly string Menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "SourceBK");
 
-    public bool Handles(Entry entry) => OperatingSystem.IsWindows() && entry.Kind != Kinds.Command && !Kinds.Used(entry.Kind);
+    public bool Handles(Entry entry) => OperatingSystem.IsWindows() && entry.Kind != Kinds.Command && (!Kinds.Used(entry.Kind) || entry.Kind == Kinds.Web);
     public bool Placed(Entry entry) => OperatingSystem.IsWindows() && (File.Exists(Shortcut(entry)) || File.Exists(Mark(entry)) || Registry.CurrentUser.OpenSubKey(Classes + Type(entry)) is { } key && Closed(key));
     static bool Closed(RegistryKey key) { key.Dispose(); return true; }
 
@@ -60,7 +60,7 @@ public sealed class ProgramDestination(Home home) : IDestination
     static void Link(Entry entry, string file)
     {
         (string target, string arguments) = Apart.Starts(entry);
-        WindowsShell.Shortcut(file, target, arguments, Library.StartIn(entry), Lang.Common.BuiltBy(entry.Recipe.Name), Own.Icon(entry) ?? (target == entry.Exe || Opening.Needed(entry.Exe) ? null : entry.Exe));
+        WindowsShell.Shortcut(file, target, arguments, Library.StartIn(entry), Lang.Common.BuiltBy(entry.Recipe.Name), Own.Icon(entry) ?? Web.Mark(entry) ?? (target == entry.Exe || Opening.Needed(entry.Exe) ? null : entry.Exe));
     }
 
     public void Refresh() => WindowsShell.Refresh();
@@ -69,7 +69,8 @@ public sealed class ProgramDestination(Home home) : IDestination
 
     public void Place(Entry entry, Settings settings)
     {
-        if (entry.Exe == null) return;
+        if (entry.Installed == null || entry.Exe == null && entry.Kind != Kinds.Web) return;
+        if (entry.Kind == Kinds.Web && Apart.Alone) { Remove(entry); return; } // Without SourceBK, nobody hands out its pages.
         if (entry.Choices.Install != null)
         {
             if (File.Exists(Shortcut(entry)) || File.Exists(Mark(entry))) Remove(entry); // It was installed the usual way before.
@@ -80,7 +81,7 @@ public sealed class ProgramDestination(Home home) : IDestination
         OnDesktop(entry, entry.Choices.Desktop ?? settings.DesktopShortcuts);
         foreach (string extension in entry.Recipe.Opens.Where(entry.Choices.NotOpens.Contains)) Leave(entry, extension);
         bool changed = false;
-        List<string> opens = [.. entry.Recipe.Opens.Except(entry.Choices.NotOpens)];
+        List<string> opens = entry.Kind == Kinds.Web ? [] : [.. entry.Recipe.Opens.Except(entry.Choices.NotOpens)];
         if (opens.Count > 0)
         {
             (string opener, string with) = Apart.Starts(entry);

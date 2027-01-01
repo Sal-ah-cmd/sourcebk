@@ -186,6 +186,8 @@ public sealed record Choices : IFormatted
 {
     public int Format { get; set; } = Json.Newest;
     public string? Version { get; set; }         // Set when a version was picked on purpose. It then stays.
+    public List<string> HeldBy { get; set; } = []; // The user's projects that need exactly the version in use. It then stays, too.
+    public bool Held { get; set; }               // It only stays because of them.
     public bool Betas { get; set; }
     public bool? Code { get; set; }              // The newest code instead of releases.
     public string? Branch { get; set; }          // Of this branch, not of the main one. Only together with Code.
@@ -226,6 +228,8 @@ public sealed record Choices : IFormatted
     public bool? IconInside { get; set; }        // Also in the program file itself. Unset is yes.
     public string? Arguments { get; set; }       // What it's started with.
     public string? StartIn { get; set; }         // The folder it's started in. Unset, it's the user's documents.
+    public int? Port { get; set; }               // Where its pages are in the browser, if it's made of pages. What's saved there belongs to that place.
+    public bool Alone { get; set; }              // And they don't get to the internet.
     public Locked? Locked { get; set; }          // It only gets to its own files and these folders. Unset, to everything the user gets to.
     public bool? Desktop { get; set; }           // A shortcut on the desktop.
     public List<string> NotOpens { get; set; } = []; // Kinds of files it could open, but shouldn't.
@@ -360,6 +364,7 @@ public sealed record Settings : IFormatted
     public string Sort { get; set; } = "name";
     public string View { get; set; } = "list";
     public List<CategoryLook> Categories { get; set; } = []; // Empty until the user changes something about them.
+    public List<Collection> Collections { get; set; } = []; // The user's own groups, in their order.
     public Dictionary<string, string> Drives { get; set; } = []; // The ones that Windows can't lock and the user allows anyway: their ids, and what they were called.
     [JsonPropertyName("players")] public Dictionary<string, string> OpenWith { get; set; } = []; // What opens a kind of file: ".jar" and a program, or "library:" and its place there.
     public Dictionary<string, string> Plugins { get; set; } = []; // Those that aren't in use: their names, and "off" or "removed".
@@ -387,6 +392,9 @@ public sealed record Settings : IFormatted
 [JsonSerializable(typeof(Head))]
 [JsonSerializable(typeof(Built))]
 [JsonSerializable(typeof(Settings))]
+[JsonSerializable(typeof(Needs))]
+[JsonSerializable(typeof(Dictionary<string, Need>))]
+[JsonSerializable(typeof(MakingList))]
 [JsonSerializable(typeof(Theme))]
 [JsonSerializable(typeof(PluginFile))]
 [JsonSerializable(typeof(Release))]
