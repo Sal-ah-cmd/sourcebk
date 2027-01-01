@@ -1,0 +1,10 @@
+08:56:15 SourceBK building piskel 0.15.0 for windows-x64, 2027-01-01 08:56
+08:56:15 From https://github.com/piskelapp/piskel
+08:56:15  * [new tag]         v0.15.0    -> v0.15.0
+08:56:16 HEAD is now at ef945ef bump version de 0.15
+08:56:16 Source is commit ef945ef8a6ecd16290e5f4cebb76804bc00afce4
+08:56:16 Using git-answers 1
+08:56:17 Its pages are in src
+08:56:19 Windows Defender found nothing.
+08:56:19 Finished in 3 seconds
+08:56:19 Installed 0.15.0

@@ -1,0 +1,32 @@
+{
+  "recipe": 1,
+  "name": "piskel",
+  "summary": "Pixel art editor",
+  "kind": "web app",
+  "source": "https://github.com/piskelapp/piskel",
+  "type": "Web app without a build",
+  "found": {},
+  "license": "Apache 2.0",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {},
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      }
+    }
+  }
+}

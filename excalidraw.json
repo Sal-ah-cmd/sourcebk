@@ -1,0 +1,51 @@
+{
+  "recipe": 1,
+  "name": "excalidraw",
+  "summary": "github.com/excalidraw/excalidraw",
+  "kind": "web app",
+  "source": "https://github.com/excalidraw/excalidraw",
+  "type": "Web app",
+  "found": {
+    "script": "build:app"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "24",
+        "yarn": "1^",
+        "w64devkit": "any"
+      },
+      "files": {},
+      "set": {
+        "PUPPETEER_SKIP_DOWNLOAD": "1",
+        "CYPRESS_INSTALL_BINARY": "0",
+        "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1",
+        "HUSKY": "0",
+        "NEXT_TELEMETRY_DISABLED": "1",
+        "ASTRO_TELEMETRY_DISABLED": "1",
+        "GENERATE_SOURCEMAP": "false"
+      },
+      "get": [
+        "yarn install --frozen-lockfile --ignore-scripts --ignore-engines --non-interactive"
+      ],
+      "scripts": "npm rebuild *",
+      "steps": [
+        "yarn run build:app"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 900
+      }
+    }
+  }
+}

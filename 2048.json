@@ -1,0 +1,32 @@
+{
+  "recipe": 1,
+  "name": "2048",
+  "summary": "github.com/gabrielecirulli/2048",
+  "kind": "web app",
+  "source": "https://github.com/gabrielecirulli/2048",
+  "type": "Web app without a build",
+  "found": {},
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {},
+      "files": {},
+      "set": {},
+      "get": [],
+      "steps": [],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          0
+        ],
+        "megabytes": 50
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "recipe": 1,
+  "name": "svgomg",
+  "summary": "github.com/jakearchibald/svgomg",
+  "kind": "web app",
+  "source": "https://github.com/jakearchibald/svgomg",
+  "type": "Web app",
+  "found": {
+    "script": "build"
+  },
+  "license": "MIT",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "24"
+      },
+      "files": {},
+      "set": {
+        "PUPPETEER_SKIP_DOWNLOAD": "1",
+        "CYPRESS_INSTALL_BINARY": "0",
+        "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1",
+        "HUSKY": "0",
+        "NEXT_TELEMETRY_DISABLED": "1",
+        "ASTRO_TELEMETRY_DISABLED": "1",
+        "GENERATE_SOURCEMAP": "false"
+      },
+      "get": [
+        "npm ci --no-audit --no-fund --ignore-scripts"
+      ],
+      "scripts": "npm rebuild es5-ext@0.10.62",
+      "steps": [
+        "npm run build"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 900
+      }
+    }
+  }
+}

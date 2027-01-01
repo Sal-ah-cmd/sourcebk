@@ -1,0 +1,53 @@
+08:56:27 SourceBK building svgomg 1.16.0 for windows-x64, 2027-01-01 08:56
+08:56:28 From https://github.com/jakearchibald/svgomg
+08:56:28  * [new tag]         v1.16.0    -> v1.16.0
+08:56:28 HEAD is now at 436ceb6 1.16.0
+08:56:28 Source is commit 436ceb67086cefa7f33676ff08a487a702d05307
+08:56:28 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+08:56:28 Worked out: npm run build
+08:56:36 Using node 24.24.0
+08:56:36 Using git-answers 1
+08:56:36 Using door 1
+08:56:36 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+08:56:39 Connected to registry.npmjs.org
+08:57:56 npm warn deprecated urix@0.1.0: Please see https://github.com/lydell/urix#deprecated
+08:57:57 npm warn deprecated source-map-url@0.4.1: See https://github.com/lydell/source-map-url#deprecated
+08:58:08 npm warn deprecated resolve-url@0.2.1: https://github.com/lydell/resolve-url#deprecated
+08:58:10 npm warn deprecated chokidar@2.1.8: Chokidar 2 does not receive security updates since 2019. Upgrade to chokidar 3 with 15x fewer dependencies
+08:58:11 npm warn deprecated source-map-resolve@0.5.3: See https://github.com/lydell/source-map-resolve#deprecated
+08:59:32 
+08:59:32 added 952 packages in 3m
+08:59:33 Not run, because nobody has agreed to it: npm rebuild es5-ext@0.10.62
+08:59:33 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js run build
+08:59:33 
+08:59:33 > svgomg@1.16.0 build
+08:59:33 > gulp clean-build
+08:59:33 
+08:59:33 Access is denied.
+08:59:34 [08:59:34] Using gulpfile B:\source\gulpfile.js
+08:59:34 [08:59:34] Starting 'clean-build'...
+08:59:34 [08:59:34] Starting 'clean'...
+08:59:34 [08:59:34] Finished 'clean' after 14 ms
+08:59:34 [08:59:34] Starting 'copy'...
+08:59:34 [08:59:34] Starting 'css'...
+08:59:34 [08:59:34] Starting 'bound js'...
+08:59:34 [08:59:34] Starting 'bound js'...
+08:59:34 [08:59:34] Starting 'bound js'...
+08:59:34 [08:59:34] Starting 'bound js'...
+08:59:34 [08:59:34] Starting 'bound js'...
+08:59:35 (node:5276) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.
+08:59:35 (Use `node --trace-deprecation ...` to show where the warning was created)
+08:59:35 [08:59:35] Finished 'css' after 301 ms
+08:59:35 [08:59:35] Starting 'html'...
+08:59:35 [08:59:35] Finished 'html' after 4.95 ms
+08:59:35 [08:59:35] Finished 'copy' after 496 ms
+08:59:35 [08:59:35] Finished 'bound js' after 936 ms
+08:59:38 [08:59:38] Finished 'bound js' after 3.14 s
+08:59:38 [08:59:38] Finished 'bound js' after 3.15 s
+08:59:39 [08:59:39] Finished 'bound js' after 4.15 s
+08:59:41 [08:59:41] Finished 'bound js' after 6.64 s
+08:59:41 [08:59:41] Finished 'clean-build' after 6.66 s
+08:59:42 Its pages are in build
+08:59:44 Windows Defender found nothing.
+08:59:44 Finished in 196 seconds
+08:59:44 Installed 1.16.0

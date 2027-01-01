@@ -1,0 +1,209 @@
+08:56:14 SourceBK building reveal.js 6.0.2 for windows-x64, 2027-01-01 08:56
+08:56:14 From https://github.com/hakimel/reveal.js
+08:56:14  * [new tag]         6.0.2      -> 6.0.2
+08:56:15 HEAD is now at 75dff6f update react pkg version
+08:56:15 Source is commit 75dff6f515d2d08df0c32cf2b7328b89425c6f25
+08:56:15 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+08:56:15 Worked out: npm run build
+08:56:19 Using node 24.24.0
+08:56:19 Using git-answers 1
+08:56:19 Using door 1
+08:56:19 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+08:56:20 Connected to registry.npmjs.org
+08:57:41 
+08:57:41 added 184 packages in 1m
+08:57:42 Not run, because nobody has agreed to it: npm rebuild @parcel/watcher@2.5.0
+08:57:42 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js run build
+08:57:42 
+08:57:42 > reveal.js@6.0.2 build
+08:57:42 > tsc && vite build && vite build -c vite.config.styles.ts && vite build -c plugin/highlight/vite.config.ts && vite build -c plugin/markdown/vite.config.ts && vite build -c plugin/math/vite.config.ts && vite build -c plugin/notes/vite.config.ts && vite build -c plugin/search/vite.config.ts && vite build -c plugin/zoom/vite.config.ts && node scripts/add-banner.js dist/reveal.js
+08:57:42 
+08:57:42 Access is denied.
+08:57:43 Access is denied.
+08:57:43 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+08:57:43   - `__dirname` (vite.config.ts:24:19). Use `import.meta.dirname` instead
+08:57:43 Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+08:57:43 vite v8.2.2 building client environment for production...
+08:57:44 transforming...
+08:57:44 ✓ 37 modules transformed.
+08:57:44 rendering chunks...
+08:57:44 
+08:57:44 [vite:dts] Start generate declaration files...
+08:57:44 [vite:dts] Declaration files built in 442ms.
+08:57:44 
+08:57:44 computing gzip size...
+08:57:44 dist/reveal.mjs  141.13 kB │ gzip: 34.19 kB
+08:57:44 
+08:57:44 transforming...
+08:57:44 ✓ 37 modules transformed.
+08:57:44 rendering chunks...
+08:57:44 computing gzip size...
+08:57:44 dist/reveal.js  118.78 kB │ gzip: 31.11 kB
+08:57:44 
+08:57:44 ✓ built in 542ms
+08:57:45 Access is denied.
+08:57:45 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+08:57:45   - `__dirname` (vite.config.styles.ts:7:23). Use `import.meta.dirname` instead
+08:57:45 Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+08:57:45 vite v8.2.2 building client environment for production...
+08:57:45 transforming...
+08:57:46 ✓ 17 modules transformed.
+08:57:46 rendering chunks...
+08:57:46 computing gzip size...
+08:57:46 dist/reset.css                   0.59 kB │ gzip:   0.35 kB
+08:57:46 dist/theme/serif.css             5.07 kB │ gzip:   1.36 kB
+08:57:46 dist/theme/simple.css            5.12 kB │ gzip:   1.39 kB
+08:57:46 dist/theme/night.css             5.13 kB │ gzip:   1.40 kB
+08:57:46 dist/theme/sky.css               5.20 kB │ gzip:   1.43 kB
+08:57:46 dist/theme/dracula.css           5.67 kB │ gzip:   1.55 kB
+08:57:46 dist/theme/blood.css             5.68 kB │ gzip:   1.51 kB
+08:57:46 dist/theme/solarized.css        46.20 kB │ gzip:  32.59 kB
+08:57:46 dist/theme/moon.css             46.21 kB │ gzip:  32.60 kB
+08:57:46 dist/theme/beige.css            46.43 kB │ gzip:  32.69 kB
+08:57:46 dist/theme/league.css           46.43 kB │ gzip:  32.71 kB
+08:57:46 dist/reveal.css                 53.96 kB │ gzip:  11.48 kB
+08:57:46 dist/theme/white.css           575.26 kB │ gzip: 430.67 kB
+08:57:46 dist/theme/white-contrast.css  575.27 kB │ gzip: 430.68 kB
+08:57:46 dist/theme/black-contrast.css  575.27 kB │ gzip: 430.68 kB
+08:57:46 dist/theme/black.css           575.28 kB │ gzip: 430.69 kB
+08:57:46 
+08:57:46 ✓ built in 647ms
+08:57:46 Access is denied.
+08:57:47 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+08:57:47   - `__dirname` (plugin/highlight/vite.config.ts:16:37). Use `import.meta.dirname` instead
+08:57:47   - `__dirname` (vite.config.ts:24:19). Use `import.meta.dirname` instead
+08:57:47 Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+08:57:47 vite v8.2.2 building client environment for production...
+08:57:47 transforming...
+08:57:47 ✓ 198 modules transformed.
+08:57:47 rendering chunks...
+08:57:47 
+08:57:47 [vite:dts] Start generate declaration files...
+08:57:47 [vite:dts] Declaration files built in 310ms.
+08:57:47 
+08:57:47 computing gzip size...
+08:57:47 dist/plugin/highlight.mjs  1,041.15 kB │ gzip: 323.25 kB
+08:57:47 
+08:57:47 transforming...
+08:57:47 ✓ 198 modules transformed.
+08:57:47 rendering chunks...
+08:57:47 computing gzip size...
+08:57:47 dist/plugin/highlight.js  920.64 kB │ gzip: 307.80 kB
+08:57:47 
+08:57:47 ✓ built in 495ms
+08:57:47 Access is denied.
+08:57:48 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+08:57:48   - `__dirname` (plugin/markdown/vite.config.ts:16:36). Use `import.meta.dirname` instead
+08:57:48   - `__dirname` (vite.config.ts:24:19). Use `import.meta.dirname` instead
+08:57:48 Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+08:57:48 vite v8.2.2 building client environment for production...
+08:57:48 transforming...
+08:57:48 ✓ 5 modules transformed.
+08:57:48 rendering chunks...
+08:57:48 
+08:57:48 [vite:dts] Start generate declaration files...
+08:57:48 [vite:dts] Declaration files built in 280ms.
+08:57:48 
+08:57:48 computing gzip size...
+08:57:48 dist/plugin/markdown.mjs  61.47 kB │ gzip: 16.89 kB
+08:57:48 
+08:57:48 transforming...
+08:57:48 ✓ 5 modules transformed.
+08:57:48 rendering chunks...
+08:57:48 computing gzip size...
+08:57:48 dist/plugin/markdown.js  49.49 kB │ gzip: 15.33 kB
+08:57:48 
+08:57:48 ✓ built in 321ms
+08:57:48 Access is denied.
+08:57:48 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+08:57:48   - `__dirname` (plugin/math/vite.config.ts:16:32). Use `import.meta.dirname` instead
+08:57:48   - `__dirname` (vite.config.ts:24:19). Use `import.meta.dirname` instead
+08:57:48 Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+08:57:48 vite v8.2.2 building client environment for production...
+08:57:49 transforming...
+08:57:49 ✓ 7 modules transformed.
+08:57:49 rendering chunks...
+08:57:49 
+08:57:49 [vite:dts] Start generate declaration files...
+08:57:49 [vite:dts] Declaration files built in 285ms.
+08:57:49 
+08:57:49 computing gzip size...
+08:57:49 dist/plugin/math.mjs  5.26 kB │ gzip: 1.50 kB
+08:57:49 
+08:57:49 transforming...
+08:57:49 ✓ 7 modules transformed.
+08:57:49 rendering chunks...
+08:57:49 computing gzip size...
+08:57:49 dist/plugin/math.js  4.01 kB │ gzip: 1.29 kB
+08:57:49 
+08:57:49 ✓ built in 315ms
+08:57:49 Access is denied.
+08:57:49 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+08:57:49   - `__dirname` (plugin/notes/vite.config.ts:16:33). Use `import.meta.dirname` instead
+08:57:49   - `__dirname` (vite.config.ts:24:19). Use `import.meta.dirname` instead
+08:57:49 Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+08:57:49 vite v8.2.2 building client environment for production...
+08:57:50 transforming...
+08:57:50 ✓ 5 modules transformed.
+08:57:50 rendering chunks...
+08:57:50 
+08:57:50 [vite:dts] Start generate declaration files...
+08:57:50 [vite:dts] Declaration files built in 266ms.
+08:57:50 
+08:57:50 computing gzip size...
+08:57:50 dist/plugin/notes.mjs  81.02 kB │ gzip: 20.93 kB
+08:57:50 
+08:57:50 transforming...
+08:57:50 ✓ 5 modules transformed.
+08:57:50 rendering chunks...
+08:57:50 computing gzip size...
+08:57:50 dist/plugin/notes.js  69.60 kB │ gzip: 19.67 kB
+08:57:50 
+08:57:50 ✓ built in 307ms
+08:57:50 Access is denied.
+08:57:50 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+08:57:50   - `__dirname` (plugin/search/vite.config.ts:16:34). Use `import.meta.dirname` instead
+08:57:50   - `__dirname` (vite.config.ts:24:19). Use `import.meta.dirname` instead
+08:57:50 Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+08:57:50 vite v8.2.2 building client environment for production...
+08:57:50 transforming...
+08:57:50 ✓ 3 modules transformed.
+08:57:50 rendering chunks...
+08:57:50 
+08:57:50 [vite:dts] Start generate declaration files...
+08:57:50 [vite:dts] Declaration files built in 274ms.
+08:57:50 
+08:57:50 computing gzip size...
+08:57:50 dist/plugin/search.mjs  3.39 kB │ gzip: 1.57 kB
+08:57:50 
+08:57:50 transforming...
+08:57:50 ✓ 3 modules transformed.
+08:57:50 rendering chunks...
+08:57:50 computing gzip size...
+08:57:50 dist/plugin/search.js  2.87 kB │ gzip: 1.48 kB
+08:57:50 
+08:57:50 ✓ built in 300ms
+08:57:50 Access is denied.
+08:57:51 (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+08:57:51   - `__dirname` (plugin/zoom/vite.config.ts:16:32). Use `import.meta.dirname` instead
+08:57:51   - `__dirname` (vite.config.ts:24:19). Use `import.meta.dirname` instead
+08:57:51 Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+08:57:51 vite v8.2.2 building client environment for production...
+08:57:51 transforming...
+08:57:51 ✓ 3 modules transformed.
+08:57:51 rendering chunks...
+08:57:51 
+08:57:51 [vite:dts] Start generate declaration files...
+08:57:51 [vite:dts] Declaration files built in 279ms.
+08:57:51 
+08:57:51 computing gzip size...
+08:57:51 dist/plugin/zoom.mjs  3.44 kB │ gzip: 1.27 kB
+08:57:51 
+08:57:51 transforming...
+08:57:51 ✓ 3 modules transformed.
+08:57:51 rendering chunks...
+08:57:51 computing gzip size...
+08:57:51 dist/plugin/zoom.js  2.87 kB │ gzip: 1.17 kB
+08:57:51 
+08:57:51 ✓ built in 305ms
+08:57:51 It didn't make any pages that work by themselves. It may need a server of its own, and SourceBK can't run that.
