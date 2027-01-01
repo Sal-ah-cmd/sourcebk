@@ -23,7 +23,7 @@ sealed class HistoryPage(string? id = null) : Page
         Redraw();
     }
 
-    static string Day(DateTimeOffset date) => DateOnly.FromDateTime(date.LocalDateTime) is var day && DateOnly.FromDateTime(DateTime.Now) is var now && day == now ? Lang.History.Today : day == now.AddDays(-1) ? Lang.History.Yesterday : Ui.When(date);
+    static string Day(DateTimeOffset date) => DateOnly.FromDateTime(date.LocalDateTime) is var day && DateOnly.FromDateTime(DateTime.Now) is var now && day == now ? Lang.History.Today : day == now.AddDays(-1) ? Lang.History.Yesterday : day.ToString(day.Year == now.Year ? "MMMM d" : "MMMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture);
 
     public override Control Body()
     {
@@ -39,7 +39,7 @@ sealed class HistoryPage(string? id = null) : Page
 
     Control Row(Happened done, List<Trace> can)
     {
-        string what = Lang.History.What(done), when = done.Date.ToLocalTime().ToString("t", System.Globalization.CultureInfo.CurrentCulture);
+        string what = Lang.History.What(done), when = done.Date.ToLocalTime().ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
         Entry? entry = done.Program.Length == 0 ? null : Library.Find(done.Program, true);
         Button? whole = Library.Returns(done) ? Named(Lang.History.GoBack, what, () => Return(done)) : Library.Resets(done) ? Named(Lang.History.PutBack, what, () => Reset(done))
             : done.What == Did.Removed && done.Source is { } source && entry == null ? Named(Lang.History.AddAgain, what, () => Shell.Open(new AddPage(source))) : can.Count > 1 ? Named(Lang.History.UndoAll, what, () => Undo(done, can)) : null;

@@ -9,8 +9,8 @@ static class FixesPart
 {
     public static Control? Body(Shell shell, Entry entry, Action redraw, Action done)
     {
-        if (!Library.Fixable(entry)) return null;
         bool waits = Library.Unmended(entry);
+        if (!Library.Fixable(entry) || entry.Choices.Fixes.Count == 0 && !waits) return null;
         Control Line(Fix fix)
         {
             bool on = entry.Installed?.Fixes?.Exists(f => f.Print == fix.Print) == true;
@@ -25,7 +25,7 @@ static class FixesPart
         bool fewer = entry.Choices.Fixes.TrueForAll(f => entry.Installed?.Fixes?.Exists(x => x.Print == f.Print) == true);
         Button? build = !waits || shell.Work.For(entry.Id) is { Ended: var ended } && ended == default ? null : Ui.Button(fewer ? Lang.Fixes.BuildWithout : Lang.Fixes.Build, () => { done(); shell.Work.Start(entry, entry.Installed!.Version); }, "main");
         return Ui.Column(8, Ui.Heading(Lang.Fixes.Title), Ui.Quiet(Lang.Fixes.About), entry.Choices.Fixes.Count == 0 ? null : Ui.Rows(entry.Choices.Fixes.Select(Line)),
-            Ui.Flow(build, Ui.Button(Lang.Fixes.Add, () => shell.Open(new AddFixPage(entry.Id)))));
+            build == null ? null : Ui.Flow(build));
     }
 }
 
@@ -125,6 +125,7 @@ sealed class AddFixPage(string id, string start = "") : Page
                 left -= spot.Lines.Count;
             }
             string kind1 = file.From == null ? Lang.Fixes.NewFile : file.To == null ? Lang.Fixes.GoneFile : file.From != file.To ? $"{Lang.Fixes.Renamed}, {file.From}" : "";
+            if (text.Inlines!.LastOrDefault() is Avalonia.Controls.Documents.Run last) last.Text = last.Text!.TrimEnd('\n');
             files.Add(Ui.Column(8, Ui.Sides(Ui.Column(2, Ui.Text(file.Path, bold: true), kind1.Length == 0 ? null : Ui.Quiet(kind1, "Small")), Ui.Quiet(Lang.Fixes.Lines(file.Added, file.Gone), "Small")), text.Inlines!.Count == 0 ? null : Ui.Card(text, "Panel")));
         }
         return Ui.Column(16, [.. files, !all && total > Few ? Ui.Flow(Ui.Button(Lang.Fixes.More, () => { all = true; Redraw(); })) : null]);

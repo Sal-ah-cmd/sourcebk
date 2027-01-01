@@ -544,7 +544,7 @@ public static class Lang
             Notify = "Notifications", NotifyAbout = "When something was installed, or couldn't be.", FullScreen = "Not during full screen", FullScreenAbout = "Waits while a film, a game, a presentation or anything else fills the screen.";
 
         public const string When = "Build updates", AnyTime = "Any time", AtNight = "Only at night", WhileAway = "Only while you're away", Night = "What counts as the night", NightAbout = "Your PC has to be on then.", NightFrom = "From", NightTo = "Until",
-            Hotspot = "No big downloads on a hotspot", HotspotAbout = "Waits while this PC is online over a phone or another connection that Windows calls metered. Looking for new versions goes on, that's tiny.";
+            Hotspot = "No big downloads on a hotspot", HotspotAbout = "Waits while this PC is online over a phone or another connection that Windows calls metered. That goes for building by hand, too, but there you can say that you want it anyway. Looking for new versions goes on, that's tiny.";
         public static string WhenAbout(string when) => when == Moment.Idle ? "Once nobody has touched the mouse or the keyboard for a few minutes. A build that has begun goes on when you're back, without getting in your way. Updating by hand never waits." : "For updates in the background. Updating by hand never waits.";
 
         public const string Appearance = "Look", ShowLibrary = "Library with a sidebar", ShowLibraryAbout = "All programs on one page, with search, updates and builds. Without it, SourceBK shows only what's needed for one program.", Theme = "Theme", Contrast = "Windows' high contrast mode is on, so its colors come first.", LikeWindows = "Like Windows", Light = "Light", Dark = "Dark", OwnTheme = "Your own theme", OwnThemeAbout = "Colors, corners, spacing, text size and font.", Customize = "Customize";
@@ -595,7 +595,7 @@ public static class Lang
                 Did.Again => $"Built {Named(done.Name, done.To)} again",
                 Did.Removed => $"Uninstalled {Named(done.Name, done.From)}",
                 Did.Settings => $"Put back saved settings of {done.Name}",
-                Did.Checks => done.Put.Count > 0 ? "Had Windows start the check for updates" : "Windows doesn't start the check for updates anymore",
+                Did.Checks => done.Put.Count > 0 ? "Windows starts SourceBK's check for updates now" : "Windows doesn't start SourceBK's check for updates anymore",
                 Did.Merged => $"{Named(done.Name, done.To)} has {done.Fix} in it by itself now",
                 Did.Self => $"Updated SourceBK from {done.From} to {done.To}",
                 _ => $"Changed {done.Name}",
@@ -1118,7 +1118,7 @@ public static class Lang
     {
         public const string Title = "Fixes on top", About = "A change that someone has suggested to the project goes on top of the version you have, before it's released. Once the project has it in a version, it drops off by itself.", Add = "Add a fix", Box = "Link to a pull request or a commit",
             Paste = "Paste the link of a pull request, a merge request or a commit. SourceBK shows what it changes before anything is built.", Looking = "Looking at the change...", See = "Open its page", Files = "What it changes", Use = "Add it", UseAndBuild = "Add it and build", Remove = "Take it out", Newer = "Look for a newer state",
-            NotYet = "These fixes aren't in the version you have yet.", Build = "Build it with them", NotAnymore = "A fix that you took out is still in the version you have.", BuildNow = "Build it again", BuildWithout = "Build it without that", In = "In the version you have.", Waits = "Goes in with the next build.",
+            Build = "Build it with them", NotAnymore = "A fix that you took out is still in the version you have.", BuildNow = "Build it again", BuildWithout = "Build it without that", In = "In the version you have.", Waits = "Goes in with the next build.",
             Without = "Build it without them", DontFitAbout = "The project has changed the same places since, and it doesn't have the fix in this version either. You can build this version without it, or stay on the one you have until someone updates the fix.",
             OnlyThose = "Paste a link to a pull request, a merge request or a commit of this project.", NoSite = "SourceBK can only get changes from projects on GitHub, GitLab and Codeberg.", Empty = "There's no change in it.",
             NoSense = "SourceBK can't read this change.", Opaque = "This change has pictures or other files in it that the project's site doesn't give out as text, so it can't be put on top of a version.", NotTheirs = "This program comes from its makers as a finished file. To add a fix to it, choose your own build first.",
@@ -1133,6 +1133,7 @@ public static class Lang
         {
             SourceBK.Fixes.Keeper => $"By {fix.By}, who works on the project.", SourceBK.Fixes.Helper => $"By {fix.By}, who has contributed to the project before.", SourceBK.Fixes.Newcomer => $"By {fix.By}, who hasn't contributed to the project before.", _ => $"By {fix.By}.",
         };
+        public static string NotIn(List<Fix> fixes) => $"{string.Join(", ", fixes.Select(Heading))} {(fixes.Count == 1 ? "isn't" : "aren't")} in the version you have yet.";
         public static string State(Fix fix, bool on) => $"{By(fix)} {(on ? In : Waits)}".Trim();
         public static string Size(int files, int added, int gone) => $"{(files == 1 ? "1 file" : $"{files} files")}, {(added == 1 ? "1 new line" : $"{added} new lines")}, {gone} removed";
         public static string Lines(int added, int gone) => $"+{added} -{gone}";

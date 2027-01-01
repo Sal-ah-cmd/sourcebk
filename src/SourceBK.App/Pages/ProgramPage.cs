@@ -323,7 +323,7 @@ sealed class ProgramPage(string id) : Page
         if (note == null && idle && Library.Risks(entry) is { Count: > 0 } holes) note = Risky(entry, holes, Library.Newer(entry) != null);
         if (note == null && before is { } old && entry.Installed != null && idle) note = Older(entry, old);
         if (note == null && idle && Library.Outdated(entry)) note = Ui.Note(Ui.Text(Lang.Edits.NotYet), Ui.Quiet(Lang.Edits.Paused, "Small"), Ui.Flow(Ui.Button(Edits.Print(entry.Folder) == null ? Lang.Edits.BuildWithout : Lang.Edits.Build, () => Shell.Work.Start(entry, entry.Installed!.Version))));
-        if (note == null && idle && entry.Installed != null && Library.Unmended(entry)) note = Ui.Note(Ui.Text(entry.Choices.Fixes.TrueForAll(f => entry.Installed.Fixes?.Exists(x => x.Print == f.Print) == true) ? Lang.Fixes.NotAnymore : Lang.Fixes.NotYet), Ui.Flow(Ui.Button(Lang.Fixes.BuildNow, () => Shell.Work.Start(entry, entry.Installed!.Version))));
+        if (note == null && idle && entry.Installed != null && Library.Unmended(entry)) note = Ui.Note(Ui.Text(entry.Choices.Fixes.FindAll(f => entry.Installed.Fixes?.Exists(x => x.Print == f.Print) != true) is { Count: > 0 } missing ? Lang.Fixes.NotIn(missing) : Lang.Fixes.NotAnymore), Ui.Flow(Ui.Button(Lang.Fixes.BuildNow, () => Shell.Work.Start(entry, entry.Installed!.Version))));
         if (note == null && idle && entry.Choices.Gone != null) note = Gone(entry);
         if (note == null && idle && entry.Installed == null) note = Rows.AppControl(Shell);
         held = Library.Held;

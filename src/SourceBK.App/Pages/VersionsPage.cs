@@ -55,8 +55,9 @@ sealed class VersionsPage(string id) : Page
         if (Host != null && tagged && !code && Rows.Betas(Library, entry, Lang.Tabs.Betas, Lang.Tabs.BetasAbout) is { } follow) choices.Add(follow);
         if (git && entry.Choices.Branch == null && (Library.TakesCode(entry.Recipe) && tagged || code)) choices.Add(Ui.Setting(Lang.Picking.Code, Lang.Picking.CodeAbout, Ui.Switch(Lang.Picking.Code, code, on => Follow(entry, on))));
         string? why = Address.Folder(source) ? Lang.Picking.OneFolder : entry.Choices.Makers ? Lang.Makers.Mark1 : !git ? Lang.Picking.OneFile : !tagged ? Lang.Picking.NoReleases : null;
-        return Ui.Column(16, stays, why == null ? null : Ui.Quiet(why), choices.Count > 0 ? Ui.Rows(choices) : null, git ? Ui.Flow(Ui.Button(Lang.Picking.Other, () => Shell.Open(new PickPage(id)))) : null, Ui.Rows(rows),
-            !all && shown.Count > Few ? Ui.Button(Lang.Picking.ShowAll(shown.Count), () => { all = true; Redraw(); }) : null, FixesPart.Body(Shell, entry, Redraw, Done));
+        return Ui.Column(16, stays, why == null ? null : Ui.Quiet(why), choices.Count > 0 ? Ui.Rows(choices) : null, FixesPart.Body(Shell, entry, Redraw, Done),
+            git ? Ui.Flow(Ui.Button(Lang.Picking.Other, () => Shell.Open(new PickPage(id))), !Library.Fixable(entry) ? null : Ui.Button(Lang.Fixes.Add, () => Shell.Open(new AddFixPage(id)))) : null, Ui.Rows(rows),
+            !all && shown.Count > Few ? Ui.Button(Lang.Picking.ShowAll(shown.Count), () => { all = true; Redraw(); }) : null);
     }
 
     /// <summary>The project can't be reached. What's left are the versions that are on this PC.</summary>

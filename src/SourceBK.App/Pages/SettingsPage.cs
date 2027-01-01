@@ -84,7 +84,7 @@ sealed class SettingsPage(string? id = null) : Page
         return Ui.Column(12, [.. parts]);
     }
 
-    static ComboBox Hour(string name, int now, Action<int> pick) => Ui.Small(name, [.. Enumerable.Range(0, 24).Select(h => (new TimeOnly(h, 0).ToString("t", System.Globalization.CultureInfo.CurrentCulture), h))], now, pick);
+    static ComboBox Hour(string name, int now, Action<int> pick) => Ui.Small(name, [.. Enumerable.Range(0, 24).Select(h => (new TimeOnly(h, 0).ToString("h tt", System.Globalization.CultureInfo.InvariantCulture), h))], now, pick);
 
     /// <summary>The page stays, with or without the sidebar next to it.</summary>
     void ShowLibrary(bool on)
