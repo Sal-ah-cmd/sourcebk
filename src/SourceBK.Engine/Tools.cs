@@ -14,6 +14,7 @@ public sealed record Tool
     public string? Size { get; set; }
     public List<string>? Sites { get; set; }                  // Where it gets packages from. A build that uses it can download from there.
     public List<string>? ScriptSites { get; set; }            // And where scripts of such packages usually get things from, once the user lets them run.
+    public bool Nowhere { get; set; }                        // It needs NUL, and Windows keeps that from a sandbox.
     public int Room { get; set; }                             // In MB, once it is unpacked. Only for those that the download says nothing about.
 }
 

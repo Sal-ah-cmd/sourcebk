@@ -163,7 +163,7 @@ static class Doors
         string Say(string command)
         {
             List<string> said = [];
-            place.Run(new(folder, [], [], env, [Environment.SystemDirectory], []), new($"cmd.exe /d /c \"{command}\""), false, line => { lock (said) said.Add(line.Trim()); }, new CancellationTokenSource(TimeSpan.FromSeconds(60)).Token);
+            place.Run(new(folder, [], [], env, [Environment.SystemDirectory], []) { Nowhere = true }, new($"cmd.exe /d /c \"{command}\""), false, line => { lock (said) said.Add(line.Trim()); }, new CancellationTokenSource(TimeSpan.FromSeconds(60)).Token);
             return string.Join('|', said.Skip(1).Where(l => l.Length > 0));
         }
         equal($"{who}: what nobody wants goes nowhere", Say("echo hi>nul && echo fine"), "fine");

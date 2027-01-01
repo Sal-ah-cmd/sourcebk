@@ -1382,10 +1382,10 @@ Check("a removed one can be put back", Has(Lang.Plugins.PutBack) && library.Sett
 Click(Lang.Plugins.PutBack);
 Wait(1);
 Check("and is in use again", Plugins.On.Any(p => p.Id == "games") && !Has(Lang.Plugins.PutBack));
-string made = Path.Combine(temp, "Recipes for teachers");
-Write(Path.Combine(made, "plugin.json"), """{ "plugin": 1, "name": "For teachers", "about": "Programs for the classroom, and the files of an old quiz program.", "by": "Someone", "number": "1.2", "opens": { ".quiz": "quizzes" } }""");
-Write(Path.Combine(made, "recipes", "quiz.json"), """{ "recipe": 1, "name": "Quiz Maker", "source": "https://github.com/someone/quiz-maker", "builds": { "windows-x64": { "steps": ["cmake --build ."], "start": "quiz.exe" } } }""");
-shell.Open(new PluginPage(Plugins.Peek(library.Home, made), made));
+string teachers = Path.Combine(temp, "Recipes for teachers");
+Write(Path.Combine(teachers, "plugin.json"), """{ "plugin": 1, "name": "For teachers", "about": "Programs for the classroom, and the files of an old quiz program.", "by": "Someone", "number": "1.2", "opens": { ".quiz": "quizzes" } }""");
+Write(Path.Combine(teachers, "recipes", "quiz.json"), """{ "recipe": 1, "name": "Quiz Maker", "source": "https://github.com/someone/quiz-maker", "builds": { "windows-x64": { "steps": ["cmake --build ."], "start": "quiz.exe" } } }""");
+shell.Open(new PluginPage(Plugins.Peek(library.Home, teachers), teachers));
 Wait(1);
 Picture("plugin of someone else, before it's added", 900);
 Check("it says that it's someone else's", Has(Lang.Plugins.NotOurs) && Has("Quiz Maker") && Plugins.All.Count == 3);

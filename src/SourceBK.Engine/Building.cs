@@ -41,6 +41,9 @@ public sealed record BuildRoom(ProgramFolder Program, Dictionary<string, string>
     public IReadOnlyCollection<string> Sites { get; init; } = [];
     public string? Door { get; init; }
 
+    /// <summary>Whether its tools have to start others while nobody wants to hear what those say. See Names.</summary>
+    public bool Nowhere { get; init; }
+
     /// <summary>Where such steps wanted to go and weren't let.</summary>
     public SortedSet<string> Refused { get; } = new(StringComparer.Ordinal);
 }
@@ -57,7 +60,8 @@ public sealed class LocalBuild : IBuildPlace
     Drives? drives;
     Names? names;
 
-    sealed class Both(params IDisposable?[] parts) : IDisposable { public void Dispose() { foreach (IDisposable? part in parts) part?.Dispose(); } }
+    sealed class Both(params IDisposable[] parts) : IDisposable { public void Dispose() { foreach (IDisposable part in parts) part.Dispose(); } }
+    sealed class Later(Action end) : IDisposable { public void Dispose() => end(); }
 
     public DriveGuard? Guard { get; set; }
 
@@ -80,7 +84,8 @@ public sealed class LocalBuild : IBuildPlace
         Profile.Furnish(program.Temp);
         Directory.CreateDirectory(tools); // Before there's anything in it: the first build of all needs its drive, too.
         drives = new([home, .. Library.Elsewhere(home)], program.Work, tools);
-        return new Both(names = Names.For(Cage(program)), drives);
+        names = null;
+        return new Both(drives, new Later(() => names?.Dispose()));
     }
 
     public IDisposable Try(ProgramFolder program) => Profile.Glimpse(Cage(program));
@@ -146,7 +151,7 @@ public sealed class LocalBuild : IBuildPlace
         {
             code = Runner.Run(new(exe, words[1..], source, env)
             {
-                Guard = Guard, Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet && keeper == null, [room.Program.Work], room.Readable) { Names = names },
+                Guard = Guard, Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet && keeper == null, [room.Program.Work], room.Readable) { Names = room.Nowhere ? names ??= Names.For(Cage(room.Program)) : null },
                 Door = keeper == null ? null : new(Path.GetFullPath(room.Door!), keeper.Channel),
             }, line, cancel);
             room.Refused.UnionWith(keeper?.Refused ?? []);
@@ -454,7 +459,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             lists.Add(key);
         }
         foreach ((string key, string value) in entry.Set) env[key] = Runner.Fill(value, values);
-        return new(program, values, lists, env, [.. path.Distinct(Files.Names)], readable) { Commands = commands, Door = ready.Find(t => t.Key == "door")?.Exe is { } door ? place.Seen(program, door) : null, Sites = Toolbox.Sites(entry, choices, scripts) };
+        return new(program, values, lists, env, [.. path.Distinct(Files.Names)], readable) { Commands = commands, Nowhere = ready.Exists(t => Toolbox.Catalog.GetValueOrDefault(t.Key)?.Nowhere == true), Door = ready.Find(t => t.Key == "door")?.Exe is { } door ? place.Seen(program, door) : null, Sites = Toolbox.Sites(entry, choices, scripts) };
     }
 
     void GetFiles(ProgramFolder program, BuildEntry entry, BuildRoom room, Action<Progress> say, Action<string> log, CancellationToken cancel)
