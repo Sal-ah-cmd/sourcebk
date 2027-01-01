@@ -9,6 +9,8 @@ namespace SourceBK;
 /// where output goes that nobody wants. Rust, Go and Python programs can't even start another one without it. So these
 /// programs get a list of names of their own, on which NUL is a stand-in: nothing ever comes out of it, and what goes into
 /// it is dropped. Nobody else on this PC sees that list, and NUL stays what it is for everyone else.
+/// A program doesn't pass its list on to those it starts. So SourceBK has Windows stop each of them before its first step,
+/// the way a debugger does, gives it the list, and lets it go on.
 /// </summary>
 sealed partial class Names : IDisposable
 {
@@ -61,8 +63,59 @@ sealed partial class Names : IDisposable
         finally { LocalFree(rules); }
     }
 
-    /// <summary>Has a program go by this list, and everything that it starts. It mustn't have begun to run yet.</summary>
-    public unsafe bool Give(nint process) { nint folder = list; return NtSetInformationProcess(process, 23, &folder, sizeof(nint)) >= 0; }
+    /// <summary>
+    /// Starts a program and looks after it and all that it starts, until none of them is left. "start" must do it with the flag
+    /// that's meant for debuggers, and says whether that went well. Windows tells only the thread that has started it.
+    /// </summary>
+    public bool Begin(Func<bool> start)
+    {
+        bool went = false;
+        using ManualResetEventSlim done = new();
+        new Thread(() =>
+        {
+            try { went = start(); }
+            finally { done.Set(); }
+            if (went) Follow();
+        }) { IsBackground = true, Name = "Names", Priority = ThreadPriority.AboveNormal }.Start();
+        done.Wait();
+        return went;
+    }
+
+    unsafe void Follow()
+    {
+        const int exception = 1, begins = 3, ends = 5, loads = 6;
+        byte* said = stackalloc byte[256]; // What happened, which program, which thread, and then 8 bytes each.
+        for (int running = 1, first = 1; running > 0;)
+        {
+            if (!WaitForDebugEventEx(said, uint.MaxValue)) return;
+            uint what = *(uint*)said, program = *(uint*)(said + 4), thread = *(uint*)(said + 8);
+            nint file = *(nint*)(said + 16), its = *(nint*)(said + 24);
+            uint answer = 0x00010002; // Go on.
+            switch (what)
+            {
+                case begins:
+                    if (first-- <= 0) running++;
+                    Give(its);
+                    if (file != 0) CloseHandle(file);
+                    break;
+                case ends: running--; break;
+                case loads: if (file != 0) CloseHandle(file); break;
+                case exception: answer = 0x80010001; break; // That's the program's own business.
+            }
+            ContinueDebugEvent(program, thread, answer);
+        }
+    }
+
+    /// <summary>Has a program go by this list. To itself it looks like nobody is watching, or Windows would make it slow and careful.</summary>
+    unsafe void Give(nint program)
+    {
+        nint folder = list, none = 0;
+        NtSetInformationProcess(program, 23, &folder, sizeof(nint));
+        nint* about = stackalloc nint[6];
+        if (NtQueryInformationProcess(program, 0, about, 48, 0) >= 0 && about[1] != 0) WriteProcessMemory(program, about[1] + 2, &none, 1, 0);
+        nint small = 0; // A 32-bit program has a second one of these.
+        if (NtQueryInformationProcess(program, 26, &small, sizeof(nint), 0) >= 0 && small != 0) WriteProcessMemory(program, small + 2, &none, 1, 0);
+    }
 
     async Task Listen(NamedPipeServerStream place)
     {
@@ -126,6 +179,10 @@ sealed partial class Names : IDisposable
     [LibraryImport("ntdll.dll")] private static unsafe partial int NtCreateDirectoryObject(out nint folder, uint access, About* about);
     [LibraryImport("ntdll.dll")] private static unsafe partial int NtCreateSymbolicLinkObject(out nint link, uint access, About* about, Text* target);
     [LibraryImport("ntdll.dll")] private static unsafe partial int NtSetInformationProcess(nint process, int what, void* value, int size);
+    [LibraryImport("ntdll.dll")] private static unsafe partial int NtQueryInformationProcess(nint process, int what, void* value, int size, nint returned);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static unsafe partial bool WriteProcessMemory(nint process, nint at, void* from, nint size, nint written);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static unsafe partial bool WaitForDebugEventEx(void* said, uint time);
+    [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool ContinueDebugEvent(uint process, uint thread, uint answer);
     [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool CloseHandle(nint handle);
     [LibraryImport("kernel32.dll")] private static partial nint LocalFree(nint pointer);
     [LibraryImport("kernel32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)] private static unsafe partial SafePipeHandle CreateNamedPipeW(string name, uint open, uint mode, uint most, uint output, uint input, uint time, SecurityAttributes* attributes);

@@ -14,7 +14,7 @@ namespace SourceBK;
 /// </summary>
 sealed unsafe partial class WindowsProcess : IRunning
 {
-    const uint NoWindow = 0x08000000, UnicodeEnvironment = 0x400, ExtendedInfo = 0x80000, BelowNormal = 0x4000, Suspended = 4;
+    const uint NoWindow = 0x08000000, UnicodeEnvironment = 0x400, ExtendedInfo = 0x80000, BelowNormal = 0x4000, Watched = 1;
     const nuint HandleList = 0x20002, SecurityCapabilities = 0x20009, JobList = 0x2000D;
 
     readonly SafeProcessHandle process;
@@ -74,7 +74,7 @@ sealed unsafe partial class WindowsProcess : IRunning
             StartupInfo info = new() { Size = (uint)sizeof(StartupInfo), Flags = 0x100, Input = nul, Output = outWrite, Error = errWrite, Attributes = attributes };
             string place = "";
             if (launch.Cage != null) { (screen, place) = Screen(sid); lesser = Lesser(); }
-            uint flags = NoWindow | UnicodeEnvironment | ExtendedInfo | (launch.Background ? BelowNormal : 0) | (launch.Cage?.Names != null ? Suspended : 0);
+            uint flags = NoWindow | UnicodeEnvironment | ExtendedInfo | (launch.Background ? BelowNormal : 0);
             char[] line = [.. command, '\0'], environment = Block(launch.Env), desktop = [.. place, '\0'];
             ProcessInformation started;
             bool ok;
@@ -82,19 +82,27 @@ sealed unsafe partial class WindowsProcess : IRunning
             fixed (char* c = line, e = environment, d = desktop)
             {
                 if (screen != 0) info.Desktop = (nint)d;
-                lock (gate)
+                nint text = (nint)c, env = (nint)e, about = (nint)(&info), made = (nint)(&started);
+                (nint token, int wrong) = (lesser, 0);
+                bool Create(uint how)
                 {
-                    // A program gets this from the one that starts it: if something is wrong, end with a code. Otherwise Windows
-                    // shows a message about it and waits for someone to press OK. Programs that the user opens don't get it.
-                    uint usual = SetErrorMode(0x8003);
-                    ok = lesser != 0 ? CreateProcessAsUserW(lesser, exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started) : CreateProcessW(exe, c, 0, 0, true, flags, e, launch.Folder, &info, &started);
-                    why = Marshal.GetLastPInvokeError();
-                    SetErrorMode(usual);
+                    lock (gate)
+                    {
+                        // A program gets this from the one that starts it: if something is wrong, end with a code. Otherwise Windows
+                        // shows a message about it and waits for someone to press OK. Programs that the user opens don't get it.
+                        uint usual = SetErrorMode(0x8003);
+                        bool went = token != 0 ? CreateProcessAsUserW(token, exe, (char*)text, 0, 0, true, how, (char*)env, launch.Folder, (StartupInfo*)about, (ProcessInformation*)made)
+                            : CreateProcessW(exe, (char*)text, 0, 0, true, how, (char*)env, launch.Folder, (StartupInfo*)about, (ProcessInformation*)made);
+                        wrong = Marshal.GetLastPInvokeError();
+                        SetErrorMode(usual);
+                        return went;
+                    }
                 }
+                ok = launch.Cage?.Names is { } names ? names.Begin(() => Create(flags | Watched)) : Create(flags);
+                why = wrong;
             }
             if (!ok && why == NoCage.Fixed && launch.Cage != null) throw new NoCage(Lang.Build.CouldntStart(exe, new Win32Exception(why).Message));
             if (!ok) throw new Problem(why == AppControl.Blocked ? Lang.Build.NotAllowed(Path.GetFileName(exe)) : Lang.Build.CouldntStart(exe, new Win32Exception(why).Message));
-            if (launch.Cage?.Names is { } names) { names.Give(started.Process); ResumeThread(started.Thread); }
             CloseHandle(started.Thread);
 
             Thread[] readers = [Reader(outRead, heard), Reader(errRead, heard)];
@@ -585,7 +593,6 @@ sealed unsafe partial class WindowsProcess : IRunning
     [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool TerminateJobObject(nint job, uint code);
     [LibraryImport("kernel32.dll")] private static partial nint OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint id);
     [LibraryImport("kernel32.dll")] [return: MarshalAs(UnmanagedType.Bool)] private static partial bool IsProcessInJob(nint process, nint job, [MarshalAs(UnmanagedType.Bool)] out bool result);
-    [LibraryImport("kernel32.dll")] private static partial uint ResumeThread(nint thread);
     [LibraryImport("ntdll.dll")] private static partial int NtSuspendProcess(nint process);
     [LibraryImport("ntdll.dll")] private static partial int NtResumeProcess(nint process);
     [LibraryImport("userenv.dll", StringMarshalling = StringMarshalling.Utf16)]
