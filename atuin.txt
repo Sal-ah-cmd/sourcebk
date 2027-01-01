@@ -1,0 +1,776 @@
+08:18:04 SourceBK building atuin 18.30.1 for windows-x64, 2027-01-01 08:18
+08:18:05 From https://github.com/atuinsh/atuin
+08:18:05  * [new tag]         v18.30.1   -> v18.30.1
+08:18:07 HEAD is now at c25713e chore(release): prepare for release 18.30.1 (atuinsh/atuin#5130)
+08:18:07 Put copies in place of 8 links between the project's own folders
+08:18:07 Source is commit c25713e9ec7989a8ca4865cb1531d52198ff0cbb
+08:18:08 Worked out: cargo fetch --locked
+08:18:08 Worked out: cargo install --path crates/atuin --root {out} --locked --offline --no-track --force --jobs {jobs}
+08:18:38 Visual Studio took 25 seconds to say where its compiler is
+08:18:38 Using rust 1.101.0
+08:18:38 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+08:18:38 Using git-answers 1
+08:18:38 Using door 1
+08:18:38 > cargo fetch --locked
+08:19:28 896 parts from crates.io, each with the fingerprint that Cargo.lock names
+08:19:29 > cargo install --path crates/atuin --root B:/out --locked --offline --no-track --force --jobs 4
+08:19:29   Installing atuin v18.30.1 (B:\source\crates\atuin)
+08:19:30 warning: patch `axoasset v2.0.1 (B:\source\vendor\axoasset)` was not used in the crate graph
+08:19:30 help: Check that the patched package version and available features are compatible
+08:19:30       with the dependency requirements. If the patch has a different version from
+08:19:30       what is locked in the Cargo.lock file, run `cargo update` to use the new
+08:19:30       version. This may also occur with an optional dependency that is not enabled.
+08:19:32    Compiling proc-macro2 v1.0.113
+08:19:32    Compiling unicode-ident v1.0.27
+08:19:32    Compiling quote v1.0.47
+08:19:32    Compiling serde v1.0.230
+08:19:32    Compiling serde_core v1.0.230
+08:19:33    Compiling cfg-if v1.0.5
+08:19:33    Compiling windows-link v0.2.1
+08:19:33    Compiling memchr v2.8.4
+08:19:33    Compiling getrandom v0.4.4
+08:19:33    Compiling jobserver v0.1.36
+08:19:33    Compiling find-msvc-tools v0.1.18
+08:19:34    Compiling syn v3.0.12
+08:19:34    Compiling syn v2.0.119
+08:19:34    Compiling shlex v2.0.1
+08:19:35    Compiling cc v1.16.0
+08:19:35    Compiling allocator-api2 v0.2.22
+08:19:36    Compiling windows-sys v0.61.2
+08:19:37    Compiling foldhash v0.2.0
+08:19:38    Compiling synstructure v0.14.0
+08:19:38    Compiling equivalent v1.0.3
+08:19:38    Compiling thiserror v2.0.27
+08:19:40    Compiling serde_derive v1.0.230
+08:19:40    Compiling zerofrom-derive v0.1.8
+08:19:40    Compiling yoke-derive v0.8.4
+08:19:42    Compiling zerovec-derive v0.11.7
+08:19:42    Compiling displaydoc v0.2.7
+08:19:43    Compiling thiserror-impl v2.0.27
+08:19:44    Compiling itoa v1.0.19
+08:19:44    Compiling hashbrown v0.17.2
+08:19:44    Compiling windows-link v0.101.0
+08:19:44    Compiling smallvec v1.16.7
+08:19:44    Compiling futures-core v0.3.34
+08:19:45    Compiling pin-project-lite v0.2.19
+08:19:45    Compiling stable_deref_trait v1.2.1
+08:19:45    Compiling zerofrom v0.1.8
+08:19:45    Compiling autocfg v1.5.2
+08:19:45    Compiling yoke v0.8.4
+08:19:46    Compiling typenum v1.20.1
+08:19:46    Compiling log v0.4.35
+08:19:46    Compiling pkg-config v0.3.34
+08:19:46    Compiling bytes v1.12.2
+08:19:47    Compiling version_check v0.9.5
+08:19:47    Compiling futures-sink v0.3.34
+08:19:47    Compiling zeroize_derive v1.5.0
+08:19:47    Compiling tracing-attributes v0.1.32
+08:19:48    Compiling parking_lot_core v0.9.12
+08:19:48    Compiling zerovec v0.11.9
+08:19:48    Compiling futures-channel v0.3.34
+08:19:48    Compiling zeroize v1.9.2
+08:19:48    Compiling indexmap v2.15.0
+08:19:49    Compiling futures-macro v0.3.34
+08:19:49    Compiling heck v0.5.0
+08:19:49    Compiling futures-task v0.3.34
+08:19:49    Compiling slab v0.4.12
+08:19:50    Compiling futures-io v0.3.34
+08:19:50    Compiling cpufeatures v0.3.2
+08:19:50    Compiling futures-util v0.3.34
+08:19:50    Compiling getrandom v0.2.17
+08:19:50    Compiling icu_normalizer_data v2.4.0
+08:19:50    Compiling tracing-core v0.1.37
+08:19:50    Compiling icu_properties_data v2.4.0
+08:19:50    Compiling tinystr v0.8.5
+08:19:51    Compiling tokio-macros v2.7.2
+08:19:51    Compiling socket2 v0.6.7
+08:19:52    Compiling mio v1.2.6
+08:19:52    Compiling zmij v1.0.23
+08:19:52    Compiling tokio v1.55.1
+08:19:52    Compiling rand_core v0.6.4
+08:19:53    Compiling generic-array v0.14.7
+08:19:53    Compiling bitflags v2.13.2
+08:19:53    Compiling tracing v0.1.45
+08:19:53    Compiling either v1.19.0
+08:19:54    Compiling libm v0.2.16
+08:19:54    Compiling crc32fast v1.5.6
+08:19:54    Compiling anyhow v1.0.105
+08:19:55    Compiling semver v1.0.28
+08:19:55    Compiling rustc_version v0.4.1
+08:19:55    Compiling num-traits v0.2.19
+08:19:55    Compiling scopeguard v1.2.0
+08:19:55    Compiling percent-encoding v2.3.2
+08:19:55    Compiling lock_api v0.4.14
+08:19:55    Compiling crypto-common v0.1.7
+08:19:56    Compiling strsim v0.11.1
+08:19:56    Compiling rustversion v1.0.23
+08:19:57    Compiling libc v0.2.192
+08:19:57    Compiling ident_case v1.0.1
+08:19:57    Compiling unicode-width v0.2.3
+08:19:57    Compiling unicase v2.10.0
+08:19:57    Compiling crossbeam-utils v0.8.23
+08:19:57    Compiling tokio-util v0.7.20
+08:19:57    Compiling darling_core v0.24.1
+08:19:58    Compiling hybrid-array v0.4.16
+08:20:00    Compiling itertools v0.15.0
+08:20:01    Compiling http v1.6.0
+08:20:01    Compiling writeable v0.6.4
+08:20:01    Compiling simd-adler32 v0.3.10
+08:20:01    Compiling utf_types v1.0.0
+08:20:02    Compiling litemap v0.8.3
+08:20:02    Compiling rand_core v0.10.1
+08:20:02    Compiling vcpkg v0.2.15
+08:20:02    Compiling zerocopy v0.8.66
+08:20:02    Compiling serde_json v1.0.157
+08:20:03    Compiling icu_locale_core v2.4.0
+08:20:03    Compiling utf8_iter v1.1.0
+08:20:03    Compiling prost-derive v0.14.6
+08:20:04    Compiling darling_macro v0.24.1
+08:20:05    Compiling potential_utf v0.1.6
+08:20:05    Compiling zerotrie v0.2.5
+08:20:05    Compiling windows-sys v0.101.0
+08:20:06    Compiling once_cell v1.21.4
+08:20:06    Compiling subtle v2.6.1
+08:20:06    Compiling regex-syntax v0.8.12
+08:20:07    Compiling adler2 v2.0.1
+08:20:07    Compiling miniz_oxide v0.8.9
+08:20:08    Compiling icu_provider v2.4.0
+08:20:09    Compiling icu_collections v2.4.0
+08:20:09    Compiling darling v0.24.1
+08:20:10    Compiling http-body v1.1.0
+08:20:10    Compiling crypto-common v0.2.2
+08:20:11    Compiling block-buffer v0.12.3
+08:20:11    Compiling zstd-sys v2.2.1+zstd.1.6.0
+08:20:11    Compiling deranged v0.5.9
+08:20:13    Compiling time-core v0.1.9
+08:20:13    Compiling powerfmt v0.2.1
+08:20:13    Compiling const-oid v0.10.3
+08:20:13    Compiling num-conv v0.2.2
+08:20:13    Compiling digest v0.11.3
+08:20:13    Compiling time v0.3.55
+08:20:16    Compiling flate2 v1.1.9
+08:20:16    Compiling parking_lot v0.12.5
+08:20:18    Compiling icu_properties v2.4.0
+08:20:18    Compiling icu_normalizer v2.4.0
+08:20:18    Compiling sha2 v0.11.3
+08:20:18    Compiling sync_wrapper v1.0.3
+08:20:19    Compiling bytemuck_derive v1.12.1
+08:20:20    Compiling aho-corasick v1.1.5
+08:20:21    Compiling tower-service v0.3.3
+08:20:22    Compiling unicode-segmentation v1.14.0
+08:20:22    Compiling base64 v0.23.1
+08:20:23    Compiling winapi v0.3.9
+08:20:23    Compiling thiserror v1.0.69
+08:20:24    Compiling fnv v1.0.7
+08:20:24    Compiling ryu v1.0.23
+08:20:25    Compiling regex-automata v0.4.19
+08:20:26    Compiling idna_adapter v1.2.2
+08:20:26    Compiling form_urlencoded v1.2.3
+08:20:26    Compiling logos-codegen v0.15.1
+08:20:27    Compiling block-buffer v0.10.4
+08:20:27    Compiling unic-langid-impl v0.9.6
+08:20:28    Compiling httparse v1.10.1
+08:20:28    Compiling unicode-xid v0.2.6
+08:20:29    Compiling unic-langid v0.9.6
+08:20:29    Compiling digest v0.10.7
+08:20:29    Compiling idna v1.1.0
+08:20:29    Compiling http-body-util v0.1.5
+08:20:30    Compiling itertools v0.14.0
+08:20:31    Compiling thiserror-impl v1.0.69
+08:20:32    Compiling atomic-waker v1.1.2
+08:20:32    Compiling beef v0.5.2
+08:20:32    Compiling cpufeatures v0.2.17
+08:20:32    Compiling try-lock v0.2.5
+08:20:32    Compiling prettyplease v0.3.2
+08:20:32    Compiling lazy_static v1.5.1
+08:20:32    Compiling rustc-hash v2.1.5
+08:20:33    Compiling want v0.3.2
+08:20:33    Compiling convert_case v0.10.0
+08:20:33    Compiling h2 v0.4.21
+08:20:33    Compiling url v2.5.9
+08:20:35    Compiling libsqlite3-sys v0.40.0
+08:20:35    Compiling winapi-util v0.1.11
+08:20:35    Compiling strum_macros v0.28.0
+08:20:37    Compiling async-trait v0.1.95
+08:20:37    Compiling windows_x86_64_msvc v0.52.6
+08:20:37    Compiling anstyle v1.0.15
+08:20:38    Compiling tower-layer v0.3.3
+08:20:38    Compiling utf8parse v0.2.2
+08:20:38    Compiling getrandom v0.3.4
+08:20:38    Compiling once_cell_polyfill v1.70.2
+08:20:38    Compiling zstd-safe v8.5.0
+08:20:38    Compiling httpdate v1.0.4
+08:20:38    Compiling hyper v1.13.1
+08:20:39    Compiling anstyle-wincon v3.0.12
+08:20:39    Compiling anstyle-parse v1.0.1
+08:20:39    Compiling strum v0.28.0
+08:20:40    Compiling same-file v1.0.6
+08:20:44    Compiling logos-derive v0.15.1
+08:20:49    Compiling derive_more-impl v2.1.1
+08:20:52    Compiling ppv-lite86 v0.2.21
+08:20:53    Compiling anstyle-query v1.1.6
+08:20:53    Compiling mime_guess v2.0.5
+08:20:54    Compiling base64 v0.22.1
+08:20:54    Compiling is_terminal_polyfill v1.70.2
+08:20:54    Compiling ref-cast v1.0.27
+08:20:54    Compiling ipnet v2.12.3
+08:20:54    Compiling colorchoice v1.0.6
+08:20:54    Compiling anstream v1.0.1
+08:20:55    Compiling hyper-util v0.1.22
+08:20:55    Compiling derive_more v2.1.1
+08:20:56    Compiling walkdir v2.5.1
+08:20:56    Compiling tower v0.5.3
+08:20:57    Compiling tokio-stream v0.1.19
+08:20:58    Compiling lru v0.18.5
+08:20:58    Compiling ref-cast-impl v1.0.27
+08:20:59    Compiling hashbrown v0.16.1
+08:20:59    Compiling crossbeam-epoch v0.9.21
+08:20:59    Compiling clap_lex v1.1.2
+08:20:59    Compiling litrs v1.1.0
+08:21:00    Compiling mime v0.3.18
+08:21:00    Compiling document-features v0.2.12
+08:21:01    Compiling clap_builder v4.6.7
+08:21:05    Compiling zstd v0.14.6
+08:21:07    Compiling rand_core v0.9.5
+08:21:08    Compiling rust-embed-utils v8.14.0
+08:21:08    Compiling windows-targets v0.52.6
+08:21:09    Compiling crossterm_winapi v0.9.1
+08:21:09    Compiling regex v1.13.2
+08:21:10    Compiling inout v0.1.4
+08:21:10    Compiling clap_derive v4.6.7
+08:21:11    Compiling windows-interface v0.59.3
+08:21:11    Compiling windows-implement v0.60.2
+08:21:11    Compiling windows-result v0.4.1
+08:21:11    Compiling windows-strings v0.5.1
+08:21:12    Compiling crc-catalog v2.5.0
+08:21:12    Compiling native-tls v0.2.18
+08:21:12    Compiling windows_x86_64_msvc v0.53.1
+08:21:12    Compiling parking v2.2.1
+08:21:12    Compiling self_cell v1.3.0
+08:21:12    Compiling xxhash-rust v0.8.21
+08:21:12    Compiling tinyvec v1.13.3
+08:21:12    Compiling sha1_smol v1.0.1
+08:21:13    Compiling uuid v1.30.0
+08:21:13    Compiling event-listener v5.4.2
+08:21:13    Compiling type-map v0.5.1
+08:21:13    Compiling crc v3.4.0
+08:21:13    Compiling windows-core v0.62.2
+08:21:14    Compiling clap v4.6.7
+08:21:14    Compiling cipher v0.4.4
+08:21:14    Compiling crossterm v0.29.0
+08:21:14    Compiling crossbeam-queue v0.3.14
+08:21:15    Compiling rust-embed-impl v8.14.0
+08:21:16    Compiling hashlink v0.11.1
+08:21:17    Compiling futures-intrusive v0.5.0
+08:21:17    Compiling spin v0.9.9
+08:21:17    Compiling bytemuck v1.25.2
+08:21:17    Compiling curve25519-dalek v4.1.4
+08:21:18    Compiling futures-executor v0.3.34
+08:21:18    Compiling basic-toml v0.1.10
+08:21:18    Compiling toml v0.5.11
+08:21:18    Compiling dyn-clone v1.0.20
+08:21:18    Compiling crunchy v0.2.4
+08:21:18    Compiling compression-core v0.4.34
+08:21:19    Compiling schannel v0.1.31
+08:21:19    Compiling find-crate v0.6.3
+08:21:19    Compiling sqlx-core v0.9.1
+08:21:19    Compiling compression-codecs v0.4.51
+08:21:20    Compiling i18n-config v0.4.8
+08:21:20    Compiling flume v0.12.0
+08:21:20    Compiling atoi v2.0.0
+08:21:20    Compiling intl-memoizer v0.5.3
+08:21:21    Compiling unicode-normalization v0.1.26
+08:21:21    Compiling sha2 v0.10.9
+08:21:21    Compiling intl_pluralrules v7.0.2
+08:21:21    Compiling fluent-langneg v0.13.1
+08:21:22    Compiling fluent-syntax v0.12.0
+08:21:22    Compiling curve25519-dalek-derive v0.1.1
+08:21:22    Compiling serde_derive_internals v0.30.0
+08:21:22    Compiling ring v0.17.14
+08:21:23    Compiling nom v8.0.0
+08:21:23    Compiling typeid v1.0.3
+08:21:23    Compiling byteorder v1.5.1
+08:21:23    Compiling winnow v1.0.5
+08:21:23    Compiling jiff-tzdb v1.0.0
+08:21:24    Compiling siphasher v1.0.6
+08:21:24    Compiling fastrand v2.5.0
+08:21:24    Compiling signature v2.2.0
+08:21:24    Compiling ed25519 v2.2.3
+08:21:24    Compiling tempfile v3.27.0
+08:21:24    Compiling phf_shared v0.13.1
+08:21:24    Compiling toml_parser v1.1.7+spec-1.1.0
+08:21:25    Compiling jiff-tzdb-platform v1.0.0
+08:21:25    Compiling fluent-bundle v0.16.0
+08:21:26    Compiling schemars_derive v1.2.3
+08:21:27    Compiling sqlx-sqlite v0.9.1
+08:21:28    Compiling i18n-embed-impl v0.8.4
+08:21:28    Compiling windows-targets v0.53.5
+08:21:28    Compiling async-compression v0.4.56
+08:21:28    Compiling tokio-native-tls v0.3.1
+08:21:28    Compiling sharded-slab v0.1.7
+08:21:29    Compiling rand_chacha v0.3.1
+08:21:30    Compiling blake2 v0.10.6
+08:21:30    Compiling matchers v0.2.0
+08:21:30    Compiling tracing-log v0.2.0
+08:21:30    Compiling prost v0.14.6
+08:21:30    Compiling ordered-float v5.5.1
+08:21:30    Compiling tracing-serde v0.2.1
+08:21:31    Compiling ownedbytes v0.9.0
+08:21:31    Compiling pin-project-internal v1.2.0
+08:21:31    Compiling nu-ansi-term v0.50.3
+08:21:31    Compiling windows-threading v0.2.1
+08:21:31    Compiling thread_local v1.1.10
+08:21:31    Compiling dotenvy v0.15.7
+08:21:31    Compiling notify v9.0.1
+08:21:31    Compiling ntapi v0.4.3
+08:21:31    Compiling option-ext v0.2.0
+08:21:31    Compiling crossbeam-deque v0.8.8
+08:21:31    Compiling hex v0.4.3
+08:21:32    Compiling untrusted v0.9.0
+08:21:32    Compiling toml_datetime v1.1.3+spec-1.1.0
+08:21:32    Compiling jiff-core v1.1.1
+08:21:32    Compiling erased-serde v0.4.12
+08:21:32    Compiling base64ct v1.8.3
+08:21:32    Compiling by_address v1.2.1
+08:21:32    Compiling palette_derive v0.7.7
+08:21:32    Compiling password-hash v0.5.0
+08:21:32    Compiling sqlx-macros-core v0.9.1
+08:21:33    Compiling jiff v1.1.1
+08:21:33    Compiling pin-project v1.2.0
+08:21:34    Compiling dirs-sys v0.5.0
+08:21:34    Compiling tracing-subscriber v0.3.24
+08:21:37    Compiling windows-future v0.3.2
+08:21:38    Compiling tantivy-common v0.27.0
+08:21:39    Compiling prost-types v0.14.6
+08:21:40    Compiling rand v0.8.8
+08:21:41    Compiling tower-http v0.6.11
+08:21:42    Compiling bitpacking v0.9.3
+08:21:43    Compiling hyper-tls v0.6.0
+08:21:43    Compiling windows-sys v0.60.2
+08:21:44    Compiling schemars v1.2.3
+08:21:46    Compiling ed25519-dalek v2.2.0
+08:21:47    Compiling fluent v0.17.0
+08:21:47    Compiling iso8601 v0.6.11
+08:21:47    Compiling phf v0.13.1
+08:21:47    Compiling futures v0.3.34
+08:21:48    Compiling rust-embed v8.14.0
+08:21:48    Compiling chacha20 v0.9.1
+08:21:48    Compiling windows-collections v0.3.2
+08:21:48    Compiling windows-numerics v0.3.1
+08:21:48    Compiling hmac v0.12.1
+08:21:48    Compiling serde_urlencoded v0.7.1
+08:21:48    Compiling chacha20 v0.10.2
+08:21:48    Compiling universal-hash v0.5.1
+08:21:49    Compiling enum_dispatch v0.3.13
+08:21:49    Compiling arc-swap v1.9.5
+08:21:49    Compiling approx v0.5.1
+08:21:49    Compiling palette_math v0.7.7
+08:21:50    Compiling notify-types v2.3.1
+08:21:50    Compiling rustls-pki-types v1.16.0
+08:21:50    Compiling fs-err v3.3.3
+08:21:50    Compiling hashlink v0.12.3
+08:21:51    Compiling luau0-src v0.24.1+luau748
+08:21:51    Compiling proc-macro-error-attr3 v3.2.0
+08:21:51    Compiling rustc-hash v1.1.0
+08:21:51    Compiling opaque-debug v0.3.1
+08:21:51    Compiling glob v0.3.4
+08:21:51    Compiling serde_spanned v1.1.3
+08:21:51    Compiling error-code v3.4.1
+08:21:51    Compiling utf8-ranges v1.0.5
+08:21:51    Compiling pulldown-cmark v0.13.6
+08:21:51    Compiling rayon-core v1.13.0
+08:21:51    Compiling foldhash v0.1.5
+08:21:52    Compiling hashbrown v0.15.5
+08:21:52    Compiling rusty_paseto v0.8.0
+08:21:52    Compiling tantivy-bitpacker v0.27.0
+08:21:52    Compiling tantivy-fst v0.5.0
+08:21:52    Compiling smolqlite v0.1.3
+08:21:53    Compiling clipboard-win v5.5.1
+08:21:53    Compiling toml v1.2.3+spec-1.1.0
+08:21:54    Compiling proc-macro-error3 v3.2.0
+08:21:54    Compiling poly1305 v0.8.0
+08:21:54    Compiling mlua-sys v0.14.0
+08:21:55    Compiling reqwest v0.13.5
+08:21:56    Compiling palette v0.7.7
+08:22:03    Compiling i18n-embed v0.16.0
+08:22:03    Compiling rand v0.10.5
+08:22:04    Compiling windows v0.62.2
+08:22:08    Compiling pbkdf2 v0.12.2
+08:22:09    Compiling file-id v0.2.3
+08:22:10    Compiling dirs v6.0.0
+08:22:11    Compiling sqlx-macros v0.9.1
+08:22:12    Compiling argon2 v0.5.3
+08:22:13    Compiling salsa20 v0.10.2
+08:22:13    Compiling rand_chacha v0.9.0
+08:22:14    Compiling bon-macros v3.11.0
+08:22:16    Compiling serde_with_macros v3.25.0
+08:22:17    Compiling rmp v0.8.15
+08:22:17    Compiling aead v0.5.2
+08:22:17    Compiling secrecy v0.10.3
+08:22:17    Compiling typed-builder-macro v0.23.2
+08:22:18    Compiling async-stream-impl v0.3.6
+08:22:19    Compiling miette-derive v7.6.0
+08:22:19    Compiling easy-cast v0.5.4
+08:22:20    Compiling unicode-width v0.1.14
+08:22:20    Compiling tree-sitter-language v0.1.9
+08:22:20    Compiling arrayvec v0.7.9
+08:22:20    Compiling minimal-lexical v0.2.1
+08:22:20    Compiling murmurhash32 v0.4.0
+08:22:20    Compiling toml_writer v1.2.0+spec-1.1.0
+08:22:20    Compiling portable-atomic v1.15.0
+08:22:21    Compiling arraydeque v0.5.1
+08:22:21    Compiling typetag v0.2.23
+08:22:21    Compiling prettyplease v0.2.37
+08:22:21    Compiling pathdiff v0.2.3
+08:22:21    Compiling atuin-common v18.30.1 (B:\source\crates\atuin-common)
+08:22:21    Compiling config v0.15.27
+08:22:21    Compiling yaml-rust2 v0.13.2
+08:22:21    Compiling toml_edit v0.25.22+spec-1.1.0
+08:22:26    Compiling nom v7.1.3
+08:22:26    Compiling tantivy-stacker v0.27.0
+08:22:28    Compiling miette v7.6.0
+08:22:28    Compiling typed-builder v0.23.2
+08:22:28    Compiling async-stream v0.3.6
+08:22:28    Compiling bon v3.11.0
+08:22:28    Compiling crypto_secretbox v0.1.1
+08:22:28    Compiling rmp-serde v1.3.1
+08:22:28    Compiling serde_with v3.25.0
+08:22:28    Compiling rand v0.9.5
+08:22:29    Compiling rusty_paserk v0.5.0
+08:22:30    Compiling sqlx v0.9.1
+08:22:31    Compiling shellexpand v3.1.2
+08:22:32    Compiling notify-debouncer-full v0.8.0
+08:22:33    Compiling tiny-bip39 v2.0.0
+08:22:34    Compiling i18n-embed-fl v0.10.1
+08:22:35    Compiling arboard v3.7.0
+08:22:36    Compiling tantivy-sstable v0.27.0
+08:22:40    Compiling imara-diff v0.2.0
+08:22:41    Compiling windows-sys v0.59.0
+08:22:42    Compiling logos v0.15.1
+08:22:46    Compiling crossbeam-channel v0.5.17
+08:22:47    Compiling castaway v0.2.4
+08:22:47    Compiling ordered-float v2.10.1
+08:22:49    Compiling sysinfo v0.40.5
+08:23:00    Compiling eyre v0.6.14
+08:23:01    Compiling typetag-impl v0.2.23
+08:23:01    Compiling colored v3.1.1
+08:23:01    Compiling bytesize v2.9.0
+08:23:02    Compiling fastdivide v0.4.2
+08:23:02    Compiling humantime v2.4.0
+08:23:02    Compiling glob-match v0.2.1
+08:23:03    Compiling fixedbitset v0.5.9
+08:23:03    Compiling static_assertions v1.1.0
+08:23:03    Compiling inventory v0.3.29
+08:23:03    Compiling encode_unicode v1.0.0
+08:23:04    Compiling downcast-rs v2.0.2
+08:23:04    Compiling tantivy-columnar v0.27.0
+08:23:18 warning: variable does not need to be mutable
+08:23:18    --> crates\atuin-common\src\harnesstools\kimi\native.rs:109:13
+08:23:18     |
+08:23:18 109 |     let mut temp = tempfile::Builder::new();
+08:23:18     |         ----^^^^
+08:23:18     |         |
+08:23:18     |         help: remove this `mut`
+08:23:18     |
+08:23:18     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+08:23:18 
+08:23:18 warning: variable does not need to be mutable
+08:23:18    --> crates\atuin-common\src\harnesstools\kimi\restore.rs:406:21
+08:23:18     |
+08:23:18 406 |             let mut builder = fs::DirBuilder::new();
+08:23:18     |                 ----^^^^^^^
+08:23:18     |                 |
+08:23:18     |                 help: remove this `mut`
+08:23:18 
+08:23:34    Compiling console v0.16.8
+08:23:38    Compiling compact_str v0.9.1
+08:23:40    Compiling petgraph v0.8.3
+08:23:42    Compiling serde-value v0.7.0
+08:23:43    Compiling fs4 v0.13.1
+08:23:44    Compiling rayon v1.12.0
+08:23:47    Compiling tantivy-query-grammar v0.27.0
+08:23:56    Compiling pulldown-cmark-to-cmark v22.0.3
+08:23:59    Compiling atuin-vte v0.15.1
+08:24:00    Compiling reqwest-middleware v0.5.2
+08:24:04    Compiling unicode-truncate v2.0.1
+08:24:04    Compiling kasuari v0.4.15
+08:24:08    Compiling measure_time v0.9.0
+08:24:09    Compiling tantivy-tokenizer-api v0.7.0
+08:24:09    Compiling sketches-ddsketch v0.4.2
+08:24:11    Compiling serde-tuple-vec-map v1.0.1
+08:24:12    Compiling terminal-trx v0.2.6
+08:24:13    Compiling bstr v1.14.0
+08:24:14    Compiling oneshot v0.1.13
+08:24:14    Compiling unwrap-infallible v1.0.0
+08:24:15    Compiling fallible-streaming-iterator v0.1.9
+08:24:15    Compiling whoami v2.1.3
+08:24:16    Compiling datasketches v0.5.0
+08:24:16    Compiling memmap2 v0.9.12
+08:24:16    Compiling multimap v0.10.1
+08:24:16    Compiling fallible-iterator v0.3.0
+08:24:16    Compiling atuin-client v18.30.1 (B:\source\crates\atuin-client)
+08:24:16    Compiling indenter v0.3.4
+08:24:17    Compiling maybe-dangling v0.1.2
+08:24:17    Compiling levenshtein_automata v0.2.1
+08:24:18    Compiling census v0.4.2
+08:24:18    Compiling critical-section v1.2.0
+08:24:18    Compiling xterm-color v1.0.2
+08:24:18    Compiling htmlescape v0.3.1
+08:24:19    Compiling unit-prefix v0.5.2
+08:24:19    Compiling lz4_flex v0.14.2
+08:24:19    Compiling indicatif v0.18.6
+08:24:19    Compiling tantivy v0.27.0
+08:24:23    Compiling terminal-colorsaurus v1.0.3
+08:24:24    Compiling ratatui-core v0.1.2
+08:24:30    Compiling mlua v0.12.3
+08:24:44    Compiling rusqlite v0.43.0
+08:24:45    Compiling prost-build v0.14.6
+08:24:46    Compiling atuin-domain v18.30.1 (B:\source\crates\atuin-domain)
+08:24:47    Compiling interim v0.2.3
+08:24:48    Compiling atuin-vt100 v0.19.2
+08:24:52    Compiling tonic-build v0.14.11
+08:24:52    Compiling protox-parse v0.9.0
+08:24:54    Compiling prost-reflect v0.16.3
+08:24:55    Compiling sql-builder v3.1.1
+08:24:56    Compiling tracing-futures v0.2.5
+08:24:56    Compiling serde_regex v1.2.0
+08:24:57    Compiling ahash v0.8.17
+08:24:57    Compiling serde_ignored v0.1.14
+08:24:58    Compiling axum-core v0.5.6
+08:25:00    Compiling protox v0.9.1
+08:25:00    Compiling tonic-prost-build v0.14.11
+08:25:01    Compiling matchit v0.8.4
+08:25:02    Compiling indoc v2.0.9
+08:25:02    Compiling byteorder-lite v0.1.0
+08:25:02    Compiling instability v0.3.14
+08:25:03    Compiling axum v0.8.9
+08:25:09    Compiling hyper-timeout v0.5.2
+08:25:09    Compiling radium v0.7.0
+08:25:09    Compiling font-types v0.12.7
+08:25:10    Compiling tonic v0.14.11
+08:25:24    Compiling hashbrown v0.14.5
+08:25:24    Compiling line-clipping v0.3.9
+08:25:25    Compiling tree-sitter v0.27.3
+08:25:25    Compiling compare v0.0.6
+08:25:25    Compiling twox-hash v2.1.5
+08:25:26    Compiling tap v1.0.1
+08:25:26    Compiling wyz v0.5.1
+08:25:26    Compiling lz4_flex v0.13.2
+08:25:27    Compiling interval-heap v0.0.5
+08:25:31    Compiling ratatui-widgets v0.3.2
+08:25:37 warning: `atuin-common` (lib) generated 2 warnings (run `cargo fix --lib -p atuin-common` to apply 2 suggestions)
+08:25:37    Compiling read-fonts v0.47.0
+08:25:38    Compiling sfa v1.0.0
+08:25:38    Compiling atuin-octavo v18.30.1 (B:\source\crates\atuin-octavo)
+08:25:42    Compiling crossbeam-skiplist v0.1.3
+08:25:42    Compiling windows-result v0.2.0
+08:25:43    Compiling quick_cache v0.6.24
+08:25:43    Compiling byteview v0.10.2
+08:25:45    Compiling unicode-general-category v1.1.0
+08:25:45    Compiling funty v2.0.0
+08:25:47    Compiling varint-rs v2.2.1
+08:25:47    Compiling lsm-tree v3.1.10
+08:25:53    Compiling skrifa v0.50.0
+08:25:57    Compiling bitvec v1.1.1
+08:26:01    Compiling windows-strings v0.1.0
+08:26:02    Compiling tonic-types v0.14.11
+08:26:06    Compiling ratatui-macros v0.7.2
+08:26:06    Compiling dashmap v6.2.1
+08:26:07    Compiling tonic-prost v0.14.11
+08:26:07    Compiling ratatui-crossterm v0.1.2
+08:26:08    Compiling atuin-daemon v18.30.1 (B:\source\crates\atuin-daemon)
+08:26:09    Compiling wide v1.8.0
+08:26:09    Compiling rand_xoshiro v0.8.2
+08:26:11    Compiling fdeflate v0.3.7
+08:26:12    Compiling getopts v0.2.24
+08:26:13    Compiling minijinja v3.1.0
+08:26:20    Compiling windows-interface v0.58.0
+08:26:21    Compiling windows-implement v0.58.0
+08:26:23    Compiling pxfm v0.2.5
+08:26:39    Compiling rmcp v3.17.1
+08:26:39    Compiling doc-comment v0.3.4
+08:26:40    Compiling pulldown-cmark-escape v0.11.0
+08:26:49    Compiling moxcms v0.8.2
+08:26:55    Compiling windows-core v0.58.0
+08:26:57    Compiling quantette v0.6.0
+08:27:03    Compiling atuin-scripts v18.30.1 (B:\source\crates\atuin-scripts)
+08:27:07    Compiling png v0.18.1
+08:27:12    Compiling ratatui v0.30.2
+08:27:12    Compiling fjall v3.1.13
+08:27:22    Compiling atuin-wrapped-gfx v18.30.1 (B:\source\crates\atuin-wrapped-gfx)
+08:27:25    Compiling lasso v0.7.3
+08:27:26    Compiling atuin-kv v18.30.1 (B:\source\crates\atuin-kv)
+08:27:30    Compiling atuin-history v18.30.1 (B:\source\crates\atuin-history)
+08:27:30    Compiling sse-stream v0.2.6
+08:27:30    Compiling serde_path_to_error v0.1.20
+08:27:31    Compiling tree-sitter-powershell v0.26.6
+08:27:31    Compiling tree-sitter-bash v0.25.1
+08:27:31    Compiling tree-sitter-fish v3.6.0
+08:27:31    Compiling outref v0.5.2
+08:27:32    Compiling streaming-iterator v0.1.9
+08:27:32    Compiling zune-core v0.5.6
+08:27:32    Compiling pastey v0.2.4
+08:27:32    Compiling ratatui-image v12.0.0
+08:27:33    Compiling konst_macro_rules v0.2.19
+08:27:33    Compiling frizbee v0.13.0
+08:27:33    Compiling vsimd v0.8.0
+08:27:33    Compiling konst v0.2.20
+08:27:34    Compiling base64-simd v0.8.0
+08:27:36    Compiling zune-jpeg v0.5.19
+08:27:42    Compiling image v0.25.10
+08:27:44    Compiling icy_sixel v0.5.1
+08:27:45    Compiling windows v0.58.0
+08:27:49    Compiling atuin v18.30.1 (B:\source\crates\atuin)
+08:27:49    Compiling inquire v0.9.5
+08:27:54    Compiling clap_complete v4.6.12
+08:27:59    Compiling const_format_proc_macros v0.2.37
+08:28:00    Compiling atuin-wrapped-film v18.30.1 (B:\source\crates\atuin-wrapped-gfx\film)
+08:28:02    Compiling clap-couture-derive v0.1.1
+08:28:04    Compiling itertools v0.10.5
+08:28:05    Compiling rtoolbox v0.0.7
+08:28:06    Compiling bitflags v1.3.2
+08:28:06    Compiling finl_unicode v1.5.1
+08:28:07    Compiling symlink v0.1.0
+08:28:07    Compiling micromath v2.2.0
+08:28:07    Compiling tachyonfx v0.25.1
+08:28:08    Compiling atuin-ai v18.30.1 (B:\source\crates\atuin-ai)
+08:28:16    Compiling tracing-appender v0.2.6
+08:28:20    Compiling rustrict v0.7.42
+08:28:26    Compiling rpassword v7.5.5
+08:28:27    Compiling clap-couture v0.1.1
+08:29:02    Compiling const_format v0.2.37
+08:29:02    Compiling clap_complete_nushell v4.6.3
+08:29:08    Compiling atuin-dotfiles v18.30.1 (B:\source\crates\atuin-dotfiles)
+08:29:09    Compiling ansi-to-tui v9.0.0
+08:29:10    Compiling atuin-pty-proxy v18.30.1 (B:\source\crates\atuin-pty-proxy)
+08:29:12    Compiling runtime-format v0.1.3
+08:29:12    Compiling norm v0.1.1
+08:29:12    Compiling locked-tripwire v0.1.1
+08:35:23 warning: unused dependency `locked-tripwire`
+08:35:23    --> crates\atuin\Cargo.toml:188:1
+08:35:23     |
+08:35:23 188 | locked-tripwire = { workspace = true }
+08:35:23     | ^^^^^^^^^^^^^^^
+08:35:23     |
+08:35:23     = note: `cargo::unused_dependencies` is set to `warn` by default
+08:35:23 help: consider removing the dependency on `locked-tripwire`
+08:35:23 warning: `atuin` (manifest) generated 1 warning
+08:35:23     Finished `release` profile [optimized] target(s) in 15m 54s
+08:35:23   Installing B:\out\bin\atuin.exe
+08:35:23    Installed package `atuin v18.30.1 (B:\source\crates\atuin)` (executable `atuin.exe`)
+08:35:23 warning: be sure to add `B:\out\bin` to your PATH to be able to run the installed binaries
+08:35:24 The program is bin/atuin.exe
+08:35:25 Windows Defender found nothing.
+08:35:25 Magical shell history
+08:35:25 
+08:35:25 Usage: atuin.exe <COMMAND>
+08:35:25 
+08:35:25   search           Interactive history search
+08:35:25   output           Work with captured command output
+08:35:25   stats            Calculate statistics for your history
+08:35:25   history          Manipulate shell history
+08:35:25   wrapped          Watch a fun, year-in-review film of your commands and agent threads, or pipe it for a text card
+08:35:25 
+08:35:25 AI:
+08:35:25   threads          Search, read and resume your coding agents' captured threads
+08:35:25   hub              Manage who can open your threads on Atuin Hub
+08:35:25   resume           Pick a captured coding-agent thread and resume it (short for atuin threads resume)
+08:35:25   mcp              Start an MCP server exposing history search to AI tools (stdio)
+08:35:25   interrupt        Control daemon-native background interrupts across AI coding agents
+08:35:25 
+08:35:25 Sync & account:  Keep your history in sync across machines
+08:35:25   sync             Sync with the configured server
+08:35:25   login            Login to the configured server
+08:35:25   logout           Log out
+08:35:25   register         Register with the configured server
+08:35:25   status           Display the sync status
+08:35:25   account          Manage your sync account
+08:35:25 
+08:35:25 Data:            Synced data beyond your shell history
+08:35:25   kv               Get or set small key-value pairs
+08:35:25   store            Manage the atuin data store
+08:35:25   dotfiles         List legacy synced dotfiles data
+08:35:25   scripts          Manage your scripts with Atuin
+08:35:25 
+08:35:25 Setup:           Install, configure, and troubleshoot Atuin
+08:35:25   setup            Setup Atuin features
+08:35:25   init             Print Atuin's shell init script
+08:35:25   import           Import shell history from file
+08:35:25   doctor           Run the doctor to check for common issues
+08:35:25   config           Get, set, or print values in your atuin config file
+08:35:25   workspace        Set up the .atuin.lua config file of a project
+08:35:25   gen-completions  Generate shell completions
+08:35:25 
+08:35:25 Advanced:
+08:35:25   key              Print the encryption key for transfer to another machine
+08:35:25   hook             Record the commands an AI agent runs, from its hooks
+08:35:25   default-config   Print the default atuin configuration (config.toml)
+08:35:25   info             Information about Atuin data locations and ENV vars
+08:35:25   daemon           Manage the background daemon
+08:35:25   pty-proxy        PTY proxy for atuin
+08:35:25   contributors     List the people who have contributed to Atuin
+08:35:25 
+08:35:25   help             Print this message or the help of the given subcommand(s)
+08:35:25 
+08:35:25 Options:
+08:35:25   -h, --help     Print help
+08:35:25   -V, --version  Print version
+08:35:25 Started bin/atuin.exe: it ended with code 2
+08:35:26 Magical shell history
+08:35:26 
+08:35:26 Usage: atuin.exe <COMMAND>
+08:35:26 
+08:35:26   search           Interactive history search
+08:35:26   output           Work with captured command output
+08:35:26   stats            Calculate statistics for your history
+08:35:26   history          Manipulate shell history
+08:35:26   wrapped          Watch a fun, year-in-review film of your commands and agent threads, or pipe it for a text card
+08:35:26 
+08:35:26 AI:
+08:35:26   threads          Search, read and resume your coding agents' captured threads
+08:35:26   hub              Manage who can open your threads on Atuin Hub
+08:35:26   resume           Pick a captured coding-agent thread and resume it (short for atuin threads resume)
+08:35:26   mcp              Start an MCP server exposing history search to AI tools (stdio)
+08:35:26   interrupt        Control daemon-native background interrupts across AI coding agents
+08:35:26 
+08:35:26 Sync & account:  Keep your history in sync across machines
+08:35:26   sync             Sync with the configured server
+08:35:26   login            Login to the configured server
+08:35:26   logout           Log out
+08:35:26   register         Register with the configured server
+08:35:26   status           Display the sync status
+08:35:26   account          Manage your sync account
+08:35:26 
+08:35:26 Data:            Synced data beyond your shell history
+08:35:26   kv               Get or set small key-value pairs
+08:35:26   store            Manage the atuin data store
+08:35:26   dotfiles         List legacy synced dotfiles data
+08:35:26   scripts          Manage your scripts with Atuin
+08:35:26 
+08:35:26 Setup:           Install, configure, and troubleshoot Atuin
+08:35:26   setup            Setup Atuin features
+08:35:26   init             Print Atuin's shell init script
+08:35:26   import           Import shell history from file
+08:35:26   doctor           Run the doctor to check for common issues
+08:35:26   config           Get, set, or print values in your atuin config file
+08:35:26   workspace        Set up the .atuin.lua config file of a project
+08:35:26   gen-completions  Generate shell completions
+08:35:26 
+08:35:26 Advanced:
+08:35:26   key              Print the encryption key for transfer to another machine
+08:35:26   hook             Record the commands an AI agent runs, from its hooks
+08:35:26   default-config   Print the default atuin configuration (config.toml)
+08:35:26   info             Information about Atuin data locations and ENV vars
+08:35:26   daemon           Manage the background daemon
+08:35:26   pty-proxy        PTY proxy for atuin
+08:35:26   contributors     List the people who have contributed to Atuin
+08:35:26 
+08:35:26   help             Print this message or the help of the given subcommand(s)
+08:35:26 
+08:35:26 Options:
+08:35:26   -h, --help     Print help
+08:35:26   -V, --version  Print version
+08:35:26 Started bin/atuin.exe: it ended with code 2
+08:35:26 That may only be so in the sandbox, so it's no reason not to install it.
+08:35:26 Finished in 1042 seconds
+08:35:26 Installed 18.30.1

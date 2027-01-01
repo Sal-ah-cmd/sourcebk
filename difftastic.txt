@@ -1,0 +1,421 @@
+08:18:06 SourceBK building difftastic 0.72.0 for windows-x64, 2027-01-01 08:18
+08:18:07 From https://github.com/Wilfred/difftastic
+08:18:07  * [new tag]         0.72.0     -> 0.72.0
+08:18:08 HEAD is now at 6201bc9 More doc strings
+08:18:08 Put copies in place of 5 links between the project's own folders
+08:18:08 Source is commit 6201bc988aba1f5fc49cd0799461fba2aed5e0cf
+08:18:08 Worked out: cargo fetch --locked
+08:18:08 Worked out: cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}
+08:18:43 Visual Studio took 28 seconds to say where its compiler is
+08:18:43 Using rust 1.89.0
+08:18:43 Using msvc 14.52.37025 with SDK 10.0.26100.0 from this PC
+08:18:43 Using git-answers 1
+08:18:43 Using door 1
+08:18:43 > cargo fetch --locked
+08:18:59 173 parts from crates.io, each with the fingerprint that Cargo.lock names
+08:18:59 > cargo install --path . --root B:/out --locked --offline --no-track --force --jobs 4
+08:18:59   Installing difftastic v0.72.0 (B:\source)
+08:19:01    Compiling find-msvc-tools v0.1.8
+08:19:01    Compiling shlex v1.3.0
+08:19:01    Compiling tree-sitter-language v0.1.7
+08:19:01    Compiling windows_x86_64_msvc v0.52.6
+08:19:01    Compiling crossbeam-utils v0.8.19
+08:19:01    Compiling cc v1.2.54
+08:19:02    Compiling windows-targets v0.52.6
+08:19:02    Compiling memchr v2.8.3
+08:19:02    Compiling crossbeam-epoch v0.9.20
+08:19:02    Compiling windows-sys v0.59.0
+08:19:02    Compiling serde_core v1.0.228
+08:19:02    Compiling aho-corasick v1.1.3
+08:19:03    Compiling windows-sys v0.52.0
+08:19:03    Compiling proc-macro2 v1.0.101
+08:19:03    Compiling rayon-core v1.12.1
+08:19:03    Compiling hashbrown v0.17.1
+08:19:03    Compiling equivalent v1.0.1
+08:19:03    Compiling serde_json v1.0.145
+08:19:04    Compiling regex-syntax v0.8.8
+08:19:04    Compiling indexmap v2.14.0
+08:19:06    Compiling itoa v1.0.10
+08:19:06    Compiling ryu v1.0.17
+08:19:06    Compiling unicode-ident v1.0.12
+08:19:07    Compiling regex-automata v0.4.13
+08:19:08    Compiling winapi-util v0.1.9
+08:19:09    Compiling tree-sitter v0.26.10
+08:19:09    Compiling quote v1.0.35
+08:19:09    Compiling crossbeam-deque v0.8.5
+08:19:10    Compiling syn v2.0.106
+08:19:10    Compiling log v0.4.21
+08:19:10    Compiling regex v1.12.2
+08:19:11    Compiling anstyle v1.0.10
+08:19:12    Compiling foldhash v0.2.0
+08:19:12    Compiling foldhash v0.1.5
+08:19:13    Compiling allocator-api2 v0.2.16
+08:19:13    Compiling utf8parse v0.2.2
+08:19:13    Compiling anstyle-parse v0.2.6
+08:19:13    Compiling hashbrown v0.15.5
+08:19:16    Compiling anstyle-wincon v3.0.4
+08:19:16    Compiling anstyle-query v1.1.1
+08:19:16    Compiling is_terminal_polyfill v1.70.1
+08:19:16    Compiling colorchoice v1.0.3
+08:19:16    Compiling either v1.10.0
+08:19:16    Compiling libm v0.2.8
+08:19:17    Compiling rayon v1.10.0
+08:19:17    Compiling anstream v0.6.15
+08:19:17    Compiling same-file v1.0.6
+08:19:18    Compiling termcolor v1.4.1
+08:19:18    Compiling is-terminal v0.4.12
+08:19:19    Compiling tree-sitter-fish v3.6.0
+08:19:19    Compiling tree-sitter-fortran v0.6.0
+08:19:19    Compiling tree-sitter-php v0.24.2
+08:19:19    Compiling tree-sitter-hcl v1.1.0
+08:19:19    Compiling tree-sitter-dart-orchard v0.5.0
+08:19:19    Compiling tree-sitter-bash v0.25.1
+08:19:19    Compiling tree-sitter-qmljs v0.3.0
+08:19:19    Compiling tree-sitter-css v0.25.0
+08:19:20    Compiling tree-sitter-javascript v0.25.0
+08:19:20    Compiling tree-sitter-nix v0.3.0
+08:19:20    Compiling tree-sitter-sfapex v2.4.0
+08:19:20    Compiling tree-sitter-rust-orchard v0.16.6
+08:19:20    Compiling tree-sitter-commonlisp v0.4.1
+08:19:20    Compiling tree-sitter-haskell v0.24.1
+08:19:20    Compiling tree-sitter-lua v0.5.0
+08:19:20    Compiling tree-sitter-containerfile v0.8.0
+08:19:20    Compiling tree-sitter-ada v0.1.0
+08:19:20    Compiling tree-sitter-elixir v0.3.4
+08:19:21    Compiling tree-sitter-c-sharp v0.23.1
+08:19:21    Compiling tree-sitter-html v0.23.2
+08:19:21    Compiling tree-sitter-elisp v1.7.2
+08:19:21    Compiling tree-sitter-zig v1.1.2
+08:19:21    Compiling tree-sitter-pascal v0.10.0
+08:19:21    Compiling ts-parser-perl v1.2.1
+08:19:21    Compiling tree-sitter-make v1.1.1
+08:19:21    Compiling tree-sitter-python v0.25.0
+08:19:22    Compiling tree-sitter-typescript v0.23.2
+08:19:22    Compiling tree-sitter-ruby v0.23.1
+08:19:22    Compiling tree-sitter-c v0.24.1
+08:19:22    Compiling tree-sitter-vhdl v1.4.0
+08:19:22    Compiling tree-sitter-ocaml v0.25.0
+08:19:22    Compiling tree-sitter-racket v0.24.7
+08:19:22    Compiling tree-sitter-solidity v1.2.13
+08:19:22    Compiling tree-sitter-go v0.25.0
+08:19:22    Compiling tree-sitter-erlang v0.20.0
+08:19:23    Compiling tree-sitter-devicetree v0.14.1
+08:19:23    Compiling tree-sitter-java-orchard v0.5.9
+08:19:23    Compiling tree-sitter-xml v0.7.0
+08:19:23    Compiling tree-sitter-yaml v0.7.2
+08:19:23    Compiling tree-sitter-proto v0.4.0
+08:19:23    Compiling tree-sitter-swift v0.7.1
+08:19:23    Compiling tree-sitter-scheme v0.24.7
+08:19:23    Compiling tree-sitter-asm v0.24.0
+08:19:23    Compiling tree-sitter-objc v3.0.2
+08:19:24    Compiling tree-sitter-sequel v0.3.11
+08:19:24    Compiling tree-sitter-gleam v1.0.0
+08:19:24    Compiling tree-sitter-r v1.2.0
+08:19:24    Compiling tree-sitter-newick v1.1.0
+08:19:24    Compiling tree-sitter-kotlin-sg v0.4.1
+08:19:24    Compiling tree-sitter-cmake v0.7.1
+08:19:24    Compiling tree-sitter-toml-ng v0.7.0
+08:19:24    Compiling tree-sitter-julia v0.23.1
+08:19:24    Compiling tree-sitter-elm v5.8.0
+08:19:24    Compiling tree-sitter-clojure-orchard v0.2.5
+08:19:24    Compiling tree-sitter-scala v0.26.2
+08:19:24    Compiling tree-sitter-cpp v0.23.4
+08:19:25    Compiling tree-sitter-json v0.24.8
+08:19:25    Compiling terminal_size v0.4.1
+08:19:25    Compiling bstr v1.9.1
+08:19:25    Compiling fixedbitset v0.5.7
+08:19:25    Compiling libc v0.2.169
+08:19:25    Compiling version_check v0.9.4
+08:19:25    Compiling streaming-iterator v0.1.9
+08:19:25    Compiling humantime v2.1.0
+08:19:26    Compiling heck v0.5.0
+08:19:26    Compiling strsim v0.11.1
+08:19:26    Compiling clap_lex v0.7.4
+08:19:26    Compiling serde v1.0.228
+08:19:26    Compiling owo-colors v4.2.3
+08:19:26    Compiling clap_builder v4.5.23
+08:19:26    Compiling strum_macros v0.28.0
+08:19:27    Compiling env_logger v0.10.2
+08:19:28    Compiling difftastic v0.72.0 (B:\source)
+08:19:28    Compiling petgraph v0.8.3
+08:19:28    Compiling globset v0.4.19
+08:20:20    Compiling walkdir v2.5.0
+08:20:21    Compiling serde_derive v1.0.228
+08:20:21    Compiling nom v8.0.0
+08:20:26    Compiling cfg-if v1.0.0
+08:20:26    Compiling tree_magic_mini v3.2.2
+08:20:26    Compiling encoding_rs v0.8.35
+08:20:29    Compiling humansize v2.1.3
+08:20:30    Compiling ignore v0.4.29
+08:20:33    Compiling clap v4.5.23
+08:20:33    Compiling strum v0.28.0
+08:20:34    Compiling pretty_env_logger v0.5.0
+08:20:34    Compiling imara-diff v0.2.0
+08:20:35    Compiling glob v0.3.4
+08:20:35    Compiling rustc-hash v2.0.0
+08:20:35    Compiling lazy_static v1.4.0
+08:20:36    Compiling unicode-width v0.2.2
+08:20:36    Compiling typed-arena v2.0.2
+08:20:36    Compiling bumpalo v3.20.3
+08:20:36    Compiling radix-heap v0.4.2
+08:20:36    Compiling smallvec v1.13.2
+08:20:36    Compiling line-numbers v0.3.1
+08:21:06     Finished `release` profile [optimized] target(s) in 2m 06s
+08:21:06   Installing B:/out\bin\difft.exe
+08:21:06    Installed package `difftastic v0.72.0 (B:\source)` (executable `difft.exe`)
+08:21:06 warning: be sure to add `B:/out\bin` to your PATH to be able to run the installed binaries
+08:21:06 The program is bin/difft.exe
+08:21:07 Windows Defender found nothing.
+08:21:07 A structural diff that understands syntax.
+08:21:07 
+08:21:07 Usage: difft [OPTIONS] OLD-PATH NEW-PATH
+08:21:07 
+08:21:07 Options:
+08:21:07       --background <BACKGROUND>    Set the background brightness. Difftastic will prefer brighter
+08:21:07                                    colours on dark backgrounds. [env: DFT_BACKGROUND=] [default:
+08:21:07                                    dark] [possible values: dark, light]
+08:21:07       --byte-limit <LIMIT>         Use a line-oriented diff if either input file exceeds this size.
+08:21:07                                    [env: DFT_BYTE_LIMIT=] [default: 1000000]
+08:21:07   -c, --context <LINES>            The number of contextual lines to show around changed lines.
+08:21:07                                    [env: DFT_CONTEXT=] [default: 3]
+08:21:07       --check-only                 Report whether there are any changes, but don't calculate them.
+08:21:07                                    Much faster. [env: DFT_CHECK_ONLY=]
+08:21:07       --color <WHEN>               When to use color output. [env: DFT_COLOR=] [default: auto]
+08:21:07                                    [possible values: always, auto, never]
+08:21:07       --display <MODE>             Display mode for showing results.
+08:21:07                                    
+08:21:07                                    side-by-side: Display the before file and the after file in two
+08:21:07                                    separate columns, with line numbers aligned according to
+08:21:07                                    unchanged content. If a change is exclusively additions or
+08:21:07                                    exclusively removals, use a single column.
+08:21:07                                    
+08:21:07                                    side-by-side-show-both: The same as side-by-side, but always uses
+08:21:07                                    two columns.
+08:21:07                                    
+08:21:07                                    inline: A single column display, closer to traditional diff
+08:21:07                                    display.
+08:21:07                                    
+08:21:07                                    json: Output the results as a machine-readable JSON array with an
+08:21:07                                    element per file. [env: DFT_DISPLAY=] [default: side-by-side]
+08:21:07                                    [possible values: side-by-side, side-by-side-show-both, inline,
+08:21:07                                    json]
+08:21:07       --exit-code                  Set the exit code to 1 if there are syntactic changes in any
+08:21:07                                    files. For files where there is no detected language (e.g.
+08:21:07                                    unsupported language or binary files), sets the exit code if
+08:21:07                                    there are any byte changes. [env: DFT_EXIT_CODE=]
+08:21:07       --graph-limit <LIMIT>        Use a line-oriented diff if the internal graph exceeds this
+08:21:07                                    number of vertices. This limit controls the worst case runtime
+08:21:07                                    and memory usage for difftastic.
+08:21:07                                    
+08:21:07                                    Higher values will allow difftastic to perform a structural diff
+08:21:07                                    in more cases. Higher values will also increase the time before
+08:21:07                                    difftastic gives up on structural diffing, and increase peak
+08:21:07                                    memory usage. [env: DFT_GRAPH_LIMIT=] [default: 3000000]
+08:21:07   -h, --help                       Print help (see more with '--help')
+08:21:07       --ignore-comments            Don't consider comments when diffing. [env: DFT_IGNORE_COMMENTS=]
+08:21:07       --list-languages             Print all the languages supported by difftastic, along with their
+08:21:07                                    recognised extensions.
+08:21:07       --override <GLOB:NAME>       Associate this glob pattern with this language, overriding normal
+08:21:07                                    language detection. For example:
+08:21:07                                    
+08:21:07                                    $ difft --override='*.c:C++' old.c new.c
+08:21:07                                    
+08:21:07                                    See --list-languages for the list of language names. Language
+08:21:07                                    names are matched case insensitively. Overrides may also specify
+08:21:07                                    the language "text" to treat a file as plain text.
+08:21:07                                    
+08:21:07                                    This argument may be given more than once. For example:
+08:21:07                                    
+08:21:07                                    $ difft --override='CustomFile:json' --override='*.c:text' old.c
+08:21:07                                    new.c
+08:21:07                                    
+08:21:07                                    To configure multiple overrides using environment variables,
+08:21:07                                    difftastic also accepts DFT_OVERRIDE_1 up to DFT_OVERRIDE_9.
+08:21:07                                    
+08:21:07                                    $ export DFT_OVERRIDE='CustomFile:json'
+08:21:07                                    $ export DFT_OVERRIDE_1='*.c:text'
+08:21:07                                    $ export DFT_OVERRIDE_2='*.js:javascript jsx'
+08:21:07                                    
+08:21:07                                    When multiple overrides are specified, the first matching
+08:21:07                                    override wins. [env: DFT_OVERRIDE=]
+08:21:07       --override-binary <GLOB>     Always treat file names matching this glob as binary files,
+08:21:07                                    ignoring the default heuristics for binary detection. For
+08:21:07                                    example:
+08:21:07                                    
+08:21:07                                    $ difft --override-binary='*.gz' old.gz new.gz
+08:21:07                                    
+08:21:07                                    This argument may be given more than once. For example:
+08:21:07                                    
+08:21:07                                    $ difft --override-binary='*.gz' --override-binary='foo.pickle'
+08:21:07                                    old.gz new.gz
+08:21:07                                    
+08:21:07                                    To configure multiple overrides using environment variables,
+08:21:07                                    difftastic also accepts DFT_OVERRIDE_BINARY_1 up to
+08:21:07                                    DFT_OVERRIDE_BINARY_9.
+08:21:07                                    
+08:21:07                                    $ export DFT_OVERRIDE_BINARY='*.gz'
+08:21:07                                    $ export DFT_OVERRIDE_BINARY_1='*.bz2'
+08:21:07                                    $ export DFT_OVERRIDE_BINARY_2='foo.pickle' [env:
+08:21:07                                    DFT_OVERRIDE_BINARY=]
+08:21:07       --parse-error-limit <LIMIT>  Use a line-oriented diff if the number of parse errors exceeds
+08:21:07                                    this value.
+08:21:07                                    
+08:21:07                                    A value of 0 means that any parse error will make difftastic use
+08:21:07                                    a line-oriented diff. [env: DFT_PARSE_ERROR_LIMIT=] [default: 0]
+08:21:07       --skip-unchanged             Don't display anything if a file is unchanged. This is useful
+08:21:07                                    when comparing directories of files. [env: DFT_SKIP_UNCHANGED=]
+08:21:07       --sort-paths                 When diffing a directory, output the results sorted by path. This
+08:21:07                                    is slower. [env: DFT_SORT_PATHS=]
+08:21:07       --strip-cr <on/off>          Remove any carriage return characters before diffing. This can be
+08:21:07                                    helpful when dealing with files on Windows that contain CRLF,
+08:21:07                                    i.e. `\r\n`.
+08:21:07                                    
+08:21:07                                    When disabled, difftastic will consider multiline string literals
+08:21:07                                    (in code) or multiline text (e.g. in HTML) to differ if the two
+08:21:07                                    input files have different line endings. [env: DFT_STRIP_CR=]
+08:21:07                                    [default: on] [possible values: on, off]
+08:21:07       --syntax-highlight <on/off>  Enable or disable syntax highlighting. [env:
+08:21:07                                    DFT_SYNTAX_HIGHLIGHT=] [default: on] [possible values: on, off]
+08:21:07       --tab-width <NUM_SPACES>     Treat a tab as this many spaces. [env: DFT_TAB_WIDTH=] [default:
+08:21:07                                    4]
+08:21:07   -V, --version                    Print version
+08:21:07       --width <COLUMNS>            Use this many columns when calculating line wrapping. If not
+08:21:07                                    specified, difftastic will detect the terminal width. [env:
+08:21:07                                    DFT_WIDTH=]
+08:21:07 
+08:21:07 DEBUG OPTIONS:
+08:21:07       --dump-syntax <PATH>      Parse a single file with tree-sitter and display the difftastic
+08:21:07                                 syntax tree.
+08:21:07       --dump-syntax-dot <PATH>  Parse a single file with tree-sitter and display the difftastic
+08:21:07                                 syntax tree, as a DOT graph.
+08:21:07       --dump-ts <PATH>          Parse a single file with tree-sitter and display the tree-sitter
+08:21:07                                 parse tree.
+08:21:07 Started bin/difft.exe: it ended with code 2
+08:21:08 A structural diff that understands syntax.
+08:21:08 
+08:21:08 Usage: difft [OPTIONS] OLD-PATH NEW-PATH
+08:21:08 
+08:21:08 Options:
+08:21:08       --background <BACKGROUND>    Set the background brightness. Difftastic will prefer brighter
+08:21:08                                    colours on dark backgrounds. [env: DFT_BACKGROUND=] [default:
+08:21:08                                    dark] [possible values: dark, light]
+08:21:08       --byte-limit <LIMIT>         Use a line-oriented diff if either input file exceeds this size.
+08:21:08                                    [env: DFT_BYTE_LIMIT=] [default: 1000000]
+08:21:08   -c, --context <LINES>            The number of contextual lines to show around changed lines.
+08:21:08                                    [env: DFT_CONTEXT=] [default: 3]
+08:21:08       --check-only                 Report whether there are any changes, but don't calculate them.
+08:21:08                                    Much faster. [env: DFT_CHECK_ONLY=]
+08:21:08       --color <WHEN>               When to use color output. [env: DFT_COLOR=] [default: auto]
+08:21:08                                    [possible values: always, auto, never]
+08:21:08       --display <MODE>             Display mode for showing results.
+08:21:08                                    
+08:21:08                                    side-by-side: Display the before file and the after file in two
+08:21:08                                    separate columns, with line numbers aligned according to
+08:21:08                                    unchanged content. If a change is exclusively additions or
+08:21:08                                    exclusively removals, use a single column.
+08:21:08                                    
+08:21:08                                    side-by-side-show-both: The same as side-by-side, but always uses
+08:21:08                                    two columns.
+08:21:08                                    
+08:21:08                                    inline: A single column display, closer to traditional diff
+08:21:08                                    display.
+08:21:08                                    
+08:21:08                                    json: Output the results as a machine-readable JSON array with an
+08:21:08                                    element per file. [env: DFT_DISPLAY=] [default: side-by-side]
+08:21:08                                    [possible values: side-by-side, side-by-side-show-both, inline,
+08:21:08                                    json]
+08:21:08       --exit-code                  Set the exit code to 1 if there are syntactic changes in any
+08:21:08                                    files. For files where there is no detected language (e.g.
+08:21:08                                    unsupported language or binary files), sets the exit code if
+08:21:08                                    there are any byte changes. [env: DFT_EXIT_CODE=]
+08:21:08       --graph-limit <LIMIT>        Use a line-oriented diff if the internal graph exceeds this
+08:21:08                                    number of vertices. This limit controls the worst case runtime
+08:21:08                                    and memory usage for difftastic.
+08:21:08                                    
+08:21:08                                    Higher values will allow difftastic to perform a structural diff
+08:21:08                                    in more cases. Higher values will also increase the time before
+08:21:08                                    difftastic gives up on structural diffing, and increase peak
+08:21:08                                    memory usage. [env: DFT_GRAPH_LIMIT=] [default: 3000000]
+08:21:08   -h, --help                       Print help (see more with '--help')
+08:21:08       --ignore-comments            Don't consider comments when diffing. [env: DFT_IGNORE_COMMENTS=]
+08:21:08       --list-languages             Print all the languages supported by difftastic, along with their
+08:21:08                                    recognised extensions.
+08:21:08       --override <GLOB:NAME>       Associate this glob pattern with this language, overriding normal
+08:21:08                                    language detection. For example:
+08:21:08                                    
+08:21:08                                    $ difft --override='*.c:C++' old.c new.c
+08:21:08                                    
+08:21:08                                    See --list-languages for the list of language names. Language
+08:21:08                                    names are matched case insensitively. Overrides may also specify
+08:21:08                                    the language "text" to treat a file as plain text.
+08:21:08                                    
+08:21:08                                    This argument may be given more than once. For example:
+08:21:08                                    
+08:21:08                                    $ difft --override='CustomFile:json' --override='*.c:text' old.c
+08:21:08                                    new.c
+08:21:08                                    
+08:21:08                                    To configure multiple overrides using environment variables,
+08:21:08                                    difftastic also accepts DFT_OVERRIDE_1 up to DFT_OVERRIDE_9.
+08:21:08                                    
+08:21:08                                    $ export DFT_OVERRIDE='CustomFile:json'
+08:21:08                                    $ export DFT_OVERRIDE_1='*.c:text'
+08:21:08                                    $ export DFT_OVERRIDE_2='*.js:javascript jsx'
+08:21:08                                    
+08:21:08                                    When multiple overrides are specified, the first matching
+08:21:08                                    override wins. [env: DFT_OVERRIDE=]
+08:21:08       --override-binary <GLOB>     Always treat file names matching this glob as binary files,
+08:21:08                                    ignoring the default heuristics for binary detection. For
+08:21:08                                    example:
+08:21:08                                    
+08:21:08                                    $ difft --override-binary='*.gz' old.gz new.gz
+08:21:08                                    
+08:21:08                                    This argument may be given more than once. For example:
+08:21:08                                    
+08:21:08                                    $ difft --override-binary='*.gz' --override-binary='foo.pickle'
+08:21:08                                    old.gz new.gz
+08:21:08                                    
+08:21:08                                    To configure multiple overrides using environment variables,
+08:21:08                                    difftastic also accepts DFT_OVERRIDE_BINARY_1 up to
+08:21:08                                    DFT_OVERRIDE_BINARY_9.
+08:21:08                                    
+08:21:08                                    $ export DFT_OVERRIDE_BINARY='*.gz'
+08:21:08                                    $ export DFT_OVERRIDE_BINARY_1='*.bz2'
+08:21:08                                    $ export DFT_OVERRIDE_BINARY_2='foo.pickle' [env:
+08:21:08                                    DFT_OVERRIDE_BINARY=]
+08:21:08       --parse-error-limit <LIMIT>  Use a line-oriented diff if the number of parse errors exceeds
+08:21:08                                    this value.
+08:21:08                                    
+08:21:08                                    A value of 0 means that any parse error will make difftastic use
+08:21:08                                    a line-oriented diff. [env: DFT_PARSE_ERROR_LIMIT=] [default: 0]
+08:21:08       --skip-unchanged             Don't display anything if a file is unchanged. This is useful
+08:21:08                                    when comparing directories of files. [env: DFT_SKIP_UNCHANGED=]
+08:21:08       --sort-paths                 When diffing a directory, output the results sorted by path. This
+08:21:08                                    is slower. [env: DFT_SORT_PATHS=]
+08:21:08       --strip-cr <on/off>          Remove any carriage return characters before diffing. This can be
+08:21:08                                    helpful when dealing with files on Windows that contain CRLF,
+08:21:08                                    i.e. `\r\n`.
+08:21:08                                    
+08:21:08                                    When disabled, difftastic will consider multiline string literals
+08:21:08                                    (in code) or multiline text (e.g. in HTML) to differ if the two
+08:21:08                                    input files have different line endings. [env: DFT_STRIP_CR=]
+08:21:08                                    [default: on] [possible values: on, off]
+08:21:08       --syntax-highlight <on/off>  Enable or disable syntax highlighting. [env:
+08:21:08                                    DFT_SYNTAX_HIGHLIGHT=] [default: on] [possible values: on, off]
+08:21:08       --tab-width <NUM_SPACES>     Treat a tab as this many spaces. [env: DFT_TAB_WIDTH=] [default:
+08:21:08                                    4]
+08:21:08   -V, --version                    Print version
+08:21:08       --width <COLUMNS>            Use this many columns when calculating line wrapping. If not
+08:21:08                                    specified, difftastic will detect the terminal width. [env:
+08:21:08                                    DFT_WIDTH=]
+08:21:08 
+08:21:08 DEBUG OPTIONS:
+08:21:08       --dump-syntax <PATH>      Parse a single file with tree-sitter and display the difftastic
+08:21:08                                 syntax tree.
+08:21:08       --dump-syntax-dot <PATH>  Parse a single file with tree-sitter and display the difftastic
+08:21:08                                 syntax tree, as a DOT graph.
+08:21:08       --dump-ts <PATH>          Parse a single file with tree-sitter and display the tree-sitter
+08:21:08                                 parse tree.
+08:21:08 Started bin/difft.exe: it ended with code 2
+08:21:08 That may only be so in the sandbox, so it's no reason not to install it.
+08:21:09 Finished in 182 seconds
+08:21:09 Installed 0.72.0

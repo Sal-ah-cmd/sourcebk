@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/Wilfred/difftastic",
+  "State": "built, and answers in a terminal: Difftastic 0.72.0",
+  "Minutes": 3.1,
+  "MB": 84.0,
+  "Work": 2019.0,
+  "Seconds": 182,
+  "Trial": "ended",
+  "Start": "bin/difft.exe",
+  "Window": "",
+  "Said": "difftastic 0.72.0 is installed."
+}

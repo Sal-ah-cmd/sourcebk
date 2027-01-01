@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/atuinsh/atuin",
+  "State": "built, and answers in a terminal: atuin 18.30.1 (c25713e9ec7989a8ca4865cb1531d52198ff0cbb)",
+  "Minutes": 17.4,
+  "MB": 92.0,
+  "Work": 3802.0,
+  "Seconds": 1042,
+  "Trial": "ended",
+  "Start": "bin/atuin.exe",
+  "Window": "",
+  "Said": "atuin 18.30.1 is installed."
+}
