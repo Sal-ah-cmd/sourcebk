@@ -1,0 +1,237 @@
+09:04:07 SourceBK building it-tools 2.19.0 for windows-x64, 2027-01-01 09:04
+09:04:07 From https://github.com/CorentinTh/it-tools
+09:04:07  * [new tag]         v2.19.0    -> v2.19.0
+09:04:08 HEAD is now at 0720838 chore(release): 2.19.0
+09:04:08 Source is commit 072083832dee8d7377b4d0b8c56dc66c48714fb7
+09:04:08 Worked out: pnpm install --frozen-lockfile --ignore-scripts
+09:04:08 Worked out: pnpm run build
+09:04:14 Using node 24.24.0
+09:04:14 Using pnpm 7.33.7
+09:04:14 Using git-answers 1
+09:04:14 Using door 1
+09:04:14 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/pnpm-7.33.7/package/bin/pnpm.cjs install --frozen-lockfile --ignore-scripts
+09:04:14 (node:7476) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+09:04:14 (Use `node --trace-deprecation ...` to show where the warning was created)
+09:04:14 Lockfile is up to date, resolution step is skipped
+09:04:14 Packages: +970
+09:04:14 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+09:04:14 Connected to registry.npmjs.org
+09:04:15 Progress: resolved 0, reused 0, downloaded 1, added 0
+09:04:15 Packages are hard linked from the content-addressable store to the virtual store.
+09:04:15   Content-addressable store is at: B:\temp\data\pnpm\store\v3
+09:04:15   Virtual store is at:             node_modules/.pnpm
+09:04:16 Progress: resolved 0, reused 0, downloaded 9, added 9
+09:04:17 Progress: resolved 0, reused 0, downloaded 12, added 9
+09:04:18 Progress: resolved 0, reused 0, downloaded 15, added 13
+09:04:19 Progress: resolved 0, reused 0, downloaded 16, added 13
+09:04:20 Progress: resolved 0, reused 0, downloaded 17, added 14
+09:04:21 Progress: resolved 0, reused 0, downloaded 20, added 16
+09:04:22 Progress: resolved 0, reused 0, downloaded 27, added 21
+09:04:23 Progress: resolved 0, reused 0, downloaded 32, added 28
+09:04:24 Progress: resolved 0, reused 0, downloaded 39, added 36
+09:04:25 Progress: resolved 0, reused 0, downloaded 42, added 41
+09:04:26 Progress: resolved 0, reused 0, downloaded 48, added 42
+09:04:27 Progress: resolved 0, reused 0, downloaded 49, added 43
+09:04:28 Progress: resolved 0, reused 0, downloaded 52, added 44
+09:04:29 Progress: resolved 0, reused 0, downloaded 53, added 44
+09:04:30 Progress: resolved 0, reused 0, downloaded 54, added 45
+09:04:31 Progress: resolved 0, reused 0, downloaded 55, added 45
+09:04:32 Progress: resolved 0, reused 0, downloaded 58, added 45
+09:04:33 Progress: resolved 0, reused 0, downloaded 61, added 46
+09:04:34 Progress: resolved 0, reused 0, downloaded 64, added 51
+09:04:35 Progress: resolved 0, reused 0, downloaded 66, added 53
+09:04:37 Progress: resolved 0, reused 0, downloaded 66, added 54
+09:04:38 Progress: resolved 0, reused 0, downloaded 73, added 67
+09:04:39 Progress: resolved 0, reused 0, downloaded 74, added 68
+09:04:40 Progress: resolved 0, reused 0, downloaded 75, added 70
+09:04:41 Progress: resolved 0, reused 0, downloaded 77, added 72
+09:04:42 Progress: resolved 0, reused 0, downloaded 79, added 78
+09:04:43 Progress: resolved 0, reused 0, downloaded 89, added 84
+09:04:44 Progress: resolved 0, reused 0, downloaded 94, added 89
+09:04:45 Progress: resolved 0, reused 0, downloaded 101, added 98
+09:04:46 Progress: resolved 0, reused 0, downloaded 107, added 105
+09:04:47 Progress: resolved 0, reused 0, downloaded 107, added 106
+09:04:48 Progress: resolved 0, reused 0, downloaded 115, added 113
+09:04:49 Progress: resolved 0, reused 0, downloaded 123, added 117
+09:04:50 Progress: resolved 0, reused 0, downloaded 126, added 118
+09:04:54 Progress: resolved 0, reused 0, downloaded 127, added 118
+09:04:55 Progress: resolved 0, reused 0, downloaded 140, added 135
+09:04:56 Progress: resolved 0, reused 0, downloaded 142, added 138
+09:04:57 Progress: resolved 0, reused 0, downloaded 150, added 146
+09:04:59 Progress: resolved 0, reused 0, downloaded 151, added 146
+09:05:00 Progress: resolved 0, reused 0, downloaded 166, added 161
+09:05:01 Progress: resolved 0, reused 0, downloaded 176, added 172
+09:05:02 Progress: resolved 0, reused 0, downloaded 181, added 176
+09:05:09 Progress: resolved 0, reused 0, downloaded 181, added 177
+09:05:10 Progress: resolved 0, reused 0, downloaded 193, added 188
+09:05:11 Progress: resolved 0, reused 0, downloaded 204, added 196
+09:05:13 Progress: resolved 0, reused 0, downloaded 205, added 196
+09:05:14 Progress: resolved 0, reused 0, downloaded 217, added 211
+09:05:15 Progress: resolved 0, reused 0, downloaded 232, added 228
+09:05:16 Progress: resolved 0, reused 0, downloaded 245, added 239
+09:05:17 Progress: resolved 0, reused 0, downloaded 264, added 260
+09:05:18 Progress: resolved 0, reused 0, downloaded 288, added 282
+09:05:19 Progress: resolved 0, reused 0, downloaded 302, added 302
+09:05:20 Progress: resolved 0, reused 0, downloaded 308, added 306
+09:05:21 Progress: resolved 0, reused 0, downloaded 328, added 328
+09:05:22 Progress: resolved 0, reused 0, downloaded 329, added 330
+09:05:23 Progress: resolved 0, reused 0, downloaded 334, added 333
+09:05:24 Progress: resolved 0, reused 0, downloaded 372, added 372
+09:05:25 Progress: resolved 0, reused 0, downloaded 376, added 379
+09:05:26 Progress: resolved 0, reused 0, downloaded 396, added 395
+09:05:27 Progress: resolved 0, reused 0, downloaded 412, added 410
+09:05:28 Progress: resolved 0, reused 0, downloaded 439, added 437
+09:05:29 Progress: resolved 0, reused 0, downloaded 451, added 449
+09:05:30 Progress: resolved 0, reused 0, downloaded 472, added 476
+09:05:31 Progress: resolved 0, reused 0, downloaded 485, added 486
+09:05:32 Progress: resolved 0, reused 0, downloaded 490, added 493
+09:05:33 Progress: resolved 0, reused 0, downloaded 491, added 496
+09:05:34 Progress: resolved 0, reused 0, downloaded 505, added 505
+09:05:35 Progress: resolved 0, reused 0, downloaded 516, added 519
+09:05:36 Progress: resolved 0, reused 0, downloaded 524, added 527
+09:05:37 Progress: resolved 0, reused 0, downloaded 535, added 537
+09:05:38 Progress: resolved 0, reused 0, downloaded 548, added 549
+09:05:39 Progress: resolved 0, reused 0, downloaded 564, added 566
+09:05:40 Progress: resolved 0, reused 0, downloaded 568, added 567
+09:05:42 Progress: resolved 0, reused 0, downloaded 568, added 568
+09:05:43 Progress: resolved 0, reused 0, downloaded 612, added 608
+09:05:44 Progress: resolved 0, reused 0, downloaded 630, added 629
+09:05:45 Progress: resolved 0, reused 0, downloaded 667, added 665
+09:05:46 Progress: resolved 0, reused 0, downloaded 713, added 718
+09:05:47 Progress: resolved 0, reused 0, downloaded 736, added 744
+09:05:48 Progress: resolved 0, reused 0, downloaded 737, added 746
+09:05:49 Progress: resolved 0, reused 0, downloaded 740, added 750
+09:05:50 Progress: resolved 0, reused 0, downloaded 764, added 772
+09:05:51 Progress: resolved 0, reused 0, downloaded 806, added 815
+09:05:52 Progress: resolved 0, reused 0, downloaded 817, added 826
+09:05:53 Progress: resolved 0, reused 0, downloaded 851, added 861
+09:05:54 Progress: resolved 0, reused 0, downloaded 870, added 888
+09:05:55 Progress: resolved 0, reused 0, downloaded 879, added 910
+09:05:56 Progress: resolved 0, reused 0, downloaded 885, added 914
+09:05:57 Progress: resolved 0, reused 0, downloaded 901, added 929
+09:05:59 Progress: resolved 0, reused 0, downloaded 901, added 930
+09:06:00 Progress: resolved 0, reused 0, downloaded 927, added 964
+09:06:01 Progress: resolved 0, reused 0, downloaded 928, added 968
+09:06:10 Progress: resolved 0, reused 0, downloaded 929, added 968
+09:06:12 Progress: resolved 0, reused 0, downloaded 930, added 969
+09:07:01 Progress: resolved 0, reused 0, downloaded 930, added 970
+09:07:02 
+09:07:02 Done in 2m 47.6s
+09:07:02 Progress: resolved 0, reused 0, downloaded 930, added 970, done
+09:07:02 Not run, because nobody has agreed to it: npm rebuild vue-demi@0.13.11
+09:07:02 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/pnpm-7.33.7/package/bin/pnpm.cjs run build
+09:07:02 
+09:07:02 > it-tools@2.19.0 build B:\source
+09:07:02 > vue-tsc --noEmit && vite build
+09:07:02 
+09:07:04 vite v2.9.15 building for production...
+09:07:04 transforming...
+09:07:18 Use of eval is strongly discouraged, as it poses security risks and may cause issues with minification
+09:07:18 Use of eval is strongly discouraged, as it poses security risks and may cause issues with minification
+09:07:20 ✓ 16407 modules transformed.
+09:07:21 rendering chunks...
+09:07:21 dist/index.html                                             2.78 KiB
+09:07:21 dist/manifest.webmanifest                                   0.58 KiB
+09:07:21 dist/assets/About.54a9aba9.js                               2.83 KiB / gzip: 1.17 KiB
+09:07:21 dist/assets/base64-file-converter.e216c405.js               2.58 KiB / gzip: 1.29 KiB
+09:07:21 dist/assets/copy.a0400216.js                                0.53 KiB / gzip: 0.36 KiB
+09:07:21 dist/assets/base64.181c7c18.js                              0.35 KiB / gzip: 0.21 KiB
+09:07:21 dist/assets/downloadBase64.b4a78815.js                      0.40 KiB / gzip: 0.30 KiB
+09:07:21 dist/assets/validation.3236c633.js                          0.50 KiB / gzip: 0.31 KiB
+09:07:21 dist/assets/defaults.3695ff83.js                            0.06 KiB / gzip: 0.08 KiB
+09:07:21 dist/assets/base64-string-converter.9c7e712c.js             1.93 KiB / gzip: 0.78 KiB
+09:07:21 dist/assets/basic-auth-generator.af8976e9.js                1.50 KiB / gzip: 0.78 KiB
+09:07:21 dist/assets/keycode-info.b25040bc.js                        1.45 KiB / gzip: 0.74 KiB
+09:07:21 dist/assets/json-minify.5e9de3f1.js                         1.24 KiB / gzip: 0.73 KiB
+09:07:21 dist/assets/InputCopyable.36cf20c4.js                       1.19 KiB / gzip: 0.73 KiB
+09:07:21 dist/assets/Copy.33ba8e66.js                                0.50 KiB / gzip: 0.34 KiB
+09:07:21 dist/assets/index.42b1e9e8.js                               26.13 KiB / gzip: 7.50 KiB
+09:07:21 dist/assets/Refresh.ed1bd198.js                             0.48 KiB / gzip: 0.33 KiB
+09:07:21 dist/assets/TextareaCopyable.dc0c1a5c.js                    30.39 KiB / gzip: 11.80 KiB
+09:07:21 dist/assets/case-converter.2d0cf402.js                      3.45 KiB / gzip: 1.17 KiB
+09:07:21 dist/assets/chmod-calculator.f7a473be.js                    1.71 KiB / gzip: 0.89 KiB
+09:07:21 dist/assets/chronometer.bdedf756.js                         1.24 KiB / gzip: 0.66 KiB
+09:07:21 dist/assets/bcrypt.2bf47521.js                              23.58 KiB / gzip: 10.52 KiB
+09:07:21 dist/assets/date-time-converter.191f63d1.js                 8.93 KiB / gzip: 3.30 KiB
+09:07:21 dist/assets/color-converter.793069c9.js                     17.34 KiB / gzip: 5.96 KiB
+09:07:21 dist/assets/device-information.30c3413a.js                  1.62 KiB / gzip: 0.76 KiB
+09:07:21 dist/assets/encryption.65441ad1.js                          2.75 KiB / gzip: 0.90 KiB
+09:07:21 dist/assets/git-memo.047174df.js                            1.83 KiB / gzip: 0.74 KiB
+09:07:21 dist/assets/eta-calculator.a66c9b3e.js                      5.00 KiB / gzip: 2.11 KiB
+09:07:21 dist/assets/crontab-generator.b301dc15.js                   25.61 KiB / gzip: 7.58 KiB
+09:07:21 dist/assets/boolean.bf21024b.js                             0.06 KiB / gzip: 0.08 KiB
+09:07:21 dist/assets/hash-text.af71bf60.js                           1.68 KiB / gzip: 0.86 KiB
+09:07:21 dist/assets/hash-text.service.5dc532e9.js                   0.11 KiB / gzip: 0.12 KiB
+09:07:21 dist/assets/queryParams.a80b29ad.js                         1.11 KiB / gzip: 0.60 KiB
+09:07:21 dist/assets/html-entities.32eb19fe.js                       1.66 KiB / gzip: 0.62 KiB
+09:07:21 dist/assets/integer-base-converter.7d338e09.js              3.73 KiB / gzip: 1.22 KiB
+09:07:21 dist/assets/json-viewer.4dc89c41.js                         1.23 KiB / gzip: 0.72 KiB
+09:07:21 dist/assets/hmac-generator.dbf4224c.js                      2.19 KiB / gzip: 0.93 KiB
+09:07:21 dist/assets/lorem-ipsum-generator.5150e8d3.js               4.13 KiB / gzip: 1.72 KiB
+09:07:21 dist/assets/random.dbd16d9f.js                              0.26 KiB / gzip: 0.19 KiB
+09:07:21 dist/assets/jwt-parser.ff6f6204.js                          9.26 KiB / gzip: 4.10 KiB
+09:07:21 dist/assets/meta-tag-generator.1027868c.js                  9.88 KiB / gzip: 3.12 KiB
+09:07:21 dist/assets/otp-code-generator-and-validator.6f1424fb.js    6.13 KiB / gzip: 2.45 KiB
+09:07:21 dist/assets/token-generator.service.136f9e9d.js             0.35 KiB / gzip: 0.30 KiB
+09:07:21 dist/assets/qr-code-generator.bb2a18c2.js                   1.83 KiB / gzip: 0.85 KiB
+09:07:21 dist/assets/random-port-generator.ce091f1b.js               0.78 KiB / gzip: 0.48 KiB
+09:07:21 dist/assets/roman-numeral-converter.e7a0f92f.js             1.70 KiB / gzip: 0.85 KiB
+09:07:21 dist/assets/mime-types.6a29cbd0.js                          2.65 KiB / gzip: 1.00 KiB
+09:07:21 dist/assets/svg-placeholder-generator.cbefddda.js           3.27 KiB / gzip: 1.28 KiB
+09:07:21 dist/assets/temperature-converter.403a3649.js               1.75 KiB / gzip: 0.85 KiB
+09:07:21 dist/assets/text-statistics.1ff46f12.js                     1.11 KiB / gzip: 0.59 KiB
+09:07:21 dist/assets/useQRCode.f1e8a65d.js                           24.59 KiB / gzip: 9.67 KiB
+09:07:21 dist/assets/token-generator.tool.ad1ca003.js                2.42 KiB / gzip: 1.02 KiB
+09:07:21 dist/assets/url-parser.033a5a33.js                          2.48 KiB / gzip: 1.24 KiB
+09:07:21 dist/assets/url-encoder.6e37fbc7.js                         2.23 KiB / gzip: 0.79 KiB
+09:07:21 dist/assets/uuid-generator.e900b4eb.js                      2.42 KiB / gzip: 1.24 KiB
+09:07:21 dist/assets/About.3acbb639.css                              0.18 KiB / gzip: 0.14 KiB
+09:07:21 dist/assets/base64-file-converter.5c3e8727.css              0.12 KiB / gzip: 0.10 KiB
+09:07:21 dist/assets/sql-prettify.b9fe785e.css                       0.13 KiB / gzip: 0.11 KiB
+09:07:21 dist/assets/index.29908829.css                              4.01 KiB / gzip: 1.23 KiB
+09:07:21 dist/assets/json-viewer.a17b0657.css                        0.13 KiB / gzip: 0.11 KiB
+09:07:21 dist/assets/random-port-generator.5f1abccf.css              0.09 KiB / gzip: 0.10 KiB
+09:07:21 dist/assets/meta-tag-generator.6e90231e.css                 0.17 KiB / gzip: 0.13 KiB
+09:07:21 dist/assets/otp-code-generator-and-validator.4dd995d3.css   0.46 KiB / gzip: 0.25 KiB
+09:07:21 dist/assets/chmod-calculator.dfbd96f2.css                   0.45 KiB / gzip: 0.23 KiB
+09:07:21 dist/assets/InputCopyable.df007bac.css                      0.05 KiB / gzip: 0.07 KiB
+09:07:21 dist/assets/TextareaCopyable.23dcaf2b.css                   0.44 KiB / gzip: 0.19 KiB
+09:07:21 dist/assets/json-minify.7d5c5f63.css                        0.13 KiB / gzip: 0.11 KiB
+09:07:21 dist/assets/bcrypt.0b798228.css                             0.12 KiB / gzip: 0.10 KiB
+09:07:21 dist/assets/case-converter.d46213da.css                     0.04 KiB / gzip: 0.06 KiB
+09:07:21 dist/assets/url-parser.0c76b5d6.css                         0.10 KiB / gzip: 0.09 KiB
+09:07:21 dist/assets/device-information.7562a48a.css                 0.22 KiB / gzip: 0.15 KiB
+09:07:21 dist/assets/svg-placeholder-generator.4fdeeae3.css          0.04 KiB / gzip: 0.06 KiB
+09:07:21 dist/assets/crontab-generator.520afc9f.css                  0.30 KiB / gzip: 0.20 KiB
+09:07:21 dist/assets/integer-base-converter.77885be2.css             0.06 KiB / gzip: 0.08 KiB
+09:07:21 dist/assets/git-memo.e692052c.css                           0.11 KiB / gzip: 0.12 KiB
+09:07:21 dist/assets/roman-numeral-converter.4263d623.css            0.04 KiB / gzip: 0.06 KiB
+09:07:21 dist/assets/jwt-parser.f09e720b.css                         0.05 KiB / gzip: 0.07 KiB
+09:07:21 dist/assets/eta-calculator.17abd66d.css                     0.08 KiB / gzip: 0.08 KiB
+09:07:21 dist/assets/basic-auth-generator.1ad0ba91.css               0.11 KiB / gzip: 0.12 KiB
+09:07:21 dist/assets/index.b5990500.js                               135.03 KiB / gzip: 21.24 KiB
+09:07:21 dist/assets/index.3f0d9922.js                               54.53 KiB / gzip: 18.50 KiB
+09:07:21 dist/assets/chronometer.0dd86dcb.css                        0.09 KiB / gzip: 0.11 KiB
+09:07:21 dist/assets/sql-prettify.cf939d0b.js                        230.88 KiB / gzip: 55.50 KiB
+09:07:21 dist/assets/bip39-generator.8f9c0a49.js                     296.46 KiB / gzip: 79.05 KiB
+09:07:22 dist/assets/math-evaluator.d6893051.js                      589.58 KiB / gzip: 163.16 KiB
+09:07:22 dist/assets/index.b9009034.js                               1158.45 KiB / gzip: 318.14 KiB
+09:07:22 
+09:07:22 (!) Some chunks are larger than 500 KiB after minification. Consider:
+09:07:22 - Using dynamic import() to code-split the application
+09:07:22 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/guide/en/#outputmanualchunks
+09:07:22 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+09:07:22 Browserslist: caniuse-lite is outdated. Please run:
+09:07:22   npx update-browserslist-db@latest
+09:07:22   Why you should do it regularly: https://github.com/browserslist/update-db#readme
+09:07:23 
+09:07:23 PWA v0.11.13
+09:07:23 mode      generateSW
+09:07:23 precache  90 entries (2729.54 KiB)
+09:07:23 files generated
+09:07:23   dist\sw.js
+09:07:23   dist\workbox-3625d7b0.js
+09:07:23 Its pages are in dist
+09:07:24 Windows Defender found nothing.
+09:07:24 Finished in 197 seconds
+09:07:24 Installed 2.19.0

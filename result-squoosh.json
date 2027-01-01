@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/GoogleChromeLabs/squoosh",
+  "State": "not built",
+  "Minutes": 5.0,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "It says: Error: Node Sass does not yet support your current environment: Windows 64-bit with Unsupported runtime (137)"
+}

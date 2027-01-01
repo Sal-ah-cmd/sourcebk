@@ -1,0 +1,12 @@
+{
+  "Link": "https://github.com/excalidraw/excalidraw",
+  "State": "not built",
+  "Minutes": 3.3,
+  "MB": 0,
+  "Work": 0,
+  "Seconds": 0,
+  "Trial": "",
+  "Start": "",
+  "Window": "",
+  "Said": "Error: Downloading the project's parts failed at: yarn install --frozen-lockfile --ignore-scripts --ignore-engines --non-interactive"
+}

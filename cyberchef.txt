@@ -1,0 +1,700 @@
+09:04:09 SourceBK building CyberChef 11.7.0 for windows-x64, 2027-01-01 09:04
+09:04:10 From https://github.com/gchq/CyberChef
+09:04:10  * [new tag]         v11.7.0    -> v11.7.0
+09:04:11 HEAD is now at 2380912 Bump version to v11.7.0 (#3000)
+09:04:11 Source is commit 2380912b8dc8bff57db7bee5826f03ce1ea9cbba
+09:04:11 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+09:04:11 Worked out: try: npm run postinstall
+09:04:11 Worked out: npm run build
+09:04:16 Using node 24.24.0
+09:04:16 Using git-answers 1
+09:04:16 Using door 1
+09:04:16 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+09:04:17 npm warn EBADENGINE Unsupported engine {
+09:04:17 npm warn EBADENGINE   package: '@astronautlabs/amf@0.0.6',
+09:04:17 npm warn EBADENGINE   required: { node: '^14' },
+09:04:17 npm warn EBADENGINE   current: { node: 'v24.24.0', npm: '11.21.3' }
+09:04:17 npm warn EBADENGINE }
+09:04:20 Connected to registry.npmjs.org
+09:05:14 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+09:05:15 npm warn deprecated osenv@0.1.5: This package is no longer supported.
+09:05:20 npm warn deprecated raw-body@1.1.7: No longer maintained. Please upgrade to a stable version.
+09:05:22 npm warn deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+09:05:34 npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+09:05:49 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:05:50 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:05:50 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:05:50 npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:05:58 npm warn deprecated glob@7.1.7: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:05:59 npm warn deprecated glob@7.1.7: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:06:20 npm warn deprecated loglevel-message-prefix@3.0.0: Use @natlibfi/loglevel-message-prefix instead
+09:07:00 npm warn deprecated es6-polyfills@2.0.0: Use @natlibfi/es6-polyfills instead
+09:07:23 npm warn deprecated jsrsasign@11.1.5: This package is no longer maintained.
+09:08:06 npm warn deprecated bootstrap-colorpicker@3.4.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+09:09:00 npm warn deprecated popper.js@1.16.1: You can find the new Popper v2 at @popperjs/core, this package is dedicated to the legacy v1
+09:09:26 npm warn deprecated bootstrap@4.6.2: This version of Bootstrap is no longer supported. Please upgrade to the latest version.
+09:10:49 
+09:10:49 added 1524 packages in 7m
+09:10:52 Not run, because nobody has agreed to it: npm rebuild @nightwatch/nightwatch-inspector@1.0.1 tesseract.js@7.0.0
+09:10:52 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js run postinstall
+09:10:52 
+09:10:52 > cyberchef@11.7.0 postinstall
+09:10:52 > npx grunt exec:fixCryptoApiImports
+09:10:52 
+09:10:53 Access is denied.
+09:10:54 Running "exec:fixCryptoApiImports" (exec) task
+09:10:54 (node:9348) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+09:10:54 (Use `node --trace-deprecation ...` to show where the warning was created)
+09:10:54 
+09:10:54 Done.
+09:10:54 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js run build
+09:10:54 
+09:10:54 > cyberchef@11.7.0 build
+09:10:54 > npx grunt prod
+09:10:54 
+09:10:54 Access is denied.
+09:10:55 Running "eslint:configs" (eslint) task
+09:10:56 
+09:10:56 Running "eslint:core" (eslint) task
+09:11:02 
+09:11:02 Running "eslint:web" (eslint) task
+09:11:03 
+09:11:03 Running "eslint:node" (eslint) task
+09:11:03 
+09:11:03 Running "eslint:tests" (eslint) task
+09:11:05 
+09:11:05 Running "clean:prod" (clean) task
+09:11:05 >> 0 paths cleaned.
+09:11:05 
+09:11:05 Running "clean:config" (clean) task
+09:11:05 >> 0 paths cleaned.
+09:11:05 
+09:11:05 Running "exec:generateConfig" (exec) task
+09:11:07 '\n--- Regenerating config files. ---'
+09:11:07 generateHTMLEntities: 1446 encode names, 2032 decode names, 586 aliases, 59 overrides applied.
+09:11:07 Written operation index.
+09:11:07 Written operation tests index.
+09:11:07 Written OperationConfig.json
+09:11:07 Written Ciphers module
+09:11:07 Written Default module
+09:11:07 Written Encodings module
+09:11:07 Written Image module
+09:11:07 Written Crypto module
+09:11:07 Written Serialise module
+09:11:07 Written Hashing module
+09:11:07 Written Bletchley module
+09:11:07 Written Compression module
+09:11:07 Written Code module
+09:11:07 Written Diff module
+09:11:07 Written Shellcode module
+09:11:07 Written Charts module
+09:11:07 Written Regex module
+09:11:07 Written PGP module
+09:11:07 Written PublicKey module
+09:11:07 Written Jq module
+09:11:07 Written OCR module
+09:11:07 Written URL module
+09:11:07 Written UserAgent module
+09:11:07 Written Protobuf module
+09:11:07 Written File module
+09:11:07 Written Handlebars module
+09:11:07 Written Yara module
+09:11:07 Written OpModules.mjs
+09:11:07 '--- Config scripts finished. ---\n'
+09:11:07 (node:5876) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+09:11:07 (Use `node --trace-deprecation ...` to show where the warning was created)
+09:11:07 
+09:11:07 Running "findModules" task
+09:11:07 Found 23 modules.
+09:11:07 
+09:11:07 Running "webpack:web" (webpack) task
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\assets\main.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\assets\main.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\assets\\main.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Shellcode.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Shellcode.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Shellcode.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Code.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Code.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Code.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Encodings.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Encodings.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Encodings.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Jq.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Jq.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Jq.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Ciphers.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Ciphers.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Ciphers.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Crypto.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Crypto.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Crypto.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\PGP.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\PGP.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\PGP.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Image.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Image.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Image.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Yara.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Yara.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Yara.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Hashing.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Hashing.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Hashing.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Serialise.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Serialise.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Serialise.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\PublicKey.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\PublicKey.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\PublicKey.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Compression.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Compression.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Compression.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Charts.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Charts.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Charts.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Regex.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Regex.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Regex.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Protobuf.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Protobuf.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Protobuf.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Bletchley.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Bletchley.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Bletchley.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Handlebars.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Handlebars.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Handlebars.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\URL.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\URL.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\URL.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\Diff.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\Diff.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\Diff.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\OCR.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\OCR.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\OCR.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\UserAgent.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\UserAgent.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\UserAgent.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] Error parsing bundle asset "B:\source\build\prod\modules\File.js": no such file {
+09:14:54 <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\modules\File.js'
+09:14:54 <w>       at Object.readFileSync (node:fs:487:20)
+09:14:54 <w>       at parseBundle (B:\source\node_modules\webpack-bundle-analyzer\lib\parseUtils.js:340:22)
+09:14:54 <w>       at Object.getViewerData (B:\source\node_modules\webpack-bundle-analyzer\lib\analyzer.js:318:22)
+09:14:54 <w>       at getChartData (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:83:26)
+09:14:54 <w>       at Object.generateReport (B:\source\node_modules\webpack-bundle-analyzer\lib\viewer.js:248:21)
+09:14:54 <w>       at BundleAnalyzerPlugin.generateStaticReport (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:243:18)
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:154:33
+09:14:54 <w>       at B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:53
+09:14:54 <w>       at Array.map (<anonymous>)
+09:14:54 <w>       at Immediate._onImmediate (B:\source\node_modules\webpack-bundle-analyzer\lib\BundleAnalyzerPlugin.js:162:39)
+09:14:54 <w>       at process.processImmediate (node:internal/timers:574:21) {
+09:14:54 <w>     errno: -4058,
+09:14:54 <w>     code: 'ENOENT',
+09:14:54 <w>     syscall: 'open',
+09:14:54 <w>     path: 'B:\\source\\build\\prod\\modules\\File.js'
+09:14:54 <w>   }
+09:14:54 <w> }
+09:14:54 <w> [webpack-bundle-analyzer] 
+09:14:54 <w> No bundles were parsed. Analyzer will show only original module sizes from stats file.
+09:14:54 <w> 
+09:14:55 <i> [webpack-bundle-analyzer] Webpack Bundle Analyzer saved report to B:\source\build\prod\BundleAnalyzerReport.html
+09:14:55 assets by status 58.7 MiB [cached] 43 assets
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTDecrypt.mjs 157:20-41
+09:14:55 export 'CryptoGost' (imported as 'CryptoGost') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 35:0-59 104:18-29
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTDecrypt.mjs 159:23-47
+09:14:55 export 'GostEngine' (imported as 'GostEngine') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 35:0-59 104:18-29
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTEncrypt.mjs 157:20-41
+09:14:55 export 'CryptoGost' (imported as 'CryptoGost') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 36:0-59 105:18-29
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTEncrypt.mjs 159:23-47
+09:14:55 export 'GostEngine' (imported as 'GostEngine') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 36:0-59 105:18-29
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTKeyUnwrap.mjs 148:20-41
+09:14:55 export 'CryptoGost' (imported as 'CryptoGost') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 37:0-63 106:21-34
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTKeyUnwrap.mjs 150:23-47
+09:14:55 export 'GostEngine' (imported as 'GostEngine') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 37:0-63 106:21-34
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTKeyWrap.mjs 148:20-41
+09:14:55 export 'CryptoGost' (imported as 'CryptoGost') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 38:0-59 107:19-30
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTKeyWrap.mjs 150:23-47
+09:14:55 export 'GostEngine' (imported as 'GostEngine') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 38:0-59 107:19-30
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTSign.mjs 150:20-41
+09:14:55 export 'CryptoGost' (imported as 'CryptoGost') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 39:0-53 108:15-23
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTSign.mjs 152:23-47
+09:14:55 export 'GostEngine' (imported as 'GostEngine') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 39:0-53 108:15-23
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTVerify.mjs 145:20-41
+09:14:55 export 'CryptoGost' (imported as 'CryptoGost') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 40:0-57 109:17-27
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/GOSTVerify.mjs 147:23-47
+09:14:55 export 'GostEngine' (imported as 'GostEngine') was not found in '@wavesenterprise/crypto-gost-js/index.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Ciphers.mjs 40:0-57 109:17-27
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/JavaScriptBeautify.mjs 89:14-33
+09:14:55 export 'parseScript' (imported as 'esprima') was not found in 'esprima' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Code.mjs 17:0-73 42:25-43
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/JavaScriptParser.mjs 99:15-34
+09:14:55 export 'parseScript' (imported as 'esprima') was not found in 'esprima' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Code.mjs 19:0-69 44:23-39
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/LMHash.mjs 69:13-27
+09:14:55 export 'smbhash' (imported as 'smbhash') was not found in 'ntlm' (module has no exports)
+09:14:55  @ ./src/core/config/modules/Crypto.mjs 50:0-49 118:13-19
+09:14:55 
+09:14:55 WARNING in ./src/core/operations/OpticalCharacterRecognition.mjs 112:21-33
+09:14:55 export 'createWorker' (imported as 'createWorker') was not found in 'tesseract.js' (module has no exports)
+09:14:55  @ ./src/core/config/modules/OCR.mjs 9:0-91 12:35-62
+09:14:55 
+09:14:55 ERROR in ./node_modules/bootstrap-material-design/dist/css/bootstrap-material-design.css
+09:14:55 Module build failed (from ./node_modules/mini-css-extract-plugin/dist/loader.js):
+09:14:55 Error: Execution of module code from module graph (./node_modules/core-js-pure/modules/es.global-this.js) failed: $ is not a function
+09:14:55  @ ./src/web/stylesheets/index.js 13:0-74
+09:14:55  @ ./src/web/index.js 8:0-32
+09:14:55 
+09:14:55 ERROR in ./node_modules/bootstrap-colorpicker/dist/css/bootstrap-colorpicker.css
+09:14:55 Module build failed (from ./node_modules/mini-css-extract-plugin/dist/loader.js):
+09:14:55 Error: Execution of module code from module graph (./node_modules/core-js-pure/modules/es.global-this.js) failed: $ is not a function
+09:14:55  @ ./src/web/stylesheets/index.js 14:0-66
+09:14:55  @ ./src/web/index.js 8:0-32
+09:14:55 
+09:14:55 ERROR in ./node_modules/highlight.js/styles/vs.css
+09:14:55 Module build failed (from ./node_modules/mini-css-extract-plugin/dist/loader.js):
+09:14:55 Error: Execution of module code from module graph (./node_modules/core-js-pure/modules/es.global-this.js) failed: $ is not a function
+09:14:55  @ ./src/web/stylesheets/index.js 10:0-36
+09:14:55  @ ./src/web/index.js 8:0-32
+09:14:55 
+09:14:55 ERROR in ./src/web/stylesheets/index.css
+09:14:55 Module build failed (from ./node_modules/mini-css-extract-plugin/dist/loader.js):
+09:14:55 Error: Execution of module code from module graph (./node_modules/core-js-pure/modules/es.global-this.js) failed: $ is not a function
+09:14:55  @ ./src/web/stylesheets/index.js 17:0-21
+09:14:55  @ ./src/web/index.js 8:0-32
+09:14:55 
+09:14:55 ERROR in ./src/web/static/fonts/bmfonts/RobotoBlack72White.png 1:0
+09:14:55 Module parse failed: Unexpected character '�' (1:0)
+09:14:55 File was parsed as module type 'javascript/auto'.
+09:14:55 You may need an appropriate loader to handle this file type, currently no loaders are configured to process this file. See https://webpack.js.org/concepts#loaders
+09:14:55 (Source code omitted for this binary file)
+09:14:55  @ ./src/core/operations/AddTextToImage.mjs
+09:14:55  @ ./src/core/config/modules/Image.mjs 9:0-65 39:23-37
+09:14:55 
+09:14:55 ERROR in ./src/web/static/fonts/bmfonts/RobotoMono72White.png 1:0
+09:14:55 Module parse failed: Unexpected character '�' (1:0)
+09:14:55 File was parsed as module type 'javascript/auto'.
+09:14:55 You may need an appropriate loader to handle this file type, currently no loaders are configured to process this file. See https://webpack.js.org/concepts#loaders
+09:14:55 (Source code omitted for this binary file)
+09:14:55  @ ./src/core/operations/AddTextToImage.mjs
+09:14:55  @ ./src/core/config/modules/Image.mjs 9:0-65 39:23-37
+09:14:55 
+09:14:55 ERROR in ./src/web/static/fonts/bmfonts/RobotoSlab72White.png 1:0
+09:14:55 Module parse failed: Unexpected character '�' (1:0)
+09:14:55 File was parsed as module type 'javascript/auto'.
+09:14:55 You may need an appropriate loader to handle this file type, currently no loaders are configured to process this file. See https://webpack.js.org/concepts#loaders
+09:14:55 (Source code omitted for this binary file)
+09:14:55  @ ./src/core/operations/AddTextToImage.mjs
+09:14:55  @ ./src/core/config/modules/Image.mjs 9:0-65 39:23-37
+09:14:55 
+09:14:55 ERROR in ./src/web/static/fonts/bmfonts/Roboto72White.png 1:0
+09:14:55 Module parse failed: Unexpected character '�' (1:0)
+09:14:55 File was parsed as module type 'javascript/auto'.
+09:14:55 You may need an appropriate loader to handle this file type, currently no loaders are configured to process this file. See https://webpack.js.org/concepts#loaders
+09:14:55 (Source code omitted for this binary file)
+09:14:55  @ ./src/core/operations/AddTextToImage.mjs
+09:14:55  @ ./src/core/config/modules/Image.mjs 9:0-65 39:23-37
+09:14:55 
+09:14:55 1 ERROR in child compilations (Use 'stats.children: true' resp. '--stats-children' for more details)
+09:14:55 webpack 5.110.3 compiled with 9 errors and 16 warnings in 226967 ms
+09:14:55 Warning:  Use --force to continue.
+09:14:55 
+09:14:55 Aborted due to warnings.
+09:14:55 It ended with 3.
+09:14:55 CyberChef 11.7.0 didn't build. It stopped at: npm run build
+It says: <w>   cause: Error: ENOENT: no such file or directory, open 'B:\source\build\prod\assets\main.js'

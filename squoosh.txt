@@ -1,0 +1,166 @@
+09:04:09 SourceBK building squoosh 1.12.0 for windows-x64, 2027-01-01 09:04
+09:04:11 From https://github.com/GoogleChromeLabs/squoosh
+09:04:11  * [new tag]         v1.12.0    -> v1.12.0
+09:04:11 HEAD is now at 4768bc1 1.12.0
+09:04:11 Source is commit 4768bc17ba7949e569753680eb5b90853d0c1ac3
+09:04:11 Worked out: npm ci --no-audit --no-fund --ignore-scripts
+09:04:11 Worked out: npm run build
+09:04:19 Using node 24.24.0
+09:04:19 Using git-answers 1
+09:04:19 Using door 1
+09:04:19 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js ci --no-audit --no-fund --ignore-scripts
+09:04:19 npm warn old lockfile
+09:04:19 npm warn old lockfile The package-lock.json file was created with an old version of npm,
+09:04:19 npm warn old lockfile so supplemental metadata must be fetched from the registry.
+09:04:19 npm warn old lockfile
+09:04:19 npm warn old lockfile This is a one-time fix-up, please be patient...
+09:04:19 npm warn old lockfile
+09:04:19 Connected to registry.npmjs.org
+09:05:18 npm warn deprecated tslint-config-standard@8.0.1: TSLint is deprecated, please move to ESLint: https://github.com/blakeembrey/tslint-config-standard/issues/61
+09:05:20 npm warn deprecated set-value@2.0.0: Critical bug fixed in v3.0.1, please upgrade to the latest version.
+09:05:28 npm warn deprecated path-dirname@1.0.2: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+09:05:29 npm warn deprecated osenv@0.1.5: This package is no longer supported.
+09:05:31 npm warn deprecated mixin-deep@1.3.1: Critical bug fixed in v2.0.1, please upgrade to the latest version.
+09:05:32 npm warn deprecated is-accessor-descriptor@0.1.6: Please upgrade to v0.1.7
+09:05:32 npm warn deprecated is-data-descriptor@0.1.4: Please upgrade to v0.1.5
+09:05:32 npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+09:05:32 npm warn deprecated ini@1.3.5: Please update to ini >=1.3.6 to avoid a prototype pollution issue
+09:05:36 npm warn deprecated domelementtype@1.3.0: update to domelementtype@1.3.1
+09:05:36 npm warn deprecated stable@0.1.8: Modern JS already guarantees Array#sort() is a stable sort, so this library is deprecated. See the compatibility table on MDN: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort#browser_compatibility
+09:05:52 npm warn deprecated clone-buffer@1.0.0: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+09:05:53 npm warn deprecated set-value@0.4.3: Critical bug fixed in v3.0.1, please upgrade to the latest version.
+09:05:53 npm warn deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+09:05:54 npm warn deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+09:05:55 npm warn deprecated rimraf@2.6.2: Rimraf versions prior to v4 are no longer supported
+09:05:55 npm warn deprecated @babel/plugin-proposal-class-properties@7.4.4: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-class-properties instead.
+09:05:55 npm warn deprecated @babel/plugin-proposal-optional-catch-binding@7.2.0: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-optional-catch-binding instead.
+09:05:55 npm warn deprecated @babel/plugin-proposal-json-strings@7.2.0: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-json-strings instead.
+09:05:56 npm warn deprecated urix@0.1.0: Please see https://github.com/lydell/urix#deprecated
+09:05:56 npm warn deprecated move-concurrently@1.0.1: This package is no longer supported.
+09:05:58 npm warn deprecated @babel/plugin-proposal-object-rest-spread@7.4.4: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-object-rest-spread instead.
+09:05:58 npm warn deprecated npmlog@4.1.2: This package is no longer supported.
+09:05:58 npm warn deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+09:05:58 npm warn deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+09:05:58 npm warn deprecated is-data-descriptor@1.0.0: Please upgrade to v1.0.1
+09:05:58 npm warn deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+09:05:58 npm warn deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+09:05:58 npm warn deprecated is-accessor-descriptor@1.0.0: Please upgrade to v1.0.1
+09:06:02 npm warn deprecated figgy-pudding@3.5.1: This module is no longer supported.
+09:06:03 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+09:06:03 npm warn deprecated whatwg-encoding@1.0.5: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+09:06:03 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+09:06:04 npm warn deprecated request-promise-native@1.0.5: request-promise-native has been deprecated because it extends the now deprecated request package, see https://github.com/request/request/issues/3142
+09:06:05 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+09:06:05 npm warn deprecated rimraf@2.6.3: Rimraf versions prior to v4 are no longer supported
+09:06:08 npm warn deprecated @babel/plugin-proposal-async-generator-functions@7.2.0: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-async-generator-functions instead.
+09:06:10 npm warn deprecated copy-concurrently@1.0.5: This package is no longer supported.
+09:06:14 npm warn deprecated har-validator@5.0.3: this library is no longer supported
+09:06:18 npm warn deprecated har-validator@5.1.3: this library is no longer supported
+09:06:18 npm warn deprecated har-validator@5.1.3: this library is no longer supported
+09:06:18 npm warn deprecated q@1.5.1: You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.
+09:06:18 npm warn deprecated
+09:06:18 npm warn deprecated (For a CapTP with native promises, see @endo/eventual-send and @endo/captp)
+09:06:19 npm warn deprecated glob@7.1.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:06:20 npm warn deprecated abab@2.0.0: Use your platform's native atob() and btoa() methods instead
+09:06:21 npm warn deprecated glob@7.1.4: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:06:22 npm warn deprecated glob@7.1.4: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:06:22 npm warn deprecated resolve-url@0.2.1: https://github.com/lydell/resolve-url#deprecated
+09:06:25 npm warn deprecated are-we-there-yet@1.1.5: This package is no longer supported.
+09:06:26 npm warn deprecated source-map-url@0.4.0: See https://github.com/lydell/source-map-url#deprecated
+09:06:27 npm warn deprecated w3c-hr-time@1.0.1: Use your platform's native performance.now() and performance.timeOrigin.
+09:06:28 npm warn deprecated domexception@1.0.1: Use your platform's native DOMException instead
+09:06:32 npm warn deprecated left-pad@1.3.0: use String.prototype.padStart()
+09:06:35 npm warn deprecated rimraf@2.2.8: Rimraf versions prior to v4 are no longer supported
+09:06:35 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:36 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:36 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:36 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:36 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:36 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:36 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:37 npm warn deprecated debug@4.1.1: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:37 npm warn deprecated html-webpack-plugin@3.2.0: 3.x is no longer supported
+09:06:38 npm warn deprecated debug@3.2.6: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:39 npm warn deprecated debug@3.2.6: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:40 npm warn deprecated debug@3.2.6: Debug versions >=3.2.0 <3.2.7 || >=4 <4.3.1 have a low-severity ReDos regression when used in a Node.js environment. It is recommended you upgrade to 3.2.7 or 4.3.1. (https://github.com/visionmedia/debug/issues/797)
+09:06:43 npm warn deprecated fs-write-stream-atomic@1.0.10: This package is no longer supported.
+09:06:46 npm warn deprecated querystring@0.2.0: The querystring API is considered Legacy. new code should use the URLSearchParams API instead.
+09:06:47 npm warn deprecated sane@4.1.0: some dependency vulnerabilities fixed, support for node < 10 dropped, and newer ECMAScript syntax/features added
+09:06:54 npm warn deprecated gauge@2.7.4: This package is no longer supported.
+09:07:00 npm warn deprecated source-map-resolve@0.5.2: See https://github.com/lydell/source-map-resolve#deprecated
+09:07:02 npm warn deprecated uuid@3.3.2: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+09:07:04 npm warn deprecated request@2.87.0: request has been deprecated, see https://github.com/request/request/issues/3142
+09:07:08 npm warn deprecated request@2.88.0: request has been deprecated, see https://github.com/request/request/issues/3142
+09:07:09 npm warn deprecated request@2.88.2: request has been deprecated, see https://github.com/request/request/issues/3142
+09:07:18 npm warn deprecated mkdirp@0.5.1: Legacy versions of mkdirp are no longer supported. Please update to mkdirp 1.x. (Note that the API surface has changed to use Promises in 1.x.)
+09:07:20 npm warn deprecated fstream@1.0.12: This package is no longer supported.
+09:07:53 npm warn deprecated @babel/plugin-proposal-unicode-property-regex@7.4.4: This proposal has been merged to the ECMAScript standard and thus this plugin is no longer maintained. Please use @babel/plugin-transform-unicode-property-regex instead.
+09:07:55 npm warn deprecated buffer@4.9.1: This version of 'buffer' is out-of-date. You must update to v4.9.2 or newer
+09:08:03 npm warn deprecated svgo@1.2.2: This SVGO version is no longer supported. Upgrade to v2.x.x.
+09:08:14 npm warn deprecated tar@2.2.2: Old versions of tar are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+09:08:16 npm warn deprecated tslint-microsoft-contrib@5.2.1: TSLint has been deprecated in favor of ESLint. Please see https://github.com/palantir/tslint/issues/4534 for more information.
+09:08:42 npm warn deprecated node-sass@4.13.0: Node Sass is no longer supported. Please use `sass` or `sass-embedded` instead.
+09:08:58 npm warn deprecated core-js-pure@3.1.3: core-js-pure@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js-pure.
+09:08:59 npm warn deprecated core-js@3.1.3: core-js@<3.23.3 is no longer maintained and not recommended for usage due to the number of issues. Because of the V8 engine whims, feature detection in old core-js versions could cause a slowdown up to 100x even if nothing is polyfilled. Some versions have web compatibility issues. Please, upgrade your dependencies to the actual version of core-js.
+09:09:04 
+09:09:04 added 1744 packages in 5m
+09:09:05 > T:/node-24.24.0/node-v24.24.0-win-x64/node.exe T:/node-24.24.0/node-v24.24.0-win-x64/node_modules/npm/bin/npm-cli.js run build
+09:09:05 
+09:09:05 > squoosh@1.12.0 build
+09:09:05 > webpack -p
+09:09:05 
+09:09:05 Access is denied.
+09:09:06 B:\source\node_modules\webpack-cli\bin\cli.js:93
+09:09:06 				throw err;
+09:09:06 				^
+09:09:06 
+09:09:06 Error: Node Sass does not yet support your current environment: Windows 64-bit with Unsupported runtime (137)
+09:09:06 For more information on which environments are supported please see:
+09:09:06 https://github.com/sass/node-sass/releases/tag/v4.13.0
+09:09:06     at module.exports (B:\source\node_modules\node-sass\lib\binding.js:13:13)
+09:09:06     at Object.<anonymous> (B:\source\node_modules\node-sass\lib\index.js:14:35)
+09:09:06     at Module._compile (B:\source\node_modules\v8-compile-cache\v8-compile-cache.js:192:30)
+09:09:06     at Object..js (node:internal/modules/cjs/loader:2072:10)
+09:09:06     at Module.load (node:internal/modules/cjs/loader:1663:32)
+09:09:06     at Module._load (node:internal/modules/cjs/loader:1453:12)
+09:09:06     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+09:09:06     at Module.require (node:internal/modules/cjs/loader:1686:12)
+09:09:06     at require (B:\source\node_modules\v8-compile-cache\v8-compile-cache.js:161:20)
+09:09:06     at Object.<anonymous> (B:\source\config\add-css-types.js:4:14)
+09:09:06     at Module._compile (B:\source\node_modules\v8-compile-cache\v8-compile-cache.js:192:30)
+09:09:06     at Object..js (node:internal/modules/cjs/loader:2072:10)
+09:09:06     at Module.load (node:internal/modules/cjs/loader:1663:32)
+09:09:06     at Module._load (node:internal/modules/cjs/loader:1453:12)
+09:09:06     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+09:09:06     at Module.require (node:internal/modules/cjs/loader:1686:12)
+09:09:06     at require (B:\source\node_modules\v8-compile-cache\v8-compile-cache.js:161:20)
+09:09:06     at Object.<anonymous> (B:\source\webpack.config.js:17:21)
+09:09:06     at Module._compile (B:\source\node_modules\v8-compile-cache\v8-compile-cache.js:192:30)
+09:09:06     at Object..js (node:internal/modules/cjs/loader:2072:10)
+09:09:06     at Module.load (node:internal/modules/cjs/loader:1663:32)
+09:09:06     at Module._load (node:internal/modules/cjs/loader:1453:12)
+09:09:06     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+09:09:06     at Module.require (node:internal/modules/cjs/loader:1686:12)
+09:09:06     at require (B:\source\node_modules\v8-compile-cache\v8-compile-cache.js:161:20)
+09:09:06     at WEBPACK_OPTIONS (B:\source\node_modules\webpack-cli\bin\utils\convert-argv.js:116:13)
+09:09:06     at requireConfig (B:\source\node_modules\webpack-cli\bin\utils\convert-argv.js:118:6)
+09:09:06     at B:\source\node_modules\webpack-cli\bin\utils\convert-argv.js:125:17
+09:09:06     at Array.forEach (<anonymous>)
+09:09:06     at module.exports (B:\source\node_modules\webpack-cli\bin\utils\convert-argv.js:123:15)
+09:09:06     at B:\source\node_modules\webpack-cli\bin\cli.js:71:45
+09:09:06     at Object.parse (B:\source\node_modules\webpack-cli\node_modules\yargs\yargs.js:567:18)
+09:09:06     at B:\source\node_modules\webpack-cli\bin\cli.js:49:8
+09:09:06     at Object.<anonymous> (B:\source\node_modules\webpack-cli\bin\cli.js:390:3)
+09:09:06     at Module._compile (node:internal/modules/cjs/loader:1941:14)
+09:09:06     at Object..js (node:internal/modules/cjs/loader:2072:10)
+09:09:06     at Module.load (node:internal/modules/cjs/loader:1663:32)
+09:09:06     at Module._load (node:internal/modules/cjs/loader:1453:12)
+09:09:06     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+09:09:06     at Module.require (node:internal/modules/cjs/loader:1686:12)
+09:09:06     at require (node:internal/modules/helpers:157:16)
+09:09:06     at Object.<anonymous> (B:\source\node_modules\webpack\bin\webpack.js:156:2)
+09:09:06 
+09:09:06 Node.js v24.24.0
+09:09:06 It ended with 1.
+09:09:06 squoosh 1.12.0 didn't build. It stopped at: npm run build
+It says: Error: Node Sass does not yet support your current environment: Windows 64-bit with Unsupported runtime (137)

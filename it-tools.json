@@ -1,0 +1,50 @@
+{
+  "recipe": 1,
+  "name": "it-tools",
+  "summary": "Collection of handy online tools for developers, with great UX.",
+  "kind": "web app",
+  "source": "https://github.com/CorentinTh/it-tools",
+  "type": "Web app",
+  "found": {
+    "script": "build"
+  },
+  "license": "GPL 3",
+  "category": [],
+  "tags": [],
+  "opens": [],
+  "read": {},
+  "options": {},
+  "builds": {
+    "windows-x64": {
+      "on": [],
+      "tools": {
+        "node": "24",
+        "pnpm": "7^"
+      },
+      "files": {},
+      "set": {
+        "PUPPETEER_SKIP_DOWNLOAD": "1",
+        "CYPRESS_INSTALL_BINARY": "0",
+        "PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD": "1",
+        "HUSKY": "0",
+        "NEXT_TELEMETRY_DISABLED": "1",
+        "ASTRO_TELEMETRY_DISABLED": "1",
+        "GENERATE_SOURCEMAP": "false"
+      },
+      "get": [
+        "pnpm install --frozen-lockfile --ignore-scripts"
+      ],
+      "scripts": "npm rebuild *",
+      "steps": [
+        "pnpm run build"
+      ],
+      "keep": [],
+      "takes": {
+        "minutes": [
+          1
+        ],
+        "megabytes": 900
+      }
+    }
+  }
+}
