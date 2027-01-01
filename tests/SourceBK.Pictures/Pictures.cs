@@ -1516,11 +1516,11 @@ Done();
 Check("and both get built", library.Find("first")!.Installed != null && library.Find("second")!.Installed != null);
 
 // A connection where every download counts
-Entry far = Put("Third", "app", [], [], null, "v1.0"), here = Put("Fourth", "app", [], [], null, "v1.0");
+Entry away = Put("Third", "app", [], [], null, "v1.0"), here = Put("Fourth", "app", [], [], null, "v1.0");
 Write(Path.Combine(temp, "here", "main.c"), "x");
 Network.Look = () => true;
 Network.Forget();
-shell.Work.Start(far);
+shell.Work.Start(away);
 shell.Go(Tab.Building);
 Wait(1);
 Picture("building page, waits for another connection");
