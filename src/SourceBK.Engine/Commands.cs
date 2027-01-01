@@ -8,8 +8,8 @@ namespace SourceBK;
 /// <summary>What kinds of software there are a place for so far. Others are shown, but treated like a program.</summary>
 public static class Kinds
 {
-    public const string App = "app", Command = "command line", Files = "files", Extension = "browser extension", AddOn = "add-on", Font = "font", Game = "game";
-    public static readonly IReadOnlyList<string> All = [App, Game, Command, Files, Extension, AddOn, Font];
+    public const string App = "app", Command = "command line", Files = "files", Extension = "browser extension", AddOn = "add-on", Font = "font", Opened = "opened with another program";
+    public static readonly IReadOnlyList<string> All = [App, Command, Files, Extension, AddOn, Font];
 
     /// <summary>What isn't started by itself. A browser, another program or Windows uses it.</summary>
     public static bool Used(string kind) => kind is Files or Extension or AddOn or Font;

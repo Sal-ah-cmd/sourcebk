@@ -5,7 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\SourceBK.Engine\SourceBK.Engine.csproj" />
-    <Content Include="..\..\recipes\*.json" LinkBase="recipes" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\plugins\**\*.json" LinkBase="plugins" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\types\*.json" LinkBase="types" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\types\shared\*.json" LinkBase="types\shared" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\tools\scons\*.py" LinkBase="bundled\scons" CopyToOutputDirectory="PreserveNewest" />

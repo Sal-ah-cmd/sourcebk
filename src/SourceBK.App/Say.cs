@@ -59,7 +59,7 @@ static class Say
     public static (string Time, string? Room, string? Short) Expect(Library library, Recipe recipe, Entry? entry = null)
     {
         Expected e = Expected.Of(library, recipe, entry);
-        string time = e.Least is not { } least ? Lang.Add.NoTime : e.Mine ? Lang.Add.Mine(Ui.Long(least)) : Lang.Add.Time((int)least.TotalMinutes, (int)e.Most!.Value.TotalMinutes, recipe.Type == null);
+        string time = e.Least is not { } least ? Lang.Add.NoTime : e.Mine ? Lang.Add.Mine(Ui.Long(least)) : Lang.Add.Time((int)least.TotalMinutes, (int)e.Most!.Value.TotalMinutes, recipe.Tested);
         string? room = e.Room == 0 ? null : Lang.Add.Room(Ui.Size(e.Room), e.Tools == 0 ? null : Ui.Size(e.Tools), e.Build == 0 ? null : Ui.Size(e.Build));
         if (room != null && Needs(library, [recipe]).Big is { } big) room += " " + Lang.Add.Besides(big.Name, big.Size);
         return (time, room, e.Fits ? null : Lang.Add.NoRoom(Ui.Size(e.Free), Storage.Drive(library.Home)));

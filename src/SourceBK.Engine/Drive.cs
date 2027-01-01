@@ -56,7 +56,7 @@ public sealed partial class Drives : IDisposable
         while (Shown(folder) is { } letter && DefineDosDeviceW(Remove | Exact | Quiet, letter, folder)) { }
     }
 
-    static unsafe string? Target(string letter)
+    internal static unsafe string? Target(string letter)
     {
         char* room = stackalloc char[1024];
         return QueryDosDeviceW(letter, room, 1024) == 0 ? null : new string(room);

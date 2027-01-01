@@ -30,6 +30,10 @@ public sealed partial record Recipe
 
     /// <summary>What of the project itself is in these steps: names of files, of its own scripts and the like. Everything else in them is SourceBK's.</summary>
     public Dictionary<string, string>? Found { get; set; }
+
+    /// <summary>The plugin that it's from, if that isn't one of SourceBK's own. Then nobody here has tested it.</summary>
+    public string? Plugin { get; set; }
+    [JsonIgnore] public bool Tested => Type == null && Plugin == null;
     public string? Versions { get; set; }
     public string License { get; set; } = "";
     [JsonConverter(typeof(OneOrMany))] public List<string> Category { get; set; } = [];
@@ -357,7 +361,8 @@ public sealed record Settings : IFormatted
     public string View { get; set; } = "list";
     public List<CategoryLook> Categories { get; set; } = []; // Empty until the user changes something about them.
     public Dictionary<string, string> Drives { get; set; } = []; // The ones that Windows can't lock and the user allows anyway: their ids, and what they were called.
-    public Dictionary<string, string> Players { get; set; } = []; // What plays games for a console: ".gb" and a program, or "library:" and its place there.
+    [JsonPropertyName("players")] public Dictionary<string, string> OpenWith { get; set; } = []; // What opens a kind of file: ".jar" and a program, or "library:" and its place there.
+    public Dictionary<string, string> Plugins { get; set; } = []; // Those that aren't in use: their names, and "off" or "removed".
     public int SpaceLimit { get; set; }          // In GB. Zero is none.
     public string? KeyFile { get; set; }         // Only for whoever makes the releases: where the key is. Never what's in it.
 }
@@ -383,6 +388,7 @@ public sealed record Settings : IFormatted
 [JsonSerializable(typeof(Built))]
 [JsonSerializable(typeof(Settings))]
 [JsonSerializable(typeof(Theme))]
+[JsonSerializable(typeof(PluginFile))]
 [JsonSerializable(typeof(Release))]
 [JsonSerializable(typeof(Dictionary<string, Tool>))]
 [JsonSerializable(typeof(SortedDictionary<string, string>))]

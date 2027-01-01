@@ -6,12 +6,22 @@ namespace SourceBK;
 
 /// <summary>
 /// A program that add-ons are for: how one is recognized, how its files have to lie, and where the program looks for them.
-/// "Folder" is where they go, "*" is each version of the program. Without one, it's a project of the user's that has "Mark" in it.
+/// "Place" is where they go, "*" is each version of the program. With a "Mark", they go into a project of the user's that has
+/// this in it. Plugins bring them. An add-on is recognized by the file "With", and "Called" finds its name in there.
 /// </summary>
-public sealed record Host(string Id, string Name, string Program, string? Mark = null)
+public sealed record Host
 {
-    public static readonly IReadOnlyList<Host> All =
-        [new("godot", "Godot", "", "project.godot"), new("blender", "Blender", "blender.exe"), new("krita", "Krita", "krita.exe"), new("aseprite", "Aseprite", "aseprite.exe"), new("vscode", "VS Code", "Code.exe")];
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Program { get; set; } = "";
+    public string? Mark { get; set; }
+    public string? With { get; set; }
+    public string? Called { get; set; }
+    public List<string> Files { get; set; } = []; // What belongs to it, next to that file. Without this, everything does.
+    public string Place { get; set; } = "";
+
+    /// <summary>Also those of plugins that are off. What's in a program already is looked after all the same.</summary>
+    public static IEnumerable<Host> All => Plugins.All.SelectMany(p => p.About.Hosts);
 
     public static Host? Of(string? id) => All.FirstOrDefault(h => h.Id == id);
 }

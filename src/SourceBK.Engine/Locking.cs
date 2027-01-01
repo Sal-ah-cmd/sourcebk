@@ -316,7 +316,7 @@ public sealed partial class Library
     {
         entry = Now(entry);
         if (entry.Kind == Kinds.Command || Kinds.Used(entry.Kind)) throw new Problem(Lang.Locked.OnlyPrograms);
-        if (Games.Rom(entry.Exe)) throw new Problem(Lang.Games.LockPlayer);
+        if (Opening.Needed(entry.Exe)) throw new Problem(Lang.Opening.LockThat);
         foreach (string folder in how?.Folders ?? []) if (entry.Choices.Locked?.Folders.Contains(folder) != true && Locking.Against(folder, Home.Root) is { } why) throw new Problem(why);
         if (how != null && entry.Installed?.Trial == Trial.Never) throw new Problem(Lang.Locked.CantStart(entry.Recipe.Name));
         bool enters = how != null && entry.Choices.Locked == null, exits = how == null && entry.Choices.Locked != null;

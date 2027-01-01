@@ -2,7 +2,8 @@
   "type": 1,
   "name": "Game Boy",
   "summary": "a Game Boy game (Makefile with RGBDS)",
-  "kind": "game",
+  "kind": "opened with another program",
+  "category": "Games",
   "order": 25,
   "read": {
     "file": { "in": ["Makefile", "makefile", "GNUmakefile"], "take": "folder" },

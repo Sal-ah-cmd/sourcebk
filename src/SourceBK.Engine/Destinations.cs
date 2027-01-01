@@ -60,7 +60,7 @@ public sealed class ProgramDestination(Home home) : IDestination
     static void Link(Entry entry, string file)
     {
         (string target, string arguments) = Apart.Starts(entry);
-        WindowsShell.Shortcut(file, target, arguments, Library.StartIn(entry), Lang.Common.BuiltBy(entry.Recipe.Name), Own.Icon(entry) ?? (target == entry.Exe || Games.Rom(entry.Exe) ? null : entry.Exe));
+        WindowsShell.Shortcut(file, target, arguments, Library.StartIn(entry), Lang.Common.BuiltBy(entry.Recipe.Name), Own.Icon(entry) ?? (target == entry.Exe || Opening.Needed(entry.Exe) ? null : entry.Exe));
     }
 
     public void Refresh() => WindowsShell.Refresh();

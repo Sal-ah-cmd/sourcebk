@@ -6,7 +6,11 @@ using System.Text.RegularExpressions;
 namespace SourceBK;
 
 /// <summary>What a locked-in program may reach. Everything not listed is off limits.</summary>
-public sealed record Cage(string Name, bool Internet, IReadOnlyList<string> Write, IReadOnlyList<string> Read);
+public sealed record Cage(string Name, bool Internet, IReadOnlyList<string> Write, IReadOnlyList<string> Read)
+{
+    /// <summary>What drives and devices are called in there. Without that, it's as for everyone else.</summary>
+    internal Names? Names { get; init; }
+}
 
 /// <summary>One program to start. It's never handed to a shell, so nothing in it can turn into a second command.</summary>
 public sealed record Launch(string Exe, IReadOnlyList<string> Args, string Folder, IReadOnlyDictionary<string, string> Env)

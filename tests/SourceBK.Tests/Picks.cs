@@ -231,7 +231,7 @@ static class Picks
 
         equal("a recipe can't change just anything", new[] { "PATH", "x", "A B" }.Select(n => Said(() => Recipe.Parse(Box.Replace("\"APPDATA\"", $"\"{n}\"")))).Distinct().Single(), Lang.Recipe.BadSettings);
         equal("nor start with just anything", new[] { "--x={settings} & calc", "\\\"--x={settings}", "{settings}", "--x=y" }.Select(s => Said(() => Recipe.Parse(Box.Replace("{\"set\":{\"APPDATA\":\"{settings}\"}}", $"{{\"start\":\"{s}\"}}")))).Distinct().Single(), Lang.Recipe.BadSettings);
-        equal("every recipe and kind of project that says how is fine", RecipeBook.Bundled.All().SelectMany(r => r.Builds.Values).Concat(TypeBook.Bundled.All().SelectMany(t => t.Builds.Values)).Count(b => b.OwnSettings is { Fine: true }) >= 5, true);
+        equal("every recipe and kind of project that says how is fine", RecipeBook.Known.All().SelectMany(r => r.Builds.Values).Concat(TypeBook.Known.All().SelectMany(t => t.Builds.Values)).Count(b => b.OwnSettings is { Fine: true }) >= 5, true);
         equal("a recipe from before is looked up", Apart.Way(Recipe.Parse(Box.Replace("https://example.com/a/box", "https://github.com/aseprite/aseprite").Replace(",\"own settings\":{\"set\":{\"APPDATA\":\"{settings}\"}}", "")), "windows-x64")?.Set?.Keys.Single(), "ASEPRITE_USER_FOLDER");
     });
 }

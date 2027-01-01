@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -65,7 +66,7 @@ static class Doors
         equal("a broken one does no harm", bad, 0);
         equal("a site is a name and nothing else", string.Join(' ', new[] { "example.com", "a-b.example.co.uk", "*.example.com", "example.com/x", "example", "1.2.3.4", "example.com:80", "-a.com", "" }.Where(Recipe.Site)), "example.com a-b.example.co.uk");
 
-        BuildEntry node = TypeBook.Bundled.All().First(t => t.Name == "Electron").Builds["windows-x64"];
+        BuildEntry node = TypeBook.Known.All().First(t => t.Name == "Electron").Builds["windows-x64"];
         equal("a build with npm gets to npm's site, and with nothing allowed not to where scripts get things", (Toolbox.Sites(node, new(), false).Contains("registry.npmjs.org"), Toolbox.Sites(node, new(), false).Contains("artifacts.electronjs.org"), Toolbox.Sites(node, new(), true).Contains("artifacts.electronjs.org")), (true, false, true));
         equal("and to what the user allows", Toolbox.Sites(node, new() { Sites = ["example.com"] }, false).Contains("example.com"), true);
     }
@@ -147,6 +148,45 @@ static class Doors
         place.Ready(folder);
         if (OperatingSystem.IsWindows()) equal("and nothing of it is a way out once it has ended", Directory.Exists(Path.Combine(folder.Source, "node_modules", "one")), false);
         equal("while what it led to is still there", File.Exists(Path.Combine(folder.Source, "packages", "one", "index.js")), true);
+    }
+
+    /// <summary>What programs in the sandbox find under NUL. Windows itself keeps them away from it.</summary>
+    public static void Nowhere(Action<string, object?, object?> equal, string temp, string who)
+    {
+        ProgramFolder folder = new Home(temp).Program("demo");
+        LocalBuild place = new();
+        using IDisposable inside = place.Enter(folder);
+        foreach (string needed in new[] { folder.Temp, folder.Source }) Directory.CreateDirectory(needed);
+        Dictionary<string, string> env = Surroundings.Clean();
+        env["PATH"] = Surroundings.SystemPath;
+        foreach (string one in new[] { "TEMP", "TMP", "HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA" }) env[one] = place.Seen(folder, folder.Temp);
+        string Say(string command)
+        {
+            List<string> said = [];
+            place.Run(new(folder, [], [], env, [Environment.SystemDirectory], []), new($"cmd.exe /d /c \"{command}\""), false, line => { lock (said) said.Add(line.Trim()); }, new CancellationTokenSource(TimeSpan.FromSeconds(60)).Token);
+            return string.Join('|', said.Skip(1).Where(l => l.Length > 0));
+        }
+        equal($"{who}: what nobody wants goes nowhere", Say("echo hi>nul && echo fine"), "fine");
+        equal($"{who}: and for what that starts", Say("cmd /d /c cmd /d /c echo hi^^^>nul && echo fine"), "fine");
+        equal($"{who}: nothing comes out of it", Say("findstr x <nul & echo end"), "end");
+        Say("copy /y nul empty.txt");
+        equal($"{who}: an empty file can be made with it", File.Exists(Path.Combine(folder.Source, "empty.txt")) ? new FileInfo(Path.Combine(folder.Source, "empty.txt")).Length : -1, 0L);
+        equal($"{who}: many at once", Say("for /l %i in (1,1,60) do @start /b cmd /d /c echo %i^>nul"), "");
+        equal($"{who}: drives are where they were", Say("cd"), place.Seen(folder, folder.Source));
+        equal($"{who}: outside, it's what it always was", File.Exists(Path.Combine(temp, "NUL")), false);
+        using FileStream real = new("NUL", FileMode.Open, FileAccess.Write);
+        equal($"{who}: and can be written to", real.CanWrite, true);
+    }
+
+    /// <summary>The same as someone who isn't an administrator, as most people are. Windows starts that one by itself.</summary>
+    public static void Ordinary(Action<string, object?, object?> equal, string temp)
+    {
+        Directory.CreateDirectory(temp);
+        string said = Path.Combine(temp, "said.txt"), me = Environment.ProcessPath!;
+        string command = Path.GetFileNameWithoutExtension(me) == "dotnet" ? $"\\\"{me}\\\" \\\"{typeof(Doors).Assembly.Location}\\\"" : $"\\\"{me}\\\"";
+        using (Process? started = Process.Start(new ProcessStartInfo("runas.exe") { Arguments = $"/trustlevel:0x20000 \"{command} nowhere-ordinary \\\"{said}\\\"\"", UseShellExecute = false })) started?.WaitForExit();
+        for (int i = 0; i < 240 && !(File.Exists(said + ".done")); i++) Thread.Sleep(500);
+        foreach (string line in File.Exists(said) ? File.ReadAllLines(said) : ["nothing|ran|at all"]) if (line.Split('\t') is [var what, var got, var wanted]) equal(what, got, wanted); else equal("it ran", line, "");
     }
 
     /// <summary>With a real program in the real sandbox, and a site that's made up.</summary>

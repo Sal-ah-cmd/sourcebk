@@ -2,7 +2,7 @@
   "type": 1,
   "name": "Godot",
   "summary": "a Godot game or app (project.godot)",
-  "kind": "<kind>",
+  "category": "<usual>",
   "order": 10,
   "read": {
     "folder": { "in": ["project.godot", "*/project.godot", "*/*/project.godot"], "take": "folder" },
@@ -14,7 +14,7 @@
       "in": "<folder>/project.godot", "find": "\\A(?![\\s\\S]*^config/features=[^\\n]*\"C#\")", "take": "file",
       "else": "This Godot project is written in C#, which needs another edition of Godot. SourceBK can't build those yet."
     },
-    "kind": { "in": "<folder>/project.godot", "find": "^run/low_processor_mode=true", "as": "app", "or": "game" },
+    "usual": { "in": "<folder>/project.godot", "find": "^run/low_processor_mode=true", "as": "", "or": "Games" },
     "name": { "in": "<folder>/project.godot", "find": "^config/name=\"([^\"]+)\"", "or": "<repo>" },
     "summary": { "in": "<folder>/project.godot", "find": "^config/description=\"([^\"]{1,90})\"", "or": "" },
     "preset": { "in": "<folder>/export_presets.cfg", "find": "name=\"([^\"]+)\"\\s+platform=\"Windows Desktop\"", "or": "Windows Desktop" },

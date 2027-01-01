@@ -54,7 +54,7 @@ public static class Lang
         public const string Recipe = "Recipe", Version = "Version", Source = "Source", BuildsOn = "Builds on", AlsoGets = "Also gets", Needs = "Needs", License = "License",
             HasRecipe = "Comes with SourceBK", NoReleases = ". This project has no releases.",
             Offline = "This PC, in a sandbox without internet", PartlyOnline = "This PC, in a sandbox. Only the part that downloads has internet.";
-        public static string NoRecipe(string type) => $"None, but the project uses {type}";
+        public static string NoRecipe(string? type, string? plugin) => type == null ? $"From the plugin {plugin}, not tested by SourceBK" : plugin == null ? $"None, but the project uses {type}" : $"None, but the plugin {plugin} knows how to build it: {type}";
         public static string Once(string tools) => $"{tools}. Only the first time.";
         public static string WindowsAsks(string tool, string size) => $"{tool}, {size}. Windows will ask before installing.";
         public static string Newest(string version) => $"{version}, the newest";
@@ -156,15 +156,35 @@ public static class Lang
     public static class Plugins
     {
         public const string On = "On", Off = "Not installed", Parts = "Parts of SourceBK", Command = "The sourcebk command", CommandAbout = "For terminals and scripts. Run the installer again to add it or take it out.",
-            Packs = "What it knows how to build", Recipes = "Tested recipes", NoRecipes = "The steps for programs that are known to build. Run the installer again to get them.", Types = "Kinds of projects",
-            Later = "Adding your own comes later", LaterAbout = "The next versions bring packs with recipes, kinds of projects and themes, and then plugins that are locked in like a build. You'll add them here, from a folder, a zip or a link.";
-        public static string RecipesFor(IEnumerable<string> names) => $"The steps for {All(names)}. These are known to build.";
+            Title = "Plugins", About = "A plugin teaches SourceBK something new: programs, kinds of projects, tools, or what opens a file. It's made of text files, so nothing in it runs by itself.",
+            Types = "Kinds of projects", Add = "Add a plugin", FromFolder = "From a folder", FromZip = "From a zip", PickFolder = "Pick the plugin's folder", PickZip = "Pick the plugin's zip", Zips = "Zip files",
+            Ours = "Comes with SourceBK", Removed = "Removed", PutBack = "Put back", More = "What's in it", Use = "Use it", AddIt = "Add it", NotOurs = "Someone else has made this",
+            NotOursAbout = "SourceBK's makers haven't looked at it. Nothing in it runs by itself. If you build something with it, you see the steps first, and they run locked in like any others.",
+            Programs = "Programs it can build", Kinds = "Kinds of projects it knows", Tools = "Tools it brings", Opens = "Files it knows", Hosts = "Programs it has add-ons for", Sites = "Where it gets things from", By = "Made by", Number = "Version", Nothing = "Nothing",
+            GoesOn = "What you've built with it goes on working. It can't be updated while this is off.", Gone = "This plugin isn't there anymore.", Broken = "It can't be used";
         public static string TypesFor(IEnumerable<string> names) => $"For projects without a recipe: {All(names)}.";
+        public static string Switch(string name) => $"Use {name}";
+        public static string MoreAbout(string name) => $"What's in {name}";
+        public static string Added(string name) => $"{name} is ready.";
+
+        public const string NoFile = "There's no plugin in it. A plugin has a file called plugin.json.", TooNew = "This plugin was made for a newer SourceBK.", NoName = "The plugin's name or description can't be used.", Empty = "There's nothing in this plugin that SourceBK could use.",
+            TooLarge = "This is too large for a plugin.";
+        public static string BadEnding(string ending) => $"The plugin says it knows files that end in {ending}, and SourceBK can't use that.";
+        public static string BadHost(string name) => $"What the plugin says about add-ons for {name} can't be used.";
+        public static string BadTool(string name) => $"The plugin's tool {name} can't be used. A tool needs a name, and for each version a safe address and its SHA-256 fingerprint.";
+        public static string BadPattern(string pattern) => $"The plugin has a search pattern that doesn't work: {pattern}";
+        public static string Taken(string name) => $"There's {name} already, so the plugin can't bring it, too.";
+        public static string NoShared(string name) => $"The plugin needs a part called {name}, and it isn't there.";
+        public static string In(string file, string why) => $"{file}: {why}";
+        public static string NeededFor(string name, string plugin) => $"{name} needs the plugin {plugin}, which is off. Switch it on under Plugins.";
+        public static string Could(string name, string plugin) => $"The plugin {plugin} knows how to build {name}, but it's off. Switch it on under Plugins.";
+        public static string Line(string name, string state, string about) => $"{name,-28} {state,-10} {about}";
+        public const string StateOn = "on", StateOff = "off", StateGone = "removed", StateBroken = "broken";
     }
 
     public static class Projects
     {
-        public const string Later = "Projects come in a later version", About = "A project will tie your game to the exact versions of the tools it's made with, so that an update can't break it halfway through.",
+        public const string Later = "Projects come in a later version", About = "A project will tie something you're making to the exact versions of the tools it's made with, so that an update can't break it halfway through.",
             Today = "Until then you can keep a program on one version yourself. Open it, go to Versions and pick the one you want.";
     }
 
@@ -207,7 +227,7 @@ public static class Lang
         static readonly Dictionary<string, (string One, string Many)> Known = new(StringComparer.OrdinalIgnoreCase)
         {
             ["app"] = ("App", "Apps"), ["command line"] = ("Command line tool", "Command line tools"), ["extension"] = ("Browser extension", "Extensions"), ["add-on"] = ("Add-on", "Add-ons"),
-            ["game"] = ("Game", "Games"), ["font"] = ("Font", "Fonts"), ["web app"] = ("Web app", "Web apps"), ["files"] = ("Files only", "Files only"),
+            ["opened with another program"] = ("File for another program", "Files for other programs"), ["font"] = ("Font", "Fonts"), ["web app"] = ("Web app", "Web apps"), ["files"] = ("Files only", "Files only"),
         };
         public static string Kind(string kind) => Known.TryGetValue(kind, out var name) ? name.One : kind;
         public static string Kinds(string kind) => Known.TryGetValue(kind, out var name) ? name.Many : kind;
@@ -471,7 +491,7 @@ public static class Lang
             Look = "Look for new versions", LookAbout = "Windows starts the check. Nothing runs in between.", EveryHour = "Every hour", EverySixHours = "Every 6 hours", Daily = "Once a day", Weekly = "Once a week",
             Wait = "Wait before installing", WaitAbout = "Time for others to notice a broken or tampered version. Updating by hand never waits.", NoWait = "Don't wait", OneDay = "1 day", ThreeDays = "3 days", OneWeek = "A week",
             Offer = "Offer the version before if a new one keeps closing", OfferAbout = "Windows writes down when a program crashes, and SourceBK looks there. Some programs catch their own crashes, and those can't always be noticed.",
-            Notify = "Notifications", NotifyAbout = "When something was installed, or couldn't be.", Games = "Not during games", GamesAbout = "Waits while something runs in full screen.";
+            Notify = "Notifications", NotifyAbout = "When something was installed, or couldn't be.", FullScreen = "Not during full screen", FullScreenAbout = "Waits while a film, a game, a presentation or anything else fills the screen.";
 
         public const string Appearance = "Look", ShowLibrary = "Library with a sidebar", ShowLibraryAbout = "All programs on one page, with search, updates and builds. Without it, SourceBK shows only what's needed for one program.", Theme = "Theme", Contrast = "Windows' high contrast mode is on, so its colors come first.", LikeWindows = "Like Windows", Light = "Light", Dark = "Dark", OwnTheme = "Your own theme", OwnThemeAbout = "Colors, corners, spacing, text size and font.", Customize = "Customize";
 
@@ -641,17 +661,18 @@ public static class Lang
         public static string FromCopy(string name) => $"Copied the source from {name}, so only what's different has to be downloaded";
     }
 
-    public static class Games
+    public static class Opening
     {
-        public static string NoPlayer(string name, string console) => $"{name} is a game for the {console}. Pick a program that plays those first.";
+        public static string Files(string ending) => $"{ending} files";
+        public static string Nothing(string name, string what) => $"{name} needs another program, one that opens {what}. Pick that first.";
         public static string NotAProgram(string file) => $"{file} isn't a program.";
         public static string OwnFeet(string name) => $"{name} doesn't need another program to run.";
-        public const string LockPlayer = "This game runs inside another program. Lock that one in.";
-        public static string PlaysIn(string console) => $"This is a game for the {console}";
-        public static string PlaysAbout(string console) => $"Another program has to play it. What you pick here plays all your games for the {console}.";
-        public const string With = "Play it with", None = "Nothing yet", Pick = "Another program on this PC", PickTitle = "Pick a program that plays this game", Programs = "Programs", Play = "Play", Change = "Change",
-            Saves = "What it saves next to the game is kept when a new version goes in, and is in its backups.";
-        public static string Now(string console, string? player) => player == null ? $"No program plays games for the {console} yet." : $"{player} plays games for the {console}.";
+        public const string LockThat = "Another program opens this. Lock that one in.";
+        public static string Title(string what) => $"What opens {what}?";
+        public static string About(string what) => $"This needs another program. What you pick here opens all your {what}.";
+        public const string With = "Open it with", None = "Nothing yet", Usual = "The usual program", Pick = "Another program on this PC", PickTitle = "Pick a program that opens this", Programs = "Programs", Change = "Change",
+            Saves = "What that program saves next to the file is kept when a new version goes in, and is in its backups.";
+        public static string Now(string what, string? with) => with == null ? $"Nothing opens {what} yet." : $"{with} opens {what}.";
     }
 
     /// <summary>What the user makes of a program.</summary>
@@ -660,9 +681,9 @@ public static class Lang
         public const string Title = "What it is", About = "SourceBK finds that out when it builds it. If it's wrong, change it here.", OpenTerminal = "Open terminal", OpenFolder = "Open folder", Commands = "Commands",
             InTerminals = "These work in every terminal that you open from now on.", OnlyHere = "These only work in the terminal that opens from here, because it isn't installed.", NoCommands = "None that could be typed.",
             NothingToStart = "There's nothing in it to start. It has files that other programs use.", OpenBrowser = "Open browser", WhereItGoes = "Where it goes", Preview = "Preview";
-        public static string One(string kind) => kind switch { Kinds.Command => "Command line tool", Kinds.Files => "Files only", Kinds.Extension => "Browser extension", Kinds.AddOn => "Add-on for another program", Kinds.Font => "Font", Kinds.Game => "Game", _ => "Program with windows" };
-        public static string OpenFor(string kind) => kind switch { Kinds.Command => OpenTerminal, Kinds.Files => OpenFolder, Kinds.Extension => OpenBrowser, Kinds.AddOn => WhereItGoes, Kinds.Font => Preview, Kinds.Game => Games.Play, _ => Programs.Open };
-        public static string For(string kind, string name) => kind switch { Kinds.Command => $"Open a terminal for {name}", Kinds.Files => $"Open {name}'s folder", Kinds.Extension => $"Open the browser for {name}", Kinds.AddOn => $"Where {name} goes", Kinds.Font => $"Preview of {name}", Kinds.Game => $"Play {name}", _ => Common.Open(name) };
+        public static string One(string kind) => kind switch { Kinds.Command => "Command line tool", Kinds.Files => "Files only", Kinds.Extension => "Browser extension", Kinds.AddOn => "Add-on for another program", Kinds.Font => "Font", Kinds.Opened => "File for another program", _ => "Program with windows" };
+        public static string OpenFor(string kind) => kind switch { Kinds.Command => OpenTerminal, Kinds.Files => OpenFolder, Kinds.Extension => OpenBrowser, Kinds.AddOn => WhereItGoes, Kinds.Font => Preview, _ => Programs.Open };
+        public static string For(string kind, string name) => kind switch { Kinds.Command => $"Open a terminal for {name}", Kinds.Files => $"Open {name}'s folder", Kinds.Extension => $"Open the browser for {name}", Kinds.AddOn => $"Where {name} goes", Kinds.Font => $"Preview of {name}", _ => Common.Open(name) };
         public static string Tab(string kind) => kind switch { Kinds.Extension => "Browser", Kinds.AddOn => "Places", Kinds.Font => Preview, _ => Tabs.Name(4) };
         public static string Before(string name, string place) => $"If you type {name}, you get another one first: {place}.";
         public static string Is(string name, string kind) => $"{name}: {One(kind)}";
@@ -1210,11 +1231,15 @@ public static class Lang
                                                        moved. With "anew", the build steps are worked out again.
                                                        "back" instead of a source takes that back.
             sourcebk move <program> <drive>            Moves it to another drive, and with "back" into the library again
-            sourcebk kind <program> [what]             Shows what it is, or changes that to "app", "game", "command", "files",
+            sourcebk kind <program> [what]             Shows what it is, or changes that to "app", "command", "files",
                                                        "extension", "add-on" or "font". "original" is what SourceBK found. Commands
                                                        work in every terminal.
-            sourcebk player <game> [program]           Which program plays a game that was made for a console. With a program's
-                                                       file or the name of one from your library, that one does from now on.
+            sourcebk open-with <program> [other]       Which program opens it, if what was built needs another one. With a
+                                                       program's file or the name of one from your library, that one does from
+                                                       now on, for all files of this kind.
+            sourcebk plugins                           The plugins, and which are on. "on", "off", "remove" and "back" with a
+                                                       name change that. "look" and "add" with a folder or a zip show what's in
+                                                       one and add it.
             sourcebk places <add-on>                   Shows where it goes. "add <folder>" and "remove <folder>" change that,
                                                        and "replace <folder>" also if there's one that SourceBK didn't put there.
             sourcebk category <program> [names]        Shows what it's for, or sets it: "Games,3D". "original" is what its

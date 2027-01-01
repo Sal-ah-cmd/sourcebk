@@ -17,8 +17,8 @@ try
             bool code = words.Remove("code");
             if (words.Remove("download"))
             {
-                string from = RecipeBook.Bundled.For(Need(1))?.Source ?? Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe);
-                Recipe made = RecipeBook.Bundled.For(from) ?? library.Unbuilt(from);
+                string from = RecipeBook.Known.For(Need(1))?.Source ?? Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe);
+                Recipe made = RecipeBook.Known.For(from) ?? library.Unbuilt(from);
                 if (library.Offers(made, new() { Betas = true }, stop.Token).Count == 0) throw new Problem(library.OnlyInstaller(made, stop.Token) ? Lang.Makers.OnlyInstaller : Lang.Makers.Nothing);
                 Origin? keeper = Look(made.Source);
                 Entry added = library.Add(made, null);
@@ -60,7 +60,7 @@ try
                 Console.WriteLine(Lang.Makers.Now(entry.Recipe.Name, entry.Choices.Makers));
                 return 0;
             }
-            Recipe of = entry?.Recipe ?? RecipeBook.Bundled.For(Need(1)) ?? library.Unbuilt(Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe));
+            Recipe of = entry?.Recipe ?? RecipeBook.Known.For(Need(1)) ?? library.Unbuilt(Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe));
             List<(MakersRelease Release, MakersFile File)> all = library.Offers(of, new() { Betas = true, Like = entry?.Choices.Like }, stop.Token);
             if (all.Count == 0) { Console.WriteLine(library.OnlyInstaller(of, stop.Token) ? Lang.Makers.OnlyInstaller : Lang.Makers.Nothing); return 1; }
             all.Sort((a, b) => Versions.Compare(b.Release.Release, a.Release.Release));
@@ -69,7 +69,7 @@ try
             return 0;
         }
         case "look":
-            Look(File.Exists(Need(1)) || Directory.Exists(Need(1)) ? Address.For(Need(1)) : RecipeBook.Bundled.For(Need(1))?.Source ?? Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe));
+            Look(File.Exists(Need(1)) || Directory.Exists(Need(1)) ? Address.For(Need(1)) : RecipeBook.Known.For(Need(1))?.Source ?? Address.Read(Need(1)) ?? throw new Problem(Lang.Command.NoRecipe));
             return 0;
         case "steps":
             if (args.ElementAtOrDefault(2) is { } way) // "own <file>" or "reset"
@@ -83,16 +83,43 @@ try
             }
             Console.WriteLine(Json.Text(Load(Need(1))));
             return 0;
-        case "player":
+        case "open-with":
         {
-            Entry game = Get(Need(1));
-            if (!Games.Rom(game.Exe)) throw new Problem(Lang.Games.OwnFeet(game.Recipe.Name));
+            Entry entry = Get(Need(1));
+            if (!Opening.Needed(entry.Exe)) throw new Problem(Lang.Opening.OwnFeet(entry.Recipe.Name));
             if (args.ElementAtOrDefault(2) is { } with)
             {
-                if (File.Exists(with)) library.Plays(game.Exe!, with); else library.Plays(game.Exe!, null, with == "none" ? null : Get(with).Id);
+                if (File.Exists(with)) library.OpenWith(entry.Exe!, with); else library.OpenWith(entry.Exe!, null, with == "none" ? null : Get(with).Id);
                 library.Shortcuts();
             }
-            Console.WriteLine(Lang.Games.Now(Games.Console(game.Exe!), library.Player(game.Exe!)?.Name));
+            Console.WriteLine(Lang.Opening.Now(Opening.What(entry.Exe!), library.Opener(entry.Exe!)?.Name));
+            return 0;
+        }
+        case "plugins":
+        {
+            string what = args.ElementAtOrDefault(1) ?? "";
+            if (what is "look" or "add")
+            {
+                Plugin plugin = what == "add" ? library.Plug(Path.GetFullPath(Need(2))) : Plugins.Peek(library.Home, Path.GetFullPath(Need(2)));
+                Console.WriteLine($"{plugin.About.Name}: {plugin.About.About}");
+                foreach ((string name, IEnumerable<string> its) in new[] { (Lang.Plugins.Programs, new RecipeBook([(plugin.Recipes, null)]).All().Select(r => r.Name)), (Lang.Plugins.Kinds, new TypeBook([plugin.Types]).All().Select(t => t.Name)),
+                    (Lang.Plugins.Hosts, plugin.About.Hosts.Select(h => h.Name)), (Lang.Plugins.Opens, plugin.About.Opens.Values), (Lang.Plugins.Tools, plugin.Tools.Values.Select(t => t.Name)), (Lang.Plugins.Sites, plugin.Reaches()) })
+                    if (its.Any()) Console.WriteLine($"  {name}: {string.Join(", ", its.Distinct())}");
+                return 0;
+            }
+            if (what.Length > 0)
+            {
+                string wanted = new Recipe { Name = Need(2) }.Id;
+                Plugin plugin = Plugins.All.FirstOrDefault(p => p.Id == wanted || new Recipe { Name = p.About.Name }.Id == wanted) ?? throw new Problem(Lang.Plugins.Gone);
+                switch (what)
+                {
+                    case "on" or "back": library.Switch(plugin, true); break;
+                    case "off": library.Switch(plugin, false); break;
+                    case "remove": library.Remove(plugin); break;
+                    default: throw new Problem(Lang.Command.NoWord(what));
+                }
+            }
+            foreach (Plugin one in Plugins.All) Console.WriteLine(Lang.Plugins.Line(one.Id, one.Broken != null ? Lang.Plugins.StateBroken : one.On ? Lang.Plugins.StateOn : one.Gone ? Lang.Plugins.StateGone : Lang.Plugins.StateOff, one.Broken ?? one.About.About));
             return 0;
         }
         case "report":
@@ -191,7 +218,7 @@ try
             }
             string link = Address.Read(args[2]) ?? throw new Problem(Lang.Command.NoRecipe);
             // The program's own recipe is as good for a copy of the project. With "anew", or if there's none, it's worked out.
-            bool same = entry.Recipe.Type == null && args.ElementAtOrDefault(3) != "anew" && !Address.Local(link) && !Address.Archive(link) && RecipeBook.Bundled.For(args[2]) == null;
+            bool same = entry.Recipe.Type == null && args.ElementAtOrDefault(3) != "anew" && !Address.Local(link) && !Address.Archive(link) && RecipeBook.Known.For(args[2]) == null;
             Recipe recipe = same ? entry.Recipe with { Source = link } : Load(args[2]);
             if (recipe.Source == entry.Recipe.Source) throw new Problem(Lang.Pointing.Same);
             Origin? origin = Look(recipe.Source);
@@ -229,7 +256,7 @@ try
                 string link = one.Recipe.Source;
                 bool there = library.Find(one.Recipe.Id) != null;
                 Console.WriteLine($"{one.Recipe.Id,-24} {link}{(one.Choices.Arguments is { } said ? $"  {Lang.Taking.Starts(said)}" : "")}{(there ? $"  ({Lang.Taking.There})" : "")}");
-                if (there || RecipeBook.Bundled.For(link) != null) continue;
+                if (there || RecipeBook.Known.For(link) != null) continue;
                 Origin? origin = SourceCheck.Ask(link, stop.Token);
                 if (origin != null) origin = SourceCheck.Compare(link, origin, DateTimeOffset.UtcNow, stop.Token);
                 foreach (string what in SourceCheck.Of(link, origin, DateTimeOffset.UtcNow)) Console.WriteLine($"{"",-24} {Lang.Command.Warning(what)}");
@@ -245,7 +272,7 @@ try
         case "kind":
         {
             Entry entry = Get(Need(1));
-            if (args.ElementAtOrDefault(2) is { } what) entry = library.Be(entry, what switch { "original" => null, "game" => Kinds.Game, "command" => Kinds.Command, "extension" => Kinds.Extension, _ => what });
+            if (args.ElementAtOrDefault(2) is { } what) entry = library.Be(entry, what switch { "original" => null, "command" => Kinds.Command, "extension" => Kinds.Extension, _ => what });
             Console.WriteLine(Lang.Kind.Is(entry.Recipe.Name, entry.Kind));
             if (entry.Kind == Kinds.Extension && Manifest.In(entry.Folder.App) is { } manifest)
             {
@@ -477,7 +504,7 @@ try
             return 0;
         }
         case "recipes":
-            foreach (Recipe recipe in RecipeBook.Bundled.All()) Console.WriteLine($"{recipe.Name,-20} {recipe.Source}{(recipe.For(library.System) == null ? $"  {Lang.Command.NotHere}" : "")}");
+            foreach (Recipe recipe in RecipeBook.Known.All()) Console.WriteLine($"{recipe.Name,-20} {recipe.Source}{(recipe.For(library.System) == null ? $"  {Lang.Command.NotHere}" : "")}");
             return 0;
         case "check":
             foreach (News news in Checker.Run(library, Console.WriteLine, stop.Token)) Console.WriteLine($"{news.Title}. {news.Text}");
@@ -582,7 +609,7 @@ Pick Pick(Recipe recipe, string which)
 }
 
 Recipe Load(string from, bool code = false, string? wanted = null) => File.Exists(from) && from.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && Path.GetFileName(from) != "package.json" ? Recipe.Parse(File.ReadAllText(from))
-    : (Environment.GetEnvironmentVariable("SOURCEBK_NO_RECIPES") == null ? RecipeBook.Bundled.For(from) : null)
+    : (Environment.GetEnvironmentVariable("SOURCEBK_NO_RECIPES") == null ? RecipeBook.Known.For(from) : null)
     ?? library.WorkOut((Path.Exists(from) ? Address.For(from) : Address.Read(from)) ?? throw new Problem(Lang.Command.NoRecipe), p => Console.Error.WriteLine(p.Text), stop.Token, code, wanted).Recipe;
 
 void Asked(Entry entry)

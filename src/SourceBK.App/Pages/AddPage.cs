@@ -61,7 +61,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
     Control Start()
     {
         List<Control> rows = [];
-        List<Recipe> known = [.. RecipeBook.Bundled.All()];
+        List<Recipe> known = [.. RecipeBook.Known.All()];
         foreach (Recipe each in known.Where(r => r.For(Library.System) != null && Library.Find(r.Id) == null).ToList())
         {
             Grid row = Ui.Sides(Ui.Beside(new Tile(each, 36), Ui.Column(2, Ui.Text(each.Name, bold: true), Ui.Quiet(each.Summary, "Small"))), Ui.Text("›", "Quiet", "Title"));
@@ -80,7 +80,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
         looking.Cancel();
         CancellationToken stop = (looking = new()).Token;
         Recipe? before = recipe;
-        recipe = RecipeBook.Bundled.For(text);
+        recipe = RecipeBook.Known.For(text);
         if (recipe?.For(Library.System) == null) recipe = null;
         going = address = null;
         same = false;
@@ -92,7 +92,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
         if (recipe != null || address is { } link0 && !Address.Local(link0) && !Address.Archive(link0)) try { named = Picking.In(text) != null; } catch (Problem ex) { (wrong, recipe, address) = (ex.Message, null, null); }
         if (!now) try { await Task.Delay(recipe == null ? 700 : 50, stop); } catch (TaskCanceledException) { return; }
         // The same steps as before are as good for a copy of the project, until someone says otherwise.
-        if (recipe == null && !anew && address is { } next && !Address.Local(next) && !Address.Archive(next) && For is { Recipe: { Type: null } steps }) (recipe, same) = (steps with { Source = next }, true);
+        if (recipe == null && !anew && address is { } next && !Address.Local(next) && !Address.Archive(next) && For is { Recipe: { Tested: true } steps }) (recipe, same) = (steps with { Source = next }, true);
         if (recipe != before || recipe == null || named) { releases = null; trouble = null; }
         trouble ??= wrong;
         Inspect(recipe?.Source ?? address, stop);
@@ -257,16 +257,16 @@ sealed class AddPage(string start = "", string? into = null) : Page
         bool there = into == null && Library.Find(found.Id) != null;
         List<(string, Control)> fields =
         [
-            (Lang.Add.Recipe, found.Type == null ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text(Lang.Add.HasRecipe, "Good", bold: true)) : Ui.Text(Lang.Add.NoRecipe(found.Type))),
+            (Lang.Add.Recipe, found.Tested ? Ui.Row(4, Ui.Text("✓", "Good", bold: true), Ui.Text(Lang.Add.HasRecipe, "Good", bold: true)) : Ui.Text(Lang.Add.NoRecipe(found.Type, Plugins.Of(found)))),
             (newest != null && Versions.IsCode(newest) && pick == null && !code ? Lang.Add.Source : Lang.Add.Version, newest != null && Offer(found, there) is { } offer ? offer : newest != null ? Ui.Text(Kind(found.Source, newest) + (address != null && Versions.IsCode(newest) && !Address.Local(address) && !Address.Archive(address) && !releases!.Exists(Versions.IsRelease) ? Lang.Add.NoReleases : "")) : trouble != null ? Ui.Text(trouble, "Problem") : Ui.Quiet(Lang.Common.Looking)),
             .. Address.Local(found.Source) ? [] : new (string, Control)[] { (Lang.Check.Name, asked || origin != null ? Ui.Text(SourceCheck.About(found.Source, origin)) : Ui.Quiet(Lang.Common.Looking)) },
             (Lang.Add.BuildsOn, Ui.Text(build.Online ? Lang.Add.PartlyOnline : Lang.Add.Offline)),
         ];
         if (into != null)
         {
-            if (address != null && For?.Recipe.Type == null) fields[0] = (Lang.Pointing.Steps, Ui.Column(4, found.Type == null ? Ui.Text(Lang.Pointing.Reuse) : Ui.Text(Lang.Add.NoRecipe(found.Type)), Anew()));
+            if (address != null && For?.Recipe.Tested != false) fields[0] = (Lang.Pointing.Steps, Ui.Column(4, found.Tested ? Ui.Text(Lang.Pointing.Reuse) : Ui.Text(Lang.Add.NoRecipe(found.Type, Plugins.Of(found))), Anew()));
             if (found.License.Length > 0) fields.Add((Lang.Add.License, Ui.Text(found.License)));
-            return Ui.Column(16, found.Type == null ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried), Ui.Text(Lang.Add.NotTriedAbout)),
+            return Ui.Column(16, found.Tested ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried), Ui.Text(Lang.Add.NotTriedAbout)),
                 pick is not { Kind: not Picked.Release } || Library.TakesCode(found) ? null : Ui.Note(Ui.Text(Lang.Picking.Unfit)), Ui.Card(Ui.Fields([.. fields])));
         }
         if (!there && Library.KeptFor(found) is { } kept) fields.Add((Lang.Parting.Before, Ui.Text(kept.Choices.Icon == null ? Lang.Parting.Back : Lang.Parting.BackIcon)));
@@ -277,7 +277,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
         if (!there) fields.Insert(2, (Lang.Installing.How, How()));
         if (!there && Whose() is { } whose) fields.Insert(0, (Lang.Makers.How, whose));
         return Ui.Column(16,
-            found.Type == null || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
+            found.Tested || there ? null : Ui.Note(Ui.Heading(Lang.Add.NotTried),
                 Ui.Text(Lang.Add.NotTriedAbout)),
             pick is not { Kind: not Picked.Release } || Library.TakesCode(found) ? null : Ui.Note(Ui.Text(Lang.Picking.Unfit)),
             there ? null : Rows.Unplug(Shell, drives, Watch),
@@ -339,9 +339,9 @@ sealed class AddPage(string start = "", string? into = null) : Page
     {
         string source = recipe.Source;
         if (how == Installs.Try) return Lang.Add.TryNext;
-        if (pick != null) return Lang.Add.Copy(recipe.Type == null, pick.Kind == Picked.Branch ? Lang.Add.InBranch(pick.Name) : Lang.Add.Stays);
+        if (pick != null) return Lang.Add.Copy(recipe.Tested, pick.Kind == Picked.Branch ? Lang.Add.InBranch(pick.Name) : Lang.Add.Stays);
         if (Address.Local(source)) return Address.Folder(source) ? Lang.Add.AfterFolder : Lang.Add.AfterFile;
-        return Address.Archive(source) ? Lang.Add.AfterLink : Lang.Add.Copy(recipe.Type == null, newest != null && Versions.IsCode(newest) ? Lang.Add.AfterCode : Lang.Add.AfterRelease);
+        return Address.Archive(source) ? Lang.Add.AfterLink : Lang.Add.Copy(recipe.Tested, newest != null && Versions.IsCode(newest) ? Lang.Add.AfterCode : Lang.Add.AfterRelease);
     }
 
     /// <summary>Always in sight, however much there is to say about a program.</summary>
@@ -354,7 +354,7 @@ sealed class AddPage(string start = "", string? into = null) : Page
             use.IsEnabled = releases != null && asked;
             return Ui.Sides(Ui.Flow(Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(found)))), use);
         }
-        Button go = Ui.Button(found.Type == null ? Lang.Common.BuildIt : Lang.Common.TryIt, Build, "main");
+        Button go = Ui.Button(found.Tested ? Lang.Common.BuildIt : Lang.Common.TryIt, Build, "main");
         Entry? there = Library.Find(found.Id, true);
         if (makers && there == null)
         {

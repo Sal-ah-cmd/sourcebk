@@ -173,7 +173,7 @@ sealed class BringPage(string? start = null) : Page
         DateTimeOffset now = DateTimeOffset.UtcNow;
         (looked, began) = (false, DateTime.UtcNow);
         odd.Clear();
-        List<Recipe> strange = [.. all.Programs.Where(p => !There(p)).Select(p => p.Recipe).Where(r => RecipeBook.Bundled.For(r.Source) == null)];
+        List<Recipe> strange = [.. all.Programs.Where(p => !There(p)).Select(p => p.Recipe).Where(r => RecipeBook.Known.For(r.Source) == null)];
         foreach (Recipe one in strange) odd[one.Id] = SourceCheck.Of(one.Source, null, now);
         System.Collections.Concurrent.ConcurrentDictionary<string, List<string>> found = [];
         await Task.Run(() => Parallel.ForEach(strange.Where(r => SourceCheck.Asks(r.Source)), new ParallelOptions { MaxDegreeOfParallelism = 4 }, one =>
@@ -204,7 +204,7 @@ sealed class BringPage(string? start = null) : Page
         foreach (TakenProgram one in taken.Programs)
         {
             Recipe recipe = one.Recipe;
-            bool there = There(one), mixed = recipe.Type == null && RecipeBook.Bundled.For(recipe.Source) == null;
+            bool there = There(one), mixed = recipe.Type == null && RecipeBook.Known.For(recipe.Source) == null;
             string about = string.Join(". ", new[] { recipe.Source.Replace("https://", ""), one.Version == null ? null : Ui.Called(one.Version), one.Choices.Arguments is { } said ? Lang.Taking.Starts(said) : null, mixed ? Lang.Taking.Mixed : null }.OfType<string>());
             Button steps = Ui.Button(Lang.Common.SeeSteps, () => Shell.Open(new StepsPage(recipe)), "link");
             AutomationProperties.SetName(steps, $"{Lang.Common.SeeSteps}, {recipe.Name}");

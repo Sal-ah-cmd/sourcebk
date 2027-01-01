@@ -67,15 +67,15 @@ static class Rows
             shell.Where(entry);
             return;
         }
-        bool odd = false, unplayed = false;
+        bool odd = false, unopened = false;
         await shell.Try(() =>
         {
             if (entry.Waiting != null) shell.Library.Swap(entry);
             try { shell.Library.Open(shell.Library.Find(entry.Id)!); }
             catch (NotOurs) { odd = true; }
-            catch (NoPlayer) { unplayed = true; }
+            catch (NothingOpens) { unopened = true; }
         });
-        if (unplayed) shell.Where(entry); // Where it's picked.
+        if (unopened) shell.Where(entry); // Where it's picked.
         if (odd) { shell.Program(entry.Id); shell.Say(null); } // Its page says what's odd, and what to do about it.
     }
 }

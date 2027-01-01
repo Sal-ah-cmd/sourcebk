@@ -12,7 +12,7 @@ static class Used
 
     static (string Type, string Kind, string Steps, string? GoesTo) Guess(Dictionary<string, string> files, string link = "https://example.com/someone/paint-box", string system = "windows-x64")
     {
-        Recipe recipe = TypeBook.Bundled.Work(Guesses.Made(files, link), system);
+        Recipe recipe = TypeBook.Known.Work(Guesses.Made(files, link), system);
         return (recipe.Type!, recipe.Kind, string.Join(" | ", recipe.Builds[system].Steps), recipe.Builds[system].GoesTo);
     }
 
@@ -100,7 +100,7 @@ static class Used
         // From the project into the library, and on to the next version
         Pretend project = new() { Tags = ["v1.0"], Project = new() { ["manifest.json"] = Manifest3(), ["back.js"] = "one", [".gitignore"] = "x" } };
         Library library = new(new Home(Path.Combine(temp, "library")), "windows-x64", project, project);
-        library.Add(TypeBook.Bundled.Work(Guesses.Made(project.Project, "https://example.com/someone/dimmer"), "windows-x64"));
+        library.Add(TypeBook.Known.Work(Guesses.Made(project.Project, "https://example.com/someone/dimmer"), "windows-x64"));
         Entry entry = library.Find("dimmer")!;
         library.Build(entry, "v1.0", false, _ => { }, null, default);
         entry = library.Find("dimmer")!;
@@ -171,7 +171,7 @@ static class Used
         Directory.CreateDirectory(other);
         Pretend project = new() { Tags = ["v1.0"], Project = new() { ["addons/talker/plugin.cfg"] = plugin, ["addons/talker/a.gd"] = "one", ["addons/talker/old/b.gd"] = "b" } };
         Library library = new(new Home(Path.Combine(temp, "library")), "windows-x64", project, project);
-        library.Add(TypeBook.Bundled.Work(Guesses.Made(project.Project, "https://example.com/someone/talker"), "windows-x64"));
+        library.Add(TypeBook.Known.Work(Guesses.Made(project.Project, "https://example.com/someone/talker"), "windows-x64"));
         Entry Now() => library.Find("talker")!;
         library.Build(Now(), "v1.0", false, _ => { }, null, default);
         string States() => string.Join(' ', library.Places(Now()).Select(p => $"{p.Name}:{p.State}"));
@@ -208,7 +208,7 @@ static class Used
             foreach (string version in new[] { "3.6", "4.5", "5.1", "5.10" }) Directory.CreateDirectory(Path.Combine(blender, version));
             Pretend boxes = new() { Tags = ["v1"], Project = new() { ["blender_manifest.toml"] = "schema_version = \"1.0.0\"\nid = \"boxes\"\nname = \"Boxes\"\n", ["__init__.py"] = "x" } };
             library = new(new Home(Path.Combine(temp, "library 2")), "windows-x64", boxes, boxes);
-            library.Add(TypeBook.Bundled.Work(Guesses.Made(boxes.Project, "https://example.com/someone/boxes"), "windows-x64"));
+            library.Add(TypeBook.Known.Work(Guesses.Made(boxes.Project, "https://example.com/someone/boxes"), "windows-x64"));
             library.Build(library.Find("boxes")!, "v1", false, _ => { }, null, default);
             equal("it goes into the newest version by itself, and not into one that's too old", string.Join(' ', library.Places(library.Find("boxes")!).Select(p => $"{p.Name}:{p.State}")), "Blender 5.10:Yes Blender 5.1:No Blender 4.5:No");
             equal("in the place where Blender looks", File.Exists(Path.Combine(blender, "5.10", "extensions", "user_default", "boxes", "__init__.py")), true);

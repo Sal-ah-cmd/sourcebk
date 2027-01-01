@@ -142,7 +142,7 @@ public static class Taking
                 try
                 {
                     // One that comes with SourceBK is newer than what the file has, if anything.
-                    Recipe recipe = one.Recipe.Type == null && RecipeBook.Bundled.For(one.Recipe.Source) is { } known && known.For(library.System) != null ? known with { Name = one.Recipe.Name } : one.Recipe;
+                    Recipe recipe = one.Recipe.Type == null && RecipeBook.Known.For(one.Recipe.Source) is { } known && known.For(library.System) != null ? known with { Name = one.Recipe.Name } : one.Recipe;
                     Choices c = one.Choices;
                     Entry entry = library.Add(recipe);
                     entry = library.Change(entry, now => c with { Approved = now.Approved, Shapes = now.Shapes, Own = c.Install == Installs.Portable || c.CopyOf != null ? Apart.Way(recipe, library.System) : null });
@@ -192,7 +192,7 @@ public static class Taking
         Desktop = c.Desktop, NotOpens = [.. c.NotOpens], NoBackups = c.NoBackups, Category = c.Category, Tags = c.Tags, Access = [.. c.Access], Steps = c.Steps == null ? null : c.Steps with { Before = null }, // Nobody has seen what was before on the new PC.
     };
 
-    static Settings Plain(Settings s) => s with { Drives = [], Players = [], KeyFile = null, Library = null, SpaceLimit = 0 };
+    static Settings Plain(Settings s) => s with { Drives = [], OpenWith = [], Plugins = [], KeyFile = null, Library = null, SpaceLimit = 0 };
 }
 
 public sealed partial class Library

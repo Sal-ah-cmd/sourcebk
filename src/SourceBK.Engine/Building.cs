@@ -55,6 +55,9 @@ public sealed class LocalBuild : IBuildPlace
         $"{kind}{program.Id}" is { Length: <= 64 } name ? name : $"{kind}{program.Id[..(49 - kind.Length)]}.{Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(program.Id)))[..12]}";
 
     Drives? drives;
+    Names? names;
+
+    sealed class Both(params IDisposable?[] parts) : IDisposable { public void Dispose() { foreach (IDisposable? part in parts) part?.Dispose(); } }
 
     public DriveGuard? Guard { get; set; }
 
@@ -76,7 +79,8 @@ public sealed class LocalBuild : IBuildPlace
         if (!OperatingSystem.IsWindows()) return new Drives([home]);
         Profile.Furnish(program.Temp);
         Directory.CreateDirectory(tools); // Before there's anything in it: the first build of all needs its drive, too.
-        return drives = new([home, .. Library.Elsewhere(home)], program.Work, tools);
+        drives = new([home, .. Library.Elsewhere(home)], program.Work, tools);
+        return new Both(names = Names.For(Cage(program)), drives);
     }
 
     public IDisposable Try(ProgramFolder program) => Profile.Glimpse(Cage(program));
@@ -93,7 +97,7 @@ public sealed class LocalBuild : IBuildPlace
         exe = Seen(program, exe);
         if (!Files.Inside(Seen(program, program.Work), exe)) throw new Problem(Lang.Recipe.StepOutside);
         Guard?.Pass(cancel);
-        try { return Runner.Try(new(exe, Locking.Chromium(exe) ? Locking.Browsers : [], Path.GetDirectoryName(exe)!, env) { Guard = Guard, Cage = new(Cage(program), false, [program.Work], []) }, Trial.Most, line, cancel); }
+        try { return Runner.Try(new(exe, Locking.Chromium(exe) ? Locking.Browsers : [], Path.GetDirectoryName(exe)!, env) { Guard = Guard, Cage = new(Cage(program), false, [program.Work], []) { Names = names } }, Trial.Most, line, cancel); }
         catch (NoCage ex) { line(ex.Message); return new(Trial.NeverCode, []); }
         catch (Problem ex) { line(ex.Message); return null; } // It wants to be an administrator, for example.
         finally { Guard?.Check(); }
@@ -142,7 +146,7 @@ public sealed class LocalBuild : IBuildPlace
         {
             code = Runner.Run(new(exe, words[1..], source, env)
             {
-                Guard = Guard, Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet && keeper == null, [room.Program.Work], room.Readable),
+                Guard = Guard, Background = true, Patience = TimeSpan.FromMinutes(internet ? 10 : 30), Cage = new(Cage(room.Program), internet && keeper == null, [room.Program.Work], room.Readable) { Names = names },
                 Door = keeper == null ? null : new(Path.GetFullPath(room.Door!), keeper.Channel),
             }, line, cancel);
             room.Refused.UnionWith(keeper?.Refused ?? []);
@@ -279,8 +283,8 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             if (entry.Get.Count > 0 || scripts) Files.Write(partsFile, partsOf);
         }
         if (named != null && !scripts) log($"Not run, because nobody has agreed to it: {named}");
-        // Some projects have the finished game among their files. Without that one, it's the build's own that's taken, or none.
-        if (recipe.Kind == Kinds.Game) foreach (string game in came.Where(Games.Rom).Select(f => Path.Combine(program.Source, f)).Where(File.Exists)) { log($"Leaving out {Path.GetFileName(game)}, which was made before"); File.Delete(game); }
+        // Some projects have the finished file among their own. Without that one, it's the build's that's taken, or none.
+        if (recipe.Kind == Kinds.Opened) foreach (string made in came.Where(Opening.Known).Select(f => Path.Combine(program.Source, f)).Where(File.Exists)) { log($"Leaving out {Path.GetFileName(made)}, which was made before"); File.Delete(made); }
 
         // Files that only a build may write start empty. Compiled leftovers stay, as long as they were made the same way.
         string stamp = string.Join('\n', [recipe.For(system)!.Steps.Aggregate("", (all, s) => all + s.Run), string.Join(',', options), $"{scripts}", .. ready.Where(t => !Toolbox.Helper(t.Key)).Select(t => $"{t.Key} {t.Version}"), place.Seen(program, program.Build)]);
@@ -322,7 +326,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         At = (Stop.Try, 0, null);
         Test(program, recipe, entry, room, name, say, log, cancel);
         windows = false;
-        string? trial = start == null || Games.Rom(start) ? null : Begin(program, start, release, choices.Trust == release, name, say, log, cancel);
+        string? trial = start == null || Opening.Needed(start) ? null : Begin(program, start, release, choices.Trust == release, name, say, log, cancel);
 
         Built built = new()
         {
@@ -550,7 +554,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         if (start == null) return null;
         string exe = Path.Combine(program.Fresh, start);
         if (!File.Exists(exe)) throw new BuildProblem(Lang.Build.NotMade(start));
-        if (!system.StartsWith("windows", StringComparison.Ordinal) || !OperatingSystem.IsWindows() || Games.Rom(start)) return start;
+        if (!system.StartsWith("windows", StringComparison.Ordinal) || !OperatingSystem.IsWindows() || Opening.Needed(start)) return start;
         Bring(program, exe, ready, log);
         Complete(program.Fresh, exe, [.. ready.Where(t => t.Root != null && t.Folder.Length > 0).Select(t => t.Folder)], Environment.SystemDirectory, log);
         if (Imports.Missing(exe, Environment.SystemDirectory) is { Count: > 0 } missing)
@@ -630,7 +634,7 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
         string[] names = [recipe.Name, Address.Name(recipe.Source)];
         bool windows = system.StartsWith("windows", StringComparison.Ordinal);
         HashSet<string> old = new(came, Files.Names);
-        if (recipe.Kind == Kinds.Game && Rom() is { } made) return made; // Whatever tools of the project came out next to it.
+        if (recipe.Kind == Kinds.Opened && Other() is { } made) return made; // Whatever tools of the project came out next to it.
         if (Finder.Best(program.Fresh, Files.List(program.Fresh), names, windows) is { } there)
         {
             // An install step can sort everything into "bin" and "share", as Linux wants it. On Windows most programs look for
@@ -651,21 +655,21 @@ public sealed partial class Builder(Toolbox tools, IReadOnlyList<ISource> source
             }
             return Path.GetFileName(found);
         }
-        if (Rom() is { } only) return only;
+        if (Other() is { } only) return only;
         // A library, for example, or a font. It has no kind of its own yet, but someone may want its files.
         if (Files.List(program.Fresh).Any(f => !Finder.IsLeftover(Path.GetFileName(f)) || f.EndsWith(".lib", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".a", StringComparison.Ordinal))) { log("There's no program in it, only files"); return null; }
         throw new BuildProblem(Lang.Build.NoResult);
 
-        // A game for a console, which another program plays.
-        string? Rom()
+        // A file for another program, of a kind that a plugin knows.
+        string? Other()
         {
             foreach (string folder in new[] { program.Fresh, program.Build, program.Source })
             {
-                if (Games.Best(Files.List(folder), names) is not { } game || !Files.Stays(Path.Combine(folder, game), program.Work)) continue;
-                log($"It's a game for the {Games.Console(game)}: {game}");
-                if (folder == program.Fresh) return game;
-                File.Copy(Path.Combine(folder, game), Path.Combine(program.Fresh, Path.GetFileName(game)), true);
-                return Path.GetFileName(game);
+                if (Opening.Best(Files.List(folder), names) is not { } file || !Files.Stays(Path.Combine(folder, file), program.Work)) continue;
+                log($"It's one of those that another program opens, {Opening.What(file)}: {file}");
+                if (folder == program.Fresh) return file;
+                File.Copy(Path.Combine(folder, file), Path.Combine(program.Fresh, Path.GetFileName(file)), true);
+                return Path.GetFileName(file);
             }
             return null;
         }

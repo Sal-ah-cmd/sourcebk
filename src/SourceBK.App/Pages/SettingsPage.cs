@@ -45,7 +45,7 @@ sealed class SettingsPage(string? id = null) : Page
                 Ui.Setting(Lang.Preferences.Wait, Lang.Preferences.WaitAbout, Ui.Dropdown([(Lang.Preferences.NoWait, 0), (Lang.Preferences.OneDay, 1), (Lang.Preferences.ThreeDays, 3), (Lang.Preferences.OneWeek, 7)], now.WaitDays, days => Change(s => s with { WaitDays = days }))),
                 Ui.Setting(Lang.Preferences.Offer, Lang.Preferences.OfferAbout, Ui.Switch(Lang.Preferences.Offer, now.OfferPrevious, on => Change(s => s with { OfferPrevious = on }))),
                 Ui.Setting(Lang.Preferences.Notify, Lang.Preferences.NotifyAbout, Ui.Switch(Lang.Preferences.Notify, now.Notify, on => Change(s => s with { Notify = on }))),
-                Ui.Setting(Lang.Preferences.Games, Lang.Preferences.GamesAbout, Ui.Switch(Lang.Preferences.Games, now.WaitForFullScreen, on => Change(s => s with { WaitForFullScreen = on }))),
+                Ui.Setting(Lang.Preferences.FullScreen, Lang.Preferences.FullScreenAbout, Ui.Switch(Lang.Preferences.FullScreen, now.WaitForFullScreen, on => Change(s => s with { WaitForFullScreen = on }))),
             ]),
             Ui.Heading(Lang.Preferences.Appearance),
             Ui.Rows(

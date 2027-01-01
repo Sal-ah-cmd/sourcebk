@@ -1,0 +1,28 @@
+{
+  "plugin": 1,
+  "name": "Console games",
+  "about": "Builds Game Boy games, and knows the files that games for consoles come in. An emulator of your choice opens them.",
+  "by": "SourceBK",
+  "number": "1.0",
+  "opens": {
+    ".gb": "Game Boy games",
+    ".gbc": "Game Boy Color games",
+    ".gba": "Game Boy Advance games",
+    ".nes": "NES games",
+    ".sfc": "Super Nintendo games",
+    ".smc": "Super Nintendo games",
+    ".n64": "Nintendo 64 games",
+    ".z64": "Nintendo 64 games",
+    ".nds": "Nintendo DS games",
+    ".3dsx": "Nintendo 3DS games",
+    ".sms": "Master System games",
+    ".gg": "Game Gear games",
+    ".gen": "Mega Drive games",
+    ".pce": "PC Engine games",
+    ".a26": "Atari 2600 games",
+    ".lnx": "Atari Lynx games",
+    ".ws": "WonderSwan games",
+    ".wsc": "WonderSwan Color games",
+    ".love": "LÖVE games"
+  }
+}

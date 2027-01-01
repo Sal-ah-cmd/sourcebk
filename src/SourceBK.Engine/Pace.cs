@@ -113,7 +113,7 @@ public sealed record Expected(TimeSpan? Least, TimeSpan? Most, bool Mine, long T
     static Takes? Known(Recipe recipe, string system)
     {
         if (recipe.For(system)?.Takes is { } said) return said;
-        return recipe.Type != null ? TypeBook.Bundled.All().FirstOrDefault(t => t.Name == recipe.Type)?.Builds.GetValueOrDefault(system)?.Takes : RecipeBook.Bundled.For(recipe.Source)?.For(system)?.Takes;
+        return recipe.Type != null ? TypeBook.Known.All().FirstOrDefault(t => t.Name == recipe.Type)?.Builds.GetValueOrDefault(system)?.Takes : RecipeBook.Known.For(recipe.Source)?.For(system)?.Takes;
     }
 
     /// <summary>"entry" is the program, if it's in the library already.</summary>

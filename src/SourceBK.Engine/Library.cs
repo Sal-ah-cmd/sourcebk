@@ -14,7 +14,8 @@ public sealed record Entry(ProgramFolder Folder, Recipe Recipe, Choices Choices,
     public List<string> Tags => Choices.Tags ?? Recipe.Tags;
 
     /// <summary>What it is, one of Kinds: what the user says, or else the recipe, or else what the build turned out to be.</summary>
-    public string Kind => Choices.Kind ?? (Recipe.Kind != Kinds.App ? Recipe.Kind : Games.Rom(Installed?.Start) ? Kinds.Game : (Installed ?? Waiting)?.Kind ?? (Recipe.Category.Contains(Categories.Games) ? Kinds.Game : Recipe.Kind));
+    public string Kind => Choices.Kind is { } mine && mine != Before ? mine : Recipe.Kind is not (Kinds.App or Before) ? Recipe.Kind : Opening.Needed(Installed?.Start) ? Kinds.Opened : (Installed ?? Waiting)?.Kind ?? Kinds.App;
+    const string Before = "game"; // 0.16.0 had a kind of its own for these.
     public string? Exe => Installed?.Start == null ? null : Path.Combine(Folder.App, Installed.Start);
 }
 
@@ -34,6 +35,7 @@ public sealed partial class Library
         System = system ?? ThisSystem;
         Tools = new(home, ThisSystem);
         this.place = place ?? new LocalBuild();
+        SourceBK.Plugins.Load(home, Settings);
         builder = new(Tools, source != null ? [source] : [new DownloadSource(home), new LocalSource(home), new GitSource(Tools)], this.place, System);
         destinations = [new ProgramDestination(home), new CommandDestination(home), new AddonDestination(home), new FontDestination(home)];
     }
@@ -55,6 +57,7 @@ public sealed partial class Library
         {
             if (File.Exists(Home.Settings) && Json.FromNewer(File.ReadAllText(Home.Settings))) throw new TooNew();
             Files.Write(Home.Settings, Json.Text(value));
+            SourceBK.Plugins.Load(Home, value);
         }
     }
 
@@ -497,7 +500,8 @@ public sealed partial class Library
     (Entry Entry, Recipe Recipe) Fresh(Entry entry, string release, IReadOnlyList<string> files)
     {
         Recipe recipe;
-        try { recipe = TypeBook.Bundled.Work(Project.In(entry.Folder.Source, entry.Recipe.Source, release, files), System); }
+        if (entry.Choices.Steps == null && TypeBook.Known.All().TrueForAll(t => t.Name != entry.Recipe.Type) && SourceBK.Plugins.With(p => new TypeBook([p.Types]).All().Exists(t => t.Name == entry.Recipe.Type)) is { } off) throw new Problem(Lang.Plugins.NeededFor(entry.Recipe.Name, off.About.Name));
+        try { recipe = TypeBook.Known.Work(Project.In(entry.Folder.Source, entry.Recipe.Source, release, files), System); }
         catch (Problem) when (entry.Choices.Steps != null) { recipe = entry.Recipe; } // Then the user's steps are all that's needed.
         recipe = recipe with { Name = entry.Recipe.Name, Summary = entry.Recipe.Summary, Category = recipe.Category.Count > 0 ? recipe.Category : entry.Recipe.Category, Tags = entry.Recipe.Tags, Opens = entry.Recipe.Opens };
         if (entry.Choices.Steps is { } own) recipe = own.Into(recipe, System);
@@ -522,7 +526,7 @@ public sealed partial class Library
         Directory.CreateDirectory(folder);
         try
         {
-            Recipe recipe = TypeBook.Bundled.Work(Project.In(folder, link, release, builder.SourceOf(ask).Peek(link, release, folder, TypeBook.Bundled.Wanted(), say, cancel)), System);
+            Recipe recipe = TypeBook.Known.Work(Project.In(folder, link, release, builder.SourceOf(ask).Peek(link, release, folder, TypeBook.Known.Wanted(), say, cancel)), System);
             return (recipe with { Name = Free(recipe.Name, link) }, releases);
         }
         finally { Files.Delete(folder); }
@@ -711,7 +715,7 @@ public sealed partial class Library
         }
         if (Settings.CheckFiles && !sure && entry.Installed != null && LookOver(entry) is { Count: > 0 } odd) throw new NotOurs(entry.Recipe.Name, odd);
         if (entry.Exe == null || !File.Exists(entry.Exe)) throw new Problem(Lang.Library.NotInstalled(entry.Recipe.Name));
-        if (Games.Rom(entry.Exe)) { Play(entry, sure); return; }
+        if (Opening.Needed(entry.Exe)) { Hand(entry, sure); return; }
         if (entry.Kind == Kinds.Command)
         {
             using (Process.Start(Terminal(entry))) { }

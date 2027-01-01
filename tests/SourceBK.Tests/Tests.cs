@@ -3,6 +3,15 @@ using SourceBK;
 
 // A small runner of our own: no packages to trust, and it runs anywhere .NET does.
 int count = 0, failures = 0;
+if (OperatingSystem.IsWindows() && args is ["nowhere-ordinary", var told])
+{
+    List<string> lines = [];
+    try { Doors.Nowhere((what, got, wanted) => lines.Add($"{what}\t{got}\t{wanted}"), Path.Combine(Path.GetDirectoryName(told)!, "home"), $"someone ordinary ({new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator)})"); }
+    catch (Exception ex) { lines.Add(ex.ToString()); }
+    File.WriteAllLines(told, lines);
+    File.WriteAllText(told + ".done", "");
+    return 0;
+}
 string temp = Path.Combine(Path.GetTempPath(), "sourcebk tests"); // With a space, like many user names.
 Files.Delete(temp);
 Directory.CreateDirectory(temp);
@@ -119,12 +128,14 @@ Group("swapping", () => Mine.Swapping(Equal, Path.Combine(temp, "swapping")));
 Group("editing", () => Mine.Editing(Equal, Path.Combine(temp, "editing")));
 Group("odd", () => Mine.Watching(Equal, Path.Combine(temp, "odd")));
 Group("ahead", () => Mine.Coming(Equal, Path.Combine(temp, "ahead")));
+if (windows) Group("nowhere", () => { Doors.Nowhere(Equal, Path.Combine(temp, "nowhere"), "an administrator"); Doors.Ordinary(Equal, Path.Combine(temp, "ordinary")); });
 Group("links", () => Doors.Linked(Equal, Path.Combine(temp, "links")));
 Group("door", () => { Doors.Words(Equal); Doors.Through(Equal, Path.Combine(temp, "door")); });
 Group("news", () => { Telling.Read(Equal); Telling.Between(Equal, Path.Combine(temp, "news")); });
 Group("locked", () => Lockers.Kept(Equal, Path.Combine(temp, "locked")));
 Group("fixing", () => { Fixings.Helps(Equal); Fixings.Reads(Equal); Fixings.Stops(Equal, Path.Combine(temp, "fixing")); Fixings.Owns(Equal, Path.Combine(temp, "owns")); });
-Group("games", () => { Playing.Kind(Equal, Path.Combine(temp, "kinds of games")); Playing.Roms(Equal, Path.Combine(temp, "roms")); });
+Group("plugins", () => Plugs.All(Equal, Path.Combine(temp, "plugins")));
+Group("open with", () => { Hands.Kind(Equal, Path.Combine(temp, "kinds of files")); Hands.Roms(Equal, Path.Combine(temp, "files for others")); });
 Group("extensions", () => { Used.Allowed(Equal); Used.Extending(Equal, Path.Combine(temp, "extensions")); });
 Group("add-ons", () => Used.Adding(Equal, Path.Combine(temp, "add-ons")));
 Group("fonts", () => Used.Fonts(Equal, Path.Combine(temp, "fonts")));
@@ -212,7 +223,7 @@ void VersionChecks()
 
 void Recipes()
 {
-    foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "recipes"), "*.json"))
+    foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "plugins", "tested", "recipes"), "*.json"))
     {
         Recipe recipe = Recipe.Parse(File.ReadAllText(file));
         Equal($"{recipe.Name} survives saving", Builder.Print(Recipe.Parse(Json.Text(recipe))), Builder.Print(recipe));
@@ -230,7 +241,7 @@ void Recipes()
     Refused("a newer format", () => Recipe.Parse(Text().Replace("\"recipe\":1", "\"recipe\":2")));
     Refused("no name", () => Recipe.Parse(Text().Replace("Test", "///")));
     Refused("broken file", () => Recipe.Parse("{"));
-    RecipeBook book = RecipeBook.Bundled;
+    RecipeBook book = RecipeBook.Known;
     foreach (string link in new[] { "https://github.com/aseprite/aseprite", "github.com/Aseprite/aseprite/", "https://www.github.com/aseprite/aseprite.git", "https://github.com/aseprite/aseprite/releases/tag/v1.3.18", "Aseprite" })
         Equal(link, book.For(link)?.Name, "Aseprite");
     Equal("no recipe", book.For("https://github.com/someone/else"), null);

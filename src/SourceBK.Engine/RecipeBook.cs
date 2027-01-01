@@ -1,20 +1,20 @@
 namespace SourceBK;
 
-/// <summary>The recipes that come with SourceBK, found by the link they build.</summary>
-public sealed class RecipeBook(string folder)
+/// <summary>The recipes of all plugins in use, found by the link they build. SourceBK's own come first, and only those are tested.</summary>
+public sealed class RecipeBook(IReadOnlyList<(string Folder, string? Plugin)> folders)
 {
-    public static RecipeBook Bundled => new(Home.Shipped("recipes"));
+    public static RecipeBook Known => new([.. Plugins.On.OrderBy(p => !p.Ours).Select(p => (p.Recipes, p.Ours ? null : p.About.Name))]);
 
     public IEnumerable<Recipe> All()
     {
-        if (!Directory.Exists(folder)) yield break;
-        foreach (string file in Directory.GetFiles(folder, "*.json").Order(StringComparer.Ordinal))
-        {
-            Recipe? recipe = null;
-            try { recipe = Recipe.Parse(File.ReadAllText(file)); }
-            catch (Problem) { } // One bad file must not hide the rest.
-            if (recipe != null) yield return recipe;
-        }
+        foreach ((string folder, string? plugin) in folders.Where(f => Directory.Exists(f.Folder)))
+            foreach (string file in Directory.GetFiles(folder, "*.json").Order(StringComparer.Ordinal))
+            {
+                Recipe? recipe = null;
+                try { recipe = Recipe.Parse(File.ReadAllText(file)) with { Type = null, Found = null, Plugin = plugin }; }
+                catch (Problem) { } // One bad file must not hide the rest.
+                if (recipe != null) yield return recipe;
+            }
     }
 
     public Recipe? For(string link) => Address.Local(link) ? null : All().FirstOrDefault(r => Same(r.Source, link)) ?? All().FirstOrDefault(r => r.Name.Equals(link.Trim(), StringComparison.OrdinalIgnoreCase));

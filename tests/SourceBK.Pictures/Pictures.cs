@@ -196,7 +196,7 @@ shell.Home();
 Click("Update now");
 Done();
 Picture("changed after it came out");
-library.Add(RecipeBook.Bundled.For("Pixelorama")!);
+library.Add(RecipeBook.Known.For("Pixelorama")!);
 shell.Home();
 Picture("list with a question");
 library.Remove(library.Find("pixelorama")!);
@@ -284,7 +284,7 @@ Picture("stays");
 
 // More than one
 made.Broken = false;
-Entry second = library.Look(library.Add(RecipeBook.Bundled.For("Aseprite")!)).Entry;
+Entry second = library.Look(library.Add(RecipeBook.Known.For("Aseprite")!)).Entry;
 Write(Path.Combine(second.Folder.App, "aseprite"), "x");
 Write(Path.Combine(second.Folder.App, ProgramFolder.Record), Json.Text(new Built { Name = "Aseprite", Version = "v1.3.18.7", System = library.System, Recipe = Builder.Print(second.Recipe), Start = "aseprite", Date = DateTimeOffset.UtcNow }));
 shell.Home();
@@ -1347,22 +1347,52 @@ Picture("extension, it wants more", 1000);
 Check("a version that wants more asks", Has(Lang.Extensions.Wants("Dimmer 5.0")) && Has("Talk to programs on your PC") && Has(Lang.Extensions.Allow));
 Browser.Instead = null;
 
-// A game for a console. Another program plays it, here one from the library
-Finished(Put("Tiny City", Kinds.Game, ["Games"], [], "v4.9", "v4.9"), null, ("tiny-city.gbc", "x"));
-Built city = ProgramFolder.BuiltIn(library.Find("tiny-city")!.Folder.App)!;
-Write(Path.Combine(library.Find("tiny-city")!.Folder.App, ProgramFolder.Record), Json.Text(city with { Start = "tiny-city.gbc" }));
-shell.Open(shell.PageOf("tiny-city"));
-Check("a game is played, not opened", Has("Play Tiny City"));
-Click("Play Tiny City");
+// A file that another program opens, here one from the library
+Finished(Put("Ledger", Kinds.Opened, ["Office and writing"], [], "v4.9", "v4.9"), null, ("ledger.jar", "x"));
+Built ledger = ProgramFolder.BuiltIn(library.Find("ledger")!.Folder.App)!;
+Write(Path.Combine(library.Find("ledger")!.Folder.App, ProgramFolder.Record), Json.Text(ledger with { Start = "ledger.jar" }));
+shell.Open(shell.PageOf("ledger"));
+Click("Open Ledger");
 Wait(1);
-Picture("game, nothing plays it", 700);
-Check("the first time, it asks what plays it", Has(Lang.Games.PlaysIn("Game Boy Color")) && Has(Lang.Games.Pick));
-library.Plays("a.gbc", null, library.Players().First().Id);
-shell.Open(shell.PageOf("tiny-city", Part.Launch));
+Picture("open with, nothing picked", 700);
+Check("the first time, it asks what opens it", Has(Lang.Opening.Title(".jar files")) && Has(Lang.Opening.Pick));
+library.OpenWith("a.jar", null, library.Openers().First().Id);
+shell.Open(shell.PageOf("ledger", Part.Launch));
 Wait(1);
-Picture("game, played by another program", 700);
-Check("then it's known for all of them", Has(Lang.Games.Play) && !Has(Lang.Games.PlaysIn("Game Boy Color")));
-library.Plays("a.gbc", null);
+Picture("open with, picked", 700);
+Check("then it's known for all of them", Has(Lang.Programs.Open) && !Has(Lang.Opening.Title(".jar files")));
+library.OpenWith("a.jar", null);
+
+// Plugins: those that come along, and one that someone else has made
+shell.Go(Tab.Plugins);
+Wait(1);
+Picture("plugins", 900);
+Check("the plugins are there", Has("Console games") && Has("Tested programs") && Has("Add-ons for other programs") && Has(Lang.Plugins.FromFolder) && !Has(Lang.Plugins.PutBack));
+Click(Lang.Plugins.Switch("Console games"));
+Wait(1);
+Check("one can be switched off", !library.Settings.Plugins.ContainsKey("tested") && library.Settings.Plugins.GetValueOrDefault("games") == Plugins.Off && !Toolbox.Catalog.ContainsKey("rgbds"));
+Click(Lang.Plugins.MoreAbout("Console games"));
+Wait(1);
+Picture("plugin, what's in it", 900);
+Check("its page says what's in it", Has(Lang.Plugins.Opens) && Has("RGBDS") && Has("github.com") && Has(Lang.Plugins.GoesOn));
+Click(Lang.Common.Remove);
+Wait(1);
+Picture("plugins, one removed", 900);
+Check("a removed one can be put back", Has(Lang.Plugins.PutBack) && library.Settings.Plugins.GetValueOrDefault("games") == Plugins.Removed);
+Click(Lang.Plugins.PutBack);
+Wait(1);
+Check("and is in use again", Plugins.On.Any(p => p.Id == "games") && !Has(Lang.Plugins.PutBack));
+string made = Path.Combine(temp, "Recipes for teachers");
+Write(Path.Combine(made, "plugin.json"), """{ "plugin": 1, "name": "For teachers", "about": "Programs for the classroom, and the files of an old quiz program.", "by": "Someone", "number": "1.2", "opens": { ".quiz": "quizzes" } }""");
+Write(Path.Combine(made, "recipes", "quiz.json"), """{ "recipe": 1, "name": "Quiz Maker", "source": "https://github.com/someone/quiz-maker", "builds": { "windows-x64": { "steps": ["cmake --build ."], "start": "quiz.exe" } } }""");
+shell.Open(new PluginPage(Plugins.Peek(library.Home, made), made));
+Wait(1);
+Picture("plugin of someone else, before it's added", 900);
+Check("it says that it's someone else's", Has(Lang.Plugins.NotOurs) && Has("Quiz Maker") && Plugins.All.Count == 3);
+Click(Lang.Plugins.AddIt);
+Wait(1);
+Check("then it's there", Plugins.On.Any(p => p.Id == "for-teachers") && Has("For teachers"));
+library.Remove(Plugins.All.First(p => p.Id == "for-teachers"));
 
 // An add-on that goes into two of the user's projects
 Finished(Put("Talker", Kinds.AddOn, ["Development"], [], "v4.9", "v4.9"), "godot", ("addons/talker/plugin.cfg", "x"), ("addons/talker/talker.gd", "x"));

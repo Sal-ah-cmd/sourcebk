@@ -30,7 +30,7 @@ sealed class SetupPage : Page
 
     public override Control Body()
     {
-        recipes = [.. RecipeBook.Bundled.All().Where(r => r.For(Library.System) != null)];
+        recipes = [.. RecipeBook.Known.All().Where(r => r.For(Library.System) != null)];
         foreach (Control kept in new Control[] { box, room, gets }) (kept.Parent as Panel)?.Children.Remove(kept);
         List<Control> rows = [];
         foreach (Recipe recipe in recipes)

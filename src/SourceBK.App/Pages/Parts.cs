@@ -190,7 +190,7 @@ sealed class CustomizePart : Page
         string? note = !own ? null : entry.Installed == null ? Lang.Own.NotBuilt : !Own.Fits(entry.Folder.App, entry.Installed, entry.Folder, entry.Choices) ? Lang.Own.Later : worn.Why != null && entry.Choices.IconInside != false ? Lang.Own.OnlyOutside(Lang.Own.Why(worn.Why)) : null;
         return Ui.Column(16, Ui.Heading(Lang.Own.Icon), icons, note == null ? null : Ui.Note(Ui.Text(note)),
             !own ? null : Ui.Rows([Ui.Setting(Lang.Own.Inside, Lang.Own.InsideAbout, Ui.Switch(Lang.Own.Inside, entry.Choices.IconInside != false, on => Wear(e => Library.Wear(e, c => c with { IconInside = on ? null : false }))))]),
-            Ui.Quiet(Lang.Own.Kept), Theirs(entry), Ui.Rows([Ui.Setting(Lang.Kind.Title, Lang.Kind.About, Ui.Dropdown([.. Kinds.All.Select(k => (Lang.Kind.One(k), k))], entry.Kind, Be))]), Sorting(entry));
+            Ui.Quiet(Lang.Own.Kept), Theirs(entry), Ui.Rows([Ui.Setting(Lang.Kind.Title, Lang.Kind.About, Ui.Dropdown([.. Kinds.All.Concat(entry.Kind == Kinds.Opened ? [Kinds.Opened] : []).Select(k => (Lang.Kind.One(k), k))], entry.Kind, Be))]), Sorting(entry));
     }
 
     /// <summary>The program's files that the user has put their own in place of.</summary>
@@ -340,7 +340,7 @@ sealed class LaunchPart : Page
     {
         if (Library.Find(id, true) is not { } entry) return Ui.Text(Lang.Common.NotHere);
         if (entry.Kind == Kinds.Files) return Ui.Note(Ui.Text(Lang.Kind.NothingToStart), Ui.Flow(Ui.Button(Lang.Kind.OpenFolder, () => Rows.Open(Shell, entry))));
-        if (Games.Rom(entry.Exe)) return PlayPart.Body(Redraw, Shell, entry, entry.Exe!);
+        if (Opening.Needed(entry.Exe)) return OpenWithPart.Body(Redraw, Shell, entry, entry.Exe!);
         if (entry.Kind == Kinds.Command) return Terminal(entry);
         (options.Parent as Panel)?.Children.Remove(options);
         Choices now = entry.Choices;

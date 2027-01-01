@@ -21,7 +21,7 @@ public sealed class Project(string link, string release, IReadOnlyList<string> f
     });
 
     /// <summary>Files that say how a project is built. Pointing at one means the folder it's in.</summary>
-    public static readonly Regex[] Names = [.. new[] { "CMakeLists.txt", "project.godot", "SConstruct", "SConstruct.py", "package.json", "manifest.json", "blender_manifest.toml", "*.sln", "*.slnx", "*.csproj", "*.fsproj", "*.vbproj" }.Select(Pattern)];
+    public static readonly Regex[] Names = [.. new[] { "CMakeLists.txt", "project.godot", "SConstruct", "SConstruct.py", "package.json", "manifest.json", "blender_manifest.toml", "Cargo.toml", "go.mod", "pyproject.toml", "setup.py", "*.sln", "*.slnx", "*.csproj", "*.fsproj", "*.vbproj" }.Select(Pattern)];
 
     public string Name => Address.Name(link);
 
@@ -96,6 +96,7 @@ public sealed partial record ProjectType
     public string Name { get; set; } = "";
     public string Summary { get; set; } = "";
     public string Kind { get; set; } = Kinds.App;
+    public string Category { get; set; } = "";     // What such projects are usually for. It only counts if the project doesn't say so itself.
     public int Order { get; set; } = 100;
     public List<string> Unless { get; set; } = []; // It's another kind if one of these files is there. Programs can bring along an extension, an add-on or a font.
     public Dictionary<string, Reading> Read { get; set; } = [];
@@ -145,13 +146,10 @@ public sealed partial record ProjectType
         string summary = values.GetValueOrDefault("summary", ""), name = values.GetValueOrDefault("name", project.Name);
         if (new Recipe { Name = name }.Id.Length is 0 or > 60) name = project.Name; // In signs that no folder can be called by.
         List<string> category = Categories.Of(project);
-        string kind = Fill(Kind, values);
-        if (kind == Kinds.Game && category.Count > 0 && !category.Contains(Categories.Games)) kind = Kinds.App; // It says itself that it's for something else.
-        if (kind == Kinds.App && category.Contains(Categories.Games)) kind = Kinds.Game;
-        if (kind == Kinds.Game && category.Count == 0) category = [Categories.Games];
+        if (category.Count == 0 && Fill(Category, values) is var usual && Categories.Known.Contains(usual)) category = [usual];
         Recipe recipe = new()
         {
-            Name = name, Type = Name, Kind = kind, Category = category, Found = Found(model, values, ours), Source = project.Link, License = project.License,
+            Name = name, Type = Name, Kind = Kind, Category = category, Found = Found(model, values, ours), Source = project.Link, License = project.License,
             Summary = summary.Length is > 0 and <= 90 ? summary : Address.Local(project.Link) ? Address.Show(project.Link) : new Uri(project.Link) is var uri ? $"{uri.Host}/{uri.AbsolutePath.Trim('/')}" : "", Builds = new() { [system] = build },
         };
         return Recipe.Parse(Json.Text(recipe), true); // Through the same checks as any other recipe.
@@ -221,19 +219,27 @@ public sealed partial record ProjectType
     static string Group(Match m) => m.Groups.Cast<Group>().Skip(1).FirstOrDefault(g => g.Success)?.Value ?? m.Value;
 }
 
-/// <summary>The kinds of projects SourceBK knows.</summary>
-public sealed class TypeBook(string folder)
+/// <summary>The kinds of projects SourceBK knows: its own, and those of the plugins in use.</summary>
+public sealed class TypeBook(IReadOnlyList<string> folders)
 {
-    public static TypeBook Bundled => new(Home.Shipped("types"));
+    static string Own => Home.Shipped("types");
+    public static TypeBook Known => new([Own, .. Plugins.On.Select(p => p.Types)]);
 
     public List<ProjectType> All() =>
-        !Directory.Exists(folder) ? [] : [.. Directory.GetFiles(folder, "*.json").Order(StringComparer.Ordinal).Select(f => Whole(Json.Read(File.ReadAllText(f), Json.Default.ProjectType))).OrderBy(t => t.Order)];
+        [.. folders.Where(Directory.Exists).SelectMany(d => Directory.GetFiles(d, "*.json").Order(StringComparer.Ordinal).Select(f => Whole(Json.Read(File.ReadAllText(f), Json.Default.ProjectType), d))).OrderBy(t => t.Order)];
 
-    /// <summary>With what it shares with other types in its place.</summary>
-    ProjectType Whole(ProjectType type) => !type.Read.Values.Any(r => r.With != null) ? type : type with
+    /// <summary>With what it shares with other types in its place. A plugin can use SourceBK's, too.</summary>
+    static ProjectType Whole(ProjectType type, string folder) => !type.Read.Values.Any(r => r.With != null) ? type : type with
     {
-        Read = type.Read.SelectMany(r => r.Value.With == null ? [r] : Json.Read(File.ReadAllText(Path.Combine(folder, "shared", r.Value.With + ".json")), Json.Default.DictionaryStringReading).AsEnumerable()).ToDictionary(),
+        Read = type.Read.SelectMany(r => r.Value.With == null ? [r] : Json.Read(File.ReadAllText(Shared(folder, r.Value.With)), Json.Default.DictionaryStringReading).AsEnumerable()).ToDictionary(),
     };
+
+    static string Shared(string folder, string name)
+    {
+        if (!Regex.IsMatch(name, "^[a-z0-9-]{1,40}$")) throw new Problem(Lang.Plugins.NoShared(name));
+        string here = Path.Combine(folder, "shared", name + ".json"), own = Path.Combine(Own, "shared", name + ".json");
+        return File.Exists(here) ? here : File.Exists(own) ? own : throw new Problem(Lang.Plugins.NoShared(name));
+    }
 
     /// <summary>The files a look at a project needs. Everything else can wait until it's really built.</summary>
     public List<string> Wanted() => [.. All().SelectMany(t => t.Read.Values).SelectMany(r => r.First.Prepend(r)).Where(r => r.Find.Count > 0 || r.Take == "text").SelectMany(r => r.In).Select(Anywhere).OfType<string>().Concat(Categories.Files).Append("*.md").Append("LICENSE*").Append("COPYING*").Append("EULA*").Append(".github/workflows/*.yml").Append(".github/workflows/*.yaml").Distinct()];
@@ -251,6 +257,13 @@ public sealed class TypeBook(string folder)
         foreach (ProjectType type in All())
             try { if (type.Work(project, system) is { } recipe) return recipe; }
             catch (Problem ex) { why ??= ex; }
+        // It may be something that a plugin knows which the user has switched off.
+        if (why == null && Plugins.With(p => new TypeBook([p.Types]).All().Exists(t => Fits(t, project, system))) is { } off) throw new Problem(Lang.Plugins.Could(project.Name, off.About.Name));
         throw why ?? new Problem(Lang.Recipe.Unrecognized(project.Name, All().Select(t => t.Summary).Distinct()));
+    }
+    static bool Fits(ProjectType type, Project project, string system)
+    {
+        try { return type.Work(project, system) != null; }
+        catch (Problem) { return false; }
     }
 }

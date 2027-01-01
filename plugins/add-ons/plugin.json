@@ -1,0 +1,34 @@
+{
+  "plugin": 1,
+  "name": "Add-ons for other programs",
+  "about": "Builds what other programs are extended with, and puts it where they look for it.",
+  "by": "SourceBK",
+  "number": "1.0",
+  "hosts": [
+    {
+      "id": "godot",
+      "name": "Godot",
+      "mark": "project.godot"
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "program": "blender.exe"
+    },
+    {
+      "id": "krita",
+      "name": "Krita",
+      "program": "krita.exe"
+    },
+    {
+      "id": "aseprite",
+      "name": "Aseprite",
+      "program": "aseprite.exe"
+    },
+    {
+      "id": "vscode",
+      "name": "VS Code",
+      "program": "Code.exe"
+    }
+  ]
+}

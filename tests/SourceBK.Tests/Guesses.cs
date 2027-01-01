@@ -6,7 +6,7 @@ static class Guesses
     public static Project Made(Dictionary<string, string> files, string link = "https://example.com/someone/paint-box", string release = "v1.2") =>
         new(link, release, [.. files.Keys], f => files.GetValueOrDefault(f));
 
-    public static BuildEntry Work(Dictionary<string, string> files, string link = "https://example.com/someone/paint-box") => TypeBook.Bundled.Work(Made(files, link), "windows-x64").Builds["windows-x64"];
+    public static BuildEntry Work(Dictionary<string, string> files, string link = "https://example.com/someone/paint-box") => TypeBook.Known.Work(Made(files, link), "windows-x64").Builds["windows-x64"];
 
     public static void Yamls(Action<string, object?, object?> equal)
     {
@@ -178,7 +178,7 @@ static class Guesses
         string Pnpm(string lockfile, string more = "") => Work(new() { ["package.json"] = package[..^1] + $", {more} \"x\": 1 }}", ["pnpm-lock.yaml"] = lockfile }).Tools["pnpm"];
         equal("the pnpm that a project was made with", string.Join(' ', Pnpm(locks, "\"packageManager\": \"pnpm@10.2.0\","), Pnpm(locks, "\"packageManager\": \"pnpm@12.2.0\","), Pnpm(locks, "\n  \"pnpm\": { \"overrides\": {} },"),
             Pnpm("lockfileVersion: '6.0'\n\npackages:\n\n  /electron@40.1.2:\n    x: 1\n"), Pnpm("lockfileVersion: 5.4\n\npackages:\n\n  /electron/40.1.2:\n    x: 1\n")), "10^ 11^ 10^ 8^ 7^");
-        string Named(string name) => TypeBook.Bundled.Work(Made(new() { ["package.json"] = package.Replace("Paint Box", name), ["package-lock.json"] = "\"node_modules/electron\": { \"version\": \"40.1.2\" }" }, "https://example.com/someone/paint-box"), "windows-x64").Name;
+        string Named(string name) => TypeBook.Known.Work(Made(new() { ["package.json"] = package.Replace("Paint Box", name), ["package-lock.json"] = "\"node_modules/electron\": { \"version\": \"40.1.2\" }" }, "https://example.com/someone/paint-box"), "windows-x64").Name;
         equal("a name that no folder can have, and one in numbers", $"{Named("\u30DA\u30A4\u30F3\u30C8")}, {Named("\\u0050aint \\u0042ox")}", "paint-box, Paint Box");
         refused("Electron without a list of its parts", () => Work(new() { ["package.json"] = package }));
 
@@ -228,10 +228,10 @@ static class Guesses
 
         refused("nothing it knows", () => Work(new() { ["README.md"] = "hello" }));
         // Whatever a project writes into its files, it only ever fills in a blank.
-        equal("quotes can't end a word", TypeBook.Bundled.Work(Made(new() { ["project.godot"] = godot, ["export_presets.cfg"] = "name=\"a' --script evil 'b\"\nplatform=\"Windows Desktop\"" }), "windows-x64").Builds["windows-x64"].Steps[1].Run.Contains("evil"), true);
-        equal("nor start another", Runner.Words(TypeBook.Bundled.Work(Made(new() { ["project.godot"] = godot, ["export_presets.cfg"] = "name=\"a{version}\"\nplatform=\"Windows Desktop\"" }), "windows-x64").Builds["windows-x64"].Steps[1].Run)[5], "Windows Desktop");
+        equal("quotes can't end a word", TypeBook.Known.Work(Made(new() { ["project.godot"] = godot, ["export_presets.cfg"] = "name=\"a' --script evil 'b\"\nplatform=\"Windows Desktop\"" }), "windows-x64").Builds["windows-x64"].Steps[1].Run.Contains("evil"), true);
+        equal("nor start another", Runner.Words(TypeBook.Known.Work(Made(new() { ["project.godot"] = godot, ["export_presets.cfg"] = "name=\"a{version}\"\nplatform=\"Windows Desktop\"" }), "windows-x64").Builds["windows-x64"].Steps[1].Run)[5], "Windows Desktop");
         equal("license: the one named first", Made(new() { ["LICENSE"] = "GNU GENERAL PUBLIC LICENSE\nVersion 2, June 1991\n use the GNU Lesser General Public License instead" }).License, "GPL 2");
-        foreach (ProjectType type in TypeBook.Bundled.All())
+        foreach (ProjectType type in TypeBook.Known.All())
             foreach (string tool in type.Builds.Values.SelectMany(b => b.Tools.Keys)) equal($"{type.Name} needs a known tool: {tool}", Toolbox.Catalog.ContainsKey(tool), true);
     }
 

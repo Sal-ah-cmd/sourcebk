@@ -56,7 +56,11 @@ public sealed class Toolbox(Home home, string system)
 {
     const string Prints = ".fingerprints.json";
 
-    public static readonly Dictionary<string, Tool> Catalog = Load();
+    /// <summary>The tools that SourceBK brings itself.</summary>
+    public static readonly Dictionary<string, Tool> Own = Load();
+
+    /// <summary>Those, and the ones of all plugins in use.</summary>
+    public static IReadOnlyDictionary<string, Tool> Catalog => Plugins.Tools;
 
     static Dictionary<string, Tool> Load()
     {
@@ -83,7 +87,7 @@ public sealed class Toolbox(Home home, string system)
     public static HashSet<string> Sites(BuildEntry build, Choices choices, bool scripts) =>
         new(build.Tools.Keys.Select(k => Catalog.GetValueOrDefault(k)).OfType<Tool>().SelectMany(t => (t.Sites ?? []).Concat(scripts ? t.ScriptSites ?? [] : [])).Concat(build.Sites ?? []).Concat(choices.Sites), StringComparer.OrdinalIgnoreCase);
 
-    static Tool Named(string key) => Catalog.GetValueOrDefault(key) ?? throw new Problem(Lang.Tools.Unknown(key));
+    static Tool Named(string key) => Catalog.GetValueOrDefault(key) ?? throw new Problem(Plugins.With(p => p.Tools.ContainsKey(key)) is { } off ? Lang.Plugins.NeededFor(off.Tools[key].Name, off.About.Name) : Lang.Tools.Unknown(key));
 
     static (ToolVersion Version, Portable Get)? Pick(Tool tool, string wanted, string system)
     {

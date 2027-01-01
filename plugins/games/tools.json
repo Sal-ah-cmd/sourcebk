@@ -1,0 +1,79 @@
+{
+  "rgbds": {
+    "name": "RGBDS",
+    "versions": [
+      {
+        "version": "1.0.5",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/gbdev/rgbds/releases/download/v1.0.5/rgbds-win64.zip",
+            "sha256": "3d7dda693251331fe851acc565fc7f24fb29a10877bf8d108b635cf34159b735",
+            "megabytes": 1,
+            "bin": ".",
+            "exe": "rgbasm.exe"
+          }
+        }
+      },
+      {
+        "version": "0.9.4",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/gbdev/rgbds/releases/download/v0.9.4/rgbds-win64.zip",
+            "sha256": "b2d37509cdff775817248bb3652eca87ea1c66bc1dc96cfe26f8ced3defacb55",
+            "megabytes": 1,
+            "bin": ".",
+            "exe": "rgbasm.exe"
+          }
+        }
+      },
+      {
+        "version": "0.8.0",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/gbdev/rgbds/releases/download/v0.8.0/rgbds-0.8.0-win64.zip",
+            "sha256": "ac1f625dfc4049bbdc67078a66b878d4b9deb9d2fd4ea715f75d56caaa4f6efc",
+            "megabytes": 1,
+            "bin": ".",
+            "exe": "rgbasm.exe"
+          }
+        }
+      },
+      {
+        "version": "0.7.0",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/gbdev/rgbds/releases/download/v0.7.0/rgbds-0.7.0-win64.zip",
+            "sha256": "6873de11c65143333af02090921658be320dc604c75c4f53f558a3186888b5e9",
+            "megabytes": 1,
+            "bin": ".",
+            "exe": "rgbasm.exe"
+          }
+        }
+      },
+      {
+        "version": "0.6.1",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/gbdev/rgbds/releases/download/v0.6.1/rgbds-0.6.1-win64.zip",
+            "sha256": "3cae18202a0672152063e49b935ddb9d754f7c2146447bab8aec875be7b866cf",
+            "megabytes": 1,
+            "bin": ".",
+            "exe": "rgbasm.exe"
+          }
+        }
+      },
+      {
+        "version": "0.5.2",
+        "get": {
+          "windows-x64": {
+            "from": "https://github.com/gbdev/rgbds/releases/download/v0.5.2/rgbds-0.5.2-win64.zip",
+            "sha256": "36907be26993876b1cacf320d6db18436eabe045ae731a09a183183a9f9591c8",
+            "megabytes": 1,
+            "bin": ".",
+            "exe": "rgbasm.exe"
+          }
+        }
+      }
+    ]
+  }
+}
