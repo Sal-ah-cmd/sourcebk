@@ -267,7 +267,7 @@ A plugin is a folder of text files. Nothing in it runs by itself. SourceBK comes
 | Add-ons for other programs | How to build them, and where each program looks for them |
 | Console games | How to build Game Boy games, and the files that games for consoles come in |
 
-What you've built with one goes on working while it's off, but can't be updated. You can add others from a folder or a zip. SourceBK shows what's in one and where it gets things from before it goes in. Getting one from a link, and keeping it up to date by itself, comes later. So do plugins that are programs of their own.
+What you've built with one goes on working while it's off, but can't be updated. You can add others from a folder or a zip. SourceBK shows what's in one and where it gets things from before it goes in. Getting one from a link, and keeping it up to date by itself, comes later. So do plugins that are programs of their own. If you take your library to another PC, plugins that you've added stay behind, so add them there again.
 
 | File | Meaning |
 |---|---|
