@@ -210,7 +210,7 @@ static class Loose
 
         Tar(tar, Entry(TarEntryType.Directory, "game/", ""), Entry(TarEntryType.RegularFile, "game/a.txt", "a"), Entry(TarEntryType.SymbolicLink, "game/l.txt", "a.txt"), Entry(TarEntryType.HardLink, "game/h.txt", "game/a.txt"));
         equal("a tar", Open(tar), "game: a.txt|h.txt|l.txt");
-        equal("a link in it is a small text file", $"{File.ReadAllText(Path.Combine(into, "game", "l.txt"))} {File.ReadAllText(Path.Combine(into, "game", "h.txt"))}", "a.txt a");
+        equal("a link in it is a copy of what it leads to", $"{File.ReadAllText(Path.Combine(into, "game", "l.txt"))} {File.ReadAllText(Path.Combine(into, "game", "h.txt"))}", "a a");
         Tar(tar, Entry(TarEntryType.SymbolicLink, "way", temp), Entry(TarEntryType.RegularFile, "way/out.txt", "x"));
         refused("a tar that writes through its own link", () => Open(tar));
         equal("and nothing got out", File.Exists(Path.Combine(temp, "out.txt")), false);
