@@ -101,6 +101,7 @@ static class InBackground
                 catch (Exception ex) when (ex is Problem or IOException or UnauthorizedAccessException) { Log($"{locked.Recipe.Name} couldn't be let out: {ex.Message}"); }
             Apart.Alone = true; // Their shortcuts have to do without SourceBK from now on.
             library.Shortcuts();
+            if (!Directory.EnumerateFileSystemEntries(Here.Root).Any()) Directory.Delete(Here.Root); // Nothing was ever built, or all of it is gone already.
             return 0;
         }
         foreach (Entry entry in library.Programs())

@@ -85,7 +85,12 @@ cmd /c 'echo x>nul && echo fine' | ForEach-Object { Check 'NUL is what it always
 Check 'no drives are left' (-not (Test-Path 'B:\') -and -not (Test-Path 'T:\'))
 
 Start-Process "$app\SourceBK.exe" '--goodbye', '--everything' -Wait
+if (Test-Path $home2) { Get-ChildItem $home2 -Recurse -Force | Select-Object -First 20 | ForEach-Object { "     Left over: $($_.FullName)" } }
+Check 'removing everything leaves nothing in the library' (-not (Test-Path $home2))
 Start-Process "$app\unins000.exe" '/VERYSILENT' -Wait
-Check 'and everything is gone' (-not (Test-Path $home2) -and -not (Test-Path "$app\plugins"))
+Start-Sleep 3 # The uninstaller goes on for a moment from a copy of itself.
+if (Test-Path $app) { Get-ChildItem $app -Recurse -Force | Select-Object -First 20 | ForEach-Object { "     Left over: $($_.FullName)" } }
+Check 'uninstalling takes the plugins along' (-not (Test-Path "$app\plugins"))
+Check 'and doesn''t make the library''s folder again' (-not (Test-Path $home2))
 if ($problems) { "$problems problems"; exit 1 }
 exit 0
