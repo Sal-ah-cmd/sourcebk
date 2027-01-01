@@ -27,6 +27,7 @@ int main(int count, char** words) {
     int is = has(count, words, "--short");
     if (has(count, words, "--abbrev-ref")) puts("HEAD");
     else if (has(count, words, "--is-inside-work-tree")) puts("true");
+    else if (has(count, words, "--git-dir")) puts(".git"); /* It isn't there, and those who ask only want to know when to look again. */
     else if (has(count, words, "--show") || has(count, words, "--git-")) return 128;
     else if (is) { int length = words[is][7] == '=' ? atoi(words[is] + 8) : 7; printf("%.*s\n", length < 4 || length > 40 ? 7 : length, commit); }
     else puts(commit);

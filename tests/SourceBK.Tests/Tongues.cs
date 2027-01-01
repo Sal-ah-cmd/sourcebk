@@ -16,6 +16,7 @@ static class Tongues
         equal("its steps", string.Join('|', build.Get.Concat(build.Steps)), "cargo fetch --locked|cargo install --path . --root {out} --locked --offline --no-track --force --jobs {jobs}");
         equal("nothing is set that it doesn't need", (build.Set.ContainsKey("RUSTC_BOOTSTRAP"), build.Set.ContainsKey("CMAKE_GENERATOR")), (false, false));
         equal("one of several parts", Path(Work(new() { ["Cargo.toml"] = "[workspace]\nmembers = [\"crates/*\"]\n", ["Cargo.lock"] = locked, ["crates/core/Cargo.toml"] = "[package]\nname = \"core\"\n", ["crates/core/src/lib.rs"] = "", ["crates/finder-cli/Cargo.toml"] = package, ["crates/finder-cli/src/main.rs"] = "", ["docs/Cargo.toml"] = package, ["docs/src/main.rs"] = "" })), "crates/finder-cli");
+        equal("one that names its main part", Path(Work(new() { ["Cargo.toml"] = "[workspace]\nmembers = [\"*\"]\ndefault-members = [\n  \"finder-term\"\n]\n", ["Cargo.lock"] = locked, ["finder-load/Cargo.toml"] = package, ["finder-load/src/main.rs"] = "", ["finder-term/Cargo.toml"] = package, ["finder-term/src/main.rs"] = "" })), "finder-term");
         equal("one that says where it begins", Path(Work(new() { ["Cargo.toml"] = package + "\n[[bin]]\nname = \"finder\"\npath = \"core/start.rs\"\n", ["Cargo.lock"] = locked, ["core/start.rs"] = "", ["tools/x/src/main.rs"] = "", ["tools/x/Cargo.toml"] = package })), ".");
         equal("a library isn't a program", Said(() => Work(new() { ["Cargo.toml"] = package, ["Cargo.lock"] = locked, ["src/lib.rs"] = "" })).Contains("Cargo.toml"), true);
         equal("without a list of its parts", Said(() => Work(new() { ["Cargo.toml"] = package, ["src/main.rs"] = "" })).Contains("Cargo.lock"), true);
@@ -50,7 +51,9 @@ static class Tongues
     {
         equal("the step that SourceBK does itself", (Crates.Does(new("cargo fetch --locked")), Crates.Does(new("cargo build"))), (OperatingSystem.IsWindows(), false));
         ProgramFolder folder = new Home(temp).Program("demo");
-        void Lock(string source, string more = "checksum = \"" + "3d7dda693251331fe851acc565fc7f24fb29a10877bf8d108b635cf34159b735\"\n") => Files.Write(Path.Combine(folder.Source, "Cargo.lock"), $"version = 4\n\n[[package]]\nname = \"demo\"\nversion = \"1.0.0\"\n\n[[package]]\nname = \"part\"\nversion = \"1.2.3\"\nsource = \"{source}\"\n{more}");
+        const string Print = "checksum = \"3d7dda693251331fe851acc565fc7f24fb29a10877bf8d108b635cf34159b735\"\n";
+        Files.Write(Path.Combine(folder.Source, "Cargo.toml"), "[package]\nname = \"demo\"\n");
+        void Lock(string source, string more = Print) => Files.Write(Path.Combine(folder.Source, "Cargo.lock"), $"version = 4\n\n[[package]]\nname = \"demo\"\nversion = \"1.0.0\"\n\n[[package]]\nname = \"part\"\nversion = \"1.2.3\"\nsource = \"{source}\"\n{more}");
         string Get() => Said(() => Crates.Get(folder, new GitSource(new Toolbox(new Home(temp), "windows-x64")), path => path, _ => { }, _ => { }, default));
         equal("without a list", Get(), Lang.Build.NoLock);
         Lock("registry+https://evil.example.org/index");

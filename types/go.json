@@ -8,8 +8,8 @@
     "mod": { "in": "go.mod", "take": "file" },
     "main": {
       "first": [
-        { "in": "*.go", "find": "\\A(?![\\s\\S]*^//go:build ignore)[\\s\\S]*^package main\\b", "take": "folder" },
-        { "in": ["cmd/*/*.go", "cmd/*.go", "src/*.go", "app/*.go"], "find": "\\A(?![\\s\\S]*^//go:build ignore)[\\s\\S]*^package main\\b", "take": "folder", "as": "./<it>" }
+        { "in": "*.go", "find": "\\A(?![\\s\\S]*^//go:build (?:ignore|tools|generate))[\\s\\S]*^package main\\b", "take": "folder" },
+        { "in": ["cmd/*/*.go", "cmd/*.go", "src/*.go", "app/*.go"], "find": "\\A(?![\\s\\S]*^//go:build (?:ignore|tools|generate))[\\s\\S]*^package main\\b", "take": "folder", "as": "./<it>" }
       ]
     },
     "c": { "in": "go.mod", "find": "^(?:require)?\\s*(?:fyne\\.io/fyne/v\\d|github\\.com/(?:mattn/go-sqlite3|webview/webview_go|veandco/go-sdl2|gen2brain/raylib-go/raylib|AllenDang/giu|go-gl/\\w+)) \\S+\\s*$", "take": "file", "as": "1", "or": "0" },

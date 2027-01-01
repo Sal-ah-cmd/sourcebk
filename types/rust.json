@@ -7,6 +7,7 @@
   "read": {
     "folder": {
       "first": [
+        { "in": "Cargo.toml", "find": "^default-members\\s*=\\s*\\[\\s*\"([\\w./-]+)\"" },
         { "in": "src/main.rs", "take": "file", "as": "." },
         { "in": "Cargo.toml", "find": "^\\[\\[bin\\]\\]", "take": "file", "as": "." },
         { "in": ["src/bin/*.rs", "src/bin/*/main.rs"], "take": "file", "as": "." },

@@ -22,18 +22,39 @@ static partial class Crates
     [GeneratedRegex(@"^source = ""git\+[^""]*""\r?\n", RegexOptions.Multiline)] private static partial Regex GitLine();
     [GeneratedRegex(@" \(git\+[^)""]*\)")] private static partial Regex GitMark();
     [GeneratedRegex(@"^\[package\]((?:(?!^\[).)*)", RegexOptions.Multiline | RegexOptions.Singleline)] private static partial Regex About();
-    [GeneratedRegex(@"^name\s*=\s*""([^""]+)""", RegexOptions.Multiline)] private static partial Regex NameLine();
+    [GeneratedRegex(@"^\s*name\s*=\s*""([^""]+)""", RegexOptions.Multiline)] private static partial Regex NameLine();
+    [GeneratedRegex(@"^[ \t]*\[patch\.(?:(?!^[ \t]*\[).)*", RegexOptions.Multiline | RegexOptions.Singleline)] private static partial Regex Patches();
+    [GeneratedRegex(@"^([ \t]*""?([A-Za-z0-9_-]+)""?\s*=\s*)\{([^{}\r\n]*\bgit\s*=\s*""([^""]+)""[^{}\r\n]*)\}", RegexOptions.Multiline)] private static partial Regex PatchLine();
+    [GeneratedRegex(@"\bpackage\s*=\s*""([^""]+)""")] private static partial Regex Package();
 
     static List<Part> Read(string text) => [.. Packages().Matches(text).Select(m => Facts().Matches(m.Groups[1].Value).DistinctBy(f => f.Groups[1].Value).ToDictionary(f => f.Groups[1].Value, f => f.Groups[2].Value))
         .Where(f => f.ContainsKey("source")).Select(f => new Part(f.GetValueOrDefault("name", ""), f.GetValueOrDefault("version", ""), f["source"], f.GetValueOrDefault("checksum", "")))];
 
     static string Plain(string text) => GitMark().Replace(GitLine().Replace(text, ""), "");
 
-    /// <summary>Downloading the source again brings the project's own list back. If its parts are still here, only that has to be changed again.</summary>
+    // Both are changed further down. What they were before and after that is kept, because downloading the source again brings the project's own back.
+    static readonly string[] Changed = ["Cargo.lock", "Cargo.toml"];
+    static string Kept(ProgramFolder program) => Path.Combine(program.Given, "crates");
+
+    /// <summary>What the project itself has in one of its files.</summary>
+    static string Own(ProgramFolder program, string name)
+    {
+        string now = File.ReadAllText(Path.Combine(program.Source, name)), before = Path.Combine(Kept(program), name + ".before"), after = Path.Combine(Kept(program), name + ".after");
+        return File.Exists(after) && File.Exists(before) && File.ReadAllText(after) == now ? File.ReadAllText(before) : now;
+    }
+
+    static void Change(ProgramFolder program, string name, string before, string after)
+    {
+        Files.Write(Path.Combine(Kept(program), name + ".before"), before);
+        Files.Write(Path.Combine(Kept(program), name + ".after"), after);
+        Files.Write(Path.Combine(program.Source, name), after);
+    }
+
+    /// <summary>If its parts are still here from last time, only those files have to be changed again.</summary>
     public static void Again(ProgramFolder program)
     {
-        string file = Path.Combine(program.Source, "Cargo.lock"), kept = Path.Combine(program.Given, "crates"), old = Path.Combine(kept, "Cargo.lock"), changed = Path.Combine(kept, "changed.txt");
-        if (File.Exists(changed) && File.Exists(file) && File.ReadAllText(changed) != Files.Hash(file) && File.Exists(old)) Files.Write(file, Plain(File.ReadAllText(old)));
+        foreach (string name in Changed)
+            if (Path.Combine(program.Source, name) is var file && Path.Combine(Kept(program), name + ".before") is var before && File.Exists(file) && File.Exists(before) && File.ReadAllText(file) == File.ReadAllText(before)) File.Copy(Path.Combine(Kept(program), name + ".after"), file, true);
     }
 
     /// <summary>True for the step that this takes the place of.</summary>
@@ -42,14 +63,12 @@ static partial class Crates
     /// <summary>"seen" is what a path is called inside the sandbox.</summary>
     public static void Get(ProgramFolder program, GitSource git, Func<string, string> seen, Action<Progress> say, Action<string> log, CancellationToken cancel)
     {
-        string file = Path.Combine(program.Source, "Cargo.lock"), home = Path.Combine(program.Downloads, "cargo"), all = Path.Combine(home, "parts"), kept = Path.Combine(program.Given, "crates"), old = Path.Combine(kept, "Cargo.lock"), changed = Path.Combine(kept, "changed.txt");
-        if (!File.Exists(file)) throw new BuildProblem(Lang.Build.NoLock);
-        // Further down, this changes the list. If that's still the changed one, the project's own is here.
-        bool ours = File.Exists(changed) && File.Exists(old) && File.ReadAllText(changed) == Files.Hash(file);
-        string text = File.ReadAllText(ours ? old : file);
+        string home = Path.Combine(program.Downloads, "cargo"), all = Path.Combine(home, "parts"), kept = Kept(program);
+        if (!File.Exists(Path.Combine(program.Source, "Cargo.lock")) || !File.Exists(Path.Combine(program.Source, "Cargo.toml"))) throw new BuildProblem(Lang.Build.NoLock);
+        string text = Own(program, "Cargo.lock"), sheet = Own(program, "Cargo.toml");
         List<Part> parts = Read(text), theirs = parts.FindAll(p => Git().IsMatch(p.Source)), usual = parts.FindAll(p => p.Source is "registry+https://github.com/rust-lang/crates.io-index" or "sparse+https://index.crates.io/");
         if (parts.Except(theirs).Except(usual).FirstOrDefault() is { } odd) throw new BuildProblem(Lang.Build.OddPart(odd.Name, odd.Source));
-        if (usual.Find(p => !Called().IsMatch(p.Name) || !Numbered().IsMatch(p.Version) || !Printed().IsMatch(p.Print)) is { } bad) throw new BuildProblem(Lang.Build.OddPart(bad.Name, bad.Version));
+        if (parts.Find(p => !Called().IsMatch(p.Name) || !Numbered().IsMatch(p.Version) || !p.Source.StartsWith("git+", StringComparison.Ordinal) && !Printed().IsMatch(p.Print)) is { } bad) throw new BuildProblem(Lang.Build.OddPart(bad.Name, bad.Version));
 
         // What was there for another version and isn't needed anymore goes. All others stay where they are.
         HashSet<string> wanted = [.. usual.Select(Folder)];
@@ -87,6 +106,7 @@ static partial class Crates
         StringBuilder config = new($"[source.crates-io]\nreplace-with = \"here\"\n\n[source.here]\ndirectory = \"{Seen(all)}\"\n");
         string repos = Path.Combine(home, "projects");
         HashSet<string> used = [];
+        Dictionary<(string Link, string Name), string> places = [];
         foreach (IGrouping<string, Part> group in theirs.GroupBy(p => p.Source))
         {
             Match from = Git().Match(group.Key);
@@ -99,19 +119,28 @@ static partial class Crates
             Dictionary<string, string> at = [];
             foreach (string own in Files.List(to).Where(f => Path.GetFileName(f) == "Cargo.toml").OrderBy(f => f.Length))
                 if (About().Match(File.ReadAllText(Path.Combine(to, own))) is { Success: true } about && NameLine().Match(about.Groups[1].Value) is { Success: true } name) at.TryAdd(name.Groups[1].Value, Path.GetDirectoryName(Path.Combine(to, own))!);
-            config.Append($"\n[patch.\"{link}\"]\n");
-            foreach (string name in group.Select(p => p.Name).Distinct())
-                config.Append($"{name} = {{ path = \"{Seen(at.GetValueOrDefault(name) ?? throw new BuildProblem(Lang.Build.OddPart(name, link)))}\" }}\n");
+            foreach (string name in group.Select(p => p.Name).Distinct()) places[(link, name)] = Seen(at.GetValueOrDefault(name) ?? throw new BuildProblem(Lang.Build.OddPart(name, link)));
+        }
+        foreach (string name in Changed) foreach (string state in new[] { ".before", ".after" }) File.Delete(Path.Combine(kept, name + state));
+        if (theirs.Count > 0)
+        {
+            // What the project itself puts in the place of other parts has to be a folder right there. For all others, Cargo is told.
+            string Here(Match line)
+            {
+                string called = Package().Match(line.Groups[3].Value) is { Success: true } real ? real.Groups[1].Value : line.Groups[2].Value;
+                if (!places.TryGetValue((line.Groups[4].Value, called), out string? place)) return line.Value;
+                return $"{line.Groups[1].Value}{{ package = \"{called}\", path = \"{place}\" }}";
+            }
+            string now = Patches().Replace(sheet, p => PatchLine().Replace(p.Value, Here));
+            if (now != sheet) Change(program, "Cargo.toml", sheet, now);
+            // And its list has to say the same: they're folders on this PC now.
+            Change(program, "Cargo.lock", text, Plain(text));
+            List<string> sheets = [.. new[] { program.Source, repos }.SelectMany(r => Files.List(r).Where(f => Path.GetFileName(f) == "Cargo.toml").Select(f => File.ReadAllText(Path.Combine(r, f))))];
+            foreach (var group in places.GroupBy(p => p.Key.Link).Where(g => sheets.Exists(s => s.Contains($"\"{g.Key}\"", StringComparison.Ordinal))))
+                config.Append($"\n[patch.\"{group.Key}\"]\n{string.Concat(group.Select(p => $"{p.Key.Name} = {{ path = \"{p.Value}\" }}\n"))}");
         }
         if (Directory.Exists(repos)) foreach (string there in Directory.GetDirectories(repos)) if (!used.Contains(Path.GetFileName(there))) Files.Delete(there);
         Files.Write(Path.Combine(home, "config.toml"), config.ToString());
-
-        // For Cargo those are folders on this PC now, and its list has to say the same.
-        File.Delete(changed);
-        if (theirs.Count == 0) return;
-        Files.Write(old, text);
-        Files.Write(file, Plain(text));
-        Files.Write(changed, Files.Hash(file));
 
         static string Folder(Part part) => $"{part.Name}-{part.Version}";
         string Seen(string path) => seen(path).Replace('\\', '/');
